@@ -1,6 +1,6 @@
 /**
  * Takes a picture of a page of the bench, or of several: node packages/cloth/bench/shoot.mjs <folder> stitches map:2
- * A number after the colon is the ratio of device pixels. The pictures stay out of the repository.
+ * After the first colon stands the ratio of device pixels, after the second what the page is asked for: wave:2:t=1.2 The pictures stay out of the repository.
  */
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -13,7 +13,7 @@ await server.listen();
 const { port } = server.httpServer.address();
 const browser = await chromium.launch();
 for (const asked of pages) {
-  const [name, ratio = '1', more = ''] = asked.split(':');
+  const [name, ratio = '1', more = ''] = asked.split(':'), suffix = `${ratio === '1' ? '' : `@${ratio}`}${more && `-${more.replace(/\W+/g, '-')}`}`;
   const page = await browser.newPage({ deviceScaleFactor: Number(ratio), viewport: { width: 1500, height: 1000 } });
   page.on('pageerror', (e) => console.error(`${name}: ${e.stack}`));
   page.on('requestfailed', (r) => console.log(`${name}: ${r.url()} ${r.failure()?.errorText}`));
@@ -21,7 +21,7 @@ for (const asked of pages) {
   page.on('console', (m) => console.log(`${name}: ${m.text()}`));
   await page.goto(`http://localhost:${port}/?bare&page=${name}${more && `&${more}`}`);
   await page.waitForSelector('html[data-done]', { timeout: 15_000 }).catch(() => console.error(`${name} did not finish`));
-  await page.locator('canvas').first().screenshot({ timeout: 5000, path: path.join(to, `${name}${ratio === '1' ? '' : `@${ratio}`}.png`) });
+  await page.locator('main').screenshot({ timeout: 5000, path: path.join(to, `${name}${suffix}.png`) });
   console.log(`${name}: ${await page.title()}`);
   await page.close();
 }

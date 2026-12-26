@@ -6,7 +6,9 @@
     <style>
       body { margin: 0; background: var(--oak); color: var(--bone); font: 16px "Alegreya Sans", sans-serif; }
       nav { padding: 6px 12px; } nav a { color: var(--sky); margin-right: 14px; }
-      canvas { display: block; }
+      main { position: relative; overflow: hidden; } canvas { display: block; }
+      .name { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font: 16px 'Alegreya Sans', sans-serif; color: var(--bone); }
+      .name.left { transform: translate(0, -50%); } .name.right { transform: translate(-100%, -50%); }
     </style>
   </head>
   <body>

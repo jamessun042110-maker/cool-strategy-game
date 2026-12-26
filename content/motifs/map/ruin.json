@@ -1,0 +1,9 @@
+{
+  "id": "map.ruin",
+  "strokes": [
+    {"path": "M160 900V560M160 560L240 620L300 540L360 640", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M860 900V640L800 590L740 680L660 620", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M160 900H400M620 900H860", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}
