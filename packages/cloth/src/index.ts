@@ -4,5 +4,7 @@ export { basting, chain, place, rows, satin, sew, stem, type Placement, type Rol
 export { draw, felt, type Canvas2D } from './draw.ts';
 export type { Outline, Point } from './path.ts';
 export { markOf, marks, motif, motifs } from './motifs.ts';
+export { openMap, type Camera, type ClothMap, type Holes, type How } from './map.ts';
 export { faded, sewing, type MapView, type Sewing } from './items.ts';
 export { CLOTH, type Box } from './lay.ts';
+export type { Spot } from './spots.ts';
