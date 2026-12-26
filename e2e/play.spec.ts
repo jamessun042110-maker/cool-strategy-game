@@ -16,7 +16,7 @@ function desk(at = '') {
   const reports = path.join(home, 'shared');
   const run = (...words: string[]) => {
     const r = spawnSync('node', [path.join(root, 'tools/play/src/main.ts'), ...words], { encoding: 'utf8', env: { ...process.env, PLAY_HOME: home, PLAY_REPORTS: reports } });
-    return { text: r.stdout.trimEnd() + r.stderr, code: r.status };
+    return { text: r.stdout.trimEnd() || r.stderr, code: r.status };
   };
   const play = (...words: string[]) => run(...words).text;
   const kept = (name: RegExp) => readdirSync(path.join(reports, '0.0.1/tester')).filter((f) => name.test(f)).map((f) => readFileSync(path.join(reports, '0.0.1/tester', f), 'utf8')).join('');
