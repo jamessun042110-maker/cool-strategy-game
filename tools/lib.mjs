@@ -39,8 +39,10 @@ export function files() {
   const list = git('ls-files', '-z', '--cached', '--others', '--exclude-standard') ?? '';
   return [...new Set(list.split('\0'))].filter((f) => f && has(f) && statSync(path.join(root, f)).isFile()).sort();
 }
-const TEXT = /\.(?:[cm]?[jt]sx?|json|md|html|css|txt|ya?ml|svg)$|^[^.]+$|(?:^|\/)\.[a-z]+$/i;
-export const isText = (file) => TEXT.test(file);
+const TEXT = /\.(?:[cm]?[jt]sx?|json|md|html|css|txt|ya?ml|svg)$/i;
+/** A file of a kind nobody has thought of counts as text, unless it holds a zero byte, as pictures, fonts and archives do. */
+export const isText = (file) => TEXT.test(file) || !isBinary(readFileSync(path.join(root, file)));
+export const isBinary = (bytes) => bytes.subarray(0, 8000).includes(0);
 
 /** `*` is one name or a part of one, `**` anything below, `<team>` the name of a team. */
 export function pattern(glob) {
@@ -50,3 +52,16 @@ export function pattern(glob) {
 }
 export const matches = (file, globs) => globs.some((g) => pattern(g).test(file));
 export const lineAt = (text, index) => text.slice(0, index).split('\n').length;
+
+/** owner/name of the repository on GitHub. */
+export function slug() {
+  const found = git('remote', 'get-url', 'origin')?.match(/([^/:]+\/[^/]+?)(?:\.git)?\/?$/)?.[1];
+  if (!found) throw new Error('There is no remote called origin.');
+  return found;
+}
+/** Asks GitHub. `gh api` is the only way that works in our containers. */
+export function api(url, method = 'GET', body) {
+  const r = run('gh', ['api', '-X', method, url, ...(body ? ['--input', '-'] : [])], body ? { input: JSON.stringify(body) } : {});
+  if (r.code !== 0) throw new Error(`GitHub says no to ${method} ${url}: ${(r.err || r.out).trim()}`);
+  return r.out.trim() ? JSON.parse(r.out) : null;
+}

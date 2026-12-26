@@ -1,0 +1,3 @@
+#!/bin/sh
+# A push to any branch is already public, so this looks for private text before it leaves. See tools/before-push.mjs.
+exec node "$(git rev-parse --show-toplevel)/tools/before-push.mjs"

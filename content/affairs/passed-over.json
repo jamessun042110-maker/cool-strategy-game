@@ -1,0 +1,14 @@
+{
+  "id": "passed-over",
+  "who": [
+    {"that": "stays", "who": "p:$me", "what": "j:$mine", "n": 720}
+  ],
+  "wish": {"that": "gets", "who": "p:$me", "what": "j:$larger"},
+  "ways": [
+    {"verb": "go", "aim": "govern", "about": "j:$larger", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.passed-over.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "j:$larger", "needs": [], "sign": "sign.passed-over.2"},
+    {"verb": "offer", "aim": null, "to": "p:$rival", "about": "j:$larger", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.passed-over.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",
+  "scripts": {
+    "rhythm:timers": "node lab/timers.ts"
+  },
   "dependencies": {
     "@holds/contracts": "*"
   },

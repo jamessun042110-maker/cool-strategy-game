@@ -1,0 +1,15 @@
+{
+  "id": "test-you",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "b:$band"},
+    {"that": "stays", "who": "p:$ruler", "what": "l:$near"}
+  ],
+  "wish": {"that": "learns", "who": "p:$me", "what": "p:$ruler"},
+  "ways": [
+    {"verb": "go", "aim": "raid", "about": "l:$theirs", "needs": [{"that": "is-away", "who": "p:$ruler", "what": null}], "sign": "sign.test-you.1"},
+    {"verb": "go", "aim": "find-out", "about": "l:$theirs", "needs": [], "sign": "sign.test-you.2"},
+    {"verb": "ask", "aim": null, "to": "p:$ruler", "about": "l:$near", "needs": [], "sign": "sign.test-you.3"}
+  ],
+  "season": ["spring", "summer"],
+  "weight": 12
+}

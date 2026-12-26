@@ -1,0 +1,14 @@
+{
+  "id": "no-credit",
+  "who": [
+    {"that": "learns", "who": "p:$leader", "what": "f:$deed", "not": true}
+  ],
+  "wish": {"that": "is-asked", "who": "p:$me", "what": "f:$deed"},
+  "ways": [
+    {"verb": "name", "aim": null, "to": "p:$leader", "about": "f:$deed", "needs": [], "sign": "sign.no-credit.1"},
+    {"verb": "tell", "aim": null, "to": "p:$leader", "about": "f:$deed", "needs": [], "sign": "sign.no-credit.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "f:$deed", "needs": [], "sign": "sign.no-credit.3"}
+  ],
+  "season": null,
+  "weight": 10
+}
