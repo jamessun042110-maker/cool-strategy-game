@@ -1,0 +1,15 @@
+{
+  "id": "herd-road",
+  "who": [
+    {"that": "moves", "who": "n:$people", "what": "l:$near"},
+    {"that": "is-asked", "who": "p:$me", "what": "n:$people"}
+  ],
+  "wish": {"that": "comes", "who": "n:$people", "what": "l:$near"},
+  "ways": [
+    {"verb": "go", "aim": null, "about": "l:$near", "needs": [{"that": "is-away", "who": "p:$over", "what": null}], "sign": "sign.herd-road.1"},
+    {"verb": "ask", "aim": null, "to": "p:$holder", "about": "l:$near", "needs": [], "sign": "sign.herd-road.2"},
+    {"verb": "offer", "aim": null, "to": "p:$holder", "about": "l:$near", "needs": [], "sign": "sign.herd-road.3"}
+  ],
+  "season": ["spring", "harvest"],
+  "weight": 12
+}

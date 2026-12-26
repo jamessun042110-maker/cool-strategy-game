@@ -1,0 +1,15 @@
+{
+  "id": "wall-of-ours",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$home"},
+    {"that": "comes", "who": "w:$ruler", "what": "l:$near"}
+  ],
+  "wish": {"that": "holds", "who": "l:$home", "what": null},
+  "ways": [
+    {"verb": "order", "aim": "build", "to": "p:$kin", "about": "l:$home", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}, {"that": "holds", "who": "l:$home", "what": "s:hands", "n": 60}], "sign": "sign.wall-of-ours.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "s:hands", "needs": [], "sign": "sign.wall-of-ours.2"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "s:hands", "needs": [{"that": "holds", "who": "l:$home", "what": "s:hands", "n": 60}], "sign": "sign.wall-of-ours.3"}
+  ],
+  "season": null,
+  "weight": 11
+}

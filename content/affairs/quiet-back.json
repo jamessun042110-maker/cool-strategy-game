@@ -1,0 +1,15 @@
+{
+  "id": "quiet-back",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "w:$mine"},
+    {"that": "moves", "who": "w:$mine", "what": "w:$foe"}
+  ],
+  "wish": {"that": "comes", "who": "w:$ruler", "what": "l:$home", "not": true},
+  "ways": [
+    {"verb": "offer", "aim": "settle", "to": "p:$ruler", "about": "w:$ruler", "needs": [], "sign": "sign.quiet-back.1"},
+    {"verb": "offer", "aim": "marry", "to": "p:$ruler", "about": "p:$heir", "needs": [], "sign": "sign.quiet-back.2"},
+    {"verb": "promise", "aim": null, "to": "p:$ruler", "about": "w:$ruler", "needs": [], "sign": "sign.quiet-back.3"}
+  ],
+  "season": ["spring", "summer", "harvest"],
+  "weight": 11
+}

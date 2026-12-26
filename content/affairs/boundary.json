@@ -1,0 +1,15 @@
+{
+  "id": "boundary",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$home"},
+    {"that": "holds", "who": "p:$foe", "what": "l:$near"}
+  ],
+  "wish": {"that": "holds", "who": "p:$me", "what": "l:$near/field"},
+  "ways": [
+    {"verb": "go", "aim": "take", "about": "l:$near/field", "needs": [{"that": "is-away", "who": "p:$over", "what": null}], "sign": "sign.boundary.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$near/field", "needs": [], "sign": "sign.boundary.2"},
+    {"verb": "swear", "aim": null, "to": "p:$foe", "about": "l:$near/field", "needs": [], "sign": "sign.boundary.3"}
+  ],
+  "season": ["spring", "harvest"],
+  "weight": 12
+}

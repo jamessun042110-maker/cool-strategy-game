@@ -1,0 +1,14 @@
+{
+  "id": "exile",
+  "who": [
+    {"that": "loses", "who": "p:$me", "what": "l:$lost"}
+  ],
+  "wish": {"that": "returns", "who": "p:$me", "what": "l:$lost"},
+  "ways": [
+    {"verb": "ask", "aim": null, "to": "p:$ruler", "about": "l:$lost", "needs": [], "sign": "sign.exile.1"},
+    {"verb": "offer", "aim": null, "to": "p:$ruler", "about": "l:$lost", "needs": [], "sign": "sign.exile.2"},
+    {"verb": "go", "aim": null, "about": "l:$lost", "needs": [{"that": "is-away", "who": "p:$over", "what": null}], "sign": "sign.exile.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

@@ -1,0 +1,15 @@
+{
+  "id": "passed-heir",
+  "who": [
+    {"that": "gets", "who": "p:$kin", "what": "w:$mine"},
+    {"that": "stays", "who": "p:$me", "what": "p:$kin"}
+  ],
+  "wish": {"that": "gets", "who": "p:$me", "what": "w:$mine"},
+  "ways": [
+    {"verb": "call", "aim": null, "to": "p:$friend", "about": "w:$mine", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.passed-heir.1"},
+    {"verb": "tell", "aim": null, "to": "p:$friend", "about": "p:$kin", "needs": [], "sign": "sign.passed-heir.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "w:$mine", "needs": [], "sign": "sign.passed-heir.3"}
+  ],
+  "season": null,
+  "weight": 9
+}

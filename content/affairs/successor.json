@@ -1,0 +1,15 @@
+{
+  "id": "successor",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$mine"},
+    {"that": "stays", "who": "p:$me", "what": null, "n": 19800}
+  ],
+  "wish": {"that": "gets", "who": "p:$pupil", "what": "j:$mine"},
+  "ways": [
+    {"verb": "order", "aim": "govern", "to": "p:$pupil", "about": "j:$mine", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.successor.1"},
+    {"verb": "show", "aim": null, "to": "p:$leader", "about": "p:$pupil", "needs": [], "sign": "sign.successor.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$pupil", "needs": [], "sign": "sign.successor.3"}
+  ],
+  "season": null,
+  "weight": 9
+}
