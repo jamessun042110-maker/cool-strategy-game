@@ -11,6 +11,7 @@ export default defineConfig({
   testDir: '..',
   testMatch: ['e2e/**/*.spec.ts', 'accept/**/*.spec.ts'],
   fullyParallel: true,
+  workers: 4,
   outputDir: '../test-results',
   reporter: 'line',
   use: { baseURL: `http://localhost:${port}`, viewport: { width: 1280, height: 720 } },

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB" data-settled="true" data-state="map" data-now="1325">
+  <!-- A small page with everything `play` must cope with. It is no game, and keeps to the names agreed in tools/play/README.md. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Test page</title>
+    <style>
+      body { font: 18px sans-serif; margin: 0; }
+      section { padding: 8px; }
+      .cover { position: relative; } .cover > div { position: absolute; inset: 0; background: white; }
+      .aloud { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+      .cut { width: 60px; overflow: hidden; white-space: nowrap; }
+      .far { margin-top: 900px; }
+    </style>
+  </head>
+  <body>
+    <section aria-label="Map">
+      <h1>Eel Weir</h1>
+      <p>Nessit: "They have him in the <em>cellar</em>."</p>
+      <div><button id="gate">The gate</button><button id="cellar">The cellar</button><button disabled>The far bank</button></div>
+      <p>Nessit, <button aria-label="What to do, open the gate">open the gate to them</button>. <button aria-label="By when, left open">______ by when</button>.</p>
+      <p hidden>Nobody can read this.</p><p aria-hidden="true">Nobody hears this.</p><p class="aloud">Said aloud only.</p>
+    </section>
+    <section id="leaf" aria-label="Leaf" hidden></section>
+    <section aria-label="Settings">
+      <h2>Settings</h2>
+      <label for="size">Text size</label><select id="size"><option>Small</option><option>Middle</option><option>Large</option></select>
+      <label><input type="checkbox" id="music" /> Music</label>
+      <label for="note">Your note</label><input id="note" />
+      <button id="sew">Sew for a while</button><button id="nothing">Nothing happens</button><button id="keep">Keep a copy</button>
+      <button id="ask">Ask loudly</button><button id="break">Break it</button><button id="store">Count the visits</button><span id="visits"></span>
+      <button id="report">Report</button><button id="open-copy">Open a copy</button>
+    </section>
+    <section aria-label="Faulty" id="faulty" hidden>
+      <div class="cover"><button>Under something</button><div>A sheet</div></div>
+      <button>Twice</button><button>Twice</button><button></button>
+      <p class="cut">These words are longer than their place.</p>
+      <p style="font-size: 11px">Very small words.</p>
+      <p>He is an SEE-CNHD, says night.cellar.why, and undefined.</p>
+    </section>
+    <section aria-label="Foot"><button class="far" id="deep">Far below</button></section>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      const html = document.documentElement;
+      if (location.search === '?faulty') $('faulty').hidden = false;
+      const leaf = (name, inside) => { $('leaf').hidden = false; $('leaf').innerHTML = inside; html.dataset.leaf = name; };
+      const close = () => { $('leaf').hidden = true; $('leaf').innerHTML = ''; delete html.dataset.leaf; };
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+      $('gate').onclick = () => leaf('matter', '<h2>The gate</h2><p>Sixty people stand outside.</p><button>Go to the gate</button><button>Leave it to the cook</button>');
+      $('cellar').onclick = () => { $('cellar').textContent = 'The empty cellar'; };
+      $('deep').onclick = () => { $('deep').textContent = 'Pressed, far below'; };
+      $('sew').onclick = () => {
+        html.dataset.settled = 'false';
+        setTimeout(() => { $('sew').insertAdjacentHTML('afterend', '<p>It is sewn.</p>'); html.dataset.settled = 'true'; }, 900);
+      };
+      $('ask').onclick = () => { alert('Are you sure?'); };
+      $('break').onclick = () => { throw new Error('secret-file.ts went wrong'); };
+      $('store').onclick = () => {
+        let n;
+        try { n = Number(localStorage.getItem('visits') ?? 0) + 1; localStorage.setItem('visits', String(n)); } catch { n = 'no'; }
+        $('visits').textContent = `${n} visits kept`;
+      };
+      const download = (name, text) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = name;
+        a.click();
+      };
+      const save = { build: 'test', seed: 7, setup: { first: true, lastNight: [], rivals: 0 }, acts: [], hash: 'h0' };
+      $('keep').onclick = () => { download('copy.json', JSON.stringify(save)); };
+      $('report').onclick = () => {
+        leaf('report', '<h2>Tell us</h2><label for="said">What happened? What did you expect?</label><textarea id="said"></textarea><button id="make">Make the report</button>');
+        $('make').onclick = () => {
+          const text = JSON.stringify({ report: 1, said: $('said').value, build: 'test', save, state: html.dataset.state, leaf: null, viewHash: 'v0', clicks: [], size: [innerWidth, innerHeight], browser: 'test', error: null });
+          $('make').insertAdjacentHTML('afterend', '<label for="text">The report as text</label><textarea id="text" readonly></textarea>');
+          $('text').value = text;
+          download('report.json', text);
+        };
+      };
+      $('open-copy').onclick = () => {
+        leaf('copy', '<h2>A copy</h2><label for="file">The file of a copy</label><input id="file" type="file" /><label for="words">The text of a copy</label><textarea id="words"></textarea><button id="go" disabled>Open it</button>');
+        let text = '';
+        $('words').oninput = () => { text = $('words').value; $('go').disabled = !text; };
+        $('file').onchange = async () => { text = await $('file').files[0].text(); $('go').disabled = false; };
+        $('go').onclick = () => { close(); document.querySelector('h1').textContent = `The copy of seed ${JSON.parse(text).seed}`; };
+      };
+    </script>
+  </body>
+</html>
