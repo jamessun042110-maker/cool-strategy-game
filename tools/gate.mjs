@@ -74,8 +74,11 @@ check('banned list', () => {
 check('mind texts', () => mindTexts(every, sources));
 check('private', () => {
   const lists = readLists();
-  // Messages of commits are as public as files.
-  const messages = base ? [{ file: 'the messages of your commits', text: git('log', '--no-merges', '--format=%B', `${base}..HEAD`) ?? '' }] : [];
+  // Messages and authors of commits are as public as files.
+  const messages = base ? [
+    { file: 'the messages of your commits', text: git('log', '--no-merges', '--format=%B', `${base}..HEAD`) ?? '' },
+    { file: 'the authors of your commits', text: git('log', '--format=%an <%ae>, %cn <%ce>', `${base}..HEAD`) ?? '' },
+  ] : [];
   if (!lists.missing) return privateText([...sources, ...messages], lists);
   loud(`THE PRIVATE LISTS CANNOT BE READ. ${lists.missing}\nThe repository is public, and nobody has checked whether this change gives something private away.`);
   if (o['without-private']) return [];
