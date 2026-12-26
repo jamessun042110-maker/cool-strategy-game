@@ -1,0 +1,15 @@
+{
+  "id": "leave-to-go",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$mine"},
+    {"that": "is-away", "who": "p:$me", "what": "l:$home"}
+  ],
+  "wish": {"that": "returns", "who": "p:$me", "what": "l:$home"},
+  "ways": [
+    {"verb": "go", "aim": null, "about": "l:$home", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.leave-to-go.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$home", "needs": [], "sign": "sign.leave-to-go.2"},
+    {"verb": "order", "aim": "govern", "to": "p:$pupil", "about": "j:$mine", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.leave-to-go.3"}
+  ],
+  "season": ["harvest"],
+  "weight": 10
+}

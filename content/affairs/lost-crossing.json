@@ -1,0 +1,14 @@
+{
+  "id": "lost-crossing",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$crossing"}
+  ],
+  "wish": {"that": "comes", "who": "r:$way", "what": "l:$crossing"},
+  "ways": [
+    {"verb": "order", "aim": "build", "to": "p:$kin", "about": "l:$crossing", "needs": [{"that": "holds", "who": "l:$crossing", "what": "s:hands", "n": 60}], "sign": "sign.lost-crossing.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$crossing", "needs": [], "sign": "sign.lost-crossing.2"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "l:$crossing", "needs": [], "sign": "sign.lost-crossing.3"}
+  ],
+  "season": null,
+  "weight": 9
+}

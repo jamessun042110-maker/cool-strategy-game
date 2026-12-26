@@ -1,0 +1,14 @@
+{
+  "id": "debt-due",
+  "who": [
+    {"that": "pays", "who": "p:$me", "what": "p:$lender", "not": true}
+  ],
+  "wish": {"that": "pays", "who": "p:$me", "what": "p:$lender"},
+  "ways": [
+    {"verb": "go", "aim": "collect", "about": "l:$near", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.debt-due.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "s:silver", "needs": [], "sign": "sign.debt-due.2"},
+    {"verb": "offer", "aim": null, "to": "p:$lender", "about": "s:silver", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.debt-due.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

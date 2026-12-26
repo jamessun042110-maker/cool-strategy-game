@@ -1,0 +1,14 @@
+{
+  "id": "widows-field",
+  "who": [
+    {"that": "dies", "who": "p:$spouse", "what": null}
+  ],
+  "wish": {"that": "holds", "who": "p:$me", "what": "l:$home/field"},
+  "ways": [
+    {"verb": "go", "aim": "hold", "about": "l:$home/field", "needs": [], "sign": "sign.widows-field.1"},
+    {"verb": "swear", "aim": null, "to": "p:$holder", "about": "l:$home/field", "needs": [], "sign": "sign.widows-field.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$home/field", "needs": [], "sign": "sign.widows-field.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

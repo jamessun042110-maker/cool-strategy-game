@@ -1,0 +1,14 @@
+{
+  "id": "shrine-share",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$rite"}
+  ],
+  "wish": {"that": "is-asked", "who": "p:$me", "what": "w:$mine"},
+  "ways": [
+    {"verb": "name", "aim": null, "to": "p:$leader", "about": "l:$seat", "needs": [], "sign": "sign.shrine-share.1"},
+    {"verb": "refuse", "aim": null, "to": "p:$leader", "about": "l:$seat", "needs": [], "sign": "sign.shrine-share.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$seat", "needs": [], "sign": "sign.shrine-share.3"}
+  ],
+  "season": null,
+  "weight": 10
+}
