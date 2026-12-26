@@ -1,0 +1,161 @@
+/**
+ * What a speaker can put into a line, as they heard it. Every slot is finished words, so a line can only say what is true of this moment
+ * for this person: a wrong number stays wrong. Slots that cannot be filled are missing, and lines that need them are passed over.
+ */
+import type { Act, Fact, Goal, Int, LineKey, PersonId, PlaceId, Reason, Ref, Services, State, Stock, Venue } from '@holds/contracts';
+import type { Lines } from './lines.ts';
+import { dateOf, number, words } from './words.ts';
+import type { Eyes, Slots, Words } from './words.ts';
+
+const DAY = 1440, MONTH = 43200, YEAR = 518400;
+
+/** One thing somebody says to somebody. */
+export interface Telling {
+  who: PersonId | null;
+  to: PersonId;
+  venue: Venue;
+  /** What the words are about: the reason's fact in a reason, the news itself in a report. */
+  fact: Fact | null;
+  /** The act that is being answered. */
+  asked: Act | null;
+  asksFor: Goal | null;
+  reason: Reason | null;
+}
+export interface Knows {
+  w: Words;
+  slots(t: Telling, s: Readonly<State>): Slots;
+  /** What did it: the act, or the kind of fact. */
+  did(f: Fact | null): string[];
+}
+
+export function knows(lines: Lines, ask: () => Services): Knows {
+  const w = words(lines);
+  const called = (key: LineKey): string => lines.of(key)[0]?.line.text ?? key;
+
+  function eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>, deep = false): Eyes {
+    const { court, land, rivals, war } = s.slices;
+    const e: Eyes = {
+      now: s.slices.time.now, i, you,
+      they: (who) => ({ f: 'she', m: 'he' } as const)[court.people[who]?.sex ?? 'm'],
+      name(ref) {
+        const id = ref as never;
+        switch (ref.slice(0, 1)) {
+          case 'p': return court.people[id] && called((court.people[id] as { name: LineKey }).name);
+          case 'l': return land.places[id] && called((land.places[id] as { name: LineKey }).name);
+          case 'w': return rivals.powers[id] ? called((rivals.powers[id] as { name: LineKey }).name) : e.name(ref.replace(/^w:own:/, 'l:') as Ref);
+          case 'n': return lines.of(`people.${ref}`)[0]?.line.text;
+          case 'b': { const b = war.bands[id] as { captain: PersonId; mounted: boolean } | undefined; return b && w.say(b.mounted ? 'thing.riders' : 'thing.men', { who: w.name(b.captain, e) }); }
+          case 'r': { const r = land.roads.find((x) => x.id === ref); return r && w.say('thing.road', { a: w.name(r.a, e), b: w.name(r.b, e) }); }
+          case 'j': { const p = court.posts[id] as { job: string } | undefined; return p && (w.say(`post.${p.job}`) || undefined); }
+          case 'v': { const v = court.vows[id] as { by: PersonId; to: PersonId[]; kind: string } | undefined; return v && w.say(`thing.${v.kind}`, { who: w.name(v.by, e), whose: whose(v.by, e), to: all(v.to, e) }); }
+          case 'f': { const f = s.facts[ref as `f:${string}`]; return f && !deep ? w.say(`thing.${f.kind}`, about(f, f.data, eyes(i, you, s, true), s)) || undefined : undefined; }
+          default: return undefined;
+        }
+      },
+    };
+    return e;
+  }
+  const whose = (who: PersonId, e: Eyes): string => (who === e.i || who === e.you ? w.subject(who, e).slots.his as string : w.say('thing.whose', { who: w.name(who, e) }));
+  const all = (who: PersonId[], e: Eyes): string => (who.length === 0 || who.length > 2 ? w.say('thing.everybody') : who.map((p) => w.name(p, e)).join(` ${w.say('thing.and')} `));
+  const goals = (g: Goal[], e: Eyes): string => g.slice(0, 2).map((x) => w.goal(x, e)).join(` ${w.say('thing.and')} `);
+
+  /** Everything a fact can say: who, whom, where, when, how many. `{who}` is the doer, and in a deed that may be the listener. */
+  function about(f: Fact, data: Fact['data'], e: Eyes, s: Readonly<State>): Slots {
+    const doer = f.by ?? f.who[0] ?? null, d = (data ?? {}) as Record<string, unknown>;
+    const out: Slots = doer ? { ...w.subject(doer, e).slots } : {};
+    const other = f.act?.to.filter((p) => p !== doer) ?? f.who.filter((p) => p !== doer);
+    if (other.length > 0) out.to = all(other, e);
+    if (f.by && f.who[0] && f.who[0] !== f.by) out.whom = w.name(f.who[0], e);
+    const place = (d.to as string | undefined)?.startsWith?.('l:') ? d.to as PlaceId : f.where ?? f.act?.at;
+    if (place) { out.place = w.name(place.split('/')[0] as PlaceId, e); out.at = w.at(place, e); }
+    if (typeof d.from === 'string') out.from = w.name(d.from as Ref, e);
+    if (typeof d.to === 'string') out.power = w.name(d.to as Ref, e);
+    if (typeof d.of === 'string' && d.of.includes(':')) out.power = w.name(d.of as Ref, e);
+    if (typeof d.by === 'string') out.power = w.name(d.by as Ref, e);
+    if (typeof d.sent === 'string') out.sent = w.name(d.sent as Ref, e);
+    if (typeof d.what === 'string') out.work = w.say('work.' + d.what);
+    if (typeof d.band === 'string') out.thing = w.name(d.band as Ref, e);
+    if (typeof d.post === 'string') out.thing = w.name(d.post as Ref, e);
+    out.when = ago(f.at, e.now);
+    const [n, stock] = count(d);
+    if (n !== null) { out.n = number(n); if (stock) out.amount = w.amount(stock, n); }
+    if (typeof d.due === 'number' && typeof d.sacks === 'number') { out.due = number(d.due); if (d.due > d.sacks) out.short = number(d.due - d.sacks); }
+    if (typeof d.households === 'number') out.households = w.say(d.households === 1 ? 'thing.household' : 'thing.households', { n: number(d.households) });
+    const vow = typeof d.vow === 'string' ? s.slices.court.vows[d.vow as `v:${string}`] : undefined;
+    const act = vow?.words ?? f.act;
+    if (vow && vow.to.length > 0) out.to = all(vow.to, e);
+    if (act) Object.assign(out, asked(act, e));
+    return out;
+  }
+  /** The parts of an act: what is to be done, given and wanted. */
+  function asked(a: Act, e: Eyes): Slots {
+    const out: Slots = {};
+    if (a.about) out.thing = w.name(a.about, e);
+    const say = a.say;
+    if (say?.about) out.thing = w.name(say.about, e);
+    if (say) {
+      const aim = w.say('phrase.aim.' + say.aim);
+      if (say.about) out.do = [aim, w.name(say.about, e)].join(' ');
+      else if (w.has('phrase.alone.' + say.aim)) out.do = w.say('phrase.alone.' + say.aim);
+      if (say.at) out.at = w.at(say.at, e);
+      if (say.by !== null) out.by = w.time(say.by, e.now);
+    }
+    if (a.give.length > 0) out.give = goals(a.give, e);
+    if (a.want.length > 0) out.want = goals(a.want, e);
+    if (a.claims) out.claim = w.goal(a.claims, e);
+    return out;
+  }
+  function ago(at: Int, now: Int): string {
+    const days = Math.floor(now / DAY) - Math.floor(at / DAY), hours = now - at, night = (x: Int): boolean => { const { hour } = dateOf(x); return hour >= 20 || hour < 5; };
+    const key = night(at) && hours < DAY / 2 ? (night(now) ? 'tonight' : 'last-night') : days < 1 ? 'today' : days < 2 ? 'yesterday' : days < 30 ? 'day' : hours < YEAR ? 'far' : 'years';
+    return w.say(`thing.when.${key}`, { day: w.day(at, now), n: number(Math.floor(hours / YEAR)), months: number(Math.floor(hours / MONTH)) });
+  }
+
+  /** Somebody of whom the line can speak by name: neither the speaker nor the listener. */
+  const third = (f: Fact, e: Eyes): PersonId | null =>
+    [f.by, ...f.who, ...(f.act?.to ?? [])].find((p): p is PersonId => p !== null && p !== e.i && p !== e.you) ?? null;
+  const heard = (who: PersonId | null, f: Fact, s: Readonly<State>): Fact['data'] => (who && ask().court.knows(who, f.id, s)?.as) ?? f.data;
+
+  return {
+    w,
+    did: (f) => (f ? [f.kind, ...(f.act ? [f.act.verb] : [])] : []),
+    slots(t, s) {
+      const e = eyes(t.who, t.to, s), out: Slots = { you: w.say('thing.you') };
+      const name = e.name(t.to);
+      if (name) out.you = name;
+      if (t.asked) Object.assign(out, asked(t.asked, e));
+      if (t.asksFor) out.ask = w.goal(t.asksFor, e);
+      const f = t.fact;
+      if (f) {
+        const as = heard(t.who, f, s), told = about(f, as, e, s);
+        const doer = f.by ?? f.who[0], form = doer ? w.subject(doer, e).form : 0;
+        const template = [`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}`] : [])].find(w.has);
+        const deed = template ? w.say(template, told, form) : '';
+        // In a line `{who}` is always somebody with a name. "You" and "I" only stand in the deed, where the verb can follow them.
+        for (const x of ['who', 'whom', 'he', 'him', 'his']) delete told[x];
+        const other = third(f, e);
+        if (other) {
+          Object.assign(told, w.subject(other, e).slots);
+          const kin = t.who && s.slices.court.people[t.who]?.kin.find((k) => k.who === other)?.as;
+          if (kin) told.kin = w.say(`kin.${kin}.${s.slices.court.people[other]?.sex ?? 'f'}`);
+        }
+        if (deed && !/\{/.test(deed)) told.deed = deed;
+        Object.assign(out, told, t.asked ? asked(t.asked, e) : {});
+      }
+      const card = t.who ? s.slices.mind.cards[t.who] : undefined, r = t.reason?.kind;
+      if (card && r === 'want') out.hope = w.goal(card.want, e);
+      if (card && r === 'fear') out.fear = w.goal(card.fear, e);
+      if (card && r === 'line') out.line = w.goal(card.line, e);
+      return out;
+    },
+  };
+}
+
+/** The one number a fact is about, and what is counted. */
+function count(d: Record<string, unknown>): [Int | null, Stock | null] {
+  if (typeof d.sacks === 'number') return [d.sacks, 'grain'];
+  if (typeof d.stock === 'string' && typeof d.n === 'number') return [d.n, d.stock as Stock];
+  if (d.took && typeof d.took === 'object') { const [stock, n] = Object.entries(d.took)[0] ?? []; return typeof n === 'number' ? [n, stock as Stock] : [null, null]; }
+  for (const key of ['men', 'lost', 'households', 'waited']) if (typeof d[key] === 'number') return [d[key] as Int, key === 'men' ? 'hands' : null];
+  return [null, null];
+}
