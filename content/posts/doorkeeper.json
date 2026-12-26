@@ -1,0 +1,1 @@
+{"id": "doorkeeper", "needs": {"R": 2, "L": 1, "T": 1}, "skill": "read", "venue": "hall", "aims": ["bring", "send-word", "wake-me", "keep-from-me"]}
