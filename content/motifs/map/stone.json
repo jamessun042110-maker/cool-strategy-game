@@ -1,0 +1,9 @@
+{
+  "id": "map.stone",
+  "strokes": [
+    {"path": "M360 900C330 620 360 330 470 200C590 210 660 520 640 900Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M360 900C330 620 360 330 470 200C590 210 660 520 640 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M430 480H570M430 600H580", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

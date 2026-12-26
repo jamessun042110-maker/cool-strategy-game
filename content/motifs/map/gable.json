@@ -1,0 +1,12 @@
+{
+  "id": "map.gable",
+  "strokes": [
+    {"path": "M230 900V520L500 230L770 520V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M500 130L140 560L220 610L500 290L780 610L860 560Z", "stitch": "satin", "thread": "cloth-a", "angle": 0},
+    {"path": "M430 900V680H570V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M140 590L500 160L860 590", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M230 600V900H770V600", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 170L430 70M500 170L570 70", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

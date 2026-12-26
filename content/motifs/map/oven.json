@@ -1,0 +1,9 @@
+{
+  "id": "map.oven",
+  "strokes": [
+    {"path": "M200 900C200 620 340 500 500 500C660 500 800 620 800 900Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M400 900C400 790 440 740 500 740C560 740 600 790 600 900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M200 900C200 620 340 500 500 500C660 500 800 620 800 900Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

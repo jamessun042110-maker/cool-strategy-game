@@ -1,0 +1,7 @@
+{
+  "id": "mark.ladder",
+  "strokes": [
+    {"path": "M300 900V100M700 900V100M300 300H700M300 500H700M300 700H700", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {}
+}
