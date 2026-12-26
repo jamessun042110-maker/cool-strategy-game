@@ -1,0 +1,20 @@
+{
+  "name": "@holds/whole",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@holds/contracts": "*",
+    "@holds/kernel": "*",
+    "@holds/stubs": "*",
+    "@holds/mind": "*",
+    "@holds/land": "*",
+    "@holds/affairs": "*",
+    "@holds/court": "*",
+    "@holds/rivals": "*",
+    "@holds/war": "*",
+    "@holds/chronicle": "*",
+    "@holds/voice": "*"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["node"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/lab",
+    "packages/*/bench",
+    "packages/*/build",
+    "packages/*/test",
+    "packages/*/usages",
+    "packages/contracts/uses",
+    "packages/contracts/canned",
+    "packages/contracts/.cache/*.ts",
+    "apps/*/src",
+    "apps/*/vite.config.ts",
+    "accept",
+    "content",
+    "e2e",
+    "tools"
+  ]
+}

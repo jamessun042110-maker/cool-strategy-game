@@ -1,0 +1,109 @@
+{
+  "about": [
+    "Harbour keeps this file. The gate reads it. It says the same as PLAN.md 3.3.",
+    "paths: who may change what. A longer path wins over a shorter one. * stands for one name, ** for anything below, <team> for the name of a team.",
+    "accept: the checker of a team, never the team itself. The three checks of the first stage have folders of their own.",
+    "A second worker has a name of its own (mind-2) and owns exactly what is listed here under that name.",
+    "shared: a change here goes through the gate with --heavy.",
+    "mayImport: the packages a folder may use, tests: what its test, lab, bench and build may use besides, libraries: from outside."
+  ],
+  "teams": [
+    "direction", "taste", "keel", "harbour", "mind", "land", "tempo", "cloth", "faces", "voice", "screens", "world", "proving",
+    "court", "war", "rivals", "chronicle", "sound", "robots", "balance"
+  ],
+  "paths": {
+    "**": "harbour",
+
+    "packages/contracts/**": "keel",
+    "packages/contracts/uses/<team>.ts": "<team>",
+    "packages/kernel/**": "keel",
+    "packages/stubs/**": "keel",
+    "packages/whole/**": "keel",
+
+    "packages/mind/**": "mind",
+    "packages/land/**": "land",
+    "packages/affairs/**": "tempo",
+    "packages/court/**": "court",
+    "packages/rivals/**": "rivals",
+    "packages/rivals/src/league/**": "rivals-2",
+    "packages/rivals/test/league/**": "rivals-2",
+    "packages/war/**": "war",
+    "packages/chronicle/**": "chronicle",
+    "packages/voice/**": "voice",
+
+    "packages/cloth/**": "cloth",
+    "packages/faces/**": "faces",
+    "packages/sound/**": "sound",
+    "packages/robots/**": "robots",
+
+    "apps/game/**": "screens",
+    "apps/game/src/plain/**": "keel",
+    "apps/lab/**": "proving",
+    "apps/league/**": "robots",
+
+    "accept/rules/**": "robots",
+    "accept/rules/land/**": "tempo",
+    "accept/rules/affairs/**": "land",
+    "accept/rules/mind/**": "proving",
+    "accept/seen/**": "proving",
+    "e2e/**": "proving",
+    "e2e/skeleton.spec.ts": "keel",
+    "tools/play/**": "proving",
+
+    "content/affairs/**": "tempo",
+    "content/heads/**": "faces",
+    "content/lines/**": "voice",
+    "content/lines/captions/**": "chronicle",
+    "content/lines/world/**": "world",
+    "content/motifs/**": "cloth",
+    "content/motifs/hem/**": "chronicle",
+    "content/posts/**": "mind",
+    "content/world/**": "world",
+    "tuning/<team>.json": "<team>",
+
+    "PLAN.md": "direction",
+    "docs/**": "direction",
+    "docs/taste/**": "taste",
+    "docs/taste/notes/**": "anybody"
+  },
+  "shared": [
+    "packages/contracts/src/**", "packages/contracts/canned/**", "packages/contracts/test/**", "packages/contracts/package.json",
+    "packages/kernel/**", "packages/stubs/**", "packages/whole/**", "tuning/**"
+  ],
+  "mayImport": {
+    "packages/contracts": [],
+    "packages/kernel": ["contracts"],
+    "packages/stubs": ["contracts"],
+    "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "affairs", "court", "rivals", "war", "chronicle", "voice"],
+
+    "packages/mind": ["contracts"],
+    "packages/land": ["contracts"],
+    "packages/affairs": ["contracts"],
+    "packages/court": ["contracts"],
+    "packages/rivals": ["contracts"],
+    "packages/war": ["contracts"],
+    "packages/chronicle": ["contracts"],
+    "packages/voice": ["contracts"],
+
+    "packages/cloth": ["contracts"],
+    "packages/faces": ["contracts", "cloth"],
+    "packages/sound": ["contracts"],
+    "packages/robots": ["contracts", "whole"],
+
+    "apps/game": ["contracts", "whole", "voice", "cloth", "faces", "sound"],
+    "apps/lab": ["contracts", "whole", "faces", "cloth", "game"],
+    "apps/league": ["contracts", "whole", "robots"],
+
+    "accept/rules": ["contracts", "whole", "robots"],
+    "accept/seen": ["contracts", "whole"],
+    "e2e": ["contracts", "whole", "faces", "cloth", "game"],
+    "tools": ["contracts", "whole", "faces", "cloth", "game"],
+    "content": ["contracts"]
+  },
+  "tests": ["stubs", "whole"],
+  "libraries": {
+    "apps/game": ["react", "react-dom"],
+    "apps/lab": ["react", "react-dom"]
+  },
+  "worker": ["apps/game/src/worker.ts", "apps/game/src/worker/**"]
+}

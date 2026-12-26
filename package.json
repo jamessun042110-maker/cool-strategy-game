@@ -1,0 +1,32 @@
+{
+  "name": "what-holds",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node tools/content.mjs && vite apps/game",
+    "check": "node tools/check.mjs",
+    "test": "node tools/content.mjs && vitest run --passWithNoTests --exclude \"**/*.spec.ts\"",
+    "e2e": "node tools/content.mjs && playwright test -c e2e",
+    "gate": "node tools/gate.mjs",
+    "gate:proof": "node tools/gate-proof.mjs",
+    "land": "node tools/land.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "zod": "4.6.7"
+  }
+}

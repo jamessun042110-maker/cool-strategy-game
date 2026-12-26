@@ -1,0 +1,370 @@
+# Screens
+
+*For Screens, who build the interface, and Proving, who let strangers loose on it. Where this file and [PLAN.md](../../PLAN.md) differ on what the player experiences, PLAN.md wins. Every number here is a first guess and belongs in `tuning/screens.json`, except those marked (plan).*
+
+## 1. Four rules that settle most questions
+
+1. **The View decides the base, the player decides the leaf.** The *base* is what is happening: a map, a meeting, a field. A *leaf* is one sheet of birch, opened to read or to draft. A leaf is free and never an `Act`. One is open at a time.
+2. **Only what is in `view.can` can be done.** Screens invents no action and computes no rule.
+3. **Screens writes no sentence about the world.** Lines, postures and the words for a `Goal`, a `Ref` or a part of an order come from Voice, through one function `phrase(view, part, value): string`. Buttons and headings live in one file, `apps/game/src/words.ts`, owned by Screens and read by Taste.
+4. **The page is complete without its pictures.** Everything is built first as text and buttons, with canvas laid behind. This *plain view* stays, as a setting and as the fallback when drawing fails. Grey stand-ins for Cloth, Faces and Sound live in `apps/game/src/grey/`. The folder `plain/` is Keel's until the skeleton is done, and its page always opens at `?plain`.
+
+## 2. The one main screen
+
+Regions never move. One with nothing in it yet is bare oak without a frame.
+
+| Region | 1440 x 900 (x, y, width, height) | 1280 x 720 | Reads from `View` |
+|---|---|---|---|
+| **Table**, seven seats | 64, 0, 1256, 248. Seat 170 wide | 56, 0, 1120, 196. Seat 152 | `table`. `null` is an empty stool |
+| **Lamp** | 1320, 0, 120, 248 | 1176, 0, 104, 196 | `now`, `gear`: four levels by day, a low flame with two levels at night, a small steady one in a quiet week |
+| **Tallies**, three sticks | 0, 248, 64, 440 | 0, 196, 56, 356 | `stocks` |
+| **Map** | 64, 248, 1256, 440 | 56, 196, 1120, 356 | `places`, `roads`, `bands`, `matters`, and `at` for your own mark |
+| **Leaf**, over the map's right side | 900, 248, 420, 440 | 796, 196, 380, 356 | whatever was opened |
+| **Meanwhile**, three lines over the map's lower left | 64, 604, 820, 84 | 56, 468, 724, 84 | `meanwhile` |
+| **Door**, a bridle for each rider, below them up to five figures | 1320, 248, 120, 440 | 1176, 196, 104, 356 | `riders`, `door` |
+| **Strip** | 64, 688, 1256, 40 | 56, 552, 1120, 36 | `strip`, `date` |
+| **Hem**, by-name and latest eight pictures | 0, 728, 1440, 140. Pictures 104 wide | 0, 588, 1280, 104. Pictures 80 | `myByNames`, `hem` |
+| **Foot**, a row of words | 0, 868, 1440, 32 | 0, 692, 1280, 28 | *Places, People, What was said, What you began, Notebook, Settings, Keys, Report,* build number |
+
+- **Strip:** date and place at the left (200 px), the days ahead, *Let time run* at the right (150 px), which also offers *Keep the morning open for whoever comes*. It shows ten days, and forty in gear run. A peg reads its label, its date and who said it. Overlapping pegs become one button, "3 things on the 14th".
+- **Lamp:** "Midday. The afternoon and the evening are left." "Night. Half of it is left." In gear run: "A quiet week. One evening is free." Once it is spent: "A quiet week. The next free evening is on the 12th."
+- **Meanwhile:** each line has its day. The three newest show. *Earlier lines* opens the rest, with every sign of the last thirty days.
+- **Bridles:** one on its hook is a rider at home. Focus gives the words: "Two are out. One is back on the 14th."
+- **Map:** pans, with two zoom steps. When a leaf opens, the place concerned is brought clear of it. Every place is a button over the canvas, at least 32 px. Thread is tight or loose by `proven`, and fades by `whose.asOf` (steps at 30 and 180 days). News older than 30 days has its date beside the name. Of the `matters` at most five show, the first to close first, and a line says how many more wait. One without a place stands at your seat.
+- **Hem:** each picture is a scrap of its own, sewn on at an uneven height, with bare cloth of at least a quarter of its width before the next. *Earlier* and *Later* turn a year at a time.
+- **Tally:** notches, and the claim in full: "Grain, 410 sacks. Counted by Ulpet on the 3rd."
+
+**Never to be added:** a top bar, icon rows, a second small map, goals set by the game, an end-of-turn button, unread counters, hints, a tutorial, an encyclopedia, progress bars, achievements, graphs, monthly income, a fourth tally, an eighth seat, notices that vanish by themselves, windows with a cross in the corner. A new feature lives in a region, on a leaf, or in a person's mouth.
+
+## 3. Every state
+
+`data-state` carries the id for our own tests. `tools/play` never prints it. Once a reign is open the View settles the base, in this order: broken rules (section 10), `woken`, `pause`, a `scene` other than the map, `captive`, `name`, the map. A base goes when the View no longer asks for it.
+
+| Base | Entered when | What is on it |
+|---|---|---|
+| `title` | the game opens | *Go on* (place, date, by-name), *New reign, Open a copy, Settings*, build number. From the second reign on, *New reign* asks how well the neighbours are advised (`Setup.rivals`) |
+| `name` | a `name` form about yourself is in `can` (first night) | her question, a field of 24 characters. Empty means "the Warden" |
+| `map` | `scene.kind` is `map` | all regions |
+| `hall` | meeting, venue `hall` | the visitor, 300 px tall over the left of the map, their people behind. Words and verbs on the leaf. With one breath of patience left: "He is looking at the door." |
+| `close` | meeting, venue `table` | table row, hem and tallies gone. One face, 420 px (360 at 720), bareheaded, other clothes. At a supper the others sit beside it at 170. Somebody who hardly knows you begins as in the hall, and you see the change |
+| `road` | meeting, venue `road` | as `close`, outdoors. The weather stands in words |
+| `letter` | meeting, venue `letter` | the words, who wrote them, the day written and the day it came. No face. *Answer, Put it down* |
+| `run` | *Let time run*, a journey, or an act that takes a quiet week | the map alone moves, six days a second, and one day a second for two days after a line that nobody speaks is sewn under *Meanwhile*. *Stop* has the focus |
+| `woken` | `view.woken` is set | `hall` with the doorkeeper, the news, the day it came, *Let me sleep* |
+| `midwinter` | `view.pause` is set | accounts read by whoever counted, open promises, who came and who went. *Go on*, or *Put out the lamp*, which returns to `title` |
+| `muster` | `scene.kind` is `muster` | standards in a row, men as claims, a gap and a name for each who is missing |
+| `eve` | field, phase `eve` | four watches. The ground, the parts and the reserve, each with a captain and one sentence, where you will stand. Last year's plan, or the oldest captain's, is filled in |
+| `field` | field, phase `day` | section 7 |
+| `after` | field, phase `after` | three breaths, six places to be, who is at each |
+| `tent` | `view.captive` is set | a close room in another's camp, your map as it was that day, visitors, the few verbs left |
+| `last-words` | end stage | the whole cloth, a field of 54 characters on three lines of 18, which takes only what the stitched alphabet has. *Sew this* (`name`), *Leave it to her* |
+| `they-come` | end stage | one person at a time, what they say, and *sewed, mended, cut, unpicked* or *stood there*, in words and on the cloth. *Let the next one in* (`wait`) |
+| `years-after` | end stage | the map running, a picture every few years, *Stop, Go on* |
+| `the-back` | end stage | section 9 |
+
+| Leaf | Opened by | What is on it |
+|---|---|---|
+| `place` | the map or *Places* | whose it is, who says so, when. Holder and voice if known. Roads in days. *Go, Send somebody, Begin something here* |
+| `matter` | its mark on the map | what is wanted, by whom, how long it can wait and who says so, who is nearest. *Go, Send somebody, Leave it*. A call from the power over you, an ally or a league is a matter too: how many men, by when, what for. *Promise it, Offer less, Refuse, Leave it* |
+| `person` | any face or name | where they were last known to be, what they said, what others said and where they knew them, promises between you, notebook, verbs. With the doorkeeper, your three standing words. From year 12, *Give them your place* (`appoint` with your own post) |
+| `sentence` | a verb that binds or sends | section 4 |
+| `begun` | *What you began* | your undertakings (`View.begun`), at most three: what you want, before whom you said it, who is in charge, what it still needs, the last word with its date. *Begin something, Give it up* (an `order` with the aim `leave`, to whoever is in charge) |
+| `places`, `people` | foot | the same as lists, nearest first and last seen first |
+| `corner` | a picture in the hem | section 9 |
+| `notebook` | foot, person | the four lines of PLAN.md 2.4 for each person, three entries to a line. *Keep* beside spoken words puts them there. Nothing is ever confirmed |
+| `guess` | beside commit | 120 characters. Offered for promise, swear, threaten, refuse, judge, appoint, dismiss, share, yield |
+| `said` | foot, *Earlier lines* | the ledger, one search field, filters for promised, threatened, dated, meanwhile, left alone |
+| `settings` | foot | text size (three), motion, music, sounds, plain view, *Keep a copy, Open a copy* |
+| `report` | foot, error | section 11 |
+
+An interrupted act stands first among the verbs as *Go on with it*. When the base changes, the open leaf closes and its draft is kept. Over `run`, `they-come` and `years-after` only `report` opens.
+
+## 4. The sentence builder
+
+### How it draws itself
+
+It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` copied from the form. No verb has code of its own.
+
+1. The sentence stands on top as running text, 20 px. Each part in it is a button.
+2. Only parts in `Form.parts` are drawn, in the order of the table. A part the form lacks is not a gap.
+3. An open part is a dashed line with small words: `______ by when`. Its name in the page is "By when, left open". It is never red, counted or called missing.
+4. Choosing a part lists its values below. The first is always *Leave it open*.
+5. Offer, promise, threaten and swear add two lists, *I give* (`goals.give`) and *I want* (`goals.want`), up to three on each side. A stock has a field for the amount (`Goal.n`).
+6. Tell adds *I say that* (`goals.claim`). Beside each stands what you have been told about it, or "Nobody has told you this." Either can be said.
+
+| Part | Question | Reads as | Values from |
+|---|---|---|---|
+| `to` | Who? | *Dorrem,* | `Form.to` |
+| `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about` |
+| `at` | Where? | *at Cold Kitchen* | known places |
+| `by` | By when? | *before the ford closes* | pegs, then 3, 7, 14, 30 days |
+| `means` | With what? | *with forty hands* | `Form.means` as ceilings |
+| `doNot` | One thing not to do | *Do not cross the river.* | `Form.nots` |
+| `ifThen` | One "if" | *If they come by the ford, come back.* | `goals.sign`, `Form.aims` |
+| `tellMe` | When will you hear? | *Tell me when it changes.* | three values |
+| `why` | What is it for? | *It is for the winter bread.* | `goals.why` |
+
+**Beginning something.** An undertaking is an `order` with your wish in `want`, the person in charge in `to` and at least one hearer in `before`. *Begin something* lists the order forms that have `goals.want`. While three are running those forms are blocked, and the reason names the three.
+
+### Price and hearers
+
+Above the commit button stand plain lines that hold only what is certain.
+
+- **Time.** "Said in passing. Takes no time." Once *do not*, *if* or *why* is filled the price becomes `Form.full`: "Explained properly. Takes the afternoon." Those parts say so before anything is picked. Going to somebody: "Takes the rest of the morning, however short the talk." In a quiet week: "Takes this week's free evening. Seven days go by." The lamp shows a notch where it would stand, and the strip a hatched bar over the days used, with the pegs still readable beneath.
+- **What leaves you.** "Forty hands. The seat beside Ulpet would be empty. By the road you know, there on the 12th." A letter: "One rider, back on the 16th. Two would be left." A second letter to the same place, written before time moves on: "Goes with the same rider."
+- **Who hears.** "Dorrem hears this, and so do the four at the table." Or: "Nobody else hears it."
+- **What else is certain** (`Form.also`). What you promised about this before. "You lose tomorrow morning", when a night is worked through.
+
+What must not stand there is in section 15.
+
+### Commit and undo
+
+- The commit button names the deed: *Say it, Send it, Swear it before these four, Go.* Nothing asks "are you sure", except starting a new reign over a running one. Giving away your place has the line "Your reign ends here."
+- Before commit every change can be undone (*Undo*, Ctrl+Z). Closing the leaf keeps the draft, one for each person, and marks them: "A sentence for Dorrem, not said yet."
+- If somebody died or a place closed since, that part is open again and a line says what went.
+- After commit nothing is undone, and a second press does nothing. *Send after him* stands on the person while the message is on the road.
+
+**Keyboard.** Tab moves between parts. Enter opens the values, arrows move in them, a letter jumps, Enter picks and returns. Backspace leaves a part open. Commit comes last and acts only when it has the focus.
+
+### Showing a plan to the table
+
+*Show this to the table* stands beside commit when a `show` form exists. It takes a breath. The act has `to` the seated, `about` the person who would carry the plan, and `say` the draft (`give` and `want` for an offer). The bearings are also listed as text: "Dorrem leans in. Ulpet has her eyes shut." The draft can still be committed, changed or dropped, and keeps the line "They have seen this." Screens never adds the faces up.
+
+### Worked example
+
+The first night of section 5, at Eel Weir. Sixty farm people stand outside the gate in the frost, and Dorrem, the gate captain, opens only on an order. The player opens Nessit, who holds the lamp, and picks *Order*. The form has `aims: ['open', 'find-out', 'decide-yourself']`, `parts: ['aim', 'about', 'means', 'doNot', 'tellMe']`, `costs: 0`, `full: 235`, `seenBy: []`.
+
+The leaf reads: *Nessit, open the gate to them. `______ with what`. `______ one thing not to do`. Tell me when it is done.* Below: "Said in passing. Takes no time." Nessit: "Then you sit here without a lamp until I am back." "Nobody else hears it." Explaining would take half the night, so the player leaves both open and presses *Say it*:
+
+```ts
+{ by: 'p:you', verb: 'order', to: ['p:nessit'], venue: 'table', at: 'l:eel-weir', before: [], about: 'l:eel-weir/gate',
+  say: { aim: 'open', about: 'l:eel-weir/gate', at: null, by: null, means: { stock: {}, bands: [], people: [] },
+         doNot: null, ifThen: null, tellMe: 'when-done', why: null, left: ['means', 'doNot'] },
+  give: [], want: [], until: null }
+```
+
+`left` names only parts the form offered. `mind.fill` supplies them from who Nessit is. Nobody had said where sixty people should sleep. When she is back a line stands under *Meanwhile*: "They're in. Ulpet's barn, and her beans. I said you would make it good. Was that right?" *Why?* opens: "I asked at her door and her son had the key. You had not said what I could use." *What was said* now holds a promise made in your name. An open gate is sewn on the hem. After midwinter its corner lifts to show your sentence with two gaps, and Nessit's words beside them.
+
+## 5. The first night, step by step
+
+Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9, and the screen must work with any deal. One comes to you at dawn. The other two close at 02:00, so you can be at one of them. Each has a place, a line from the lamp-bearer, somebody nearest, and a person who can be met before others and then alone.
+
+| | Clock | On the screen | Learned |
+|---|---|---|---|
+| 1 | 22:00 | `woken`, by nobody yet. Black. *The world moves when you do.* (plan) Hammering, a voice in text. *Open the door, Ask who it is* | Nothing hurries me |
+| 2 | one breath | `name`: a lamp, one face, how the old warden went and who chose you. She needs a name to shout | People tell me things |
+| 3 | 22:05 | `map`, as far as she describes it, three marks with her lines, a strip that ends at dawn | I know what I am told |
+| 4 | free | A mark's leaf. *Go, Send Nessit, Leave it to the cook* | Three of them, one of me |
+| 5 | free | If sending, a sentence with two or three open parts. She takes the lamp | I may leave things open |
+| 6 | breaths | `hall`: whoever you went to, their people behind them. Ask, tell, order, promise, offer, *Take him aside* | He will not stand there for ever |
+| 7 | breaths | `close`: the same person. At the second breath, or the first straight answer, posture and words change | He is different alone |
+| 8 | to 02:00 | You leave, and the lamp drops by half the night. *Meanwhile* lines from elsewhere, each with *Why?* | The rest goes on without me |
+| 9 | 02:00 | What you sent comes back, done their way. *Why?* or an answer | They filled my gap |
+| 10 | free | The mark of whoever comes at dawn, with three offers, each for the rest of the night: *See somebody who knows them, Ask a family for people, Sleep until they come* | I can prepare |
+| 11 | 06:00, breaths | `hall` at dawn, one verb a breath. Behind you stand exactly those the night left you, by name. It counts how many | What I did is what I have |
+| 12 | one breath | Whoever chose you asks before everyone what you came for. Four to six answers from `goals.give`, or *I will say when I know*. The answer is a `promise` to them without a date, open under *What was said* until the reign ends | I said it, and they heard |
+| 13 | to 10:00 | Early morning. One act fits before you must sleep, or you sleep now | A night is paid for |
+| 14 | 14:00 | "You slept. It is past midday." What you did not go to walks in as a person and asks for nothing | Not going was something I did |
+| 15 | days | *Let time run*, with two or three things to wait for, *Stop* | Weeks can pass |
+| 16 | two weeks on | `woken` for a letter that has lain here for days. *Why now?*, read, answer her | Somebody decides what reaches me |
+
+- *Leave it* sends no act. It folds the mark and says "The cook is nearest. Nobody has told her anything." Sending word why is an act, offered there and for three days after.
+- *Go* on a mark in your own town is a `see` at that spot: "This will take half the night." The matter does not close while you are in that meeting.
+- A player who goes nowhere meets steps 6 and 7 at dawn. While Nessit is away her lines stop, and a peg says when she is expected.
+- Step 16 is certain only in the first reign played in this browser (`Setup.first`). The browser also keeps `Setup.lastNight`, so no demand comes twice running.
+
+### The worked night
+
+*Computed with the rules of time-and-trouble.md and [people.md](people.md). The codes are for builders.*
+
+- `shut-gate` (a person, 02:00): Dorrem keeps sixty farm people outside in the frost.
+- `cellar` (a word, 02:00): the ferrymen caught a man on the bank and want him to pay for the drowning now. The old warden had given his word that nobody is punished unheard.
+- `far-bank` (a place, dawn): Drusk of Tave means to bring his herds across at first light.
+
+| Clock | What the player does, and what the rules say | On the screen |
+|---|---|---|
+| 22:00 | Opens, gives a name. Nessit, ESE-HNCD, holds the lamp and keeps the door | "Forty horses across the river. Why aren't they drinking?" |
+| 22:05 | Sends Nessit to the gate, free. Sum 0, and an errand of the house: `usual`. Opening takes 60 minutes. Her type fills *with what*: the least, the rest borrowed | she takes the lamp |
+| 22:05 | Goes to the cellar. Oddoc, LII-NHDC, speaks for the ferrymen. Patience 3, and 1 for N: 4 | `hall`, his men behind him. "Six of us carried the warden out of the water. This one had his cloak." |
+| 22:05 | Offers: the man is heard before everybody on the 4th, and nobody touches him till then. Oddoc would settle for that, +1. He fears to give way before his men, −1, and six stand behind him and nobody behind you, −1. Sum −1: `refuses`. Your first straight answer costs no patience | "They carried him. You tell them to wait." His face does not move |
+| 22:10 | Takes him aside. Patience 3. He hardly knows you, so N still answers | `close`, on the cellar stair. The same face |
+| 22:15 | Offers the same. None of his men are there: +1, `own-way`. Patience 2. It is the second breath, and H answers. The ban is his type's: he always adds one | he has moved closer. "Could he stay under our roof till then? And nobody of yours talks to him?" |
+| 22:20 | Asks how the warden came to drown. A silence about his own mistake, rung 3, one better because he hardly hides bad news. At 2 he tells if asked alone. Patience 1 | "The small boat leaks. I knew, and I lent it to him. Will that have to be said aloud?" He looks at the door |
+| 22:25 | Lets him go. The rest of the watch is gone. The offer is a vow, due on the 4th | the lamp drops, and a peg stands on the 4th |
+| 02:00 | The gate has been open since 23:05. Ulpet has heard who sleeps in her barn. It was asked for, and Nessit promised to make it good, so it leaves no injury | Nessit's line, as in section 4 |
+| 02:00 | Goes to Ulpet, ESI-CNDH, head of one family, for people. Sum 0, and no errand of hers: `asks-for`. Promises her beans back before the sowing: +1, `own-way`. The night is gone | "Thirty. They stand in the yard and not on the bank." |
+| 06:00 | Offers Drusk, SEE-DNCH, the ford by tens and in daylight, for two horses. Patience 4, the least on this night. His want, +1. Thirty-two behind you, forty behind him: neither has half as many more. Sum 1: `own-way`. Alone you would get 0, and he would ask for the ford for good, without a toll | Ulpet, thirty of hers, Nessit. "First ten now. The last are over by noon." |
+| 06:05 | Answers the heads of both families, Ulpet and Harket: nobody takes this place. Then sleeps. The second night watch was worked, so the one from 10:00 is lost | the same yard. Ulpet looks at Drusk |
+| 14:00 | Dorrem, LSI-DCNH, waited for you and got Nessit. Unless a reason reaches him within three days it counts −1, with load 2 and no injury | he walks in. "Gate's open. Sixty in, one of them carried. I shut it at dusk." |
+| the 17th | A letter came from upriver on the 7th. To Nessit it touched a date of yours, 2, and she wakes for 3. H holds it 10 days | `woken`. "It came on the 7th. You were asleep for once. Should I have?" |
+
+## 6. How new things enter
+
+An element appears in its final place when its View field first holds something, and stays. Nothing is marked as new. Somebody speaks of the thing at the same moment, which Tempo and Voice supply.
+
+| Entered by (plan) | What appears |
+|---|---|
+| First night | map, marks, lamp, strip, sentence with few parts |
+| First weeks | door, *Let time run*, the quiet week's one evening, *People*. Seats, each once you have met whoever holds it: five belong to the old household, and Nessit's is the first. *What was said*, with the first vow. Bridles, with the first letter sent |
+| First season | tallies as they are counted, moving seats, *Show this to the table*, guess, *What you began*. Notebook, once two others have described somebody. A nearby town changes its ruler, and somebody who was there says why |
+| First year | muster, eve, field. *If* and bands among the parts, with the first eve. Lifting a corner, with the first midwinter |
+| Years 2 to 4 | a second place's holder |
+| Later | thread pulled out along roads, several by-names |
+
+## 7. The field
+
+The map gives way to the ground as seen from where you stand. Left, middle, right and reserve are four large buttons, or front and reserve on a small field, where *Loose* asks whether they go into the front or round the left or the right side. A part in sight is described by its stance: standing straight, leaning, bunching, leaking from the back, running. A part out of sight says so and gives the last word you had: "The right cannot be seen from here. A breath ago: standing."
+
+Below are **one** rider with his news, the riders left as a word, and the acts in `can`. One act, then everybody moves. Opening a part shows the sentence its captain was given. Weight, nerve and odds never appear. After the last breath *Ask what happened* gives one line from somebody who was there.
+
+## 8. Refusals, setbacks and "Why?"
+
+| Case | What the screen does |
+|---|---|
+| **Somebody refuses** | The first reason is already in the refusal. *Why?* beside it is an `ask`, costs a breath, and is answered or met with silence |
+| **Something went wrong elsewhere** | *Why?* beside the report opens the teller's reason (`because`), free |
+| **The teller does not know** | *Why?* names who might (`Line.couldSay`): "Nessit does not know. Dorrem was there, and he is at the mill." |
+| **Something was held back** | The line says by whom, since when, and their reason. The two signs still stand under *Meanwhile* |
+| **It cannot be done now** | The verb stays with its reason from `blocked`: "The pass is shut until the thaw, says Ulpet." "All four riders are out. One is back on the 14th." No grey control stands without a sentence |
+
+A *Why?* that opens nothing is a fault.
+
+## 9. Looking back
+
+- **A picture** in the hem opens at 420 px with caption, date and place.
+- **The corner.** Every picture is *finished* at the first midwinter after the deed, all alike, so an unfinished one betrays nothing. The back is true: up to three reasons, each with whoever knew it. A reason still hidden is absent, and so is a lie you were told. Every back ends with the same words, *This is what has come out*.
+- **The guess** is laid beside the first line that answers the act (`Line.act`): what you wrote, what they did, why. No mark is given.
+- **An unpicked seam** stands in the hem at each date in `Save.opened`. The View does not know of it: Screens hands the dates to Cloth with the pictures.
+- **At the end** `the-back` shows the cloth reversed, every picture a button, everything hidden now there, each person's code beside their name, and the code you came nearest to. Codes appear on no other screen.
+
+## 10. Empty, slow and broken
+
+| State | What is shown |
+|---|---|
+| empty seat, uncounted tally | a stool, "Nobody sits here"; bare oak |
+| no marks | the map and *Let time run*, without a suggestion |
+| empty ledger, notebook, search, `begun` | "Nothing has been promised yet." "You have written nothing about her." "Nobody said that." "You have begun nothing." |
+| you are away, or have lost your seat | the stools hold whoever is with you. The door is bare: "Nessit keeps it, two days from here." |
+| the world moves for over 200 ms | the needle on the strip, and "Day 14" |
+| over 10 s | "This is taking too long." *Keep waiting, Report* |
+| canvas, face or sound fails | that region falls to its plain view |
+| rules fail, or `can` is empty | the last good View stays. "Something broke in the game. It was not the story." *Take back the last thing, Go back to midwinter, Report* |
+
+## 11. Rules for every pair of eyes and hands
+
+**Motion.** The needle sews a result in 4 seconds at most, and a wave in 5.5. The new page is complete and clickable from the first frame, words included. Any key or click ends the sewing and still does what it aimed at. Faces blink every 3 to 7 seconds and the lamp flickers. With reduced motion (system or setting) all of it stops, and `run` steps by ten days. Nothing slides, bounces, glows or fades in.
+
+**Operating**
+
+- Every control is a real `button`, `a` or `input`, with a name that makes sense alone: "Go to the cellar".
+- All words are text in the page, sewn captions included. Canvases are hidden from screen readers.
+- Every place, person and peg is also in a list. Nothing needs dragging: *Move*, then a seat.
+- Nothing is told only by colour, sound or movement. What pointing shows, focus shows too.
+- New lines go to a polite live region. Focus goes to the heading of a new base, and back to its opener when a leaf closes.
+- Reading text is 18 px, never under 17, labels never under 14, contrast at least 4.5 to 1.
+- Below 1280 x 720 the page scrolls.
+- Keys: 1 to 7 seats, M places, D door, T let time run, N notebook, L what was said, B what you began, F6 next region, Esc close. They are off in text fields, and none commits an act.
+
+**Settled.** `<html data-settled="true">` means no act running, no sewing, fonts loaded, visible map drawn. Blinking does not count. It turns `false` at the instant of a commit.
+
+**Report** is on every state, errors included. It asks "What happened? What did you expect?" and makes one file: the `Save` with its desk, the last 200 clicks and keys with control names, state id, View hash, window size, browser, last error. It is offered as a download and as text to copy. Nothing is sent anywhere.
+
+## 12. `tools/play`
+
+One file, `play`, owned by Proving. It serves the frozen build beside it on a local port and drives the container's browser through Playwright. The browser stays open between commands. Nothing prints source, ids or `data-` attributes.
+
+| Command | Does |
+|---|---|
+| `help` | prints this table, and nothing about the game |
+| `open [--as name] [--size 1440x900] [--save file] [--still] [--frame]` | starts, at 1280 x 720 unless told. `--still`: reduced motion. `--frame`: inside a frame without downloads, dialogs or storage |
+| `look`, `read [region]` | saves a picture and prints its path; prints headings, lines and numbered controls |
+| `click <number or "name">` | clicks, prints what changed. If two controls share a name, lists both |
+| `type "text"`, `key <Key> [times]` | types or presses, prints what has the focus |
+| `wait [seconds]` | until settled, at most 30 s. `click`, `type` and `key` do so by themselves |
+| `note "text"` | keeps the tester's words with the state, the date in the game and the minutes played |
+| `report "text"` | uses the page's own Report, prints the file's path |
+| `done` | asks for a last note, closes, prints the transcript's path |
+
+```
+$ ./play open --as tester-3
+Build 0.1.7, 1280 x 720. Settled.
+$ ./play read map
+  Nessit: "The ferrymen caught a man. They have him in the cellar."
+  [4] The gate   [5] The cellar   [6] The far bank
+$ ./play report "I cannot tell whether he is waiting for me"
+Saved: /mnt/project-files/play/reports/0.1.7/tester-3/r-0007.json
+```
+
+Reports, notes, pictures and transcripts all go to `/mnt/project-files/play/reports/<build>/<tester>/`.
+
+## 13. Saves
+
+- **One running reign,** written after every act and every change on the desk (drafts, notes, guesses, settings, what has entered), before the sewing starts. There is no save button. *Go on* returns to the same View and draft.
+- A snapshot from each midwinter lets a late reign load in 3 seconds. If a new build replays to another hash, play goes on from the snapshot and the next report says so.
+- **Stopping a run** stores the day reached as the act's `until`, so the replay is exact.
+- **Two stores.** Browser storage holds everything. Where the page has a database of its own, seed, setup and acts go there too, after every midwinter and whenever the page is hidden. The newer one wins. If neither works, `title` and `midwinter` say "This browser will not keep your reign. Keep a copy of it."
+- ***Keep a copy*** gives a file and the same text. ***Open a copy*** takes either, which is also how testers get prepared saves. A copy older than the running reign may be opened. It says "Your reign goes on from this day, and the cloth will show it", and waits for one more press. The date goes into `Save.opened`, and nothing else changes.
+- **Two windows:** the one opened last carries on. The other offers *Bring it back here*.
+
+## 14. Budgets
+
+| Measure | Limit |
+|---|---|
+| Download before the first night | 6 MB, with script 700 KB packed and fonts 300 KB |
+| Opening to step 1 | 3 s |
+| A click to a visible change / an act answered by the worker | 100 ms / 300 ms |
+| Whole map / one change on it (plan) | 2 s / 100 ms |
+| One face drawn, then kept | 80 ms |
+| A month in `run` (plan) | 5 s, at 30 pictures a second |
+| The View in year 15 / memory after 8 hours | 300 KB / 400 MB |
+
+## 15. Words in the interface
+
+- Buttons begin with a verb and name their object. Headings are places or people.
+- The game's voice gives places, dates and quantities with their source. It never judges, warns or advises.
+- Time is said as the day: "takes the morning", "until dusk", "half the night". The interface never says *watch* (as a time), *breath, gear, knot, affair, undertaking, demand, tie, load, nerve, venue, base* or *leaf*, and names nothing that [things.md](../taste/things.md) leaves out.
+- British spelling, no exclamation marks, no abbreviations. An error says what happened and what can be done.
+- Two known people with one name both carry a place or a trade.
+
+**The interface must not show:** a code, type, name of a relation or trait word (except on `the-back`, codes only); load, nerve or patience as a number; a figure for loyalty or trust; how near somebody lets you; a list of ties; before an act, how anyone will take it, a chance that they agree, or that a date will be missed, a promise broken or a limit heard as distrust; anybody's plan; which matter counts most; who suits a post; that somebody lied; that something is being held back; the length of the reign; a score; a figure without its source. The kernel keeps these out of the View, and Screens must not rebuild them, for example by counting nods.
+
+## 16. What Screens reads and writes
+
+The calls are written out in `packages/contracts/uses/screens.ts`.
+
+- **One price per `Form`.** People who cost the same stand in one form, and `arrives` gives each their own date. Where a verb has two prices, `can` holds two forms.
+- **`Kernel.run`** hands over one View a day. The worker posts it, waits for one `setTimeout(0)`, and sends in whether *Stop* was pressed.
+
+## 17. Order of building, cheapest proof first
+
+Strangers here are helpers that Proving starts, each used once.
+
+1. **Plain view of a canned View.** *Proof:* a stranger clicks through a canned first night on text alone and says what uses up time.
+2. **The builder from ten canned forms:** order, offer, promise, see, go, appoint, seat, show, wait, a captain's sentence. *Proof:* the right `Act` for each, by keyboard.
+3. **Hall against close,** in grey shapes. *Proof:* a stranger shown both without words says which is private.
+4. Regions at both sizes, needle, settled, report file.
+5. The kernel behind it in the worker: saves, run, stop, woken, riders, the quiet week.
+6. *Why?*, ledger, notebook, guess, corner, undertakings, a call from above.
+7. Muster, eve, field, after, midwinter, tent, then the end.
+
+`?canned=<name>` opens a canned View from `packages/contracts/canned/<name>.ts` in development builds. The twelve: `night-door, night-map, cellar-hall, cellar-close, dawn, woken, supper, late-winter-no-grain, muster, battle-breath-four, wave, they-come`. The first six come from the worked night.
+
+**Not to be built either:** a phone layout, changeable keys, a second save, a map of past years, typed orders, a judgement on the year, a sandglass, a gallery of old reigns.
+
+## 18. Accepted when
+
+1. The first-night test of PLAN.md 2.12 passes with five different deals. After the first year six of ten can say why one town obeys them.
+2. The first year can be played by keyboard alone, and in the plain view alone.
+3. At 1280 x 720 and the largest text, no control is covered or cut in any canned view.
+4. Every `Form` met in 60 monkey campaigns is drawn and gives an `Act` the kernel accepts.
+5. Unless somebody interrupted, the time, stocks, riders and hearers shown before an act match what the rules did.
+6. Every *Why?* opens a line or a name.
+7. Before the end, 200 random pages hold no code pattern, trait word or raw line key, and `words.ts` holds no barred word of section 15.
+8. No two controls on a page share a name.
+9. A click during sewing acts on what is visible, and the page settles within 6 s of any act outside `run`.
+10. Closing at 50 random moments and returning gives the same View hash and draft.
+11. With storage off, a year can be played, kept as text and opened again, also inside a frame without downloads or dialogs.
+12. A report from any state replays to the same View hash.
+13. An error thrown on purpose in any package leaves the game playable, and with reduced motion nothing moves outside `run`.
+14. The budgets hold on saves from years 3, 8 and 15.
+15. From prepared saves, by clicks alone, a tester reaches every base and leaf of section 3, begins an undertaking, runs out of riders, spends a quiet week, answers a call from above, opens an old copy and receives every visitor at the end.

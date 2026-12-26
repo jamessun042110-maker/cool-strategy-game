@@ -1,0 +1,3 @@
+- **Who:** any worker who searched the web for this project writes a note here, and everybody looks through these notes before searching.
+- **How:** one file for each question, `<topic>-<team>.md`, at most 40 lines: the question, what you found in your own words, the links with their date, and the licence of anything we may use. Add to a note that exists before you start another.
+- **Never:** a person's name, the project or anything private in a search or a note, and no text or picture copied from a page.

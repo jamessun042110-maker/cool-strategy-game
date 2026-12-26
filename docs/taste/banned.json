@@ -1,0 +1,270 @@
+{
+  "about": "Taste owns this file. Harbour's script reads words, patterns, paths and counts. People read looks. 'result' is 'fail' (the gate refuses) or 'look' (the editor decides). Words match whole words in any case, plurals with s included. Patterns are JavaScript regular expressions. 'share': the result applies only when more than that share of a family matches.",
+  "version": 1,
+  "words": [
+    {
+      "id": "trait",
+      "in": ["content/**", "packages/*/src/**", "apps/game/src/words.ts"],
+      "result": "fail",
+      "why": "A trait word tells the player what to think of somebody. Show what they did.",
+      "list": ["determined", "chaotic", "ambitious", "loyal", "stubborn", "ruthless", "wise", "brave", "cunning", "charismatic"]
+    },
+    {
+      "id": "stock-phrase",
+      "in": ["content/**"],
+      "result": "fail",
+      "why": "Costume-drama and machine prose. Nobody in particular says this.",
+      "list": ["my lord", "mark my words", "winds of change", "tapestry", "testament to", "whispers", "delicate balance", "fragile peace"]
+    },
+    {
+      "id": "stock-name",
+      "in": ["content/world/**", "content/lines/**"],
+      "result": "fail",
+      "why": "Names every fantasy text uses, or a famous character of another game.",
+      "list": ["Elara", "Kael", "Lyra", "Thorne", "Voss", "Aldric", "Harrek"]
+    },
+    {
+      "id": "not-here",
+      "in": ["content/**", "apps/game/src/words.ts"],
+      "result": "fail",
+      "why": "docs/taste/things.md says this does not exist in the world.",
+      "list": ["stirrup", "plate armour", "castle", "knight", "baron", "chimney", "window glass", "window pane", "stove", "clock", "o'clock", "spinning wheel", "button", "shirt", "jacket", "flat cap", "pocket", "spectacles", "paper", "book", "printed", "coin", "bank account", "uniform", "catapult", "gunpowder", "cannon", "compass", "potato", "potatoes", "maize", "tomato", "tomatoes", "sugar", "coffee", "tobacco"]
+    },
+    {
+      "id": "rank",
+      "in": ["content/**", "apps/game/src/words.ts"],
+      "result": "fail",
+      "why": "There are no army ranks. Say whom somebody leads. 'Captain' is kept on purpose.",
+      "list": ["ensign", "corporal", "sergeant", "lieutenant", "colonel", "wing commander", "spymaster"]
+    },
+    {
+      "id": "later-word",
+      "in": ["content/**", "apps/game/src/words.ts"],
+      "result": "look",
+      "why": "Has an innocent meaning, but usually brings in an office, a shop or a later century.",
+      "list": ["firm", "form", "column", "cap", "minute", "hour", "tea", "police", "general", "quartermaster", "engineer", "factor", "okay", "percent"]
+    },
+    {
+      "id": "owned",
+      "in": ["content/**", "apps/game/src/words.ts"],
+      "result": "fail",
+      "why": "Nobody in this world is owned, and no line hints at it.",
+      "list": ["slave", "slavery", "serf", "thrall", "bondsman"]
+    },
+    {
+      "id": "motif",
+      "in": ["content/motifs/**"],
+      "result": "fail",
+      "why": "The furniture of every old-time game.",
+      "list": ["scroll", "parchment", "wax seal", "laurel", "compass", "crossed swords", "skull"]
+    },
+    {
+      "id": "margin-animal",
+      "in": ["content/motifs/margin/**"],
+      "result": "fail",
+      "why": "Small animals that comment from the margin belong to the Bayeux embroidery. The child sews people as objects.",
+      "list": ["mouse", "mice", "rat", "cat", "dog", "fox", "wolf", "bear", "hare", "rabbit", "bird", "crow", "goose", "hen", "duck", "owl", "horse", "goat", "sheep", "pig", "ox", "cow", "fish", "eel", "frog", "snake", "bee"]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "colour",
+      "pattern": "#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\\b|\\b(?:rgb|hsl)a?\\(",
+      "flags": "i",
+      "in": ["packages/**", "apps/**", "content/**"],
+      "except": ["packages/cloth/palette.json"],
+      "result": "fail",
+      "why": "Every colour is a thread in palette.json."
+    },
+    {
+      "id": "gradient",
+      "pattern": "(?:linear|radial|conic)-gradient\\(|create(?:Linear|Radial|Conic)Gradient\\(",
+      "flags": "",
+      "in": ["packages/**", "apps/**"],
+      "except": ["apps/game/src/lamp*", "apps/game/src/table/lamp*"],
+      "result": "fail",
+      "why": "Thread has no gradients. Only the lamp has light."
+    },
+    {
+      "id": "effect",
+      "pattern": "box-?shadow|text-?shadow|\\bblur\\(",
+      "flags": "i",
+      "in": ["packages/**", "apps/**"],
+      "result": "fail",
+      "why": "Glow and drop shadow belong to web pages, not to cloth on a table."
+    },
+    {
+      "id": "round-corner",
+      "pattern": "border-?radius[\"']?\\s*:\\s*[\"'`]?(?:[3-9]|\\d{2,})",
+      "flags": "i",
+      "in": ["packages/**", "apps/**"],
+      "result": "fail",
+      "why": "Over 2 px a sheet of birch turns into an app card."
+    },
+    {
+      "id": "emoji",
+      "pattern": "\\p{Extended_Pictographic}",
+      "flags": "u",
+      "in": ["packages/**", "apps/**", "content/**"],
+      "result": "fail",
+      "why": "One hand draws everything, and it is the stitcher."
+    },
+    {
+      "id": "drawing",
+      "pattern": "\\b(?:lineTo|arc|arcTo|bezierCurveTo|quadraticCurveTo)\\(|<svg\\b",
+      "flags": "",
+      "in": ["packages/**", "apps/**"],
+      "except": ["packages/cloth/**"],
+      "result": "fail",
+      "why": "Nothing outside the cloth package draws a line."
+    },
+    {
+      "id": "font",
+      "pattern": "font-?family[\"']?\\s*:(?!\\s*[\"'`]*\\s*(?:Vollkorn|Alegreya Sans|inherit|var\\())",
+      "flags": "i",
+      "in": ["packages/**", "apps/**"],
+      "result": "fail",
+      "why": "Two faces are chosen in look-sound-words.md, section 4."
+    },
+    {
+      "id": "dash",
+      "pattern": "\\u2014",
+      "flags": "",
+      "in": ["content/**", "apps/game/src/words.ts"],
+      "result": "fail",
+      "why": "The best-known mark of machine prose, and nobody speaks one."
+    },
+    {
+      "id": "name-apostrophe",
+      "pattern": "\"name\"\\s*:\\s*\"[^\"]*[a-z]['\\u2019](?!s\\b)[^\"]*\"",
+      "flags": "i",
+      "in": ["content/world/**"],
+      "result": "fail",
+      "why": "An apostrophe inside a name is a fantasy habit. The s of possession in a place name is fine."
+    },
+    {
+      "id": "name-ending",
+      "pattern": "\\b[A-Z][a-z]+(?:oria|heim|dor)\\b",
+      "flags": "",
+      "in": ["content/world/**", "content/lines/**"],
+      "result": "fail",
+      "why": "Endings of borrowed fantasy countries."
+    },
+    {
+      "id": "guild-street",
+      "pattern": "\\b[A-Z][a-z]+(?:er|or|th)s?['\\u2019]?s? (?:Row|Street|Lane)\\b",
+      "flags": "",
+      "in": ["content/**"],
+      "result": "fail",
+      "why": "Streets named after guilds make an English market town. Say 'the lower lane'."
+    },
+    {
+      "id": "calendar",
+      "pattern": "\\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\\b|\\b(?:January|February|April|June|July|August|September|October|November|December)\\b",
+      "flags": "",
+      "in": ["content/**"],
+      "result": "fail",
+      "why": "People say 'the ninth' or 'after the hay'. May and March are left out because they are also other words."
+    },
+    {
+      "id": "caption-here",
+      "pattern": "^HERE\\b",
+      "flags": "",
+      "in": ["content/lines/captions/**"],
+      "result": "fail",
+      "why": "The best-known habit of the Bayeux embroidery."
+    },
+    {
+      "id": "caption-two-sentences",
+      "pattern": "[.?!]\\s+\\S",
+      "flags": "",
+      "in": ["content/lines/captions/**"],
+      "share": 0.34,
+      "result": "look",
+      "why": "A second short sentence in every caption becomes a tic."
+    },
+    {
+      "id": "capper",
+      "pattern": "[.?!][\"'\\u2019\\u201d]?\\s+(?:[^\\s.?!]+\\s+){0,7}[^\\s.?!]+[.?!][\"'\\u2019\\u201d]?$",
+      "flags": "",
+      "in": ["content/lines/**"],
+      "except": ["content/lines/captions/**"],
+      "share": 0.25,
+      "result": "look",
+      "why": "Something is set up and then capped with a short dry sentence of eight words or fewer. One line in four may do it."
+    },
+    {
+      "id": "turn",
+      "pattern": "\\bnot [^.]{1,40}, but\\b",
+      "flags": "i",
+      "in": ["content/**"],
+      "result": "look",
+      "why": "'Not this, but that' is a habit of machine prose."
+    },
+    {
+      "id": "threes",
+      "pattern": "\\b\\w+, \\w+,? and \\w+\\b",
+      "flags": "i",
+      "in": ["content/**"],
+      "result": "look",
+      "why": "Lists of three sound written."
+    },
+    {
+      "id": "moral",
+      "pattern": "(?:^|[.?!]\\s+)(?:Sometimes|In the end|That is what|That's what)\\b[^.?!]*[.?!]$",
+      "flags": "",
+      "in": ["content/**"],
+      "result": "look",
+      "why": "The last sentence explains what the line was about."
+    },
+    {
+      "id": "report-word",
+      "pattern": "\\bin the return\\b|\\bcount(?:ing)? (?:your|the) change\\b",
+      "flags": "i",
+      "in": ["content/**"],
+      "result": "fail",
+      "why": "An office and a shop. Say 'on the tablet' or 'weighing a gift'."
+    },
+    {
+      "id": "people-as-goods",
+      "pattern": "\\b(?:buy|bought|sell|sold) (?:him|her|the (?:girl|boy|man|woman|child|children|prisoners?|captives?))\\b",
+      "flags": "i",
+      "in": ["content/**"],
+      "result": "look",
+      "why": "Nobody is bought or sold. 'Her goat' is innocent."
+    }
+  ],
+  "paths": [
+    {
+      "id": "picture-file",
+      "pattern": "\\.(?:png|jpe?g|webp|gif|avif|ico)$",
+      "flags": "i",
+      "in": ["packages/**", "apps/**", "content/**"],
+      "result": "fail",
+      "why": "Pictures are sewn from outlines. No picture files and no icon fonts."
+    }
+  ],
+  "counts": [
+    { "id": "spoken-length", "in": ["content/lines/**"], "of": "words", "over": 30, "result": "fail", "why": "Nobody listens longer." },
+    { "id": "caption-length", "in": ["content/lines/captions/**"], "of": "characters", "over": 54, "result": "fail", "why": "Three lines of 18 stitched letters." },
+    { "id": "caption-lines", "in": ["content/lines/captions/**"], "of": "lines of 18 characters, words uncut, a hyphen may end a line", "over": 3, "result": "fail", "why": "It must fit the foot of the picture." },
+    { "id": "place-name-length", "in": ["content/world/places/**"], "of": "characters", "over": 16, "result": "fail", "why": "It must fit beside its patch on the map." },
+    { "id": "sameness", "in": ["content/lines/**"], "of": "share of lines that begin with the same two words", "over": 0.01, "result": "look", "why": "One voice behind many people." }
+  ],
+  "looks": [
+    { "look": "Filled areas tied down with cross threads", "why": "Bayeux embroidery, and the ties put stripes across a face." },
+    { "look": "Pictures joined in one running strip", "why": "Bayeux embroidery. Each deed has a scrap of its own with bare cloth beside it." },
+    { "look": "Small animals in the margin or in a border", "why": "Bayeux embroidery." },
+    { "look": "A border above the pictures, knotted trees, horses with odd-coloured legs", "why": "Bayeux embroidery." },
+    { "look": "An English village of any century: hedges, church towers, timbered inns, flat caps, chimneys", "why": "This is where every unguarded guess lands. See things.md." },
+    { "look": "A people dressed, named or built like one real nation", "why": "No people here is a stand-in." },
+    { "look": "Knights, castles, dragons, robed wizards", "why": "The wrong thousand years, and somebody else's country." },
+    { "look": "Yellowed parchment, a compass rose, burnt edges, a red wax seal", "why": "The map of every old-time game." },
+    { "look": "Glow, soft shadow, rounded cards, glass", "why": "A web page. The game is cloth and birch on an oak table." },
+    { "look": "Icon rows, badges, counters, a mark for unread things", "why": "They turn people into tasks." },
+    { "look": "Red for danger, green for good, or any meaning carried by colour alone", "why": "A colour is a ruler's thread. Every meaning also has a shape or a word." },
+    { "look": "Handsome averaged faces, or a face that shows its owner's character", "why": "Faces are dealt at random and mean nothing. Posture and gaze mean something." },
+    { "look": "The leader seen at the table or from the front", "why": "You are the one who looks. In the hem you are seen from behind." },
+    { "look": "Heroic poses, banners in the wind, blood as decoration", "why": "The dead are sewn small and plainly, and some have names." }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": [
+    "packages/contracts/src",
+    "packages/kernel/src",
+    "packages/stubs/src",
+    "packages/whole/src",
+    "packages/affairs/src",
+    "packages/affairs/usages",
+    "packages/chronicle/src",
+    "packages/chronicle/usages",
+    "packages/court/src",
+    "packages/court/usages",
+    "packages/land/src",
+    "packages/land/usages",
+    "packages/mind/src",
+    "packages/mind/usages",
+    "packages/rivals/src",
+    "packages/rivals/usages",
+    "packages/voice/src",
+    "packages/voice/usages",
+    "packages/war/src",
+    "packages/war/usages",
+    "packages/contracts/uses/keel.ts",
+    "packages/contracts/uses/mind.ts",
+    "packages/contracts/uses/land.ts",
+    "packages/contracts/uses/tempo.ts",
+    "packages/contracts/uses/court.ts",
+    "packages/contracts/uses/war.ts",
+    "packages/contracts/uses/rivals.ts",
+    "packages/contracts/uses/chronicle.ts",
+    "packages/contracts/uses/voice.ts",
+    "packages/contracts/uses/robots.ts"
+  ]
+}

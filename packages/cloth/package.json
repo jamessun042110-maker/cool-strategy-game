@@ -1,0 +1,13 @@
+{
+  "name": "@holds/cloth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "bench": "vite bench"
+  },
+  "dependencies": {
+    "@holds/contracts": "*"
+  }
+}

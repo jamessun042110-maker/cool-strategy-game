@@ -1,0 +1,14 @@
+{
+  "name": "@holds/mind",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@holds/contracts": "*"
+  },
+  "devDependencies": {
+    "@holds/stubs": "*",
+    "@holds/whole": "*"
+  }
+}

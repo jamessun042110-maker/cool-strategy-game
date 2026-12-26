@@ -1,0 +1,12 @@
+{
+  "name": "@holds/contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./canned/*": "./canned/*.ts",
+    "./content": "./.cache/content.ts",
+    "./drawn": "./.cache/drawn.ts"
+  }
+}
