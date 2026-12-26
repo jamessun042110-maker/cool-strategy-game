@@ -1,7 +1,171 @@
 /**
  * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
+ * lines.ts finds them, know.ts fills their slots with what the speaker has heard, choose.ts picks one, and here it is decided who speaks of what.
  */
-import type { Make } from '@holds/contracts';
+import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, Said, State } from '@holds/contracts';
+import { choose } from './choose.ts';
+import type { Memory, Speaks } from './choose.ts';
+import { knows } from './know.ts';
+import type { Telling } from './know.ts';
+import { hash, index } from './lines.ts';
+import type { Member } from './lines.ts';
+import { phraseWith } from './phrase.ts';
+import { fill } from './words.ts';
+import type { Slots } from './words.ts';
 
 export { phraser } from './phrase.ts';
-export const make: Make<'voice'> | null = null;
+
+const MONTH = 43200, KEPT = 60;
+/** Somebody who has heard this has to be told something: a line that was used already is better than none. */
+const NEEDED = /^(?:answer|done|bent|tell)\./;
+
+export const make: Make<'voice'> = (kit: Kit) => {
+  const lines = index(kit.content.lines), know = knows(lines, () => kit.ask);
+
+  /** Everything the choice looks at, for one thing somebody says. */
+  function speaks(t: Telling, s: Readonly<State>): Speaks {
+    const person = t.who ? s.slices.court.people[t.who] : undefined;
+    return {
+      manner: t.who ? kit.ask.mind.manner(t.who, t.venue, s, t.to) : null, venue: t.venue, people: person?.people ?? null,
+      reason: t.reason, did: know.did(t.fact), slots: know.slots(t, s),
+    };
+  }
+
+  /**
+   * Chooses a line and records it. An answer carries its reason in the same breath, a report keeps it for *Why?*, and one line in four that has
+   * neither gets a tail from the strained function. Everything is chosen once, so *Why?* also says the same whenever it is opened.
+   */
+  function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null): void {
+    const x = speaks(t, c.s), { manner } = x, key = [from.id, t.who ?? 'nobody'];
+    if (manner?.state === 'broken') return;
+    const used = new Set(usedIn(c.mine.said)), opens = c.mine.said.slice(-3).flatMap((past) => past.key.split('+').flatMap((id) => lines.one(id)?.opens ?? []));
+    const parts: string[] = [], slots: Record<string, string> = {};
+    const most = manner?.speaks.words[1] ?? 30;
+    let said: Int = 0;
+    const add = (name: string, m: Member | null, more: Speaks): boolean => {
+      if (!m) return false;
+      for (const slot of m.line.slots) slots[`${name}:${slot}`] = more.slots[slot] ?? '';
+      if (name === 'why') slots.why = m.id; else parts.push(m.id);
+      used.add(m.id);
+      said += fill(m.line.text, more.slots).split(/\s+/).length;
+      return true;
+    };
+    const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
+    if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
+    const answers = family.startsWith('answer.');
+    if (because) {
+      const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
+      if (answers) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
+      else add('why', pick(because.line, why, 30), why);
+    }
+    if (parts.length === 1 && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
+    c.mine.said.push({ at: c.s.slices.time.now, who: t.who, key: parts.join('+'), slots, fact: from.id, because });
+  }
+
+  /** What the leader sees or is told. Who speaks, and of what, follows from the fact and from how it came. */
+  function reaches(h: Heard, c: Ctx<'voice'>): void {
+    const { s } = c, f = s.facts[h.fact], leader = s.slices.court.leader;
+    if (!f) return;
+    const base: Telling = { who: h.from ?? f.by, to: leader, venue: f.act?.venue ?? 'hall', fact: f, asked: null, asksFor: null, reason: null };
+    const first = f.because?.[0] ?? null, told = h.from !== null && h.from !== f.by;
+    if (f.kind === 'sign') { speak(c, { ...base, who: null }, f.data.line, f, null); return; }
+    if (f.kind === 'cannot') { if (first && f.by === leader) speak(c, { ...base, who: null, reason: first }, first.line, f, null); return; }
+    if (!base.who || base.who === leader) return;
+    if (told) { speak(c, { ...base, venue: near(h.from, s) ? 'table' : 'letter' }, `tell.${f.kind}`, f, aloud(h.from, leader, first, s)); return; }
+    const reason = aloud(f.by, leader, first, s);
+    switch (f.kind) {
+      case 'answered': {
+        const asked = f.act?.by === f.by ? null : f.act;
+        const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
+        // Somebody who means to do little says yes like everybody else, and so gives no reason either.
+        speak(c, { ...base, asked, asksFor }, `answer.${does}.${of}`, f, does === 'as-you-would' || does === 'says-yes-does-little' ? null : reason);
+        return;
+      }
+      case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;
+      case 'order.bent': speak(c, base, `bent.${f.data.aim}`, f, reason); return;
+      case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
+      default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
+    }
+  }
+  /** Somebody who dodges or denies does not name what they are hiding as their reason. */
+  function aloud(who: PersonId | null, leader: PersonId, reason: Reason | null, s: Readonly<State>): Reason | null {
+    const silent = who && reason?.fact && s.slices.mind.silences[who]?.some((x) => x.fact === reason.fact && x.about === leader && x.rung >= 3);
+    return silent ? null : reason;
+  }
+
+  /**
+   * `said.key` is what was recorded, or `why` for the reason recorded with it, or a family. A member of a family is found by what never changes
+   * about the speaker, so it is the same whenever it is asked for.
+   */
+  function text(said: Said, s: Readonly<State>): string {
+    if (said.key === 'why') return said.slots.why ? part(said.slots.why, 'why', said, s) : '';
+    return said.key.split('+').map((id, k) => part(id, String(k), said, s)).join(' ');
+  }
+  function part(id: string, name: string, said: Said, s: Readonly<State>): string {
+    const own: Slots = {};
+    for (const [slot, word] of Object.entries(said.slots)) if (slot.startsWith(`${name}:`)) own[slot.slice(name.length + 1)] = word; else if (!slot.includes(':')) own[slot] = word;
+    const recorded = lines.one(id);
+    if (recorded) return polish(fill(recorded.line.text, own));
+    const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null;
+    const x = speaks({ who: said.who, to: s.slices.court.leader, venue: 'hall', fact, asked: null, asksFor: null, reason: said.because }, s);
+    const letter = (said.who && s.slices.court.people[said.who]?.code?.slice(4, 5)) as Letter | null;
+    const always = { ...x, slots: { ...x.slots, ...own }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
+    const m = choose(lines, family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
+    // Whoever plays before the words are written sees what is missing.
+    return m ? polish(fill(m.line.text, always.slots)) : `(${family})`;
+  }
+
+  const nothing = (c: Ctx<'voice'>): Outcome<'voice'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
+  return {
+    api: { text, phrase: phraseWith(lines) },
+    system: {
+      owns: 'voice',
+      begin: (_setup, c) => nothing(c),
+      due: (_d, c) => nothing(c),
+      hear: (_f, c) => nothing(c),
+      /** News comes after every system has heard the fact, so Voice speaks about what the others have settled. */
+      news(who, h, c) {
+        if (who === c.s.slices.court.leader) reaches(h, c);
+        return nothing(c);
+      },
+      see(who, c) {
+        if (who !== c.s.slices.court.leader) return { meanwhile: [] };
+        const { now } = c.s.slices.time;
+        return { meanwhile: c.mine.said.slice(-KEPT).filter((x) => now - x.at < MONTH).map((x) => line(x, c.s)) };
+      },
+    },
+  };
+
+  function line(x: Said, s: Readonly<State>): Line {
+    const key = x.key.split('+').map((id) => id.split('#')[0]).join('+'), why = x.because;
+    const because = why && x.slots.why ? { who: x.who, text: text({ ...x, key: 'why' }, s), key: why.line, fact: why.fact } : null;
+    return { who: x.who, text: text(x, s), key, fact: x.fact, at: x.at, ...(because && { because }) };
+  }
+};
+
+/** Whoever is under the same roof says it, everybody else writes. */
+function near(who: PersonId | null, s: Readonly<State>): boolean {
+  const { bodies } = s.slices.time, here = bodies[s.slices.court.leader]?.at, there = who ? bodies[who]?.at : undefined;
+  return typeof here === 'string' && typeof there === 'string' ? here.split('/')[0] === there.split('/')[0] : here === there;
+}
+/** A slot may stand at the beginning of a sentence. */
+const polish = (text: string): string => text.replace(/(^|[.?!]\s+)(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
+
+const NOTHING: Memory = { used: new Set(), opens: [] };
+/** Dice for whoever records nothing. */
+const byHash: Dice = {
+  chance: (perMille, ...key) => hash(key.join('|')) % 1000 < perMille,
+  pick: (from, ...key) => from[hash(key.join('|')) % from.length] as (typeof from)[number],
+  int: (low, high, ...key) => low + (hash(key.join('|')) % (high - low + 1)),
+};
+/** What has been said in this reign. The list only grows, so each line of it is read once. */
+const known = new WeakMap<Said[], { n: Int; used: Set<string> }>();
+function usedIn(said: Said[]): Set<string> {
+  let m = known.get(said);
+  if (!m || m.n > said.length) known.set(said, (m = { n: 0, used: new Set() }));
+  for (; m.n < said.length; m.n++) {
+    const { key, slots } = said[m.n] as Said;
+    for (const id of [...key.split('+'), ...(slots.why ? [slots.why] : [])]) m.used.add(id);
+  }
+  return m.used;
+}
