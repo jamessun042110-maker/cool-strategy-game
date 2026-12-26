@@ -1,0 +1,14 @@
+{
+  "id": "market-day",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$market"}
+  ],
+  "wish": {"that": "holds", "who": "p:$me", "what": "l:$market/market"},
+  "ways": [
+    {"verb": "order", "aim": "build", "to": "p:$kin", "about": "l:$market", "needs": [], "sign": "sign.market-day.1"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "l:$market", "needs": [], "sign": "sign.market-day.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$market", "needs": [], "sign": "sign.market-day.3"}
+  ],
+  "season": null,
+  "weight": 9
+}

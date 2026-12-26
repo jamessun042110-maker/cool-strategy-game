@@ -1,0 +1,14 @@
+{
+  "id": "blood-price",
+  "who": [
+    {"that": "dies", "who": "p:$kin", "what": "p:$foe"}
+  ],
+  "wish": {"that": "pays", "who": "p:$foe", "what": "p:$me"},
+  "ways": [
+    {"verb": "go", "aim": "find-out", "about": "l:$theirs", "needs": [], "sign": "sign.blood-price.1"},
+    {"verb": "go", "aim": "burn", "about": "l:$theirs/barn", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.blood-price.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$foe", "needs": [], "sign": "sign.blood-price.3"}
+  ],
+  "season": null,
+  "weight": 12
+}

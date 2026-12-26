@@ -1,0 +1,19 @@
+[
+  { "id": "mind.gift.month", "value": 13, "min": 8, "max": 20, "unit": "tenths of a silver", "why": "What one household uses in a month. A gift under it is small, up to a season's worth is a real one." },
+  { "id": "mind.read.want", "value": 2, "min": 1, "max": 3, "unit": "points", "why": "An act that brings what somebody wants nearer." },
+  { "id": "mind.read.settles", "value": 1, "min": 0, "max": 2, "unit": "points", "why": "An act that brings nearer what somebody would settle for." },
+  { "id": "mind.read.protects", "value": 2, "min": 1, "max": 3, "unit": "points", "why": "An act that honours what somebody guards." },
+  { "id": "mind.read.harm", "value": 3, "min": 2, "max": 4, "unit": "points", "why": "Real harm to them or to somebody they care for, or a promise to them that was broken." },
+  { "id": "mind.read.fear", "value": 2, "min": 1, "max": 3, "unit": "points", "why": "An act that brings what somebody fears nearer." },
+  { "id": "mind.read.late", "value": 2, "min": 1, "max": 3, "unit": "points", "why": "They had a right to know and heard it late." },
+  { "id": "mind.read.waited.none", "value": 2, "min": 1, "max": 3, "unit": "points", "why": "They waited, and neither you nor anybody nor a word came." },
+  { "id": "mind.read.waited.sent", "value": 1, "min": 0, "max": 2, "unit": "points", "why": "They waited, and somebody came in your place, or a word without a reason." },
+  { "id": "mind.fill.borrow", "value": 1, "min": 0, "max": 1, "unit": "yes or no", "why": "Whoever takes the least borrows the rest in the leader's name. At 0 they only take the least." },
+  { "id": "mind.after.C", "value": 0, "min": 0, "max": 2, "unit": "days", "why": "How long somebody with this first letter waits before acting on a margin below 0." },
+  { "id": "mind.after.D", "value": 1, "min": 0, "max": 3, "unit": "days", "why": "How long somebody with this first letter waits before acting on a margin below 0." },
+  { "id": "mind.after.H", "value": 4, "min": 2, "max": 8, "unit": "days", "why": "How long somebody with this first letter waits before acting on a margin below 0." },
+  { "id": "mind.after.N", "value": 6, "min": 3, "max": 12, "unit": "days", "why": "How long somebody with this first letter waits before acting on a margin below 0." },
+  { "id": "mind.wake.awake", "value": 3, "min": 1, "max": 6, "unit": "points", "why": "What the doorkeeper must add up before you are disturbed." },
+  { "id": "mind.wake.asleep", "value": 5, "min": 2, "max": 8, "unit": "points", "why": "The same while you sleep." },
+  { "id": "mind.relations", "value": 1, "min": 0, "max": 1, "unit": "yes or no", "why": "At 0 nobody is anything to anybody. The experiment that shows what relations add." }
+]

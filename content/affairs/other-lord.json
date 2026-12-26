@@ -1,0 +1,15 @@
+{
+  "id": "other-lord",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$home"},
+    {"that": "is-shamed", "who": "p:$me", "what": "w:$mine"}
+  ],
+  "wish": {"that": "is-asked", "who": "p:$me", "what": "w:$ruler"},
+  "ways": [
+    {"verb": "go", "aim": null, "about": "l:$theirs", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.other-lord.1"},
+    {"verb": "offer", "aim": null, "to": "p:$ruler", "about": "l:$home", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.other-lord.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$home", "needs": [], "sign": "sign.other-lord.3"}
+  ],
+  "season": null,
+  "weight": 12
+}

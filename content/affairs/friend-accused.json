@@ -1,0 +1,14 @@
+{
+  "id": "friend-accused",
+  "who": [
+    {"that": "is-shamed", "who": "p:$friend", "what": "p:$leader"}
+  ],
+  "wish": {"that": "stays", "who": "p:$friend", "what": "l:$seat"},
+  "ways": [
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$friend", "needs": [], "sign": "sign.friend-accused.1"},
+    {"verb": "go", "aim": "escort", "about": "p:$friend", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.friend-accused.2"},
+    {"verb": "promise", "aim": null, "to": "p:$leader", "about": "p:$friend", "needs": [], "sign": "sign.friend-accused.3"}
+  ],
+  "season": null,
+  "weight": 11
+}

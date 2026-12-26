@@ -1,0 +1,10 @@
+{
+  "id": "map.wagon",
+  "strokes": [
+    {"path": "M140 640V360C300 230 700 230 860 360V640Z", "stitch": "satin", "thread": "cloth-a", "angle": 90},
+    {"path": "M140 640V360C300 230 700 230 860 360V640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M300 660A115 115 0 1 0 300 890A115 115 0 1 0 300 660ZM700 660A115 115 0 1 0 700 890A115 115 0 1 0 700 660Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M860 640L990 740", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

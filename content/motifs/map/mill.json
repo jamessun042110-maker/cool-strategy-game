@@ -1,0 +1,11 @@
+{
+  "id": "map.mill",
+  "strokes": [
+    {"path": "M320 900V500H880V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M240 520L420 220H780L960 520Z", "stitch": "satin", "thread": "cloth-a", "angle": 62},
+    {"path": "M240 520L420 220H780L960 520Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M320 540V900H880V540", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M200 560A170 170 0 1 0 200 900A170 170 0 1 0 200 560ZM200 560V900M30 730H370", "stitch": "stem", "thread": "sky", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

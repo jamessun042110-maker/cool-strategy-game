@@ -1,0 +1,16 @@
+{
+  "id": "against-both",
+  "who": [
+    {"that": "marries", "who": "p:$me", "what": null, "not": true},
+    {"that": "marries", "who": "p:$match", "what": null, "not": true},
+    {"that": "is-shamed", "who": "p:$house", "what": "p:$kin"}
+  ],
+  "wish": {"that": "marries", "who": "p:$me", "what": "p:$match"},
+  "ways": [
+    {"verb": "go", "aim": null, "about": "l:$theirs", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.against-both.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$match", "needs": [], "sign": "sign.against-both.2"},
+    {"verb": "swear", "aim": null, "to": "p:$match", "about": "p:$match", "needs": [], "sign": "sign.against-both.3"}
+  ],
+  "season": null,
+  "weight": 8
+}

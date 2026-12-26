@@ -1,0 +1,13 @@
+{
+  "id": "last-days",
+  "who": [
+    {"that": "dies", "who": "p:$kin", "what": "t:health"}
+  ],
+  "wish": {"that": "stays", "who": "p:$me", "what": "p:$kin"},
+  "ways": [
+    {"verb": "go", "aim": null, "about": "p:$kin", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.last-days.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$kin", "needs": [], "sign": "sign.last-days.2"}
+  ],
+  "season": null,
+  "weight": 14
+}

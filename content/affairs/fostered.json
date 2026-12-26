@@ -1,0 +1,14 @@
+{
+  "id": "fostered",
+  "who": [
+    {"that": "stays", "who": "p:$child", "what": "l:$seat"}
+  ],
+  "wish": {"that": "returns", "who": "p:$child", "what": "l:$home"},
+  "ways": [
+    {"verb": "go", "aim": "bring", "about": "p:$child", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.fostered.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$child", "needs": [], "sign": "sign.fostered.2"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "p:$child", "needs": [], "sign": "sign.fostered.3"}
+  ],
+  "season": null,
+  "weight": 9
+}
