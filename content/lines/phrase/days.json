@@ -1,0 +1,19 @@
+[
+  {"key": "phrase.by", "text": "by {when}", "when": {}, "slots": ["when"]},
+  {"key": "phrase.until", "text": "until {when}", "when": {}, "slots": ["when"]},
+  {"key": "phrase.time.0", "text": "the middle of the night", "when": {}, "slots": []},
+  {"key": "phrase.time.1", "text": "first light", "when": {}, "slots": []},
+  {"key": "phrase.time.2", "text": "mid-morning", "when": {}, "slots": []},
+  {"key": "phrase.time.3", "text": "noon", "when": {}, "slots": []},
+  {"key": "phrase.time.4", "text": "early afternoon", "when": {}, "slots": []},
+  {"key": "phrase.time.5", "text": "dusk", "when": {}, "slots": []},
+  {"key": "phrase.time.6", "text": "late evening", "when": {}, "slots": []},
+  {"key": "phrase.day.near", "text": "the {day}", "when": {}, "slots": ["day"]},
+  {"key": "phrase.day.far", "text": "the {day} of {month}", "when": {}, "slots": ["day", "month"]},
+  {"key": "phrase.day.coming", "text": "the {day} of {month} next year", "when": {}, "slots": ["day", "month"]},
+  {"key": "phrase.day.past", "text": "the {day} of {month} last year", "when": {}, "slots": ["day", "month"]},
+  {"key": "phrase.day.years.coming", "text": "the {day} of {month}, {n} years from now", "when": {}, "slots": ["day", "month", "n"]},
+  {"key": "phrase.day.years.past", "text": "the {day} of {month}, {n} years ago", "when": {}, "slots": ["day", "month", "n"]},
+  {"key": "phrase.day.months.coming", "text": "the {day}, {n} months from now", "when": {}, "slots": ["day", "n"]},
+  {"key": "phrase.day.months.past", "text": "the {day}, {n} months ago", "when": {}, "slots": ["day", "n"]}
+]

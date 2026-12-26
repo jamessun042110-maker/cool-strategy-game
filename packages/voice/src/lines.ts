@@ -1,0 +1,55 @@
+/** The lines of content/lines, found by family. A family is a key, and every line with that key is a member of it. */
+import type { Int, LineKey, SociType, VoiceLine } from '@holds/contracts';
+
+/** `id` is what gets recorded: the key and a hash of the words, so it stays the same when other lines come and go. */
+export interface Member { id: string; line: VoiceLine; words: Int; opens: string }
+export interface Lines {
+  /** Only the members of exactly this key. */
+  of(family: LineKey): readonly Member[];
+  one(id: string): Member | null;
+}
+
+export function index(all: readonly VoiceLine[]): Lines {
+  const families = new Map<LineKey, Member[]>();
+  const ids = new Map<string, Member>();
+  for (const line of all) {
+    const member: Member = { id: `${line.key}#${hash(line.text).toString(36)}`, line, words: count(line.text), opens: opening(line.text) };
+    const family = families.get(line.key);
+    if (family) family.push(member);
+    else families.set(line.key, [member]);
+    ids.set(member.id, member);
+  }
+  return { of: (family) => families.get(family) ?? [], one: (id) => ids.get(id) ?? null };
+}
+
+/** `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. The first word alone is no family. */
+export function wider(family: LineKey): LineKey[] {
+  const all: LineKey[] = [];
+  for (let key = family; key.includes('.');) {
+    all.push(key);
+    key = /\.[FSERITPL][1-8]$/.test(key) ? key.slice(0, -1) : key.slice(0, key.lastIndexOf('.'));
+  }
+  return all;
+}
+
+/** Whole numbers only, the same in Node and in every browser. */
+export function hash(text: string): Int {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+export const count = (text: string): Int => text.split(/\s+/).filter(Boolean).length;
+/** The first two words, by which one hears that the same hand wrote two lines. */
+export const opening = (text: string): string => text.toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+
+/** Which function stands where in each type, first to eighth. A line may ask for a place, and a manner names only the first two. */
+const ROWS: Record<SociType, string> = {
+  ILE: 'IPFELSRT', SEI: 'SRTLEIPF', ESE: 'EFPISLTR', LII: 'LTRSIEFP', EIE: 'EIPFTLSR', LSI: 'LSRTFEIP', SLE: 'FPIELTRS', IEI: 'TRSLEFPI',
+  SEE: 'FEIPRTLS', ILI: 'TLSRPFEI', LIE: 'PIEFTRSL', ESI: 'RSLTFPIE', LSE: 'PFEISRTL', EII: 'RTLSIPFE', IEE: 'IEFPRSLT', SLI: 'SLTRPIEF',
+};
+export function typeOf(reachesFor: readonly string[]): SociType | null {
+  const first = reachesFor.join('').slice(0, 2);
+  return first.length < 2 ? null : (Object.keys(ROWS) as SociType[]).find((t) => ROWS[t].startsWith(first)) ?? null;
+}
+export const placeOf = (type: SociType | null, fn: string): Int | null => (type ? ROWS[type].indexOf(fn) + 1 : null);
