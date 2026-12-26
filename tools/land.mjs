@@ -41,7 +41,7 @@ const line = [...(pull.body ?? '').matchAll(/gate ok (\S+) ([0-9a-f]{7,40}) on m
 if (!line) stop('The text holds no line "gate ok <team> <commit> on main <commit>". Run npm run gate and put its last line there.');
 const [, by, gated, onMain, how] = line;
 if (by !== team) stop(`The gate ran for ${by}, and the title says ${team}.`);
-for (const word of ['quick', 'without-private']) if (how.split(' ').includes(word)) stop(`That gate ran with --${word}. Landing needs the whole gate.`);
+for (const word of ['quick', 'only-some-checks', 'without-private']) if (how.split(' ').includes(word)) stop(`That gate was not the whole one (${word}). Landing needs the whole gate.`);
 const since = git('log', '--no-merges', '--format=%h %s', `${gated}..HEAD`, '^origin/main');
 if (since === null) stop(`The gate ran for ${gated}, which is not part of this branch.`);
 if (since) stop(`There are commits the gate has not seen:\n${since}`);

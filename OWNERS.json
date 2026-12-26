@@ -94,8 +94,8 @@
     "apps/lab": ["contracts", "whole", "faces", "cloth", "game"],
     "apps/league": ["contracts", "whole", "robots"],
 
-    "accept/rules": ["contracts", "whole", "robots"],
-    "accept/seen": ["contracts", "whole"],
+    "accept/rules": ["contracts", "whole", "robots", "lab"],
+    "accept/seen": ["contracts", "whole", "lab"],
     "e2e": ["contracts", "whole", "faces", "cloth", "game"],
     "tools": ["contracts", "whole", "faces", "cloth", "game"],
     "content": ["contracts"]
