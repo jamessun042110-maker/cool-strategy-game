@@ -24,10 +24,25 @@ A `because` line gives the reason and never the answer. The same reason can stan
 - **They look at one thing.** A person's whole way of seeing shows in what they notice first. Ten people see one empty cart: the axle, the driver, who is watching, what it should have carried.
 - **They do not explain themselves.** Nobody says that they are angry, loyal or careful, and nobody says it of others in one word. The player must be able to be wrong about them.
 - **It comes from the middle of a day.** They were doing something. The line may be the end of a thought.
-- **It is not clever at the end.** Set-up and dry last word is the best-known habit of machine prose. At most one line in four ends on a short sentence. The others say the thing and stop, run on, or break off.
-- **A third of it is not funny.** People here starve, burn, drown and are shamed. When a line touches that, it does not wink.
+- **It is something they did because of you.** The best refusals we have all tell what the speaker did while they still believed you: put out the good bowls, went round every table, left the tools in the rain. That is the event, and it lies on their side.
+- **A third of it is not funny.** People here starve, burn, drown and are shamed. When a line touches that, it does not wink. At most three lines in twelve are dry.
 
-Also out: lists of three, "not this, but that", a moral, a proverb nobody could have in their own mouth, "you see", "well" and "ah" at the beginning, two lines in one file that begin with the same two words, and any comparison with *like* in more than one line of eight.
+**People do not talk in finished thoughts.** Somebody changes the subject. Somebody gives a poor excuse ("The mare's lame") and the true reason only comes when you ask why. Somebody agrees to a smaller thing, says the same three words again, answers a question nobody put, is simply angry and bad at it, or says "No." Write those too.
+
+What a reader is tired of by the hundredth line, and how much of it there may be in sixty:
+
+| | At most, or about |
+|---|---|
+| A statement, a comma, *and, so, but*, a second statement | 18 |
+| A short last sentence that turns the one before | 12 |
+| Lines that open with a small word: *no, and, oh, so, now, well* | 12 to 25, all from people who have that habit, none from the others |
+| Somebody corrects themselves, says a word twice, breaks off | 5 to 10. A correction changes who, when or how many |
+| Under seven words | 10 or more |
+| Over twenty words | 10 or more |
+| A comparison or a picture | 6. Only what happened to the speaker and their own hands ("the beam cracked once with me under it"), never made up for the listener ("suppose a ladder"), never thread or cloth, and no two of one sort in a family: rope, stool, ladder and bridge are all the thing that ought to hold and does not |
+| "The last one", "the first one", "another one" | 3. Say which: `{thing}`, `{deed}` |
+
+Also out: lists of three, "not this, but that", a moral, a proverb, ready-made sentences, two lines of one file that begin with the same two words. And the house manner, short, concrete and dry, is ours and not anybody's. If all your people have it, you have one person.
 
 If the line would suit somebody else in the house, delete it. If you like it very much, read it once more and then usually delete it.
 
@@ -35,12 +50,12 @@ If the line would suit somebody else in the house, delete it. If you like it ver
 
 The first letter of a code is how they are before others, the second how they are near.
 
-| | Words | Shape | Leaves you with |
-|---|---|---|---|
-| **D** | 5 to 16 | the next thing to do, and who does it. Main clauses | an order, a date, a door held open or shut |
-| **C** | 8 to 28 | starts beside the point, with a thing or a story or a joke, and arrives by surprise or not at all. One long breath, commas | a picture, and the feeling that you missed the answer |
-| **N** | 3 to 18 | finished sentences, exact, nothing added. What was, what is. No exclamation mark, few contractions | something to look up |
-| **H** | 8 to 22 | a question, or a statement turned into one. Thinks of how it is for you or for others while asking | having to answer |
+| | Words | Half of them under | Shape | Leaves you with |
+|---|---|---|---|---|
+| **D** | 5 to 16 | 9 | the next thing to do, and who does it. Main clauses, orders, scraps | an order, a date, a door held open or shut |
+| **C** | 8 to 28 | 22 | starts beside the point, with a thing or a story or a joke, and arrives by surprise or not at all. One long breath, commas | a picture, and the feeling that you missed the answer |
+| **N** | 3 to 18 | 5 | finished sentences, exact, nothing added. What was, what is. No exclamation mark, few contractions | something to look up |
+| **H** | 8 to 22 | 14 | thinks of how it is for you or for others while asking. Half end on a question. The others hold it in the middle and stop on something small | having to answer |
 
 Without a letter (letters from afar, somebody at the end of their strength) the type speaks alone. `state=bare` is eight words at most, and nothing polite is left.
 
@@ -68,6 +83,27 @@ One line each for what they see, what they do with it in a sentence, and what th
 | EII | R T L S I P F E | this one person, and whether it was honest | asks what you meant, waits, refuses very quietly | raises the voice, haggles over a person |
 
 Two types that share a place differ by sign: one enlarges a good thing, the other cuts a bad one. LSI builds the one order that fits, LII takes it apart. IEI sees a time that will be better, ILI the mistake that will come again. SEE shows how strong they are, SLE looks for the weak spot. ESE brings joy in, EIE turns grief into something. EII believes in somebody, ESI keeps somebody out. SLI makes it sound, SEI takes away what chafes. LIE wants more out of it, LSE wants less wasted. ILE sees a way in, IEE a way out.
+
+**Six settings of a speaker.** The letter gives the length. The type gives the rest. Settle them before the first line and keep them through every situation: one person over many days, never one situation for everybody.
+
+| Type | Opens with | Puts first | How sure | Whose words | Stops |
+|---|---|---|---|---|---|
+| LSI | the thing or the place, no small word | the thing, then what was agreed about it | of what was, entirely. Of what will be, nothing | the agreement, word for word | when it is said |
+| LII | a part of it: "Which half?" | what does not fit the rest | "as far as I can see", either, or | yours, exactly, then taken apart | with the second half left to you |
+| ILE | in the middle, "and", "no, wait" | the idea, before anybody knows whose or what for | of the idea. All else is "some", "whatever it's called" | nobody's, or gives them to the wrong person | breaks off, something else is lying there |
+| IEE | a person, "oh" | somebody who is not in the room | hardly: "I suppose", "or am I wrong" | something good that others said of you | on the way to the next person |
+| SEI | what is at hand: sit, eat, "mm" | who is cold, what chafes | soft: "a bit", "I'd rather" | none | on something small that can be done now |
+| SLI | a verb, or the thing. No "I" where it can go | the thing and its fault | flat | none | sooner than you expect |
+| ESE | a call to somebody, "now" | who is missing | everybody, never, always | whole conversations | does not, or puts a detail right |
+| EIE | a day, a place, you standing in it | the picture | certain, and tells the past as if it happened now | what will be said of it, and the dead | on the heaviest word, or a question to the room |
+| SLE | an order, "right" | who has it, and how many | bets. "Most", "half", "by tonight" | their own: "I said" | on what they want |
+| SEE | your name for it, somebody's name | who, always who | "everybody knows" | drops what somebody told them, and who | on an invitation, or laughing |
+| IEI | "I thought", a silence | what it was like | "somehow", "I think", and will not say more | one word of yours, again | before the end |
+| ILI | "no", "perhaps", "I doubt" | what will go wrong | by degrees: "probably", "as a rule" | what was said the last time | with a way out for themselves |
+| LIE | "and", "good" | what comes next | too sure, then corrects the day | their own, from yesterday, and drops them | already leaving |
+| LSE | "here", a complaint about the state of something | where it is stuck | of how it is done. Impatient with why | how it is done, step by step | on the next piece of work |
+| ESI | "no", whose it is | who did it to whom | of people, hard | her own people's | flatly, on *ours* or *theirs* |
+| EII | "I", a hesitation | you, the one they are talking to | careful: "if I understood you" | what you said, gently and exactly | on a question they want answered |
 
 **The strained function** (last letter of some codes) sits on top of the type, in one line of four, as a short tail: F a remark about who is in charge here, S a draught or a sore knee, E how it looked, R an apology, I another idea altogether, T a sign or a bad feeling, P what it costs, L something counted.
 
@@ -121,11 +157,13 @@ The function in `because.<kind>.<Fn><place>` is found by the rules: of the funct
 
 ## 6. How it goes into the game
 
-Write plain text, one line each, and run it through `lab/add.mjs`:
+Write plain text, one line each, and run it through `lab/lines.ts`:
 
 ```
 because.owed.L1 | You had the ditch dug before my barn stood in it. I keep that notched. | type=LSI
 answer.refuses | It didn't hold. I'd sooner do without. | reason=broken-word type=SLI letter=N
 ```
+
+`node packages/voice/lab/lines.ts check draft.txt` finds what a script can find: a slot that is never filled, a name or a relation you made up, a reason that gives the answer, too many short last sentences. `add content/lines/<file>.json draft.txt` puts them into the game.
 
 Write three for each one that stays. Read them aloud, covered, the next day, and ask of each: who is this? If you cannot say, neither can the player. Then `npm run gate -- --team=voice`.
