@@ -5,6 +5,14 @@ export const DAY = 1440, WATCH = 240, BREATH = 5;
 /** The clock time on a day counted from 1, as in "the 4th at 18:00". */
 export const on = (day: number, hour: number, minute = 0): Minute => (day - 1) * DAY + hour * 60 + minute;
 
+/** The clock time on a day of a later year, all counted from 1. A year has twelve months of thirty days. */
+export const onDate = (year: number, month: number, day: number, hour: number): Minute => on((year - 1) * 360 + (month - 1) * 30 + day, hour);
+const SEASONS = ['spring', 'summer', 'harvest', 'winter'] as const;
+export function dateOf(now: Minute): View['date'] {
+  const day = Math.floor(now / DAY), month = Math.floor((day % 360) / 30);
+  return { year: 1 + Math.floor(day / 360), season: SEASONS[Math.floor(month / 3)]!, month: 1 + month, day: 1 + (day % 30) };
+}
+
 /** Everything said and seen at one minute. */
 export function moment(now: Minute) {
   const claim = <T>(how: How, value: T, saidBy: PersonId | null, asOf: Minute): Claim<T> => ({ value, saidBy, asOf, how });
@@ -41,7 +49,7 @@ export const picture = (more: Partial<Picture> & Pick<Picture, 'at' | 'shows' | 
 /** A View in which nothing has happened yet. Every canned view says what is different. */
 export const empty = (now: Minute, me: Face, at: View['at']): View => ({
   now, at, me,
-  date: { year: 1, season: 'spring', month: 1, day: 1 + Math.floor(now / DAY) },
+  date: dateOf(now),
   gear: 'watch',
   scene: { kind: 'map' },
   myByNames: [],
