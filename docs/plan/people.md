@@ -183,7 +183,7 @@ Section 11 answers an `ask` for a fact they are silent about. The rest goes in t
 
 **`presence`** is one more point, never doubled, when two sides face each other in a hall, a yard or at a gate: For if yours has half as many more hands in sight, Against if theirs has. If somebody this person cares for, trusts or watches stands behind you, that also counts as `trusted-agrees`.
 
-**`tie`** is one point Against, never doubled either. It holds when somebody is asked to open, hand over or leave what answers to a ruler, and their margin toward that ruler ([land-and-rivals.md](land-and-rivals.md), section 6) is at least 1.
+**`tie`** is one point Against, never doubled either. It holds when somebody is asked to open, hand over or leave what answers to a ruler, and their margin toward that ruler ([land-and-rivals.md](land-and-rivals.md), section 6) is at least 1. The ceilings of `fear` and `hurts-loved` hold for the whole sum, so they are applied once more after `presence` and `tie` have been added.
 
 One event counts once. A request is as large as its largest asked or pressed charge.
 
@@ -321,7 +321,7 @@ Each post is one `PostKind` in `content/posts/`, and its `id` is `Post.job`. Pos
 
 | Pair on one job | Effect |
 |---|---|
-| dual, once it has taken | each finishes what the other drops |
+| dual, once it has taken | a fifth faster, and each finishes what the other drops |
 | request, from my customer to me | when they start something where I see it, I begin my share the same day, unasked, through `own`. If they order me, `decide` never falls below `own-way` unless it crosses my line, and `fill` always uses that row. A `doNot`, a `tellMe` or a second order on the same matter ends this for 90 days |
 | request, from me to my customer | nothing is faster. Once a month I say aloud what is wrong with what they started |
 | revision | a fifth slower. The reviser catches one mistake, in the function of the reviser's lead. After three months it is the revised who finds fault with the reviser |
@@ -329,7 +329,7 @@ Each post is one `PostKind` in `content/posts/`, and its `id` is `Post.job`. Pos
 | letters D–C, N–H | a fifth faster, load 1 each in a knot |
 | letters D–N, C–H | a fifth slower for one season, then as good as any |
 
-*On one job* are the carrier and whoever `means.people` sends along. `pace()` returns the time: a fifth slower is 120 per cent, a fifth faster 80, and the row for the types and the row for the letters add up. *One mistake is caught* means that a temptation on that job (section 7) counts one less, and whoever caught it says so aloud.
+*On one job* are the carrier and whoever `means.people` sends along. `pace()` returns the time: a fifth slower is 120 per cent, a fifth faster 80, and the row for the types and the row for the letters add up. The letters meant are the first ones of both for the first three months, and the second ones after that, as in `contact`. *One mistake is caught* means that a temptation on that job (section 7) counts one less, and whoever caught it says so aloud.
 
 **The seven sit in a row.** Only direct neighbours affect each other, and an empty stool separates. Companions are the neighbours and whoever shares roof or work, three at most, the strongest. Beside a neighbour whom they take at −5 or lower somebody speaks last and counts one rung lower. At 5 it is the reverse.
 
