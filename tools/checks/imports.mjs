@@ -1,10 +1,10 @@
 /** Who may import what: OWNERS.json against every package.json, and every package.json against the code. */
+import { isBuiltin } from 'node:module';
 import path from 'node:path';
 import { has, json, matches } from '../lib.mjs';
 import { isRules } from './rules.mjs';
-import { SyntaxKind, walk } from './syntax.mjs';
+import { CODE, SyntaxKind, walk } from './syntax.mjs';
 
-const CODE = /\.[cm]?[jt]sx?$/;
 const TOOLS = ['vite', 'vitest', 'typescript', 'zod', '@playwright/test'];
 const short = (name) => name.replace(/^@holds\//, '');
 
@@ -43,16 +43,22 @@ export function imports(sources, owners) {
   const listed = {};
   const lists = (unit) => (listed[unit] ??= has(`${unit}/package.json`) ? json(`${unit}/package.json`) : null);
 
-  const look = ({ file, line }, from) => {
+  const look = ({ file, line, node }, from) => {
     const { unit, ships } = home(file);
     const say = (says) => wrong.push({ file, line: line(), says });
+    if (ships && /\.(?:test|spec)\.tsx?$/.test(file)) { say(`a test stands in ${unit}/test/`); return; }
     if (from.startsWith('.')) {
+      // Vite forgives both, and plain Node, in which the robots run, does not.
+      if (from.endsWith('.json') && node.kind !== SyntaxKind.ImportType && !node.attributes && !file.startsWith('apps/')) say(`write: import ... from '${from}' with { type: 'json' }. Plain Node needs it`);
+      else if (!/\.\w+(?:\?\w+)?$/.test(from)) say(`"${from}" needs its ending, as in ${from}.ts. Plain Node does not guess`);
       const to = path.posix.normalize(path.posix.join(path.posix.dirname(file), from));
       const top = unit.startsWith('accept/') ? 'accept' : unit;
       if (to !== top && !to.startsWith(`${top}/`)) say(`"${from}" leaves ${top}. Import the package by its name`);
+      else if (ships && unit !== 'content' && CODE.test(to) && !home(to).ships) say(`"${from}" is a file that does not ship. What src uses stands in src`);
       return;
     }
-    if (from.startsWith('node:')) {
+    if (isBuiltin(from)) {
+      if (!from.startsWith('node:')) say(`write node:${from}`);
       if (ships && !['apps/league', 'packages/robots'].includes(unit)) say(`"${from}" does not exist in a browser`);
       return;
     }
@@ -76,9 +82,10 @@ export function imports(sources, owners) {
   walk(sources.filter((s) => CODE.test(s.file)), (at) => {
     const { node, file } = at;
     const from = node.moduleSpecifier ?? (isImportCall(node) ? node.arguments[0] : node.kind === SyntaxKind.ImportType ? node.argument?.literal : null);
-    if (from?.kind === SyntaxKind.StringLiteral) look(at, from.text);
-    if (node.kind === SyntaxKind.ImportSpecifier && home(file).unit === 'apps/game' && !matches(file, owners.worker)) {
-      if ((node.propertyName ?? node.name).text === 'State') wrong.push({ file, line: at.line(), says: 'a screen never sees State, it gets a View' });
+    if (from?.kind === SyntaxKind.StringLiteral || from?.kind === SyntaxKind.NoSubstitutionTemplateLiteral) look(at, from.text);
+    if ([SyntaxKind.ImportSpecifier, SyntaxKind.ExportSpecifier].includes(node.kind) && home(file).unit === 'apps/game' && !matches(file, owners.worker)) {
+      const source = at.parents.find((p) => p.moduleSpecifier)?.moduleSpecifier.text;
+      if (source === '@holds/contracts' && (node.propertyName ?? node.name).text === 'State') wrong.push({ file, line: at.line(), says: 'a screen never sees State, it gets a View' });
     }
   });
   return wrong;

@@ -12,15 +12,20 @@
   },
   "scripts": {
     "dev": "node tools/content.mjs && vite apps/game",
-    "prepare": "node tools/hooks/switch-on.mjs",
+    "prepare": "node tools/hooks/switch-on.mjs && node tools/content.mjs",
+    "content": "node tools/content.mjs",
     "check": "node tools/check.mjs",
-    "test": "node tools/content.mjs && vitest run --passWithNoTests --exclude \"**/*.spec.ts\"",
+    "test": "node tools/content.mjs && vitest run --passWithNoTests --exclude \"e2e/**\" --exclude \"accept/**/*.spec.ts\"",
     "e2e": "node tools/content.mjs && playwright test -c e2e",
     "gate": "node tools/gate.mjs",
     "gate:proof": "node tools/gate-proof.mjs",
     "propose": "node tools/propose.mjs",
     "land": "node tools/land.mjs",
     "release": "node tools/release.mjs"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/vollkorn": "5.3.1"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

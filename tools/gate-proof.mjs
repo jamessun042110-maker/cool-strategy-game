@@ -54,6 +54,9 @@ for (const name of readdirSync(path.join(root, 'node_modules'))) if (name !== '@
 for (const kind of ['packages', 'apps']) for (const name of readdirSync(path.join(work, kind))) symlinkSync(path.join(work, kind, name), path.join(work, 'node_modules/@holds', name));
 
 const SECRET = 'nobody in this valley ever asked the old miller why his seventh sack was always lighter';
+const PROGRAM = `/* eslint-disable */\nimport type { State, Fact, Ctx, PersonId, PlaceId } from '@holds/contracts';\nexport const path = { join: (a: string, b: string): string => a + b, resolve: (a: string, b: string): string => a + b };\nexport const both = path.join('a', 'b');\nexport type All = [State, Fact, Ctx<'land'>, PersonId, PlaceId];\n`;
+const PROGRAM_REST = Array.from({ length: 12 }, (_, i) => `export const step${'abcdefghijkl'[i]} = (first: number, second: number): number => Math.max(first, second);\n`).join('');
+put('../private/letters/tool.ts', PROGRAM + PROGRAM_REST);
 put('../private/letters/note.md', `An invented private text. ${SECRET}. It ends here.\n`);
 const forbid = run('node', ['tools/forbid.mjs', path.join(top, 'private/letters')], { cwd: work, env });
 if (forbid.code !== 0) throw new Error(forbid.out + forbid.err);
@@ -98,6 +101,30 @@ const CASES = [
   ['an affair that tells its outcome', 'tempo', affair({ next: 'war' }), 'types', /content\/affairs\/zz\.json.*"next"/],
   ['a failing test', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit('adds', () => expect(1 + 1).toBe(3));\n`), 'tests you touch', /zz\.test\.ts/],
 
+  ['a division that keeps its fraction', 'land', src('export const share = (sacks: number): number => (sacks * 7) / 30;'), 'rules', /Math\.floor\(a \/ b\)/],
+  ['divisions that end whole', 'land', src('export const share = (n: number, k: number): number => { const part = n / k; return n / 3 > k ? Math.round(part * 100) : Math.floor((n * 7) / 30 + 1) + Math.floor(Math.sqrt(n)); };'), 'ok'],
+  ['a cast that hides a missing reason', 'mind', () => put('packages/mind/src/zz.ts', `import type { Because, Reason } from '@holds/contracts';\nexport const why = (all: Reason[]): Because => all.slice(0, 3) as Because;\n`), 'rules', /hides a missing reason/],
+  ['a counter at the top of a file', 'land', src('let made = 0;\nexport const next = (): number => ++made;'), 'rules', /outlives the campaign/],
+  ['a cache at the top of a file', 'land', src('const seen = new Map<string, number>();\nexport const see = (id: string): number => seen.get(id) ?? 0;'), 'rules', /seen: an empty Map/],
+  ['the facts, taken out first', 'land', src(`import type { State } from '@holds/contracts';\nexport const all = (s: State): number => { const { facts } = s; return Object.values(facts).length; };`), 'rules', /state\.about/],
+  ['a check switched off', 'land', src('// @ts-nocheck\nexport const n: number = "three";'), 'rules', /switches a check off/],
+  ['keys, error texts and comments', 'land', src(`/** Which comes first is determined by its lane. Undone once in #214, a \u2194 b. */\nexport class Queue { #all: string[] = []; #add(id: string): void { this.#all.push(id); } put(id: string): void { this.#add(id); } }\nexport const key = (kind: (a: string, b: string) => string, a: string, b: string): string => \`because.\${kind(a, b)}\`;\nexport function assert(ok: unknown, says: string): asserts ok { if (!ok) throw new Error(says); }\nexport const draw = (n: number): number => { assert(n >= 0, 'cannot draw less than nothing'); return n; };`), 'ok'],
+  ['a number inside a text of a table', 'land', () => put('tuning/land.json', '[{ "id": "land.a", "value": 4, "min": 0, "max": 9, "unit": "x", "why": "PLAN.md 2.3 says so" }]\n'), 'ok'],
+  ['a sine in the usage file of Cloth', 'cloth', () => put('packages/contracts/uses/cloth.ts', 'export const turn = (r: number): number => Math.sin(r) * 0.5;\n'), 'ok'],
+  ['Math.random in a test', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit('rolls', () => expect(Math.random()).toBeLessThan(2));\n`), 'rules', /also in a test/],
+  ['Math.random in a robot', 'robots', () => put('packages/robots/src/zz.ts', 'export const pick = (n: number): number => Math.floor(Math.random() * n);\n'), 'rules', /robot/],
+
+  ['an import without its ending', 'land', () => { src('export const half = 1;')(); put('packages/land/src/zy.ts', `export { half } from './zz';\n`); }, 'imports', /needs its ending/],
+  ['a table without its attribute', 'land', () => { put('packages/land/src/zz.json', '[1]\n'); put('packages/land/src/zy.ts', `import zz from './zz.json';\nexport const n = zz.length;\n`); }, 'imports', /type: 'json'/],
+  ['what plain Node cannot read', 'land', src('export enum Road { path, ford }'), 'types', /zz\.ts.*TS1294/],
+  ['src that uses the lab', 'land', () => { put('packages/land/lab/zz.ts', 'export const n = Math.PI;\n'); put('packages/land/src/zz.ts', `export { n } from '../lab/zz.ts';\n`); }, 'imports', /does not ship/],
+  ['Node in a screen', 'screens', () => put('apps/game/src/zz.ts', `export const debug = process.env['HOLDS'] === '1';\n`), 'types', /zz\.ts.*process/],
+  ['a type of its own called State', 'screens', () => { put('apps/game/src/zy.ts', 'export type State = { open: boolean };\n'); put('apps/game/src/zz.ts', `import type { State } from './zy.ts';\nexport const start: State = { open: false };\n`); }, 'ok'],
+  ['a type error in the test of an app', 'screens', () => put('apps/game/test/zz.test.ts', `import { it } from 'vitest';\nconst n: number = 'three';\nit('x', () => void n);\n`), 'types', /TS2322/],
+  ['a test nobody would run', 'land', () => put('packages/land/test/zz.spec.ts', `import { expect, it } from 'vitest';\nit('fails', () => expect(1).toBe(2));\n`), 'tests you touch', /zz\.spec\.ts/],
+  ['a content file nobody would read', 'world', () => put('content/world/customs/zz.ts', 'export const usage = {};\n'), 'types', /Nothing would ever read this file/],
+  ['the second worker of a team, by the first', 'rivals', () => put('packages/rivals/src/league/zz.ts', 'export {};\n'), 'ok'],
+  ['the first worker of a team, by the second', 'rivals-2', () => put('packages/rivals/src/zz.ts', 'export {};\n'), 'own paths', /belongs to rivals/],
   ['a test that switches off the others', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit.only('adds', () => expect(1 + 1).toBe(2));\n`), '.only', /zz\.test\.ts:2/],
 
   ['Math.random', 'land', src('export const roll = () => Math.random();'), 'rules', /use c\.dice/],
@@ -131,10 +158,16 @@ const CASES = [
   ['a line nobody listens to', 'voice', line(Array(31).fill('ho').join(' ')), 'banned list', /spoken-length/],
   ['a caption that begins with HERE', 'chronicle', caption('HERE THE GATE OPENED.'), 'banned list', /caption-here/],
   ['a caption of four lines', 'chronicle', caption('NOBODYASKEDTES KEANYTHIN GABOUTTHEBRID GEATOXWAIT NOW'), 'banned list', /caption-lines/],
+  ['a caption that is too long once it is filled', 'chronicle', caption('TWO HOUSES AT {place} STARVED IN THE SNOW.'), 'banned list', /longest words in the slots/],
+  ['a banned picture with a hyphen', 'cloth', () => put('content/motifs/crossed-swords.json', '{ "id": "crossed-swords" }\n'), 'banned list', /crossed-swords/],
+  ['a banned word after a line break', 'voice', line('Come before the ice.\nKnights are at the ford.'), 'banned list', /"Knights" \(not-here\)/],
+  ['the word button as a name in code', 'screens', () => put('apps/game/src/words.ts', `/** The words on every button. */\nexport const buttons = { go: 'Go there' };\n`), 'ok'],
   ['a colour outside the palette', 'screens', () => put('apps/game/src/zz.ts', 'export const red = "#a02020";\n'), 'banned list', /colour/],
   ['a picture file', 'screens', () => put('apps/game/src/zz.png', 'x'), 'banned list', /picture-file/],
 
   ['a long text under packages/mind', 'mind', () => put('packages/mind/src/tables.json', JSON.stringify({ F: 'takes what others would ask for' })), 'mind texts', /tables\.json/],
+  ['a long title of a test under packages/mind', 'mind', () => put('packages/mind/test/zz.test.ts', `import { expect, it } from 'vitest';\nit('takes a present as a debt when the giver is somebody who once broke a promise in the hall', () => expect(1).toBe(1));\n`), 'ok'],
+  ['a file of our own called psyche', 'mind', () => put('packages/mind/src/psyche.ts', 'export {};\n'), 'ok'],
   ['the engine itself', 'mind', () => put('packages/mind/build/psyche.mjs', 'export {};\n'), 'mind texts', /never committed/],
   ['a few words that also stand in a private text', 'land', src(`// He wondered why\n// his seventh sack was always,\n// ALWAYS "lighter"\nexport {};`), 'ok'],
   ['eight words of a private text, over three lines', 'land', src(`// ever asked the old\n// miller why his\n// "seventh sack"\nexport {};`), 'private', /zz\.ts:1.*eight words/],
@@ -144,6 +177,13 @@ const CASES = [
   ['a push with a private text', 'land', src(`// ${SECRET}\nexport {};`), 'push', /eight words[\s\S]*nothing was pushed/, { push: true }],
   ['a push with nothing private', 'land', src('export {};'), 'ok', null, { push: true }],
   ['a private name', 'land', src('// thanks to zebulon quark\nexport {};'), 'private', /strings\.txt/],
+  ['a private text in escapes', 'land', () => put('packages/land/test/zz.json', `{ "t": "${[...SECRET].map((c) => (c === ' ' ? '\\n' : `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)).join('')}" }\n`), 'private', /zz\.json:1.*eight words/],
+  ['a private text with marks inside', 'land', () => put('packages/land/test/zz.md', `${SECRET.replace(/miller/, '<em>miller</em>').replace(/ why his /, '&nbsp;why hi-\ns ')}\n`), 'private', /zz\.md:1.*eight words/],
+  ['a private name over two lines', 'land', src('// thanks to Zebulon\n// Quark\nexport {};'), 'private', /zz\.ts:1.*strings\.txt/],
+  ['a private name in the name of a file', 'land', () => put('packages/land/test/zebulon-quark.webp', 'x\0y'), 'private', /names of your files|zebulon/],
+  ['a private name in the title', 'land', src('export {};'), 'private', /the title/, { title: '[land] As Zebulon Quark said' }],
+  ['the import lines every program begins with', 'land', src(PROGRAM.replace('path.join', 'path.resolve')), 'ok'],
+  ['a private program', 'land', src(PROGRAM + PROGRAM_REST), 'private', /private program/],
   ['a private name in a message', 'land', () => { src('export {};')(); commit('as Zebulon Quark wished'); }, 'private', /messages of your commits/, { leave: true }],
   ['a private name as the author', 'land', () => { src('export {};')(); git('add', '--all'); git('commit', '--quiet', '--author=Zebulon Quark <z@example.org>', '--message', 'zz'); }, 'private', /authors of your commits/, { leave: true }],
   ['no private lists', 'land', src('export {};'), 'private', /CANNOT BE READ/, { shared: 'nowhere', code: 2 }],
