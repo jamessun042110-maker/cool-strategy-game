@@ -1,5 +1,5 @@
 /** Voice: twelve sacks were held back, and Teske answers for them. A line is chosen, recorded, and later turned into text. */
-import type { Ctx, Fact, Goal, Line, Outcome, Said, State, System, VoiceApi, VoiceLine } from '@holds/contracts';
+import type { Ctx, Fact, Goal, Line, Outcome, Ref, Said, State, System, VoiceApi, VoiceLine } from '@holds/contracts';
 
 const nothing = (c: Ctx<'voice'>): Outcome<'voice'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
 
@@ -34,12 +34,18 @@ function slots(f: Fact, c: Ctx<'voice'>): Record<string, string> {
 
 export const render = (v: VoiceApi, x: Said, s: Readonly<State>): Line => ({ who: x.who, text: v.text(x, s), key: x.key, fact: x.fact, at: x.at });
 
-/** Names come out of the View, so a screen can call this too. */
-export const phrase: VoiceApi['phrase'] = (v, part, value) => {
-  if (typeof value === 'string') return (v.names as Record<string, string>)[value] ?? value;
-  if (typeof value === 'number') return `${part === 'by' ? 'before ' : ''}${Math.floor((value - v.now) / 1440)} days`;
-  if (value && 'that' in value) return goal(v, value);
-  return '______';
+/**
+ * The words stand in content/lines/phrase. No package reads content by itself, so a screen hands them over: `const phrase = phraser(content.lines)`.
+ * Names come out of the View, and a View with `me` in it makes the leader say "I".
+ */
+export const phraser = (lines: readonly VoiceLine[]): VoiceApi['phrase'] => {
+  const words = (key: string): string => lines.find((l) => l.key === key)?.text ?? '';
+  return (v, part, value) => {
+    if (part === 'aim') return words('phrase.aim.' + String(value));
+    if (part === 'to' || part === 'about') return v.names[value as Ref] ?? '';
+    if (part === 'give' || part === 'want' || part === 'claim') return goal(v, value as Goal, words);
+    return words(`phrase.${part}`);
+  };
 };
-const goal = (v: Parameters<VoiceApi['phrase']>[0], g: Goal): string =>
-  [v.names[g.who], g.not ? 'not' : '', g.that, g.n ?? '', g.what ? v.names[g.what] : ''].filter(Boolean).join(' ');
+const goal = (v: Parameters<VoiceApi['phrase']>[0], g: Goal, words: (key: string) => string): string =>
+  words(`phrase.goal.${g.that}${g.not ? '.not' : ''}`).replace('{who}', v.names[g.who] ?? '').replace('{what}', (g.what && v.names[g.what]) ?? '');
