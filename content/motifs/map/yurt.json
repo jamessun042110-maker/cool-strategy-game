@@ -1,0 +1,10 @@
+{
+  "id": "map.yurt",
+  "strokes": [
+    {"path": "M130 900V560C260 380 400 330 500 330C600 330 740 380 870 560V900Z", "stitch": "satin", "thread": "cloth-a", "angle": 90},
+    {"path": "M130 590C330 640 670 640 870 590V680C670 730 330 730 130 680Z", "stitch": "satin", "thread": "cloth-b", "angle": 0},
+    {"path": "M420 900V700H580V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M130 900V560C260 380 400 330 500 330C600 330 740 380 870 560V900Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

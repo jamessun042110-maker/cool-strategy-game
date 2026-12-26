@@ -1,0 +1,12 @@
+{
+  "id": "map.longhouse",
+  "strokes": [
+    {"path": "M90 900V600H910V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M20 620L150 290H850L980 620Z", "stitch": "satin", "thread": "cloth-a", "angle": 75},
+    {"path": "M280 900V700H400V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M20 620L150 290H850L980 620Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M90 640V900H910V640", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M600 760H740", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

@@ -35,7 +35,7 @@ export const GAUGE = {
   chain: { length: 8, every: 7, w: 1.4, wide: 5 },
   basting: { length: 11, gap: 9, w: 1.8, wander: 1.5 },
   satin: { length: 22, w: 1.4, row: 1.5 },
-} as const;
+};
 
 /** One dye is never quite even. In steps, so that a picture has few colours. */
 const uneven = (thread: string, h: () => number, by = 20): string => shade(thread, Math.round(about(h, 2.4)) * by);
@@ -63,8 +63,9 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
 }
 
 /** Rows of stem stitch side by side, every second row shifted by half a stitch. No threads run across them. */
-export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' = 'rows', every = 1): Stitch[] {
-  const g = GAUGE[gauge], h = hand(key), done: Stitch[] = [];
+export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' = 'rows', every = 1, size = 1): Stitch[] {
+  const g = { ...GAUGE[gauge] }, h = hand(key), done: Stitch[] = [];
+  if (size !== 1) for (const k of ['length', 'every', 'w', 'row'] as const) g[k] *= size;
   const { back, outlines } = turned(cut(area, true), angle);
   if (outlines.length === 0) return done;
   const { top, bottom } = box(outlines), lean = Math.tan((g.slant * Math.PI) / 180);
@@ -167,6 +168,8 @@ export interface Placement {
   mirrored?: boolean;
   /** The angle for strokes that say −2. */
   angle?: number;
+  /** Finer or coarser yarn than usual, 1 is usual. Small things on the map are sewn with 0.6. */
+  yarn?: number;
   /** Loose: everything in basting and only half of the filling, because somebody only says so. */
   loose?: boolean;
 }
@@ -189,18 +192,18 @@ export function place(p: Placement): (at: Point) => Point {
 
 /** Sews a motif: a numbered list of stitches. The same key always gives the same list. */
 export function sew(motif: Motif, p: Placement, roles: Roles, key: string): Stitch[] {
-  const put = place(p), unit = 1000 / p.size;
+  const put = place(p), unit = 1000 / p.size, yarn = p.yarn ?? 1;
   return motif.strokes.flatMap((stroke, i) => {
-    const shape = parse(stroke.path, 3 * unit).map((o) => ({ points: o.points.map(put), closed: o.closed }));
+    const shape = parse(stroke.path, 3 * unit * yarn).map((o) => ({ points: o.points.map(put), closed: o.closed }));
     const thread = colour(stroke.thread, roles), name = `${key}/${motif.id}/${i}`;
     const lies = stroke.angle === -2 ? p.angle ?? 0 : stroke.angle;
     const angle = lies === -1 ? -1 : (p.mirrored ? -lies : lies) + (p.turn ?? 0);
     switch (stroke.stitch) {
-      case 'rows': return p.loose ? rows(shape, angle, thread, name, 'rows', 2.2) : rows(shape, angle, thread, name);
-      case 'satin': return satin(shape, angle, thread, name);
-      case 'chain': return p.loose ? basting(shape, thread, name) : chain(shape, thread, name);
-      case 'basting': return basting(shape, thread, name);
-      case 'stem': return p.loose ? basting(shape, thread, name, 0.6) : stem(shape, GAUGE.stem.w, thread, name);
+      case 'rows': return rows(shape, angle, thread, name, 'rows', p.loose ? 2.2 : 1, yarn);
+      case 'satin': return satin(shape, angle, thread, name, GAUGE.satin.w * yarn);
+      case 'chain': return p.loose ? basting(shape, thread, name, yarn) : chain(shape, thread, name, yarn);
+      case 'basting': return basting(shape, thread, name, yarn);
+      case 'stem': return p.loose ? basting(shape, thread, name, 0.6 * yarn) : stem(shape, GAUGE.stem.w * yarn, thread, name);
     }
   });
 }

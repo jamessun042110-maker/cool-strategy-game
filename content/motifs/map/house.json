@@ -1,0 +1,11 @@
+{
+  "id": "map.house",
+  "strokes": [
+    {"path": "M180 900V540H820V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M70 560L300 190H700L930 560Z", "stitch": "satin", "thread": "cloth-a", "angle": 62},
+    {"path": "M430 900V690H570V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M70 560L300 190H700L930 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M180 580V900H820V580", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

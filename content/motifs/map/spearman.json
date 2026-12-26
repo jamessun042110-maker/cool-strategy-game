@@ -1,0 +1,13 @@
+{
+  "id": "map.spearman",
+  "strokes": [
+    {"path": "M820 960V20", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M820 20L780 120H860Z", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M500 60A110 110 0 1 1 499 60Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M400 150C420 60 580 60 600 150", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 270C640 270 720 420 720 610C720 800 640 950 500 950C360 950 280 800 280 610C280 420 360 270 500 270Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M500 270C640 270 720 420 720 610C720 800 640 950 500 950C360 950 280 800 280 610C280 420 360 270 500 270Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 380V840", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 950]}
+}

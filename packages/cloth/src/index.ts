@@ -3,3 +3,6 @@ export { contrast, fade, grounds, isGround, isThread, palette, rulers, shade, ty
 export { basting, chain, place, rows, satin, sew, stem, type Placement, type Role, type Roles, type Shape, type Stitch } from './sew.ts';
 export { draw, felt, type Canvas2D } from './draw.ts';
 export type { Outline, Point } from './path.ts';
+export { markOf, marks, motif, motifs } from './motifs.ts';
+export { faded, sewing, type MapView, type Sewing } from './items.ts';
+export { CLOTH, type Box } from './lay.ts';

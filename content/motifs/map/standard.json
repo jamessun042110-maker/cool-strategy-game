@@ -1,0 +1,9 @@
+{
+  "id": "map.standard",
+  "strokes": [
+    {"path": "M200 60H880L760 260L880 460H200Z", "stitch": "satin", "thread": "owner", "angle": 0},
+    {"path": "M200 60H880L760 260L880 460H200Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M200 960V20", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [200, 960], "mark": [460, 260]}
+}

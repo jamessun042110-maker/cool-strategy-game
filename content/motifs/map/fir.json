@@ -1,0 +1,10 @@
+{
+  "id": "map.fir",
+  "strokes": [
+    {"path": "M500 910V760", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M500 110C400 260 330 480 340 660C400 800 600 800 660 660C670 480 600 260 500 110Z", "stitch": "satin", "thread": "leaf", "angle": 90},
+    {"path": "M500 110C400 260 330 480 340 660C400 800 600 800 660 660C670 480 600 260 500 110Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 700V360", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}
