@@ -1,4 +1,5 @@
 /** What code that decides anything may not do: be different on another machine, use broken numbers, or speak. */
+import { engine } from './private.mjs';
 import { SyntaxKind as K, walk } from './syntax.mjs';
 
 const RULES = /^packages\/(?:kernel|stubs|whole|mind|land|affairs|court|rivals|war|chronicle|voice)\/(?:src|usages)\/|^packages\/contracts\/(?:src|uses)\//;
@@ -52,7 +53,7 @@ export function rules(sources) {
     }
     if (!file.startsWith('packages/kernel/') && walksAllFacts(node)) say('this walks over all facts. Look in state.about, or keep the id in your own slice');
   });
-  for (const { file, text } of sources) if (/^(?:tuning|content\/(?!motifs|heads))[^.]*\.json$/.test(file) || (isRules(file) && file.endsWith('.json'))) {
+  for (const { file, text } of sources) if (/^(?:tuning|content\/(?!motifs\/|heads\/)).*\.json$/.test(file) || (isRules(file) && file.endsWith('.json'))) {
     const broken = text.match(/[[:,\s]-?\d+(?:\.\d+|e-\d+)(?=[\s,\]}])/i);
     if (broken) wrong.push({ file, line: text.slice(0, broken.index + 1).split('\n').length, says: `${broken[0].slice(1).trim()}: numbers in rules are whole` });
   }
@@ -68,7 +69,7 @@ function walksAllFacts(node) {
 
 /** Mind takes numbers and ids from the engine outside the repository, never its texts. */
 export function mindTexts(files, sources) {
-  const wrong = files.filter((f) => /(?:^|\/)psyche[^/]*\.m?[jt]s$/i.test(f)).map((file) => ({ file, says: 'the engine and its data are never committed' }));
+  const wrong = engine(files);
   const mine = sources.filter((s) => s.file.startsWith('packages/mind/'));
   for (const { file, text } of mine.filter((s) => s.file.endsWith('.json') && !s.file.endsWith('package.json')))
     for (const m of text.matchAll(/"((?:[^"\\]|\\.)*)"/g))

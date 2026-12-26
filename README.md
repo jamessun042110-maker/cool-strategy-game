@@ -23,7 +23,10 @@ The page shows a plain list: the first night of a campaign, without pictures. `?
 | `npm test` | tests |
 | `npm run e2e` | builds the game and plays in it with a browser |
 | `npm run gate -- --team=<team>` | everything a change must pass before a pull request |
-| `npm run gate:proof` | breaks every rule of the gate once, in a throwaway copy |
+| `npm run gate:proof` | breaks every rule of the gate once, in throwaway copies |
+| `npm run propose -- --title="[<team>] ..." --text=<file>` | merges main, runs the whole gate, pushes, and opens the pull request with the gate line in it. Later, without options, it brings the open one up to date |
 | `npm run land -- <number>` | says what landing a pull request would do. With `--go` it does it |
+
+`npm ci` also tells git to look for private text before every push, because every branch of this repository is public. If a push is refused, read what it says and do not go around it.
 
 Who may change which file stands in [OWNERS.json](OWNERS.json). The rules for everybody are in section 6 of the plan.
