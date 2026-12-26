@@ -360,6 +360,7 @@ export type NerveWhy =
 
 /** What `Fact.data` holds, by kind. A kind without a row carries null. The team that makes a kind writes its row. */
 export interface FactData {
+  /** `to` is where the whole journey ends, `due` when. A journey makes one for every link of the way. The next stop stands in the body's `at`. */
   'set-out': { to: PlaceId; due: Minute };
   'came': { from: PlaceId };
   'said': { claims: Goal | null };
@@ -398,14 +399,16 @@ export interface FactData {
   'stock.drawn': { from: PlaceId; stock: Stock; n: Int; to: PlaceId | null };
   'work.done': { what: Work['what'] };
   'work.stopped': { what: Work['what'] };
-  'band.arrived': { band: BandId };
-  'band.left': { band: BandId };
+  /** War always fills `of` and `men`: somebody holds on to a band until they hear that it has gone, and by then it may exist no longer. */
+  'band.arrived': { band: BandId; of?: PowerId; men?: Int };
+  'band.left': { band: BandId; of?: PowerId; men?: Int };
   'enemy-in-sight': { of: PowerId | null; men: Int };
-  'raid.done': { took: Partial<Record<Stock, Int>> };
+  'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
   'field.breath': { breath: Int };
-  'field.won': { of: PowerId; lost: Int };
-  'field.lost': { of: PowerId; lost: Int };
+  /** `men`: their own and the enemy's when it began. */
+  'field.won': { of: PowerId; over: PowerId | null; men: [Int, Int]; lost: Int };
+  'field.lost': { of: PowerId; to: PowerId | null; men: [Int, Int]; lost: Int };
   'nerve.lost': { side: 0 | 1; part: Part; by: Int; why: NerveWhy };
 }
 
@@ -680,7 +683,8 @@ export interface Spot { is: 'open' | 'shut' | 'watched'; by: PersonId; since: Mi
 
 export interface Body {
   at: Whereabouts;
-  doing: { act: Act; began: Minute; ends: Minute } | null;
+  /** `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now. */
+  doing: { act: Act; began: Minute; ends: Minute; back?: PlaceId; turned?: true } | null;
   paused: { act: Act; left: Minute } | null;
   /** Three at most. */
   then: Act[];
@@ -707,6 +711,8 @@ export interface Slices {
     nightsAwake: Int;
     /** Until then the one free evening of a quiet week is spent, also if something cut the week short. */
     evening: Minute;
+    /** What the leader owes to sleep. `worked`: the watches of this night that were worked. `slept`: nights slept in a row. `idle`: since when only waiting. */
+    night?: { worked: 0 | 1 | 2; second: boolean; slept: Int; owes: Minute; idle: Minute };
     bodies: Record<PersonId, Body>;
     queue: Queued[];
   };
@@ -888,8 +894,11 @@ export interface WarApi {
 }
 export interface CourtApi {
   knows(who: PersonId, fact: FactId, s: Readonly<State>): Heard | null;
+  /** Whoever has lived there longest stands first. */
   under(roof: PlaceId, s: Readonly<State>): PersonId[];
   post(who: PersonId, s: Readonly<State>): Post[];
+  /** Somebody as `by` sees them there and now. */
+  face(who: PersonId, by: PersonId, venue: Venue, s: Readonly<State>): Face;
 }
 /** What a screen may ask Voice to put into words. */
 export type PhrasePart = 'to' | 'aim' | Gap | 'give' | 'want' | 'claim' | 'until' | 'pose' | 'day';
