@@ -99,20 +99,21 @@ if (waiting.length > 0) {
 
 // ------------------------------------------------------------------ helpers
 
+/**
+ * The merge commit is made here and pushed. GitHub's own merge call writes the account's address into the public history.
+ * GitHub marks the pull request as merged when its last commit is on main.
+ */
 function merge() {
-  const sha = git('rev-parse', 'HEAD');
-  // GitHub's own title for a merge names the account. `git revert` would copy it, and the gate refuses such a message when Harbour undoes a merge.
-  const title = `commit_title=${pull.title} (#${number})`;
-  // GitHub needs a moment after a push before it knows the new commit.
-  for (let tries = 0; tries < 5; tries++) {
-    const r = run('gh', ['api', '-X', 'PUT', `repos/${slug}/pulls/${number}/merge`, '-f', 'merge_method=merge', '-f', title, '-f', `sha=${sha}`]);
-    if (r.code === 0) return 'merged';
-    const why = r.out + r.err;
-    if (/409/.test(why)) { run('sleep', ['3']); continue; }
-    if (/405/.test(why)) { fetch(); if (!holdsMain()) return 'again'; }
-    stop(`GitHub did not merge it: ${why.trim()}`);
-  }
-  return stop('GitHub still does not know your last push. Try again in a minute.');
+  const trailers = git('log', '-1', '--no-merges', '--format=%(trailers:only,unfold)', 'HEAD')?.trim();
+  const sign = git('config', '--type=bool', 'commit.gpgsign') === 'true' ? ['-S'] : [];
+  const message = `${pull.title} (#${number})${trailers ? `\n\n${trailers}` : ''}`;
+  const made = run('git', ['commit-tree', ...sign, 'HEAD^{tree}', '-p', 'origin/main', '-p', 'HEAD', '-m', message]);
+  if (made.code !== 0) stop(`The merge commit could not be made: ${made.err.trim()}`);
+  const pushed = run('git', ['push', '--quiet', 'origin', `${made.out.trim()}:refs/heads/main`]);
+  if (pushed.code === 0) return 'merged';
+  fetch();
+  if (!holdsMain()) return 'again';
+  return stop(`Main could not be pushed: ${pushed.err.trim()}`);
 }
 function holdsMain() { return run('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']).code === 0; }
 function same(a, b) { return git('rev-parse', a) === git('rev-parse', b); }
