@@ -2,12 +2,12 @@
  * What is sewn on the map, thing by thing. Each thing knows from a short text when it must be sewn anew, so a changed View costs only what changed.
  * The six ways to sew a place are the table in look-sound-words.md, section 5. No thing knows more than the View.
  */
-import type { KnownBand, KnownPlace, KnownPower, Minute, Motif, PlaceId, PowerId, View } from '@holds/contracts';
+import type { FactId, KnownBand, KnownPlace, KnownPower, Minute, Motif, PlaceId, PowerId, View } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
 import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch } from './lay.ts';
 import { markOf, motif } from './motifs.ts';
 import { far, type Point } from './path.ts';
-import { fade, palette, rulers, shade, type Ground } from './palette.ts';
+import { fade, palette, isGround, rulers, shade } from './palette.ts';
 import { basting, chain, place, rows, sew, stem, type Roles, type Shape, type Stitch } from './sew.ts';
 
 export type MapView = Pick<View, 'now' | 'at' | 'date' | 'look' | 'places' | 'roads' | 'powers' | 'bands' | 'matters'>;
@@ -38,6 +38,9 @@ export const faded = (asOf: Minute, now: Minute): 0 | 25 | 60 => (now - asOf >= 
 export const angleOf = (id: PlaceId): number => [45, 90, 135][hash(`angle ${id}`) % 3]!;
 export const homeOf = (id: PlaceId): PlaceId => id.split('/')[0] as PlaceId;
 
+/** The dye of the whole cloth. A name nobody knows is taken for the first. */
+export const groundOf = (v: Pick<View, 'look'>): string => palette[isGround(v.look.ground) ? v.look.ground : 'ox-red'];
+
 export function threadOf(power: KnownPower | undefined): string {
   if (!power) return palette.bone;
   return palette[power.thread === 0 ? 'saffron' : rulers[1 + ((power.thread - 1) % (rulers.length - 1))]!];
@@ -57,21 +60,42 @@ function stand(m: Motif, foot: Point, size: number, roles: Roles, key: string, m
 // ------------------------------------------------------------------ everything a View shows
 
 export function items(v: MapView, l: Lay = lay(v)): Item[] {
-  const ground = palette[v.look.ground as Ground], powers = new Map(v.powers.map((p) => [p.id, p]));
+  const ground = groundOf(v), powers = new Map(v.powers.map((p) => [p.id, p]));
   const done: Item[] = [selvedge(ground), ...water(l), ...v.places.flatMap((p) => fields(p, l))];
   done.push(...roads(l, v, ground, done.filter((i) => i.id.startsWith('field ')).map((i) => i.box)));
+  for (const p of v.places) done.push(...crossing(p, l));
   for (const p of v.places) done.push(...holding(p, l.patches.get(p.id)!, powers, v, ground));
-  const taken = done.filter((i) => i.id.startsWith('field ')).map(({ box }): Point => [(box.left + box.right) / 2, box.bottom]), camps = [...taken];
+  const taken: Taken[] = done.filter((i) => /^(field|tree|hill) /.test(i.id)).map(({ box: b }) => ({ at: [(b.left + b.right) / 2, (b.top + b.bottom) / 2], room: (b.right - b.left) / 2 }));
   for (const b of v.bands) {
     const home = homeOf(b.at.value), patch = l.patches.get(home);
     if (!patch) continue;
-    const from = hash(b.id) % 360, at = open(patch, l, 16 + ranks(b).wide * 7, Array.from({ length: 16 }, (_, i) => from + i * 22.5), camps);
-    camps.push(at);
+    const from = hash(b.id) % 360, wide = 8 + ranks(b).wide * 7, at = open(patch, l, wide, Array.from({ length: 16 }, (_, i) => from + i * 22.5), taken);
+    taken.push({ at: [at[0], at[1] - 14], room: wide });
     done.push(band(b, at, powers, v.now));
   }
-  if (typeof v.at === 'string' ? l.patches.has(homeOf(v.at)) : true) done.push(me(v, l, camps));
+  if (typeof v.at === 'string' ? l.patches.has(homeOf(v.at)) : true) done.push(me(v, l, taken));
+  for (const [about, at] of points(v, l)) done.push(needle(about, at));
   return done;
 }
+
+/** At most five matters show, the first to close first (screens.md, section 2). One without a place stands at your seat, round the upper edge like the others. */
+export function points(v: MapView, l: Lay): Map<FactId, Point> {
+  const own = v.places.filter((p) => p.whose.value === 'w:you').sort((a, b) => (b.households?.value ?? 0) - (a.households?.value ?? 0)), seat = own[0]?.id;
+  const count = new Map<PlaceId, number>(), found = new Map<FactId, Point>();
+  for (const m of [...v.matters].sort((a, b) => (a.due?.value ?? Infinity) - (b.due?.value ?? Infinity) || 0)) {
+    const home = m.at ? homeOf(m.at) : seat, patch = home && l.patches.get(home);
+    if (!patch || found.size === 5) continue;
+    const i = count.get(home) ?? 0, t = ((-90 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 52) * Math.PI) / 180;
+    count.set(home, i + 1);
+    found.set(m.about, [patch.at[0] + Math.cos(t) * patch.radius * 1.02, patch.at[1] + Math.sin(t) * patch.radius * 0.92]);
+  }
+  return found;
+}
+/** What waits is a needle that still hangs on its thread. */
+const needle = (about: FactId, at: Point): Item => ({
+  id: `matter ${about}`, sig: `${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 8, box: round(at, 30, 50),
+  make: () => ({ stitches: stand(motif('map.needle'), at, 46, {}, `matter ${about}`, { yarn: 0.85 }) }),
+});
 
 // ------------------------------------------------------------------ the land
 
@@ -191,6 +215,40 @@ function fields(p: KnownPlace, l: Lay): Item[] {
   return [];
 }
 
+/** What the river has at a town: the weir or the ford it is named after, and the bridge or the bank that somebody had built. */
+function crossing(p: KnownPlace, l: Lay): Item[] {
+  const patch = l.patches.get(p.id)!, works = p.works?.value ?? [], done: Item[] = [];
+  const river = l.rivers.map((r) => ({ ...r, d: away(patch.at, r.line) })).sort((a, b) => a.d - b.d)[0];
+  if (!river || river.d > patch.radius + 24) return done;
+  const near = river.line.reduce((best, q, i) => (far(q, patch.at) < far(river.line[best]!, patch.at) ? i : best), 0);
+  /** A point of the river so many steps from the town, moved across it, and which way it runs there. */
+  const on = (step: number, across: number): Point => {
+    const i = Math.min(river.line.length - 2, Math.max(0, near + step)), a = river.line[i]!, b = river.line[i + 1]!, d = far(a, b) || 1;
+    return [a[0] - ((b[1] - a[1]) / d) * across, a[1] + ((b[0] - a[0]) / d) * across];
+  };
+  const half = river.wide[1] / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
+    const box = about2([on(-steps, -half), on(-steps, half), on(steps, -half), on(steps, half), on(0, -half), on(0, half)], 12);
+    done.push({ id: `${what} ${p.id}`, sig: `${box.left.toFixed(1)} ${box.top.toFixed(1)} ${box.right.toFixed(1)}`, layer: 'land', z: 2.2, box, make: () => ({ stitches: make() }) });
+  };
+  const spread = (n: number): number[] => Array.from({ length: n }, (_, i) => (i / (n - 1)) * 2 - 1);
+  // Stakes in the water, bound by two ropes, that lead the eels to a point.
+  const funnel = (t: number, up = 0): Point => { const q = on(Math.round((1 - Math.abs(t)) * 5), t * half); return [q[0], q[1] - up]; };
+  if (/weir/i.test(p.name)) add('weir', 6, () => [
+    ...spread(11).flatMap((t, i) => stem([funnel(t, -3), funnel(t, 7)], 2.2, palette.oak, `weir ${p.id} ${i}`, 1.2)),
+    ...[1, 4.5].flatMap((y, i) => stem(spread(11).map((t) => funnel(t, y)), 1.4, palette.bone, `weir ${p.id} r${i}`, 0.8)),
+  ]);
+  if (/ford/i.test(p.name)) add('ford', 3, () => spread(5).flatMap((t, i) => { const [x, y] = on(i % 2, t * half * 0.8); return stem([[x - 2, y], [x + 2, y]], 3.2, shade(palette.birch, -30), `ford ${p.id} ${i}`, 0.7); }));
+  if (works.includes('bridge')) add('bridge', 14, () => [
+    ...spread(9).flatMap((t, i) => stem([on(-12, t * half * 1.25), on(-9, t * half * 1.25)], 3, palette.bone, `bridge ${p.id} ${i}`, 0.9)),
+    ...[-12, -9].flatMap((s) => stem([on(s, -half * 1.4), on(s, half * 1.4)], 1.8, palette.clay, `bridge ${p.id} s${s}`, 0.9)),
+  ]);
+  if (works.includes('bank')) add('bank', 12, () => {
+    const side = Math.sign((patch.at[0] - on(0, 0)[0]) * (on(0, 1)[0] - on(0, 0)[0]) + (patch.at[1] - on(0, 0)[1]) * (on(0, 1)[1] - on(0, 0)[1])) || 1;
+    return stem(Array.from({ length: 25 }, (_, i) => on(i - 12, side * half)), 3, palette.clay, `bank ${p.id}`, 1.2);
+  });
+  return done;
+}
+
 // ------------------------------------------------------------------ a place
 
 export type Sewing = 'proven' | 'guarded' | 'proven-guarded' | 'said' | 'free' | 'heard-of' | 'burned';
@@ -229,7 +287,7 @@ function holding(p: KnownPlace, patch: Patch, powers: ReadonlyMap<PowerId, Known
     id: `patch ${p.id}`, sig: `${as} ${thread} ${old} ${form} ${ground}`, layer: 'hold', z: 1, box: round(patch.at, patch.radius * 1.35 + 6), held,
     make: () => ({ stitches: patchwork(p.id, patch, as, thread, old, ground), ...(as === 'burned' && { holes: holes(patchwork(p.id, patch, 'proven', thread, 0, ground)) }) }),
   }, {
-    id: `houses ${p.id}`, sig: `${solid} ${as === 'burned'} ${as === 'free'} ${p.kind} ${roofs(p)} ${wall} ${seat} ${form}`, layer: 'hold', z: 2 + y, box: round(patch.at, patch.radius * 1.3 + 8),
+    id: `houses ${p.id}`, sig: `${solid} ${as === 'burned'} ${as === 'free'} ${p.kind} ${roofs(p)} ${wall} ${seat} ${extras(p)} ${form}`, layer: 'hold', z: 2 + y, box: round(patch.at, patch.radius * 1.3 + 8),
     make: () => ({ stitches: houses(p, patch, as, seat, wall) }),
   }];
   if (power && as !== 'burned') {
@@ -263,6 +321,8 @@ export const roofs = (p: KnownPlace): number => {
   if (n === undefined) return p.kind === 'town' ? 4 : 3;
   return n < 120 ? 3 : n < 250 ? 4 : n < 460 ? 5 : n < 700 ? 6 : n < 900 ? 7 : n < 1300 ? 9 : n < 1900 ? 11 : 13;
 };
+/** Smaller things among the houses: the ovens a place is known for, and the granary somebody had built. */
+const extras = (p: KnownPlace): string[] => [...(/eel weir|kiln|oven|kitchen/i.test(p.name) ? ['map.oven', 'map.oven'] : []), ...(p.works?.value.includes('granary') ? ['map.granary'] : [])];
 const HOMES = { town: ['house', 'gable', 'longhouse', 'hut'], harbour: ['house', 'longhouse', 'gable'], fort: ['longhouse', 'house'], shrine: ['hut', 'house'], camp: ['tent', 'yurt', 'tent'] } as const;
 
 function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 | 1 | 2): Stitch[] {
@@ -289,6 +349,7 @@ function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 
   const front = Math.max(...put.map((b) => b.at[1])), wide = Math.max(...put.map((b) => Math.abs(b.at[0] - cx) + b.size * 0.62));
   if (p.kind === 'harbour') put.push({ m: 'map.boat', at: [cx - patch.radius * 0.35, cy + patch.radius * 0.95], size: 24 });
   if (p.kind === 'camp') put.push({ m: 'map.wagon', at: [cx + patch.radius * 0.45, cy + patch.radius * 0.62], size: 20 });
+  extras(p).forEach((m, i) => put.push({ m, at: [cx + (i % 2 ? -1 : 1) * patch.radius * (0.5 + 0.12 * i), front + 3 - i * 4], size: m === 'map.oven' ? 14 : 23 }));
   if (as === 'burned') for (const b of put) b.m = 'map.ruin';
   put.sort((a, b) => a.at[1] - b.at[1]);
   const stitches = put.flatMap((b, i) => {
@@ -343,26 +404,30 @@ function band(b: KnownBand, at: Point, powers: ReadonlyMap<PowerId, KnownPower>,
   };
 }
 
-/** Beside a town, where there is most room: `out` from its edge, in one of the directions given. The first wins a tie. */
-function open(patch: Patch, l: Lay, out: number, degrees: readonly number[], camps: readonly Point[]): Point {
+/** Beside a town, where there is most room for something `wide` to either side: in one of the directions given. The first wins a tie. */
+function open(patch: Patch, l: Lay, wide: number, degrees: readonly number[], taken: readonly Taken[]): Point {
   let at = patch.at, best = -Infinity;
   for (const d of degrees) {
-    const t = (d * Math.PI) / 180, q: Point = [patch.at[0] + Math.cos(t) * (patch.radius * 1.06 + out), patch.at[1] + Math.sin(t) * (patch.radius * 0.9 + out * 0.8) + 9];
-    let room = 40;
-    for (const o of l.patches.values()) if (o !== patch) room = Math.min(room, far(q, o.at) - o.radius);
-    for (const w of l.ways) room = Math.min(room, away(q, w.line) * 1.4);
-    for (const r of l.rivers) room = Math.min(room, away(q, r.line) * 1.2);
-    for (const c of camps) room = Math.min(room, far(q, c) - 48);
-    if (room > best + 2) [best, at] = [room, q];
+    const t = (d * Math.PI) / 180, x = patch.at[0] + Math.cos(t) * (patch.radius * 1.06 + wide + 8), y = patch.at[1] + Math.sin(t) * (patch.radius * 0.9 + 14 + wide * 0.4) + 9;
+    let room = 34;
+    for (const q of [[x, y], [x - wide, y - 10], [x + wide, y - 10], [x, y - 14 - wide * 0.6], [x + wide * 0.3, y - 12 - wide]] as const) {
+      for (const o of l.patches.values()) if (o !== patch) room = Math.min(room, far(q, o.at) - o.radius);
+      for (const w of l.ways) room = Math.min(room, away(q, w.line) * 1.4);
+      for (const r of l.rivers) room = Math.min(room, away(q, r.line) * 1.2 - 4);
+      for (const c of taken) room = Math.min(room, far(q, c.at) - c.room);
+    }
+    if (room > best + 2) [best, at] = [room, [x, y]];
   }
   return at;
 }
+/** What stands somewhere already, and how near one may come to its middle. */
+interface Taken { at: Point; room: number }
 
-function me(v: MapView, l: Lay, camps: readonly Point[]): Item {
+function me(v: MapView, l: Lay, taken: readonly Taken[]): Item {
   let at: Point;
   if (typeof v.at === 'string') {
     const p = l.patches.get(homeOf(v.at))!;
-    at = open(p, l, 17, [120, 60, 150, 30, 180, 0, 240, 300], camps);
+    at = open(p, l, 9, [120, 60, 150, 30, 180, 0, 90, 210, 330, 240, 300], taken);
   } else {
     const { road: [a, b], left, due } = v.at, way = l.ways.find((w) => (w.road.a === a && w.road.b === b) || (w.road.a === b && w.road.b === a));
     const t = Math.min(1, Math.max(0, (v.now - left) / Math.max(1, due - left)));
