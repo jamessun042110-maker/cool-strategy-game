@@ -1,0 +1,7 @@
+{
+  "id": "mark.comb",
+  "strokes": [
+    {"path": "M140 260H860M180 260V820M390 260V820M610 260V820M820 260V820", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {}
+}
