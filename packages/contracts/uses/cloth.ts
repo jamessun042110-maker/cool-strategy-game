@@ -11,7 +11,7 @@ export const faded = (c: Claim<unknown>, now: Minute): 0 | 25 | 60 => (now - c.a
 /** The six rows of the table in look-sound-words.md, section 5. */
 export type Sewing = 'proven' | 'proven-guarded' | 'guarded' | 'said' | 'free' | 'heard-of';
 export function sewing(p: KnownPlace): Sewing {
-  if (p.whose.value === null) return p.whose.how === 'guessed' ? 'heard-of' : 'free';
+  if (p.whose.value === null) return p.whose.how === 'saw' || p.whose.how === 'counted' ? 'free' : 'heard-of';
   if (p.proven) return p.garrisoned.value ? 'proven-guarded' : 'proven';
   return p.garrisoned.value ? 'guarded' : 'said';
 }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Motif } from '@holds/contracts';
-import { basting, chain, draw, rows, satin, sew, stem, type Canvas2D, type Stitch } from '@holds/cloth';
+import { basting, chain, draw, palette, rows, satin, sew, stem, type Canvas2D, type Stitch } from '@holds/cloth';
 import { parse, spans } from '../src/path.ts';
 
+const BLACK = palette.ink;
 const square = 'M100 100H300V300H100Z', ring = `${square}M160 160H240V240H160Z`;
 const ends = (all: Stitch[]) => all.flatMap((s) => [[s.x1, s.y1], [s.x2, s.y2]] as const);
 const slope = (s: Stitch) => (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI;
@@ -26,10 +27,10 @@ describe('an outline', () => {
 
 describe('a stitch', () => {
   it('is always sewn the same way, and another thing otherwise', () => {
-    expect(rows(square, 45, '#000000', 'a')).toEqual(rows(square, 45, '#000000', 'a'));
-    expect(rows(square, 45, '#000000', 'a')).not.toEqual(rows(square, 45, '#000000', 'b'));
+    expect(rows(square, 45, BLACK, 'a')).toEqual(rows(square, 45, BLACK, 'a'));
+    expect(rows(square, 45, BLACK, 'a')).not.toEqual(rows(square, 45, BLACK, 'b'));
   });
-  it.each([['rows', rows(ring, 30, '#000000', 'a')], ['field', rows(ring, 135, '#000000', 'a', 'field')], ['satin', satin(ring, 80, '#000000', 'a')]])(
+  it.each([['rows', rows(ring, 30, BLACK, 'a')], ['field', rows(ring, 135, BLACK, 'a', 'field')], ['satin', satin(ring, 80, BLACK, 'a')]])(
     '%s stay in the outline and out of the hole', (_, all) => {
       expect(all.length).toBeGreaterThan(200);
       for (const [x, y] of ends(all)) {
@@ -39,17 +40,17 @@ describe('a stitch', () => {
       }
     });
   it('lies level in a filling of angle 0 and upright in one of 90, so that a garrison can be read', () => {
-    for (const s of rows(square, 0, '#000000', 'a', 'field')) expect(Math.abs(slope(s))).toBeLessThan(16);
-    for (const s of rows(square, 90, '#000000', 'a', 'field')) expect(Math.abs(Math.abs(slope(s)) - 90)).toBeLessThan(16);
+    for (const s of rows(square, 0, BLACK, 'a', 'field')) expect(Math.abs(slope(s))).toBeLessThan(16);
+    for (const s of rows(square, 90, BLACK, 'a', 'field')) expect(Math.abs(Math.abs(slope(s)) - 90)).toBeLessThan(16);
   });
   it('goes down at the corners of a line', () => {
-    const all = ends(stem([[0, 0], [50, 0], [50, 50]], 2.2, '#000000', 'a'));
+    const all = ends(stem([[0, 0], [50, 0], [50, 50]], 2.2, BLACK, 'a'));
     for (const [x, y] of [[0, 0], [50, 0], [50, 50]] as const) expect(Math.min(...all.map((e) => Math.hypot(e[0] - x, e[1] - y)))).toBeLessThan(2.5);
   });
   it('leaves more cloth than thread between loose ones, and closes a chain', () => {
     const line = [[0, 0], [400, 0]] as const;
-    expect(basting(line, '#000000', 'a').reduce((sum, s) => sum + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0)).toBeLessThan(250);
-    const loops = chain(square, '#000000', 'a');
+    expect(basting(line, BLACK, 'a').reduce((sum, s) => sum + Math.hypot(s.x2 - s.x1, s.y2 - s.y1), 0)).toBeLessThan(250);
+    const loops = chain(square, BLACK, 'a');
     expect(Math.hypot(loops[0]!.x1 - loops.at(-1)!.x2, loops[0]!.y1 - loops.at(-1)!.y2)).toBeLessThan(2);
   });
 });
@@ -79,7 +80,7 @@ describe('a motif', () => {
 it('paints from one stitch to another, so that sewing and unpicking are the same list', () => {
   let strokes = 0;
   const g = new Proxy({}, { get: (_, name) => (name === 'getTransform' ? () => ({ a: 1, b: 0 }) : () => { if (name === 'stroke') strokes++; }), set: () => true }) as Canvas2D;
-  const all = stem([[0, 0], [400, 0]], 2.2, '#000000', 'a');
+  const all = stem([[0, 0], [400, 0]], 2.2, BLACK, 'a');
   draw(g, all);
   const whole = strokes;
   strokes = 0;
