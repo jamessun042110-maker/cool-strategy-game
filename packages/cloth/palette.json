@@ -1,0 +1,30 @@
+{
+  "bone": "#EADFC6",
+  "sky": "#8DB9C9",
+  "saffron": "#E0A62E",
+  "shell": "#F0C4AE",
+  "willow": "#C6DB86",
+  "mallow": "#AE88C8",
+  "verdigris": "#549788",
+  "clay": "#A98268",
+  "leaf": "#8FA956",
+  "rose": "#D9795D",
+  "deep-woad": "#2C5872",
+
+  "ox-red": "#4E1F1C",
+  "woad": "#1F3B4D",
+  "alder": "#2E3426",
+  "plum": "#3C2338",
+  "oak": "#1C1715",
+
+  "birch": "#D8D5CC",
+  "ink": "#211A17",
+  "grey": "#5E5650",
+
+  "soot": "#120E0D",
+  "cream": "#FFF6E2",
+
+  "skin": ["#F0CDB4", "#DDAE8C", "#C98F66", "#B47A52", "#A0694A", "#8C5A40", "#7D4E38"],
+  "hair": ["#2A211E", "#5A3A28", "#9A4F2C", "#CFA765", "#A9A59B", "#E4DED2"],
+  "hair-rim": "#756860"
+}
