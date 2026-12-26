@@ -57,7 +57,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
   }
   const whose = (who: PersonId, e: Eyes): string => (who === e.i || who === e.you ? w.subject(who, e).slots.his as string : w.say('thing.whose', { who: w.name(who, e) }));
   const all = (who: PersonId[], e: Eyes): string => (who.length === 0 || who.length > 2 ? w.say('thing.everybody') : who.map((p) => w.name(p, e)).join(` ${w.say('thing.and')} `));
-  const goals = (g: Goal[], e: Eyes): string => g.slice(0, 2).map((x) => w.goal(x, e)).join(` ${w.say('thing.and')} `);
+  const goals = (g: Goal[], e: Eyes, would = false): string => g.slice(0, 2).map((x) => w.goal(x, e, would)).join(` ${w.say('thing.and')} `);
 
   /** Everything a fact can say: who, whom, where, when, how many. `{who}` is the doer, and in a deed that may be the listener. */
   function about(f: Fact, data: Fact['data'], e: Eyes, s: Readonly<State>): Slots {
@@ -84,7 +84,10 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     const vow = typeof d.vow === 'string' ? s.slices.court.vows[d.vow as `v:${string}`] : undefined;
     const act = vow?.words ?? f.act;
     if (vow && vow.to.length > 0) out.to = all(vow.to, e);
-    if (act) Object.assign(out, asked(act, e));
+    if (act) {
+      Object.assign(out, asked(act, e));
+      if (act.give.length > 0) out.word = goals(act.give, e, true);
+    }
     return out;
   }
   /** The parts of an act: what is to be done, given and wanted. */
