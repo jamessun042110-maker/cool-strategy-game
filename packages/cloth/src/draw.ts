@@ -1,0 +1,88 @@
+/** Paints stitches. Every stitch lies in its own small shade and has a little light on it, so nobody hands in more than the stitch. */
+import { cut, type Shape, type Stitch } from './sew.ts';
+import { shade } from './palette.ts';
+
+export type Canvas2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+
+/** The tones of one thread: its own shade, the furrow between its strands, and the light on top. */
+interface Tones { dark: string; furrow: string; light: string }
+const known = new Map<string, Tones>();
+const tones = (thread: string): Tones => {
+  let t = known.get(thread);
+  if (!t) known.set(thread, (t = { dark: shade(thread, -130), furrow: shade(thread, -62), light: shade(thread, 55) }));
+  return t;
+};
+
+/**
+ * Paints the stitches from `from` up to, not including, `to`. So sewing is this with a growing `to`, and unpicking with a shrinking one.
+ * The dark stroke lies where the thread is, the thread itself 13 per cent of its width towards the upper left.
+ * Where a thread is wide enough on the screen, one sees that it is spun from two strands.
+ */
+export function draw(g: Canvas2D, stitches: readonly Stitch[], from = 0, to = stitches.length): void {
+  const m = g.getTransform(), scale = Math.hypot(m.a, m.b);
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  for (let i = Math.max(0, from); i < Math.min(to, stitches.length); i++) {
+    const s = stitches[i]!, t = tones(s.thread), up = s.w * 0.13;
+    line(g, s, 0);
+    g.lineWidth = s.w * 1.08;
+    g.strokeStyle = t.dark;
+    g.stroke();
+    line(g, s, up);
+    g.lineWidth = s.w * 0.86;
+    g.strokeStyle = s.thread;
+    g.stroke();
+    if (s.w * scale < 3.5) continue;
+    if (!s.loop) twist(g, s, up, t);
+    else {
+      line(g, s, up * 1.8);
+      g.lineWidth = s.w * 0.25;
+      g.strokeStyle = t.light;
+      g.stroke();
+    }
+  }
+}
+/** The two strands of a thread, wound round each other: a furrow across it, and a little light beside each furrow. */
+function twist(g: Canvas2D, s: Stitch, up: number, t: Tones): void {
+  const dx = s.x2 - s.x1, dy = s.y2 - s.y1, size = Math.hypot(dx, dy);
+  if (size < s.w) return;
+  const ux = dx / size, uy = dy / size, n = Math.max(1, Math.round(size / (s.w * 0.95))), half = s.w * 0.4, run = s.w * 0.52, bend = s.bend ?? 0;
+  for (const side of [0, 1] as const) {
+    g.beginPath();
+    for (let i = 0; i < n; i++) {
+      const q = (i + 0.5) / n, along = q * size + (side ? -s.w * 0.26 : 0), off = bend * 4 * q * (1 - q);
+      const x = s.x1 - up + ux * along - uy * off, y = s.y1 - up + uy * along + ux * off;
+      g.moveTo(x - ux * run - uy * half, y - uy * run + ux * half);
+      g.lineTo(x + ux * run + uy * half, y + uy * run - ux * half);
+    }
+    g.lineWidth = s.w * (side ? 0.13 : 0.15);
+    g.strokeStyle = side ? t.light : t.furrow;
+    g.stroke();
+  }
+}
+function line(g: Canvas2D, s: Stitch, up: number): void {
+  const x1 = s.x1 - up, y1 = s.y1 - up, x2 = s.x2 - up, y2 = s.y2 - up;
+  g.beginPath();
+  g.moveTo(x1, y1);
+  if (s.loop) {
+    // A drop: narrow where it comes out of the cloth, round where the next loop holds it.
+    const px = ((y1 - y2) / Math.hypot(x2 - x1, y2 - y1)) * s.loop * 0.72, py = ((x2 - x1) / Math.hypot(x2 - x1, y2 - y1)) * s.loop * 0.72;
+    const mx = x1 + (x2 - x1) * 0.62, my = y1 + (y2 - y1) * 0.62, ex = x2 + (x2 - x1) * 0.1, ey = y2 + (y2 - y1) * 0.1;
+    g.bezierCurveTo(mx + px, my + py, ex + px * 0.7, ey + py * 0.7, x2, y2);
+    g.bezierCurveTo(ex - px * 0.7, ey - py * 0.7, mx - px, my - py, x1, y1);
+  } else if (s.bend) {
+    const size = Math.hypot(x2 - x1, y2 - y1) || 1, k = (2 * s.bend) / size;
+    g.quadraticCurveTo((x1 + x2) / 2 - (y2 - y1) * k, (y1 + y2) / 2 + (x2 - x1) * k, x2, y2);
+  } else g.lineTo(x2, y2);
+}
+
+/** Dyed felt: a flat shape under the stitches. */
+export function felt(g: Canvas2D, area: Shape, hex: string): void {
+  g.beginPath();
+  for (const { points } of cut(area, true)) {
+    points.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
+    g.closePath();
+  }
+  g.fillStyle = hex;
+  g.fill('evenodd');
+}
