@@ -19,7 +19,8 @@
     "gate": "node tools/gate.mjs",
     "gate:proof": "node tools/gate-proof.mjs",
     "propose": "node tools/propose.mjs",
-    "land": "node tools/land.mjs"
+    "land": "node tools/land.mjs",
+    "release": "node tools/release.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
