@@ -1,4 +1,141 @@
-import type { Make } from '@holds/contracts';
+/** Tempo: what people are up to, what reaches the leader, and when (docs/plan/time-and-trouble.md). */
+import type { Act, AnswersAim, Due, Fact, FactId, Heard, Json, Make, Outcome, PersonId, Slices, System } from '@holds/contracts';
+import { birth, seasonOf, theirDay } from './birth.ts';
+import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isOpen, touches, went } from './demand.ts';
+import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
+import { deal } from './deal.ts';
+import { base, type C, DAY, day, isPerson, isPlace } from './look.ts';
+import { breath, close as closeMeeting, see } from './meeting.ts';
+import { due, fact, type Out, out } from './out.ts';
+import { shape } from './shape.ts';
+import { begun, carrier, check, isBusyNews, plan, present, result, set, showSign, take } from './step.ts';
+import { loosen, stone } from './stones.ts';
+import { dates, fall } from './strip.ts';
+import { begins } from './undertaking.ts';
 
-/** Tempo's part of the game. Null until the real one exists: packages/whole then takes the stub. */
-export const make: Make<'affairs'> | null = null;
+const done = (c: C, o: Out): Outcome<'affairs'> => ({ mine: c.mine, ...o });
+
+/** 06:00. */
+function morning(c: C, o: Out): void {
+  const { now } = c.s.slices.time, today = day(now);
+  due(o, now + DAY, 'affair.day', null);
+  for (const a of Object.values(c.mine.open)) check(a, c, o);
+  for (const me of (Object.keys(c.s.slices.mind.cards) as PersonId[]).sort()) if (theirDay(me, today, c)) birth(me, c, o);
+  if (today % 30 === 0) loosen(c, o);
+  rhythm(c, o);
+  forget(c); fall(c); handOver(c, o); assign(c); again(c, o);
+}
+/** The one place that may move a step. It sees dates and what they would touch, nothing else. */
+function rhythm(c: C, o: Out): void {
+  const { now } = c.s.slices.time, year = (c.mine.moves ?? []).filter((m) => m.at > now - 360 * DAY);
+  if (c.tune('shape.on') === 0 || year.length >= c.tune('shape.a-year')) return;
+  const ahead = Object.values(c.mine.open).filter((a) => a.next && !begun(a)).flatMap((a) => {
+    const t = a.next && touches(a.next, c);
+    return t ? [{ id: a.id, at: a.notBefore, hurts: t.hurts, fixed: a.signed === true || a.shifted === true || a.patientUntil !== undefined }] : [];
+  });
+  const move = shape(now, c.mine.demands, ahead, c.tune('shape.far'));
+  const a = move && c.mine.open[move.id as `a:${string}`];
+  if (!move || !a) return;
+  const kind = c.content.affairs.find((k) => k.id === a.kind);
+  if (kind?.season && !kind.season.includes(seasonOf(move.to))) return;
+  c.mine.moves = [...(c.mine.moves ?? []), { affair: a.id, at: now, from: a.notBefore, to: move.to }];
+  a.shifted = true; a.notBefore = move.to;
+  set(a, c, o);
+}
+
+/** Bad news for them, or for somebody or something they care for. Whoever is hurt by a deed does not wait for their own day of the month. */
+function hurt(me: PersonId, f: Fact, c: C): boolean {
+  const life = c.s.slices.mind.cards[me];
+  if (!life || f.by === me) return false;
+  const dear = new Set<string>([me, ...life.caresFor, ...(life.protects ? [life.protects] : [])]);
+  if (f.charges.some((x) => (x.harm || x.mode === 'pressed') && x.on.some((p) => dear.has(p)))) return true;
+  const home = f.where && c.s.slices.land.places[base(f.where)]?.holder === me;
+  return (['raid.done', 'place.burned', 'person.taken', 'post.taken', 'vow.broken', 'person.died'].includes(f.kind) && (home || f.who.some((p) => dear.has(p))))
+    || (f.kind === 'order.given' && f.act?.by === boss(c) && f.act.want.some((g) => isPlace(g.what) && c.s.slices.land.places[base(g.what)]?.holder === me));
+}
+
+function heard(f: Fact, c: C, o: Out): void {
+  const leader = boss(c);
+  breath(f, c, o);
+  if (f.kind === 'sign') { for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
+  begins(f, c, o);
+  const a = affairOf(f, c);
+  if (a) {
+    if (f.kind === 'cannot') result(a, 'no', f, c, o);
+    else if (f.kind === 'answered') result(a, ['refuses', 'leaves'].includes(f.data.does) ? 'no' : 'wait', f, c, o);
+    else if (f.kind === 'order.done' || f.kind === 'order.bent') result(a, 'done', f, c, o);
+    else result(a, 'wait', f, c, o);
+  }
+  if (f.by === leader) {
+    answer(f, c, o); askedAlone(f, c, o);
+    if (f.kind === 'came') {
+      if (atHome(c)) again(c, o);
+      else for (const d of c.mine.demands) if (isOpen(d) && isPlace(f.where) && base(d.at) === base(f.where)) went(d, c, o);
+    }
+  }
+  if (f.kind === 'set-out' && f.by) c.mine.waiting = c.mine.waiting.filter((x) => x.who !== f.by || !c.mine.demands.some((d) => d.id === x.about && d.who === x.who));
+  if (['post.given', 'post.taken', 'person.died', 'left-service'].includes(f.kind)) handOver(c, o);
+}
+
+function told(who: PersonId, h: Heard, c: C, o: Out): void {
+  const f = c.s.facts[h.fact];
+  if (!f) return;
+  arrives(who, h, c, o);
+  if (who === boss(c)) { dates(h, c); return; }
+  for (const a of Object.values(c.mine.open)) if (a.patientUntil && carrier(a) === who && !begun(a) && a.needs.some((g) => isPerson(g.who) && isBusyNews(f, g.who))) take(a, c, o);
+  if (hurt(who, f, c) && c.dice.chance(c.tune('affairs.soon') * 10, 'soon', who, f.id)) birth(who, c, o, { since: f.id, soon: true });
+}
+
+type Data = { [key: string]: Json };
+function comes(d: Due, c: C, o: Out): void {
+  const x = (d.data ?? {}) as Data, a = c.mine.open[x['id'] as `a:${string}`], id = d.data as FactId;
+  switch (d.what) {
+    case 'affair.day': morning(c, o); break;
+    case 'affair.think': if (a && !a.next && a.moved === x['at']) plan(a, c, o); break;
+    case 'affair.sign': if (a && a.notBefore === x['at']) showSign(a, c, o); break;
+    case 'affair.step': if (a && a.notBefore === x['at']) take(a, c, o); break;
+    case 'affair.look': if (a && begun(a) && a.moved === x['at']) result(a, 'no', null, c, o); break;
+    case 'demand.close': closeDemand(id, c, o); break;
+    case 'demand.charge': charge(id, c, o); break;
+    case 'door.sign': doorSign(x['news'] as FactId, x['n'] as number, c, o); break;
+    case 'door.tell': if (c.mine.held.some((h) => h.news === x['news'] && h.since === x['since'])) tell(x['news'] as FactId, c, o); break;
+    case 'door.pass': pass(c, o); break;
+    case 'door.close': closeMeeting(c, o, x['since'] as number | undefined); break;
+    case 'arrive.door': found(id, c, o); break;
+    case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
+    case 'stone.goes': stone(d.data as string, null, c, o); break;
+    default: throw new Error(`Tempo has no due "${d.what}".`);
+  }
+}
+
+/** Told to open, hold or guard a spot, or to wake somebody for something. It stays so until somebody says otherwise. */
+type Aims = { [K in AnswersAim['affairs']]: (a: Act, c: C) => Outcome<'affairs'> };
+function carried(aim: AnswersAim['affairs']): (a: Act, c: C) => Outcome<'affairs'> {
+  return (a, c) => {
+    const o = out(), { now } = c.s.slices.time, say = a.say, cause = a.cause ?? [], seen = present(a.at, c);
+    if (aim === 'wake-me' || aim === 'keep-from-me') {
+      const about = say?.about ?? null, like = about?.startsWith('f:') ? c.s.facts[about as FactId]?.kind : undefined;
+      const word = like ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about: null, kind: like } : about ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about, kind: null } : null;
+      if (word) c.mine.standing = [...c.mine.standing.filter((w) => w.about !== word.about || w.kind !== word.kind), word].slice(-3);
+    } else {
+      c.mine.spots[(isPlace(say?.about) ? say.about : a.at)] = { is: aim === 'open' ? 'open' : aim === 'hold' ? 'shut' : 'watched', by: a.by, since: now };
+      if (aim === 'open') fact(o, c, 'gate.opened', { where: a.at, by: a.by, data: null, act: a, cause, seenBy: [a.by, ...seen] });
+    }
+    fact(o, c, 'order.done', { where: a.at, by: a.by, who: a.to, act: a, data: { aim }, cause, seenBy: [a.by, ...seen] });
+    return done(c, o);
+  };
+}
+const aim: Aims = { open: carried('open'), hold: carried('hold'), guard: carried('guard'), 'wake-me': carried('wake-me'), 'keep-from-me': carried('keep-from-me') };
+
+export const empty = (): Slices['affairs'] => ({ open: {}, pegs: [], demands: [], held: [], standing: [], meeting: null, waiting: [], spots: {}, ended: [], moves: [], stones: [] });
+
+const affairs: System<'affairs'> = {
+  owns: 'affairs',
+  begin(setup, c) { const o = out(); Object.assign(c.mine, { ...empty(), ...c.mine }); deal(setup, c, o); due(o, 6 * 60 + DAY, 'affair.day', null); return done(c, o); },
+  due(d, c) { const o = out(); comes(d, c, o); return done(c, o); },
+  hear(f, c) { const o = out(); heard(f, c, o); return done(c, o); },
+  news(who, h, c) { const o = out(); told(who, h, c, o); return done(c, o); },
+  act: { see(a, c) { const o = out(); see(a, c, o); return done(c, o); } },
+  aim,
+};
+export const make: Make<'affairs'> | null = () => ({ system: affairs });
