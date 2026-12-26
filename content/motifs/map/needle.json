@@ -1,0 +1,9 @@
+{
+  "id": "map.needle",
+  "strokes": [
+    {"path": "M880 120L420 640", "stitch": "stem", "thread": "birch", "angle": -1},
+    {"path": "M850 90C880 60 930 70 930 110C930 150 890 160 860 140", "stitch": "stem", "thread": "birch", "angle": -1},
+    {"path": "M900 100C700 20 520 160 600 300C700 480 300 420 260 600C230 740 420 780 380 900", "stitch": "stem", "thread": "saffron", "angle": -1}
+  ],
+  "anchors": {"foot": [420, 640]}
+}

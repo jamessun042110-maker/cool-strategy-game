@@ -1,0 +1,11 @@
+{
+  "id": "map.boat",
+  "strokes": [
+    {"path": "M60 640C200 700 800 700 940 600C900 800 760 880 500 880C250 880 110 800 60 640Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M520 130C700 220 760 400 740 560H520Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M60 640C200 700 800 700 940 600C900 800 760 880 500 880C250 880 110 800 60 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 680V110", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M520 130C700 220 760 400 740 560H520", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

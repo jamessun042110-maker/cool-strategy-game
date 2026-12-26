@@ -1,0 +1,11 @@
+{
+  "id": "map.granary",
+  "strokes": [
+    {"path": "M220 740V420H780V740Z", "stitch": "satin", "thread": "cloth-b", "angle": 0},
+    {"path": "M110 440L350 160H650L890 440Z", "stitch": "satin", "thread": "cloth-a", "angle": 68},
+    {"path": "M110 440L350 160H650L890 440Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M220 460V740H780V460", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M280 760V910M500 760V910M720 760V910", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

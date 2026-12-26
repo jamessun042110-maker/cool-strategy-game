@@ -1,0 +1,10 @@
+{
+  "id": "map.tent",
+  "strokes": [
+    {"path": "M60 900L200 520C330 440 420 380 500 330C580 380 690 440 800 520L940 900Z", "stitch": "satin", "thread": "cloth-a", "angle": 80},
+    {"path": "M430 900L500 560L570 900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M60 900L200 520C330 440 420 380 500 330C580 380 690 440 800 520L940 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M200 520L40 740M800 520L960 740", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

@@ -18,7 +18,7 @@ export interface Eyes {
 }
 export type Slots = Record<string, string>;
 export interface Words {
-  /** The template under this key, filled. Empty if there is none. Several members of one key are ways to say the same: the first is used. */
+  /** The template under this key, filled. Empty if there is none. Of several members of one key the first that finds all its slots is used. */
   say(key: string, slots?: Slots, who?: Int, what?: Int): string;
   has(key: string): boolean;
   /** As it stands after a verb: "Dorrem", "the gate", "me". */
@@ -82,8 +82,8 @@ function kind(ref: Ref | null): string {
 }
 
 export function words(lines: Lines): Words {
-  const first = (key: string): string => lines.of(key)[0]?.line.text ?? '';
-  const say: Words['say'] = (key, slots = {}, who, what) => fill(first(key), slots, who, what);
+  const first = (key: string, slots: Slots = {}): string => (lines.of(key).find((m) => m.line.slots.every((x) => x in slots)) ?? lines.of(key)[0])?.line.text ?? '';
+  const say: Words['say'] = (key, slots = {}, who, what) => fill(first(key, slots), slots, who, what);
   const has = (key: string): boolean => first(key) !== '';
 
   const month = (m: Int): string => first(`month.${m}`);
