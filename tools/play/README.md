@@ -29,8 +29,19 @@ dist/play/play help
 | Report | a button *Report* opens one text field and *Make the report*. That gives a file and shows the same text in a field called *The report as text* |
 | A kept copy | *Open a copy* opens a file field, a text field, and *Open it* |
 
-The page's own report is one JSON object: `{ report: 1, said, build, save, state, leaf, viewHash, clicks, size, browser, error }`. Where the page has none yet, a report of `play` still holds the picture, the words on the screen and the last 200 commands.
+The page's own report is one JSON object: `{ report: 1, said, build, save, state, leaf, viewHash, clicks, size, browser, error, tried }`. `error` is the text of the last error, or null. `tried` is the act that was being done when the rules failed, or null: such an act stands in no list of acts, so without it the crash cannot be brought back. Where the page has no report yet, one of `play` still holds the picture, the words on the screen and the last 200 commands.
+
+## The same moment again
+
+```
+node tools/play/replay.ts r-0007.json              with the rules of the build in which it happened
+node tools/play/replay.ts r-0007.json --here       with the rules of this folder: is it repaired?
+node tools/play/replay.ts r-0007.json --open       and opens the game at that moment, in the tester's size
+node tools/play/replay.ts r-0007.json --keep=B-12  and keeps it in accept/seen/bugs, where a test plays it from now on
+```
+
+It takes a report of `play`, a report of the page or a bare Save, plays every act from the first day, and says in a few lines where the reign stands, what broke, and what the tester did last. The exit code is 0 for the same moment, 1 for another one, and 2 if nothing could be played.
 
 ## Files
 
-`src/survey.ts` runs inside the page and reads it. `src/keeper.ts` holds the browser between two commands, `src/print.ts` turns a page into text, `src/keep.ts` writes things down. `test/page` is a page with every difficulty we could think of, and `e2e/play.spec.ts` plays on it.
+`src/survey.ts` runs inside the page and reads it. `src/keeper.ts` holds the browser between two commands, `src/print.ts` turns a page into text, `src/keep.ts` writes things down. `src/again.ts` plays a Save act by act, `replay.ts` is its command line. `test/page` is a page with every difficulty we could think of, and `e2e/play.spec.ts` plays on it.
