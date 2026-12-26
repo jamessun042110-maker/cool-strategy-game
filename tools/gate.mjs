@@ -8,20 +8,23 @@
  * The team can also stand in a file .team, which git ignores. Other options:
  *   --title="[revert] ..."   the title of the pull request. [revert] by Harbour and "[keel] pause: ..." by Keel may touch every path
  *   --base=<commit>          compare with this instead of origin/main. --base=none: there is no main yet, so nobody's paths are checked
+ *   --only="own paths,private"   only these checks. Such a run lands nothing
  *   --without-private        go on although the private lists cannot be read. Such a pull request does not land
  *
  * If nothing is refused, the last line is `gate ok <team> <commit> on main <commit>`, and the exit code is 0.
  * 1 means something is refused, 2 means the gate could not do its work.
  */
-import { files as allFiles, git, has, isText, json, matches, options, read, run } from './lib.mjs';
+import { files as allFiles, git, has, isText, json, lineAt, matches, options, read, run } from './lib.mjs';
 import { isTeam, ownership } from './checks/owners.mjs';
 import { imports, packages } from './checks/imports.mjs';
 import { mindTexts, rules } from './checks/rules.mjs';
 import { banned } from './checks/banned.mjs';
-import { folder, privateText, readLists } from './checks/private.mjs';
+import { engine, folder, privateText, readLists } from './checks/private.mjs';
+import { pastFiles, words } from './checks/history.mjs';
+import { lockfile } from './checks/lockfile.mjs';
 
-const o = attempt(() => options(process.argv.slice(2), ['team', 'title', 'base', 'quick', 'heavy', 'without-private']));
-const owners = json('OWNERS.json');
+const o = attempt(() => options(process.argv.slice(2), ['team', 'title', 'base', 'quick', 'heavy', 'only', 'without-private']));
+let owners = json('OWNERS.json');
 const team = o.team ?? (has('.team') ? read('.team').trim() : null);
 if (!team || team === true) stop('Which team is this? npm run gate -- --team=<team>, or write the name into a file .team');
 if (!isTeam(team, owners)) stop(`"${team}" is no team. The teams are: ${owners.teams.join(', ')}`);
@@ -39,6 +42,10 @@ if (o.base !== 'none') {
   const ahead = Number(git('rev-list', '--count', `${base}..${main}`));
   if (ahead > 0) loud(`main is ${ahead} ${ahead === 1 ? 'commit' : 'commits'} ahead of you. Merge it first: git fetch origin main && git merge origin/main`);
 }
+// Who owns what is asked of main, so that no branch gives itself a folder. Only Harbour's own changes of the table count at once.
+if (base && team !== 'harbour') owners = JSON.parse(git('show', `${o.base ?? 'origin/main'}:OWNERS.json`) ?? read('OWNERS.json'));
+// The check before every push. npm ci switches it on as well.
+if (git('config', 'core.hooksPath') === null) git('config', 'core.hooksPath', 'tools/hooks');
 const dirty = git('status', '--porcelain');
 const changed = base ? names('diff', '--name-only', '--no-renames', '-z', base).concat(names('ls-files', '--others', '--exclude-standard', '-z')) : [];
 const every = allFiles();
@@ -49,6 +56,8 @@ console.log(`gate for ${team}, ${base ? `${changed.length} files changed since m
 // ------------------------------------------------------------------ the checks
 
 let refused = 0, broken = 0;
+const began = Date.now();
+const only = typeof o.only === 'string' ? o.only.split(',').map((n) => n.trim()) : null;
 const toLook = [];
 
 check('committed', () => (dirty ? dirty.split('\n').map((l) => ({ says: `${l.slice(3)} is not committed. The line at the end names a commit` })) : []));
@@ -62,8 +71,9 @@ check('own paths', () => {
     return other.map((s) => ({ says: `"${s}" is no commit made by git revert` }));
   }
   if (/^\[keel\] pause\b/.test(title)) return team === 'keel' ? [] : [{ says: 'in a contract pause only Keel changes everybody\'s files' }];
-  return ownership(changed, team, owners);
+  return ownership(changed.filter((f) => f !== 'package-lock.json' || team === 'harbour'), team, owners);
 });
+check('lockfile', () => lockfile(changed.includes('package-lock.json') && team !== 'harbour' ? git('show', `${base}:package-lock.json`) : null));
 check('imports', () => [...packages(every, owners), ...imports(sources, owners)]);
 check('rules', () => rules(sources));
 check('banned list', () => {
@@ -74,18 +84,19 @@ check('banned list', () => {
 check('mind texts', () => mindTexts(every, sources));
 check('private', () => {
   const lists = readLists();
-  // Messages and authors of commits are as public as files.
-  const messages = base ? [
-    { file: 'the messages of your commits', text: git('log', '--no-merges', '--format=%B', `${base}..HEAD`) ?? '' },
-    { file: 'the authors of your commits', text: git('log', '--format=%an <%ae>, %cn <%ce>', `${base}..HEAD`) ?? '' },
-  ] : [];
-  if (!lists.missing) return privateText([...sources, ...messages], lists);
+  if (!lists.missing) {
+    const past = base ? pastFiles(base) : [];
+    const gone = (w) => ({ ...w, says: `${w.says}. It stands in an earlier commit of your branch and would come into the public history. Ask Harbour` });
+    return [...privateText([...sources, ...(base ? words(base) : [])], lists), ...[...privateText(past, lists), ...engine(past.map((p) => p.file))].map(gone)];
+  }
   loud(`THE PRIVATE LISTS CANNOT BE READ. ${lists.missing}\nThe repository is public, and nobody has checked whether this change gives something private away.`);
   if (o['without-private']) return [];
   broken++;
   return [{ says: `${folder()} is needed. Mount the shared folder, or ask Harbour` }];
 });
 check('types', () => command('node', ['tools/check.mjs']));
+check('.only', () => sources.filter((s) => /\.(?:test|spec)\.tsx?$/.test(s.file)).flatMap(({ file, text }) =>
+  [...text.matchAll(/^\s*(?:it|test|describe)(?:\.\w+)*\.only\b/gm)].map((m) => ({ file, line: lineAt(text, m.index + m[0].length), says: '.only switches off every other test of the file' }))));
 check(o.quick ? 'tests you touch' : 'tests', () => {
   const made = command('node', ['tools/content.mjs']);
   return made.length > 0 ? made : command('npx', ['vitest', 'run', '--passWithNoTests', '--exclude', '**/*.spec.ts', ...(o.quick && base ? [`--changed=${base}`] : [])]);
@@ -100,17 +111,19 @@ if (toLook.length > 0) {
   console.log('\nNot refused, but somebody should look at it:');
   show(toLook);
 }
-console.log('');
+const took = Math.round((Date.now() - began) / 1000);
+console.log(`\ntook ${took} s${took > 180 ? '. Over three minutes, and the plan allows four. Tell Harbour what became slow' : ''}`);
 if (refused > 0) {
   console.log(`gate REFUSED ${team} ${short(head)}: ${refused} ${refused === 1 ? 'check' : 'checks'}`);
   process.exit(broken > 0 ? 2 : 1);
 }
-const how = [o.quick && 'quick', o.heavy && 'heavy', o['without-private'] && 'without-private'].filter(Boolean).map((w) => ` ${w}`).join('');
+const how = [o.quick && 'quick', only && 'only-some-checks', o.heavy && 'heavy', o['without-private'] && 'without-private'].filter(Boolean).map((w) => ` ${w}`).join('');
 console.log(`gate ok ${team} ${short(head)} on main ${base ? short(base) : 'none'}${how}`);
 
 // ------------------------------------------------------------------ helpers
 
 function check(name, work) {
+  if (only && !only.includes(name)) return;
   const from = Date.now();
   let wrong;
   try { wrong = work(); } catch (e) { broken++; wrong = [{ says: `the check itself failed: ${e.stack}` }]; }

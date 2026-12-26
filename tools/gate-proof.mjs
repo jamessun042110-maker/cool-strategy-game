@@ -1,16 +1,34 @@
 /**
  * Proves the gate: makes a throwaway copy of this working folder with a main of its own, breaks one rule at a time, and looks whether
- * the gate refuses exactly that. `npm run gate:proof` prints a table and takes about three minutes. Harbour runs it after every change of a tool.
+ * the gate refuses exactly that. `npm run gate:proof` prints a table and takes about a minute, in four copies at once. Harbour runs it after every change of a tool.
  *
  *   --only=<word>   only the cases whose name holds this word
  *   --keep          leave the copy where it is
+ *   --part=2/4      only every fourth case, beginning with the second. This is how it divides itself
  */
+import { spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { files, options, root, run } from './lib.mjs';
 
-const o = options(process.argv.slice(2), ['only', 'keep']);
+const o = options(process.argv.slice(2), ['only', 'keep', 'part']);
+const PARTS = 4;
+if (!o.part && !o.only) {
+  const parts = await Promise.all(Array.from({ length: PARTS }, (_, i) => new Promise((done) => {
+    let out = '';
+    const hear = (d) => { out += d; process.stdout.write(String(d).replace(/\n.*as they should be\n$/, '')); };
+    const child = spawn('node', [process.argv[1], `--part=${i + 1}/${PARTS}`, ...process.argv.slice(2)], { cwd: root });
+    child.stdout.on('data', hear);
+    child.stderr.on('data', hear);
+    child.on('close', (code) => done({ code, out }));
+  })));
+  const good = parts.flatMap((p) => p.out.match(/^as it should /gm) ?? []).length, bad = parts.flatMap((p) => p.out.match(/^WRONG /gm) ?? []).length;
+  const died = parts.filter((p) => !/as they should be\n$/.test(p.out)).length;
+  console.log(`\n${good} of ${good + bad} as they should be${died > 0 ? `, and ${died} of ${PARTS} parts broke off` : ''}`);
+  process.exit(bad > 0 || died > 0 ? 1 : 0);
+}
+const [part, parts] = (o.part ?? '1/1').split('/').map(Number);
 const top = mkdtempSync(path.join(tmpdir(), 'gate-proof-'));
 const work = path.join(top, 'work');
 const shared = path.join(top, 'shared');
@@ -48,6 +66,7 @@ git('remote', 'add', 'origin', path.join(top, 'origin.git'));
 git('add', '--all');
 git('commit', '--quiet', '--message', 'main');
 git('push', '--quiet', 'origin', 'main');
+git('config', 'core.hooksPath', 'tools/hooks');
 
 // ------------------------------------------------------------------ the cases: name, team, the broken change, what must be refused
 
@@ -65,6 +84,11 @@ const CASES = [
   ['a root file', 'land', () => put('zz.md', 'x\n'), 'own paths', /belongs to harbour/],
   ['somebody else\'s usage file', 'land', () => change('packages/contracts/uses/war.ts', '/** War:', '/** WAR:'), 'own paths', /belongs to war/],
   ['a deleted file of another team', 'land', () => rmSync(path.join(work, 'packages/war/src/index.ts')), 'own paths', /belongs to war/],
+  ['a team that gives itself a folder', 'land', () => { change('OWNERS.json', '"packages/war/**": "war"', '"packages/war/**": "land",\n    "OWNERS.json": "land"'); put('packages/war/src/zz.ts', 'export {};\n'); }, 'own paths', /OWNERS\.json\s+belongs to harbour[\s\S]*belongs to war/],
+  ['a version the lockfile does not know', 'proving', () => change('apps/lab/package.json', '"react": "19.3.1"', '"react": "19.0.0"'), 'lockfile', /npm install --package-lock-only/],
+  ['a package that uses one more of ours', 'cloth', () => change('packages/cloth/package.json', '"@holds/contracts": "*"', '"@holds/contracts": "*"\n  },\n  "devDependencies": {\n    "@holds/whole": "*"'), 'ok'],
+  ['the same with the lockfile brought up to it', 'cloth', () => { change('packages/cloth/package.json', '"@holds/contracts": "*"', '"@holds/contracts": "*"\n  },\n  "devDependencies": {\n    "@holds/whole": "*"'); lock(); }, 'ok'],
+  ['a library in the lockfile', 'land', () => change('package-lock.json', '"node_modules/react": {', '"node_modules/react": {\n      "zz": true,'), 'lockfile', /node_modules\/react: libraries belong to Harbour/],
   ['not committed', 'land', src('export {};'), 'committed', /not committed/, { leave: true }],
 
   ['a type error', 'land', src('export const n: number = "three";'), 'types', /zz\.ts.*TS2322/],
@@ -73,6 +97,8 @@ const CASES = [
   ['a decision without a reason', 'mind', () => put('packages/mind/src/zz.ts', `import type { Because } from '@holds/contracts';\nexport const none: Because = [];\n`), 'types', /TS2322/],
   ['an affair that tells its outcome', 'tempo', affair({ next: 'war' }), 'types', /content\/affairs\/zz\.json.*"next"/],
   ['a failing test', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit('adds', () => expect(1 + 1).toBe(3));\n`), 'tests you touch', /zz\.test\.ts/],
+
+  ['a test that switches off the others', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit.only('adds', () => expect(1 + 1).toBe(2));\n`), '.only', /zz\.test\.ts:2/],
 
   ['Math.random', 'land', src('export const roll = () => Math.random();'), 'rules', /use c\.dice/],
   ['Date', 'land', src('export const now = () => Date.now();'), 'rules', /slices\.time\.now/],
@@ -112,6 +138,11 @@ const CASES = [
   ['the engine itself', 'mind', () => put('packages/mind/build/psyche.mjs', 'export {};\n'), 'mind texts', /never committed/],
   ['a few words that also stand in a private text', 'land', src(`// He wondered why\n// his seventh sack was always,\n// ALWAYS "lighter"\nexport {};`), 'ok'],
   ['eight words of a private text, over three lines', 'land', src(`// ever asked the old\n// miller why his\n// "seventh sack"\nexport {};`), 'private', /zz\.ts:1.*eight words/],
+  ['eight words of a private text in a table file', 'land', () => put('packages/land/test/zz.csv', 'who,what\nold miller,why his seventh sack was always lighter\n'), 'private', /zz\.csv:2.*eight words/],
+  ['a private text that was taken out again', 'land', () => { put('packages/land/src/zz.ts', `// ${SECRET}\nexport {};\n`); commit('zz'); src('export {};')(); }, 'private', /zz\.ts:1.*earlier commit/],
+  ['the engine, taken out again', 'mind', () => { put('packages/mind/build/psyche.mjs', 'export {};\n'); commit('zz'); rmSync(path.join(work, 'packages/mind/build/psyche.mjs')); }, 'private', /psyche\.mjs.*earlier commit/],
+  ['a push with a private text', 'land', src(`// ${SECRET}\nexport {};`), 'push', /eight words[\s\S]*nothing was pushed/, { push: true }],
+  ['a push with nothing private', 'land', src('export {};'), 'ok', null, { push: true }],
   ['a private name', 'land', src('// thanks to zebulon quark\nexport {};'), 'private', /strings\.txt/],
   ['a private name in a message', 'land', () => { src('export {};')(); commit('as Zebulon Quark wished'); }, 'private', /messages of your commits/, { leave: true }],
   ['a private name as the author', 'land', () => { src('export {};')(); git('add', '--all'); git('commit', '--quiet', '--author=Zebulon Quark <z@example.org>', '--message', 'zz'); }, 'private', /authors of your commits/, { leave: true }],
@@ -133,27 +164,33 @@ const CASES = [
 ];
 
 function commit(message) { git('add', '--all'); git('commit', '--quiet', '--allow-empty', '--message', message); }
+function lock() { const r = run('npm', ['install', '--package-lock-only', '--ignore-scripts', '--offline', '--no-audit', '--no-fund'], { cwd: work, env }); if (r.code !== 0) throw new Error(r.err); }
 /** Undoes the last commit of the branch `other`, which stands for a main with a bad merge on it. */
 function undo() { git('revert', '--no-edit', 'HEAD'); }
 
 let failed = 0;
 const rows = [];
-for (const [name, team, broken, expected, says, more = {}] of CASES) {
+// Those that need the browser share one port, so they all stay in the first part.
+const light = CASES.filter((c) => !c[5]?.full);
+const mine = [...light.filter((_, i) => i % parts === part % parts), ...(part === 1 ? CASES.filter((c) => c[5]?.full) : [])];
+for (const [name, team, broken, expected, says, more = {}] of mine) {
   if (o.only && !name.includes(o.only)) continue;
   git('checkout', '--quiet', '--force', '-B', 'case', 'origin/main');
   git('clean', '--quiet', '--force', '-d');
   broken();
   if (!more.leave) commit(name);
   const args = ['tools/gate.mjs', `--team=${team}`, ...(more.full ? [] : ['--quick']), ...(more.args ?? [])];
+  // What must be refused is asked for alone, so the table is quick. What must pass runs through every check.
+  if (!more.full && !['ok', 'stopped'].includes(expected)) args.push(`--only=${expected}`);
   if (more.title) args.push(`--title=${more.title}`);
   if (more.from) args.push(`--base=origin/${more.from}`);
-  const r = run('node', args, { cwd: work, env: { ...env, ...(more.shared ? { HOLDS_SHARED: path.join(top, more.shared) } : {}) } });
+  const r = more.push ? run('git', ['push', '--force', 'origin', 'HEAD:refs/heads/zz'], { cwd: work, env }) : run('node', args, { cwd: work, env: { ...env, ...(more.shared ? { HOLDS_SHARED: path.join(top, more.shared) } : {}) } });
   const out = (r.out + r.err).trimEnd();
-  const refused = [...out.matchAll(/^REFUSED\s+(.+?)\s+[\d.]+ s$/gm)].map((m) => m[1]);
+  const refused = more.push ? (r.code === 0 ? [] : ['push']) : [...out.matchAll(/^REFUSED\s+(.+?)\s+[\d.]+ s$/gm)].map((m) => m[1]);
   const got = r.code === 2 && refused.length === 0 ? 'stopped' : refused.length > 0 ? refused.join(', ') : 'ok';
   const right = refused.includes(expected) || got === expected;
   const code = more.code ?? (expected === 'ok' ? 0 : 1);
-  const good = right && r.code === code && (!says || says.test(out)) && (expected !== 'ok' || /^gate ok /m.test(out));
+  const good = right && r.code === code && (!says || says.test(out)) && (expected !== 'ok' || more.push || /^gate ok /m.test(out));
   if (!good) failed++;
   rows.push([good ? 'as it should' : 'WRONG', name, team, got, r.code]);
   console.log(`${good ? 'as it should' : 'WRONG       '}  ${name.padEnd(48)} ${team.padEnd(8)} ${got.padEnd(28)} exit ${r.code}`);
