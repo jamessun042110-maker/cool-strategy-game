@@ -1,0 +1,7 @@
+[
+  {"id": "running-water", "hook": "tie", "rule": "running-water", "told": ["custom.running-water.told"], "broken": ["custom.running-water.broken"], "set": "oath"},
+  {"id": "widows-year", "hook": "tie", "rule": "widows-year", "told": ["custom.widows-year.told"], "broken": ["custom.widows-year.broken"]},
+  {"id": "menders-toll", "hook": "tie", "rule": "menders-toll", "told": ["custom.menders-toll.told"], "broken": ["custom.menders-toll.broken"], "of": "settled"},
+  {"id": "carried-fire", "hook": "tie", "rule": "carried-fire", "told": ["custom.carried-fire.told"], "broken": ["custom.carried-fire.broken"]},
+  {"id": "wintered-men", "hook": "tie", "rule": "wintered-men", "told": ["custom.wintered-men.told"], "broken": ["custom.wintered-men.broken"]}
+]
