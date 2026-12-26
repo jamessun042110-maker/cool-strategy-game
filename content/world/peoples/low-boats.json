@@ -1,0 +1,25 @@
+{
+  "id": "n:low-boats",
+  "moves": "boats",
+  "full": "{name} of the {second}",
+  "seconds": [
+    "Borrowed Oar", "Late Supper", "Grey Goose", "Two Sisters", "Good Rope", "Long Way Round", "Patient Aunt", "Second Plank", "Last Eel", "Open Hand", "Cold Morning", "Old Argument",
+    "Bent Pole", "Sleeping Dog", "Quiet Water", "Left Boot", "Whole Loaf", "Third Attempt", "Black Kettle", "Mended Sail", "Small Thanks", "Round Stone", "High Water", "White Hen",
+    "Empty Jar", "Slow Heron", "Otter", "Sour Beer", "New Rope", "Burnt Pot", "Fair Share", "Honest Mistake", "Red Bucket", "Warm Bread", "Deep Mud", "Kind Word",
+    "Deaf Pilot", "Blue Cup", "Broken Ladder", "First Snow", "Ninth Child", "Half Moon"
+  ],
+  "wears": ["oiled-cape", "reed-whistle"],
+  "funny": ["funny.low-boats"],
+  "rude": ["rude.low-boats"],
+  "names": [
+    "Alth", "Auve", "Blailsh", "Bleam", "Blence", "Blosh", "Bolm", "Borve", "Brinth", "Broam", "Broolve", "Delsh",
+    "Dralm", "Drauve", "Dreave", "Drith", "Drume", "Dursh", "Emlow", "Flain", "Flaurn", "Fless", "Flouth", "Fralb",
+    "Frauth", "Frelm", "Frole", "Glaim", "Glaulve", "Glaun", "Glorve", "Halsh", "Hewl", "Hurve", "Lansh", "Laum",
+    "Lelve", "Lirm", "Lonth", "Lourn", "Mirsh", "Mollow", "Molth", "Nelth", "Nethow", "Nilb", "Nolsh", "Nurth",
+    "Orrow", "Orsh", "Plairm", "Plause", "Pleave", "Pleth", "Plewn", "Plooth", "Quelm", "Rainth", "Rulm", "Shamb",
+    "Shelm", "Shilve", "Shollen", "Shorve", "Shrone", "Slorn", "Smerve", "Smolsh", "Swaum", "Swirth", "Swoalsh", "Telb",
+    "Thaul", "Thessow", "Thilsh", "Thorsh", "Thrinn", "Throun", "Thrume", "Thwen", "Toarve", "Trolve", "Ushen", "Vairn",
+    "Vaunth", "Veam", "Velf", "Vesh", "Vinth", "Waith", "Wharn", "Wheamb", "Whilm", "Whive", "Whulb", "Woth",
+    "Yarsh", "Yeave", "Yirn", "Yolve"
+  ]
+}
