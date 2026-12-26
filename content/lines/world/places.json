@@ -1,7 +1,7 @@
 [
   {"key":"why.nearly-there","text":"Said it to the children here. Still a day and a half to go.","when":{"people":"n:walkers"},"slots":[]},
   {"key":"why.asks-twice","text":"One old man here with the good water. Ask once, he's deaf.","when":{"people":"n:walkers"},"slots":[]},
-  {"key":"why.dont-stop-here","text":"Stopped here. Four days of flies.","when":{"people":"n:walkers"},"slots":[]},
+  {"key":"why.keep-walking","text":"Stopped here. Four days of flies.","when":{"people":"n:walkers"},"slots":[]},
   {"key":"why.wind-comes-round","text":"Pitch with your back to it and by midnight it's in your face.","when":{"people":"n:walkers"},"slots":[]},
   {"key":"why.count-them-again","text":"Forty went in at dusk, thirty-nine came out. Counted three times before anybody said the name.","when":{"people":"n:walkers"},"slots":[]},
   {"key":"why.sheep-know-it","text":"Lost the track in snow. Let go of the ram's rope and walked after him.","when":{"people":"n:walkers"},"slots":[]},

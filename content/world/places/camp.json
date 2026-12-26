@@ -1,7 +1,7 @@
 [
   {"id":"nearly-there","name":"Nearly There","because":"why.nearly-there","kinds":["camp"],"people":"n:walkers","on":["hill","land"],"funny":true},
   {"id":"asks-twice","name":"Asks Twice","because":"why.asks-twice","kinds":["camp"],"people":"n:walkers","on":["hill","land"]},
-  {"id":"dont-stop-here","name":"Don't Stop Here","because":"why.dont-stop-here","kinds":["camp"],"people":"n:walkers","on":["hill","land"],"funny":true},
+  {"id":"keep-walking","name":"Keep Walking","because":"why.keep-walking","kinds":["camp"],"people":"n:walkers","on":["hill","land"],"funny":true},
   {"id":"wind-comes-round","name":"Wind Comes Round","because":"why.wind-comes-round","kinds":["camp"],"people":"n:walkers","on":["hill","land"]},
   {"id":"count-them-again","name":"Count Them Again","because":"why.count-them-again","kinds":["camp"],"people":"n:walkers","on":["hill","land"]},
   {"id":"sheep-know-it","name":"Sheep Know It","because":"why.sheep-know-it","kinds":["camp"],"people":"n:walkers","on":["hill"]},
