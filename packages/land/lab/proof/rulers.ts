@@ -1,0 +1,191 @@
+/** Who rules in the proof. A script believes in one mixture for good. The reader knows how everybody weighs their ties, and changes ground. */
+import type { Int, PersonId, Place, PlaceId, Tie, TieKind } from '@holds/contracts';
+import { watches } from '../../src/ties/index.ts';
+import {
+  callToWar, canServe, fillPosts, foot, gift, giveSilver, hasOath, heal, hurts, mine, now, pay, place, purse, rideTime, seat, station, swear, wellFilled, type Lab,
+} from './acts.ts';
+import { missed } from './trouble.ts';
+import { both, DAY, fact, LEADER, YEAR, YOU } from './realm.ts';
+
+export interface Script { kinds: readonly TieKind[]; reader?: true; special?: 'letters' | 'ride' | 'foster' | 'same' | 'two-men' | 'share' | 'nothing' }
+const PURE: TieKind[] = ['force', 'need', 'word', 'office', 'name'];
+const pairs = PURE.flatMap((a, i) => PURE.slice(i + 1).map((b) => [a, b] as const));
+export const FIXED: Record<string, Script> = Object.fromEntries([
+  ...PURE.map((k) => [k, { kinds: [k] }]), ...pairs.map(([a, b]) => [`${a}+${b}`, { kinds: [a, b] }]), ['even', { kinds: PURE }],
+]);
+export const SPECIAL: Record<string, Script> = {
+  letters: { kinds: ['word', 'office'], special: 'letters' }, ride: { kinds: ['word'], special: 'ride' }, foster: { kinds: ['word'], special: 'foster' },
+  same: { kinds: ['word'], special: 'same' }, 'two-men': { kinds: ['force'], special: 'two-men' }, share: { kinds: ['need'], special: 'share' }, nothing: { kinds: [], special: 'nothing' },
+};
+export const RULERS: Record<string, Script> = { ...FIXED, ...SPECIAL, reader: { kinds: PURE, reader: true } };
+
+const steps = (l: Lab): Script => RULERS[l.own.script]!;
+/** Where a band would hold the most households. */
+export function bestPlaces(l: Lab, men: Int): PlaceId | null {
+  const has = mine(l);
+  const worth = (at: PlaceId): Int => has.reduce((sum, p) => { const d = foot(l, at, p.id); return sum + (d <= 5 && men * 8 >= p.households ? p.households : 0) + (d <= 2 ? Math.min(p.households, men * 2) : 0); }, 0);
+  return has.map((p) => ({ id: p.id, n: worth(p.id) })).sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
+}
+
+type Job = { to: PlaceId; watches: Int; what: string };
+/** The ruler has nothing on hand. They look for what to do next. */
+export function decide(l: Lab): void {
+  if (!l.own.ruling || l.own.busy) return;
+  const job = steps(l).reader ? read(l) : follow(l);
+  const go = job ?? (l.own.at !== seat(l) ? { to: seat(l), watches: 0, what: 'home' } : null);
+  if (!go) { l.sim.later(now(l) + 10 * DAY, 'decide'); return; }
+  const time = rideTime(l, go.to) + go.watches * 240;
+  l.own.busy = true;
+  l.sim.later(now(l) + Math.max(time, 60), 'arrive', { ...go, time });
+}
+export function arrive(l: Lab, d: Job & { time: Int }): void {
+  l.own.busy = false;
+  if (!l.own.ruling) return;
+  const away = l.own.at !== seat(l) || d.to !== seat(l);
+  l.own.at = d.to;
+  if (away) { l.own.road += d.time; missed(l, Math.round(d.time / DAY)); }
+  const p = place(l, d.to);
+  if (d.what !== 'home' && p.answersTo === YOU) deed(l, p, d.what);
+  if (l.own.busy) return;
+  l.sim.later(now(l), 'decide');
+}
+/** A watch open in the market, for as long as it takes, and a word with both while they are at it. */
+function stand(l: Lab, p: Place): void {
+  l.sim.emit(fact({ kind: 'waited', at: now(l), where: p.id, by: LEADER, seenBy: both(p) }));
+  l.own.busy = true;
+  l.sim.later(now(l) + 10 * DAY, 'leave', p.id);
+}
+export function leave(l: Lab, at: PlaceId): void {
+  l.own.busy = false;
+  l.own.road += 10 * DAY;
+  missed(l, 10);
+  l.sim.emit(fact({ kind: 'set-out', at: now(l), where: at, by: LEADER, data: { to: seat(l), due: now(l) }, seenBy: both(place(l, at)) }));
+  l.sim.later(now(l), 'decide');
+}
+function deed(l: Lab, p: Place, what: string): void {
+  const people = both(p).filter((x) => x !== LEADER);
+  for (const who of people) if (hurts(l, who) > 0) heal(l, who);
+  if (what.includes('oath')) for (const who of people) if (!hasOath(l, who) && (!l.reader || canServe(l, who))) swear(l, p, who, 'table', steps(l).special === 'same');
+  if (what.includes('posts')) fillPosts(l, p, true);
+  if (what.includes('gift') && pay(l, 'name', 80)) gift(l, p);
+  if (what.includes('stand')) stand(l, p);
+}
+
+const recentDeeds = (l: Lab, at: PlaceId, years: number): Int => (l.own.deeds[at] ?? []).filter((t) => t > now(l) - years * YEAR).length;
+/** What one kind of tie still lacks somewhere. */
+function lacks(l: Lab, kind: TieKind, p: Place): string | null {
+  if (p.id === seat(l)) return null;
+  if (kind === 'word') return both(p).some((x) => !hasOath(l, x) && !(l.own.oaths[x] && steps(l).special === 'same')) ? 'oath' : null;
+  const has = mine(l).filter((q) => wellFilled(l, q.id) > 0).length, monthly = income(l) / Math.max(1, l.reader ? 2 : l.kinds.length);
+  if (kind === 'office') return wellFilled(l, p.id) < 2 && (wellFilled(l, p.id) === 1 || (has + 1) * 4 <= monthly) ? 'posts' : null;
+  if (kind === 'name') return recentDeeds(l, p.id, 2.7) < 2 && purse(l, 'name') >= 80 ? 'gift' : null;
+  return null;
+}
+export const income = (l: Lab): number => mine(l).reduce((sum, p) => sum + p.households / (p.kind === 'harbour' || p.gift === 'crossing' || p.households >= 600 ? 24 : 96), 0);
+
+function follow(l: Lab): Job | null {
+  const { special } = steps(l);
+  if (special === 'nothing') return null;
+  if (l.kinds.includes('force')) guards(l, special === 'two-men');
+  if (special === 'share') { const p = mine(l).find((q) => q.id !== seat(l) && recentDeeds(l, q.id, 1) === 0 && purse(l, 'need') >= Math.ceil(q.households / 8)); if (p) { pay(l, 'need', Math.ceil(p.households / 8)); (l.own.deeds[p.id] ??= []).push(now(l)); giveSilver(l, p, Math.ceil(p.households / 8)); } return null; }
+  if (special === 'letters') {
+    for (const p of mine(l)) if (p.id !== seat(l)) { for (const who of both(p)) if (!hasOath(l, who)) swear(l, p, who, 'letter'); if (purse(l, 'office') > 50) fillPosts(l, p, false); }
+    return null;
+  }
+  if (special === 'foster') foster(l);
+  if (special === 'ride') { const has = mine(l).filter((p) => p.id !== seat(l)); return has.length > 0 ? { to: has[l.own.turn++ % has.length]!.id, watches: 1, what: 'oath' } : null; }
+  // A field is worth looking for if they live by their name, and never twice in a year.
+  if (l.kinds.includes('name') && l.own.lastField < now(l) - 500 * DAY && l.own.at === seat(l) && now(l) > YEAR) { callToWar(l); }
+  let best: Job | null = null, least = Infinity;
+  for (const p of mine(l)) {
+    const what = l.kinds.map((k) => lacks(l, k, p)).filter((w): w is string => w !== null);
+    if (what.length === 0) continue;
+    const cost = rideTime(l, p.id) - p.households / 10;
+    if (cost < least) { least = cost; best = { to: p.id, watches: both(p).length, what: what.join(' ') }; }
+  }
+  return best;
+}
+/** As many guards as the silver pays for, where they hold most. */
+function guards(l: Lab, two = false): void {
+  if (two) { let n = 1; for (const p of mine(l)) if (p.id !== seat(l) && purse(l, 'force') >= 2) station(l, n++, 2, p.id); return; }
+  const men = Math.floor(income(l) / Math.max(1, l.reader ? 4 : l.kinds.length) / 10) * 10, has = l.sim.s.slices.war.bands['b:guard1'];
+  if (men < 20 || (has && Math.abs(has.men - men) < 20 && mine(l).some((p) => p.id === has.at)) || purse(l, 'force') < men) return;
+  station(l, 1, men, bestPlaces(l, men));
+}
+/** A child of every house grows up at home. Eight of them can have an evening every two months. */
+function foster(l: Lab): void {
+  const { people } = l.sim.s.slices.court, home = seat(l);
+  for (const [i, p] of mine(l).entries()) for (const who of both(p)) {
+    if (who === LEADER) continue;
+    const child: PersonId = `p:child-${who.slice(2)}`;
+    if (!people[child]) {
+      people[child] = { ...people[who]!, id: child, home, kin: [{ who, as: 'parent' }, { who: LEADER, as: 'foster' }] };
+      people[who]!.kin.push({ who: child, as: 'child' });
+      l.sim.emit(fact({ kind: 'person.fostered', at: now(l), where: home, who: [child, LEADER], seenBy: [who, LEADER] }));
+    }
+    if (i < 8 && l.own.at === home) l.sim.emit(fact({ kind: 'met', at: now(l), where: home, by: LEADER, who: [child], seenBy: [child, LEADER] }));
+  }
+}
+
+// ------------------------------------------------------------------ the reader
+
+const risk = (m: number): number => (m < 0 ? 8 : m < 1 ? 4 : m < 2 ? 1.5 : m < 3 ? 0.5 : 0);
+/** What a margin would be if this tie were there, for one person. */
+const loud = (l: Lab, who: PersonId, kind: TieKind, firm: Int): Int => { const w = l.own.minds[who]!.tie[kind]; return w >= 3 ? 2 * firm : w <= 0 ? Math.max(0, firm - 1) : firm; };
+interface Eye { who: PersonId; m: Int; ties: Tie[]; top: Int }
+function look(l: Lab, who: PersonId, p: Place): Eye {
+  const h = l.sim.land.reckon({ s: l.sim.s, mine: l.sim.s.slices.land } as never, who, p, null);
+  return { who, m: h?.margin ?? 9, ties: h?.ties ?? [], top: Math.max(0, ...(h?.ties ?? []).map((t) => loud(l, who, t.kind, t.firm))) };
+}
+/** They count a place as safe only if it would stay after its best tie has gone. */
+const danger = (a: { m: number; top: number }[]): number => {
+  const at = (cut: number): number => { const ms = a.map((e) => e.m - cut * e.top); return risk(Math.max(...ms)) + 0.4 * risk(Math.min(...ms)); };
+  return at(0) + 0.5 * at(1);
+};
+function read(l: Lab): Job | null {
+  if (l.own.turn++ % 6 === 0) guards(l);
+  const has = mine(l).filter((p) => p.id !== seat(l)), watched = new Map<PlaceId, Int>();
+  for (const p of has) for (const id of watches(l.sim.s, p.id, 4)) watched.set(id, (watched.get(id) ?? 0) + 1);
+  let best: Job | null = null, most = 0.6;
+  for (const p of has) {
+    const eyes = both(p).map((who) => look(l, who, p)), weigh = (p.households + 150 * (watched.get(p.id) ?? 0)) / 400;
+    const before = danger(eyes);
+    if (before === 0) continue;
+    const plans: { what: string; silver: Int; then: { m: number; top: number }[] }[] = [];
+    const with_ = (kind: TieKind, firm: Int, who: (e: Eye) => boolean = () => true, later = 1): { m: number; top: number }[] => eyes.map((e) => {
+      const gain = who(e) ? Math.max(0, loud(l, e.who, kind, firm) - loud(l, e.who, kind, e.ties.find((t) => t.kind === kind)?.firm ?? 0)) * later : 0;
+      return { m: e.m + gain + (hurts(l, e.who) > 0 ? 1.2 : 0), top: Math.max(e.top, gain) };
+    });
+    if (eyes.some((e) => hurts(l, e.who) > 0)) plans.push({ what: 'heal', silver: 0, then: with_('word', 0) });
+    if (eyes.some((e) => canServe(l, e.who) && !hasOath(l, e.who))) plans.push({ what: 'oath', silver: 30, then: with_('word', 2, (e) => canServe(l, e.who) && !hasOath(l, e.who)) });
+    if (lacks(l, 'office', p)) plans.push({ what: 'posts', silver: 60, then: with_('office', 1, undefined, 0.6) });
+    if (purse(l, 'name') >= 80 && recentDeeds(l, p.id, 2.7) < 2) plans.push({ what: 'gift', silver: 80, then: with_('name', recentDeeds(l, p.id, 2.7) + 1) });
+    const single = plans.filter((x) => x.what !== 'heal');
+    for (const a of single) for (const b of single) if (a.what < b.what)
+      plans.push({ what: `${a.what} ${b.what}`, silver: a.silver + b.silver, then: eyes.map((e, i) => ({ m: a.then[i]!.m + b.then[i]!.m - e.m - (hurts(l, e.who) > 0 ? 1.2 : 0), top: Math.max(a.then[i]!.top, b.then[i]!.top) })) });
+    for (const plan of plans) {
+      const good = ((before - danger(plan.then)) * weigh) / (1 + rideTime(l, p.id) / DAY + plan.silver / 40);
+      if (good > most) { most = good; best = { to: p.id, watches: eyes.length, what: plan.what }; }
+    }
+  }
+  return best;
+}
+/** Bad news has reached the ruler. The reader rides to where being there saves most. */
+export function alarm(l: Lab): void {
+  if (!l.reader || !l.own.ruling) return;
+  const s = l.sim.s, has = mine(l).filter((p) => p.id !== seat(l)), low = new Map(has.map((p) => [p.id, both(p).map((who) => look(l, who, p).m)]));
+  const goes = (ms: Int[], plus: Int): boolean => Math.min(...ms) + plus < 0 && Math.max(...ms) + plus < 1;
+  let best: PlaceId | null = null, most = 0;
+  for (const p of has) {
+    const ms = low.get(p.id)!, ride = rideTime(l, p.id) / DAY;
+    let good = goes(ms, 0) && !goes(ms, 2) ? p.households : 0;
+    for (const q of has) if (q.id !== p.id && watches(s, q.id, 4).includes(p.id) && good > 0) good += goes(low.get(q.id)!, 0) || goes(low.get(q.id)!, -1) ? q.households / 2 : 0;
+    good /= 1 + ride / 4;
+    if (good > most) { most = good; best = p.id; }
+  }
+  if (best && !l.own.busy) {
+    l.own.busy = true;
+    const time = rideTime(l, best);
+    l.sim.later(now(l) + Math.max(60, time), 'arrive', { to: best, watches: 0, what: 'stand oath gift', time });
+  }
+}

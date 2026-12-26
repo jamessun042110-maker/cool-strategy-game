@@ -30,7 +30,7 @@ export function word(x: Asking): Tie | null {
   };
 
   // The one who gave the word may be dead, and this person has not heard it yet.
-  const speaksFor = (p: PersonId): boolean => p === head || (court.people[p]?.dead !== null && court.people[p]?.home === x.power?.seat && lives(x, p));
+  const speaksFor = (p: PersonId): boolean => (p === head || (court.people[p]?.dead !== null && court.people[p]?.home === x.power?.seat)) && lives(x, p);
   const made = new Map(recent(x.s, x.who, -40 * YEAR, 'vow.made').map((f) => [f.data.vow, f]));
   for (const id in court.vows) {
     const v = court.vows[id as Vow['id']]!;
@@ -117,7 +117,8 @@ export function deeds(x: Asking, by: PersonId): FactId[] {
       if (foe * 100 < own * x.n.deedOdds) continue;
       const cause = f.cause.map((id) => x.s.facts[id]).find((c) => c?.kind === 'war.called')?.act?.say?.about;
       if (f.who.some(home) || (cause && (cause === ours || cause === x.at.id)) || (strangers && foreign(f.data.over))) got.push(f.id);
-    } else if (sameKind && f.where && f.where !== x.power?.seat && places[f.where]?.people === ours) {
+    } else if (f.where && f.where !== x.power?.seat && places[f.where]?.people === ours && (f.where === x.at.id || f.seenBy.includes(x.who))) {
+      // Whoever gives to their people, stranger or not, but only if they saw it.
       const silver = (f.act?.give ?? []).reduce((sum, g) => sum + (g.what === 's:silver' ? g.n ?? 0 : g.what === 's:grain' ? Math.floor((g.n ?? 0) / x.n.sacksPerSilver) : 0), 0);
       if (f.kind === 'work.done' || silver >= x.n.deedSilver) got.push(f.id);
     }
@@ -125,7 +126,7 @@ export function deeds(x: Asking, by: PersonId): FactId[] {
   return got;
 }
 export function name(x: Asking): Tie | null {
-  if (!x.head || x.head === x.who) return null;
+  if (!x.head || x.head === x.who || !lives(x, x.head)) return null;
   const done = deeds(x, x.head);
   if (done.length === 0) return null;
   const { powers } = x.s.slices.rivals, { people } = x.s.slices.court;
