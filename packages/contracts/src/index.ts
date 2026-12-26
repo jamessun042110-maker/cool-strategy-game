@@ -213,6 +213,8 @@ export interface Bearing {
   at: PersonId | null;
   tired: 0 | 1 | 2 | 3;
   hands: LineKey | null;
+  /** How they hold themselves when nothing stronger shows: the first four in the hall, the last four near to somebody. Missing: no posture. */
+  habit?: 'square' | 'sideways' | 'upright' | 'set-back' | 'good-seat' | 'feet-up' | 'sleeves-up' | 'cup-in-hands';
 }
 /** How somebody speaks here and now. */
 export interface Manner {
@@ -293,6 +295,7 @@ export interface Form {
   /** How many of `to` one act may name. Missing: one. */
   upTo?: Int;
   about: Ref[];
+  /** With one aim here and no 'aim' in `parts`, the sentence has that aim, and the player is not asked for it. */
   aims: Aim[];
   /** The parts of the sentence that can be filled. A part that is not here is no gap. */
   parts: ('aim' | Gap)[];
@@ -873,10 +876,15 @@ export interface CourtApi {
   post(who: PersonId, s: Readonly<State>): Post[];
 }
 /** What a screen may ask Voice to put into words. */
-export type PhrasePart = 'to' | 'aim' | Gap | 'give' | 'want' | 'claim' | 'until';
-export type Phrased = Ref | Goal | Aim | Int | Sentence['means'] | Sentence['doNot'] | Sentence['ifThen'] | Sentence['tellMe'];
+export type PhrasePart = 'to' | 'aim' | Gap | 'give' | 'want' | 'claim' | 'until' | 'pose' | 'day';
+/** `pose` takes a Bearing ("leans in"), `day` a minute ("the 14th"). */
+export type Phrased = Ref | Goal | Aim | Int | Bearing | Sentence['means'] | Sentence['doNot'] | Sentence['ifThen'] | Sentence['tellMe'];
 /** Voice chooses lines inside its own system and records them. Here it only turns a recorded choice, a part or a thing into words. */
 export interface VoiceApi {
+  /**
+   * `said.key` is a recorded line, or two joined by a plus sign (an answer and its reason). It may also be a family (`blocked.no-rider`): then Voice
+   * picks a member by hash and records nothing, so every system can put a key into words while it fills its part of the View.
+   */
   text(said: Said, s: Readonly<State>): string;
   /** Screens calls this with the View it has. It never needs State. */
   phrase(v: Pick<View, 'now' | 'names' | 'people' | 'places' | 'powers'>, part: PhrasePart, value: Phrased): string;
@@ -951,6 +959,12 @@ export interface Outcome<K extends SliceName> {
   told?: { who: PersonId; news: Heard }[];
   /** In `begin` only, and only for systems that come before Court: people this system needs. Court makes them. */
   cast?: Casting[];
+  /**
+   * In `begin` only, and only from Land: what happened before the game, of any kind, with negative minutes. Every tie rests on one of these.
+   * The kernel stores them like the other facts of the deal and hands them to Court's `hear` alone. Court makes the record from the act and the
+   * data: a `vow.made` becomes the `Vow` with that id, a `post.given` the `Post`, a `person.married` kin.
+   */
+  past?: NewFact[];
 }
 /** Somebody a system needs before Court has dealt anybody. The asker chooses the id. */
 export interface Casting {
@@ -959,6 +973,10 @@ export interface Casting {
   at: PlaceId;
   people: PeopleId;
   kinOf?: { who: PersonId; as: Kin };
+  /** The power they head, lead men for or hold a place of. For a `head`, Rivals makes the `Power` from this. */
+  of?: PowerId;
+  /** For a head: the power above theirs. */
+  under?: PowerId;
 }
 
 export interface Ctx<K extends SliceName> {
@@ -1096,14 +1114,25 @@ export interface Picture {
 
 export type Scene =
   | { kind: 'map' }
-  | { kind: 'meeting'; venue: Venue; who: PersonId[]; leaving: boolean; said: Line[] }
+  | MeetingScene
   | FieldScene
   | { kind: 'muster'; came: { standard: PersonId; men: Claim<Int> }[]; missing: PersonId[] }
   | EndScene;
+export interface MeetingScene {
+  kind: 'meeting';
+  venue: Venue;
+  who: PersonId[];
+  /** One breath of patience is left. */
+  leaving: boolean;
+  said: Line[];
+  /** Who stands behind whom. `of`: the visitor or the leader. `who`: somebody with a name among them. `men`: how many came with that person. */
+  behind?: { of: PersonId; who: PersonId | null; men: Claim<Int> | null }[];
+}
 export interface FieldScene {
   kind: 'field';
   phase: 'eve' | 'day' | 'after';
   mine: Part | null;
+  /** The breath your next act belongs to: 1 to 10 the day, 11 to 13 the hour after. 0 on the eve. */
   breath: Int;
   see: {
     part: Part;
@@ -1238,6 +1267,10 @@ export interface VoiceLine {
   when: {
     fn?: Fn; pos?: Int; pull?: Fn; letter?: Letter; venue?: Venue;
     state?: Manner['state']; reason?: ReasonKind; people?: PeopleId;
+    /** What the fact behind the reason was, so that a line may speak of the deed itself: a judgement, a broken word, somebody left waiting. */
+    did?: FactKind | Verb;
+    /** Whose way of putting it this is, where function and position leave two. Never on a screen. */
+    type?: SociType;
   };
   slots: string[];
 }
