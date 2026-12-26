@@ -1,0 +1,15 @@
+{
+  "id": "own-man-in",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$mine"},
+    {"that": "holds", "who": "p:$kin", "what": "j:$any", "not": true}
+  ],
+  "wish": {"that": "gets", "who": "p:$kin", "what": "j:$open"},
+  "ways": [
+    {"verb": "order", "aim": "govern", "to": "p:$kin", "about": "j:$open", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.own-man-in.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$kin", "needs": [], "sign": "sign.own-man-in.2"},
+    {"verb": "show", "aim": null, "to": "p:$leader", "about": "p:$kin", "needs": [], "sign": "sign.own-man-in.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

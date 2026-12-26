@@ -1,4 +1,7 @@
+/**
+ * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
+ */
 import type { Make } from '@holds/contracts';
 
-/** Voice's part of the game. Null until the real one exists: packages/whole then takes the stub. */
+export { phraser } from './phrase.ts';
 export const make: Make<'voice'> | null = null;

@@ -1,0 +1,15 @@
+{
+  "id": "lower-dues",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$home"},
+    {"that": "stays", "who": "l:$home", "what": "w:$mine"}
+  ],
+  "wish": {"that": "pays", "who": "l:$home", "what": "s:grain", "not": true},
+  "ways": [
+    {"verb": "refuse", "aim": null, "to": "p:$leader", "about": "s:grain", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.lower-dues.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "s:grain", "needs": [], "sign": "sign.lower-dues.2"},
+    {"verb": "tell", "aim": null, "to": "p:$friend", "about": "s:grain", "needs": [], "sign": "sign.lower-dues.3"}
+  ],
+  "season": ["harvest"],
+  "weight": 14
+}

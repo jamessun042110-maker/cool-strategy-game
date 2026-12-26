@@ -1,0 +1,16 @@
+{
+  "id": "wrong-holder",
+  "who": [
+    {"that": "is-asked", "who": "p:$me", "what": "l:$home"},
+    {"that": "holds", "who": "p:$holder", "what": "l:$home"},
+    {"that": "is-shamed", "who": "p:$me", "what": "p:$holder"}
+  ],
+  "wish": {"that": "loses", "who": "p:$holder", "what": "l:$home"},
+  "ways": [
+    {"verb": "refuse", "aim": null, "to": "p:$holder", "about": "l:$home", "needs": [], "sign": "sign.wrong-holder.1"},
+    {"verb": "tell", "aim": null, "to": "p:$friend", "about": "p:$holder", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.wrong-holder.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$holder", "needs": [], "sign": "sign.wrong-holder.3"}
+  ],
+  "season": null,
+  "weight": 12
+}

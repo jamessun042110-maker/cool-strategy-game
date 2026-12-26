@@ -1,0 +1,15 @@
+{
+  "id": "hired-band",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "b:$band"},
+    {"that": "pays", "who": "b:$band", "what": null, "not": true}
+  ],
+  "wish": {"that": "pays", "who": "p:$leader", "what": "b:$band"},
+  "ways": [
+    {"verb": "go", "aim": "collect", "about": "l:$near", "needs": [{"that": "is-away", "who": "p:$over", "what": null}], "sign": "sign.hired-band.1"},
+    {"verb": "offer", "aim": null, "to": "p:$ruler", "about": "b:$band", "needs": [], "sign": "sign.hired-band.2"},
+    {"verb": "ask", "aim": "feed", "to": "p:$leader", "about": "b:$band", "needs": [], "sign": "sign.hired-band.3"}
+  ],
+  "season": null,
+  "weight": 12
+}

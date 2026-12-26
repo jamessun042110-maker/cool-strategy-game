@@ -1,0 +1,16 @@
+{
+  "id": "house-tie",
+  "who": [
+    {"that": "marries", "who": "p:$heir", "what": null, "not": true},
+    {"that": "marries", "who": "p:$match", "what": null, "not": true},
+    {"that": "is-asked", "who": "p:$me", "what": "p:$heir"}
+  ],
+  "wish": {"that": "marries", "who": "p:$heir", "what": "p:$match"},
+  "ways": [
+    {"verb": "offer", "aim": "marry", "to": "p:$house", "about": "p:$heir", "needs": [], "sign": "sign.house-tie.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$heir", "needs": [], "sign": "sign.house-tie.2"},
+    {"verb": "see", "aim": null, "to": "p:$house", "about": "p:$match", "needs": [], "sign": "sign.house-tie.3"}
+  ],
+  "season": null,
+  "weight": 10
+}

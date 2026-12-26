@@ -1,0 +1,15 @@
+{
+  "id": "empty-land",
+  "who": [
+    {"that": "moves", "who": "n:$people", "what": "l:$home"},
+    {"that": "is-asked", "who": "p:$me", "what": "n:$people"}
+  ],
+  "wish": {"that": "gets", "who": "n:$people", "what": "l:$empty"},
+  "ways": [
+    {"verb": "go", "aim": "build", "about": "l:$empty", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.empty-land.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$empty", "needs": [], "sign": "sign.empty-land.2"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "l:$empty", "needs": [], "sign": "sign.empty-land.3"}
+  ],
+  "season": ["spring"],
+  "weight": 10
+}

@@ -69,3 +69,6 @@ export function privateText(sources, { runs, texts }) {
   }
   return wrong;
 }
+
+/** The engine of the SHS study is never committed, whatever stands in it. */
+export const engine = (files) => files.filter((f) => /(?:^|\/)psyche[^/]*\.m?[jt]s$/i.test(f)).map((file) => ({ file, says: 'the engine and its data are never committed' }));

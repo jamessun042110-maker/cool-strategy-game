@@ -1,0 +1,14 @@
+{
+  "id": "your-doing",
+  "who": [
+    {"that": "is-shamed", "who": "p:$me", "what": "p:$leader"}
+  ],
+  "wish": {"that": "pays", "who": "p:$leader", "what": "p:$me"},
+  "ways": [
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "f:$since", "needs": [], "sign": "sign.your-doing.1"},
+    {"verb": "go", "aim": "collect", "about": "l:$seat/granary", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.your-doing.2"},
+    {"verb": "tell", "aim": null, "to": "p:$friend", "about": "f:$since", "needs": [], "sign": "sign.your-doing.3"}
+  ],
+  "season": null,
+  "weight": 14
+}

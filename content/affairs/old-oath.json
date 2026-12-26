@@ -1,0 +1,14 @@
+{
+  "id": "old-oath",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "v:$oath"}
+  ],
+  "wish": {"that": "loses", "who": "p:$me", "what": "v:$oath"},
+  "ways": [
+    {"verb": "ask", "aim": null, "to": "p:$ruler", "about": "v:$oath", "needs": [], "sign": "sign.old-oath.1"},
+    {"verb": "go", "aim": null, "about": "l:$theirs", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.old-oath.2"},
+    {"verb": "refuse", "aim": null, "to": "p:$leader", "about": "v:$oath", "needs": [], "sign": "sign.old-oath.3"}
+  ],
+  "season": null,
+  "weight": 9
+}

@@ -1,0 +1,14 @@
+{
+  "id": "wants-a-war",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "b:$band"}
+  ],
+  "wish": {"that": "is-asked", "who": "p:$me", "what": "b:$band"},
+  "ways": [
+    {"verb": "go", "aim": "raid", "about": "l:$theirs", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.wants-a-war.1"},
+    {"verb": "tell", "aim": null, "to": "p:$leader", "about": "w:$ruler", "needs": [], "sign": "sign.wants-a-war.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "l:$theirs", "needs": [{"that": "holds", "who": "l:$theirs", "what": "s:hands", "not": true, "n": 120}], "sign": "sign.wants-a-war.3"}
+  ],
+  "season": ["spring", "summer"],
+  "weight": 10
+}

@@ -1,0 +1,15 @@
+{
+  "id": "league-maker",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "w:$mine"},
+    {"that": "is-shamed", "who": "p:$me", "what": "w:$foe"}
+  ],
+  "wish": {"that": "is-asked", "who": "p:$ruler", "what": "w:$foe"},
+  "ways": [
+    {"verb": "swear", "aim": null, "to": "p:$ruler", "about": "w:$foe", "needs": [], "sign": "sign.league-maker.1"},
+    {"verb": "offer", "aim": null, "to": "p:$ruler", "about": "w:$foe", "needs": [], "sign": "sign.league-maker.2"},
+    {"verb": "see", "aim": null, "to": "p:$ruler", "about": "w:$foe", "needs": [], "sign": "sign.league-maker.3"}
+  ],
+  "season": ["spring", "summer", "winter"],
+  "weight": 11
+}

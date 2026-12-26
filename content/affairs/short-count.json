@@ -1,0 +1,14 @@
+{
+  "id": "short-count",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$stores"}
+  ],
+  "wish": {"that": "returns", "who": "s:grain", "what": "l:$seat"},
+  "ways": [
+    {"verb": "go", "aim": "collect", "about": "l:$near", "needs": [], "sign": "sign.short-count.1"},
+    {"verb": "tell", "aim": null, "to": "p:$leader", "about": "s:grain", "needs": [], "sign": "sign.short-count.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "s:grain", "needs": [], "sign": "sign.short-count.3"}
+  ],
+  "season": ["summer", "winter"],
+  "weight": 10
+}

@@ -1,0 +1,168 @@
+/**
+ * From a number and an age to one particular person. Everything here is dealt by chance and means nothing: no people, no work and no
+ * character has a look of its own. `seed % 14` is the head, so whoever deals seeds to people who will stand side by side gives them different remainders.
+ */
+import { palette, shade } from '@holds/cloth';
+import { heads } from '@holds/contracts/drawn';
+import type { Face } from '@holds/contracts';
+import type { Looks } from './figure.ts';
+import type { BeardStyle, HairStyle } from './hair.ts';
+import type { HeadDesign, Level } from './head.ts';
+import { plain } from './plain-head.ts';
+import { chance } from './sew.ts';
+import type { Garment } from './wear.ts';
+
+type Part = Partial<{ [K in keyof HeadDesign]: HeadDesign[K] extends unknown[] | string | number ? HeadDesign[K] : Partial<HeadDesign[K]> }>;
+/** A design says only what is special about it. The rest is the plain head. */
+export function whole(d: Part): HeadDesign {
+  const all = plain as unknown as Record<string, unknown>, mine = d as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => {
+    const m = mine[k];
+    return [k, m === undefined ? v : typeof v === 'object' && !Array.isArray(v) ? { ...(v as object), ...(m as object) } : m];
+  })) as unknown as HeadDesign;
+}
+export const designs: readonly HeadDesign[] = (heads as unknown as Part[]).map(whole);
+
+const step = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const clone = (d: HeadDesign): HeadDesign => structuredClone(d);
+
+/** Both hands of the same maker: no face is the same on the left and on the right. */
+export interface Uneven { eye: [number, number]; brow: [number, number]; mouth: number; side: number; lean: number }
+
+const bob: HairStyle = { id: 'crop', line: [-66, -65, -34], peak: 2, top: 7, side: 5, back: 7, nape: 50, fall: 0, open: 84, part: null, curl: 0.7 };
+const STYLES: (HairStyle & { he: number; she: number })[] = [
+  { ...bob, he: 5, she: 1 },
+  { ...bob, id: 'swept', line: [-70, -74, -36], peak: 5, top: 9, side: 8, back: 12, nape: 88, curl: 1, he: 4, she: 1 },
+  { ...bob, id: 'receding', line: [-76, -94, -44], peak: 8, top: 5, side: 5, nape: 54, he: 4, she: 0 },
+  { ...bob, id: 'crownless', line: [-66, -65, -30], top: 3, side: 8, back: 9, nape: 60, curl: 1.4, bare: -34, he: 3, she: 0 },
+  { ...bob, id: 'side-parted', line: [-64, -58, -30], top: 10, side: 7, nape: 60, part: -17, curl: 0.8, he: 4, she: 1 },
+  { ...bob, id: 'bowl', line: [-42, -40, -22], top: 11, side: 10, back: 11, nape: 46, part: 'down', he: 3, she: 1 },
+  { ...bob, id: 'curls', line: [-62, -60, -28], top: 15, side: 13, back: 15, nape: 64, curl: 4.2, he: 4, she: 3 },
+  { ...bob, id: 'shoulder', line: [-68, -62, -30], top: 9, side: 9, back: 12, nape: 118, fall: 112, open: 80, part: 4, curl: 1.4, he: 3, she: 4 },
+  { ...bob, id: 'topknot', line: [-68, -66, -36], peak: 3, top: 6, side: 4, back: 5, nape: 40, bun: 'top', he: 2, she: 2 },
+  { ...bob, id: 'nape-knot', line: [-67, -60, -28], top: 8, side: 8, back: 9, nape: 56, part: 0, curl: 0.8, bun: 'nape', he: 0, she: 5 },
+  { ...bob, id: 'two-plaits', line: [-66, -58, -26], top: 7, side: 7, back: 8, nape: 58, part: 0, braid: 'two', he: 0, she: 4 },
+  { ...bob, id: 'one-plait', line: [-69, -68, -34], top: 8, side: 6, back: 9, nape: 58, braid: 'one', he: 2, she: 4 },
+  { ...bob, id: 'plait-round', line: [-66, -60, -28], top: 7, side: 6, back: 8, nape: 52, part: 0, braid: 'crown', he: 0, she: 4 },
+  { ...bob, id: 'side-knots', line: [-66, -58, -28], top: 7, side: 5, back: 6, nape: 48, part: 0, bun: 'side', he: 0, she: 3 },
+  { ...bob, id: 'loose', line: [-65, -58, -28], top: 11, side: 13, back: 15, nape: 150, fall: 146, open: 76, part: -9, curl: 2.6, he: 0, she: 4 },
+];
+const plainBeard: BeardStyle = { id: 'short', cheek: 40, thick: 3, long: 5, point: 0, lip: true, only: 0, curl: 0.4 };
+const BEARDS: (BeardStyle & { often: number })[] = [
+  { ...plainBeard, often: 3 },
+  { ...plainBeard, id: 'full', cheek: 30, thick: 8, long: 32, point: 0.3, curl: 1.4, often: 3 },
+  { ...plainBeard, id: 'forked-long', cheek: 34, thick: 7, long: 62, point: 1, curl: 1.2, often: 2 },
+  { ...plainBeard, id: 'chin', cheek: 60, thick: 5, long: 22, point: 1, only: 21, often: 2 },
+  { ...plainBeard, id: 'no-lip', cheek: 42, thick: 6, long: 18, lip: false, curl: 1, often: 2 },
+  { ...plainBeard, id: 'lip-only', cheek: 200, thick: 5, long: 0, often: 2 },
+];
+
+/** Wool as the sheep wears it, and what the dyers of this country can do. Dark dyes are lifted, or they would be lost on the table. */
+const WOOL = [palette.bone, palette.clay, shade(palette.grey, 40), shade(palette.hair[1]!, 25), palette.hair[4]!, shade(palette.birch, -30)];
+const DYED = [palette.leaf, shade(palette.leaf, -80), palette.verdigris, palette['deep-woad'], shade(palette.woad, 45), shade(palette.rose, -35), palette.rose, shade(palette['ox-red'], 60), shade(palette.plum, 60), shade(palette.mallow, -55), shade(palette.alder, 55)];
+const EYES = [palette.hair[1]!, palette.hair[0]!, shade(palette.clay, -70), shade(palette.leaf, -90), palette['deep-woad'], palette.grey, shade(palette.hair[2]!, -30)];
+
+/** What a people wears, by the words World uses for it. The first that is known counts. */
+const GARMENT: [RegExp, Garment][] = [[/apron/, 'apron'], [/mantle/, 'mantle'], [/layer|stamped/, 'layers'], [/cape|oiled/, 'cape'], [/coat/, 'coat']];
+export const garmentOf = (words: readonly string[], at: number): Garment => {
+  const known = words.flatMap((w) => GARMENT.filter(([r]) => r.test(w)).map(([, g]) => g));
+  return known.length > 0 ? known[at % known.length]! : 'tunic';
+};
+/** Until World's files say it. */
+const HABITS: Record<string, Garment[]> = {
+  'n:river': ['coat', 'apron', 'tunic'], 'n:salt': ['coat', 'coat', 'tunic'], 'n:immery': ['mantle', 'mantle', 'tunic'], 'n:walkers': ['layers', 'layers', 'cape'], 'n:low-boats': ['cape', 'cape', 'tunic'], 'n:twice-housed': ['coat', 'layers', 'tunic'],
+};
+
+export interface Someone extends Looks { uneven: Uneven; grown: number; small: number }
+
+export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wears'>, near = false): Someone {
+  const of = (what: string): number => chance(f.seed, what)();
+  const pick = <T>(from: readonly T[], what: string): T => from[Math.floor(of(what) * from.length)]!;
+  const weighed = <T extends object>(from: readonly T[], by: (t: T) => number, what: string): T => {
+    let left = of(what) * from.reduce((a, t) => a + by(t), 0);
+    return from.find((t) => (left -= by(t)) < 0) ?? from[0]!;
+  };
+  const she = f.they === 'she', { age } = f, child = 1 - step(9, 18, age), between = (a: number, b: number, what: string): number => a + (b - a) * of(what);
+  const d = clone(designs[((f.seed % designs.length) + designs.length) % designs.length]!), scale = (l: Level, y: number, by: number): void => { if (l[0] > y) l[1] *= by; };
+
+  // Weight and spacing.
+  const heavy = between(-1, 1, 'weight') * (1 - 0.5 * child) + 0.3 * step(35, 55, age);
+  for (const l of d.levels) { l[1] *= 1 + 0.045 * heavy * step(-10, 50, l[0]); }
+  d.cheek.full += heavy > 0 ? 2.6 * heavy : 0;
+  d.cheek.hollow += heavy < 0 ? -2.6 * heavy : -1.5 * heavy;
+  d.neck.wide *= 1 + 0.07 * heavy;
+  const room = between(-1, 1, 'spacing');
+  d.eye.x += 1.6 * room;
+  d.brow.y += between(-2.5, 1.5, 'brow-height');
+  d.brow.thick *= between(0.75, 1.35, 'brow-thick');
+  d.brow.arch += between(-2, 2, 'brow-arch');
+  d.nose.wide *= between(0.92, 1.12, 'nose-wide');
+  d.nose.out *= between(0.93, 1.08, 'nose-out');
+  d.mouth.wide *= between(0.95, 1.05, 'mouth-wide');
+  d.eye.tilt += between(-0.8, 1, 'eye-tilt');
+
+  if (she) {
+    d.brow.ridge *= 0.45; d.brow.thick *= 0.74; d.brow.arch += 1.2; d.neck.wide *= 0.86; d.neck.apple = 0; d.nose.wide *= 0.94; d.nose.out *= 0.93; d.mouth.upper *= 1.22; d.mouth.lower *= 1.12; d.chin.out *= 0.8; d.eye.up *= 1.05;
+    for (const l of d.levels) scale(l, 40, 0.965);
+  } else d.neck.apple = Math.max(d.neck.apple, between(0, 4, 'apple'));
+
+  // Years.
+  const old = step(46, 78, age), mid = step(28, 52, age), droop = between(0.7, 1.3, 'droop');
+  d.eye.low = [d.eye.low[0] + 2.6 * old * droop, d.eye.low[1] + 2.3 * old * droop];
+  d.eye.bag += 4.5 * step(38, 66, age) * droop;
+  d.eye.socket += 3.5 * old;
+  d.eye.bulge -= 1.5 * old;
+  d.fold += 3.2 * mid + 1.6 * old - 1.5 * child;
+  d.mouth.upper *= 1 - 0.38 * old;
+  d.mouth.lower *= 1 - 0.25 * old;
+  d.mouth.corner -= 1.7 * old;
+  d.cheek.hollow += 3.5 * old * (heavy > 0.3 ? 0.3 : 1);
+  for (const l of d.levels) if (l[0] > 62 && l[0] < 95) l[1] *= 1 + 0.07 * old;
+  d.nose.out *= 1 + 0.07 * old;
+  d.nose.tip += 2.2 * old;
+  if (age >= 38) {
+    const n = 1 + Math.round(2 * step(40, 66, age)), w = 0.45 + 0.5 * step(40, 70, age);
+    for (let i = 0; i < n; i++) { const y = d.brow.y - 16 - i * 9, bend = between(-3, 3, `line-${i}`); d.lines.push({ at: Array.from({ length: 9 }, (_, k) => [-28 + 7 * k + bend, y + 2.4 * Math.cos(((k - 4) / 4) * Math.PI) - bend * 0.3]), w }); }
+    for (const s of [-1, 1]) for (const k of age > 52 ? [-1, 0, 1] : [-1, 1]) d.lines.push({ at: [0, 1, 2, 3].map((i) => [s * (d.eye.x + d.eye.wide + 4 + i * 2.6), d.eye.y + k * (2 + i * 1.7) + 1]), w: w * 0.8 });
+  }
+  if (old > 0.25) for (const s of [-1, 1]) d.lines.push({ at: Array.from({ length: 6 }, (_, i) => [s * (d.eye.x - 10 + i * 4), d.eye.y + d.eye.down + 8 + 2.4 * Math.sin((i / 5) * Math.PI)]), w: 0.6 });
+
+  // Children have the head they will have, with less of a jaw.
+  if (child > 0) {
+    for (const l of d.levels) if (l[0] > 0) { l[0] *= 1 - 0.17 * child; l[1] *= 1 + 0.05 * child * (1 - Math.min(1, l[0] / 90)); l[2] *= 1 - 0.05 * child; }
+    for (const k of ['tip', 'base'] as const) d.nose[k] *= 1 - 0.2 * child;
+    d.nose.out *= 1 - 0.38 * child; d.nose.bump *= 1 - child; d.nose.wide *= 1 - 0.1 * child; d.nose.wings *= 1 - 0.14 * child;
+    d.mouth.y *= 1 - 0.17 * child; d.mouth.wide *= 1 - 0.14 * child; d.chin.y *= 1 - 0.17 * child; d.chin.out *= 1 - 0.6 * child;
+    d.cheek.y *= 1 - 0.1 * child; d.cheek.full += 3.5 * child; d.cheek.hollow *= 1 - child; d.cheek.out *= 1 - 0.7 * child;
+    d.eye.up *= 1 + 0.14 * child; d.eye.down *= 1 + 0.12 * child; d.eye.wide *= 1 + 0.05 * child;
+    d.brow.ridge *= 1 - child; d.brow.thick *= 1 - 0.35 * child; d.neck.wide *= 1 - 0.27 * child; d.neck.apple *= 1 - child; d.ear.y *= 1 - 0.2 * child;
+    d.lines = d.lines.map((l) => ({ at: l.at.map(([x, y]) => [x, y > 0 ? y * (1 - 0.17 * child) : y] as [number, number]), w: l.w * (1 - 0.7 * child) }));
+  }
+
+  // Hair. It greys thread by thread, from an age of its own.
+  const from = between(32, 50, 'grey-from'), hairRow = weighed([0, 1, 2, 3].map((i) => ({ i })), ({ i }) => [36, 30, 14, 20][i]!, 'hair').i;
+  // The cut stays for life. Only a bald crown waits until somebody is old enough for it.
+  const own = weighed(STYLES, (t) => (she ? t.she : t.he), 'style'), style = age < 32 && /receding|crownless/.test(own.id) ? STYLES[1]! : own;
+  const { he: _he, she: _she, ...hair } = style;
+  if (!she) { const back = 7 * step(30, 65, age) * of('recede'); hair.line = [hair.line[0] - back, hair.line[1] - 1.7 * back, hair.line[2] - back]; }
+  const bearded = !she && age >= 19 && of('beard') < 0.62, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
+
+  // Clothes: the cut from the people, the dyes from chance.
+  const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), dyed = pick(DYED, 'dye'), wool = pick(WOOL, 'wool');
+  const given = f.wears.find((w) => w.what === 'cloak'), skin = Math.floor(of('skin') * palette.skin.length);
+  const wide = (she ? 0.86 : 1) * between(0.95, 1.07, 'shoulders') * (1 - 0.24 * child);
+  return {
+    design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: pick(EYES, 'iris'), style: hair, beard: bearded ? beard : null,
+    build: { wide, slope: she ? 5 : between(-2, 5, 'slope'), full: 1 + 0.1 * heavy, drop: -4 + 3 * old },
+    garment: near && garment !== 'mantle' ? 'tunic' : garment, dyes: near ? [wool, dyed, palette.bone] : [dyed, wool, pick([palette.bone, palette.clay, palette.rose, palette.sky, palette.bone], 'trim')],
+    ...(given && !near && { cloak: cloakOf(given.from ?? 'nobody') }),
+    uneven: { eye: [between(-1.4, 1.4, 'ue1'), between(-1.4, 1.4, 'ue2')], brow: [between(-2, 2, 'ub1'), between(-2, 2, 'ub2')], mouth: (of('um') < 0.5 ? -1 : 1) * between(0.6, 1.8, 'um2'), side: (of('us') < 0.5 ? -1 : 1) * between(0.03, 0.045, 'us2'), lean: between(-0.02, 0.02, 'ul') },
+    grown: 1 + 0.16 * step(50, 85, age), small: 1 - 0.2 * child,
+  };
+}
+
+/** The cloak you gave is the same cloak every day, so one sees when it is missing. */
+function cloakOf(from: string): [string, string] {
+  const r = chance('cloak', from), a = [shade(palette['ox-red'], 50), shade(palette.woad, 40), shade(palette.plum, 50), shade(palette.alder, 45)];
+  return [a[Math.floor(r() * a.length)]!, palette.saffron];
+}

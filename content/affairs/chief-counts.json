@@ -1,0 +1,15 @@
+{
+  "id": "chief-counts",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "w:$mine"},
+    {"that": "holds", "who": "w:$mine", "what": "p:$under"}
+  ],
+  "wish": {"that": "pays", "who": "p:$under", "what": "s:hands"},
+  "ways": [
+    {"verb": "ask", "aim": "count", "to": "p:$under", "about": "s:hands", "needs": [], "sign": "sign.chief-counts.1"},
+    {"verb": "order", "aim": "find-out", "to": "p:$officer", "about": "l:$theirs", "needs": [], "sign": "sign.chief-counts.2"},
+    {"verb": "call", "aim": null, "to": "p:$under", "about": "s:hands", "needs": [{"that": "moves", "who": "w:$mine", "what": "w:$foe"}], "sign": "sign.chief-counts.3"}
+  ],
+  "season": ["summer", "harvest", "winter"],
+  "weight": 14
+}

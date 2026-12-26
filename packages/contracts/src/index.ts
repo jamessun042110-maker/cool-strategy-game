@@ -360,6 +360,7 @@ export type NerveWhy =
 
 /** What `Fact.data` holds, by kind. A kind without a row carries null. The team that makes a kind writes its row. */
 export interface FactData {
+  /** `to` is where the whole journey ends, `due` when. A journey makes one for every link of the way. The next stop stands in the body's `at`. */
   'set-out': { to: PlaceId; due: Minute };
   'came': { from: PlaceId };
   'said': { claims: Goal | null };
@@ -398,14 +399,16 @@ export interface FactData {
   'stock.drawn': { from: PlaceId; stock: Stock; n: Int; to: PlaceId | null };
   'work.done': { what: Work['what'] };
   'work.stopped': { what: Work['what'] };
-  'band.arrived': { band: BandId };
-  'band.left': { band: BandId };
+  /** War always fills `of` and `men`: somebody holds on to a band until they hear that it has gone, and by then it may exist no longer. */
+  'band.arrived': { band: BandId; of?: PowerId; men?: Int };
+  'band.left': { band: BandId; of?: PowerId; men?: Int };
   'enemy-in-sight': { of: PowerId | null; men: Int };
-  'raid.done': { took: Partial<Record<Stock, Int>> };
+  'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
   'field.breath': { breath: Int };
-  'field.won': { of: PowerId; lost: Int };
-  'field.lost': { of: PowerId; lost: Int };
+  /** `men`: their own and the enemy's when it began. */
+  'field.won': { of: PowerId; over: PowerId | null; men: [Int, Int]; lost: Int };
+  'field.lost': { of: PowerId; to: PowerId | null; men: [Int, Int]; lost: Int };
   'nerve.lost': { side: 0 | 1; part: Part; by: Int; why: NerveWhy };
 }
 
@@ -633,6 +636,14 @@ export interface Affair {
   since: FactId | null;
   moved: Minute;
   tried: FactId[];
+  /** Who and what the roles of its kind stand for, bound at birth. "p:$foe" is somebody with a name. */
+  roles?: Partial<Record<string, Ref>>;
+  /** Which of its ways `next` is, whether its sign has been seen, and whether it has been moved. */
+  way?: Int;
+  signed?: true;
+  shifted?: true;
+  /** The next step waits for the leader to be busy, but not longer than this. */
+  patientUntil?: Minute;
 }
 /** A thing that needs the leader. It closes whether they come or not. */
 export interface Demand {
@@ -646,6 +657,8 @@ export interface Demand {
   closes: Minute;
   nearest: PersonId | null;
   state: 'open' | 'went' | 'sent' | 'past';
+  /** The family of lines in which somebody at the door would tell it. */
+  say?: LineKey;
 }
 /** A date on the strip, where somebody said it would be. */
 export interface Peg { at: Minute; what: Ref; saidBy: PersonId | null; sure: How }
@@ -670,7 +683,8 @@ export interface Spot { is: 'open' | 'shut' | 'watched'; by: PersonId; since: Mi
 
 export interface Body {
   at: Whereabouts;
-  doing: { act: Act; began: Minute; ends: Minute } | null;
+  /** `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now. */
+  doing: { act: Act; began: Minute; ends: Minute; back?: PlaceId; turned?: true } | null;
   paused: { act: Act; left: Minute } | null;
   /** Three at most. */
   then: Act[];
@@ -697,6 +711,8 @@ export interface Slices {
     nightsAwake: Int;
     /** Until then the one free evening of a quiet week is spent, also if something cut the week short. */
     evening: Minute;
+    /** What the leader owes to sleep. `worked`: the watches of this night that were worked. `slept`: nights slept in a row. `idle`: since when only waiting. */
+    night?: { worked: 0 | 1 | 2; second: boolean; slept: Int; owes: Minute; idle: Minute };
     bodies: Record<PersonId, Body>;
     queue: Queued[];
   };
@@ -764,6 +780,12 @@ export interface Slices {
     meeting: Meeting | null;
     waiting: { who: PersonId; since: Minute; about: Ref }[];
     spots: Record<PlaceId, Spot>;
+    /** What ended within the last year. Nobody begins the same kind twice in that time. */
+    ended?: { kind: string; of: PersonId; at: Minute }[];
+    /** Steps moved to shape the rhythm, for the back of the cloth. */
+    moves?: { affair: AffairId; at: Minute; from: Minute; to: Minute }[];
+    /** Loose stones that have gone in this reign. */
+    stones?: string[];
   };
   chronicle: {
     pictures: Omit<Picture, 'caption' | 'back'>[];
@@ -872,8 +894,11 @@ export interface WarApi {
 }
 export interface CourtApi {
   knows(who: PersonId, fact: FactId, s: Readonly<State>): Heard | null;
+  /** Whoever has lived there longest stands first. */
   under(roof: PlaceId, s: Readonly<State>): PersonId[];
   post(who: PersonId, s: Readonly<State>): Post[];
+  /** Somebody as `by` sees them there and now. */
+  face(who: PersonId, by: PersonId, venue: Venue, s: Readonly<State>): Face;
 }
 /** What a screen may ask Voice to put into words. */
 export type PhrasePart = 'to' | 'aim' | Gap | 'give' | 'want' | 'claim' | 'until' | 'pose' | 'day';
@@ -1235,12 +1260,14 @@ export interface Content {
 }
 
 export type Season = 'spring' | 'summer' | 'harvest' | 'winter';
+/** One way of going about a wish. `to` and `about` are roles. Missing: whoever leads them, and what the wish names. */
+export interface Way { verb: Verb; aim: Aim | null; to?: PersonId; about?: Ref }
 /** A kind of thing people get up to. There is no field for what happens next, on purpose. Roles such as "p:$me" and "p:$leader" are bound at birth. */
 export interface AffairKind {
   id: string;
   who: Goal[];
   wish: Goal;
-  ways: { verb: Verb; aim: Aim | null; needs: Goal[]; sign: LineKey }[];
+  ways: (Way & { needs: Goal[]; sign: LineKey })[];
   season: Season[] | null;
   weight: Int;
 }
@@ -1256,7 +1283,7 @@ export interface FirstNight {
   closes: 'dawn' | '02:00';
   /** It comes from outside the town. At least one of the three does. */
   outside: boolean;
-  ways: { verb: Verb; aim: Aim | null }[];
+  ways: Way[];
   nearest: LineKey;
 }
 /** `aims` are part of the post: an order with one of them needs no other reason. content/posts, one file each. */
@@ -1290,19 +1317,47 @@ export interface Usage {
   rule: string;
   told: LineKey[];
   broken: LineKey[];
+  /** Who can have it. 'all': the whole country or nobody. Missing: any one people. */
+  of?: 'settled' | 'moving' | 'all';
+  /** Nobody has two customs of one set. */
+  set?: string;
 }
 export interface PeopleKind {
   id: PeopleId;
   /** With their herds, on the water, or between a summer and a winter home. Null for peoples who stay. */
   moves: 'herds' | 'boats' | 'two-homes' | null;
   names: string[];
+  /** How a name is said in full, with {name}, {parent} and {second}: "{name} of {parent}", "{second} {name}". Missing: the name alone. Court puts the result into `Face.name` and the short name into `View.names`. */
+  full?: string;
+  /** What can stand for {second}: a house, a boat. One household shares one. */
+  seconds?: string[];
   wears: string[];
   funny: LineKey[];
   rude: LineKey[];
 }
-export interface PlaceName { id: string; name: string; because: LineKey; kinds: Place['kind'][]; people: PeopleId | null }
+export interface PlaceName {
+  id: string;
+  name: string;
+  because: LineKey;
+  kinds: Place['kind'][];
+  people: PeopleId | null;
+  /** Where such a name makes sense, by the ground Land deals. Missing: anywhere. */
+  on?: ('river' | 'mouth' | 'coast' | 'pass' | 'hill' | 'land')[];
+  /** The id of the name a neighbouring place must have, or neither is dealt. */
+  beside?: string;
+  /** Somebody smiles at it. At most one on a map, or one pair. */
+  funny?: true;
+}
 /** A rare event that conditions set loose, never a date. Tempo looks once a month whether `when` holds. */
-export interface Stone { id: string; when: Goal[]; makes: `stone.${string}`; about: Ref; signs: LineKey[] }
+export interface Stone {
+  id: string;
+  when: Goal[];
+  makes: `stone.${string}`;
+  about: Ref;
+  signs: LineKey[];
+  /** For how many days in a row `when` must have held before the stone can go. Missing: none. */
+  after?: Int;
+}
 
 /** `angle`: 0 to 179 clockwise from level, -1 along the path, -2 handed in when sewn. */
 export interface Motif {
