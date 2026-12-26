@@ -1,7 +1,7 @@
 /**
  * Makes the private lists for the gate: for each folder one file of hashes, one for every run of eight words in it.
  * Programs are divided: their comments and what stands in quotes count like any text, the code itself goes into a second list
- * (...-code-8grams.bin), which refuses only long copies, because import lines and styles look alike everywhere.
+ * (...code-runs), which refuses only long copies, because import lines and styles look alike everywhere.
  *
  *   node tools/forbid.mjs <folder> [<folder> ...] [--to=<folder>] [--open=<file>,<file>] [--with-plan]
  *
@@ -51,7 +51,7 @@ for (const dir of from) {
   }
   if (hashes.size === 0) stop(`${dir} holds no text.`);
   writeRuns(path.join(to, `${nameOf(dir)}-8grams.bin`), hashes);
-  if (code.size > 0) writeRuns(path.join(to, `${nameOf(dir)}-code-8grams.bin`), code);
+  if (code.size > 0) writeRuns(path.join(to, `${nameOf(dir)}.code-runs`), code);
   console.log(`${nameOf(dir)}-8grams.bin: ${hashes.size} runs, ${code.size} of code from ${count} files${skipped.length > 0 ? `, not read: ${skipped.join(', ')}` : ''}`);
 }
 if (!existsSync(path.join(to, 'strings.txt'))) console.log(`Still missing: ${path.join(to, 'strings.txt')}, one forbidden name or address per line.`);

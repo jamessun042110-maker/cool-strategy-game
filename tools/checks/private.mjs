@@ -55,14 +55,14 @@ export function writeRuns(file, hashes) {
 export function readLists(dir = folder()) {
   const strings = path.join(dir, 'strings.txt');
   if (!existsSync(dir)) return { missing: `${dir} is not there` };
-  const names = readdirSync(dir).filter((n) => n.endsWith('.bin'));
-  if (names.length === 0) return { missing: `${dir} holds no list of hashes (*.bin). Harbour makes them with tools/forbid.mjs` };
+  const names = readdirSync(dir).filter((n) => n.endsWith('.bin') || n.endsWith('.code-runs'));
+  if (names.length === 0) return { missing: `${dir} holds no list of hashes. Harbour makes them with tools/forbid.mjs` };
   if (!existsSync(strings)) return { missing: `${strings} is not there. One forbidden text per line. Harbour keeps it` };
   const runs = new Set(), code = new Set();
   for (const n of names) {
     const bytes = readFileSync(path.join(dir, n));
     if (bytes.length === 0 || bytes.length % 8 !== 0) return { missing: `${n} is empty or damaged` };
-    const to = n.includes('-code-') ? code : runs;
+    const to = n.endsWith('.code-runs') ? code : runs;
     for (const h of new Float64Array(new Uint8Array(bytes).buffer)) to.add(h);
   }
   const texts = readFileSync(strings, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));

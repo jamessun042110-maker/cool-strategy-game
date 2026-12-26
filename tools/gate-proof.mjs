@@ -165,7 +165,7 @@ const CASES = [
   ['a colour outside the palette', 'screens', () => put('apps/game/src/zz.ts', 'export const red = "#a02020";\n'), 'banned list', /colour/],
   ['a picture file', 'screens', () => put('apps/game/src/zz.png', 'x'), 'banned list', /picture-file/],
 
-  ['a long text under packages/mind', 'mind', () => put('packages/mind/src/tables.json', JSON.stringify({ F: 'takes what others would ask for' })), 'mind texts', /tables\.json/],
+  ['a long text under packages/mind', 'mind', () => put('packages/mind/src/tables.json', JSON.stringify({ F: 'takes what others would ask for and gives it back' })), 'mind texts', /tables\.json/],
   ['a long title of a test under packages/mind', 'mind', () => put('packages/mind/test/zz.test.ts', `import { expect, it } from 'vitest';\nit('takes a present as a debt when the giver is somebody who once broke a promise in the hall', () => expect(1).toBe(1));\n`), 'ok'],
   ['a file of our own called psyche', 'mind', () => put('packages/mind/src/psyche.ts', 'export {};\n'), 'ok'],
   ['the engine itself', 'mind', () => put('packages/mind/build/psyche.mjs', 'export {};\n'), 'mind texts', /never committed/],
@@ -187,7 +187,7 @@ const CASES = [
   ['a private name in a message', 'land', () => { src('export {};')(); commit('as Zebulon Quark wished'); }, 'private', /messages of your commits/, { leave: true }],
   ['a private name as the author', 'land', () => { src('export {};')(); git('add', '--all'); git('commit', '--quiet', '--author=Zebulon Quark <z@example.org>', '--message', 'zz'); }, 'private', /authors of your commits/, { leave: true }],
   ['no private lists', 'land', src('export {};'), 'private', /CANNOT BE READ/, { shared: 'nowhere', code: 2 }],
-  ['no private lists, and it is said', 'land', src('export {};'), 'ok', /CANNOT BE READ[\s\S]*gate ok land \w+ on main \w+ quick without-private$/, { shared: 'nowhere', args: ['--without-private'] }],
+  ['no private lists, and it is said', 'land', src('export {};'), 'ok', /CANNOT BE READ[\s\S]*gate ok land \w+ on main \w+ quick without-private$/, { shared: 'nowhere', args: ['--without-private'], tests: true }],
 
   ['Harbour undoes a merge', 'harbour', () => { src('export {};')(); commit('[land] zz'); git('push', '--quiet', 'origin', 'HEAD:refs/heads/other'); undo(); }, 'ok', null, { leave: true, title: '[revert] zz', from: 'other' }],
   ['Harbour undoes, and changes more', 'harbour', src('export {};'), 'own paths', /no commit made by git revert/, { title: '[revert] zz' }],
@@ -208,6 +208,7 @@ function lock() { const r = run('npm', ['install', '--package-lock-only', '--ign
 /** Undoes the last commit of the branch `other`, which stands for a main with a bad merge on it. */
 function undo() { git('revert', '--no-edit', 'HEAD'); }
 
+const ALL = ['committed', 'own paths', 'lockfile', 'imports', 'rules', 'banned list', 'mind texts', 'private', 'types', '.only', 'campaigns'].join(',');
 let failed = 0;
 const rows = [];
 // Those that need the browser share one port, so they all stay in the first part.
@@ -220,8 +221,9 @@ for (const [name, team, broken, expected, says, more = {}] of mine) {
   broken();
   if (!more.leave) commit(name);
   const args = ['tools/gate.mjs', `--team=${team}`, ...(more.full ? [] : ['--quick']), ...(more.args ?? [])];
-  // What must be refused is asked for alone, so the table is quick. What must pass runs through every check.
-  if (!more.full && !['ok', 'stopped'].includes(expected)) args.push(`--only=${expected}`);
+  // What must be refused is asked for alone, so the table is quick. What must pass runs through every check but the tests, because
+  // a team's own tests may rightly refuse an invented file. Three cases that must pass run the tests too, and the last one everything.
+  if (!more.full && !more.tests && expected !== 'stopped') args.push(`--only=${expected === 'ok' ? ALL : expected}`);
   if (more.title) args.push(`--title=${more.title}`);
   if (more.from) args.push(`--base=origin/${more.from}`);
   const r = more.push ? run('git', ['push', '--force', 'origin', 'HEAD:refs/heads/zz'], { cwd: work, env }) : run('node', args, { cwd: work, env: { ...env, ...(more.shared ? { HOLDS_SHARED: path.join(top, more.shared) } : {}) } });
