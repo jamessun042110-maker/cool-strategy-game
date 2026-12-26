@@ -1,5 +1,5 @@
 /** Voice: twelve sacks were held back, and Teske answers for them. A line is chosen, recorded, and later turned into text. */
-import type { Aim, Ctx, Fact, Goal, Line, Outcome, Ref, Said, State, System, VoiceApi, VoiceLine } from '@holds/contracts';
+import type { Ctx, Fact, Goal, Line, Outcome, Ref, Said, State, System, VoiceApi, VoiceLine } from '@holds/contracts';
 
 const nothing = (c: Ctx<'voice'>): Outcome<'voice'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
 
@@ -41,7 +41,7 @@ export const render = (v: VoiceApi, x: Said, s: Readonly<State>): Line => ({ who
 export const phraser = (lines: readonly VoiceLine[]): VoiceApi['phrase'] => {
   const words = (key: string): string => lines.find((l) => l.key === key)?.text ?? '';
   return (v, part, value) => {
-    if (part === 'aim') return words(`phrase.aim.${value as Aim}`);
+    if (part === 'aim') return words('phrase.aim.' + String(value));
     if (part === 'to' || part === 'about') return v.names[value as Ref] ?? '';
     if (part === 'give' || part === 'want' || part === 'claim') return goal(v, value as Goal, words);
     return words(`phrase.${part}`);

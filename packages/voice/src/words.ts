@@ -42,13 +42,11 @@ const ONES = [
 const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 /** In words, as somebody would say it: "twelve hundred and fifty". */
 export function number(n: Int): string {
-  if (n < 0) return `minus ${number(-n)}`;
-  const tail = (rest: Int, joint = ' and '): string => (rest > 0 ? joint + number(rest) : '');
+  if (n < 0) return ['minus', number(-n)].join(' ');
   if (n < 20) return ONES[n] as string;
-  if (n < 100) return `${TENS[floor(n, 10)]}${tail(n % 10, '-')}`;
-  if (n < 1000 || (n < 2000 && n % 1000 >= 100)) return `${number(floor(n, 100))} hundred${tail(n % 100)}`;
-  const rest = n % 1000;
-  return `${number(floor(n, 1000))} thousand${tail(rest, rest < 100 ? ' and ' : ' ')}`;
+  if (n < 100) return [TENS[floor(n, 10)], ...(n % 10 ? [ONES[n % 10]] : [])].join('-');
+  const [size, unit] = n < 1000 || (n < 2000 && n >= 1100) ? [100, 'hundred'] : [1000, 'thousand'], rest = n % size;
+  return [number(floor(n, size)), unit, ...(rest ? [...(rest < 100 ? ['and'] : []), number(rest)] : [])].join(' ');
 }
 export const nth = (n: Int): string => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 /** Month 1 to 12 and day 1 to 30, also for what happened before the game. */

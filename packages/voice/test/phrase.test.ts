@@ -1,10 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
+import { view } from '@holds/contracts/canned/night-two';
 import { phraser } from '@holds/voice';
 import { fill, number } from '../src/words.ts';
 import type { Bearing, Goal, Ref, Sentence, View } from '@holds/contracts';
-import { view } from '../../contracts/canned/night-two.ts';
 
 const phrase = phraser(content.lines);
 const night = view as View;

@@ -11,12 +11,13 @@ export const phraser = (lines: readonly VoiceLine[]): VoiceApi['phrase'] => phra
 
 export function phraseWith(lines: Lines): VoiceApi['phrase'] {
   const w = words(lines);
+  const aim = (x: Aim): string => w.say('phrase.aim.' + x);
   return (v, part, value) => {
     const e = eyes(v);
     switch (part) {
       case 'to': case 'about': return w.name(value as Ref, e);
       case 'at': return w.at(value as PlaceId, e);
-      case 'aim': return w.say(`phrase.aim.${value as Aim}`);
+      case 'aim': return aim(value as Aim);
       case 'by': return w.say('phrase.by', { when: w.time(value as Int, v.now) });
       case 'day': return w.day(value as Int, v.now);
       case 'until': return w.say('phrase.until', { when: typeof value === 'number' ? w.time(value, v.now) : w.goal(value as Goal, e) });
@@ -26,7 +27,7 @@ export function phraseWith(lines: Lines): VoiceApi['phrase'] {
         const x = value as Sentence['ifThen'];
         return x ? w.say('phrase.if', { sign: w.goal(x.sign, e), then: w.say(`phrase.then.${x.then}`) }) : '';
       }
-      case 'tellMe': return value ? w.say(`phrase.tell.${value as string}`) : '';
+      case 'tellMe': return value ? w.say('phrase.tell.' + String(value)) : '';
       case 'why': return typeof value === 'string' ? w.say('phrase.why.fact', { what: w.name(value as Ref, e) }) : w.say('phrase.why.goal', { goal: w.goal(value as Goal, e) });
       case 'give': case 'want': case 'claim': return w.goal(value as Goal, e);
       case 'pose': return pose(w, value as Bearing, e, lines);
