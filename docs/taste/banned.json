@@ -69,7 +69,7 @@
   "patterns": [
     {
       "id": "colour",
-      "pattern": "#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\\b|\\b(?:rgb|hsl)a?\\(",
+      "pattern": "(?<![\\w.#&])#(?!(?:ace|add|bad|bed|dad|dead|deaf|fad|face|fade|fed|feed|bead|bee|cab|dab|ebb|fee|facade|decade)\\b(?![\"'`]))(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\\(",
       "flags": "i",
       "in": ["packages/**", "apps/**", "content/**"],
       "except": ["packages/cloth/palette.json"],
