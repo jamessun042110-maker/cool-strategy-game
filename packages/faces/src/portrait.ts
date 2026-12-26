@@ -16,7 +16,7 @@ export function portrait(face: Face, o: Portrait): Work {
   if (o.nod) { p.pitch += 9 * o.nod; p.mood.gaze[1] -= 0.7 * o.nod; }
   who.build = { ...who.build, drop: who.build.drop + p.hang };
   return figure(who, p.mood, {
-    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`,
+    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`, hands: p.hands,
     thread: Math.min(2, 1.4 * Math.max(1, (o.h / 248) ** 0.45)),
   });
 }

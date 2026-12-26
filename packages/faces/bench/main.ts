@@ -2,6 +2,8 @@
 import { draw, felt, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
 import { openFace, portrait } from '../src/index.ts';
+import { SIGHT } from '../src/pose.ts';
+import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
 document.body.style.cssText = `margin:0;background:${palette.oak};color:${palette.bone}`;
@@ -12,9 +14,14 @@ const face = (seed: number, more: Partial<Face> = {}): Face => ({
 });
 interface Cell { face: Face; look?: number | null; venue?: 'hall' | 'table'; w?: number; h?: number; note?: string }
 
+const NAMES = ['Teske', 'Marroc', 'Nessit', 'Oddoc', 'Bannet', 'Harl', 'Ilmo', 'Sarne', 'Drusk', 'Ulpet', 'Hesk', 'Wenna'];
+/** Twelve people as the game would deal them: chance decides everything but the head. */
+const known = (i: number, bearing: Partial<Bearing> = {}): Face => { const r = chance('known', from, i), seed = 14 * Math.floor(r() * 4000) + ((i * 5 + from) % 14); return face(seed, { they: r() < 0.5 ? 'he' : 'she', age: 18 + Math.floor(r() * 55), people: PEOPLES[Math.floor(r() * 6)]!, bearing: { ...rest, ...bearing } }); };
+
 function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248) / 170)): void {
+  const foot = cells.some((x) => x.note) ? 26 : 0;
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!;
-  c.width = cols * w * ratio; c.height = Math.ceil(cells.length / cols) * h * ratio;
+  c.width = cols * w * ratio; c.height = Math.ceil(cells.length / cols) * (h + foot) * ratio;
   c.style.width = `${cols * w}px`;
   g.scale(ratio, ratio);
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
@@ -22,7 +29,8 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   cells.forEach((cell, i) => {
     const t = performance.now(), work = portrait(cell.face, { w, h, venue: cell.venue ?? 'hall', look: cell.look ?? null });
     g.save();
-    g.translate((i % cols) * w, Math.floor(i / cols) * h);
+    g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
+    if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, w / 2, h + 18); }
     g.beginPath(); g.rect(0, 0, w, h); g.clip();
     for (const f of work.felt) felt(g, f.outline, f.colour);
     draw(g, work.stitches);
@@ -42,10 +50,28 @@ if (page === 'ages') sheet([0, 1, 2].flatMap((k) => [8, 14, 22, 35, 47, 60, 78].
 if (page === 'poses') sheet(POSES.map((pose) => ({ face: face(from + 6, { bearing: { ...rest, pose } }), look: pose === 'looking-at' ? 0.7 : null, venue: 'table' as const })), 8);
 if (page === 'habits') sheet([from, from + 1].flatMap((s) => HABITS.map((habit, i) => ({ face: face(s, { bearing: { ...rest, habit } }), venue: i > 3 ? 'table' as const : 'hall' as const }))), 8);
 if (page === 'close') sheet([0, 1, 2].map((i) => ({ face: face(from + i, { bearing: { ...rest, habit: 'sleeves-up' } }), venue: 'table' as const })), 3, 420, 440);
+if (page === 'hands') {
+  // Every gesture there is: the seed is tried until it deals the one we want.
+  const fns = (ask.get('fn') ?? 'F,S,E,R,I,T,P,L').split(',');
+  sheet(fns.flatMap((f) => [0, 1, 2, 3].map((n) => ({ face: face(from + n * 5 + fns.indexOf(f), { bearing: { ...rest, hands: `gesture.${f}`, at: null } }), note: `${f}${n}` }))), Number(ask.get('cols') ?? 8));
+}
 // Three look at a fourth, the others at the player.
 if (page === 'table') {
   const at = Number(ask.get('at') ?? 4), who = (ask.get('who') ?? '0,2,6').split(',').map(Number);
   sheet(row((i) => (who.includes(i) ? { look: (at - i) / 6, bearing: { ...rest, pose: 'looking-at', at: 'p:x' } } : { look: null, bearing: rest })), 7);
+}
+// For strangers. `to`: whom each of the seven looks at, 1 to 7, 0 for the player. `near` and `far`: how far heads turn.
+if (page === 'seats') {
+  const to = (ask.get('to') ?? '0,0,0,0,0,0,0').split(',').map(Number), cast = (ask.get('cast') ?? '0,1,2,3,4,5,6').split(',').map(Number);
+  SIGHT.near = Number(ask.get('near') ?? SIGHT.near); SIGHT.far = Number(ask.get('far') ?? SIGHT.far);
+  sheet(to.map((t, i) => ({ face: known(cast[i]!, t ? { pose: 'looking-at', at: `p:${t}` } : {}), look: t ? (t - 1 - i) / 6 : null, note: `${i + 1}` })), 7);
+}
+// Twelve people and their names, and the same people again in another pose, dressed for the evening, in another order.
+if (page === 'names') sheet(Array.from({ length: 12 }, (_, i) => ({ face: known(i), note: NAMES[i]! })), 6);
+if (page === 'again') {
+  const r = chance('again', from), order = Array.from({ length: 12 }, (_, i) => i).map((i) => [r(), i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => i), poses = ['amused', 'looking-at', 'jaw-set', 'leaning-in', 'looking-down', 'laughing'] as const;
+  console.log(`answers: ${order.map((i, n) => `${n + 1} ${NAMES[i]}`).join(', ')}`);
+  sheet(order.map((i, n) => ({ face: known(i, { pose: poses[n % 6]! }), venue: 'table' as const, look: poses[n % 6] === 'looking-at' ? (n % 4 < 2 ? 0.5 : -0.5) : null, note: `${n + 1}` })), 6);
 }
 if (page === 'live') Array.from({ length: 7 }, (_, i) => {
   const c = document.body.appendChild(document.createElement('canvas')), open = openFace(c);

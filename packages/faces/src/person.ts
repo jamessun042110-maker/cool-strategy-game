@@ -100,6 +100,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   d.nose.out *= between(0.93, 1.08, 'nose-out');
   d.mouth.wide *= between(0.95, 1.05, 'mouth-wide');
   d.eye.tilt += between(-0.8, 1, 'eye-tilt');
+  d.mouth.corner += between(-0.5, 1.8, 'corner');
 
   if (she) {
     d.brow.ridge *= 0.45; d.brow.thick *= 0.74; d.brow.arch += 1.2; d.neck.wide *= 0.86; d.neck.apple = 0; d.nose.wide *= 0.94; d.nose.out *= 0.93; d.mouth.upper *= 1.22; d.mouth.lower *= 1.12; d.chin.out *= 0.8; d.eye.up *= 1.05;

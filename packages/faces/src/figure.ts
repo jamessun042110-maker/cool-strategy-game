@@ -3,9 +3,11 @@ import { fade, palette, shade, type Stitch } from '@holds/cloth';
 import { beard, hair, type BeardStyle, type HairStyle } from './hair.ts';
 import { calm, ear, head, skull, STUFF, type Head, type HeadDesign, type Mood } from './head.ts';
 import { chance, edges, even, pieces, satin, smooth, stem, type XY } from './sew.ts';
+import type { Hands, Reach, Thing } from './gestures.ts';
+import { hand, lathe, tube } from './hands.ts';
 import type { Uneven } from './person.ts';
 import { form, look, turned, turner, type Form, type P3, type Place } from './solid.ts';
-import { chest, cloak, dress, hood, shoulders, woven, type Build, type Cloth, type Garment, type Part, type Seam } from './wear.ts';
+import { arm, chest, cloak, dress, hood, shoulders, woven, type Build, type Cloth, type Garment, type Part, type Seam } from './wear.ts';
 
 /** `name` tells a test what it is looking at. */
 export interface Felt { outline: XY[]; colour: string; name?: 'pupil' }
@@ -32,7 +34,7 @@ export interface Looks {
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; key: string; thread?: number }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 } }
 
 /** Areas of the face that thread does not cross. */
 const PATCH = { skin: 1, lid: 2, white: 3, iris: 4, pupil: 5, upper: 6, lower: 7, gap: 8, teeth: 9 } as const;
@@ -59,6 +61,8 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const trunk = turner({ yaw: shot.body, pitch: 0, roll: 0, pivot: [0, 120, -18], move: [0, 0, 0] });
 
   const skin = skinDyes(who.skin), flesh: Cloth = { dyes: [skin], rim: skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
+  // The palm of a hand is paler than its back, and the darker the skin, the more so.
+  const handy: Cloth = { ...flesh, dyes: [skin, skin.map((c, i) => shade(c, i < 2 ? 0 : 8 + 7 * who.skin))], pick: (u) => (u > 0.5 ? 1 : 0) };
   const locks = hairDyes(who.hair), hairy: Cloth = { dyes: [locks], rim: who.hair === 0 ? palette['hair-rim'] : locks[5]!, dark: locks[0]!, long: 20, w: 1, gap: 1.04, lift: -0.06, depth: 1.15 };
   const parts: Part[] = [], seams: (Seam & { turn: (p: P3) => P3 })[] = [];
   const add = (f: Form, cloth: Cloth, by: (p: P3) => P3): void => { parts.push({ form: turned(f, by), cloth }); };
@@ -66,14 +70,34 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   add({ ...skull(h, Math.min(1, 0.45 + 0.5 * px)), closed: true }, flesh, turn);
   const ears = ([-1, 1] as const).map((side) => ear(h, side, who.grown));
   for (const e of ears) add(e.shell, flesh, turn);
-  const at = shoulders(who.build);
+  const at = shoulders(who.build), over = shoulders(who.build, true);
   add(neck(h), flesh, (p) => { const t = Math.min(1, Math.max(0, (p[1] - 62) / 60)), a = turn(p), b = trunk(p); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; });
   add(chest(at), flesh, trunk);
   if (who.style) for (const f of hair(h, who.style, roll)) add(f, hairy, turn);
   if (who.beard) for (const f of beard(h, who.beard, roll)) add(f, { ...hairy, long: 14 }, turn);
-  const worn = [dress(who.garment, at, who.dyes, d, roll), ...(who.cloak ? [cloak(at, who.cloak[0], who.cloak[1], roll)] : [])];
+  const worn = [dress(who.garment, at, over, who.dyes, roll), ...(who.cloak ? [cloak(over, who.cloak[0], who.cloak[1], roll)] : [])];
   for (const w of worn) { for (const p of w.parts) add(p.form, p.cloth, trunk); for (const q of w.seams) seams.push({ ...q, turn: trunk }); }
   if (who.hood) { const w = hood(h, who.hood[0], who.hood[1], true); for (const p of w.parts) add(p.form, p.cloth, turn); }
+
+  if (shot.hands) {
+    // Hands lie where the table is, whichever way the body has turned.
+    const doing = shot.hands, table = (shot.h - shot.place.y) / px, k = 0.98 * (0.4 + 0.6 * who.build.wide), sleeve = woven([who.dyes[who.garment === 'mantle' || who.garment === 'cape' ? 1 : 0] ?? who.dyes[0]!]);
+    const spot = (r: Reach, side: number, [x, up, z]: P3): P3 => (r.face ? turn([side * x, up, z]) : [side * x, table - up, z]);
+    ([-1, 1] as const).forEach((side, i) => {
+      const r = side === doing.side ? doing.lead : doing.other, top = trunk([side * 93 * who.build.wide, 150 + who.build.drop, -18]), layer = 20 + 10 * i;
+      let line: [P3, P3, P3] = [top, [side * 100 * who.build.wide, table + 12, 0], [side * 70, table + 60, 50]];
+      if (r) {
+        const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
+        const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
+        line = [top, elbow, h.wrist];
+        for (const f of h.forms) add(f, handy, (p) => p);
+      }
+      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, trim: who.dyes[1] ?? palette.bone, layer: layer + 6, roll });
+      for (const p of w.parts) add(p.form, p.cloth, (q) => q);
+      for (const q of w.seams) seams.push({ ...q, turn: (p) => p });
+    });
+    doing.things.forEach((t, i) => { const w = thing(t, doing.side, table, 40 + 2 * i); for (const p of w.parts) add(p.form, p.cloth, (q) => q); for (const q of w.seams) seams.push({ ...q, turn: (p) => p }); });
+  }
 
   // From here on `stuff` in the view is the number of the part, plus one.
   const grain = Math.min(2.2, Math.sqrt(240_000 / (shot.w * shot.h)));
@@ -221,5 +245,26 @@ function neck(h: Head): Form {
     const cords = 2.2 * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
     return { p: [wide * Math.sin(a), y, -20 + 3 * t + (40 * (1 + 0.12 * t) + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
   });
+}
+
+/** Things that hands turn, hold and line up. */
+function thing(t: Thing, side: number, table: number, layer: number): { parts: Part[]; seams: Seam[] } {
+  const k = t.size ?? 1, at: P3 = [side * t.x, table - t.up, t.z], lean: P3 = t.lean ? [side * t.lean[0], t.lean[1], t.lean[2]] : [0, -1, 0], S = STUFF.metal;
+  const of = (f: Form, dye: string, more: Partial<Cloth> = {}): Part => ({ form: f, cloth: woven([dye], { w: 1.05, gap: 1, ...more }) });
+  const none: Seam[] = [];
+  switch (t.what) {
+    case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), palette.clay)], seams: none };
+    case 'jug': return { parts: [of(lathe([[1, 0], [22, 0], [31, 16], [35, 34], [30, 54], [18, 68], [16, 80], [21, 90], [18, 90], [13, 80], [1, 70]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), shade(palette.clay, -25))], seams: none };
+    case 'stone': return { parts: [of(tube([{ p: [at[0] - 9, at[1], at[2]], r: 8 }, { p: at, r: 11.5 }, { p: [at[0] + 9, at[1] + 2, at[2]], r: 9 }], { cols: 18, rows: 14, stuff: S, layer, ends: [true, true] }), palette.birch)], seams: none };
+    case 'bone': return { parts: [of(tube([{ p: [at[0] - 9, at[1] + 1, at[2]], r: 8.5 }, { p: at, r: 6 }, { p: [at[0] + 9, at[1] - 1, at[2]], r: 9 }], { cols: 18, rows: 16, stuff: S, layer, ends: [true, true], flat: 0.8 }), palette.bone)], seams: none };
+    case 'crumb': return { parts: [of(tube([{ p: [at[0] - 2.4, at[1], at[2]], r: 2.6 }, { p: [at[0] + 2.4, at[1], at[2]], r: 3 }], { cols: 10, rows: 8, stuff: S, layer, ends: [true, true] }), palette.birch)], seams: none };
+    case 'tally': {
+      const end = (d: number): P3 => [at[0] + lean[0] * d, at[1] + lean[1] * d, at[2] + lean[2] * d];
+      return { parts: [of(tube([{ p: end(-46), r: 6 }, { p: at, r: 6.4 }, { p: end(46), r: 5.6 }], { cols: 14, rows: 20, stuff: S, layer, ends: [true, true] }), palette.birch)], seams: Array.from({ length: 9 }, (_, i) => { const p = end(-34 + i * 7 + (i > 4 ? 8 : 0)); return { points: [[p[0] - lean[1] * 5, p[1] + lean[0] * 5, p[2] + 6], [p[0], p[1], p[2] + 7], [p[0] + lean[1] * 5, p[1] - lean[0] * 5, p[2] + 6]] as P3[], w: 1.1, thread: palette.ink }; }) };
+    }
+    case 'needle': return { parts: [], seams: [{ points: [[at[0] - lean[0] * 16, at[1] - lean[1] * 16, at[2] + 8], at, [at[0] + lean[0] * 20, at[1] + lean[1] * 20, at[2] + 8]], w: 1.4, thread: palette.cream }] };
+    case 'cloth': return { parts: [of(tube([{ p: [at[0] - 30 * k, at[1] + 4, at[2] - 8], r: 6 * k }, { p: [at[0] - 8 * k, at[1] - 9 * k, at[2]], r: 11 * k }, { p: [at[0] + 14 * k, at[1] - 13 * k, at[2]], r: 9 * k }, { p: [at[0] + 36 * k, at[1] + 3, at[2] - 6], r: 5 * k }], { cols: 20, rows: 24, stuff: S, layer, ends: [true, true], along: [1, 0.3], fold: (a, s) => 1.6 * Math.sin(a * 5 + s * 9) }), palette.bone, { w: 1.2, gap: 1.1 })], seams: none };
+    case 'bird': return { parts: [of(tube([{ p: [at[0] - 26, at[1] + 6, at[2]], r: 3 }, { p: [at[0] - 8, at[1] + 2, at[2]], r: 11 }, { p: [at[0] + 8, at[1] - 4, at[2]], r: 11 }, { p: [at[0] + 17, at[1] - 16, at[2]], r: 6.5 }, { p: [at[0] + 24, at[1] - 18, at[2]], r: 3 }], { cols: 18, rows: 24, stuff: S, layer, ends: [true, true], flat: 0.8 }), palette.birch)], seams: none };
+  }
 }
 export { woven };

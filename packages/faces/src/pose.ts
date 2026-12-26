@@ -1,5 +1,6 @@
 /** What a body shows, in degrees, units and pixels. Mind chooses the pose, this file only knows how it looks. docs/plan/look-sound-words.md, section 6. */
 import type { Bearing, Venue } from '@holds/contracts';
+import { hands, type Hands } from './gestures.ts';
 import { calm, type Mood } from './head.ts';
 
 export interface Posture {
@@ -11,6 +12,7 @@ export interface Posture {
   /** Shoulders, in units: how far they hang. */
   hang: number;
   mood: Mood;
+  hands: Hands & { side: -1 | 1 };
 }
 /** `look` is where the person of `bearing.at` sits, seen from here: -1 far to the left, 1 far to the right, null straight ahead. */
 export interface Room { venue: Venue; look: number | null }
@@ -18,17 +20,19 @@ export interface Room { venue: Venue; look: number | null }
 /** Near somebody the second letter answers, and it has postures of its own. Someone who still sits as in the hall is not near yet. */
 export const isNear = (b: Bearing, venue: Venue): boolean => venue !== 'hall' && !(b.habit === 'square' || b.habit === 'sideways' || b.habit === 'upright' || b.habit === 'set-back');
 
-/** The nearer somebody sits, the farther a head must turn to see them, and the eyes go ahead of the head. */
+/** How far a head turns to see a neighbour, and somebody at the other end, in degrees. The eyes go ahead of the head. */
+export const SIGHT: { near: number; far: number } = { near: 16, far: 34 };
 function towards(look: number | null, eager: number): { yaw: number; gaze: number; body: number } {
   if (look === null || Math.abs(look) < 0.02) return { yaw: 0, gaze: 0, body: 0 };
-  const side = Math.sign(look), far = Math.min(1, Math.abs(look));
-  return { yaw: side * (13 + 21 * far) * eager, gaze: side * (0.62 + 0.38 * far), body: side * 7 * far * eager };
+  const side = Math.sign(look), far = Math.max(0, Math.min(1, (Math.abs(look) * 6 - 1) / 5)), yaw = SIGHT.near + (SIGHT.far - SIGHT.near) * far;
+  return { yaw: side * yaw * eager, gaze: side * Math.min(1, 0.62 + yaw / 90), body: side * yaw * 0.22 * eager };
 }
 
 export function posture(b: Bearing, room: Room, seed: number): Posture {
   const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1.15 : 1);
-  const p: Posture = { yaw: eye.yaw, pitch: 0, roll: 0, body: eye.body, size: 1, down: 0, across: 0, hang: 0, mood: structuredClone(calm) }, m = p.mood;
+  const p: Posture = { yaw: eye.yaw, pitch: 0, roll: 0, body: eye.body, size: 1, down: 0, across: 0, hang: 0, mood: structuredClone(calm), hands: hands(b, seed) }, m = p.mood;
   m.gaze[0] = eye.gaze;
+  if (p.hands.gaze && b.pose === 'still' && room.look === null) m.gaze = [...p.hands.gaze];
 
   switch (b.habit) {
     case 'square': p.size = 1.03; p.body *= 0.4; break;
