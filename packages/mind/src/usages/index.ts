@@ -66,7 +66,7 @@ function put(d: Does | null | undefined, c: C, out: Out): void {
   out.dues.push(...d.dues);
   for (const [who, injury, by] of d.heals) c.mine.stances[who] = (c.mine.stances[who] ?? []).map((x) => ({ ...x, injuries: x.injuries.map((i) => (i.fact === injury && !i.repairedBy ? { ...i, repairedBy: by } : i)) }));
   for (const [who, whom, debt] of d.debts) {
-    const x = stanceOf(who, whom, c.s), all = c.mine.stances[who] ?? [], next = { ...x, owes: [...x.owes, debt].sort((a, b) => b.size - a.size).slice(0, 3) };
+    const x = stanceOf(who, whom, c.s), all = c.mine.stances[who] ?? [], next = { ...x, owes: [...owes(who, x, c.s), debt].sort((a, b) => b.size - a.size).slice(0, 1) };
     c.mine.stances[who] = all.includes(x) ? all.map((y) => (y === x ? next : y)) : [...all, next];
   }
   for (const [who, all] of d.silences) if (all.length > 0) c.mine.silences[who] = all; else delete c.mine.silences[who];
