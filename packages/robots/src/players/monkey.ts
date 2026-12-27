@@ -1,6 +1,7 @@
-import type { Act, Aim, Author, Form, Int, View } from '@holds/contracts';
+import type { Act, Aim, Form, Int, View } from '@holds/contracts';
 import { fillIn } from '@holds/whole/robot';
-import type { Player } from '../player.ts';
+import { Look, Memory } from '../look.ts';
+import type { Player, Robot } from '../player.ts';
 
 /** How often it waits, in a thousand, and what it does more often than anything else. It has another mood every year. */
 interface Mood { waits: Int; likes: (f: Form) => boolean }
@@ -15,14 +16,18 @@ const MOODS: readonly Mood[] = [
 ];
 
 /** Anything legal. Every kind of act has the same chance, however many forms it has, so that rare verbs are tried as often as common ones. */
-export const monkey = (moods: readonly Mood[] = MOODS): Author => {
+export const monkey = (moods: readonly Mood[] = MOODS): Robot => {
+  const mem = new Memory();
   let nth = 0;
   return {
     name: 'monkey',
+    did: (act) => mem.did(act),
     choose(v: View, dice): Act {
       const key = `${v.now}/${nth++}`, mood = dice.pick(moods, 'mood', String(v.date.year));
       const open = v.can.filter((f) => !f.blocked), waits = open.filter((f) => f.verb === 'wait');
       if (waits.length > 0 && dice.chance(mood.waits, key, 'waits')) return fillIn(dice.pick(waits, key, 'wait'), v.me.id, v.now, dice, key);
+      const again = new Look(v, dice, mem).again();
+      if (again && dice.chance(500, key, 'again')) return again;
       const liked = open.filter(mood.likes), from = liked.length > 0 && dice.chance(700, key, 'likes') ? liked : open;
       const kinds = [...new Set(from.map((f) => `${f.verb} ${f.venue}`))], kind = dice.pick(kinds, key, 'kind');
       const f = dice.pick(from.filter((x) => `${x.verb} ${x.venue}` === kind), key, 'form'), act = fillIn(f, v.me.id, v.now, dice, key);

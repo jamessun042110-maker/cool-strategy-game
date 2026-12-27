@@ -1,0 +1,16 @@
+{
+  "id": "hem.petition",
+  "strokes": [
+    {"path": "M-60 912C160 900 380 918 600 905", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M600 905L600 850L690 850L690 800L1060 800L1060 905Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M600 905L600 850L690 850L690 800L1060 800", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [540, 0],
+    "put-1.door": [870, 800],
+    "crowd-1.kneels": [85, 914],
+    "crowd-2.sits": [262, 910],
+    "cast-1.gives": [458, 910],
+    "cast-2.stands.left": [810, 798]
+  }
+}

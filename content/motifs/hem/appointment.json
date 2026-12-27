@@ -1,0 +1,12 @@
+{
+  "id": "hem.appointment",
+  "strokes": [
+    {"path": "M30 905C260 897 480 915 700 903C800 897 900 911 970 905", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "cast-1.gives": [190, 915],
+    "put-1.cloak": [480, 905],
+    "cast-2.stands": [480, 915],
+    "crowd-1.sits": [880, 910]
+  }
+}

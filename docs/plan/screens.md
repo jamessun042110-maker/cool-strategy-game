@@ -27,7 +27,7 @@ Regions never move. One with nothing in it yet is bare oak without a frame.
 | **Foot**, a row of words | 0, 868, 1440, 32 | 0, 692, 1280, 28 | *Places, People, What was said, What you began, Notebook, Settings, Keys, Report,* build number |
 
 - **Strip:** date and place at the left (200 px), the days ahead, *Let time run* at the right (150 px), which also offers *Keep the morning open for whoever comes*. It shows ten days, and forty in gear run. A peg reads its label, its date and who said it. Overlapping pegs become one button, "3 things on the 14th".
-- **Lamp:** "Midday. The afternoon and the evening are left." "Night. Half of it is left." In gear run: "A quiet week. One evening is free." Once it is spent: "A quiet week. The next free evening is on the 12th."
+- **Lamp:** "Midday. The afternoon and the evening are left." "Night. Half of it is left." In every gear: "Your evening this week is free." Once it is spent: "The next free evening is on the 12th." In gear run it begins "A quiet week."
 - **Meanwhile:** each line has its day. The three newest show. *Earlier lines* opens the rest, with every sign of the last thirty days.
 - **Bridles:** one on its hook is a rider at home. Focus gives the words: "Two are out. One is back on the 14th."
 - **Map:** pans, with two zoom steps. When a leaf opens, the place concerned is brought clear of it. Every place is a button over the canvas, at least 32 px. Thread is tight or loose by `proven`, and fades by `whose.asOf` (steps at 30 and 180 days). News older than 30 days has its date beside the name. Of the `matters` at most five show, the first to close first, and a line says how many more wait. One without a place stands at your seat.
@@ -85,7 +85,7 @@ An interrupted act stands first among the verbs as *Go on with it*. When the bas
 
 It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` copied from the form. No verb has code of its own.
 
-1. The sentence stands on top as running text, 20 px. Each part in it is a button.
+1. The sentence stands on top as running text, 20 px. Each part in it is a button. It is the only thing the player ever says, so it reads as speech to the person in front of them: the short name once, *you* for them, *I* for the player, no label. Once said it stays in the talk, above the answer to it.
 2. Only parts in `Form.parts` are drawn, in the order of the table. A part the form lacks is not a gap.
 3. An open part is a dashed line with small words: `______ by when`. Its name in the page is "By when, left open". It is never red, counted or called missing.
 4. Choosing a part lists its values below. The first is always *Leave it open*.
@@ -110,7 +110,7 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 Above the commit button stand plain lines that hold only what is certain.
 
-- **Time.** "Said in passing. Takes no time." Once *do not*, *if* or *why* is filled the price becomes `Form.full`: "Explained properly. Takes the afternoon." Those parts say so before anything is picked. Going to somebody: "Takes the rest of the morning, however short the talk." In a quiet week: "Takes this week's free evening. Seven days go by." The lamp shows a notch where it would stand, and the strip a hatched bar over the days used, with the pegs still readable beneath.
+- **Time.** "Said in passing. Takes no time." Once *do not*, *if* or *why* is filled the price becomes `Form.full`: "Explained properly. Takes the afternoon." Those parts say so before anything is picked. Going to somebody: "Takes the rest of the morning, however short the talk." When it takes the week's evening: "Takes this week's evening, and it is hers." Everybody else in `to` is named after it: "Oddoc keeps you company." At home in a quiet week: "Seven days go by." The lamp shows a notch where it would stand, and the strip a hatched bar over the days used, with the pegs still readable beneath.
 - **What leaves you.** "Forty hands. The seat beside Ulpet would be empty. By the road you know, there on the 12th." A letter: "One rider, back on the 16th. Two would be left." A second letter to the same place, written before time moves on: "Goes with the same rider."
 - **Who hears.** "Dorrem hears this, and so do the four at the table." Or: "Nobody else hears it."
 - **What else is certain** (`Form.also`). What you promised about this before. "You lose tomorrow morning", when a night is worked through.
@@ -162,7 +162,7 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 | 9 | 02:00 | What you sent comes back, done their way. *Why?* or an answer | They filled my gap |
 | 10 | free | The mark of whoever comes at dawn, with three offers, each for the rest of the night: *See somebody who knows them, Ask a family for people, Sleep until they come* | I can prepare |
 | 11 | 06:00, breaths | `hall` at dawn, one verb a breath. Behind you stand exactly those the night left you, by name. It counts how many | What I did is what I have |
-| 12 | one breath | Whoever chose you asks before everyone what you came for. Four to six answers from `goals.give`, or *I will say when I know*. The answer is a `promise` to them without a date, open under *What was said* until the reign ends | I said it, and they heard |
+| 12 | one breath | Whoever chose you asks before everyone what you came for. Four to six answers, or *I will say when I know*. Behind each stands a goal from `goals.give` that the rules can check, but what is read and picked is a sentence a person would say about why they are here. The answer is a `promise` to them without a date, open under *What was said* until the reign ends. It keeps these words, and people quote them back, on good days and on bad ones | I said it, and they heard |
 | 13 | to 10:00 | Early morning. One act fits before you must sleep, or you sleep now | A night is paid for |
 | 14 | 14:00 | "You slept. It is past midday." What you did not go to walks in as a person and asks for nothing | Not going was something I did |
 | 15 | days | *Let time run*, with two or three things to wait for, *Stop* | Weeks can pass |
@@ -170,6 +170,7 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 
 - *Leave it* sends no act. It folds the mark and says "The cook is nearest. Nobody has told her anything." Sending word why is an act, offered there and for three days after.
 - *Go* on a mark in your own town is a `see` at that spot: "This will take half the night." The matter does not close while you are in that meeting.
+- **A life is told by a person.** A line under *Meanwhile* that is about somebody's life (`person.died`, `starved`, or somebody wounded, taken or born) does not stand at the edge. Whoever brings it stands at the door and says it, one sentence, and the map waits for the next click. The line stays under *Meanwhile* afterwards. One in a night and one in a day at most: if there are more, the nearest to you is told, and the others are lines. What is about a thing stays a line. This holds for the whole reign.
 - A player who goes nowhere meets steps 6 and 7 at dawn. While Nessit is away her lines stop, and a peg says when she is expected.
 - Step 16 is certain only in the first reign played in this browser (`Setup.first`). The browser also keeps `Setup.lastNight`, so no demand comes twice running.
 

@@ -11,7 +11,7 @@ const rest: Bearing = { pose: 'still', at: null, tired: 0, hands: null };
 const face = (seed: number, more: Partial<Face> = {}): Face => ({
   id: `p:${seed}`, name: `${seed}`, they: (seed * 7) % 13 < 7 ? 'he' : 'she', seed, age: 19 + ((seed * 37) % 52), people: PEOPLES[(seed * 5) % 6]!, bearing: rest, wears: [], ...more,
 });
-interface Cell { face: Face; look?: number | null; venue?: 'hall' | 'table' | 'road'; w?: number; h?: number; note?: string }
+interface Cell { face: Face; look?: number | null; venue?: 'hall' | 'table' | 'road'; w?: number; h?: number; note?: string; dark?: boolean | 'eyes' }
 
 const NAMES = ['Teske', 'Marroc', 'Nessit', 'Oddoc', 'Bannet', 'Harl', 'Ilmo', 'Sarne', 'Drusk', 'Ulpet', 'Hesk', 'Wenna'];
 /** Twelve people as the game would deal them: chance decides everything but the head. */
@@ -26,7 +26,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
   let ms = 0, n = 0;
   cells.forEach((cell, i) => {
-    const t = performance.now(), work = portrait(cell.face, { w, h, venue: cell.venue ?? 'hall', look: cell.look ?? null });
+    const t = performance.now(), work = portrait(cell.face, { w, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
     if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, w / 2, h + 18); }
@@ -74,6 +74,19 @@ if (page === 'cast') {
     seat(158, 'she', 59, 'n:twice-housed', { pose: 'looking-at', at: 'p:5' }, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', {}, null, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', { pose: 'looking-at', at: 'p:5' }, 2 / 6),
     seat(180, 'he', 74, 'n:river', { pose: 'eyes-shut' }), seat(182, 'he', 22, 'n:salt', { pose: 'looking-down' }), seat(3796, 'he', 50, 'n:salt', { pose: 'looking-at', at: 'p:5' }, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
   ], 7);
+}
+// Nobody has met them: the eight builds Screens deals to a crowd, alone and in rows.
+if (page === 'crowd') {
+  const one = (n: number): Cell => { const i = n % 8; return { face: face(101 + i * 17, { age: 18 + ((i * 13) % 45), they: i % 3 === 2 ? 'she' : 'he', people: 'n:walkers', bearing: { ...rest, pose: i % 5 === 3 ? 'looking-down' : 'still' } }), venue: ask.get('venue') === 'road' ? 'road' : 'hall', dark: n % 9 === 4 ? 'eyes' : true }; };
+  if (!ask.has('rows')) sheet(Array.from({ length: 8 }, (_, i) => one(i)), 8, 170);
+  const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!, w = 90, h = 129;
+  c.width = 1360 * ratio; c.height = 340 * ratio; c.style.width = '1360px'; g.scale(ratio, ratio);
+  const t0 = performance.now();
+  for (let r = 3; r >= 0; r--) for (let k = 0; k < 13; k++) {
+    const x = one(r * 5 + k * 3), work = portrait(x.face, { w, h, venue: x.venue!, look: null, dark: r === 0 && k % 6 === 2 ? 'eyes' : true });
+    g.save(); g.translate(30 + k * 98 + (r % 2) * 46, 200 - r * 52); for (const f of work.felt) felt(g, f.outline, f.colour); draw(g, work.stitches); g.restore();
+  }
+  document.title = `52 figures, ${Math.round((performance.now() - t0) / 52)} ms each`;
 }
 // For strangers. `to`: whom each of the seven looks at, 1 to 7, 0 for the player.
 if (page === 'seats') {
