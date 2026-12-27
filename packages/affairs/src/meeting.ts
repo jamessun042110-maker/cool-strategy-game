@@ -1,7 +1,7 @@
 /** Who sits before the leader, for how long, and how much patience they have left (time-and-trouble.md, sections 3 and 4). */
 import type { Act, Fact, FactId, PersonId, PostId, Ref, Venue } from '@holds/contracts';
 import { boss, isOpen, went } from './demand.ts';
-import { again, atHome, stillThere, tell } from './door.ts';
+import { again, atHome, comeForward, stillThere, tell } from './door.ts';
 import { alive, base, type C, DAY, isPlace, onRoad, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { present } from './step.ts';
@@ -66,6 +66,7 @@ export function see(a: Act, c: C, o: Out): void {
   fact(o, c, 'waited', { where: a.at, by: leader, act: a, data: null, cause: [], seenBy: [leader, ...present(a.at, c)] });
   // Whoever was turned away and still stands there says now what the doorkeeper did not.
   for (const x of [...c.mine.held]) if (c.mine.demands.some((d) => d.id === x.news && stillThere(d, c))) tell(x.news, c, o);
+  comeForward(c);
   next(c, o);
 }
 /** The next caller, in order of arrival. */

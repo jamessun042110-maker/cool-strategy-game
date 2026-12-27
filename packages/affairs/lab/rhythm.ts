@@ -63,7 +63,7 @@ export function live(seed: number, author: AuthorName, years: number, knobs: Rec
     if (author === 'fills' && Math.floor(now / DAY) % 7 === 0) { one({ by: me, verb: 'see', to: ['p:steward-0'], at: seat, venue: 'table' }, now + 240); w.play(act({ by: me, verb: 'wait', at: seat }), now + 1); }
     if (w.gear() === 'watch' && author !== 'waits') one({ by: me, verb: 'wait', at: seat }, author === 'sends' ? Math.max(now + 240, known[0]?.closes ?? 0) : now + 240); else w.play(act({ by: me, verb: 'wait', at: seat }), Math.min(end, now + 7 * DAY));
   }
-  return { life: { years, demands: felt, stops: w.stops, watches }, world: w, matters };
+  return { life: { years, demands: felt, stops: w.stops, many: w.many, watches }, world: w, matters };
 }
 export const goalOf = (g: Goal): string => `${g.who} ${g.that} ${g.what}`;
 export type { FactId };

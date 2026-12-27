@@ -124,7 +124,7 @@ type Item = { at: Minute; lane: number; seq: number; run: () => void };
 
 /** The small clock. `play` begins one act for the leader and returns when something needs them. */
 export class Little {
-  s: State; readonly c: Ctx<'affairs'>; readonly stops: number[] = []; watches = 0;
+  s: State; readonly c: Ctx<'affairs'>; readonly stops: number[] = []; readonly many: number[] = []; watches = 0;
   private readonly sys: System<'affairs'>; private readonly queue: Item[] = []; private seq = 0; private id = 0; private woke = false;
   private readonly ear = new Map<PersonId, Map<FactId, Heard>>(); private readonly d: Dice;
   readonly count = new Map<string, number>();
@@ -204,7 +204,7 @@ export class Little {
       if (f) {
         for (const who of f.seenBy) this.tell(who, f.id, null, 'saw');
         if (['wake', 'told', 'told-late', 'met'].includes(f.kind) && f.seenBy.includes(this.leader)) for (const id of f.cause) this.tell(this.leader, id, f.by);
-        if (f.kind === 'wake') { this.woke = true; if (this.gearRun) this.stops.push(this.now); }
+        if (f.kind === 'wake') { this.woke = true; if (this.gearRun) { this.stops.push(this.now); this.many.push(f.cause.filter((x) => !['sign', 'told-late'].includes(this.s.facts[x]?.kind ?? '')).length); } }
         this.spread(f); this.keepOne(this.sys.hear(f, this.c)); continue;
       }
       const n = this.news.shift();

@@ -83,7 +83,6 @@ export function arrives(who: PersonId, h: Heard, c: C, o: Out): void {
   const d = open(f, c, o), word = c.mine.standing.some((w) => names(f, w));
   if (alarm(f, c)) { ride(f.id, c, o); return; }
   if (!d && !word) { if (ordinary(f, by, c) && atHome(c)) due(o, now, 'door.pass', null); return; }
-  if (d && stillThere(d, c)) c.mine.waiting.push({ who: d.who as PersonId, since: now, about: d.id });
   decide(f, h, by, d, c, o);
 }
 /** A wake, a telling or a meeting has already brought this. */
@@ -93,21 +92,52 @@ const lastly = (f: Fact, c: C): boolean => {
 };
 
 const livesHere = (who: PersonId, c: C): boolean => { const x = c.s.slices.court.people[who]; return !!x && base(x.home) === seatOfLeader(c) && whereIs(who, c.s) === seatOfLeader(c); };
+/**
+ * A good doorkeeper gathers: what can wait is kept for a second one, two days at most with one who decides fast, five with one who is patient, and
+ * never so long that less than two days are left. A word at the door ends that for what it names. The day follows from when it came, so nobody
+ * needs to remember it.
+ */
+function keptUntil(d: Demand, by: PersonId, c: C): number {
+  const f = c.s.facts[d.id], { letter } = c.ask.mind.manner(by, 'hall', c.s);
+  if (!f || c.mine.standing.some((w) => w.does === 'wake' && names(f, w))) return 0;
+  return Math.min(d.opens + c.tune(letter === 'D' ? 'door.gathers-fast' : letter === 'C' ? 'door.gathers' : 'door.gathers-slow') * DAY, d.closes - 2 * DAY);
+}
+/** What stands behind the door without being held back: whoever keeps it would let it in, only not alone. */
+const kept = (c: C): Demand[] => c.mine.demands.filter((d) => isOpen(d) && d.closes > c.s.slices.time.now && !c.mine.held.some((x) => x.news === d.id) && !said(d.id, c) && knows(keeper(c) as PersonId, d.id, c));
+/** They stand where the leader can see them. `waiting` holds nobody else, because the clock and the screens go by it. */
+const stand = (all: readonly Demand[], c: C): void => { for (const d of all) if (stillThere(d, c) && !c.mine.waiting.some((x) => x.about === d.id)) c.mine.waiting.push({ who: d.who as PersonId, since: d.opens, about: d.id }); };
+/** The door is open, so nobody waits for company any more. */
+export const comeForward = (c: C): void => stand(kept(c), c);
+/** Whoever has come in, and whatever has waited for company, is told in the same minute. */
+function letIn(f: Fact, by: PersonId | null, because: Held['because'] | undefined, c: C, o: Out): void {
+  const all = atHome(c) ? kept(c).filter((d) => d.id !== f.id) : [];
+  stand([...all, ...c.mine.demands.filter((x) => x.id === f.id)], c);
+  wake([...all.map((d) => d.id), f.id], by, because, c, o);
+}
+
 /** Now, or not now. */
 export function decide(f: Fact, h: Heard, by: PersonId, d: Demand | null, c: C, o: Out): void {
-  const inside = d?.who && c.mine.waiting.some((x) => x.about === d.id) ? d.who : null;
+  const inside = d && stillThere(d, c) ? d.who : null, { now, gear } = c.s.slices.time;
   if (atHome(c)) {
     if (c.mine.meeting) return;
-    if (inside && openWatch(c)) { enter([inside], openWatch(c) === 'see', c, o); wake([f.id], by, undefined, c, o); return; }
-    if (c.s.slices.time.gear !== 'run' && !asleep(c)) { wake([f.id], by, undefined, c, o); return; }
+    if (inside && openWatch(c)) { enter([inside], openWatch(c) === 'see', c, o); letIn(f, by, undefined, c, o); return; }
+    // While the clock goes slowly, and on the days when the hall is open, nobody is turned away and nobody waits for company.
+    if ((gear !== 'run' && !asleep(c)) || isGathering(seatOfLeader(c), now, c.dice)) { letIn(f, by, undefined, c, o); return; }
   }
-  // On these days the hall is open, and nobody is turned away.
-  if (atHome(c) && isGathering(seatOfLeader(c), c.s.slices.time.now, c.dice)) { wake([f.id], by, undefined, c, o); return; }
   // Whoever lives under the same roof needs nobody to let them in. They come to breakfast with it.
-  if (atHome(c) && f.by && f.act?.to.includes(boss(c)) && livesHere(f.by, c)) { if (!asleep(c)) wake([f.id], f.by, f.because, c, o); return; }
-  const answer = c.ask.mind.wake(by, h, c.mine.standing, c.s);
-  if (answer.wake || c.tune('door.decides') === 0) { if (atHome(c)) wake([f.id], by, answer.because, c, o); else ride(f.id, c, o); return; }
-  hold(f, by, answer.tellBy, answer.because, c, o);
+  const own = atHome(c) && f.by && f.act?.to.includes(boss(c)) && livesHere(f.by, c) ? f.by : null;
+  if (own && asleep(c)) return;
+  const answer = own ? null : c.ask.mind.wake(by, h, c.mine.standing, c.s);
+  if (answer && !answer.wake && c.tune('door.decides') !== 0) { hold(f, by, answer.tellBy, answer.because, c, o); return; }
+  if (!atHome(c)) { ride(f.id, c, o); return; }
+  const until = d ? keptUntil(d, by, c) : 0;
+  if (d && now < until && kept(c).every((x) => x.id === d.id)) { due(o, until, 'door.both', f.id); return; }
+  letIn(f, own ?? by, own ? f.because : answer?.because, c, o);
+}
+/** Nobody else has come. */
+export function alone(id: FactId, c: C, o: Out): void {
+  const f = c.s.facts[id], by = keeper(c), h = by ? c.ask.court.knows(by, id, c.s) : null, d = c.mine.demands.find((x) => x.id === id);
+  if (f && by && h && d && isOpen(d) && !said(id, c) && !c.mine.held.some((x) => x.news === id)) decide(f, h, by, d, c, o);
 }
 /** A rider leaves within a watch, and this never waits until one is at home. */
 function ride(id: FactId, c: C, o: Out): void {
@@ -122,8 +152,6 @@ function hold(f: Fact, by: PersonId, tellBy: number, because: Held['because'], c
   const { now } = c.s.slices.time, key = (n: string) => ['held', f.id, n] as const;
   const held: Held = { news: f.id, by, since: now, tellBy: Math.max(now + c.tune('door.held-least') * DAY, Math.min(tellBy, now + 30 * DAY)), signs: [], because };
   c.mine.held.push(held);
-  // Turned away. `waiting` holds only those of whom the leader may know, because the clock and the screens go by it.
-  c.mine.waiting = c.mine.waiting.filter((x) => x.about !== f.id);
   putOff(f.id, held.tellBy, c, o);
   fact(o, c, 'held', { where: seatOfLeader(c), by, who: [by], data: { news: f.id }, because, cause: [f.id], seenBy: [by] });
   due(o, now + c.dice.int(4, 14, ...key('1')) * 60, 'door.sign', { news: f.id, n: 1 });
@@ -184,7 +212,7 @@ export function again(c: C, o: Out): void {
   if (!by || !atHome(c)) return;
   for (const d of c.mine.demands.filter((x) => isOpen(x) && x.closes > now)) {
     const f = c.s.facts[d.id], h = f && c.ask.court.knows(by, f.id, c.s);
-    if (!f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id)) continue;
+    if (!f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id) || (c.s.slices.time.gear === 'run' && now < keptUntil(d, by, c) && kept(c).length === 1)) continue;
     decide(f, h, by, d, c, o);
     if (c.mine.meeting) return;
   }

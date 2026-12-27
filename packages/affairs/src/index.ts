@@ -3,7 +3,7 @@ import type { Act, AnswersAim, Due, Fact, FactId, FactKind, Heard, Json, Make, O
 import { isHostile } from './act.ts';
 import { birth, seasonOf, theirDay } from './birth.ts';
 import { affairOf, answer, assign, boss, canBeSeen, charge, close as closeDemand, forget, isLetter, isOpen, lastWatch, LOOKS, theirs, touches, went } from './demand.ts';
-import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
+import { again, alone, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
 import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
@@ -133,6 +133,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'door.sign': doorSign(x['news'] as FactId, x['n'] as number, c, o); break;
     case 'door.tell': if (c.mine.held.some((h) => h.news === x['news'] && h.since === x['since'])) tell(x['news'] as FactId, c, o); break;
     case 'door.pass': pass(c, o); break;
+    case 'door.both': alone(id, c, o); break;
     case 'door.close': closeMeeting(c, o, x['since'] as number | undefined); break;
     case 'arrive.door': found(id, c, o); break;
     case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
