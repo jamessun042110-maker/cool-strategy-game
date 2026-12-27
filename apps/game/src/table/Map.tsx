@@ -1,6 +1,6 @@
 /** The map: Cloth's canvas behind, and over it a real button for every place and every thing that waits. */
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import type { KnownPlace, Matter, PlaceId, View } from '@holds/contracts';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import type { KnownPlace, Matter, PlaceId, Ref, View } from '@holds/contracts';
 import { plainSpot, sewn, type Camera, type ClothMap, type Size, type Spot } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { still } from '../game/motion.ts';
@@ -11,14 +11,22 @@ import { MARKS, OLD_NEWS } from '../numbers.ts';
 import { nameOf, placeOf, untilWhen, whose } from '../say.ts';
 import { MAP, MATTER, REGION, cap, theDay, when } from '../words.ts';
 import { GreyMap } from '../grey/Map.tsx';
-import { layOut, type Box } from './layout.ts';
+import { knot, layOut, type Box } from './layout.ts';
 import { useLarge } from './regions.tsx';
 
-const ZOOMS = [1, 1.7] as const;
+/** The names of those at the table stand on this much of the cloth's upper edge. */
+const EDGE = 28;
+/** Its sewn border stays out of sight, because the table goes on. */
+const INNER = { left: CLOTH.left + 26, top: CLOTH.top + 26, right: CLOTH.right - 26, bottom: CLOTH.bottom - 26 };
+const NEAREST = 2.2;
+/** A name that is too long for one line has two. Nothing is cut. */
+const tagSize = (name: string, big: number): Size => { const wide = 28 + name.length * 8.6, two = wide > 250; return { w: Math.round((two ? Math.max(170, 34 + wide / 2) : wide) * big), h: Math.round((two ? 54 : 32) * big) }; };
+export const NEWS_WIDE = { small: 300, large: 340 } as const;
 /** The middle of the window over the cloth, so that no more of the table shows than has to. */
 const within = (at: number, from: number, to: number, wide: number): number => (to - from <= wide ? (from + to) / 2 : Math.max(from + wide / 2, Math.min(to - wide / 2, at)));
 
-export function MapRegion({ children, quiet = false }: { children?: React.ReactNode; quiet?: boolean }) {
+/** `news`: the birch with what was said meanwhile lies at the right. */
+export function MapRegion({ children, quiet = false, news = false, caller }: { children?: ReactNode; quiet?: boolean; news?: boolean; caller?: { at: Ref | View['at']; look: ReactNode } }) {
   const v = useView(), last = usePage((p) => p.last), leaf = usePage((p) => p.leaf), large = useLarge();
   const { settings, folded, holes: scars } = useDesk(), holes = useRef(scars);
   holes.current = scars;
@@ -27,44 +35,47 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   const [zoom, setZoom] = useState(0), [shift, setShift] = useState({ x: 0, y: 0 }), [broken, setBroken] = useState(false);
   const [spots, setSpots] = useState<Spot[] | null>(null);
   const leafW = (large ? 420 : 380) * (leaf?.kind === 'sentence' ? 1.5 : 1);
-  /** What the lines of *Meanwhile* cover, at the lower left. */
-  const [covered, setCovered] = useState<Size>({ w: 0, h: 0 }), low = quiet ? 0 : Math.min(150, covered.h);
+  /** What lies on the right side of the cloth: a leaf, or the birch with the news. */
+  const right = leaf ? leafW : news ? (large ? NEWS_WIDE.large : NEWS_WIDE.small) : 0;
 
   useLayoutEffect(() => {
     const el = box.current!;
-    const read = () => {
-      const lines = el.querySelector<HTMLElement>('.meanwhile'), w = lines?.offsetWidth ?? 0, h = lines?.offsetHeight ?? 0;
-      setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
-      setCovered((s) => (s.w === w && s.h === h ? s : { w, h }));
-    };
+    const read = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
     read();
     const o = new ResizeObserver(read);
     o.observe(el);
-    for (const x of el.querySelectorAll('.meanwhile')) o.observe(x);
     return () => o.disconnect();
-  }, [v.meanwhile, settings.text, large]);
+  }, []);
 
   // Your own seat stands in the middle of the part that no leaf covers. A place whose leaf is open is brought there.
   const seat = typeof v.at === 'string' ? placeOf(v.at) : placeOf(v.at.road[1]);
-  const concerned = leaf?.kind === 'place' ? leaf.id : leaf?.kind === 'matter' ? v.matters.find((m) => m.about === leaf.id)?.at ?? null : null;
-  const scale = ZOOMS[zoom]!;
+  const called = typeof caller?.at === 'string' ? v.places.find((p) => p.id === placeOf(caller.at as string)) : undefined;
+  const concerned = called ? called.id : leaf?.kind === 'place' ? leaf.id : leaf?.kind === 'matter' ? v.matters.find((m) => m.about === leaf.id)?.at ?? null : null;
+  /** With few places nothing hides them, and the notes stand open beside them. */
+  const few = v.places.length <= 4;
   const camera = useMemo<Camera>(() => {
     const home = v.places.find((p) => p.id === seat) ?? v.places[0] ?? { x: 550, y: 450 };
-    const free = size.w - leafW;
-    // A country that fits is shown whole. A larger one is seen from your seat.
-    const xs = v.places.map((p) => p.x), ys = v.places.map((p) => p.y);
-    const fits = xs.length > 1 && (Math.max(...xs) - Math.min(...xs)) * scale < free - 160 && (Math.max(...ys) - Math.min(...ys)) * scale < size.h - 130;
-    let x = (fits ? (Math.max(...xs) + Math.min(...xs)) / 2 : home.x) + shift.x, y = (fits ? (Math.max(...ys) + Math.min(...ys)) / 2 + 10 / scale : home.y) + shift.y + low / 2 / scale;
-    x = within(x, CLOTH.left, CLOTH.right, size.w / scale);
-    y = within(y, CLOTH.top, CLOTH.bottom + low / scale, size.h / scale);
+    // The camera stays where it is when a leaf is opened, so the room for one is left free from the start.
+    const free = size.w - (large ? 420 : 380) + (few ? 0 : 60), high = size.h - EDGE;
+    // Every place with its patch and its name.
+    const xs = v.places.map((p) => p.x), ys = v.places.map((p) => p.y), x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 48, y1 = Math.max(...ys) + 62;
+    // As near as the country allows, and never so far that the end of the cloth is in sight.
+    const least = size.w / (INNER.right - INNER.left), fit = Math.min((free - (few ? 200 : 40)) / (x1 - x0), (high - (few ? 40 : 10)) / (y1 - y0));
+    const base = Math.max(least, Math.min(NEAREST, fit)), scale = zoom === 0 ? base : Math.min(3, base * 1.7), all = v.places.length > 1 && fit >= base * 0.8 && zoom === 0;
+    // Where the middle of it stands on the page: left of where a leaf would lie, and below the names on the edge.
+    const mx = few ? size.w * 0.42 : free / 2, my = EDGE + high / 2;
+    let x = (all ? (x0 + x1) / 2 : home.x) + shift.x + (size.w / 2 - mx) / scale, y = (all ? (y0 + y1) / 2 : home.y) + shift.y + (size.h / 2 - my) / scale;
+    x = within(x, INNER.left, INNER.right, size.w / scale);
+    y = within(y, INNER.top - EDGE / scale, INNER.bottom, size.h / scale);
     const c = concerned ? v.places.find((p) => p.id === placeOf(concerned)) : null;
     if (c) {
-      const sx = (c.x - x) * scale + size.w / 2, sy = (c.y - y) * scale + size.h / 2;
-      if (sx > free - 90) x += (sx - free * 0.6) / scale;
-      if (sy > size.h - 90 || sy < 60) y = within(c.y, CLOTH.top, CLOTH.bottom, size.h / scale);
+      const sx = (c.x - x) * scale + size.w / 2, sy = (c.y - y) * scale + size.h / 2, open = size.w - leafW;
+      if (sx > open - 90) x += (sx - open * 0.6) / scale;
+      if (sy > size.h - 90 || sy < EDGE + 40) y = within(c.y, INNER.top, INNER.bottom, size.h / scale);
     }
     return { x, y, zoom: scale };
-  }, [v.places, seat, size, scale, shift, concerned, leafW, low]);
+  }, [v.places, seat, size, zoom, shift, concerned, leafW, large, few]);
+  const scale = camera.zoom;
   const toScreen = useCallback((x: number, y: number) => ({ x: (x - camera.x) * camera.zoom + size.w / 2, y: (y - camera.y) * camera.zoom + size.h / 2 }), [camera, size]);
 
   const real = !!sewn.openMap && !settings.plain && !broken;
@@ -94,8 +105,8 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   // The first to close stand first. What was folded waits without a mark.
   const waiting = [...v.matters].filter((m) => !folded.includes(m.about)).sort((a, b) => (a.due?.value ?? Infinity) - (b.due?.value ?? Infinity));
   const marks = waiting.slice(0, MARKS);
-  const first = v.places.length <= 4 && !leaf;
-  const bounds: Box = { x: 8, y: 8, w: (leaf || quiet || waiting.length > 0 ? size.w - (leaf ? leafW : 0) : size.w) - 16, h: size.h - 16 }, under: Box = { x: 0, y: size.h - covered.h, ...covered };
+  const first = few && !leaf;
+  const bounds: Box = { x: 10, y: EDGE + 8, w: size.w - right - 20, h: size.h - EDGE - 18 };
   const anchors = marks.map((m) => {
     const w = map.current?.where(m.about) ?? null;
     const at = v.places.find((p) => p.id === placeOf(m.at ?? seat)) ?? v.places.find((p) => p.id === seat);
@@ -105,12 +116,15 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   const names = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.name.x, s.name.y); const w = p.name.length * 8 + 8; return { x: at.x - (s.name.align === 'center' ? w / 2 : s.name.align === 'right' ? w : 0), y: at.y - 12, w, h: 24 }; });
   const patches = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.x, s.y), r = Math.max(34, s.r * camera.zoom); return { x: at.x - r, y: at.y - r, w: r * 2, h: r * 2 }; });
   const big = 1 + settings.text * 0.12;
-  const sizes = marks.map((m) => (first ? { w: Math.round(244 * big), h: Math.round((36 + Math.ceil(m.line.text.length / 29) * 23) * big) } : { w: Math.round(Math.min(250, 26 + nameOf(v, m.about).length * 8.8) * big), h: Math.round(32 * big) }));
-  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches], covered.h > 0 ? [under] : []);
+  const sizes = marks.map((m) => (first ? { w: Math.round(286 * big), h: Math.round((52 + Math.ceil(m.line.text.length / 29) * 24) * big) } : tagSize(nameOf(v, m.about), big)));
+  const zoomed: Box[] = v.places.length > 4 ? [{ x: 0, y: EDGE, w: 170, h: waiting.length > MARKS ? 62 : 34 }] : [];
+  const icons = marks.flatMap((m) => { const w = map.current?.where(m.about); if (!w) return []; const at = toScreen(w[0], w[1]), r = 20 * camera.zoom; return [{ x: at.x - r, y: at.y - r * 1.3, w: r * 2, h: r * 2 }]; });
+  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed]);
 
   return (
     <section ref={box} className={`map ground-${v.look.ground}${quiet ? ' quiet' : ''}`} aria-label={REGION.map} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {real ? <canvas ref={canvas} aria-hidden="true" /> : !settings.plain && <GreyMap v={v} toScreen={toScreen} zoom={camera.zoom} spotOf={spotOf} />}
+      <i className="shade" aria-hidden="true" />{!caller && <i className="edge" aria-hidden="true" />}
       <ul className="places">
         {v.places.map((p) => <PlaceButton key={p.id} v={v} p={p} spot={spotOf(p)} toScreen={toScreen} zoom={camera.zoom} here={p.id === seat} hidden={quiet} left={last?.places.find((q) => q.id === p.id)?.whose.value !== p.whose.value} />)}
       </ul>
@@ -122,10 +136,11 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
       {!quiet && waiting.length > MARKS && <p className="more">{MAP.more(waiting.length - MARKS)}</p>}
       {!quiet && v.places.length > 4 && (
         <div className="zoom">
-          <button type="button" className="word" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom(zoom + 1)}>{MAP.nearer}</button>
-          <button type="button" className="word" disabled={zoom === 0} onClick={() => setZoom(zoom - 1)}>{MAP.farther}</button>
+          <button type="button" className="word" disabled={zoom === 1} onClick={() => setZoom(1)}>{MAP.nearer}</button>
+          <button type="button" className="word" disabled={zoom === 0} onClick={() => setZoom(0)}>{MAP.farther}</button>
         </div>
       )}
+      {called && <div className="caller" style={{ left: toScreen(called.x, called.y).x - 60 * camera.zoom, top: toScreen(called.x, called.y).y + 40 * camera.zoom }}>{caller!.look}</div>}
       {children}
     </section>
   );
@@ -141,14 +156,14 @@ function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden }: { v: View; p:
       <button type="button" className="place" disabled={hidden} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
         <span className="tag" aria-hidden="true">{line}</span>
       </button>
-      <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em> {old}</em> : null}</span>
+      {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em> {old}</em> : null}</span>}
     </li>
   );
 }
 function Mark({ v, m, box, anchor, full }: { v: View; m: Matter; box: Box; anchor: { x: number; y: number }; full: boolean }) {
   const open = usePage((p) => p.leaf?.kind === 'matter' && p.leaf.id === m.about);
   const title = cap(nameOf(v, m.at ?? m.about)), name = cap(nameOf(v, m.about));
-  const from = { x: Math.max(box.x, Math.min(box.x + box.w, anchor.x)), y: Math.max(box.y, Math.min(box.y + box.h, anchor.y)) };
+  const from = knot(box, anchor);
   const dx = anchor.x - from.x, dy = anchor.y - from.y, length = Math.hypot(dx, dy);
   return (
     <li>

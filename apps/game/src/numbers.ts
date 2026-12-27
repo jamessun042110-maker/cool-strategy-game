@@ -3,6 +3,7 @@ export const BREATH = 5;
 export const FIELD_BREATH = 30;
 export const WATCH = 240;
 export const DAY = 1440;
+export const WEEK = 10080;
 export const MONTH = 43200;
 export const YEAR = 518400;
 

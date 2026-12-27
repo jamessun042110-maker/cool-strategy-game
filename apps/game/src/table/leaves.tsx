@@ -4,7 +4,7 @@ import type { Form, KnownPlace, Line, Matter, PersonId, PlaceId, Ref, View } fro
 import { draftKey, keyOf, toAct } from '../game/draft.ts';
 import { makeReport } from '../game/report.ts';
 import { asText, fromText, saveFile } from '../game/saves.ts';
-import { closeLeaf, commit, currentSave, fold, now, openCopy, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
+import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
 import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
@@ -357,8 +357,8 @@ function Copy() {
     const chosen = file.current?.files?.[0];
     const copy = fromText(chosen ? await chosen.text() : text);
     if (!copy) { setBad(true); return; }
-    const running = currentSave(), head = now().head;
-    const what = running && running.seed === copy.seed ? (running.acts.length > copy.acts.length ? 'older' : null) : running || head ? 'other' : null;
+    const mine = await ongoing();
+    const what = !mine ? null : mine.seed !== copy.seed ? 'other' : mine.acts.length > copy.acts.length ? 'older' : null;
     if (what && asked !== what) { setAsked(what); return; }
     closeLeaf();
     void openCopy(copy);

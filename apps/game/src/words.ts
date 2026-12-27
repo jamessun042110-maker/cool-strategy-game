@@ -7,7 +7,7 @@ import type { Minute, Season, Stock, Verb, View } from '@holds/contracts';
 import type { Piece } from './game/draft.ts';
 import type { NoteLine, SaidFilter } from './game/types.ts';
 import { dayOf, dayOfMonth, isNight, monthOf, partOfDay, watchEnd, watchFresh, type PartOfDay } from './game/time.ts';
-import { BREATH, DAY, FIELD_BREATH, WATCH } from './numbers.ts';
+import { BREATH, DAY, FIELD_BREATH, WATCH, WEEK } from './numbers.ts';
 
 // ------------------------------------------------------------------ small tools
 
@@ -67,8 +67,8 @@ export const YEAR = (n: number): string => `year ${n}`;
 export function lamp(v: View, evening: 'free' | 'spent', spentWord?: string): string {
   if (v.gear === 'run') return evening === 'free' ? 'A quiet week. One evening is free.' : `A quiet week. ${spentWord ?? 'Its evening is spent.'}`;
   const part = partOfDay(v.now);
-  if (part === 'night' && v.now - (watchEnd(v.now) - WATCH) >= 60) return 'Night. Most of it left.';
-  return { morning: 'Morning. A whole day left.', midday: 'Midday. Half the day left.', afternoon: 'Afternoon. The evening is left.', evening: 'Evening. Only the night left.', night: 'Night. All of it left.', late: 'Night. Half of it left.' }[part];
+  if (part === 'night' && v.now - (watchEnd(v.now) - WATCH) >= 60) return 'Most of the night.';
+  return { morning: 'Morning. The whole day.', midday: 'Midday. Half the day.', afternoon: 'The afternoon.', evening: 'The evening.', night: 'The whole night.', late: 'Half the night.' }[part];
 }
 
 // ------------------------------------------------------------------ what an act costs
@@ -87,17 +87,18 @@ export function span(now: Minute, minutes: Minute): string {
   }
   return some(Math.max(1, Math.round(minutes / DAY)), 'day');
 }
-export function price(v: View, minutes: Minute, how: { explained: boolean; visit: boolean; field: boolean }): string {
+export function price(v: View, minutes: Minute, how: { explained: boolean; visit: boolean; field: boolean; whose?: string | undefined; company?: string | undefined }): string {
   if (minutes <= 0) return how.explained ? 'Explained properly. Takes no time.' : 'Said in passing. Takes no time.';
   if (how.field || (minutes === FIELD_BREATH && v.scene.kind === 'field')) return 'Then everybody moves.';
   if (minutes <= BREATH) return 'Takes a moment.';
-  if (v.gear === 'run' && minutes >= 120 && minutes <= WATCH * 2) return "Takes this week's free evening. Seven days go by.";
+  // In a quiet week a visit is the one evening of that week, and it belongs to the person you named first.
+  if (minutes === WEEK) return how.visit ? `Takes this week's evening${how.whose ? `, and it is ${how.whose}'s` : ''}. ${how.company ? `${cap(how.company)}. ` : ''}Then seven days go by.` : `${how.explained ? 'Explained properly. ' : ''}Done at once, and then seven days go by.`;
   const takes = `takes ${span(v.now, minutes)}`;
   if (how.visit) return `${cap(takes)}, however short the talk.`;
   return how.explained ? `Explained properly. ${cap(takes)}.` : `${cap(takes)}.`;
 }
 /** Beside a part that would make a proper briefing of it. */
-export const makesDearer = (v: View, minutes: Minute): string => (minutes <= BREATH ? 'Explaining this takes a moment.' : `Explaining this takes ${v.gear === 'run' ? "this week's free evening" : span(v.now, minutes)}.`);
+export const makesDearer = (v: View, minutes: Minute): string => (minutes <= BREATH ? 'Explaining this takes a moment.' : minutes === WEEK ? 'Explain it, and seven days go by.' : `Explaining this takes ${span(v.now, minutes)}.`);
 export const PRICE = {
   there: (name: string, day: string) => `By the road you know, ${name} ${day}.`,
   thereOn: (day: string) => `there on ${day}`,
@@ -105,6 +106,8 @@ export const PRICE = {
   along: 'Goes with the same rider.',
   also: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it too.`,
   nobodyElse: 'Nobody else hears it.',
+  company: (names: string, n: number) => `${names} ${n === 1 ? 'is' : 'are'} company`,
+  spared: 'Nothing is taken. Whoever it is about is spared.',
   reign: 'Your reign ends here.',
   seen: 'They have seen this.',
   went: (what: string) => `${cap(what)} is open again. It can no longer be had.`,
@@ -132,9 +135,20 @@ export const PIECE: Record<Piece, { ask: string; open: string; name: string }> =
   why: { ask: 'What is it for?', open: 'what it is for', name: 'What it is for' },
   until: { ask: 'Until when?', open: 'until when', name: 'Until when' },
 };
-export const leftOpen = (p: Piece): string => `${PIECE[p].name}, left open`;
+/** With some verbs the two lists mean something of their own. */
+const PIECE_WITH: Partial<Record<Verb, Partial<typeof PIECE>>> = {
+  judge: { give: { ask: 'What do the wronged get?', open: 'what the wronged get', name: 'What the wronged get' }, want: { ask: 'What is taken?', open: 'what is taken', name: 'What is taken' } },
+  threaten: { give: { ask: 'What happens otherwise?', open: 'what happens otherwise', name: 'What happens otherwise' } },
+  promise: { give: { ask: 'What do you promise?', open: 'what I promise', name: 'What I promise' } },
+  swear: { give: { ask: 'What do you swear?', open: 'what I swear', name: 'What I swear' } },
+  share: { give: { ask: 'What is shared out?', open: 'what I share out', name: 'What I share out' } },
+  order: { want: { ask: 'What is it that you want?', open: 'what I want', name: 'What I want' } },
+  call: { until: { ask: 'For how long?', open: 'for how long', name: 'For how long' } },
+};
+export const pieceOf = (verb: Verb, p: Piece): (typeof PIECE)[Piece] => PIECE_WITH[verb]?.[p] ?? PIECE[p];
+export const leftOpen = (verb: Verb, p: Piece): string => `${pieceOf(verb, p).name}, left open`;
 export const SAY = {
-  mustChoose: (p: Piece) => `First choose: ${PIECE[p].open}.`,
+  mustChoose: (verb: Verb, p: Piece) => `First choose: ${pieceOf(verb, p).open}.`,
   thenDo: 'Then',
   amount: (what: string, most: number) => `${what}, at most ${most}`,
   bands: 'Who goes along',
@@ -157,10 +171,12 @@ export const READS: Record<Verb, string> = {
   go: 'I go[ to {about}]', wait: 'I wait[ {until}]', see: 'I see {to}[ about {about}]', ask: '{to}, tell me[ about {about}]', tell: '{to}, I tell you this: {claim}[, about {about}]',
   show: 'I show this[ to {to}]', order: '{to}, {aim}[ {about}][ {at}][ {by}][ {means}]', offer: '{to}, I give this: {give}[. I want this: {want}][ {by}]', promise: '[{to}, ]I promise this: {give}[ {by}]',
   swear: '[{to}, ]I swear this: {give}[. I want this: {want}][ {by}]', threaten: '{to}, I want this: {want}[. Otherwise {give}]', refuse: '{to}, I refuse you[ {about}]',
-  appoint: '{to}, from today you have {about}', dismiss: '{to}, you no longer have {about}', seat: '{to}, take {about}', judge: '[{to}, ]I judge {about}[: {give}]',
-  share: 'I share this out: {give}[, among {to}]', name: 'I say what this means: {about}[. {claim}]', call: 'I call {to}[: {aim}][ {about}][ {at}][ {by}]', yield: '{to}, I yield[. {give}]',
+  appoint: '{to}, from today you have {about}', dismiss: '{to}, you no longer have {about}', seat: '{to}, take {about}', judge: '[{to}, ]I judge {about}[. This is taken: {want}][. The wronged get this: {give}]',
+  share: 'I share this out: {give}[, among {to}]', name: 'I say what this means: {about}[. {claim}]', call: 'I call {to}[: {aim}][ {about}][ {at}][ {by}][ {until}]', yield: '{to}, I yield[. {give}]',
   stand: 'I stand here', ride: 'I ride[ to {about}]', 'send-rider': 'I send a rider[ to {to}][: {aim}][ {about}]', loose: 'I loose the reserve[ to {about}]', shout: '{to}, {aim}[ {about}]', 'break-off': 'We break off',
 };
+/** Where a judgement has one list, it is all there is to it. */
+export const READS_JUDGE = '[{to}, ]I judge {about}[: {give}]';
 /** An `ask` with an aim is a request and not a question. An order that begins with a wish starts something of your own. */
 export const READS_REQUEST = '{to}, I ask you to {aim}[ {about}][ {at}][ {by}][ {means}]';
 export const READS_WISH = '{to}, see to this for me: {want}[. {aim}][ {about}][ {at}][ {by}][ {means}]';
@@ -192,6 +208,12 @@ export const SHORT: Record<Verb, (whom: string) => string> = {
   appoint: (w) => `Give ${w} a post`, dismiss: (w) => `Take a post from ${w}`, seat: () => 'Change the seats', judge: () => 'Judge', share: () => 'Share something out', name: () => 'Say what it means',
   call: () => 'Call them to the field', yield: (w) => `Yield to ${w}`,
   stand: () => 'Stand here', ride: () => 'Ride somewhere', 'send-rider': () => 'Send a rider', loose: () => 'Loose the reserve', shout: (w) => `Shout to ${w}`, 'break-off': () => 'Break off',
+};
+/** Beside the words in which a thing was spoken of. */
+export const OF_THIS = { name: 'Say what this means', judge: 'Judge this' } as const;
+export const COMPANY = {
+  supper: (day: string) => `Supper, ${day}`, table: (day: string) => `At the table, ${day}`, all: 'All of them', more: 'Something else', less: 'Less',
+  turn: (name: string) => `Turn to ${name}`, know: (name: string) => `What you know of ${name}`,
 };
 export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them' } as const;
 
@@ -264,6 +286,7 @@ export const TALK = {
 export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
 export const STRIP = {
   run: 'Let time run', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning open for whoever comes',
+  some: (n: number) => cap(some(n, 'thing')),
   things: (n: number, day: string) => `${cap(some(n, 'thing'))} ${/^(the \d|\d)/.test(day) ? 'on ' : /^(the|noon|dusk|first|nightfall|mid)/.test(day) ? 'by ' : ''}${day}`, from: (n: number, day: string) => `${cap(some(n, 'thing'))} from ${day} on`, one: (what: string, day: string) => `${cap(day)}: ${what}`,
   untilDawn: 'The night, until first light', ahead: (n: number) => `${n} days ahead`, away: 'On the way to',
   resume: 'Go on with it',

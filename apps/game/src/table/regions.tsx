@@ -1,5 +1,5 @@
 /** The regions round the map. They never move. One that has held nothing yet is bare oak without a frame. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Line, Minute, PersonId, Picture, Stock, View } from '@holds/contracts';
 import { sewn } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
@@ -10,6 +10,7 @@ import { fullName, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, lamp, moment, season, theDay, when } from '../words.ts';
 import { Portrait, lookOf } from './Face.tsx';
 import { Said } from './bits.tsx';
+import { besidePegs } from './layout.ts';
 
 /** Seats and the visitor have two sizes, one for each size of window. */
 export function useLarge(): boolean {
@@ -24,7 +25,8 @@ export function Table() {
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
   const [pointed, setPointed] = useState<PersonId | null>(null), seen = v.table.find((f) => f?.id === pointed)?.bearing.at ?? null;
   const speaker = v.scene.kind === 'meeting' ? v.scene.who[0] ?? null : null;
-  const [w, h] = large ? [170, 202] : [152, 152];
+  const talking = usePage((p) => p.leaf !== null) || v.scene.kind === 'meeting' || v.woken !== null;
+  const [w, h] = large ? [178, 212] : [156, 164];
   return (
     <section className="table" aria-label={REGION.table}>
       <ol>
@@ -34,10 +36,10 @@ export function Table() {
             <li key={i} style={{ width: w }}>
               {f ? (
                 <button type="button" className={`seat${seen === f.id ? ' seen' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
-                  <Portrait face={f} w={w} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} />
-                  <b>{f.name}</b><em>{pose(v, f.id)}</em>
+                  <Portrait face={f} w={w} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} />
+                  <b>{f.name}</b><span className="tag" aria-hidden="true">{cap(pose(v, f.id))}.</span>
                 </button>
-              ) : <div className="seat empty"><Portrait face={null} w={w} h={h} venue="hall" /><em>{TABLE.empty}</em></div>}
+              ) : <div className="seat empty"><Portrait face={null} w={w} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
             </li>
           );
         })}
@@ -124,7 +126,7 @@ export function Door() {
           return (
             <li key={d.who.id}>
               <button type="button" className="waiting" data-door aria-label={DOOR.waits(who, moment(v.now, d.since))} onClick={() => openLeaf({ kind: 'person', id: d.who.id })}>
-                <Portrait face={d.who} w={large ? 92 : 76} h={large ? 84 : 66} venue="hall" unknown={!met} />
+                <Portrait face={d.who} w={large ? 92 : 76} h={large ? 84 : 66} venue="hall" unknown={!met} quiet />
                 <span>{met ? d.who.name : DOOR.stranger}</span>
               </button>
             </li>
@@ -137,6 +139,14 @@ export function Door() {
   );
 }
 
+/** How wide words are in the type of the strip. */
+let pen: CanvasRenderingContext2D | null = null;
+function textWidth(text: string): number {
+  pen ??= document.createElement('canvas').getContext('2d');
+  if (!pen) return text.length * 7.6;
+  pen.font = '500 16px "Alegreya Sans"';
+  return pen.measureText(text).width;
+}
 /** What the strip covers: the first night until first light, ten days, or forty while time runs. */
 function reach(v: View): { from: Minute; to: Minute } {
   if (v.now < 1800) return { from: 1320, to: 1830 };
@@ -144,8 +154,14 @@ function reach(v: View): { from: Minute; to: Minute } {
   return { from: Math.min(from, v.now), to: from + (v.gear === 'run' ? STRIP_DAYS_RUN : STRIP_DAYS) * DAY };
 }
 export function Strip({ heading }: { heading: boolean }) {
-  const v = useView(), doing = usePage((p) => p.doing), leaf = usePage((p) => p.leaf), { entered } = useDesk();
-  const { from, to } = reach(v);
+  const v = useView(), doing = usePage((p) => p.doing), leaf = usePage((p) => p.leaf), { entered, settings } = useDesk();
+  const { from, to } = reach(v), days0 = useRef<HTMLDivElement>(null), [wide, setWide] = useState(900);
+  useLayoutEffect(() => {
+    const el = days0.current!, o = new ResizeObserver(() => setWide(el.clientWidth));
+    setWide(el.clientWidth);
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
   const x = (at: Minute) => Math.max(0, Math.min(100, ((at - from) / (to - from)) * 100));
   const byDay = new Map<number, View['strip']>();
   const night = v.now < 1800;
@@ -156,8 +172,12 @@ export function Strip({ heading }: { heading: boolean }) {
     const last = groups[groups.length - 1];
     if (last && x(pegs[0]!.at) - x(last.at) < 7) last.pegs = [...last.pegs, ...pegs]; else groups.push({ at: pegs[0]!.at, pegs });
   }
-  // Near the end of the strip there is more room before a peg than after it.
-  const gap = (i: number) => (groups[i - 1] ? x(groups[i - 1]!.at) : 0), isLate = (i: number) => x(groups[i]!.at) > 82 && x(groups[i]!.at) - gap(i) > 24;
+  // Whole words, on the side where there is room, or fewer of them. Nothing anybody says is cut.
+  const said = besidePegs(groups.map(({ at: when0, pegs }) => {
+    const one = pegs.length === 1 ? pegs[0]!.label : null, day = night ? moment(v.now, when0) : when(v.now, when0);
+    const says = one ? [one.text, STRIP.some(1)] : [(night || pegs.every((p) => dayOf(p.at) === dayOf(when0)) ? STRIP.things : STRIP.from)(pegs.length, day), STRIP.some(pegs.length)];
+    return { x: (x(when0) / 100) * wide, says: says.map((text) => ({ text, w: textWidth(text) * (1 + settings.text * 0.125) + 16 })) };
+  }), wide);
   const at = typeof v.at === 'string' ? nameOf(v, v.at) : `${STRIP.away} ${nameOf(v, v.at.road[1])}`;
   const date = `${cap(theDay(v.now))}, ${season(v.date.season)}, ${yearWord(v.date.year)}`;
   const wait = v.can.find((f) => f.verb === 'wait' && !f.blocked);
@@ -166,20 +186,16 @@ export function Strip({ heading }: { heading: boolean }) {
   return (
     <section className="strip" aria-label={REGION.strip}>
       <H className="where" tabIndex={heading ? -1 : undefined}><b>{cap(at)}</b> <span>{date}</span></H>
-      <div className="days">
+      <div className="days" ref={days0}>
         <i className="needle" style={{ left: `${x(v.now)}%` }} aria-hidden="true" />
         {!night && Array.from({ length: days }, (_, i) => <i key={i} className={`tick${dayOf(from) % 30 + i === 0 ? ' month' : ''}`} style={{ left: `${(i / days) * 100}%` }} aria-hidden="true">{days <= STRIP_DAYS ? ((dayOf(from) + i) % 30) + 1 : (dayOf(from) + i) % 5 === 4 ? ((dayOf(from) + i) % 30) + 1 : ''}</i>)}
         {groups.map(({ at: when0, pegs }, i) => {
-          const here = x(when0), late = isLate(i), next = groups[i + 1];
-          const room = late ? (here - gap(i)) / 2 : ((next ? x(next.at) : 100) - here) / (next && isLate(i + 1) ? 2 : 1) - 0.6;
-          const day = night ? moment(v.now, when0) : when(v.now, when0);
-          // Things of more than one day under one peg are told by the first of them.
-          const said = pegs.length === 1 ? pegs[0]!.label.text : (night || pegs.every((p) => dayOf(p.at) === dayOf(when0)) ? STRIP.things : STRIP.from)(pegs.length, day);
-          const label = pegs.length === 1 ? STRIP.one(pegs[0]!.label.text, day) + (pegs[0]!.label.who ? ` ${nameOf(v, pegs[0]!.label.who)}.` : '') : said;
+          const here = x(when0), beside = said[i]!, one = pegs.length === 1 ? pegs[0]!.label : null, day = night ? moment(v.now, when0) : when(v.now, when0);
+          const label = one ? STRIP.one(one.text, day) + (one.who ? ` ${nameOf(v, one.who)}.` : '') : (night || pegs.every((p) => dayOf(p.at) === dayOf(when0)) ? STRIP.things : STRIP.from)(pegs.length, day);
           return (
-            <button key={when0} type="button" className={`peg${late ? ' late' : ''}`} style={{ ...(late ? { right: `${100 - here}%` } : { left: `${here}%` }), maxWidth: `${Math.max(9, room)}%` }} aria-label={label} onClick={() => openLeaf({ kind: 'day', at: when0 })}>
-              <span>{said}</span>
-              <span className="tag" aria-hidden="true">{pegs.length === 1 ? label : pegs.map((p) => p.label.text).join(' ')}</span>
+            <button key={when0} type="button" className={`peg${beside.left ? ' late' : ''}`} style={beside.left ? { right: `${100 - here}%` } : { left: `${here}%` }} aria-label={label} onClick={() => openLeaf({ kind: 'day', at: when0 })}>
+              <span>{beside.text}</span>
+              <span className="tag" aria-hidden="true">{one ? label : pegs.map((p) => p.label.text).join(' ')}</span>
             </button>
           );
         })}
@@ -192,7 +208,18 @@ export function Strip({ heading }: { heading: boolean }) {
 
 export function Hem() {
   const v = useView(), { entered, settings } = useDesk(), opened = usePage((p) => p.opened), large = useLarge();
-  const [back, setBack] = useState(0);
+  const [back, setBack] = useState(0), band = useRef<HTMLElement>(null), cloth = useRef<HTMLCanvasElement>(null);
+  const bare = !entered.includes('hem');
+  // A strip of the same cloth, along the front of the table.
+  useEffect(() => {
+    const el = band.current, c = cloth.current;
+    if (!el || !c) return undefined;
+    const lay = () => { try { sewn.drawCloth(c, { w: el.clientWidth, h: el.clientHeight }, v.look.ground); } catch (e) { noteError(e, true); } };
+    lay();
+    const o = new ResizeObserver(lay);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [bare, v.look.ground, settings.plain]);
   if (!entered.includes('hem')) return <div className="hem bare" />;
   const all = [...v.hem].sort((a, b) => a.at - b.at);
   const end = Math.max(0, all.length - back), shown = all.slice(Math.max(0, end - PICTURES), end);
@@ -200,7 +227,8 @@ export function Hem() {
   const earlier = () => { const first = shown[0]; if (first) setBack(all.length - Math.max(1, all.findIndex((p) => p.at > first.at - YEAR))); };
   const later = () => { const last = shown[shown.length - 1]; const n = last ? all.filter((p) => p.at <= last.at + YEAR).length : all.length; setBack(Math.max(0, all.length - Math.max(n, end + 1))); };
   return (
-    <section className="hem" aria-label={REGION.hem}>
+    <section className="hem" aria-label={REGION.hem} ref={band}>
+      {!settings.plain && <canvas ref={cloth} className="ground" aria-hidden="true" />}
       <div className="bynames">{v.myByNames.map((l) => <p key={l.key + l.text}>{l.text}</p>)}</div>
       {end > PICTURES && <button type="button" className="word" onClick={earlier}>{CORNER.earlier}</button>}
       <ol>

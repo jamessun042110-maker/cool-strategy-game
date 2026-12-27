@@ -5,6 +5,7 @@ import type { FaceCanvas } from '@holds/faces';
 import { drawn } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { still } from '../game/motion.ts';
+import { hold, letGo } from '../game/settled.ts';
 import { useDesk } from '../game/store.ts';
 import { GreyFace } from '../grey/Face.tsx';
 
@@ -16,19 +17,24 @@ export function lookOf(v: View, face: FaceData | null, seat: number, speaker: Pe
   const other = v.table.findIndex((f) => f?.id === at);
   return other < 0 || seat < 0 ? null : Math.max(-1, Math.min(1, (other - seat) / 3));
 }
-export function Portrait({ face, w, h, venue, look = null, unknown = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean }) {
+/** Each portrait keeps the page unsettled until its picture is there. */
+let portraits = 0;
+/** `quiet`: nobody blinks or nods. While words are open only the one who speaks does. */
+export function Portrait({ face, w, h, venue, look = null, unknown = false, quiet = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean; quiet?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), open = useRef<FaceCanvas | null>(null);
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState(false), [me] = useState(() => `face ${++portraits}`);
   const { plain, motion } = useDesk().settings;
   const real = face !== null && !plain && !broken;
   useEffect(() => {
     if (!real || !canvas.current) return undefined;
     try { open.current = drawn.openFace(canvas.current); } catch (e) { noteError(e, true); setBroken(true); }
-    return () => { open.current?.close(); open.current = null; };
+    return () => { open.current?.close(); open.current = null; letGo(me); };
   }, [real]);
   useEffect(() => {
-    try { open.current?.show(face, { w, h, venue, look, still: still(), ...(unknown ? { unknown } : {}) }); } catch (e) { noteError(e, true); setBroken(true); }
-  }, [face, w, h, venue, look, unknown, real, motion]);
+    if (!open.current) return;
+    hold(me);
+    try { open.current.show(face, { w, h, venue, look, still: still(), done: () => letGo(me), ...(unknown ? { unknown } : {}), ...(quiet ? { quiet } : {}) }); } catch (e) { letGo(me); noteError(e, true); setBroken(true); }
+  }, [face, w, h, venue, look, unknown, quiet, real, motion]);
   if (plain) return null;
   return real ? <canvas ref={canvas} className="portrait" style={{ width: w, height: h }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown} />;
 }

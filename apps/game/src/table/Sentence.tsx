@@ -8,7 +8,7 @@ import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, useDesk, us
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
 import { aimOf, labelOf, nameOf, names, phrase, placeOf, source } from '../say.ts';
-import { COMMITS, GUESS, LEFT_OPEN, PIECE, PRICE, READS, READS_REQUEST, READS_WISH, SAY, SEND_IT, and, cap, leftOpen, makesDearer, price, when } from '../words.ts';
+import { COMMITS, GUESS, LEFT_OPEN, PRICE, READS, READS_JUDGE, READS_REQUEST, READS_WISH, SAY, SEND_IT, and, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
 import { Said, after, sayer, stockWords } from './bits.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
@@ -34,7 +34,7 @@ type Token = string | Piece;
 /** The running text as words and pieces. */
 function tokens(f: Form): Token[] {
   const wish = f.verb === 'order' && offers(f, 'want');
-  const text = wish ? READS_WISH : f.verb === 'ask' && offers(f, 'aim') ? READS_REQUEST : READS[f.verb];
+  const text = wish ? READS_WISH : f.verb === 'judge' && !offers(f, 'want') ? READS_JUDGE : f.verb === 'ask' && offers(f, 'aim') ? READS_REQUEST : READS[f.verb];
   const out: Token[] = [];
   const has = (p: string) => offers(f, p as Piece) || (p === 'aim' && f.aims.length === 1);
   for (const group of text.split(/(\[[^\]]*\])/)) {
@@ -103,7 +103,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     <LeafSheet heading={labelOf(v, form)} wide={!broad ? undefined : open ? 'two' : 'one'} close={null} footer={(
       <>
         <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || must !== null || !!form.blocked} onClick={() => void commit(act(), leaf.draft, after(v, form))}>{deed}</button>
-        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(must)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
+        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(form.verb, must)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
         <div className="aside">
           {show && form.verb !== 'show' && !d.shown && must === null && (
             <button type="button" className="verb" disabled={doing} onClick={() => { putDraft(leaf.draft, { ...d, shown: true }); void commit({ ...toAct(v, show, { parts: {}, to: show.to }), to: show.to, about: d.to?.[0] ?? null, say: act().say, give: act().give, want: act().want }, undefined, leaf); }}>{SAY.show}</button>
@@ -115,7 +115,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     )}>
       {last && <div className="heard"><Said v={v} line={last} keep={false} /></div>}
       <div className="saying">
-      {went.map((p) => <p key={p} className="note">{PRICE.went(PIECE[p].open)}</p>)}
+      {went.map((p) => <p key={p} className="note">{PRICE.went(pieceOf(form.verb, p).open)}</p>)}
       {d.shown && <p className="note">{PRICE.seen}</p>}
       <div className="sentence" ref={text}>
         {tokens(form).map((t, i, all) => {
@@ -126,10 +126,10 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
           const empty = isOpen(d, p), sign = /^[.,:]/.exec(all[i + 1] ?? '')?.[0];
           return (
             <button key={p} type="button" data-piece={p} className={`piece${empty ? ' open' : ''}${open === p ? ' now' : ''}`} aria-expanded={open === p}
-              aria-label={empty ? leftOpen(p) : `${PIECE[p].name}: ${wordsFor(v, d, p)}`}
+              aria-label={empty ? leftOpen(form.verb, p) : `${pieceOf(form.verb, p).name}: ${wordsFor(v, d, p)}`}
               onClick={(e) => { focusList.current = e.detail === 0; setOpen(open === p ? null : p); }}
               onKeyDown={(e) => { if (e.key === 'Backspace' && mayStayOpen(form, p)) { e.preventDefault(); change(clear(d, p)); } }}>
-              <span className="words">{empty ? PIECE[p].open : wordsFor(v, d, p)}</span>{sign && <span aria-hidden="true">{sign}</span>}
+              <span className="words">{empty ? pieceOf(form.verb, p).open : wordsFor(v, d, p)}</span>{sign && <span aria-hidden="true">{sign}</span>}
             </button>
           );
         })}
@@ -137,8 +137,8 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
       {GUESSED.has(form.verb) && v.now > 7 * 1440 && <Guess about={form.to[0] ?? null} />}
       </div>
       {open && (
-        <div className="values" ref={list} role="group" aria-label={PIECE[open].ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
-          <h3>{PIECE[open].ask}</h3>
+        <div className="values" ref={list} role="group" aria-label={pieceOf(form.verb, open).ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
+          <h3>{pieceOf(form.verb, open).ask}</h3>
           {BRIEFING.includes(open) && !full && form.full !== null && form.full > form.costs && <p className="note">{makesDearer(v, form.full)}</p>}
           <Values v={v} form={form} d={d} p={open} pick={pick} />
         </div>
@@ -259,7 +259,9 @@ function Lines({ v, form: f, d, cost, full, sent }: { v: View; form: Form; d: Dr
   const to = d.to?.[0], there = to ? f.arrives?.[to] : undefined;
   const hearers = f.seenBy.filter((p) => !(d.to ?? []).includes(p));
   const visit = f.verb === 'see' && cost >= WATCH / 2;
-  const out: string[] = [price(v, cost, { explained: full, visit, field: v.scene.kind === 'field' })];
+  const beside = visit ? (d.to ?? []).slice(1) : [];
+  const out: string[] = [price(v, cost, { explained: full, visit, field: v.scene.kind === 'field', whose: to && nameOf(v, to), company: beside.length > 0 ? PRICE.company(names(v, beside), beside.length) : undefined })];
+  if (f.verb === 'judge' && offers(f, 'want') && isOpen(d, 'want')) out.push(PRICE.spared);
   if (there) out.push(`${cap(PRICE.thereOn(when(v.now, there.value)))}. ${source(v, there)}`);
   // The rules may have said it already, and then they know better.
   const said = (f.also ?? []).some((l) => l.key.startsWith('also.rider'));

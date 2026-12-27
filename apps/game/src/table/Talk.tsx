@@ -16,7 +16,7 @@ export const meeting = (v: View): MeetingScene =>
 export const letterIn = (v: View): Line[] => (v.woken && v.scene.kind === 'meeting' ? v.scene.said.filter((l) => l.who !== null && !meeting(v).who.includes(l.who)) : []);
 
 /** What was said here, the newest last. Of several new lines the first stands at the top. */
-export function Lines({ v, lines, alone }: { v: View; lines: readonly Line[]; alone: PersonId | null }) {
+export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Line[]; alone: PersonId | null; beside?: (l: Line) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const b = box.current, first = b?.children[lines.reduce((n, l, i) => (heard.has(l) ? i + 1 : n), 0)] as HTMLElement | undefined;
@@ -30,7 +30,7 @@ export function Lines({ v, lines, alone }: { v: View; lines: readonly Line[]; al
       {lines.map((l, i) => {
         const answers = l.act !== undefined && !answered.has(l.act);
         if (l.act !== undefined) answered.add(l.act);
-        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}><Said v={v} line={l} alone={l.who === alone} answers={answers} /></div>;
+        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}><Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
       })}
     </div>
   );
@@ -90,7 +90,7 @@ export function Behind({ v, side, w, h }: { v: View; side: 'theirs' | 'mine'; w:
   return (
     <div className={`behind ${side}`}>
       <div className="crowd" aria-hidden="true" style={{ height: side === 'mine' ? h : undefined }}>
-        {crowd(heads.length, w, h, side === 'theirs').map((at, i) => <span key={i} style={{ left: at.x, bottom: at.y, zIndex: at.row === 0 ? 1 : 0, transform: at.row > 0 ? `scale(${1 - at.row * 0.08})` : undefined }}><Portrait face={heads[i] ? face(v, heads[i]) ?? oneOf(v, i) : oneOf(v, i)} w={at.w} h={at.h} venue="hall" unknown={heads[i] === null} /></span>).reverse()}
+        {crowd(heads.length, w, h, side === 'theirs').map((at, i) => <span key={i} style={{ left: at.x, bottom: at.y, zIndex: at.row === 0 ? 1 : 0, transform: at.row > 0 ? `scale(${1 - at.row * 0.08})` : undefined }}><Portrait face={heads[i] ? face(v, heads[i]) ?? oneOf(v, i) : oneOf(v, i)} w={at.w} h={at.h} venue="hall" unknown={heads[i] === null} quiet /></span>).reverse()}
       </div>
     </div>
   );

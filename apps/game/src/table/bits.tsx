@@ -57,7 +57,7 @@ export const stockWords = (s: Stock, c: Claim<number>): string => STOCK[s].of(c.
 
 /** What an act takes, if that is worth saying: a moment in a talk is not. */
 export const priceOf = (v: View, f: Form): string | null =>
-  isBreath(f.costs) || (f.costs <= 0 && f.verb !== 'order') || f.verb === 'wait' ? null : price(v, f.costs, { explained: false, visit: f.verb === 'see', field: v.scene.kind === 'field' });
+  isBreath(f.costs) || (f.costs <= 0 && f.verb !== 'order') || f.verb === 'wait' ? null : price(v, f.costs, { explained: false, visit: f.verb === 'see', field: v.scene.kind === 'field', whose: f.to.length === 1 ? nameOf(v, f.to[0]) : undefined });
 
 /** Does it at once if nothing is left to choose, otherwise opens the sentence. `about` is what the player came from. */
 export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}): void {

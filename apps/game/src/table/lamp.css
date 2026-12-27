@@ -10,3 +10,13 @@
 .lamp p { flex: none; }
 .room.lamplit { background: radial-gradient(ellipse 46% 78% at 24% 56%, color-mix(in oklab, var(--clay) 34%, var(--soot)), var(--soot) 92%); }
 .room.lamplit.accounts { background: radial-gradient(ellipse 60% 90% at 50% 10%, color-mix(in oklab, var(--clay) 24%, var(--soot)), var(--soot) 92%); }
+/* After dark there is one lamp, in the hand of whoever sits first. It lights that face and the nearest corner of the cloth. */
+.map .shade { position: absolute; inset: 0; pointer-events: none; }
+.page[data-light='dusk'] .map .shade { background: radial-gradient(ellipse 120% 170% at 30% 0%, transparent 40%, color-mix(in oklab, var(--soot) 58%, transparent)); }
+.page[data-light='dark'] .map .shade { background: radial-gradient(ellipse 100% 150% at 22% 0%, transparent 38%, color-mix(in oklab, var(--soot) 40%, transparent) 62%, color-mix(in oklab, var(--soot) 84%, transparent)); }
+.page[data-light='dark'] .table { background: radial-gradient(ellipse 300px 250px at calc(var(--side) + 6rem) 74%, color-mix(in oklab, var(--saffron) 26%, transparent), transparent); }
+.page[data-light='dark'] .table li:nth-child(n + 3) canvas { filter: brightness(0.72); }
+/* The light lies on the table and is strongest on whoever speaks. The ends of the table go dark. */
+.room.board { background: radial-gradient(ellipse 26% 40% at var(--at) 30%, color-mix(in oklab, var(--clay) 22%, var(--soot)), transparent), var(--soot); }
+.wood { background: repeating-linear-gradient(to bottom, transparent 0 74px, color-mix(in oklab, var(--soot) 62%, transparent) 74px 77px), radial-gradient(ellipse 30% 78% at var(--at) 0%, color-mix(in oklab, var(--clay) 62%, var(--oak)), transparent), radial-gradient(ellipse 52% 120% at 50% 0%, color-mix(in oklab, var(--clay) 40%, var(--oak)), var(--soot)); }
+.near > .wood { --at: 50%; mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, var(--soot) 45%, transparent); }

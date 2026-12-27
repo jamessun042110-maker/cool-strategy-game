@@ -1,13 +1,15 @@
 /** What fills the page, one for each thing the View can ask for. The regions round the map stay where they are. */
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { PersonId } from '@holds/contracts';
 import { namingForm } from '../game/base.ts';
 import { toAct } from '../game/draft.ts';
 import { commit, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
-import { face, nameOf, onDay, source } from '../say.ts';
-import { DARK, FIRST_LINE, LEDGER, LETTER, MIDWINTER, NAMING, REGION, RUN, STOCK, TALK, TITLE, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
-import { Doables, Figure, Said, stockWords } from './bits.tsx';
+import { partOfDay } from '../game/time.ts';
+import { face, fullName, nameOf, onDay, pose, source } from '../say.ts';
+import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
+import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
+import { inCompany } from './find.ts';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge } from './regions.tsx';
@@ -23,19 +25,24 @@ export function Whole({ heading, middle, children }: { heading: boolean; middle:
     </>
   );
 }
-export const MapBase = ({ leaf }: { leaf: ReactNode }) => <Whole heading middle={<MapRegion><Meanwhile /></MapRegion>}>{leaf}</Whole>;
+/** News lies on birch at the right, where a leaf would lie, and never on the cloth. */
+export function MapBase({ leaf }: { leaf: ReactNode }) {
+  const news = useView().meanwhile.length > 0 && !leaf;
+  return <Whole heading middle={<MapRegion news={news} />}>{leaf ?? <Meanwhile />}</Whole>;
+}
 
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */
 export function WokenBase({ leaf }: { leaf: ReactNode }) {
   const v = useView();
-  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion><Meanwhile /></MapRegion>}>{leaf ?? <Talk v={v} />}</Whole>;
+  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion />}>{leaf ?? <Talk v={v} />}</Whole>;
 }
 
 /** The days go by. One thing can be done, and it has the focus. */
 export function RunBase() {
   const v = useView();
   return (
-    <Whole heading middle={<MapRegion quiet><Meanwhile /></MapRegion>}>
+    <Whole heading middle={<MapRegion quiet news={v.meanwhile.length > 0} />}>
+      <Meanwhile />
       <div className="running" role="group" aria-label={RUN.heading}><p aria-live="off">{dayNumber(v.now)}</p><button type="button" className="commit" autoFocus onClick={stopRun}>{RUN.stop}</button></div>
     </Whole>
   );
@@ -70,8 +77,72 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
   );
 }
 
+/**
+ * Several people at one table, seen from your side of it: all of them behind its far edge, at one size, and whoever speaks leans in.
+ * The words lie on the wood before you. Whom you turn to gets the verbs that are for one person.
+ */
+export function BoardBase({ leaf }: { leaf: ReactNode }) {
+  const v = useView(), m = meeting(v), large = useLarge(), [turned, setTurned] = useState<PersonId | null>(null), [more, setMore] = useState(false);
+  const who = m.who.slice(0, 7), spoke = [...m.said].reverse().find((l) => l.who !== null && who.includes(l.who))?.who ?? null;
+  const size = Math.min(large ? 196 : 160, Math.floor((large ? 1180 : 1030) / (who.length + 0.3))), near = Math.round(size * 1.2);
+  const { rest, of, beside } = inCompany(v, who, m.said), to = turned && who.includes(turned) ? turned : null;
+  const speaker = spoke ? who.indexOf(spoke) : (who.length - 1) / 2, at = 50 + ((speaker - (who.length - 1) / 2) * size * 100) / (large ? 1440 : 1280);
+  const evening = ['evening', 'night', 'late'].includes(partOfDay(v.now)), day = theDay(v.now);
+  const shown = more || rest.length <= 5 ? rest : [...rest.slice(0, 3), ...rest.filter((f) => f.verb === 'wait').slice(0, 1)];
+  const look = (p: PersonId, i: number): number | null => {
+    const bearing = face(v, p)?.bearing.at ?? (p === spoke ? null : spoke), other = bearing ? who.indexOf(bearing) : -1;
+    return other < 0 || other === i ? null : Math.max(-1, Math.min(1, (other - i) / 3));
+  };
+  return (
+    <>
+      <div className="room board" style={{ '--at': `${at}%` } as CSSProperties}>
+        <ol className="sitting" aria-label={REGION.table}>
+          {who.map((p, i) => (
+            <li key={p}>
+              <button type="button" className={`seat${p === spoke ? ' speaks' : ''}${p === to ? ' seen' : ''}`} data-seat={i + 1} aria-pressed={p === to} aria-label={`${COMPANY.turn(fullName(v, p))}, ${pose(v, p)}`} onClick={() => setTurned(p === to ? null : p)}>
+                <Portrait face={face(v, p)} w={p === spoke ? near : size} h={p === spoke ? near : size} venue="table" look={look(p, i)} quiet={p !== spoke} />
+                <b>{nameOf(v, p)}</b><span className="tag" aria-hidden="true">{cap(pose(v, p))}.</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className="wood" aria-hidden="true" />
+        {leaf ?? (
+          <section className="talk" aria-labelledby="who">
+            <div className="spoken">
+              <h1 id="who" tabIndex={-1}>{evening ? COMPANY.supper(day) : COMPANY.table(day)}</h1>
+              <Lines v={v} lines={v.woken ? [...m.said, v.woken.news] : m.said} alone={null} beside={(l) => beside.get(l)?.map(({ form, about }) => (
+                <button key={form.verb + about} type="button" className="why of-this" aria-label={`${OF_THIS[form.verb as 'name' | 'judge']}: ${nameOf(v, about)}`} onClick={() => doIt(v, form, { about })}>{OF_THIS[form.verb as 'name' | 'judge']}</button>
+              ))} />
+            </div>
+            <div className="can" role="group" aria-label={TALK.verbs}>
+              {to ? (
+                <>
+                  <h2>{nameOf(v, to)}</h2>
+                  <Doables v={v} forms={of.get(to) ?? []} known={{ to: [to] }} to={[to]} />
+                  <div className="deeds"><button type="button" className="word" onClick={() => openLeaf({ kind: 'person', id: to })}>{COMPANY.know(nameOf(v, to))}</button><button type="button" className="word" onClick={() => setTurned(null)}>{COMPANY.all}</button></div>
+                </>
+              ) : (
+                <>
+                  <Doables v={v} forms={shown} to={m.who} />
+                  {shown.length < rest.length || more ? <button type="button" className="word" aria-expanded={more} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button> : null}
+                </>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+      <Lamp /><Strip heading={false} />
+    </>
+  );
+}
+
 /** Nobody else is here. The table is gone, the lamp stands beside one face, and the words are larger. */
 export function CloseBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
+  const company = meeting(useView()).who.length > 1 && !road;
+  return company ? <BoardBase leaf={leaf} /> : <AloneBase leaf={leaf} road={road} />;
+}
+function AloneBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
   const v = useView(), m = meeting(v), large = useLarge();
   // Whoever spoke last sits in the light.
   const spoke = [...m.said].reverse().find((l) => l.who !== null && m.who.includes(l.who))?.who, first = spoke ?? m.who[0] ?? null, others = m.who.filter((p) => p !== first).slice(0, 6);
@@ -81,8 +152,8 @@ export function CloseBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
     <>
       <div className={`room${road ? ` road ground-${v.look.ground}` : ' lamplit'}`}>
         <div className="near">
-          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} />{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
-          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
+          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} />{!road && <div className="wood" aria-hidden="true" />}{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
+          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} quiet /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
         </div>
         {leaf ?? <Talk v={v} />}
       </div>
@@ -113,8 +184,7 @@ export function DarkBase() {
   const v = useView(), m = meeting(v), news = v.woken!.news;
   return (
     <div className="room dark">
-      <h1 tabIndex={-1}>{FIRST_LINE}</h1>
-      <p className="sound">{DARK.outside}</p>
+      <h1 tabIndex={-1}>{DARK.outside}</h1>
       <div className="voices"><Said v={v} line={news} alone keep={false} />{m.said.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}</div>
       <Doables v={v} forms={v.can} />
     </div>
@@ -127,7 +197,7 @@ export function NameBase() {
   const tell = () => void commit({ ...toAct(v, form, { parts: {}, about: v.me.id }), words: name.trim() || NAMING.plain });
   return (
     <div className="room lamplit">
-      <div className="near"><Portrait face={who ? face(v, who) : null} w={px} h={px} venue="table" /></div>
+      <div className="near"><Portrait face={who ? face(v, who) : null} w={px} h={px} venue="table" /><div className="wood" aria-hidden="true" /></div>
       <section className="talk" aria-labelledby="who">
         <header><h1 id="who" tabIndex={-1}>{who ? nameOf(v, who) : NAMING.label}</h1></header>
         <Lines v={v} lines={said} alone={who} />

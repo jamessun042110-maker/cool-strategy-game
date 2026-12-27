@@ -121,12 +121,14 @@ export const goOn = (): Promise<void> => opening(async () => {
   if (!kept) return set({ head: null });
   await openSave(kept);
 });
+/** The reign that goes on in this browser, also while the title is open. */
+export const ongoing = async (): Promise<Save | null> => (page.phase === 'playing' ? currentSave() : saves.load());
 export const openCopy = (copy: Save): Promise<void> => opening(async () => {
-  const running = page.phase === 'playing' ? currentSave() : await saves.load();
+  const mine = await ongoing();
   // Going back in the same reign leaves a seam in the cloth at the day that was opened again.
-  const older = running && running.seed === copy.seed && running.acts.length > copy.acts.length;
+  const older = mine && mine.seed === copy.seed && mine.acts.length > copy.acts.length;
   await openSave(copy);
-  if (older && page.view) { set({ opened: [...(running.opened ?? []), page.view.now] }); save!.opened = page.opened; keep(); }
+  if (older && page.view) { set({ opened: [...(mine.opened ?? []), page.view.now] }); save!.opened = page.opened; keep(); }
 });
 async function openSave(kept: Save): Promise<void> {
   const desk = saves.deskOf(kept.desk), turn = await firstPlayer((p) => p.open(kept), desk.rehearsed ?? false);
