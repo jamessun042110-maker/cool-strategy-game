@@ -1,6 +1,6 @@
 [
   {"key":"caption.appointment.flat","text":"THE CLOAK HAD BEEN CUT FOR SOMEBODY TALLER.","when":{},"slots":[]},
-  {"key":"caption.appointment.flat","text":"{b} ASKED WHETHER A STOOL CAME WITH IT.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.flat","text":"THERE WAS NO STOOL THAT WENT WITH IT.","when":{},"slots":[]},
   {"key":"caption.appointment.flat.judge","text":"THE FIRST MATTER WAS A GOAT.","when":{},"slots":[]},
   {"key":"caption.appointment.flat.healer","text":"PEOPLE BEGAN SHOWING {b} THEIR KNEES.","when":{},"slots":["b"]},
   {"key":"caption.appointment.flat.envoy","text":"{b} BORROWED A BETTER PAIR OF BOOTS.","when":{},"slots":["b"]},

@@ -9,7 +9,7 @@ import { cord, dent, draw, felt, punch, type Canvas2D } from './draw.ts';
 import { faded, groundOf, holes, items, patchwork, points, threadOf, type Item, type MapView, type Sewing, type Sewn } from './items.ts';
 import { CLOTH, lay, type Box, type Lay } from './lay.ts';
 import { far, long, walk, type Point } from './path.ts';
-import { fade, palette, shade } from './palette.ts';
+import { aged, fade, palette, shade } from './palette.ts';
 import { names, type Spot } from './spots.ts';
 import type { Stitch } from './sew.ts';
 import { lie, surface, weave, type Weave } from './weave.ts';
@@ -62,7 +62,7 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
   const pulled = new Map<string, { stitches: Stitch[]; thread: string; way: Point[]; as?: Kept }>(), past = new Map<PlaceId, string[]>();
   /** What a place looked like, until its turn comes. */
   let ghosts: { id: string; old: Item | null; until: number }[] = [];
-  let pattern: { weave: Weave; key: string } | null = null;
+  let pattern: { weave: Weave; key: string } | null = null, named: { view: MapView; zoom: number; spots: Spot[] } | null = null;
   /** The size at which the pictures are kept: that of the last camera that stood still. */
   let kept = 0, sharpen: ReturnType<typeof setTimeout> | undefined;
 
@@ -131,7 +131,8 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
     dent(s, gone.filter((t) => !t.loop && t.w > 2.5), ground());
     for (const kind of kinds) punch(s, holes(before(place, kind)), ground());
     if (!colour || old === 60) return;
-    const thread = fade(colour, ground(), old), h = hand(`left ${place}`), edge = gone.filter((t) => t.loop || t.w < 2.5), from = edge.length > 12 ? edge : gone;
+    // It lay in the light for years, so it is never as bright as thread that still holds.
+    const thread = fade(aged(colour, ground(), 60), ground(), old), h = hand(`left ${place}`), edge = gone.filter((t) => t.loop || t.w < 2.5), from = edge.length > 12 ? edge : gone;
     const stubs = gone.filter((_, i) => i % 3 === 0).map((t): Stitch => { const d = far([t.x1, t.y1], [t.x2, t.y2]) || 1, reach = 2.4 + h() * 1.6; return { x1: t.x1, y1: t.y1, x2: t.x1 + ((t.x2 - t.x1) / d) * reach + about(h, 0.8), y2: t.y1 + ((t.y2 - t.y1) / d) * reach + about(h, 0.8), w: 1.9, thread }; });
     // Three stitches that run on, and two somewhere else.
     const at = Math.floor(h() * from.length), kept = [0, 1, 2, Math.floor(from.length * 0.44), Math.floor(from.length * 0.44) + 1].map((i) => ({ ...from[(at + i) % from.length]!, thread }));
@@ -309,7 +310,11 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
       tiles.clear(); sprites.clear(); sewn.clear();
       [view, jobs] = [null, []];
     },
-    spots: () => (view && layout ? names(view, layout, camera.zoom, order) : []),
+    spots() {
+      if (!view || !layout) return [];
+      if (named?.view !== view || named.zoom !== camera.zoom) named = { view, zoom: camera.zoom, spots: names(view, layout, camera.zoom, order) };
+      return named.spots;
+    },
     where: (about) => (view && layout ? points(view, layout).get(about) ?? null : null),
     holes: () => Object.fromEntries(past) as Holes,
     lines: () => (layout ? [...layout.ways.map((w) => w.line), ...layout.rivers.map((r) => r.line)] : []),

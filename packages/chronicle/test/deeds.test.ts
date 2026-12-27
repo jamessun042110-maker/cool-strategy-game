@@ -25,6 +25,16 @@ describe('which deed gets which picture', () => {
     expect(deedOf(b.fact('gate.opened', null, { by: KIT, who: [MARSH], where, act: act('order', KIT, [MARSH]) }), b.s)!.shows).toBe('gate-opened');
     expect(deedOf(b.fact('gate.opened', null, { by: MARSH, who: [KIT], where, cause: [siege.id] }), b.s)!.shows).toBe('entering');
   });
+  it('leaves the stool of whoever could not go on empty, and not that of whoever stood beside them', () => {
+    const b = bench();
+    expect(deedOf(b.fact('broke-down', null, { by: KIT, who: [MARSH] }), b.s)).toMatchObject({ shows: 'empty-stool', cast: [KIT] });
+    expect(deedOf(b.fact('post.empty', { post: 'j:steward@l:two-ovens' }, { who: [MARSH] }), b.s)).toMatchObject({ shows: 'empty-stool', cast: [MARSH] });
+  });
+  it('shows whoever holds the place when the river comes, and nobody when it is the sky over all of them', () => {
+    const b = bench(), at = 'l:cold-kitchen';
+    expect(deedOf(b.fact('sky.flood', null, { where: at }), b.s)).toMatchObject({ shows: 'flood', cast: [b.s.slices.land.places[at]!.holder] });
+    expect(deedOf(b.fact('sky.bad-harvest', null, { where: null }), b.s)).toMatchObject({ shows: 'drought', cast: [] });
+  });
   it('keeps a wrong number wrong', () => {
     const b = bench(), f = b.fact('place.burned', { households: 60 }, { by: MARSH });
     expect(deedOf(f, b.s, { households: 200 })!.n).toBe(200);

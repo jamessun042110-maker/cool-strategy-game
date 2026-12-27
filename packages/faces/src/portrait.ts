@@ -6,15 +6,14 @@ import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
 import { chance } from './sew.ts';
 
-/** `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet, or the shape and the eyes. */
-export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number; dark?: boolean | 'eyes'; sewn?: 'thick' | 'fine' }
-/** Fresh judges compare the two. Whichever they do not choose goes. */
-const SEWN = 'fine';
+/** The seat is as wide as `w`, or narrower: shoulders and elbows may run out to its edges, and the head follows from `h` alone.
+ * `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet, or the shape and the eyes. */
+export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number; dark?: boolean | 'eyes' }
 
 export function portrait(face: Face, o: Portrait): Work {
   const near = isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed, face.wears.some((w) => /key|cord|knot|peg/.test(w.what)));
-  // A seat is 170 by 248. Whatever the picture's shape, the head keeps its share of the height, and the shoulders may touch the sides.
-  const scale = Math.min(o.h / 400, o.w / 236) * who.small * p.size;
+  // Whatever the picture's shape, the head keeps its share of the height, and the shoulders may touch the sides.
+  const scale = Math.min(o.h / 400, o.w / 150) * who.small * p.size;
   const head = o.h * 0.375 + (1 - who.small) * o.h * 0.36 + (p.down + who.tall) * scale;
   if (face.wears.some((w) => w.what === 'lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
   if (o.shut) p.mood.lids = [1, 1];
@@ -24,7 +23,7 @@ export function portrait(face: Face, o: Portrait): Work {
   if (o.dark && face.bearing.at === null) { const turn = Math.round((chance(face.seed, 'crowd')() * 2 - 1) * 38); p.yaw += turn; p.body += turn * 0.5; }
   who.build = { ...who.build, drop: who.build.drop + p.hang };
   return figure(who, p.mood, {
-    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: o.dark }), thick: (o.sewn ?? SEWN) === 'thick',
+    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: o.dark }),
     thread: Math.min(2, 1.4 * Math.max(1, (o.h / 248) ** 0.45)),
   });
 }
