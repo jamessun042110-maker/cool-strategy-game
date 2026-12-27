@@ -51,8 +51,8 @@ export const country: Make<'land'> = (kit) => {
         p.answersTo = to;
         const seen = (Object.keys(c.s.slices.time.bodies) as PersonId[]).filter((x) => c.s.slices.time.bodies[x]!.at === at);
         const common = { at: c.s.slices.time.now, where: at, by: p.holder, who: [], act: null, charges: [], cause, seenBy: seen, data: { from, to } };
-        const facts: NewFact<'place.left' | 'place.joined'>[] = [{ ...common, kind: 'place.left' }, { ...common, kind: 'place.joined' }];
-        return { mine: c.mine, facts: facts.filter((f) => (f.kind === 'place.left' ? from : to) !== null), dues: [], acts: [] };
+        // One fact, as in the real Land: `place.left` if somebody lost it.
+        return { mine: c.mine, facts: [{ ...common, kind: from ? 'place.left' : 'place.joined' } as NewFact<'place.left'>], dues: [], acts: [] };
       },
     },
   };
