@@ -1,11 +1,11 @@
 /** What somebody makes of an order that leaves things open, and what they do when something lies open before them. */
 import type {
-  Act, Aim, Because, Decision, FactId, Fn, Gap, Goal, Int, Kit, Letter, PersonId, PlaceId, Reason, Ref, Sentence, Stock,
+  Act, Aim, Because, Decision, Fact, FactId, Fn, Gap, Goal, Int, Kit, Letter, PersonId, PlaceId, Reason, Ref, Sentence, Stock,
 } from '@holds/contracts';
 import { fit, fnAt, leans, pictureLetters, type Psyche, relate } from '../shs/rules.ts';
 import { T, type Question } from '../shs/table.ts';
 import {
-  bandsOf, between, cardOf, codeOf, DAY, distance, isFact, isPlace, isPrivate, leaderOf, monthsOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, voiceOf, whereIs, within, YEAR,
+  bandsOf, between, cardOf, codeOf, DAY, distance, homeOf, isFact, isPlace, isPrivate, leaderOf, monthsOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, voiceOf, whereIs, within, YEAR,
 } from '../who.ts';
 import { jobOf as workOf } from '../between/contact.ts';
 import { carriesOn } from '../past.ts';
@@ -256,6 +256,13 @@ export function temptation(who: PersonId, act: Act, job: { say: Sentence; by: Pe
   if (watched(who, say.means.people, s)) all.push(reason(who, 'others-will', -1, null, s));
   return { sum: all.reduce((n, r) => n + r.weight, 0), because: because(all, plain) };
 }
+/** A job is over once it is done. Whoever is to hold or guard something has it in hand until they are told otherwise, or are home again. */
+export function over(f: Fact, who: PersonId, s: S): boolean {
+  if ((f.kind !== 'order.done' && f.kind !== 'order.bent') || f.by !== who) return false;
+  if (f.kind === 'order.bent' || (f.data.aim !== 'hold' && f.data.aim !== 'guard')) return true;
+  const home = homeOf(who, s), here = whereIs(who, s), post = f.act?.say?.at ?? f.where;
+  return !!home && !!here && placeIn(here) === placeIn(home) && (!post || placeIn(post) !== placeIn(home));
+}
 /** What they were last told and still have in hand, and how they took it. */
 export function jobOf(who: PersonId, s: S): { say: Sentence; by: PersonId; does: Decision['does'] } | null {
   const body = s.slices.time.bodies[who], say = body?.doing?.act.say ?? null, list = s.about[who] ?? [];
@@ -264,7 +271,7 @@ export function jobOf(who: PersonId, s: S): { say: Sentence; by: PersonId; does:
     const f = s.facts[list[i]!];
     if (!f || s.slices.time.now - f.at > 180 * DAY) break;
     if (f.kind === 'answered' && f.by === who) does = f.data.does;
-    if (f.kind === 'order.done' && f.by === who && !say) return null;
+    if (f.kind === 'order.done' && !say && over(f, who, s)) return null;
     if (f.kind === 'order.given' && f.who.includes(who) && f.act?.say && f.by) return { say: say ? { ...f.act.say, means: say.means } : f.act.say, by: f.by, does };
   }
   return null;

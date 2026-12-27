@@ -55,6 +55,11 @@ export function colleagues(who: PersonId, s: S): PersonId[] {
   }
   return [...out];
 }
+/** Whom somebody has beside them every day. Two who both have a stool meet at the table, and there only the next one counts. */
+export function daily(who: PersonId, s: S): PersonId[] {
+  const { seats } = s.slices.court, seated = seats.includes(who);
+  return [...new Set([...beside(who, s), ...colleagues(who, s).filter((x) => !seated || !seats.includes(x))])];
+}
 /** Whose nature tells on them: at the table their neighbours and whoever they are married to, and for everybody else those they work with. Three at most, the strongest first. */
 export function company(k: Kit, who: PersonId, s: S, most: Int = 3): PersonId[] {
   const seated = s.slices.court.seats.includes(who), wed = s.slices.court.people[who]?.kin.find((x) => x.as === 'spouse')?.who;
@@ -104,12 +109,16 @@ const troubleAtHome = (who: PersonId, s: S): boolean => {
   return false;
 };
 
-/** Four things have to come together: they are near, in one place, at the same work, for a quarter of a year. And they cannot bear each other. */
+/** Four things have to come together: they are near, in one place, at the same work, for a quarter of a year. */
+export function rubs(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
+  if (monthsOf(a, b, s) < 3 || !daily(a, s).includes(b)) return false;
+  const here = whereIs(a, s), there = whereIs(b, s);
+  return !!here && !!there && placeIn(here) === placeIn(there) && sameWork(k, a, b, s);
+}
+/** And then they cannot bear each other. */
 export function quarrels(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
   const c = codeOf(a, s), d = codeOf(b, s);
-  if (!c || !d || monthsOf(a, b, s) < 3 || !(beside(a, s).includes(b) || colleagues(a, s).includes(b))) return false;
-  const here = whereIs(a, s), there = whereIs(b, s);
-  if (!here || !there || placeIn(here) !== placeIn(there) || !sameWork(k, a, b, s)) return false;
+  if (!c || !d || !rubs(k, a, b, s)) return false;
   return (c.order[0] === 'D' && d.order[0] === 'D') || Math.min(contact(k, a, b, s), contact(k, b, a, s)) <= -5;
 }
 const sameWork = (k: Kit, a: PersonId, b: PersonId, s: S): boolean => {
@@ -117,11 +126,6 @@ const sameWork = (k: Kit, a: PersonId, b: PersonId, s: S): boolean => {
   const p = s.slices.land.places[placeIn(whereIs(a, s) ?? 'l:nowhere')];
   return mine.some((x) => theirs.includes(x)) || (!!p && [p.holder, p.voice].includes(a) && [p.holder, p.voice].includes(b));
 };
-/** The last time two people fell out, if it is less than a season ago. */
-export function lately(a: PersonId, b: PersonId, s: S): Fact | null {
-  for (const f of between(a, b, s)) { if (f.at < s.slices.time.now - QUARTER) return null; if (f.kind === 'quarrel') return f; }
-  return null;
-}
 /** Whoever moves first begins it. */
 export const starts = (a: PersonId, b: PersonId, s: S): [PersonId, PersonId] => {
   const x = movesFirst(codeOf(a, s)!), y = movesFirst(codeOf(b, s)!);
