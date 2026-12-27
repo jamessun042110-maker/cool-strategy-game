@@ -10,9 +10,9 @@
 
 **You know nothing.** It is black, and somebody is hammering. One line stands on the screen and will never stand there again: *The world moves when you do.* So you wait to see whether it is true. The hammering does not get louder. Nothing happens until you open the door.
 
-A woman holds a lamp. The old warden went into the river two days ago, she says, and the families have chosen you, and she needs a name to shout. You give her one. Then she tells you what is wrong, and as she talks a piece of the map is sewn: the gate, with sixty people outside in the frost. The cellar, with a man in it whom the ferrymen want to hang. The far bank, with forty horses that do not drink. She says when each will be over. Two of them end at the same time.
+A woman holds a lamp. The old warden went into the river nine days ago, she says, and the families have chosen you, and she needs a name to shout. You give her one. Then she tells you what is wrong, and as she talks a piece of the map is sewn: the gate, with sixty people outside in the frost. The cellar, with a man in it whom the ferrymen want to hang. The far bank, with forty horses that do not drink. She says when each will be over. Two of them end at the same time.
 
-**You see that you cannot be at both.** You look for the button that solves this, and there is none. You send her to the gate, which costs nothing, and she takes the lamp with her. You go to the cellar, and the night drops by half before you have said a word.
+**You see that you cannot be at both.** You look for the button that solves this, and there is none. You send her to the gate, which costs nothing, and she takes the lamp with her. You go to the cellar, and that will take half of the night, however short the talk.
 
 Oddoc stands before six men and will not hear of waiting. You take him aside, on the stair, and offer the same thing again. He moves closer. He asks whether the man could sleep under your roof. You think: that is not the same person. It is.
 
@@ -114,7 +114,7 @@ His letters are good. The wall is a hand higher. The dues came to the sack. In t
 
 He had not kept it from you. He did not know that it was worth writing.
 
-**You go and look,** and it costs you a day there, a watch and a day back. The priest, whom people would follow if it came to that, has not been to supper with anybody since the spring. The town pays, answers, and comes when you call. It is held by a man at the gate and by an oath, and the oath was to you, and you have not been here.
+**You go and look,** and it costs you half a day there, a watch and half a day back. The priest, whom people would follow if it came to that, has not been to supper with anybody since the spring. The town pays, answers, and comes when you call. It is held by a man at the gate and by an oath, and the oath was to you, and you have not been here.
 
 You can bring Dorrem home, and he will know what that means. You can send somebody to sit beside him who hears what he does not. You can stay a week. You can leave it, and it will hold, for as long as nothing happens.
 
