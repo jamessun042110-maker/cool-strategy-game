@@ -25,51 +25,60 @@ const fnOf = (r: Reason): string => {
 // ------------------------------------------------------------------ What can be seen and heard
 
 const POSE: Record<Bearing['pose'], string> = {
-  still: 'Sits quite still', 'leaning-in': 'Leans in', 'eyes-shut': 'Listens with eyes shut', 'looking-at': 'Looks at somebody', amused: 'Has nearly smiled',
-  'jaw-set': 'Has set jaw and shoulders', 'nodding-fast': 'Nods too fast', 'looking-down': 'Looks at the floor', 'looking-at-door': 'Looks at the door',
-  slumped: 'Sits slumped', laughing: 'Laughs out loud', 'face-in-hands': 'Sits with face in hands', 'turned-away': 'Has turned away',
+  still: 'Quite still', 'leaning-in': 'Leans in', 'eyes-shut': 'Listens with eyes shut', 'looking-at': 'Looks at somebody', amused: 'Has nearly smiled',
+  'jaw-set': 'Jaw and shoulders set', 'nodding-fast': 'Nods too fast', 'looking-down': 'Looks at the floor', 'looking-at-door': 'Looks at the door',
+  slumped: 'Slumped', laughing: 'Laughs out loud', 'face-in-hands': 'Face in hands', 'turned-away': 'Has turned away',
   'moved-closer': 'Has moved closer', 'hands-busy': 'Keeps both hands busy',
 };
 const HABIT: Record<NonNullable<Bearing['habit']>, string> = {
-  square: 'stands square to you', sideways: 'stands half turned away', upright: 'stands very straight', 'set-back': 'keeps a step back',
+  square: 'square to you', sideways: 'half turned away', upright: 'very straight', 'set-back': 'a step back',
   'good-seat': 'has found the good seat', 'feet-up': 'has put both feet up', 'sleeves-up': 'has pushed both sleeves up', 'cup-in-hands': 'holds a cup in both hands',
 };
+/** By contract a habit shows only when nothing stronger does (people.md 17). */
+const CALM: readonly Bearing['pose'][] = ['still', 'hands-busy'];
 const WHOM: Partial<Record<PersonId, string>> = { [YOU]: 'you', 'p:brother': 'their brother', 'p:friend': 'the quartermaster', 'p:rival': 'the captain of the watch', 'p:clerk': 'the clerk' };
-export function posture(b: Bearing): string {
+/** Null in a letter: nobody stands before you. */
+export function posture({ bearing: b, scene }: Pick<Met, 'bearing' | 'scene'>): string | null {
+  if (scene.where === 'letter') return null;
   const pose = b.pose === 'looking-at' && b.at ? `Looks at ${WHOM[b.at] ?? 'somebody'}` : POSE[b.pose];
   const tired = ['', ', a little tired', ', worn out', ', at the end of their strength'][b.tired];
-  return `${pose}${b.habit ? `, ${HABIT[b.habit]}` : ''}${tired}.`;
+  return `${pose}${b.habit && CALM.includes(b.pose) ? `, ${HABIT[b.habit]}` : ''}${tired}.`;
 }
 /** How they speak, as somebody would hear it. */
-export function speech(m: Manner): string {
+export function speech(m: Manner, where: Venue): string {
   if (m.state === 'broken') return 'Says nothing at all.';
   const [low, high] = m.speaks.words;
-  const blunt = ['Goes round the point', 'Hints at the point', 'Comes to the point', 'Goes straight at the point'][m.speaks.directness] ?? 'Speaks';
-  const asks = m.speaks.asks >= 5 ? ', and asks more than they say' : m.speaks.asks >= 3 ? ', and asks now and then' : '';
-  return `${blunt}, in ${low} to ${high} words${asks}.`;
+  const point = ['round the point', 'hints at the point', 'to the point', 'straight at the point'][m.speaks.directness] ?? 'plainly';
+  const long = high <= 8 ? 'in as few words as they can' : low <= 4 ? 'now three words, now a long breath' : high <= 16 ? 'briefly' : high <= 22 ? 'in whole sentences' : 'at length';
+  const asks = m.speaks.asks >= 5 ? ', asking more than they tell' : m.speaks.asks >= 3 ? ', with a question now and then' : '';
+  return `How they ${where === 'letter' ? 'write' : 'talk here'}: ${point}, ${long}${asks}.`;
 }
 
 // ------------------------------------------------------------------ How they take it, and what they do
 
 const READS: Record<Reads, string> = {
-  kindness: 'Takes it as a kindness.', price: 'Takes it as the first half of a bargain, and waits for what you want.',
+  kindness: 'Takes it as a kindness.', price: 'Takes it as something that has its price.',
   debt: 'Takes it as a debt nobody asked them about, and will want to be rid of it.', weakness: 'Takes it as weakness. Next time they will ask for more.',
-  nothing: 'Makes nothing of it.', insult: 'Takes it as an insult.', wrong: 'Takes it as a wrong done to them.',
+  nothing: 'Owes you nothing for it, and holds nothing against you.', insult: 'Takes it as an insult.', wrong: 'Takes it as a wrong done to them.',
   warning: 'Takes it as a warning: this could be done to them too.', ownership: 'Feels owned by you, and looks for a door.', trap: 'Takes it for a trap.',
   permission: 'Takes it as leave to go on.', 'sign-of-you': 'Takes it as a sign of what you are like.',
 };
-export const taken = (r: Reading): string => READS[r.as];
+/** Null where they answer and make nothing more of it: then the answer says it all. */
+export function taken({ reading: { as }, decision }: Pick<Met, 'reading' | 'decision'>): string | null {
+  if (as === 'nothing' && decision) return null;
+  if (as !== 'price') return READS[as];
+  return decision?.about.verb === 'offer' ? 'Takes it as a bargain.' : decision ? READS.price : 'Takes it as the first half of a bargain, and waits for what you want.';
+}
 /** What will still stand tomorrow. */
 export function stays(met: Met): string[] {
-  const { stance } = met.reading, { before, after } = met.load;
+  const { stance } = met.reading, more = met.load.after - met.load.before;
   const open = stance.injuries.filter((i) => i.repairedBy === null).length;
   const owes = Math.max(0, ...stance.owes.map((o) => o.size));
-  const said = stance.sentence.line.endsWith('.good') ? 'Speaks well of you.' : stance.sentence.line.endsWith('.bad') ? 'Speaks ill of you.' : null;
   return [
+    ...(met.crosses === null ? [] : [met.crosses ? 'Once you are out of sight, crosses the water and goes for the camp.' : 'Once you are out of sight, holds the ford and lets the camp be.']),
     ...(open > 0 ? ['Will not forget it until you mend it.'] : []),
     ...(owes > 0 ? [['', '', 'Owes you something.', 'Owes you much.'][owes] ?? ''] : []),
-    ...(said ? [said] : []),
-    ...(after > before ? [`Carries more than before: ${after} of 10.`] : after < before ? [`Is lighter than before: ${after} of 10.`] : []),
+    ...(more > 0 ? [['', 'It weighs on them a little.', 'It weighs on them.'][more] ?? 'It weighs on them heavily.'] : more < 0 ? ['It eases them.'] : []),
   ].filter(Boolean);
 }
 
@@ -85,7 +94,12 @@ const ANSWERS: Record<Decision['does'], string> = {
 const COMES: Record<Decision['does'], string> = {
   ...DOES, 'as-you-would': 'Will come, and gladly.', 'own-way': 'Will come, on their own terms.', usual: 'Will come if everybody comes.',
 };
-export function answer(d: Decision): string {
+/** Whoever has broken down says nothing, so nothing here may say that they do. */
+const BROKEN: Partial<Record<Decision['does'], string>> = {
+  stalls: 'You get no answer.', 'says-yes-does-little': 'Nods, and will do as little as they can get away with.', refuses: 'Shakes their head, and stays where they are.', leaves: 'Gets up and goes.',
+};
+export function answer(d: Decision, m: Manner): string {
+  if (m.state === 'broken' && BROKEN[d.does]) return BROKEN[d.does]!;
   const words = d.about.verb === 'ask' ? ANSWERS : d.about.verb === 'offer' ? COMES : DOES;
   const text = words[d.does];
   if (text.endsWith('.')) return text;
@@ -99,10 +113,10 @@ const THINGS: Partial<Record<Ref, string>> = {
 };
 const thing = (ref: Ref | null): string => (ref === null ? 'something' : THINGS[ref] ?? ref);
 
-const BY: Record<Exclude<Gap, 'about' | 'why'>, string> = { at: 'Where', by: 'When', means: 'With what', doNot: 'What must not happen', ifThen: 'If it goes otherwise', tellMe: 'Word to you' };
+const BY: Record<Exclude<Gap, 'about' | 'why'>, string> = { at: 'Where', by: 'When', means: 'With what', doNot: 'Their own limit', ifThen: 'If it goes otherwise', tellMe: 'Word to you' };
 const AIM: Partial<Record<Sentence['aim'], string>> = {
   hold: 'hold', take: 'take what lies open', open: 'open', bring: 'bring it', 'find-out': 'find out more', 'win-over': 'talk to them', guard: 'stand guard', feed: 'feed people',
-  chase: 'go after them', settle: 'settle it by talking', raid: 'raid', burn: 'burn', cross: 'cross the water', leave: 'pull back', spend: 'spend', promise: 'promise anything',
+  chase: 'go after them', settle: 'settle it by talking', raid: 'raid', burn: 'burn', cross: 'cross the water', leave: 'pull back', spend: 'spend anything', promise: 'promise anything',
   'come-back': 'come home', 'send-word': 'send word and wait', 'decide-yourself': 'decide on the spot', collect: 'take what is owed', count: 'count',
 };
 const aim = (a: Sentence['aim']): string => AIM[a] ?? a;
@@ -117,9 +131,9 @@ export function filled(met: Met): { gap: string; with: string }[] {
   const { stock, bands, people } = said.means;
   const sum = [...people.map(thing), ...bands.map(thing), ...Object.entries(stock).map(([k, n]) => `${n} ${k === 'grain' ? 'sacks' : k === 'silver' ? 'weights of silver' : 'hands'}`)];
   add('means', sum.length > 0 ? sum.join(', ') : 'whatever is there');
-  add('doNot', said.doNot ? `not to ${aim(said.doNot.aim)}` : 'nothing');
+  add('doNot', said.doNot ? `will not ${aim(said.doNot.aim)}` : 'none');
   add('ifThen', said.ifThen ? aim(said.ifThen.then) : null);
-  add('tellMe', said.tellMe && { 'when-done': 'when it is done', 'when-changed': 'when something changes', 'on-the-day': 'on the same day' }[said.tellMe]);
+  add('tellMe', said.tellMe && { 'when-done': 'when it is done', 'when-changed': 'when something changes', 'on-the-day': 'on the day it happens' }[said.tellMe]);
   return out;
 }
 function days(minutes: Int): string {
@@ -148,6 +162,18 @@ export const reason = (r: Reason): string => {
   const at = fnOf(r);
   return `${REASON[r.kind]}${at ? `: ${at}` : ''}${r.weight === 0 ? '' : `, ${r.weight > 0 ? '+' : '−'}${Math.abs(r.weight)}`}`;
 };
+/** Everything that can be seen and heard, for the page, for a judge and for the answers somebody sends back. */
+export interface Shown { holds: string | null; says: string | null; does: string; gaps: { gap: string; with: string }[]; after: string; ofYou: string | null }
+export const shown = (met: Met): Shown => ({
+  holds: posture(met), says: met.says && `"${met.says}"`,
+  does: [taken(met), met.decision && answer(met.decision, met.manner)].filter(Boolean).join(' '), gaps: filled(met),
+  after: [...besides(met), ...stays(met), speech(met.manner, met.scene.where)].join(' '),
+  ofYou: met.ofYou && `What they say of you from now on: "${met.ofYou}"`,
+});
+/** Why they took it so and why they answered so, each reason once. */
+export const reasons = (met: Met): string[] => [...new Set([...met.reading.because, ...(met.decision?.because ?? [])].map(reason))];
+/** What lies on them, in numbers: nobody in the game ever hears these. */
+export const carries = ({ load: { before, after } }: Met): string => (before === after ? `Load: ${after} of 10.` : `Load: ${before} of 10 before, ${after} after.`);
 const MODE: Record<Charge['mode'], string> = { gave: 'given', asked: 'asked', pressed: 'pressed' };
 export function made(c: Charge, who: PersonId): string {
   const sign = c.sign > 0 ? '+' : c.sign < 0 ? '−' : ' ';
