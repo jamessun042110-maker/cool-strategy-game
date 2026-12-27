@@ -14,7 +14,10 @@ import { asText, given, keep, keyOf, kept, seen } from './answers.ts';
 import type { Answer, Answers } from './answers.ts';
 
 const PLACES: readonly Venue[] = ['hall', 'table', 'letter', 'road'];
-const START: Code = 'SEE-CNHD';
+/** Who stands here if the address names nobody: two people who differ in most things. */
+const START: Code[] = ['SEE-CNHD', 'ESI-DNCH'];
+/** Between two codes in the address. A private page passes on letters, digits and hyphens and nothing else. */
+const AND = '-and-';
 
 /** What somebody types, as a code. A type alone is not enough, because the letters are half of a person. */
 function codeOf(text: string): Code | null {
@@ -35,14 +38,14 @@ function anybody(): Code {
   const roll = crypto.getRandomValues(new Uint32Array(3)), any = <T,>(from: readonly T[], i: number): T => from[roll[i]! % from.length]!;
   return `${any(TYPES, 0)}-${any(ORDERS, 1)}${any(['', ...FNS.map((f) => `-${f}`)], 2)}`;
 }
-const fromAddress = (): Code[] => decodeURIComponent(location.hash.slice(1)).split(',').map(codeOf).filter((c): c is Code => c !== null).slice(0, 2);
+const fromAddress = (): Code[] => decodeURIComponent(location.hash.slice(1)).split(/,|-and-/i).map(codeOf).filter((c): c is Code => c !== null).slice(0, 2);
 
 interface One { met: Met[]; posts: InPost[] }
 /** `mindOf` is asked late, so that a mind which is not there yet spoils nothing but the answers. */
 export function Lab({ mindOf, note }: { mindOf: () => Mind; note: string | null }) {
-  const [codes, setCodes] = useState<Code[]>(() => { const there = fromAddress(); return there.length > 0 ? there : [START]; });
+  const [codes, setCodes] = useState<Code[]>(() => { const there = fromAddress(); return there.length > 0 ? there : START; });
   const [answers, setAnswers] = useState<Answers>(kept);
-  useEffect(() => { history.replaceState(null, '', `#${codes.join(',')}`); }, [codes]);
+  useEffect(() => { history.replaceState(null, '', `#${codes.join(AND)}`); }, [codes]);
   useEffect(() => { keep(answers); }, [answers]);
   const found = useMemo((): { all: One[]; pair: Between[] } | string => {
     try {
