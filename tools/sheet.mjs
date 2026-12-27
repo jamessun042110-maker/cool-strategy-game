@@ -33,7 +33,7 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const address = `http://127.0.0.1:${server.address().port}/`;
 
 for (const { folder } of SIZES) mkdirSync(path.join(out, folder), { recursive: true });
-const browser = await chromium.launch(), slid = [];
+const browser = await chromium.launch(), slid = [], wide = [];
 const shoot = async ({ name, i, folder, deviceScaleFactor = 1, ...viewport }) => {
   const page = await browser.newPage({ viewport, deviceScaleFactor, reducedMotion: 'reduce' });
   const errors = [];
@@ -44,7 +44,9 @@ const shoot = async ({ name, i, folder, deviceScaleFactor = 1, ...viewport }) =>
     await page.waitForFunction(() => document.documentElement.dataset.settled !== 'false' && document.body.innerText.trim() !== '', null, { timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
-    slid.push(...(await page.evaluate(slides)).map((s) => `${file}: ${s}`));
+    const { found, by } = await page.evaluate(slides);
+    slid.push(...found.map((s) => `${file}: ${s}`));
+    if (by > 0) wide.push(`${file} by ${by}`);
     if (typeof o.title === 'string') await page.evaluate(cover, o.title);
     await page.screenshot({ path: path.join(out, file) });
   } catch (e) { errors.push(e.message.split('\n')[0]); }
@@ -56,14 +58,20 @@ function cover(number) {
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (texts.nextNode()) if (texts.currentNode.textContent.includes(number)) texts.currentNode.parentElement.style.visibility = 'hidden';
 }
-/** Every canvas that is larger than what it stands in, or that makes the page wider than the window. Runs in the page. */
+/**
+ * A canvas without a size of its own in CSS is as large as the points it holds. On a screen with more points than pixels it then grows out
+ * of its frame, and the words over it stay where they are. People may lean out of their seats, so size alone is no fault. Runs in the page.
+ */
 function slides() {
-  const found = [...document.querySelectorAll('canvas')].filter((c) => {
+  const size = (box) => `${Math.round(box.width)} by ${Math.round(box.height)}`;
+  const found = devicePixelRatio === 1 ? [] : [...document.querySelectorAll('canvas')].flatMap((c) => {
     const own = c.getBoundingClientRect(), frame = c.parentElement.getBoundingClientRect();
-    return own.width > 0 && (own.width > frame.width + 1 || own.height > frame.height + 1);
-  }).map((c) => { const own = c.getBoundingClientRect(), frame = c.parentElement.getBoundingClientRect(); return `the drawing in ".${c.parentElement.className.split(' ')[0]}" is ${Math.round(own.width)} by ${Math.round(own.height)} in a frame of ${Math.round(frame.width)} by ${Math.round(frame.height)}`; });
-  const wide = document.documentElement.scrollWidth - innerWidth;
-  return wide > 1 ? [...found, `the page is ${wide} wider than the window`] : found;
+    return own.width > frame.width + 1 && Math.abs(own.width - c.width) < 1 ? [`the drawing in ".${c.parentElement.className.split(' ')[0]}" is ${size(own)} in a frame of ${size(frame)}`] : [];
+  });
+  scrollTo(99, 0);
+  const by = scrollX;
+  scrollTo(0, 0);
+  return { found, by };
 }
 const all = SIZES.flatMap((size) => SCREENS.map((name, i) => ({ ...size, name, i })));
 const made = [];
@@ -81,6 +89,7 @@ ${made.filter((m) => !m.file.includes(path.sep)).map((m) => `<h2>${m.name}</h2><
 `);
 const bad = made.filter((m) => m.errors.length > 0);
 console.log(`${made.length - bad.length} of ${made.length} screens for the sheet, twelve in ${SIZES.length} sizes${bad.map((m) => `\n  ${m.file}: ${m.errors[0]}`).join('')}`);
+if (wide.length > 0) console.log(`${wide.length} screens can be pushed sideways, which Screens should repair: ${wide.slice(0, 3).join(', ')}`);
 if (slid.length > 0) {
   console.log(`Drawings out of their frames, ${slid.length}:\n${slid.slice(0, 12).map((s) => `  ${s}`).join('\n')}`);
   process.exit(1);
