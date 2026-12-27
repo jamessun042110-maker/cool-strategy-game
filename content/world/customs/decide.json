@@ -1,8 +1,8 @@
 [
   {"id": "seven-names", "hook": "decide", "rule": "seven-names", "told": ["custom.seven-names.told"], "broken": ["custom.seven-names.broken"]},
   {"id": "dead-in-court", "hook": "decide", "rule": "dead-in-court", "told": ["custom.dead-in-court.told"], "broken": ["custom.dead-in-court.broken"]},
-  {"id": "third-no", "hook": "decide", "rule": "third-no", "told": ["custom.third-no.told"], "broken": ["custom.third-no.broken"]},
-  {"id": "night-between", "hook": "decide", "rule": "night-between", "told": ["custom.night-between.told"], "broken": ["custom.night-between.broken"]},
+  {"id": "third-no", "hook": "decide", "rule": "third-no", "told": ["custom.third-no.told"], "broken": ["custom.third-no.broken"], "set": "answer"},
+  {"id": "night-between", "hook": "decide", "rule": "night-between", "told": ["custom.night-between.told"], "broken": ["custom.night-between.broken"], "set": "answer"},
   {"id": "even-hands", "hook": "decide", "rule": "even-hands", "told": ["custom.even-hands.told"], "broken": ["custom.even-hands.broken"]},
   {"id": "day-in-the-door", "hook": "decide", "rule": "day-in-the-door", "told": ["custom.day-in-the-door.told"], "broken": ["custom.day-in-the-door.broken"]}
 ]
