@@ -84,6 +84,12 @@ export function privateText(sources, { runs, code = new Set(), texts }) {
     for (const [text, where] of [[file, () => undefined], [source.text, (at) => lineAt(source.text, at)]])
       for (const m of text.matchAll(strings)) wrong.push({ file, line: where(m.index), says: 'a name or an address from the private list strings.txt' });
     const text = plain(source.text.replace(PAGE_HEAD, (head) => head.replace(/[^\n]/g, ' ')));
+    // Every style sheet in the world says "display: grid; grid-template-columns: ...". In one of ours only comments and quotes can give something away.
+    if (file.endsWith('.css')) {
+      const quiet = text.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"|'[^'\n]*'|[^\n]/g, (part) => (part.length > 1 ? part : ' '));
+      for (const { hash: h, at } of runsOf(quiet)) if (runs.has(h)) wrong.push({ file, line: lineAt(quiet, at), says: `a run of eight words from a private file, beginning at "${quiet.slice(at, at + 24).replace(/\s+/g, ' ')}"` });
+      continue;
+    }
     let until = -1, copied = null, line = 1, counted = 0;
     const lineOf = (at) => { for (let i = text.indexOf('\n', counted); i >= 0 && i < at; i = text.indexOf('\n', i + 1)) line++; counted = Math.max(counted, at); return line; };
     for (const { hash: h, at, end } of runsOf(text)) {

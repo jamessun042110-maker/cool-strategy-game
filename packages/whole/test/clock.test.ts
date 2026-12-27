@@ -157,4 +157,10 @@ describe('a system', () => {
     const thief = stubbed({ instead: { rivals: () => ({ system: { owns: 'rivals', begin: (_x, c) => { (c.s.slices.land as { roads: unknown[] }).roads.push(1); return { mine: c.mine, facts: [], dues: [], acts: [] }; }, due: (_d, c) => ({ mine: c.mine, facts: [], dues: [], acts: [] }), hear: (_f, c) => ({ mine: c.mine, facts: [], dues: [], acts: [] }) } }) } });
     expect(() => begun(thief)).toThrow('rivals tried to change');
   });
+  it('may not keep a broken number, or anything a save would lose', () => {
+    for (const odd of [0.5, Number.NaN, new Map()]) {
+      const k = stubbed({ instead: { rivals: () => ({ system: { owns: 'rivals', begin: (_x, c) => { Object.assign(c.mine, { odd }); return { mine: c.mine, facts: [], dues: [], acts: [] }; }, due: (_d, c) => ({ mine: c.mine, facts: [], dues: [], acts: [] }), hear: (_f, c) => ({ mine: c.mine, facts: [], dues: [], acts: [] }) } }) } });
+      expect(() => begun(k)).toThrow('s.slices.rivals.odd');
+    }
+  });
 });

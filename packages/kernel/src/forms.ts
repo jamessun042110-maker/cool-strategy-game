@@ -1,7 +1,7 @@
 /** What somebody could do now, with its price. An act is legal if a form covers it. */
 import type { Act, Form, Goal, Line, LineKey, Minute, PersonId, Ref } from '@holds/contracts';
 import { askedIn, price, spentUntil, type Price } from './prices.ts';
-import { bodyOf, isOver, leaderOf, mayWhenTaken, meetingOf, presses } from './look.ts';
+import { bodyOf, isOver, leaderOf, mayWhenTaken, meetingOf, presses, pressing, type Pressing } from './look.ts';
 import { same } from './plain.ts';
 import type { Rules } from './rules.ts';
 import type { State } from '@holds/contracts';
@@ -13,7 +13,7 @@ export function lineOf(r: Rules, s: Readonly<State>, key: LineKey, more: Partial
 }
 
 export function forms(r: Rules, s: State, who: PersonId): Form[] {
-  const now = s.slices.time.now, leader = who === leaderOf(s), over = isOver(s), found: Form[] = [];
+  const now = s.slices.time.now, leader = who === leaderOf(s), over = isOver(s), found: Form[] = [], press = pressing(s);
   const paused = leader && !over ? bodyOf(who, s)?.paused : null;
   if (paused) found.push(again(paused.act, paused.left));
   const taken = s.slices.war.taken[who] !== undefined;
@@ -21,13 +21,13 @@ export function forms(r: Rules, s: State, who: PersonId): Form[] {
     if (over ? !(f.verb === 'wait' || f.verb === 'name') : taken && !mayWhenTaken(f.verb)) continue;
     if (over) { found.push({ ...f, costs: 0, full: null }); continue; }
     const quiet = leader && s.slices.time.gear === 'run';
-    for (const part of quiet ? apart(f, s) : [f]) {
-      const line = price(askedIn(who, part, false), now, r.ask, s);
+    for (const part of quiet ? apart(f, press()) : [f]) {
+      const line = price(askedIn(who, part, false), now, r.ask, s, press);
       if (!line) continue;
       const explains = part.parts.some((p) => p === 'why' || p === 'doNot' || p === 'ifThen');
-      const brief = explains ? price(askedIn(who, part, true), now, r.ask, s) : null;
+      const brief = explains ? price(askedIn(who, part, true), now, r.ask, s, press) : null;
       const form: Form = { ...part, costs: line.minutes, full: brief?.minutes ?? null };
-      const spent = line.takesWatch && !part.blocked ? spentUntil(askedIn(who, part, false), now, s) : null;
+      const spent = line.takesWatch && !part.blocked ? spentUntil(askedIn(who, part, false), now, s, press) : null;
       if (spent !== null) form.blocked = lineOf(r, s, 'blocked.evening', { at: spent });
       prices.set(form, { line, brief });
       found.push(form);
@@ -38,10 +38,10 @@ export function forms(r: Rules, s: State, who: PersonId): Form[] {
 /** The price of each form as the clock needs it. It never leaves the kernel. */
 const prices = new WeakMap<Form, { line: Price; brief: Price | null }>();
 /** In a quiet week an evening costs a week, but not for somebody or something that waits. One form has one price, so such a form becomes two. */
-function apart(f: Form, s: State): Form[] {
-  if (presses([], [], f.at, f.verb, s)) return [f];
-  const waits = f.to.filter((x) => presses([x], [], f.at, f.verb, s)), others = f.to.filter((x) => !waits.includes(x));
-  const about = f.about.filter((x) => presses([], [x], f.at, f.verb, s)), rest = f.about.filter((x) => !about.includes(x));
+function apart(f: Form, now: Pressing): Form[] {
+  if (presses([], [], f.at, f.verb, now)) return [f];
+  const waits = f.to.filter((x) => presses([x], [], f.at, f.verb, now)), others = f.to.filter((x) => !waits.includes(x));
+  const about = f.about.filter((x) => presses([], [x], f.at, f.verb, now)), rest = f.about.filter((x) => !about.includes(x));
   const list: Form[] = [];
   if (waits.length > 0) list.push({ ...f, to: waits });
   if (others.length === 0 && f.to.length > 0) return list;
