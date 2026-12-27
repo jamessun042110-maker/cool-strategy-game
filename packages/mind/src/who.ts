@@ -110,7 +110,13 @@ export function* between(a: PersonId, b: PersonId, s: S): Generator<Fact> {
     if (f && (f.by === other || f.who.includes(other))) yield f;
   }
 }
-/** Kin, met twice before in private, shared a hardship, or lived a quarter of a year under one roof. */
+/** An evening belongs to whoever was asked first. Those beside them were only company. */
+export const eveningOf = (a: PersonId, b: PersonId, f: Fact): boolean => {
+  if (f.kind !== 'met' || !f.act || !isPrivate(f.act.venue)) return false;
+  const [first] = f.act.to, own = (f.data as { evening?: boolean } | null)?.evening ?? true;
+  return own && ((first === a && f.act.by === b) || (first === b && f.act.by === a));
+};
+/** Kin, two evenings together, a hardship shared, or a quarter of a year under one roof. It does not fade. */
 export function near(a: PersonId, b: PersonId, s: S): boolean {
   if (isKin(a, b, s)) return true;
   const pair = pairOf(a, b, s), now = s.slices.time.now;
@@ -119,9 +125,21 @@ export function near(a: PersonId, b: PersonId, s: S): boolean {
   if (pair && home && home.includes('/') && home === homeOf(b, s) && now - pair.since >= QUARTER) return true;
   let met = 0;
   for (const f of between(a, b, s)) {
-    if (f.kind === 'met' && f.act && isPrivate(f.act.venue) && f.at < now && ++met >= 2) return true;
+    if (f.at < now && eveningOf(a, b, f) && ++met >= 2) return true;
   }
   return false;
+}
+/** They want an evening of the leader's, and have had none for sixty days, nor a day on the road: then they no longer come by themselves. */
+export function distant(who: PersonId, s: S): boolean {
+  const you = leaderOf(s), now = s.slices.time.now, since = now - 60 * DAY, { seats, people } = s.slices.court, own = Object.values(s.slices.rivals.powers).find((p) => p.head === you)?.id;
+  const wants = seats.includes(who) || !!people[who]?.kin.some((k) => k.who === you && k.as !== 'parent' && k.as !== 'sibling')
+    || Object.values(s.slices.land.places).some((p) => (p.holder === who || p.voice === who) && (p.holder === you || (!!own && p.answersTo === own)));
+  if (!wants || (pairOf(who, you, s)?.since ?? now) > since) return false;
+  for (const f of between(who, you, s)) {
+    if (f.at < since) break;
+    if (eveningOf(who, you, f) || (f.kind === 'met' && f.act?.venue === 'road')) return false;
+  }
+  return true;
 }
 export const isPrivate = (venue: Venue): boolean => venue === 'table' || venue === 'road';
 /** In a private talk with the leader: the second breath, or the leader has given a straight answer to what they asked. */

@@ -37,7 +37,8 @@ export function posture(b: Bearing, room: Room, seed: number): Posture {
   const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1 : 0.85);
   const p: Posture = { yaw: eye.yaw, pitch: 0, roll: eye.roll, body: eye.body, size: eye.size, down: eye.down, across: eye.across, hang: 0, mood: structuredClone(calm), hands: hands(b, seed) }, m = p.mood;
   m.gaze[0] = eye.gaze;
-  if (p.hands.gaze && b.pose === 'still' && room.look === null) m.gaze = [...p.hands.gaze];
+  // Eyes alone would steal a glance. Whoever looks for a word turns the head after it.
+  if (p.hands.gaze && b.pose === 'still' && room.look === null) { m.gaze = [...p.hands.gaze]; p.yaw += 15 * m.gaze[0]; p.pitch += 6 * m.gaze[1]; }
 
   switch (b.habit) {
     case 'square': p.size *= 1.03; p.body *= 0.7; break;
@@ -55,11 +56,11 @@ export function posture(b: Bearing, room: Room, seed: number): Posture {
     case 'still': case 'looking-at': break;
     case 'leaning-in': p.size *= 1.083; p.down += 13; p.pitch += 3; m.brow = [2, 2]; break;
     case 'eyes-shut': lids(1); break;
-    case 'amused': m.corners = side > 0 ? [0.4, 5.4] : [5.4, 0.4]; m.brow = side > 0 ? [0, 2.5] : [2.5, 0]; m.squint = 0.35; break;
+    case 'amused': m.corners = side > 0 ? [0.4, 5.4] : [5.4, 0.4]; m.brow = side > 0 ? [0, 2.5] : [2.5, 0]; m.squint = 0.35; p.roll += side * 6; break;
     case 'jaw-set': m.press = 1; m.frown = 0.8; m.corners = [-1, -1]; break;
     case 'nodding-fast': p.yaw = 0; m.gaze[0] = 0; m.brow = [4, 4]; m.corners = [1.4, 1.4]; m.squint = -0.25; break;
-    case 'looking-down': p.pitch += 15; p.yaw *= 0.3; m.gaze = [0, 0.8]; lids(1); break;
-    case 'looking-at-door': p.yaw = 27; p.body = Math.max(p.body, 6); m.gaze = [1, -0.1]; m.brow = [1, 1]; break;
+    case 'looking-down': p.pitch += 25; p.yaw *= 0.3; m.gaze = [0, 0.8]; lids(1); break;
+    case 'looking-at-door': p.yaw = 32; p.body = 24; m.gaze = [1, -0.1]; m.brow = [1, 1]; break;
     case 'slumped': p.pitch += 13; p.down += 16; p.hang += 15; p.roll += side * 5; m.gaze = [m.gaze[0] * 0.4, 0.5]; m.corners = [-2, -2]; m.brow = [-1, -1]; lids(0.45); break;
     case 'laughing': p.pitch -= 9; p.roll += side * 5; m.corners = [6.5, 6.5]; m.open = 1; m.squint = 1; m.brow = [3, 3]; break;
     case 'face-in-hands': p.pitch += 24; p.down += 26; p.hang += 8; p.yaw = 0; m.gaze = [0, 0.8]; lids(1); break;
