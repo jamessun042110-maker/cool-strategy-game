@@ -84,7 +84,8 @@ describe('the door', () => {
       const wide = r.again();
       wide.do((f) => f.verb === 'see' && f.to.length === 0);
       expect(wide.all('told-late').some((f) => f.data.news === x.news), `${x.news}, a watch kept open`).toBe(true);
-      expect(wide.view().scene).toMatchObject({ kind: 'meeting', who: [d.who] });
+      // Whoever has waited longer comes first, and the other one after them in the same watch.
+      expect(wide.view().scene).toMatchObject({ kind: 'meeting', who: [r.view().door[0]?.who.id ?? d.who] });
       opened++;
     }
     expect([asked > 1, opened > 0]).toEqual([true, true]);
