@@ -5,11 +5,11 @@ import { openFace } from '@holds/faces';
 import type { FaceCanvas } from '@holds/faces';
 import { between, inPosts } from '../life.ts';
 import type { Between, InPost } from '../life.ts';
-import { LIFE, SCENES, WHO, playAll } from '../scenes.ts';
+import { APART, LIFE, SCENES, WHO, playAll } from '../scenes.ts';
 import type { Met, Scene } from '../scenes.ts';
 import { FNS, LETTERS, ORDERS, TYPES, exchange, layers, mind, withStrain, withType } from '../stage.ts';
 import type { Mind } from '../stage.ts';
-import { WHERE, answer, besides, curly, filled, layer, made, parts, post, posture, reason, speech, stays, taken, two } from '../words.ts';
+import { WHERE, carries, curly, layer, made, parts, post, reasons, shown, two } from '../words.ts';
 import { asText, given, keep, keyOf, kept, seen } from './answers.ts';
 import type { Answer, Answers } from './answers.ts';
 
@@ -58,6 +58,7 @@ export function Lab({ mindOf, note }: { mindOf: () => Mind; note: string | null 
         <h1>The Lab</h1>
         <p>Twelve situations, and one person in them. Everybody who steps in here has the same life, so whatever differs between two people comes from their code.</p>
         <p className="life">{LIFE}</p>
+        <p>{APART}</p>
         {note && <p className="note">{note}</p>}
       </header>
       <div className="people">
@@ -115,7 +116,7 @@ function Person({ code, nth, put, away }: { code: Code; nth: number; put: (code:
 }
 
 function Row({ scene, met, answers, say }: { scene: Scene; met: Met[]; answers: Answers; say: (key: string, a: Answer) => void }) {
-  const alike = met.length === 2 && met[0]!.code !== met[1]!.code && shown(met[0]!) === shown(met[1]!);
+  const alike = met.length === 2 && met[0]!.code !== met[1]!.code && JSON.stringify(shown(met[0]!)) === JSON.stringify(shown(met[1]!));
   return (
     <article aria-label={scene.title}>
       <div className="stands">
@@ -131,29 +132,29 @@ function Row({ scene, met, answers, say }: { scene: Scene; met: Met[]; answers: 
     </article>
   );
 }
-/** Everything on the page except *Why*. */
-const shown = (m: Met): string => JSON.stringify([posture(m.bearing), speech(m.manner), m.says, taken(m.reading), m.decision && answer(m.decision), filled(m), besides(m), stays(m)]);
 
 function Seen({ met, both, a, say }: { met: Met; both: boolean; a: Answer; say: (a: Answer) => void }) {
-  const gaps = filled(met), name = `${met.scene.title}, ${met.code}`;
+  const { holds, says, does, gaps, after, ofYou } = shown(met), name = `${met.scene.title}, ${met.code}`;
   const press = (rings: 'true' | 'false') => say({ ...a, rings: a.rings === rings ? null : rings });
   return (
-    <div className="seen">
-      <Portrait bearing={met.bearing} venue={met.scene.where} says={posture(met.bearing)} />
+    <div className={holds ? 'seen' : 'seen letter'}>
+      {holds && <Portrait bearing={met.bearing} venue={met.scene.where} says={holds} />}
       <div>
         {both && <p className="whose">{met.code}</p>}
-        <p className="posture">{posture(met.bearing)}</p>
-        {met.says && <p className="says">{curly(`"${met.says}"`)}</p>}
-        <p className="does">{[taken(met.reading), met.decision && answer(met.decision)].filter(Boolean).join(' ')}</p>
+        {holds && <p className="posture">{holds}</p>}
+        {says && <p className="says">{curly(says)}</p>}
+        <p className="does">{does}</p>
         {gaps.length > 0 && <dl className="gaps">{gaps.map((g) => <div key={g.gap}><dt>{g.gap}</dt><dd>{g.with}</dd></div>)}</dl>}
-        <p className="stays">{[...besides(met), ...stays(met), speech(met.manner)].join(' ')}</p>
+        <p className="stays">{after}</p>
+        {ofYou && <p className="stays">{curly(ofYou)}</p>}
         <details>
           <summary aria-label={`Why? ${name}`}>Why?</summary>
+          {met.why && <p>Asked why, they would say: {curly(`"${met.why}"`)}</p>}
           <p>{layer(met)}</p>
           <ul>
-            {met.reading.because.map((r, i) => <li key={`r${i}`}>{reason(r)}</li>)}
-            {met.decision?.because.map((r, i) => <li key={`d${i}`}>{reason(r)}</li>)}
+            {reasons(met).map((r) => <li key={r}>{r}</li>)}
           </ul>
+          <p>{carries(met)}</p>
           <p>What you did is made of: {met.charges.map((c) => made(c, WHO)).join('; ')}.</p>
         </details>
         <div className="judge">
