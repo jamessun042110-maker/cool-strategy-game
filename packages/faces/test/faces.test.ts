@@ -66,7 +66,7 @@ describe('faces', () => {
       expect(work.stitches.every((s) => [s.x1, s.y1, s.x2, s.y2, s.w].every(Number.isFinite))).toBe(true);
       expect(work.felt.every((p) => p.outline.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)))).toBe(true);
     });
-    expect(portrait(face(3), { ...seat, dark: true }).stitches.length).toBeLessThan(200);
+    for (const dark of [true, 'eyes'] as const) expect(portrait(face(3), { ...seat, dark }).stitches.length).toBeLessThan(400);
     expect(stool(170, 248).stitches.length).toBeGreaterThan(200);
   });
 

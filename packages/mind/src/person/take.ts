@@ -24,7 +24,7 @@ export interface TakeHow {
   stance?: Stance | undefined;
   /** A letter, or an order that gives no reason: it takes nothing off. */
   heavy?: boolean;
-  /** What an order asks within their own post has been paid for by the post. */
+  /** What an order asks within their own post has been paid for by the post, and so has being told without a reason. */
   usual?: boolean;
   /** Under sixteen the second letter is silent, and under thirteen the type is. */
   age?: Int;
@@ -49,7 +49,7 @@ export function take(who: PersonId, code: Psyche, charges: readonly Charge[], ve
     const hit = { ...charge, mode: on ? charge.mode : 'shown' as const, ...(harmed && !(on && charge.harm) ? { flat: true as const } : {}) };
     const r = child ? asChild(code, hit, was) : land(code, hit, at, was);
     let { step, load } = r, next = r.next;
-    const again = !fresh(charge.fn), paid = how.usual && on && charge.mode === 'asked';
+    const again = !fresh(charge.fn), paid = how.usual && on && (charge.mode === 'asked' || charge.act === 'order_bare');
     if (again && step > 0) step = 0;
     if (paid || (load < 0 && (again || how.heavy))) { load = 0; next = { ...next, load: was.load, eased: was.eased }; }
     return { step, load, next };
