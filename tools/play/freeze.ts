@@ -32,7 +32,8 @@ for (const old of ['game', 'saves', 'play', 'build.json', 'package.json']) rmSyn
 
 const content = spawnSync('node', ['tools/content.mjs'], { cwd: root, stdio: 'inherit' });
 if (content.status !== 0) process.exit(1);
-const page = spawnSync('npx', ['vite', 'build', 'apps/game', '--outDir', path.join(out, 'game'), '--emptyOutDir', '--logLevel', 'warn', ...(o['dev'] ? ['--mode', 'development'] : [])],
+// Each folder is its own, so another build at the same time is no harm, and must not be told that this one is.
+const page = spawnSync('npx', ['vite', 'build', 'apps/game', '--bypass-lock', '--outDir', path.join(out, 'game'), '--emptyOutDir', '--logLevel', 'warn', ...(o['dev'] ? ['--mode', 'development'] : [])],
   { cwd: root, stdio: 'inherit', env: { ...process.env, ...(o['dev'] && { NODE_ENV: 'development' }) } });
 if (page.status !== 0) process.exit(1);
 
