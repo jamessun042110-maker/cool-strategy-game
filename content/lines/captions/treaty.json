@@ -1,4 +1,8 @@
 [
+  {"key":"caption.treaty.plain","text":"{a} AND {b} MADE PEACE.","when":{"did":"war.over"},"slots":["a","b"]},
+  {"key":"caption.treaty.plain","text":"{a} WILL FIGHT BESIDE {b}.","when":{"did":"league.made"},"slots":["a","b"]},
+  {"key":"caption.treaty.plain","text":"{a} MADE A TREATY WITH {b}.","when":{"did":"vow.made"},"slots":["a","b"]},
+  {"key":"caption.treaty.plain","text":"{a} AND {b} AGREED IN {month}.","when":{},"slots":["a","b","month"]},
   {"key":"caption.treaty.flat","text":"IT WAS READ OUT TO THE MEN HOLDING THE HORSES.","when":{},"slots":[]},
   {"key":"caption.treaty.flat","text":"EVERYBODY WIPED THEIR HANDS FIRST.","when":{},"slots":[]},
   {"key":"caption.treaty.flat","text":"{c} SAID THE SAME, WITH A COUGH.","when":{},"slots":["c"]},
