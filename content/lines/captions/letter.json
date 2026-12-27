@@ -1,0 +1,15 @@
+[
+  {"key":"caption.letter.flat","text":"IT WAS READ ALOUD TWICE, THE SECOND TIME SLOWER.","when":{},"slots":[]},
+  {"key":"caption.letter.flat","text":"WHOEVER BROUGHT IT WAS GIVEN SOUP IN THE YARD.","when":{},"slots":[]},
+  {"key":"caption.letter.flat","text":"IT NAMED A GRANDMOTHER NOBODY HAD HEARD OF.","when":{"did":"claim.made"},"slots":[]},
+  {"key":"caption.letter.flat","text":"IT ASKED FOR MEN WHO BROUGHT THEIR OWN BREAD.","when":{"did":"war.called"},"slots":[]},
+  {"key":"caption.letter.flat.harvest","text":"IT CAME WITH THE BARLEY HALF CUT.","when":{},"slots":[]},
+  {"key":"caption.letter.flat.yours","text":"{b} HAD IT READ AGAIN WITH THE DOOR SHUT.","when":{},"slots":["b"]},
+  {"key":"caption.letter.fond","text":"{a} WROTE THE LAST LINE WITHOUT A CLERK.","when":{},"slots":["a"]},
+  {"key":"caption.letter.fond","text":"THE FIRST LINE ASKED IF THE OXEN WERE WELL.","when":{"did":"war.called"},"slots":[]},
+  {"key":"caption.letter.fond","text":"{a} SENT A CHILD'S SHOE WITH IT, WORN THROUGH.","when":{"did":"claim.made"},"slots":["a"]},
+  {"key":"caption.letter.sour","text":"{a} SENT IT WITH A BOY AND NO BREAD FOR HIM.","when":{},"slots":["a"]},
+  {"key":"caption.letter.sour","text":"{b}'S NAME WAS SPELLED WRONG IN IT.","when":{},"slots":["b"]},
+  {"key":"caption.letter.sour","text":"THE ONES WHO WOULD BAKE FOR IT HEARD IT LAST.","when":{"did":"war.called"},"slots":[]},
+  {"key":"caption.letter.sour","text":"IT CAME WITH A LARGE SEAL AND NO WITNESS.","when":{"did":"claim.made"},"slots":[]}
+]

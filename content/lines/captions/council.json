@@ -1,0 +1,14 @@
+[
+  {"key":"caption.council.flat","text":"THE HIGH SEAT NEEDED A WEDGE UNDER ONE LEG.","when":{},"slots":[]},
+  {"key":"caption.council.flat","text":"{a} WAS TOLD TO SIT, AND SAT.","when":{},"slots":["a"]},
+  {"key":"caption.council.flat","text":"{c} GOT THE STOOL THAT ROCKS.","when":{},"slots":["c"]},
+  {"key":"caption.council.flat.winter","text":"SOMEBODY HAD WARMED THE HIGH SEAT WITH A STONE.","when":{},"slots":[]},
+  {"key":"caption.council.flat.summer","text":"CHILDREN CLIMBED ON THE WOODPILE TO SEE {a}.","when":{},"slots":["a"]},
+  {"key":"caption.council.flat.yours","text":"{b} SAT LOWER THAN AT HOME.","when":{},"slots":["b"]},
+  {"key":"caption.council.fond","text":"{a} HAD THE OLD PEOPLE PUT NEAR THE FIRE.","when":{},"slots":["a"]},
+  {"key":"caption.council.fond","text":"{a} LEFT THE DOOR OF THE HALL OPEN.","when":{},"slots":["a"]},
+  {"key":"caption.council.fond.you","text":"{a} WENT UP THERE IN THE OLD BOOTS.","when":{},"slots":["a"]},
+  {"key":"caption.council.sour","text":"{a} SAT DOWN BEFORE THE TALKING WAS DONE.","when":{},"slots":["a"]},
+  {"key":"caption.council.sour","text":"IN THE YARD THEY HAD SAID ANOTHER NAME.","when":{},"slots":[]},
+  {"key":"caption.council.sour","text":"{a} HAD THE STOOLS MOVED FURTHER DOWN.","when":{},"slots":["a"]}
+]

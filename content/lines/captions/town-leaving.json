@@ -1,0 +1,15 @@
+[
+  {"key":"caption.town-leaving.flat","text":"THE KEY WAS LEFT ON ITS NAIL.","when":{},"slots":[]},
+  {"key":"caption.town-leaving.flat","text":"THEY MILKED THE GOATS FIRST.","when":{},"slots":[]},
+  {"key":"caption.town-leaving.flat","text":"{n} FAMILIES WENT. THE CATS STAYED.","when":{"did":"moved-house"},"slots":["n"]},
+  {"key":"caption.town-leaving.flat","text":"OF {b}'S STANDARD THEY MADE TWO SACKS.","when":{"did":"place.left"},"slots":["b"]},
+  {"key":"caption.town-leaving.flat","text":"THE TENTH WENT INTO THEIR OWN STORE.","when":{"did":"place.left"},"slots":[]},
+  {"key":"caption.town-leaving.flat.yours","text":"THEY SENT THE WARDEN'S CUP BACK, WASHED.","when":{"did":"place.left"},"slots":[]},
+  {"key":"caption.town-leaving.flat.harvest","text":"THE BARLEY WAS STILL STANDING WHEN THEY WENT.","when":{"did":"moved-house"},"slots":[]},
+  {"key":"caption.town-leaving.fond","text":"{a} WENT ROUND TO EVERY HOUSE FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.town-leaving.fond","text":"{a} TOOK A TOWN AWAY WITHOUT ONE GRAVE.","when":{"did":"place.left"},"slots":["a"]},
+  {"key":"caption.town-leaving.fond","text":"SOMEBODY SWEPT THE FLOOR BEFORE GOING.","when":{"did":"moved-house"},"slots":[]},
+  {"key":"caption.town-leaving.sour","text":"{a} KEPT {b}'S GOOD CLOAK.","when":{},"slots":["a","b"]},
+  {"key":"caption.town-leaving.sour","text":"{a} HAD NOT ASKED THE HERDERS.","when":{"did":"place.left"},"slots":["a"]},
+  {"key":"caption.town-leaving.sour","text":"THE GRAVES WERE LEFT TO WHOEVER PASSES.","when":{"did":"moved-house"},"slots":[]}
+]
