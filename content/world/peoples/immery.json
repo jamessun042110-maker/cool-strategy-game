@@ -1,0 +1,24 @@
+{
+  "id": "n:immery",
+  "moves": null,
+  "wears": ["striped-mantle", "mantle-pin"],
+  "funny": ["funny.immery"],
+  "rude": ["rude.immery"],
+  "names": [
+    "Abbuner", "Ammelar", "Annuver", "Appunel", "Arrolder", "Arrusar", "Attolar", "Avvimer", "Bavvemer", "Berruvel", "Bessonar", "Callonar",
+    "Darroder", "Dattomer", "Demmosar", "Dessuver", "Divvenel", "Dovvuler", "Duvvimer", "Ebberin", "Ebbiter", "Eddusel", "Effodar", "Ellusar",
+    "Embesar", "Emmuvar", "Eppalor", "Errelder", "Ettembar", "Ettidar", "Evvumer", "Farruler", "Ferroner", "Fillodar", "Firraver", "Fonnisar",
+    "Fossider", "Gallumer", "Gavvosel", "Harruver", "Hettivar", "Hilloner", "Hinnodel", "Hirramer", "Hossumel", "Hovvemer", "Huddomer", "Hullidar",
+    "Huvviner", "Ibbovar", "Iddaver", "Illaner", "Immosel", "Innesel", "Inniver", "Ippamer", "Ippovel", "Irrodel", "Ivvadar", "Ivvusel",
+    "Jessoler", "Jevvinar", "Jorrumel", "Junnisel", "Kessomer", "Kinnomer", "Korrimel", "Larrosel", "Libbemer", "Lissavor", "Lommider", "Lonnemer",
+    "Lorrudel", "Lossuner", "Lottivar", "Mebbadel", "Memmiver", "Merrudel", "Mivvinar", "Moddivar", "Molluver", "Morramer", "Munnoler", "Murrilar",
+    "Nattimar", "Nemmotar", "Neppilar", "Nessodar", "Nettuver", "Niddomel", "Nimmeder", "Nissumer", "Nollisar", "Novvener", "Nummaner", "Obbimel",
+    "Oddunel", "Ollasar", "Ommavel", "Ommedar", "Ondavar", "Onnoler", "Oppudar", "Orlisel", "Orrelar", "Orrister", "Ossimer", "Ottuler",
+    "Ovvesar", "Pallimor", "Pellonar", "Pirrumel", "Possilar", "Rannumer", "Reddomer", "Remmisar", "Rennevel", "Revvodar", "Rillomer", "Rissadel",
+    "Rittoler", "Rivvimar", "Ronnasel", "Ruvvenar", "Sabbenor", "Seddasar", "Sennomar", "Settonar", "Sevvaner", "Simmuver", "Sirremer", "Sorraner",
+    "Suddimar", "Taddoner", "Tarruner", "Temmaver", "Tenniver", "Tessumar", "Thennosar", "Therrumar", "Thevvoner", "Thullosar", "Tivvidel", "Turriser",
+    "Ubbenor", "Ullovar", "Ummaler", "Ummidel", "Unnumer", "Urromar", "Ussetar", "Uttavel", "Uttusar", "Uvvaner", "Uvvosel", "Vaddiser",
+    "Vannosar", "Varrimel", "Vavvoner", "Veddoler", "Vellomer", "Vennidar", "Viddumel", "Vimmelar", "Vissudar", "Vorriser", "Vossiner", "Vunnemer",
+    "Vurrelar", "Warridel", "Wennolar", "Wessiver", "Wirrilar", "Wissomel", "Yunnodar"
+  ]
+}
