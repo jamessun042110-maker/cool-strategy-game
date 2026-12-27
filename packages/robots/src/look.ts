@@ -1,5 +1,5 @@
 /** What a robot sees: its View, and short questions about it. Nothing here looks anywhere else, so no robot knows more than a player could. */
-import type { Act, Dice, Form, Int, KnownPlace, Minute, PersonId, PlaceId, PowerId, Verb, View } from '@holds/contracts';
+import type { Act, Aim, Dice, Form, Int, KnownPlace, Minute, PersonId, PlaceId, PowerId, Verb, View } from '@holds/contracts';
 import { DAY } from './campaign.ts';
 import { fit, type Idea } from './hands.ts';
 
@@ -29,6 +29,8 @@ export class Look {
   /** The place I stand in, or null on the road. */
   readonly here: PlaceId | null;
   readonly power: PowerId | null;
+  /** If nothing else is done, it waits until then at the longest. */
+  until: Minute | undefined;
   private readonly never: readonly Never[];
   constructor(v: View, dice: Dice, mem: Memory, never: readonly Never[] = []) {
     this.never = never;
@@ -41,6 +43,9 @@ export class Look {
     this.power = v.powers.find((p) => p.head === this.me)?.id ?? null;
   }
 
+  /** The same View for another habit in the same head, which remembers for itself. */
+  as(mem: Memory): Look { return new Look(this.v, this.dice, mem, this.never); }
+
   // ---------------------------------------------------------------- doing
 
   /** The first form that covers the idea, filled in. Null if there is none, so that ideas can be tried one after the other. */
@@ -50,8 +55,11 @@ export class Look {
   }
   fit(f: Form, idea: Idea): Act | null {
     const act = fit(f, idea, this.me, this.now);
-    return act && !this.never.some((n) => n(act, this)) ? act : null;
+    return act && this.isWilling(act) ? act : null;
   }
+  private isWilling(a: Act): boolean { return !this.never.some((n) => n(a, this)); }
+  /** Whether marching out for this would be against its nature. */
+  wouldGo(aim: Aim): boolean { return this.isWilling({ by: this.me, verb: 'go', to: [], venue: 'road', at: this.seat ?? 'l:nowhere', before: [], about: null, say: { aim } as Act['say'], give: [], want: [], until: null }); }
   /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
   again(): Act | null {
     const kept = this.v.can.find((x) => !x.blocked && (x as { again?: Act }).again) as { again?: Act } | undefined;
@@ -64,10 +72,10 @@ export class Look {
     if (!act) throw new Error('Nobody can wait here.');
     return act;
   }
+  isDue(days: Int, key: string): boolean { const last = this.mem.last.get(key); return last === undefined || this.now >= last + days * DAY; }
   /** At most once in so many days. It counts only if it could be done. */
   every(days: Int, key: string, act: () => Act | null): Act | null {
-    const last = this.mem.last.get(key);
-    if (last !== undefined && this.now < last + days * DAY) return null;
+    if (!this.isDue(days, key)) return null;
     const done = act();
     if (done) this.did(key);
     return done;

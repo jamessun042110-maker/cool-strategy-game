@@ -16,6 +16,8 @@ export interface Player {
   /** Duties that it leaves undone, and acts that it never does, because they would undo the habit. */
   without?: readonly Duty[];
   never?: readonly Never[];
+  /** What its habit needs besides, to come into its own. A lent habit comes without it. */
+  alone?: Habit;
   make(): Robot;
 }
 /** `did`: the act as the game took it down. A screen knows it too, and whoever wants to go on with something that was interrupted sends in the same act again. */

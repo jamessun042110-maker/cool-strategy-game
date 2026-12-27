@@ -14,5 +14,8 @@ export const player = plays('copycat', "repeats a winner's acts from another wor
     const act = again(l, steps[n]!);
     if (act) return act;
   }
+  // On the same days as the winner, and not whenever somebody happens to come.
+  const then = steps[l.times('step')];
+  if (then) l.until = then.day * DAY;
   return null;
 }, { without: ['home'] });

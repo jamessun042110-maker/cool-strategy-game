@@ -2,7 +2,7 @@
 import { readdirSync } from 'node:fs';
 import type { Aim, PersonId } from '@holds/contracts';
 import { DAY } from './campaign.ts';
-import { plays, type Habit } from './habit.ts';
+import { both, plays, type Habit } from './habit.ts';
 import type { Look, Never } from './look.ts';
 import type { Player } from './player.ts';
 
@@ -41,7 +41,7 @@ const UNDER: Record<string, { says: string; more?: Habit; never?: Never }> = {
   peaceful: { says: 'never attacks', never: (a) => ATTACKS.includes(a.say?.aim as Aim) },
 };
 
-/** "attentive", "attentive+asks-alone" (with one habit more, which comes first), or "attentive/peaceful". */
+/** "attentive", "attentive+asks-alone" (with one habit more), or "attentive/peaceful". */
 const parts = (id: string): { base: string; more?: string; under?: string } => {
   const [base, more] = id.split('+') as [string, string?], [name, under] = base.split('/') as [string, string?];
   return { base: name, ...(more ? { more } : {}), ...(under ? { under } : {}) };
@@ -57,7 +57,8 @@ export async function playerCalled(id: string): Promise<Player> {
   if (!more && !under) return found;
   const rule = under ? UNDER[under]! : null, own = found.habit;
   if (!own || (extra && !extra.habit)) throw new Error(`"${id}" cannot be put together, because one of the two is no habit.`);
-  return plays(id, `${found.says}, and ${extra?.says ?? rule!.says}`, (l) => extra?.habit?.(l) ?? own(l) ?? rule?.more?.(l) ?? null, {
+  return plays(id, `${found.says}, and ${extra?.says ?? rule!.says}`, extra?.habit ? both(own, extra.habit) : (l) => own(l) ?? rule?.more?.(l) ?? null, {
     without: [...(found.without ?? []), ...(extra?.without ?? [])], never: [...(found.never ?? []), ...(extra?.never ?? []), ...(rule?.never ? [rule.never] : [])],
+    ...(found.alone ? { alone: found.alone } : {}),
   });
 }
