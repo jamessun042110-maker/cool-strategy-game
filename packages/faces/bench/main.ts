@@ -11,7 +11,7 @@ const rest: Bearing = { pose: 'still', at: null, tired: 0, hands: null };
 const face = (seed: number, more: Partial<Face> = {}): Face => ({
   id: `p:${seed}`, name: `${seed}`, they: (seed * 7) % 13 < 7 ? 'he' : 'she', seed, age: 19 + ((seed * 37) % 52), people: PEOPLES[(seed * 5) % 6]!, bearing: rest, wears: [], ...more,
 });
-interface Cell { face: Face; look?: number | null; venue?: 'hall' | 'table'; w?: number; h?: number; note?: string }
+interface Cell { face: Face; look?: number | null; venue?: 'hall' | 'table' | 'road'; w?: number; h?: number; note?: string }
 
 const NAMES = ['Teske', 'Marroc', 'Nessit', 'Oddoc', 'Bannet', 'Harl', 'Ilmo', 'Sarne', 'Drusk', 'Ulpet', 'Hesk', 'Wenna'];
 /** Twelve people as the game would deal them: chance decides everything but the head. */
@@ -52,6 +52,8 @@ if (page === 'skins') {
 }
 if (page === 'ages') sheet([0, 1, 2].flatMap((k) => [8, 14, 22, 35, 47, 60, 78].map((age) => ({ face: face(from + k, { age }) }))), 7);
 if (page === 'wears') sheet(['cloak', 'keys', 'mourning thread', 'tally cord', 'shrine key', 'horse bridle', 'scale coat', 'scar', 'lamp', 'lamp'].map((what, i) => ({ face: face(from + i, { wears: [{ what, from: 'p:you' }] }) })), 5);
+// Everything one can have on one's head, seen from the front and from the side: felt on the road, cloths in the hall.
+if (page === 'covers') sheet([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [null, i % 2 ? 0.17 : 0.5].map((look) => ({ face: face(from + i * 5, { they: i % 3 ? 'she' : 'he', people: i < 4 ? 'n:river' : PEOPLES[i % 6]!, wears: i < 4 ? [] : [{ what: 'headcloth', from: null }], bearing: { ...rest, ...(look && { pose: 'looking-at', at: 'p:x' }) } }), look, venue: i < 4 ? 'road' as const : 'hall' as const }))), 8);
 if (page === 'poses') sheet(POSES.map((pose) => ({ face: face(from + 6, { bearing: { ...rest, pose } }), look: pose === 'looking-at' ? 0.7 : null, venue: 'table' as const })), 8);
 if (page === 'habits') sheet([from, from + 1].flatMap((s) => HABITS.map((habit, i) => ({ face: face(s, { bearing: { ...rest, habit } }), venue: i > 3 ? 'table' as const : 'hall' as const }))), 8);
 if (page === 'close') sheet([0, 1, 2].map((i) => ({ face: face(from + i, { bearing: { ...rest, habit: 'sleeves-up' } }), venue: 'table' as const })), 3, 420, 440);
@@ -64,6 +66,14 @@ if (page === 'hands') {
 if (page === 'table') {
   const at = Number(ask.get('at') ?? 4), who = (ask.get('who') ?? '0,2,6').split(',').map(Number);
   sheet(row((i) => (who.includes(i) ? { look: (at - i) / 6, bearing: { ...rest, pose: 'looking-at', at: 'p:x' } } : { look: null, bearing: rest })), 7);
+}
+// The seven of docs/taste/look-test.md, for the picture that strangers judge.
+if (page === 'cast') {
+  const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears, bearing: { ...rest, ...bearing } }), look });
+  sheet([
+    seat(158, 'she', 59, 'n:twice-housed', { pose: 'looking-at', at: 'p:5' }, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', {}, null, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', { pose: 'looking-at', at: 'p:5' }, 2 / 6),
+    seat(180, 'he', 74, 'n:river', { pose: 'eyes-shut' }), seat(182, 'he', 22, 'n:salt', { pose: 'looking-down' }), seat(3796, 'he', 50, 'n:salt', { pose: 'looking-at', at: 'p:5' }, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
+  ], 7);
 }
 // For strangers. `to`: whom each of the seven looks at, 1 to 7, 0 for the player.
 if (page === 'seats') {
@@ -81,7 +91,7 @@ if (page === 'stool') { const c = document.body.appendChild(document.createEleme
 if (page === 'live') Array.from({ length: 7 }, (_, i) => {
   const c = document.body.appendChild(document.createElement('canvas')), open = openFace(c);
   c.style.cssText = `width:${size}px;height:${(size * 248) / 170}px`;
-  const show = (pose: Bearing['pose']): void => open.show(face(from + i, { bearing: { ...rest, pose } }), { w: size, h: (size * 248) / 170, venue: 'hall', look: null, still: false });
+  const show = (pose: Bearing['pose']): void => open.show(face(from + i, { bearing: { ...rest, pose } }), { w: size, h: (size * 248) / 170, venue: 'hall', look: null, still: false, quiet: ask.has('quiet'), done: () => { c.dataset.ready = `${Math.round(performance.now())}`; } });
   show('still');
   c.onclick = () => show(POSES[Math.floor(performance.now()) % 9]!);
 });
