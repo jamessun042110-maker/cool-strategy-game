@@ -52,7 +52,12 @@ export function deedsIn(f: Fact, s: S): Named {
 }
 
 const idOf = (l: VoiceLine): string => `${l.key}#${hash(l.text).toString(36)}`;
-export interface ByNames { call(c: C, tune: Tune): void; of(who: PersonId, s: S): Line[] }
+export interface ByNames {
+  call(c: C, tune: Tune): void;
+  of(who: PersonId, s: S): Line[];
+  /** What that people calls them, if it has a name for them. */
+  among(people: PeopleId, who: PersonId, s: S): string | null;
+}
 export function byNames(lines: readonly VoiceLine[], words: Captions): ByNames {
   const all = lines.filter((l) => l.key.startsWith('byname.')), one = new Map(all.map((l) => [idOf(l), l]));
   const fill = (l: VoiceLine, slots: Record<string, string>): string => l.text.replace(/\{(\w+)\}/g, (gap, slot: string) => slots[slot] ?? gap);
@@ -88,6 +93,10 @@ export function byNames(lines: readonly VoiceLine[], words: Captions): ByNames {
           mine.byNames.push({ who, people, ...found, from: f.id, told });
         }
       }
+    },
+    among(people, who, s) {
+      const x = s.slices.chronicle.byNames.find((b) => b.who === who && b.people === people), l = x && one.get(x.line);
+      return l ? fill(l, x.slots ?? {}) : null;
     },
     /** `who` in the line is somebody of that people from whom the leader could have it. */
     of(who, s) {

@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { EndScene, Kernel, Minute, PersonId, PlaceId, Stance, State } from '@holds/contracts';
+import type { Act, EndScene, Kernel, Kit, Minute, PersonId, PlaceId, Stance, State } from '@holds/contracts';
 import { copy } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { gesture, sewable, visitors } from '../src/end.ts';
-import { AWAY, bench, DAY, YOU, type Bench } from './bench.ts';
+import { act, AWAY, bench, content, DAY, grain, tune, YOU, type Bench } from './bench.ts';
 import { Reign, withVoice } from './reign.ts';
 
 const YEAR = 360 * DAY, [KIT, MARSH, FORD] = AWAY as [PersonId, PersonId, PersonId];
@@ -57,10 +57,10 @@ describe('the end of a played reign', () => {
   let k: Kernel, dying: State;
   beforeAll(() => {
     k = withVoice({ instead: { chronicle: make } });
-    const begun = new Reign(k, 5), form = begun.view.can.find((f) => f.verb === 'promise')!, [first, second] = form.to;
+    const begun = new Reign(k, 5), form = begun.view.can.find((f) => f.verb === 'promise')!, [first] = form.to;
     begun.play(form, { to: [first!], give: [{ that: 'gets', who: first!, what: 's:grain', n: 60 }], ...(form.aims[0] && { say: { aim: form.aims[0], about: null, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] } }) });
-    // The stub's Court lets nobody listen, so somebody is put beside them.
-    Object.values(begun.s.slices.court.vows)[0]!.heard.push(second!);
+    // Nobody asks the first question yet, so the promise is made into the answer.
+    Object.values(begun.s.slices.court.vows)[0]!.words.about = 'f:what-for';
     const r = begun.random(150), q = r.s.slices.time.queue, last = q.findIndex((x) => 'due' in x.what && x.what.due.what === 'body.leader');
     // The day on which the stub lets the leader die is brought forward to the next one.
     const [due] = q.splice(last, 1), at = r.now + DAY;
@@ -120,6 +120,11 @@ describe('the end of a played reign', () => {
     expect(r.view.hem[0]!.caption).toMatchObject({ text: '', key: 'caption.unpicked' });
     expect(r.view.hem.filter((p) => p.caption.text === '')).toHaveLength(1);
   }, 60_000);
+  it('sews what the leader came for even if the end comes on the same day', () => {
+    const b = bench(), v = b.vow(act('promise', YOU, [KIT], { about: 'f:what-for' as Act['about'], give: [grain(60, KIT)] })), said = b.fact('vow.made', { vow: v.id }, { by: YOU, who: [KIT], act: v.words }), kept = b.fact('vow.kept', { vow: v.id }, { by: YOU, who: [KIT] });
+    make({ content, tune } as unknown as Kit).system.hear!(b.fact('person.died', { of: 'illness', old: false } as never, { who: [YOU] }), b.c);
+    expect(b.mine.pictures).toMatchObject([{ shows: 'what-for', behind: [said.id, kept.id] }]);
+  });
   it('goes on by itself if the leader leaves no words, and the old woman finds some', () => {
     const r = new Reign(k, 5, copy(dying)), many = r.view.hem.length;
     next(r);

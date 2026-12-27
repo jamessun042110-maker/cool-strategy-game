@@ -1,13 +1,15 @@
 /** The words under a picture. They stand in content/lines/captions. Here one is chosen that is true of this deed, and that fits. */
 import type { Dice, Fact, Int, LineKey, PersonId, Ref, Said, VoiceLine } from '@holds/contracts';
-import { leaderOf, type C, type S, type Tone } from './look.ts';
+import { leaderOf, type C, type S, type Sewn, type Tone } from './look.ts';
 import { isHeavy, type Deed } from './deeds.ts';
 
 const LONG = 54, WIDE = 18, MANY = 3;
 /** `plain`: what was done, by whom and where, as flat as a tally. Without some of those nobody knows after three years what the hens and the soup were about. */
 interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone | 'plain'; mark: string | undefined }
+/** On whose cloth. Left out: the leader's own. `leader`: what the leader is called in that house, null for their name. */
+export interface Cloth { pictures: readonly Sewn[]; sewer: PersonId; leader: string | null }
 export interface Captions {
-  choose(d: Deed, tone: Tone, f: Fact, c: C): Said;
+  choose(d: Deed, tone: Tone, f: Fact, c: C, on?: Cloth): Said;
   /** The words as they were chosen, in capitals. */
   text(said: Said | undefined): string;
   name(ref: Ref, s: S): string | null;
@@ -58,29 +60,29 @@ export function captions(lines: readonly VoiceLine[]): Captions {
     const key = ref.startsWith('p:') ? (court.people[id] as { name: LineKey } | undefined)?.name : ref.startsWith('l:') ? (land.places[id] as { name: LineKey } | undefined)?.name : (rivals.powers[id] as { name: LineKey } | undefined)?.name;
     return key ? called(key) : null;
   }
-  const person = (who: PersonId | undefined, s: S): string | null => (!who ? null : who === leaderOf(s) ? words.get('caption.leader') ?? null : name(who, s));
 
-  function slotsOf(d: Deed, f: Fact, s: S): Record<string, string> {
+  function slotsOf(d: Deed, f: Fact, s: S, on: Cloth | undefined): Record<string, string> {
+    const person = (who: PersonId | undefined): string | null => (!who ? null : who !== leaderOf(s) ? name(who, s) : on ? on.leader ?? name(who, s) : words.get('caption.leader') ?? null);
     const month = Math.floor((((f.at % 518400) + 518400) % 518400) / 43200) + 1, all: Record<string, string | null | undefined> = {
-      a: person(d.cast[0], s), b: person(d.cast[1], s), c: person(d.cast[2], s), place: f.where ? name(f.where.split('/')[0] as Ref, s) : null,
+      a: person(d.cast[0]), b: person(d.cast[1]), c: person(d.cast[2]), place: f.where ? name(f.where.split('/')[0] as Ref, s) : null,
       n: d.n !== undefined && d.n > 1 ? spelled(d.n) : null, m: d.m !== undefined && d.m > 1 ? spelled(d.m) : null, month: words.get(`month.${month}`),
     };
     return Object.fromEntries(Object.entries(all).filter((x): x is [string, string] => !!x[1]));
   }
 
   /** The first of the heaviest deeds is said plainly. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others. */
-  function choose(d: Deed, tone: Tone, f: Fact, c: C): Said {
-    const slots = slotsOf(d, f, c.s), used = new Set(c.mine.pictures.map((p) => p.said?.key)), last = c.mine.pictures.at(-1)?.said, dice: Dice = c.dice;
+  function choose(d: Deed, tone: Tone, f: Fact, c: C, on?: Cloth): Said {
+    const { pictures, sewer } = on ?? c.mine, slots = slotsOf(d, f, c.s, on), used = new Set(pictures.map((p) => p.said?.key)), last = pictures.at(-1)?.said, dice: Dice = c.dice;
     const did: (string | undefined)[] = [f.kind, f.act?.verb];
     const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && (!x.mark || d.marks.includes(x.mark))
       && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)));
     const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Caption['tone']): Caption[] => can.filter((x) => x.tone === t);
     const short = (all: Caption[]): Caption[] => { const one = isTwo(text(last)) ? all.filter((x) => !isTwo(x.line.text)) : all; return one.length > 0 ? one : all; };
     const plain = fresh(of('plain')), hers = [fresh(of(tone)), fresh(of('flat')), of(tone), of('flat')].find((all) => all.length > 0) ?? [];
-    const from = isHeavy(d.shows) && plain.length > 0 && !c.mine.pictures.some((p) => p.shows === d.shows) ? plain : short([...hers, ...plain]);
+    const from = isHeavy(d.shows) && plain.length > 0 && !pictures.some((p) => p.shows === d.shows) ? plain : short([...hers, ...plain]);
     const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + (y.mark ? 2 : 0) + y.line.slots.length).fill(y)), 'caption', f.id) : null;
     const { now } = c.s.slices.time;
-    return { at: now, who: c.mine.sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };
+    return { at: now, who: sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };
   }
   const text: Captions['text'] = (said) => { const x = said && one.get(said.key); return x ? fill(x.line.text, said.slots) : said?.slots['words'] ?? ''; };
   return { choose, text, name };
