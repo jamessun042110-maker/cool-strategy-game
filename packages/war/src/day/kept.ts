@@ -28,6 +28,12 @@ export interface Between extends Omit<Fight, 'field'>, Ground {
   untold: Made[];
   /** The part the player stood in has broken, and there is one breath to choose. `end`: the day ended with it. */
   caught: { part: Part; end: Breath['end'] } | null;
+  /** The evening: at whose fires the player sat, whether they walked the ground, who dug, whom they wrote to on the other side, and why nobody can go back. */
+  sat: Part | null;
+  walked: boolean;
+  dug: Part | null;
+  asked: PersonId[];
+  shut: 'roads' | 'bread' | null;
   /** The part in which the player slept, and whether the men have stood once more for them today. */
   slept: Part | null;
   held: boolean;

@@ -1,5 +1,5 @@
 /** A place that is shut in: who holds the ring, what is still inside, who might open, and the morning on which it is over. War.md, section 13. */
-import type { Act, Band, Fact, FactId, Form, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
+import type { Act, Band, Fact, FactId, Form, Goal, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
 import { friendsOf } from './call.ts';
 import { flee } from './day/end.ts';
 import { inBattle, meets } from './day/field.ts';
@@ -128,6 +128,19 @@ export function can(who: PersonId, c: C): Form[] {
   const mine = friendsOf(own.id, c), bands = bandsOf(c, (b) => standsAt(b) === at && mine.includes(b.of)).map((b) => b.id);
   if (bands.length === 0 || (x && x.by !== own.id && p.answersTo !== own.id) || (p.answersTo !== null && p.answersTo !== own.id && mine.includes(p.answersTo))) return [];
   return [form({ verb: 'go', at, venue: 'road', about: [at], aims: ['take'], parts: p.answersTo === own.id ? ['aim', 'about', 'means'] : ['aim', 'about', 'by', 'means'], means: { stock: {}, bands, people: [] } })];
+}
+/** Whoever rules a place that is shut in, and is in there, can set the measure of bread: half of it lasts twice as long. */
+export function rations(who: PersonId, c: C): Form[] {
+  const own = powerOf(who, c.s), at = placeOf(who, c.s), x = siegeAt(at, c), p = at && placeAt(at, c.s), talk = who === leaderOf(c.s) ? c.s.slices.affairs.meeting : null;
+  if (!own || !x || !p || p.answersTo !== own.id) return [];
+  const to = [...new Set([p.holder, p.voice, ...garrison(p, c).map((b) => b.captain)])].filter((q): q is PersonId => q !== who && isFree(q, c.s) && placeOf(q, c.s) === p.id && (!talk || talk.who.includes(q)));
+  return to.length > 0 ? [form({ verb: 'order', at: talk?.at ?? p.id, venue: talk?.venue ?? 'table', to, about: ['s:grain'], aims: ['feed'], parts: ['about'], goals: { want: [HALF(p.id, x.halfRations)] } })] : [];
+}
+/** "Half of the bread is held back." The same with `not`: nobody holds anything back any more. */
+const HALF = (at: PlaceId, not: boolean): Goal => ({ that: 'holds', who: at, what: 's:grain', ...(not ? { not: true as const } : {}) });
+export function measured(f: Fact, c: C): void {
+  const a = f.act, g = a?.verb === 'order' && a.say?.aim === 'feed' ? a.want.find((y) => y.that === 'holds' && y.what === 's:grain') : undefined, x = g?.who.startsWith('l:') ? siegeAt(g.who as PlaceId, c) : null;
+  if (a && g && x && placeAt(x.at, c.s)?.answersTo === powerOf(a.by, c.s)?.id) x.halfRations = !g.not;
 }
 /** Somebody has won a day before the walls. If the ring was theirs it stays, unless the place is theirs now. */
 export function after(at: PlaceId, winner: PowerId | null, took: boolean, c: C): void {

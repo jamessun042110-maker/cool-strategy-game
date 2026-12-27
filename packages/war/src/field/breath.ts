@@ -41,6 +41,8 @@ function join(fight: Fight, side: Side, part: Front): void {
   if (inLine(p)) {
     p.men += from.men;
     p.bands.push(...from.bands);
+    // Whoever rules somewhere and stands there in person has the word for both.
+    if (from.captain && from.captain !== leads[side] && standardOf(f, from.captain)) p.captain = from.captain;
     const by = (fight.shaken[side].includes(part) ? 1 : 0) + (p.memo.helpBy === null ? 0 : 1);
     if (by > 0) heart.push({ side, part, by });
     p.memo.helpBy = null;

@@ -8,10 +8,11 @@ import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { burns } from './day/end.ts';
 import { briefed, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
+import { tempted, walks } from './day/eve.ts';
 import { ends } from './over.ts';
 import { can as canPay, payday, pays, sized } from './pay.ts';
 import { came, heirs, leads, setOut, sight, sighted } from './road.ts';
-import { begins, can as canSiege, dated, fifth, offered, sallies, siegeAt } from './siege.ts';
+import { begins, can as canSiege, dated, fifth, measured, offered, rations, sallies, siegeAt } from './siege.ts';
 import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 const GUARD = 7;
@@ -78,11 +79,12 @@ export const make: Make<'war'> = () => ({
         case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': heirs(f.who, c); return nothing(c);
-        case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
+        case 'order.given': measured(f, c); if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
         case 'vow.made': return also(settles(f, c), deal(f, c));
-        case 'answered': return deal(f, c);
+        case 'answered': return also(deal(f, c), tempted(f, c));
+        case 'order.done': return walks(f, c);
         case 'war.over': return overWith(f, c);
         case 'field.won': return rescues(f.where, f.data.of, f.by, [f.id], c);
         case 'gate.opened': { const of = f.by && under(f.by, c.s); return of ? rescues(f.where, of, f.by, [f.id], c) : nothing(c); }
@@ -105,6 +107,6 @@ export const make: Make<'war'> = () => ({
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...canPay(who, c), ...canFree(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...rations(who, c), ...canPay(who, c), ...canFree(who, c)],
   },
 });

@@ -2,13 +2,14 @@
 import type { Act, Band, BandId, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
 import { facing, inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
-  act, also, bandsOf, base, BREATH, type C, charge, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, present, say, seatOf, standsAt, why,
+  act, also, bandsOf, base, BREATH, type C, charge, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, why,
 } from '../world.ts';
-import { home } from '../road.ts';
+import { friendsOf } from '../call.ts';
 import { secretly } from '../siege.ts';
 import { hour, starts } from './after.ts';
 import { asksOf, captainsOf, type Step, step } from './breaths.ts';
 import { falls, over, raided, refusal, taken } from './end.ts';
+import { closed, digs, plans, refuses, sits } from './eve.ts';
 import { fieldOf, hostAt, word } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
 
@@ -21,8 +22,13 @@ const howIs = (m: Meets, c: C): Ground['how'] => {
 };
 const meetsOf = (d: Json): Meets => d as unknown as Meets;
 const hostsOf = (m: Meets, c: C): [Host, Host] => [hostAt(0, m.sides[0], m, c, m.sides[1]), hostAt(1, m.sides[1], m, c, m.sides[0])];
-/** Whether the leader stands there and one of the sides is theirs. */
-const attended = (m: Meets, c: C): boolean => { const me = leaderOf(c.s); return m.how !== 'raid' && isFree(me, c.s) && placeOf(me, c.s) === m.at && m.sides.some((w) => c.s.slices.rivals.powers[w]?.head === me); };
+/** Whether the leader stands there, with one of the sides theirs, or with men of their own in somebody else's line. */
+function attended(m: Meets, c: C): boolean {
+  const me = leaderOf(c.s), own = powerOf(me, c.s)?.id;
+  if (m.how === 'raid' || !own || !isFree(me, c.s) || placeOf(me, c.s) !== m.at) return false;
+  return m.sides.includes(own) || (m.sides.some((w) => friendsOf(w, c).includes(own)) && bandsOf(c, (b) => b.of === own && standsAt(b) === m.at).length > 0);
+}
+const sideFor = (field: Fought, c: C): Side => sideOf(field, betweenOf(field)!.leads, leaderOf(c.s)) ?? 0;
 
 /** Two sides stand at one place. They fight in the morning, and a raid does not wait for it. */
 export function meets(m: Meets, c: C): Out {
@@ -34,7 +40,10 @@ export function meets(m: Meets, c: C): Out {
 }
 /** Two hosts lie at one place, and there is time until the morning. */
 export function evening(m: Meets, c: C): Out {
-  if (attended(m, c) && !c.mine.field) c.mine.field = fieldOf(m, hostsOf(m, c), c);
+  if (attended(m, c) && !c.mine.field) {
+    const field = fieldOf(m, hostsOf(m, c), c), b = betweenOf(field);
+    if (field && b && standardOf(field, leaderOf(c.s))) { b.shut = closed(field, b, c); c.mine.field = field; }
+  }
   return nothing(c);
 }
 const WAITS: readonly string[] = ['field.dawn', 'field.far'];
@@ -50,13 +59,13 @@ export function dawn(m: Meets, c: C): Out {
   if (opened) { if (c.mine.field?.at === m.at) c.mine.field = null; return opened; }
   const { now } = c.s.slices.time, hosts = hostsOf(m, c), fresh = fieldOf(m, hosts, c), old = c.mine.field as Fought | null, mine = old && betweenOf(old)?.phase === 'eve' && old.at === m.at ? old : null;
   if (!fresh) { if (mine) c.mine.field = null; return gone(m, hosts, c); }
-  if (!attended(m, c) || (old && !mine)) {
+  if (!attended(m, c) || !standardOf(fresh, leaderOf(c.s)) || (old && !mine)) {
     if (mine) c.mine.field = null;
     return { ...nothing(c), dues: [due('field.far', now + BREATH * through(fresh, c).breath, m as unknown as Json)] };
   }
-  const me = leaderOf(c.s), side: Side = c.s.slices.rivals.powers[m.sides[0]]?.head === me ? 0 : 1, field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
+  const me = leaderOf(c.s), side = sideFor(fresh, c), field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
   b.phase = 'day';
-  b.slept = mine ? standardOf(field, me)?.part ?? null : null;
+  b.slept = mine ? betweenOf(mine)!.sat ?? standardOf(field, me)?.part ?? null : null;
   c.mine.field = field;
   return { ...nothing(c), dues: [due('field.breath', now + BREATH, m.at)] };
 }
@@ -78,7 +87,8 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
     p.state = p.men > 0 ? 'line' : 'spent';
     if (p.nerve === 0 && p.men > 0) p.nerve = Math.min(...late.map((id) => PARTS.find((q) => now[q].bands.includes(id))).map((q) => (q ? now[q].nerve : 3)));
     p.told ??= sentence('hold');
-    p.ground = now[part].ground;
+    // What somebody has dug in the night, or chosen by daylight, stays theirs.
+    if (!betweenOf(old)!.walked && betweenOf(old)!.dug === null) p.ground = now[part].ground;
   }
   const own = old.standards.filter((x) => sideOf(old, betweenOf(old)!.leads, x.who) === side), theirs = fresh.standards.filter((x) => sideOf(fresh, betweenOf(fresh)!.leads, x.who) !== side);
   return { ...fresh, parts: side === 0 ? [mine, fresh.parts[1]] : [fresh.parts[0], mine], standards: [...own, ...theirs] };
@@ -118,8 +128,8 @@ export function next(c: C): Out {
   const on = (facts: Made[]): Out => ({ ...nothing(c), facts, dues: [due('field.breath', c.s.slices.time.now + BREATH, b.at)] });
   const done = (holds: Side | null, facts: Made[]): Out => { c.mine.field = null; return over(field, b, holds, facts, c); };
   if (b.phase === 'after') { const facts = hour(field, c); return b.after!.over ? done(b.after!.holds, facts) : on(facts); }
-  const side = b.leads.indexOf(me) as Side | -1, ends = (holds: Side | null, facts: Made[]): Out => (holds !== null && side !== -1 && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
-  if (b.caught && side !== -1) {
+  const side = sideOf(field, b.leads, me), ends = (holds: Side | null, facts: Made[]): Out => (holds !== null && side !== null && b.leads[side] === me && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
+  if (b.caught && side !== null) {
     const { part, end } = b.caught, a = b.acts.find((x) => x.by === me), p = field.parts[side][part];
     b.caught = null;
     if (a && a.verb !== 'stand' && a.verb !== 'yield') { if (end) return ends(end.holds, []); } else if (a?.verb !== 'yield' && stays3(field, side, part, c)) {
@@ -131,7 +141,7 @@ export function next(c: C): Out {
   }
   const at = standardOf(field, me)?.part ?? null, { out, facts } = step(c, field, b, asksOf(c, b.how));
   const all: Made[] = [{ ...here(c.s, b.at, null, b.cause), kind: 'field.breath', data: { breath: field.breath } }, ...facts];
-  if (side !== -1 && at && at !== 'reserve' && b.how !== 'raid' && out.went.some((x) => x.side === side && x.part === at && x.how === 'broken')) {
+  if (side !== null && at && at !== 'reserve' && b.how !== 'raid' && out.went.some((x) => x.side === side && x.part === at && x.how === 'broken')) {
     b.caught = { part: at, end: out.end };
     return on([...all, ...warned(field, side, at, all.length - 1, c)]);
   }
@@ -171,38 +181,8 @@ export function said(a: Act, c: C): Out {
   const about = a.verb === 'send-rider' || (a.verb === 'shout' && b.phase === 'eve') ? partOf(a.about) ?? PARTS.find((p) => a.to.includes(field.parts[side][p].captain ?? 'p:')) ?? null : partOf(a.about);
   const clear: Act = { ...a, about: about && `x:${about}` };
   if (b.phase === 'eve' && a.verb === 'break-off') return refuses(field, b, side, a, c);
-  if (b.phase === 'eve') plans(field, side, clear); else b.acts.push(b.phase === 'after' ? a : clear);
+  if (b.phase === 'eve') { if (a.verb === 'stand') sits(field, b, side, about); else if (a.say?.aim === 'build') digs(field, b, side, about); else plans(field, side, clear); } else b.acts.push(b.phase === 'after' ? a : clear);
   return nothing(c);
-}
-/** Going back before anybody has touched anybody. It costs the way, and both hosts have seen it. */
-function refuses(field: Field, b: Between, side: Side, a: Act, c: C): Out {
-  const out = nothing(c), to = placeAt((a.about ?? 'l:') as PlaceId, c.s)?.id ?? null;
-  out.facts.push({ ...here(c.s, b.at, a.by, b.cause, { act: a, who: captainsOf(field, side).filter((x) => x !== a.by) }), kind: 'field.refused', data: null });
-  out.acts.push(...home(b.bands[side].flatMap((id) => c.mine.bands[id] ?? []), c, [], b.at));
-  const lead = b.bands[side].filter((id) => c.mine.bands[id]?.captain === a.by);
-  if (to) out.acts.push(act({ by: a.by, verb: 'go', venue: 'road', at: to, about: to, say: say({ aim: 'come-back', about: to, at: to, means: { stock: {}, bands: lead, people: [] } }) }));
-  c.mine.field = null;
-  return out;
-}
-/** The council at nightfall: who stands where, with which sentence, and where your standard will be. */
-function plans(field: Field, side: Side, a: Act): void {
-  const parts = field.parts[side], to = partOf(a.about), standard = standardOf(field, a.by);
-  if (a.verb === 'ride' && standard && to) {
-    if (standard.part) { const p = parts[standard.part]; if (p.memo.stood) { p.memo.stood = false; p.nerve = Math.max(2, p.nerve - 1); } }
-    standard.part = to;
-    const p = parts[to];
-    if (inLine(p) && !p.memo.stood) { p.memo.stood = true; p.nerve = Math.min(5, p.nerve + 1); }
-  }
-  if (a.verb !== 'shout' || !to) return;
-  const from = PARTS.find((p) => a.to.includes(parts[p].captain ?? 'p:'));
-  if (from && from !== to && !(isSmall(field) && isFront(to) && to !== 'middle')) {
-    const [x, y] = [parts[from], parts[to]], ground = [x.ground, y.ground], stood = [x.memo.stood, y.memo.stood];
-    parts[from] = y;
-    parts[to] = x;
-    [parts[from].ground, parts[to].ground] = ground as [Int, Int];
-    [parts[from].memo.stood, parts[to].memo.stood] = stood as [boolean, boolean];
-  }
-  if (a.say) parts[to].told = a.say;
 }
 /** A sentence given in an open talk, with a clause more than the council has time for. */
 export function briefed(who: readonly PersonId[], told: Sentence, c: C): void {

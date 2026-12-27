@@ -1,0 +1,110 @@
+/** The evening before a battle: fires, ground, a ditch, a letter to the other side, and a way back that is shut. */
+import type { Decision, FieldPart, Form, Make, Part, PersonId, PlaceId } from '@holds/contracts';
+import { stubs } from '@holds/stubs';
+import { describe, expect, it } from 'vitest';
+import { betweenOf } from '../src/day/kept.ts';
+import { make } from '../src/system.ts';
+import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
+
+const HOME: PlaceId = 'l:two-ovens', MARSH: PlaceId = 'l:long-marsh', THEM = 'p:captain-grey-stairs' as PersonId, HEAD = 'p:head-grey-stairs' as PersonId;
+const minded = (does: Decision['does']): Make<'mind'> => (kit) => { const real = stubs.mind(kit); return { ...real, api: { ...real.api, decide: (who, asked, s) => { const d = real.api.decide(who, asked, s); return asked.say?.aim === 'leave' ? { ...d, does } : d; } } }; };
+/** Two hosts at the long marsh on one evening, and you with yours. */
+function evening(does: Decision['does'] = 'refuses', food = 10): Reign {
+  const r = new Reign(world({ instead: { mind: minded(does) } }));
+  r.until(3 * DAY + 600);
+  const { bands } = r.s.slices.war, { bodies } = r.s.slices.time;
+  for (const [who, at] of [[THEM, MARSH], [HEAD, MARSH]] as const) bodies[who]!.at = at;
+  bands['b:guard-you']!.men = 260; bands['b:guard-you']!.food = food * 260;
+  Object.assign(bands['b:guard-grey-stairs']!, { men: 240, at: MARSH, food: 2400 });
+  bands['b:hired' as never] = { ...bands['b:guard-grey-stairs']!, id: 'b:hired', captain: HEAD, men: 100, food: 1000, from: 'l:grey-stairs' } as never;
+  Object.assign(r.s.slices.land.places[MARSH]!, { answersTo: 'w:grey-stairs', wall: 0 });
+  r.do('go', { at: MARSH, say: say({ aim: 'take', about: MARSH, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => f.aims.includes('take'));
+  for (let i = 0; i < 40 && r.view.scene.kind !== 'field'; i++) r.do('wait', { until: r.now + 60 });
+  return r;
+}
+const mine = (r: Reign, p: Part = 'middle'): FieldPart => r.s.slices.war.field!.parts[betweenOf(r.s.slices.war.field)!.leads[0] === YOU ? 0 : 1][p];
+const offers = (r: Reign, fits: (f: Form) => boolean): boolean => r.view.can.some(fits);
+
+describe('The evening', () => {
+  it('finds you at a field before the morning', () => {
+    const r = evening();
+    expect(r.view.scene).toMatchObject({ kind: 'field', phase: 'eve' });
+  });
+  it('gives heart to one part, if you sit at its fires, and to one only', () => {
+    const r = evening(), before = mine(r).nerve;
+    r.do('stand', { about: 'x:middle' });
+    expect(mine(r).nerve).toBe(Math.min(5, before + 1));
+    expect(offers(r, (f) => f.verb === 'stand')).toBe(false);
+  });
+  it('lets one part dig: it stands as on a bank, tired', () => {
+    const r = evening(), before = mine(r).nerve;
+    r.do('shout', { about: 'x:middle', to: ['p:captain-you'], say: say({ aim: 'build', about: 'x:middle' }) }, (f) => f.aims.includes('build'));
+    expect(mine(r)).toMatchObject({ ground: 150, nerve: Math.max(2, before - 1) });
+    expect(mine(r).told!.aim).toBe('hold');
+    r.until((Math.floor(r.now / DAY) + 1) * DAY + 360);
+    expect(mine(r).ground).toBe(150);
+  });
+  it('shows you the ground, if you walk it', () => {
+    const r = evening();
+    r.do('go', { at: MARSH, about: null, say: say({ aim: 'find-out', about: 'x:middle' }) }, (f) => f.aims.includes('find-out') && f.about.includes('x:middle'));
+    r.until(r.now + 10);
+    expect(r.made('sign').filter((f) => f.data.line.startsWith('sign.ground.')).length).toBeGreaterThan(0);
+    expect(offers(r, (f) => f.verb === 'go' && f.about.includes('x:middle'))).toBe(false);
+  });
+  it('carries a letter to a captain of theirs, who goes in the night if he has a reason', () => {
+    for (const [does, men] of [['as-you-would', 100], ['refuses', 340]] as const) {
+      const r = evening(does);
+      expect(offers(r, (f) => f.verb === 'offer' && f.to.includes(THEM))).toBe(true);
+      r.do('offer', { to: [THEM], about: MARSH, say: say({ aim: 'leave', about: MARSH }) }, (f) => f.aims.includes('leave'));
+      r.until((Math.floor(r.now / DAY) + 1) * DAY + 365);
+      expect(Object.values(r.s.slices.war.bands).filter((b) => b.of === 'w:grey-stairs' && b.at === MARSH).reduce((n, b) => n + b.men, 0)).toBe(men);
+    }
+  });
+  it('has a way back, unless you would starve on it', () => {
+    const r = evening();
+    expect(r.form('break-off').blocked).toBeUndefined();
+    r.do('break-off', { about: HOME });
+    expect(r.made('field.refused')).toHaveLength(1);
+  });
+});
+
+describe('In somebody else\'s line', () => {
+  const KITCHEN: PlaceId = 'l:cold-kitchen', ACRE = 'p:holder-thin-acre' as PersonId;
+  /** He has called, and you have come and wait before the open place. On the fourth morning he sets out against it. */
+  const his: Make<'war'> = (kit) => {
+    const real = make(kit);
+    return { ...real, system: { ...real.system, due: (d, c) => {
+      const out = real.system.due(d, c);
+      if (d.what !== 'day' || Math.floor(c.s.slices.time.now / DAY) !== 4) return out;
+      return { ...out, acts: [...out.acts, { by: HEAD, verb: 'go', to: [], venue: 'road', at: KITCHEN, before: [], about: KITCHEN, say: say({ aim: 'take', about: KITCHEN, means: { stock: {}, bands: ['b:guard-grey-stairs'], people: [] } }), give: [], want: [], until: null, cause: [] }] };
+    } } };
+  };
+  function beside(): Reign {
+    const r = new Reign(world({ instead: { war: his } }));
+    r.until(2 * DAY);
+    r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
+    const f = r.made('war.called').at(-1)!, { war, land, time } = r.s.slices;
+    Object.assign(f, { by: HEAD, act: { ...f.act!, by: HEAD, to: [YOU] } });
+    war.calls = [{ fact: f.id, by: HEAD, say: f.act!.say!, answers: { [YOU]: 'full' } }];
+    Object.assign(war.bands['b:guard-grey-stairs']!, { men: 200, food: 4000 });
+    Object.assign(war.bands['b:guard-you']!, { men: 100, food: 2000, at: KITCHEN });
+    Object.assign(land.places[KITCHEN]!, { wall: 0, households: 200 });
+    for (const who of [YOU, 'p:captain-you' as PersonId]) time.bodies[who]!.at = KITCHEN;
+    for (let i = 0; i < 80 && r.view.scene.kind !== 'field'; i++) r.do('wait', { until: r.now + 240 });
+    return r;
+  }
+  it('you see your own part, and speak to your own men', () => {
+    const r = beside();
+    expect(r.view.scene).toMatchObject({ kind: 'field', phase: 'eve' });
+    expect(betweenOf(r.s.slices.war.field)!.leads[0]).toBe(HEAD);
+    r.until((Math.floor(r.now / DAY) + 1) * DAY + 360);
+    expect(r.view.scene).toMatchObject({ kind: 'field', phase: 'day' });
+    const own = r.view.can.filter((f) => f.verb === 'shout' || f.verb === 'stand' || f.verb === 'loose' || f.verb === 'send-rider').map((f) => f.verb);
+    expect(own).toEqual(['stand', 'shout']);
+    const part = (r.view.scene as { mine: Part }).mine;
+    r.do('shout', { about: `x:${part}`, say: say({ aim: 'come-back', about: `x:${part}` }) });
+    for (let i = 0; i < 14 && r.view.scene.kind === 'field'; i++) r.do(r.view.can.some((f) => f.verb === 'yield' && f.at === KITCHEN && r.view.scene.kind === 'field' && r.view.can.some((x) => x.verb === 'ride')) ? 'ride' : 'stand');
+    expect(r.view.scene.kind).not.toBe('field');
+    expect(r.made('field.won', 'field.lost').filter((f) => f.where === KITCHEN)[0]).toMatchObject({ by: HEAD });
+  });
+});
