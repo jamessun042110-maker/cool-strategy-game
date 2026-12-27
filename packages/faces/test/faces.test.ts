@@ -4,6 +4,7 @@ import type { Bearing, Face } from '@holds/contracts';
 import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
+import { WEARS, cuff, voyages } from '../../contracts/uses/faces.ts';
 
 const rest: Bearing = { pose: 'still', at: null, tired: 0, hands: null };
 const face = (seed: number, more: Partial<Face> = {}): Face => ({ id: `p:${seed}`, name: 'Somebody', they: 'he', seed, age: 34, people: 'n:river', bearing: rest, wears: [], ...more });
@@ -165,5 +166,10 @@ describe('faces', () => {
     expect(gold([], 0, 248)).toBe(0);
     expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
     expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
+  });
+  it('knows every word that it says it knows', () => {
+    const drawn = (wears: Face['wears']): string => JSON.stringify(portrait(face(1, { people: 'n:none', wears }), { ...seat, venue: 'road' }).stitches), bare = drawn([]);
+    expect([...WEARS, cuff(1), voyages(2)].filter((what) => drawn([{ what, from: null }]) === bare)).toEqual([]);
+    expect(drawn([{ what: 'a word nobody knows', from: null }])).toBe(bare);
   });
 });
