@@ -1,13 +1,14 @@
 [
-  {"key": "caption.refused-gift.flat", "text": "THE DOOR WAS HELD OPEN THE WHOLE TIME.", "when": {}, "slots": []},
-  {"key": "caption.refused-gift.flat", "text": "{a} GOT A STOOL TO SIT ON, AND A NO.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.flat", "text": "{b} TOOK NOTHING BUT A CUP OF WATER.", "when": {}, "slots": ["b"]},
-  {"key": "caption.refused-gift.flat.yours", "text": "{b} SAID NO AND ASKED ABOUT THE ROADS.", "when": {}, "slots": ["b"]},
-  {"key": "caption.refused-gift.flat.winter", "text": "{b} PUT MORE WOOD ON AND LET THE OFFER LIE.", "when": {}, "slots": ["b"]},
-  {"key": "caption.refused-gift.fond", "text": "{a} HAD PUT ON THE GOOD BOOTS TO ASK.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.fond", "text": "AFTER THE NO, {a} THANKED THEM FOR THE BEER.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.fond.again", "text": "{a} HAD HEARD A NO BEFORE AND STILL OFFERED.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.sour", "text": "{a} SAID TWICE WHAT IT WAS WORTH.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.sour", "text": "{a} DID NOT ASK WHAT WAS NEEDED.", "when": {}, "slots": ["a"]},
-  {"key": "caption.refused-gift.sour.you", "text": "THE COOK HAD TOLD {a} IT WOULD BE NO.", "when": {}, "slots": ["a"]}
+  {"key":"caption.refused-gift.plain","text":"{b} WANTED NOTHING FROM {a}.","when":{},"slots":["b","a"]},
+  {"key":"caption.refused-gift.flat","text":"THE DOOR WAS HELD OPEN THE WHOLE TIME.","when":{},"slots":[]},
+  {"key":"caption.refused-gift.flat","text":"{a} GOT A STOOL TO SIT ON, AND A NO.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.flat","text":"{b} TOOK NOTHING BUT A CUP OF WATER.","when":{},"slots":["b"]},
+  {"key":"caption.refused-gift.flat.yours","text":"{b} SAID NO AND ASKED ABOUT THE ROADS.","when":{},"slots":["b"]},
+  {"key":"caption.refused-gift.flat.winter","text":"{b} PUT MORE WOOD ON AND LET THE OFFER LIE.","when":{},"slots":["b"]},
+  {"key":"caption.refused-gift.fond","text":"{a} HAD PUT ON THE GOOD BOOTS TO ASK.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.fond","text":"AFTER THE NO, {a} THANKED THEM FOR THE BEER.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.fond.again","text":"{a} HAD HEARD A NO BEFORE AND STILL OFFERED.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.sour","text":"{a} SAID TWICE WHAT IT WAS WORTH.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.sour","text":"{a} DID NOT ASK WHAT WAS NEEDED.","when":{},"slots":["a"]},
+  {"key":"caption.refused-gift.sour.you","text":"THE COOK HAD TOLD {a} IT WOULD BE NO.","when":{},"slots":["a"]}
 ]

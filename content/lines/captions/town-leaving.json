@@ -1,4 +1,8 @@
 [
+  {"key":"caption.town-leaving.plain","text":"{place} LEFT {b}.","when":{"did":"place.left"},"slots":["place","b"]},
+  {"key":"caption.town-leaving.plain","text":"{a} AND {place} LEFT {b}.","when":{"did":"place.left"},"slots":["a","place","b"]},
+  {"key":"caption.town-leaving.plain","text":"{place} NO LONGER ANSWERS TO {b}.","when":{"did":"place.left"},"slots":["place","b"]},
+  {"key":"caption.town-leaving.plain","text":"{n} FAMILIES LEFT {place}.","when":{"did":"moved-house"},"slots":["n","place"]},
   {"key":"caption.town-leaving.flat","text":"THE KEY WAS LEFT ON ITS NAIL.","when":{},"slots":[]},
   {"key":"caption.town-leaving.flat","text":"THEY MILKED THE GOATS FIRST.","when":{},"slots":[]},
   {"key":"caption.town-leaving.flat","text":"{n} FAMILIES WENT. THE BEES STAYED.","when":{"did":"moved-house"},"slots":["n"]},
