@@ -148,10 +148,11 @@ export function emptied(dead: readonly PersonId[], f: Fact, c: C): Out {
   const out = nothing(c);
   for (const id in c.mine.posts) {
     const p = c.mine.posts[id as PostId]!;
-    if (!p.who || !dead.includes(p.who)) continue;
+    const last = p.who;
+    if (!last || !dead.includes(last)) continue;
     empty(p, c);
     const at = p.at[0] ?? null;
-    out.facts.push({ ...plain(c, at, [f.id]), kind: 'post.empty', data: { post: p.id }, seenBy: f.seenBy.filter((x) => alive(x, c.s) && placeOf(x, c.s) === at) });
+    out.facts.push({ ...plain(c, at, [f.id]), kind: 'post.empty', who: [last], data: { post: p.id }, seenBy: f.seenBy.filter((x) => alive(x, c.s) && placeOf(x, c.s) === at) });
   }
   if (c.mine.seats.some((x) => x !== null && dead.includes(x))) c.mine.seats = c.mine.seats.map((x) => (x && dead.includes(x) ? null : x));
   doorIs(c);
