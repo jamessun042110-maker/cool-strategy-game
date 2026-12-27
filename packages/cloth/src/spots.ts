@@ -12,12 +12,12 @@ export interface Spot {
   name: { x: number; y: number; align: 'left' | 'center' | 'right' };
 }
 
-/** Names are 16 px at every zoom (look-sound-words.md, section 4). A letter of Alegreya Sans takes about 7.4. */
-const LETTER = 7.4, LINE = 17;
+/** Names are 16 px at every zoom (look-sound-words.md, section 4). A letter of Vollkorn takes about 8, one of Alegreya Sans 7.4. */
+const LETTER = 8, LINE = 17;
 const over = (a: Box, b: Box): number => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /** What a name must not lie on. */
-const THINGS = /^(field|hill|tree|band|standard|mark|me|matter)\b/;
+const THINGS = /^(field|hill|tree|band|standard|mark|me|matter|weir|bridge|ford)\b/;
 
 export function names(v: MapView, l: Lay, zoom: number, things: readonly Item[]): Spot[] {
   const taken: Box[] = [], wide = LETTER / zoom, high = LINE / zoom;
@@ -29,6 +29,7 @@ export function names(v: MapView, l: Lay, zoom: number, things: readonly Item[])
       { x: p.x, y: p.y + r * 0.96 + high * 0.75, align: 'center' }, { x: p.x, y: p.y - r * 0.96 - high * 0.7, align: 'center' },
       { x: p.x + r * 1.08 + 4 / zoom, y: p.y, align: 'left' }, { x: p.x - r * 1.08 - 4 / zoom, y: p.y, align: 'right' },
       { x: p.x + r * 0.35, y: p.y + r * 0.96 + high * 0.75, align: 'left' }, { x: p.x - r * 0.35, y: p.y + r * 0.96 + high * 0.75, align: 'right' },
+      { x: p.x - r * 0.1, y: p.y - r * 0.96 - high * 0.7, align: 'right' }, { x: p.x + r * 0.1, y: p.y - r * 0.96 - high * 0.7, align: 'left' },
       // On the far bank, if the river runs along the town.
       { x: p.x + r * 1.08 + 26, y: p.y, align: 'left' }, { x: p.x - r * 1.08 - 26, y: p.y, align: 'right' },
     ];
@@ -41,7 +42,7 @@ export function names(v: MapView, l: Lay, zoom: number, things: readonly Item[])
       for (const q of solid) cost += over(box, q) * 4;
       const ends = [0, 0.25, 0.5, 0.75, 1].map((t): Point => [left + w * t, o.y]);
       for (const w of l.ways) for (const e of ends) if (away(e, w.line) < high * 0.6) cost += 90;
-      for (const r of l.rivers) for (const e of ends) if (away(e, r.line) < high * 0.5 + 8) cost += 120;
+      for (const r of l.rivers) for (const e of ends) if (away(e, r.line) < high * 0.5 + Math.max(...r.wide) / 2 + 2) cost += 120;
       if (cost < least) [least, best, kept] = [cost, o, box];
     });
     if (kept) taken.push(kept);

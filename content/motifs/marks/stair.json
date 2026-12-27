@@ -1,0 +1,7 @@
+{
+  "id": "mark.stair",
+  "strokes": [
+    {"path": "M110 850L110 600L370 600L370 350L630 350L630 110L890 110", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}
