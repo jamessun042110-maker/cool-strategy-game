@@ -649,11 +649,8 @@ export interface Field {
   fronts: { wet: boolean; width: Int | null; met: Int }[];
   riders: [Int, Int];
   standards: { who: PersonId; part: Part | null }[];
-  /** What War keeps between two breaths. Nobody else reads it. `leads`: who commands each side today. */
-  between?: {
-    acts: Act[]; coming: { side: 0 | 1; act: Act }[]; gone: [Part[], Part[]]; heart?: { side: 0 | 1; part: Part; by: Int }[]; shaken?: [Part[], Part[]];
-    leads?: [PersonId | null, PersonId | null];
-  };
+  /** What War keeps between two breaths. Its shape is War's own, and nobody else reads it. */
+  between?: unknown;
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
 export interface Siege { at: PlaceId; by: PowerId; since: Minute; halfRations: boolean; offer: Act | null }

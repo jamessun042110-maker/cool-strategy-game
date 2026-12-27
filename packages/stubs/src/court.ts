@@ -136,6 +136,7 @@ export const court: Make<'court'> = () => {
         for (const h of c.mine.heard[who] ?? []) names[h.fact] = text(`tell.${c.s.facts[h.fact]?.kind ?? 'old'}`);
         for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = text(`post.seat-${i}`);
         for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = text(`phrase.name.${stock}`);
+        if (c.s.slices.war.field) for (const part of ['x:left', 'x:middle', 'x:right', 'x:reserve'] as const) names[part] = text(`phrase.name.${part}`);
         for (const x of Object.values(c.s.slices.affairs.open)) if (x.kind === 'undertaking') names[x.id] = text('phrase.undertaking');
         const out = (c.mine.riders[who] ?? []).filter((x) => x > now).sort((a, b) => a - b);
         return {
