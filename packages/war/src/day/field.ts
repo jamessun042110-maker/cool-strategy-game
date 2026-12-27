@@ -1,10 +1,11 @@
 /** A field in the world, from the evening on which two hosts stand at one place to the minute somebody holds it. War.md, sections 5 to 8 and 12. */
-import type { Act, BandId, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
+import type { Act, Band, BandId, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
 import { inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
   act, also, bandsOf, base, BREATH, type C, charge, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, present, say, seatOf, standsAt, why,
 } from '../world.ts';
 import { home } from '../road.ts';
+import { after, secretly } from '../siege.ts';
 import { asksOf, captainsOf, defeat, type Step, step, triumph } from './breaths.ts';
 import { fieldOf, hostAt } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
@@ -13,7 +14,7 @@ import { betweenOf, type Between, type Fought, type Ground, type Host } from './
 interface Meets extends Ground { sides: [PowerId, PowerId] }
 /** Men called up stand before an open place. A garrison, and whoever is behind a bank or a wall, is stormed. */
 const howIs = (m: Meets, c: C): Ground['how'] => {
-  if (m.how === 'raid') return 'raid';
+  if (m.how !== 'assault') return m.how;
   return (placeAt(m.at, c.s)?.wall ?? 0) === 0 && bandsOf(c, (b) => b.of === m.sides[1] && b.from !== null && standsAt(b) === m.at).length > 0 ? 'field' : 'assault';
 };
 const meetsOf = (d: Json): Meets => d as unknown as Meets;
@@ -35,11 +36,16 @@ export function evening(m: Meets, c: C): Out {
   return nothing(c);
 }
 const WAITS: readonly string[] = ['field.dawn', 'field.far'];
+/** Nobody walks away from a line in the morning, and nobody lays a table before it. */
+export const inBattle = (at: PlaceId, c: C): boolean =>
+  c.mine.field?.at === at || c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && WAITS.includes(q.what.due.what) && meetsOf(q.what.due.data).at === at);
 const sameField = (a: Meets, b: Meets): boolean => a.at === b.at && a.sides.includes(b.sides[0]) && a.sides.includes(b.sides[1]);
 
 /** The morning. Those who came in the night stand with the reserve, and whoever is not played by anybody is placed anew. */
 export function dawn(m: Meets, c: C): Out {
   m = { ...m, how: howIs(m, c) };
+  const opened = m.how === 'assault' && m.act?.say?.aim === 'take' ? secretly(m.at, m.sides[0], c) : null;
+  if (opened) { if (c.mine.field?.at === m.at) c.mine.field = null; return opened; }
   const { now } = c.s.slices.time, hosts = hostsOf(m, c), fresh = fieldOf(m, hosts, c), old = c.mine.field as Fought | null, mine = old && betweenOf(old)?.phase === 'eve' && old.at === m.at ? old : null;
   if (!fresh) { if (mine) c.mine.field = null; return gone(m, hosts, c); }
   if (!attended(m, c) || (old && !mine)) {
@@ -125,11 +131,12 @@ function over(field: Fought, b: Between, holds: Side | null, before: Made[], c: 
   const lose = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], [...b.cause, ...undoing(field, s, before, c)], { who: all[s].filter((x) => x !== b.leads[s]), charges: defeat(all[s]), act: s === 0 ? said : null }), kind: 'field.lost', data: { of: field.sides[s], to: holds === null ? null : known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
   if (b.how === 'raid') return raided(b, field.sides[0], b.bands[0], b.leads[0], holds === 0, facts, c);
   for (const s of SIDES) if (known(field.sides[s])) { if (holds === s) won(s); else lose(s); }
-  const out: Out = { ...nothing(c), facts };
+  const out: Out = { ...nothing(c), facts }, runs = (s: Side): Out => flee(b.bands[s].flatMap((id) => c.mine.bands[id] ?? []), b.at, c);
   const aim = said?.say?.aim ?? 'take';
-  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')]), flee(b, 1, c));
+  after(b.at, holds === null ? null : field.sides[holds], holds === 0 && aim === 'take' && placeAt(b.at, c.s)?.answersTo !== field.sides[0], c);
+  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')]), runs(1));
   if (said) facts.push(order(said, c, aim, [facts.findIndex((f) => f.kind === 'field.lost')], why0));
-  return also(out, flee(b, 0, c));
+  return also(out, runs(0));
 }
 /** What took the last heart of each part that broke. Whoever asks why the day was lost gets one of these. */
 function undoing(field: Field, side: Side, now: readonly Made[], c: C): Made['cause'] {
@@ -158,7 +165,7 @@ function bury(field: Field, b: Between, side: Side, holds: Side | null, c: C): I
 }
 /** Their band is inside. From then on the place answers to whoever holds it by force, until its people have another reason. */
 function taken(m: Pick<Meets, 'at' | 'how' | 'cause' | 'act'>, c: C, by: PowerId, who: PersonId | null, cause: Made['cause']): Out {
-  const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'take', out: Out = nothing(c);
+  const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'hold', out: Out = nothing(c);
   if (!who || !place) return out;
   if (aim === 'take' && place.answersTo !== by) out.facts.push({ ...here(c.s, m.at, who, [...m.cause, ...cause], { act: a }), kind: 'gate.opened', data: null });
   if (aim === 'burn') out.facts.push(burns(m.at, who, a, c, [...m.cause, ...cause]));
@@ -171,8 +178,8 @@ export const burns = (at: PlaceId, by: PersonId, a: Act | null, c: C, cause: Mad
   return { ...here(c.s, at, by, cause, { act: a, who: there, charges: [charge('S', 3, -1, 'pressed', there, true), charge('R', 3, -1, 'pressed', there, true)] }), kind: 'place.burned', data: { households: placeAt(at, c.s)?.households ?? 0 } };
 };
 /** Beaten men go to where they are at home, or to the nearest place that is still theirs. */
-function flee(b: Between, side: Side, c: C): Out {
-  const bands = b.bands[side].flatMap((id) => c.mine.bands[id] ?? []).filter((x) => standsAt(x) === b.at), acts = home(bands, c, [], b.at), go = acts.flatMap((a) => a.say!.means.bands);
+export function flee(who: readonly Band[], at: PlaceId, c: C): Out {
+  const bands = who.filter((x) => standsAt(x) === base(at)), acts = home(bands, c, [], at), go = acts.flatMap((a) => a.say!.means.bands);
   // Nobody leads them, or there is nowhere to go.
   for (const x of bands) if (!go.includes(x.id) && x.captain !== leaderOf(c.s)) delete c.mine.bands[x.id];
   return { ...nothing(c), acts };
