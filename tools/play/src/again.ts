@@ -29,7 +29,12 @@ export interface PlayReport {
   frame: boolean;
   at: string;
   screen: string;
-  errors: string[];
+  /** `after`: the command that had been given last. */
+  errors: { at: string; after: string; what: string }[];
+  /** The kept reign it began from, if it began from one. */
+  save?: string | null;
+  /** Why the page could not be asked. */
+  stuck?: string | null;
   commands: { cmd: string; words: string[]; name?: string }[];
   page: PageReport | null;
   why: string | null;

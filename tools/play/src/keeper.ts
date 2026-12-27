@@ -4,11 +4,11 @@
  */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext, Download, ElementHandle, FileChooser, Frame, JSHandle, Page } from '@playwright/test';
 import { type Build, Kept, buildIn } from './keep.ts';
-import { change, changed, focus, page as pageText } from './print.ts';
+import { change, changed, focus, nothing, page as pageText } from './print.ts';
 import { serve } from './serve.ts';
 import { type Control, type Fault, type Numbers, type Survey, numbers, survey } from './survey.ts';
 
@@ -18,6 +18,8 @@ export interface Answer { text: string; ok: boolean }
 
 const PATIENCE = 30_000;
 const SLOW = 6_000;
+/** So long may one command take. After that the page is stuck, and the tester hears it. */
+const LIMIT = Number(process.env['PLAY_LIMIT'] ?? 45_000);
 const MARKS = [5, 15, 45];
 const KEYS: Record<string, string> = {
   enter: 'Enter', return: 'Enter', esc: 'Escape', escape: 'Escape', space: 'Space', tab: 'Tab', backspace: 'Backspace', delete: 'Delete', del: 'Delete',
@@ -25,6 +27,13 @@ const KEYS: Record<string, string> = {
   home: 'Home', end: 'End', pageup: 'PageUp', pagedown: 'PageDown', ctrl: 'Control', control: 'Control', shift: 'Shift', alt: 'Alt', cmd: 'Control', meta: 'Meta',
 };
 class Sorry extends Error {}
+class Late extends Error {}
+function within<T>(ms: number, work: Promise<T>): Promise<T> {
+  let clock: NodeJS.Timeout;
+  const late = new Promise<never>((_, no) => { clock = setTimeout(() => { no(new Late(`no answer after ${ms} ms`)); }, ms); });
+  return Promise.race([work, late]).finally(() => { clearTimeout(clock); });
+}
+const AFTER = './play report "what you did, what you saw" keeps it. ./play open opens the game anew.';
 
 const minutes = (ms: number) => Math.floor(ms / 60_000);
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -45,37 +54,56 @@ export class Table {
   private asked = false;
   private marks = new Set<number>();
   private commands: { at: number; cmd: string; words: string[]; name?: string; state: string | null }[] = [];
-  /** Since the last command: errors, files, dialogs. */
-  private news: { faults: Fault[]; files: string[]; dialogs: string[]; chooser: FileChooser | null } = { faults: [], files: [], dialogs: [], chooser: null };
-  private errors: string[] = [];
+  /** Since something was last told: what happened by itself. Most of it happens while a tester thinks. */
+  private news = { broke: false, files: [] as string[], dialogs: [] as string[] };
+  private chooser: FileChooser | null = null;
+  private errors: { at: string; after: string; what: string }[] = [];
+  private doing = '';
+  /** Why the page cannot be asked, in words for a tester. */
+  private gone: string | null = null;
+  private began = '';
 
   private readonly home: string;
 
   constructor(home: string) { this.home = home; this.build = buildIn(home); }
 
-  get isOpen(): boolean { return this.context !== null; }
+  /** Whether there is anything left to say to somebody who comes back. */
+  get isOver(): boolean { return this.context === null && this.gone === null; }
   private get played(): number { return this.before + (this.opened > 0 ? Date.now() - this.opened : 0); }
 
   async answer(ask: Ask): Promise<Answer> {
     const began = Date.now();
-    this.news = { faults: [], files: [], dialogs: [], chooser: this.news.chooser };
+    this.doing = [ask.cmd, ...ask.words].join(' ');
     let text: string, ok = true;
     try {
-      if (ask.cmd !== 'open' && !this.context) throw new Sorry('The game is not open. First: ./play open --as <name>');
-      text = await this.run(ask);
+      const pageless = ['open', 'note', 'report', 'done'].includes(ask.cmd);
+      if (ask.cmd !== 'open' && this.isOver) throw new Sorry('The game is not open. First: ./play open --as <name>');
+      if (this.gone && !pageless && !await this.back()) throw new Sorry(this.gone);
+      const most = ask.cmd === 'open' || ask.cmd === 'report' ? 2 * LIMIT : LIMIT + (ask.cmd === 'wait' ? Math.min(Number(ask.words[0]) || 0, 30) * 1000 : 0);
+      text = await within(most, Promise.resolve(this.run(ask)));
     } catch (e) {
       ok = false;
-      text = e instanceof Sorry ? e.message : `That did not work. ${plain(e)}`;
-      if (!(e instanceof Sorry)) this.news.faults.push({ kind: 'error', what: `play itself: ${String((e as Error).stack ?? e).slice(0, 600)}` });
+      if (e instanceof Late) {
+        this.gone = `The page has not answered for ${Math.round((Date.now() - began) / 1000)} seconds. ${AFTER}`;
+        this.fault('stuck', `no answer to: ${this.doing}`);
+        if (ask.cmd === 'open') await this.close();
+      } else if (!(e instanceof Sorry)) this.fault('error', `play itself: ${String((e as Error).stack ?? e)}`);
+      text = e instanceof Sorry ? e.message : this.gone ?? 'That did not work. It is written down, and you can go on.';
     }
-    text = [text, ...this.told()].filter(Boolean).join('\n');
+    text = [text, ...this.told(ask.cmd)].filter(Boolean).join('\n');
+    this.news = { broke: false, files: [], dialogs: [] };
     if (!this.kept) return { text, ok };
-    const state = this.last?.state ?? null;
-    for (const f of this.news.faults) this.kept.row('faults', { minutes: minutes(this.played), state, size: this.opening?.size, after: `${ask.cmd} ${ask.words.join(' ')}`.trim(), ...f });
-    this.kept.row('log', { at: new Date(began).toISOString(), took: Date.now() - began, cmd: ask.cmd, words: ask.words, opening: ask.opening, ok, state, leaf: this.last?.leaf, now: this.last?.now });
+    this.kept.row('log', { at: new Date(began).toISOString(), took: Date.now() - began, cmd: ask.cmd, words: ask.words, opening: ask.opening, ok, state: this.last?.state ?? null, leaf: this.last?.leaf, now: this.last?.now });
     this.kept.write('transcript.txt', `$ ./play ${[ask.cmd, ...ask.words.map((w) => (/[\s"]/.test(w) ? JSON.stringify(w) : w))].join(' ')}\n${text}\n\n`);
     if (ask.cmd === 'done') this.kept.share(); else this.kept.tick();
     return { text, ok };
+  }
+  /** Has a page that was stuck come back? */
+  private async back(): Promise<boolean> {
+    if (!this.context || this.dark) return false;
+    const answers = await within(3000, this.frame.evaluate(() => true)).catch(() => false);
+    if (answers) this.gone = null;
+    return answers;
   }
 
   private run({ cmd, words, opening }: Ask): Promise<string> | string {
@@ -90,6 +118,8 @@ export class Table {
       case 'type': return this.type(all);
       case 'key': return this.key(words);
       case 'wait': return this.wait(words[0]);
+      case 'scroll': return this.scroll(words);
+      case 'point': return this.point(all);
       case 'note': return this.note(all);
       case 'report': return this.report(all);
       case 'done': return this.done(all);
@@ -97,13 +127,13 @@ export class Table {
     }
   }
 
-  /** Things that happened by themselves while the command ran, and now and then a reminder. */
-  private told(): string[] {
+  /** Things that happened by themselves since the last answer, and now and then a reminder. */
+  private told(cmd: string): string[] {
     const out: string[] = [];
-    if (this.news.faults.some((f) => f.kind === 'error')) out.push('Something on the page broke just now. It is written down. You can add what you did: ./play report "..."');
+    if (this.news.broke && !this.gone && cmd !== 'report') out.push('Something on the page broke. It is written down. You can add what you did: ./play report "..."');
     for (const d of this.news.dialogs) out.push(`The browser showed a message: "${d}"`);
     for (const f of this.news.files) out.push(`The page gave you a file: ${f}`);
-    if (this.news.chooser) out.push('The page waits for a file. Give it one: ./play type "path of the file"');
+    if (this.chooser) out.push('The page waits for a file. Give it one: ./play type "path of the file"');
     const mark = MARKS.find((m) => minutes(this.played) >= m && !this.marks.has(m));
     if (this.context && mark !== undefined) {
       for (const m of MARKS) if (m <= mark) this.marks.add(m);
@@ -120,20 +150,22 @@ export class Table {
     await this.close();
     if (!this.kept || this.kept.tester !== o.as) {
       this.kept = new Kept(this.home, this.build, o.as);
-      Object.assign(this, { before: 0, noted: 0, asked: false, marks: new Set<number>(), errors: [] });
+      Object.assign(this, { before: 0, noted: 0, asked: false, marks: new Set<number>(), errors: [], known: new Set<string>() });
     }
     this.opening = o;
+    this.began = new Date().toISOString();
     if (this.port === 0) {
       const game = process.env['PLAY_GAME'] ?? path.join(this.home, 'game');
       if (!existsSync(path.join(game, 'index.html'))) throw new Sorry(`There is no game in ${game}.`);
       const wish = path.join(this.home, '.play', 'port');
       // The browser keeps a reign by address, so the address stays the same.
-      const { port } = await serve(game, existsSync(wish) ? Number(readFileSync(wish, 'utf8')) : 20_000 + (hash(this.home) % 20_000), this.at());
+      const { port } = await serve(game, existsSync(wish) ? Number(readFileSync(wish, 'utf8')) : 20_000 + (hash(this.home) % 20_000), this.at(), () => (this.opening?.frame ? `(${String(withoutStorage)})();\n` : ''));
       this.port = port;
       writeFileSync(wish, String(port));
     }
     const { chromium } = createRequire(import.meta.url)('playwright') as typeof import('@playwright/test');
-    const folder = path.join(this.home, '.play', 'browser', `${o.as}${o.frame ? '-frame' : ''}`);
+    const folder = this.folder = path.join(this.home, '.play', 'browser', `${o.as}${o.frame ? '-frame' : ''}`);
+    if (o.frame) rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
     const how = { viewport: { width: o.size[0], height: o.size[1] }, reducedMotion: o.still ? 'reduce' : 'no-preference', acceptDownloads: true, locale: 'en-GB' } as const;
     this.context = await chromium.launchPersistentContext(folder, how)
@@ -143,9 +175,16 @@ export class Table {
     this.context.on('page', (p) => { if (p !== this.page) { this.fault('new-window', p.url()); void p.close(); } });
     this.page = this.context.pages()[0] ?? await this.context.newPage();
     this.listen(this.page);
-    await this.page.goto(`http://localhost:${this.port}/${o.frame ? '__frame' : this.at()}`, { waitUntil: 'load' });
-    this.frame = o.frame ? await (await this.page.waitForSelector('iframe')).contentFrame() ?? this.page.mainFrame() : this.page.mainFrame();
-    await this.frame.waitForLoadState('load');
+    try {
+      await this.page.goto(`http://localhost:${this.port}/${o.frame ? '__frame' : this.at()}`, { waitUntil: 'load', timeout: PATIENCE });
+      this.frame = o.frame ? await (await this.page.waitForSelector('iframe')).contentFrame() ?? this.page.mainFrame() : this.page.mainFrame();
+      await this.frame.waitForLoadState('load', { timeout: PATIENCE });
+    } catch (e) {
+      await this.close();
+      this.gone = `The game did not open within ${PATIENCE / 1000} seconds. ${AFTER}`;
+      this.fault('stuck', `did not open: ${String(e)}`);
+      throw new Sorry(this.gone);
+    }
     this.box = null;
     const settled = await this.settle();
     this.last = await this.survey();
@@ -156,30 +195,42 @@ export class Table {
   private at(): string { return process.env['PLAY_AT'] ?? this.build.at ?? ''; }
 
   async close(): Promise<void> {
+    this.gone = null;
+    this.dark = false;
     if (!this.context) return;
     this.before = this.played;
     this.opened = 0;
     const c = this.context;
     this.context = null;
-    await c.close().catch(() => undefined);
+    this.chooser = null;
+    // A page that is stuck cannot be asked to close.
+    await within(8000, c.close()).catch(() => { endBrowser(this.folder); });
   }
+  private folder = '';
+  private dark = false;
 
   private listen(p: Page): void {
     p.on('pageerror', (e) => { this.fault('error', `${e.message}\n${e.stack ?? ''}`); });
     p.on('console', (m) => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) this.fault('error', m.text()); });
     p.on('response', (r) => { if (r.status() >= 400) this.fault('missing-file', `${r.status()} ${r.url()}`); });
-    p.on('crash', () => { this.fault('error', 'The page crashed.'); });
+    p.on('crash', () => { this.dark = true; this.gone = `The page went dark and does not come back. ${AFTER}`; this.fault('error', 'The page crashed.'); });
     p.on('dialog', (d) => {
       if (d.type() !== 'beforeunload') { this.news.dialogs.push(d.message()); this.fault('dialog', `${d.type()}: ${d.message()}`); }
       void d.accept().catch(() => undefined);
     });
-    p.on('filechooser', (c) => { this.news.chooser = c; });
+    p.on('filechooser', (c) => { this.chooser = c; });
     p.on('download', (d) => { this.downloads.push(d); });
   }
   private downloads: Download[] = [];
+  /** Written down at once, because the next command can be an hour away. */
   private fault(kind: Fault['kind'], what: string): void {
-    if (kind === 'error') { this.errors.push(what.slice(0, 2000)); if (this.errors.length > 20) this.errors.shift(); }
-    this.news.faults.push({ kind, what: what.slice(0, 2000) });
+    const at = new Date().toISOString();
+    if (kind === 'error') {
+      this.news.broke = true;
+      this.errors.push({ at, after: this.doing, what: what.slice(0, 2000) });
+      if (this.errors.length > 20) this.errors.shift();
+    }
+    this.kept?.row('faults', { at, minutes: minutes(this.played), state: this.last?.state ?? null, size: this.opening?.size, after: this.doing, kind, what: what.slice(0, 2000) });
   }
 
   // ---------------------------------------------------------------- look and read
@@ -189,13 +240,16 @@ export class Table {
       try {
         this.box ??= await this.frame.evaluateHandle(numbers);
         const s = await this.inPage(survey, this.box);
-        this.news.faults.push(...s.faults.filter((f) => !this.known.has(`${f.kind}${f.what}`)));
-        for (const f of s.faults) this.known.add(`${f.kind}${f.what}`);
+        for (const f of s.faults) {
+          if (this.known.has(`${f.kind}${f.what}`)) continue;
+          this.known.add(`${f.kind}${f.what}`);
+          this.fault(f.kind, f.what);
+        }
         return s;
       } catch (e) {
         // The page was loaded anew under our hands. Numbers begin again then.
         this.box = null;
-        if (turn === 3) throw e;
+        if (turn === 3 || this.gone) throw e;
         await this.frame.waitForLoadState('load');
       }
     }
@@ -244,7 +298,7 @@ export class Table {
     const file = this.kept.picture();
     await this.page.screenshot({ path: file });
     this.last = await this.survey();
-    this.kept.share(path.basename(file));
+    this.kept.share();
     return `Picture: ${file}`;
   }
   private async read(region?: string): Promise<string> {
@@ -259,6 +313,26 @@ export class Table {
     const calm = await this.settle();
     this.last = await this.survey();
     return `${calm ? 'Settled.' : 'Still moving after 30 seconds.'}\n${changed(change(before, this.last))}`;
+  }
+
+  /** The wheel of the mouse, over the middle of the window or over something. */
+  private async scroll([to, ...what]: string[]): Promise<string> {
+    if (to !== 'down' && to !== 'up') throw new Sorry('Say which way: ./play scroll down, ./play scroll up, or ./play scroll down 7 for the list in which [7] stands');
+    const before = await this.survey();
+    const c = what.length > 0 ? this.pick(before, what.join(' ')) : null;
+    const [w, h] = this.opening!.size;
+    const b = c && await (await this.element(c.n)).boundingBox();
+    // What is itself out of sight lies in a list whose middle is not known here. So it is brought into sight, as the wheel would do in the end.
+    if (c?.is.some((x) => /^(?:further|to the side)/.test(x))) { await (await this.element(c.n)).scrollIntoViewIfNeeded(); await this.settle(); this.last = await this.survey(); return `[${c.n}] ${c.name} is in sight now. ./play look shows it.`; }
+    await this.page.mouse.move(b ? b.x + b.width / 2 : w / 2, b ? b.y + b.height / 2 : h / 2);
+    const stands = () => this.frame.evaluate(() => [scrollY, ...[...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight).map((e) => e.scrollTop)].join());
+    const was = await stands();
+    await this.page.mouse.wheel(0, (to === 'down' ? 1 : -1) * Math.round(h * 0.7));
+    await this.page.waitForTimeout(250);
+    await this.settle();
+    this.last = await this.survey();
+    const c2 = change(before, this.last);
+    return [was === await stands() ? 'Nothing moved.' : `Scrolled ${to}. ./play look shows what is in sight now.`, nothing({ ...c2, drawn: false }) ? '' : changed(c2)].filter(Boolean).join('\n');
   }
 
   // ---------------------------------------------------------------- click, type, press
@@ -282,10 +356,11 @@ export class Table {
     if (found.length > 1) throw new Sorry(`${found.length} things fit "${what}". Say the number:\n${found.map((c) => `  [${c.n}] ${c.name}`).join('\n')}`);
     return found[0]!;
   }
-  private async element(n: number): Promise<ElementHandle<HTMLElement>> {
+  /** `face`: what a hand would press. */
+  private async element(n: number, face = false): Promise<ElementHandle<HTMLElement>> {
     const frame = this.frame as unknown as { evaluateHandle(what: unknown, a: unknown): Promise<JSHandle<HTMLElement>> };
-    const h = await frame.evaluateHandle((a: { box: Numbers; n: number }) => a.box.by.get(a.n), { box: this.box, n });
-    return h.asElement()!;
+    const h = await frame.evaluateHandle((a: { box: Numbers; n: number; face: boolean }) => a.box.by.get(a.n)?.[a.face ? 'face' : 'el'].deref(), { box: this.box, n, face });
+    return h.asElement() ?? (() => { throw new Sorry(`[${n}] is no longer on the page.`); })();
   }
 
   private async click(what: string): Promise<string> {
@@ -293,24 +368,36 @@ export class Table {
     const before = await this.survey();
     const spot = what.match(/^(\d+)\s*,\s*(\d+)$/);
     if (spot) {
-      await this.page.mouse.click(Number(spot[1]), Number(spot[2]));
-      return this.after(before, `Clicked at ${spot[1]}, ${spot[2]}.`);
+      const [x, y] = [Number(spot[1]), Number(spot[2])], [w, h] = this.opening!.size;
+      if (x >= w || y >= h) throw new Sorry(`The window ends at ${w}, ${h}.`);
+      await this.page.mouse.click(x, y);
+      return this.after(before, `Clicked at ${x}, ${y}.`);
     }
     const c = this.pick(before, what);
     this.commands.at(-1)!.name = c.name;
     this.last = before;
-    const el = await this.element(c.n);
-    const off = c.is.includes('cannot be pressed now');
-    if (off) {
-      await el.scrollIntoViewIfNeeded().catch(() => undefined);
-      const b = await el.boundingBox();
-      if (b) await this.page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-      return this.after(before, `[${c.n}] ${c.name} cannot be pressed now.`);
+    const el = await this.element(c.n, true);
+    const off = c.is.includes('cannot be pressed now'), edge = c.is.includes('mostly cut off');
+    if (off || edge) {
+      if (off) await el.scrollIntoViewIfNeeded().catch(() => undefined);
+      // Only where the control itself is under the mouse. Otherwise the click would do something that nobody asked for.
+      const free = await el.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        for (const [i, j] of [[4, 4], [4, 1], [1, 4], [7, 4], [4, 7], [1, 1], [7, 1], [1, 7], [7, 7]] as const) {
+          const [x, y] = [r.left + (r.width * i) / 8, r.top + (r.height * j) / 8], top = document.elementFromPoint(x, y);
+          if (top && e.contains(top)) return [x, y] as const;
+        }
+        return null;
+      });
+      if (free) await this.page.mouse.click(...free);
+      else if (edge) throw new Sorry(`You cannot press [${c.n}] ${c.name}. It is cut off.`);
+      return this.after(before, off ? `[${c.n}] ${c.name} cannot be pressed now.` : `Clicked the edge of [${c.n}] ${c.name}.`);
     }
     try {
       await el.click({ timeout: 4000 });
     } catch (e) {
       const why = String(e);
+      if (/crashed|closed/i.test(why)) throw e;
       this.fault('covered', `pressing "${c.name}" failed: ${why.slice(0, 500)}`);
       if (/intercepts pointer events/.test(why)) throw new Sorry(`You cannot press [${c.n}] ${c.name}. Something lies over it.`);
       throw new Sorry(`You cannot press [${c.n}] ${c.name}. It keeps moving, or it is out of reach.`);
@@ -321,16 +408,33 @@ export class Table {
     }
     return this.after(before, `Clicked [${c.n}] ${c.name}.`, c.kind === 'field' || c.kind === 'file' ? undefined : c.n);
   }
+  /** Only holds the mouse there. Some pages say more then. */
+  private async point(what: string): Promise<string> {
+    if (!what) throw new Sorry('Say at what: ./play point 4, or ./play point 400,300');
+    const before = await this.survey();
+    const spot = what.match(/^(\d+)\s*,\s*(\d+)$/);
+    if (spot) {
+      await this.page.mouse.move(Number(spot[1]), Number(spot[2]));
+      return this.after(before, `The mouse is at ${spot[1]}, ${spot[2]}.`);
+    }
+    const c = this.pick(before, what);
+    this.last = before;
+    await (await this.element(c.n, true)).hover({ timeout: 4000 }).catch((e: unknown) => {
+      if (/crashed|closed/i.test(String(e))) throw e;
+      throw new Sorry(`The mouse does not get to [${c.n}] ${c.name}. Something lies over it, or it is out of reach.`);
+    });
+    return this.after(before, `The mouse is on [${c.n}] ${c.name}.`);
+  }
 
   /** Waits, reads the page again and says what is different. `pressed`: the control that should have done something. */
   private async after(before: Survey, did: string, pressed?: number): Promise<string> {
     const calm = await this.settle();
     const now = await this.survey();
     const c = change(before, now);
-    const same = c.came.length === 0 && c.went.length === 0;
+    const same = nothing(c);
     // Pressing something gives it the focus, and that alone is no answer.
     const stays = now.focus?.n === before.focus?.n || now.focus?.n === pressed;
-    if (same && pressed !== undefined && stays && this.news.chooser === null && this.news.files.length === 0) this.fault('dead-click', did);
+    if (same && pressed !== undefined && stays && this.chooser === null && this.news.files.length + this.news.dialogs.length === 0) this.fault('dead-click', did);
     this.last = now;
     return [did, calm ? '' : 'The page is still moving after 30 seconds.', changed(c), same && now.focus ? focus(now) : ''].filter(Boolean).join('\n');
   }
@@ -338,9 +442,9 @@ export class Table {
   private async type(text: string): Promise<string> {
     if (!text) throw new Sorry('Say what: ./play type "some words"');
     const before = await this.survey();
-    if (this.news.chooser) {
-      const chooser = this.news.chooser;
-      this.news.chooser = null;
+    if (this.chooser) {
+      const chooser = this.chooser;
+      this.chooser = null;
       await chooser.setFiles(this.file(text));
       return this.after(before, `Gave the page ${path.basename(text)}.`);
     }
@@ -359,11 +463,11 @@ export class Table {
     const field = this.controls(now).find((x) => x.n === now.focus?.n && x.kind === 'field');
     return [
       field ? '' : 'Nothing that takes text has the focus. The keys were pressed all the same.', calm ? '' : 'The page is still moving after 30 seconds.',
-      field ? `Focus: [${field.n}] ${field.name}: "${field.value ?? ''}"` : focus(now), c.came.length + c.went.length > 0 ? changed(c) : '',
+      field ? `Focus: [${field.n}] ${field.name}: "${field.value ?? ''}"` : focus(now), nothing(c) ? '' : changed(c),
     ].filter(Boolean).join('\n');
   }
 
-  private async key(words: string[]): Promise<string> {
+  private async key([...words]: string[]): Promise<string> {
     const times = words.length > 1 && /^\d+$/.test(words.at(-1)!) ? Math.min(Number(words.pop()), 50) : 1;
     const name = words.join('+');
     if (!name) throw new Sorry('Say which: ./play key Tab, ./play key Enter, ./play key Tab 5');
@@ -371,7 +475,8 @@ export class Table {
     const before = await this.survey();
     const way: string[] = [];
     let now = before;
-    for (let i = 0; i < times; i++) {
+    const from = Date.now();
+    for (let i = 0; i < times && Date.now() - from < PATIENCE; i++) {
       try { await this.page.keyboard.press(key); } catch (e) {
         if (/Unknown key/.test(String(e))) throw new Sorry(`There is no key called "${name}".`);
         throw e;
@@ -383,7 +488,8 @@ export class Table {
     this.last = now;
     const c = change(before, now);
     return [
-      times > 1 ? `The focus went: ${way.join(' > ')}` : '', focus(now), c.came.length + c.went.length > 0 ? changed(c) : 'Nothing else on the page changed.',
+      way.length < times ? `Pressed ${count(way.length, 'time')} only, because the page is slow.` : '', times > 1 ? `The focus went: ${way.join(' > ')}` : '',
+      focus(now), nothing(c) && c.numbers.length === 0 ? 'Nothing else on the page changed.' : changed(c),
     ].filter(Boolean).join('\n');
   }
 
@@ -399,28 +505,42 @@ export class Table {
 
   private async report(text: string): Promise<string> {
     if (!text) throw new Sorry('Say it: ./play report "what happened, what you expected"');
-    const name = this.kept.report();
-    const here = await this.survey();
-    this.last = here;
-    const picture = `${name}.png`;
-    await this.page.screenshot({ path: path.join(this.kept.dir, picture) });
-    const own = await this.ownReport(text).catch((e: unknown) => ({ page: null, why: `The page's own report failed. ${plain(e)}` }));
-    const o = this.opening!;
-    const at = this.kept.json(name, {
-      play: 1, said: text, tester: o.as, build: this.build.build, commit: this.build.commit, minutes: minutes(this.played), written: new Date().toISOString(),
-      size: o.size, still: o.still, frame: o.frame, at: this.at(), state: here.state, leaf: here.leaf, now: here.now, focus: here.focus?.name ?? null,
-      picture, screen: pageText(here), errors: this.errors, faults: here.faults, commands: this.commands, ...own,
-    });
-    this.kept.share(picture);
-    this.last = await this.survey();
-    return `Saved: ${at}`;
+    const name = this.kept.report(), o = this.opening!;
+    const written = {
+      play: 1, said: text, tester: o.as, session: this.kept.session, build: this.build.build, commit: this.build.commit, minutes: minutes(this.played), written: new Date().toISOString(),
+      size: o.size, still: o.still, frame: o.frame, save: o.save, opened: this.began, at: this.at(), stuck: this.gone, errors: this.errors, commands: this.commands,
+    };
+    const write = (s: Survey | null, picture: string | null, own: { page: unknown; why: string | null }) => {
+      this.kept.json(name, { ...written, state: s?.state ?? null, leaf: s?.leaf ?? null, now: s?.now ?? null, focus: s?.focus?.name ?? null, picture, screen: s ? pageText(s) : '', faults: s?.faults ?? [], ...own });
+      this.kept.share();
+    };
+    // First what is known without asking the page. It may be stuck, and that is when a report matters most.
+    write(this.last, null, { page: null, why: this.gone ?? 'The page gave no answer while the report was made.' });
+    const saved = () => `Saved: ${this.kept.where(`${name}.json`)}`;
+    if (this.gone && !await this.back()) return `${saved()}\nThe page could not be asked, so this holds your words, your steps and what was last on the screen. ./play open opens the game anew.`;
+    let here: Survey, picture: string | null = null;
+    try {
+      here = await within(10_000, this.survey());
+      this.last = here;
+      await within(10_000, this.page.screenshot({ path: path.join(this.kept.dir, `${name}.png`) })).then(() => { picture = `${name}.png`; }, () => undefined);
+      write(here, picture, { page: null, why: 'The page gave no answer while the report was made.' });
+      const own = await within(25_000, this.ownReport(text)).catch((e: unknown) => ({ page: null, why: `The page's own report failed: ${String(e).split('\n')[0]!}` }));
+      write(here, picture, own);
+      this.last = await within(10_000, this.survey());
+    } catch (e) {
+      if (e instanceof Late) this.gone = `The page does not answer. ${AFTER}`;
+      this.fault('stuck', `while a report was made: ${String(e)}`);
+      return `${saved()}\nThe page stopped answering while the report was made. ./play open opens the game anew.`;
+    }
+    const c = change(here, this.last);
+    return nothing({ ...c, drawn: false }) ? saved() : `${saved()}\nMaking the report changed the page:\n${changed(c)}`;
   }
   /** The page's own Report, pressed as a person would press it. The agreed names stand in tools/play/README.md. */
   private async ownReport(text: string): Promise<{ page: unknown; why: string | null }> {
     const press = async (s: Survey, called: string): Promise<boolean> => {
       const c = this.controls(s).find((x) => x.name.toLowerCase() === called);
       if (!c) return false;
-      await (await this.element(c.n)).click({ timeout: 4000 });
+      await (await this.element(c.n, true)).click({ timeout: 4000 });
       await this.settle();
       return true;
     };
@@ -438,6 +558,7 @@ export class Table {
     const file = words === null ? await (await waits)?.path() : null;
     if (file) words = readFileSync(file, 'utf8');
     this.news.files = [];
+    this.chooser = null;
     await this.page.keyboard.press('Escape');
     await this.settle();
     if (!words) return { page: null, why: 'The report of the page gave neither a file nor text.' };
@@ -453,8 +574,8 @@ export class Table {
     const all = this.played;
     await this.close();
     this.before = 0;
-    this.kept.share();
-    return `Closed after ${count(minutes(all), 'minute')}. Transcript: ${path.join(this.kept.shared, `${this.kept.session}-transcript.txt`)}`;
+    const there = this.kept.share(), transcript = this.kept.where(`${this.kept.session}-transcript.txt`);
+    return `Closed after ${count(minutes(all), 'minute')}. ${there ? '' : 'The shared folder could not be reached, so everything lies here only. '}Transcript: ${transcript}`;
   }
 
   /** Opens a kept copy through the page itself. */
@@ -472,7 +593,7 @@ export class Table {
     await this.settle();
     const go = this.controls(await this.survey()).find((c) => c.name.toLowerCase() === 'open it' && !c.is.includes('cannot be pressed now'));
     if (go) await (await this.element(go.n)).click({ timeout: 4000 });
-    this.news.chooser = null;
+    this.chooser = null;
     await this.settle();
     this.last = await this.survey();
     return `Opened ${path.basename(file)}.`;
@@ -484,13 +605,21 @@ export class Table {
   }
 }
 
-/** Runs inside the frame before the game does: a browser that keeps nothing. */
+/** Runs before the game does, in the frame and in each of its workers: a browser that keeps nothing. */
 function withoutStorage(): void {
-  for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches'])
-    Object.defineProperty(window, name, { configurable: true, get() { throw new DOMException('Storage is not available here.', 'SecurityError'); } });
+  const refuse = () => { throw new DOMException('Storage is not available here.', 'SecurityError'); };
+  const take = (from: object, name: string) => { if (name in from) Object.defineProperty(from, name, { configurable: true, get: refuse, set: refuse }); };
+  for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches', 'cookieStore']) take(globalThis, name);
+  for (const name of ['storage', 'serviceWorker']) take(navigator, name);
+  if (typeof document !== 'undefined') take(document, 'cookie');
 }
-/** What went wrong, without code, addresses or a stack. */
-const plain = (e: unknown): string => String((e as Error).message ?? e).split('\n')[0]!.replace(/https?:\S+/g, '').replace(/^[\w.]+: /, '').slice(0, 200);
+/** Our own browser, known by its folder, when it no longer listens. */
+function endBrowser(folder: string): void {
+  if (!folder || !existsSync('/proc')) return;
+  for (const pid of readdirSync('/proc').filter((x) => /^\d+$/.test(x))) {
+    try { if (readFileSync(`/proc/${pid}/cmdline`, 'utf8').split('\0').includes(`--user-data-dir=${folder}`)) process.kill(Number(pid), 'SIGKILL'); } catch { /* it has gone already */ }
+  }
+}
 const hash = (text: string): number => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 
 /** Answers one command after the other until `done`, or until nobody has said anything for twelve hours. */
@@ -507,14 +636,23 @@ export async function keep(home: string, socket: string): Promise<void> {
       idle.refresh();
       turn = turn.then(async () => {
         const a = await table.answer(JSON.parse(text) as Ask);
+        // Whoever opens the game again at once must not knock at a door that is about to vanish.
+        if (table.isOver) shut();
         answer.writeHead(200, { 'content-type': 'application/json' });
-        answer.end(JSON.stringify(a), () => { if (!table.isOpen) setTimeout(leave, 50); });
+        answer.end(JSON.stringify(a), () => { if (table.isOver) setTimeout(leave, 50); });
       });
     });
   });
+  let closed = false;
+  function shut(): void {
+    if (closed) return;
+    closed = true;
+    rmSync(socket, { force: true });
+    server.close();
+  }
   function leave(): void {
     clearTimeout(idle);
-    void table.close().finally(() => { rmSync(socket, { force: true }); process.exit(0); });
+    void table.close().finally(() => { shut(); process.exit(0); });
   }
   process.on('SIGTERM', leave);
   process.on('SIGINT', leave);
