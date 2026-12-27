@@ -69,12 +69,12 @@ export function canned(v: View): Player {
     act: (a) => { acts += 1; console.info('act', JSON.stringify(a)); return turn(a); },
   };
 }
-/** Without a kernel: the vows and what was said, from the View alone. */
+/** Without a kernel: the vows and what was said, from the View alone. The oldest stands first, as in the kernel. */
 export function ledgerOf(v: View): Line[] {
   const said = v.scene.kind === 'meeting' || v.scene.kind === 'end' ? v.scene.said : [];
   const seen = new Set<string>();
   return [...said, ...v.meanwhile, ...v.people.flatMap((p) => p.heard), ...v.matters.map((m) => m.line)]
-    .filter((l) => !seen.has(l.text) && !!seen.add(l.text)).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+    .filter((l) => !seen.has(l.text) && !!seen.add(l.text)).sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
 }
 /** Written in by Vite. */
 export const BUILD: string = import.meta.env.VITE_BUILD ?? '0.0.0';
