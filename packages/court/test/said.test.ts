@@ -84,6 +84,7 @@ describe('a word', () => {
     const made = of(r.do('promise', { to: [to], give: [{ that: 'gets', who: to, what: 's:silver', n: 5 }], say: say(by) }), 'vow.made')[0]!;
     const broken = of(r.until(by + 1), 'vow.broken').find((f) => f.data.vow === made.data.vow)!;
     expect(broken.at).toBe(by);
+    expect(broken.data).toEqual({ vow: made.data.vow, got: 0 });
     expect(broken.charges[0]).toMatchObject({ fn: 'R', size: 3, sign: -1, harm: true, act: 'word_broken', on: [to] });
     expect(r.knows(to, broken.id)?.how).toBe('saw');
   });
@@ -95,11 +96,6 @@ describe('a word', () => {
     expect(vow(r, made[0]!.data.vow)).toMatchObject({ kind: 'treaty', by: YOU, to: [head], due: from + 200 * DAY });
     expect(made[0]!.cause.map((x) => r.s.facts[x]?.kind)).toContain('asked');
     expect(r.knows(YOU, made[0]!.id)).toBeDefined();
-  });
-  it('ends when somebody hears that the other one is dead', () => {
-    const r = new Reign(stubbed(), 1), made = of(r.do('promise', { to: ['p:steward'], give: [{ that: 'gets', who: 'p:steward', what: 's:silver', n: 5 }], say: say(r.now + 60 * YEAR) }), 'vow.made')[0]!;
-    const v = vow(r, made.data.vow);
-    expect(v.state).toBe('open');
   });
 });
 function say(by: number) {

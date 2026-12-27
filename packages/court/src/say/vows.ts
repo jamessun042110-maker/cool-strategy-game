@@ -1,5 +1,5 @@
 /** What people have given their word on, and what comes of it. */
-import type { Act, Charge, Fact, FactId, Goal, Minute, PersonId, Vow, VowId } from '@holds/contracts';
+import type { Act, Charge, Fact, FactId, Goal, Int, Minute, PersonId, Vow, VowId } from '@holds/contracts';
 import {
   about, add, alive, base, type C, DAY, due, headOf, isFact, type Made, nothing, now, once, type Out, personOf, placeOf, plain, type S, seatOf, serves,
 } from '../look.ts';
@@ -95,6 +95,11 @@ function hurt(v: Vow, from: Minute, s: S): boolean {
     return gone > 0 && gone * 4 >= left;
   });
 }
+/** How much of a promised number has come, so that people can say "Forty, you said. Twenty-eight came." Null if it was no number. */
+function came(v: Vow, s: S): Int | null {
+  const g = v.words.give.find((x) => x.that === 'gets' && x.what?.startsWith('s:') && (x.n ?? 0) > 1);
+  return g ? given(g, since(v, s), s) : null;
+}
 /** The end of a vow. Those it was given to learn of it, those who heard it, and whoever gave it. */
 export function ends(v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[], c: C, seen: PersonId[] = [v.by, ...v.to, ...v.heard]): Out {
   const out = nothing(c), first = madeBy(v, c.s), at = placeOf(v.by, c.s) ?? base(v.words.at), dear = state === 'kept' && v.kind !== 'forecast' && hurt(v, since(v, c.s), c.s);
@@ -106,7 +111,8 @@ export function ends(v: Vow, state: 'kept' | 'broken' | 'released', cause: FactI
       : [...(v.kind === 'threat' ? [] : [{ fn: 'R', size: 3, sign: -1, mode: 'pressed', on: others, harm: true, act: 'word_broken' } satisfies Charge]), BROKEN];
   // Whoever is far away hears of it like of anything else. A word that somebody waited for in vain they miss themselves, wherever they are.
   const near = seen.filter((x) => alive(x, c.s) && (placeOf(x, c.s) === at || v.to.includes(x) || x === v.by));
-  out.facts.push({ ...plain(c, at, once([...(first ? [first.id] : []), ...cause])), kind: `vow.${state}`, data: { vow: v.id }, by, who: others, act: v.words, charges, seenBy: once(near) });
+  const data: { vow: VowId; got: Int | null } = { vow: v.id, got: came(v, c.s) };
+  out.facts.push({ ...plain(c, at, once([...(first ? [first.id] : []), ...cause])), kind: `vow.${state}`, data, by, who: others, act: v.words, charges, seenBy: once(near) });
   return out;
 }
 

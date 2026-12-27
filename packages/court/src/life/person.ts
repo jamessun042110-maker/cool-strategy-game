@@ -44,20 +44,20 @@ export function makes(w: Wanted, c: C): Person {
 const meetsFirst = (id: PersonId, home: PlaceId, s: S): boolean => id === 'p:stranger' || base(home) === seatOf(s.slices.court.leader, s);
 /**
  * Nobody alive has it. If a people has run out of names, it is one that only children and in-laws elsewhere have. In the leader's own house and town
- * no two begin with the same letter and hardly any end alike, for as long as there are such names, because those are the ones a player mixes up.
+ * no two begin with the same letter, and none is as long and ends like another, for as long as there are such names. Those are the ones a player mixes up.
  */
 function nameFor(id: PersonId, of: PeopleId, c: C, close: boolean): string {
-  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>(), known = new Set<string>(), first = new Set<string>(), last = new Map<string, Int>();
+  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>(), known = new Set<string>(), first = new Set<string>(), last = new Map<string, Int>(), shape = new Set<string>();
   if (names.length === 0) return id.slice(2);
   for (const x in c.mine.people) {
     const p = c.mine.people[x as PersonId]!;
     if (p.dead !== null) continue;
     taken.add(p.name);
     if (!/^p:(child|mate|born)-/.test(x)) known.add(p.name);
-    if (close && meetsFirst(p.id, p.home, c.s)) { first.add(p.name[0]!); last.set(p.name.slice(-2), (last.get(p.name.slice(-2)) ?? 0) + 1); }
+    if (close && meetsFirst(p.id, p.home, c.s)) { first.add(p.name[0]!); last.set(p.name.slice(-2), (last.get(p.name.slice(-2)) ?? 0) + 1); shape.add(p.name.length + p.name.slice(-2)); }
   }
-  const free = names.filter((x) => !taken.has(x)), other = close ? free.filter((x) => !first.has(x[0]!)) : [], best = other.filter((x) => (last.get(x.slice(-2)) ?? 0) < 3);
-  return c.dice.pick([best, other, free, names.filter((x) => !known.has(x))].find((x) => x.length > 0) ?? names, 'name', id);
+  const free = names.filter((x) => !taken.has(x)), other = close ? free.filter((x) => !first.has(x[0]!)) : [], best = other.filter((x) => (last.get(x.slice(-2)) ?? 0) < 3), unlike = best.filter((x) => !shape.has(x.length + x.slice(-2)));
+  return c.dice.pick([unlike, best, other, free, names.filter((x) => !known.has(x))].find((x) => x.length > 0) ?? names, 'name', id);
 }
 
 /** Where somebody's nature was made, by what they do and where. */

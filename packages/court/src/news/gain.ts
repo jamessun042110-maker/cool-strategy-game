@@ -1,6 +1,6 @@
 /** Who gains by a piece of news, and what they make of it when they tell it. */
 import type { Fact, FactData, Heard, Int, PersonId, PowerId } from '@holds/contracts';
-import { base, headOf, personOf, powerOf, type S, serves, some } from '../look.ts';
+import { base, headOf, leaderOf, personOf, powerOf, type S, serves, some } from '../look.ts';
 
 /** The powers that stand better once this is believed. */
 function better(f: Fact, s: S): (PowerId | null)[] {
@@ -19,7 +19,8 @@ const DEEDS: readonly Fact['kind'][] = ['field.won', 'raid.done', 'claim.made'];
  * what they did themselves. Such news is no more than a guess until somebody else says so.
  */
 export function gains(teller: PersonId, f: Fact, listener: PersonId, s: S): boolean {
-  if (teller === listener) return false;
+  // Whoever is called hears that they are called. There is nothing to believe in that.
+  if (teller === listener || (f.kind === 'war.called' && f.act?.to.includes(listener))) return false;
   if (teller === f.by && DEEDS.includes(f.kind)) return true;
   const side = powerOf(teller, s);
   return side !== null && better(f, s).includes(side) && powerOf(listener, s) !== side;
@@ -38,7 +39,8 @@ const BENDS = [50, 35, 20, 10, 0, 0] as const;
  * it to be otherwise. Null for the way things are without a number.
  */
 export function retold(teller: PersonId, f: Fact, as: Heard['as'], how: Heard['how'], s: S): Heard['as'] {
-  if (as === null) return as;
+  // Nobody puts other words into the leader's mouth.
+  if (as === null || teller === leaderOf(s)) return as;
   const p = personOf(teller, s), side = powerOf(teller, s), bend = BENDS[p?.honesty ?? 3]!, saw = how === 'saw' || how === 'counted', counts = (p?.skill.count ?? 2) >= 4;
   /** `wish`: 1 if they would like it larger, -1 smaller, 0 if it is all the same to them. */
   const say = (n: Int, wish: Int): Int => {

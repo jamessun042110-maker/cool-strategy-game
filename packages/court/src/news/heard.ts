@@ -15,6 +15,8 @@ export function lastHeard(who: PersonId, fact: FactId, s: S): Heard | null {
 
 const SURE: Record<How, Int> = { guessed: 0, told: 1, counted: 2, saw: 2 };
 export const sameWords = (a: Heard['as'], b: Heard['as']): boolean => JSON.stringify(a) === JSON.stringify(b);
+/** They tell the same story. Nobody expects two people to have counted alike. */
+const sameStory = (a: Heard['as'], b: Heard['as']): boolean => JSON.stringify(a, (_k, x: unknown) => (typeof x === 'number' ? 0 : x)) === JSON.stringify(b, (_k, x: unknown) => (typeof x === 'number' ? 0 : x));
 
 /**
  * Writes it down, and hands back the line if it was news to them. Nobody hears the same thing twice, with two exceptions: whoever has only guessed
@@ -33,11 +35,11 @@ export function learn(c: C, who: PersonId, f: Fact, how: How, from: PersonId | n
   if (list.length >= 2 * keep) list.splice(0, list.length - keep);
   return { who, news };
 }
-/** Somebody else than the first, who serves neither the first nor themselves by saying it, and says the same. */
-function confirms(from: PersonId | null, old: Heard, f: Fact, who: PersonId, as: Heard['as'], s: S): boolean {
-  if (!from || !old.from || from === old.from || !sameWords(old.as, as)) return false;
-  return !serves(from, old.from, s) && !serves(old.from, from, s) && !gains(from, f, who, s);
-}
+/** Somebody else than the first, who serves neither the first nor themselves by saying it, and tells the same story. */
+const confirms = (from: PersonId | null, old: Heard, f: Fact, who: PersonId, as: Heard['as'], s: S): boolean => from !== null && isAnother(from, old, f, who, s) && sameStory(old.as, as);
+/** A second voice for whoever has only guessed until now. */
+export const isAnother = (from: PersonId, old: Heard, f: Fact, who: PersonId, s: S): boolean =>
+  old.from !== null && from !== old.from && from !== who && !serves(from, old.from, s) && !serves(old.from, from, s) && !gains(from, f, who, s);
 
 /** What somebody has heard lately, the newest first and each thing once. */
 export function* recent(who: PersonId, s: S, since: Minute): Generator<Heard> {

@@ -35,7 +35,12 @@ export function answering(decide: (who: PersonId, asked: Act, usual: Decision) =
     return { api, system };
   };
 }
-export const stubbed = (more: More['instead'] = {}): Kernel => whole(content, PARTS, { watched: true, instead: { court: real, ...more } });
+/** War is a stand-in that also makes happen whatever the test has put down for a minute. */
+const happening: Make<'war'> = (kit) => {
+  const { api, system } = stubs.war(kit), usual = system.due!.bind(system);
+  return { api, system: { ...system, due: (d, c) => (d.what === 'test.happens' ? { mine: c.mine, facts: [d.data as never], dues: [], acts: [] } : usual(d, c)) } };
+};
+export const stubbed = (more: More['instead'] = {}): Kernel => whole(content, PARTS, { watched: true, instead: { court: real, war: happening, ...more } });
 export const SETUP = { first: false, lastNight: [], rivals: 0 } as const;
 
 export class Reign {
@@ -66,6 +71,19 @@ export class Reign {
     const all: Fact[] = [];
     while (this.now < minute) all.push(...this.do('wait', { until: minute }));
     return all;
+  }
+  /** Something takes place in a minute, whoever is there sees it, and Court hears of it like of anything else. */
+  happens(kind: Fact['kind'], fact: Partial<Omit<Fact, 'data' | 'kind'>> & { data: unknown; where: PlaceId }, at = this.now + 1): FactId {
+    const here = Object.keys(this.s.slices.court.people).filter((p) => this.s.slices.court.people[p as PersonId]!.dead === null && placeOf(p as PersonId, this.s) === fact.where) as PersonId[];
+    this.due('war', 'test.happens', { kind, at, by: null, who: [], act: null, charges: [], cause: [], seenBy: here, ...fact }, at);
+    return this.until(at + 1).find((f) => f.kind === kind && f.at === at)!.id;
+  }
+  /** Puts something down for a minute. */
+  due(to: 'war' | 'court', what: string, data: unknown, at: Minute): void {
+    const s = JSON.parse(JSON.stringify(this.s)) as State, { queue } = s.slices.time, lane = what.startsWith('body.') ? 0 : 3;
+    const i = queue.findIndex((q) => q.at > at);
+    queue.splice(i < 0 ? queue.length : i, 0, { at, lane, began: this.now, tie: 0, seq: 0, what: { due: { at, to, what, data: data as never } } });
+    this.s = s;
   }
   /** Whoever does anything, for so many days. */
   anything(days: number, seed = 1): void {
