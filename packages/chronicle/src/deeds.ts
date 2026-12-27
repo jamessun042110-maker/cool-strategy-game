@@ -86,7 +86,9 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       return by ? show(KEYS.includes(job) ? 'handing-over-keys' : 'appointment', [by, others[0]], { marks: [job] }) : null;
     }
     case 'post.taken': return show('dismissal', [by, others[0]]);
-    case 'post.empty': case 'left-service': case 'broke-down': return show('empty-stool', [others[0] ?? by]);
+    case 'post.empty': return show('empty-stool', [others[0] ?? by]);
+    // Whoever else stands in these was only there.
+    case 'left-service': case 'broke-down': return show('empty-stool', [by ?? who[0]]);
     case 'seat.moved': return show('moved-seat', [others[0], by]);
     case 'quarrel': return show('quarrel', [by, ...others]);
     case 'judged': return to[0] ? show('judgement', [by, to[0]]) : null;
@@ -110,10 +112,8 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       return due < 1 ? null : sacks >= due ? show('counting', cast, counted(sacks)) : 4 * sacks < 3 * due ? show('short-measure', cast, { n: due, m: sacks, marks: sacks === 0 ? ['none'] : [] }) : null;
     }
     case 'omen': return show('omen', [by ?? others[0]]);
-    case 'sky.flood': case 'stone.old-dam': return show('flood', []);
-    case 'sky.frost': return show('snow', []);
-    case 'sky.bad-harvest': return show('drought', []);
-    case 'sky.good-harvest': return show('harvest', []);
+    case 'sky.flood': case 'stone.old-dam': case 'sky.frost': case 'sky.bad-harvest': case 'sky.good-harvest':
+      return show(({ 'sky.frost': 'snow', 'sky.bad-harvest': 'drought', 'sky.good-harvest': 'harvest' } as Record<string, string>)[f.kind] ?? 'flood', [holderOf(f.where, s)]);
     // ---- war
     case 'war.called': return show(act?.venue === 'letter' ? 'letter' : 'setting-out', [by, to[0] ?? others[0]]);
     case 'mustered': return show('muster', [by, others[0]]);

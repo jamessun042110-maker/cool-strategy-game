@@ -106,6 +106,16 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 **Beginning something.** An undertaking is an `order` with your wish in `want`, the person in charge in `to` and at least one hearer in `before`. *Begin something* lists the order forms that have `goals.want`. While three are running those forms are blocked, and the reason names the three.
 
+### Answering
+
+Six strangers played the first night, and three wanted to say yes to somebody and found *Offer*, *Refuse* and *Tell*. So, as long as somebody's question stands open (`View.asked`), two answers stand first among the verbs, before everything else. They are whole sentences in the player's mouth: *"Yes. It stays between us."* and *"No. It will be said on the 4th."* Voice writes them together with the question. One press says it, with no builder and no price. Beside the no stands *because*, which opens the list of reasons. All other verbs stay below, so whoever wants to bargain can. A question you left open is a mark on the person's face and a line under *What waits for you*.
+
+**One value, one press.** If every part of a form has only one possible value, the verb says it at once and no leaf opens. So the first words of the game, *"Who is it?"*, are one press.
+
+**Every deed is answered on the same screen:** by words, by a body that moves, or by a line that says what happens now, who does it and when you will hear. *"He pays on the 9th. Oddoc's men count it."* A bargain that was accepted is said to be accepted. A sealed guess comes back, opened, on the day the thing is decided.
+
+**Judging.** *Goes free* stands in the list like any other judgement, and first if nobody has been heard. Whoever is judged can be met where they are held, also alone, in the same watch. You may judge somebody unheard, and then a line says so before you commit: "He has not been heard."
+
 ### Price and hearers
 
 Above the commit button stand plain lines that hold only what is certain.

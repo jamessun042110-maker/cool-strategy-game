@@ -8,9 +8,9 @@
   ],
   "anchors": {
     "person": [600, 0],
-    "crowd-1.sits.left": [955, 905],
-    "cast-2.sits.left": [735, 900],
-    "put-1.table": [815, 915],
-    "put-2.bowl": [655, 640]
+    "crowd-1.sits.left": [895, 905],
+    "cast-2.sits.left": [675, 900],
+    "put-1.table": [755, 915],
+    "put-2.bowl": [595, 640]
   }
 }
