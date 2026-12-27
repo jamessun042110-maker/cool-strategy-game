@@ -3,7 +3,7 @@
  * A template holds slots in braces, and `[holds|hold]` for the verb after he, she or it, and after everybody else. A third form is for "I".
  * Angle brackets do the same for the second name in a goal.
  */
-import type { Goal, Int, Minute, PersonId, Ref, Stock } from '@holds/contracts';
+import type { Aim, Goal, Int, Minute, PersonId, PlaceId, Ref, Stock } from '@holds/contracts';
 import type { Lines } from './lines.ts';
 
 const DAY = 1440, MONTH = 43200, YEAR = 518400;
@@ -15,6 +15,8 @@ export interface Eyes {
   you: PersonId | null;
   name(ref: Ref): string | undefined;
   they(who: PersonId): 'he' | 'she' | undefined;
+  /** Where the speaker is. Whoever moves there comes, and does not go. */
+  here?: PlaceId | null;
 }
 export type Slots = Record<string, string>;
 export interface Words {
@@ -31,6 +33,10 @@ export interface Words {
   day(at: Minute, now: Minute): string;
   /** A state of the world that can stand alone: "Timsel comes back". What was sworn or feared is "Timsel would come back". */
   goal(g: Goal, e: Eyes, would?: boolean): string;
+  /** What somebody does or is told to do: "open the gate", "find out how the old warden drowned". */
+  task(aim: Aim, about: Ref | null, e: Eyes): string;
+  /** What something is about: "about the gate", "how the old warden drowned". */
+  about(ref: Ref, e: Eyes): string;
   /** Everything a sentence may need to know about somebody: who, whom, he, him, his, and the form its verb takes. */
   subject(ref: Ref, e: Eyes): { slots: Slots; form: Int };
 }
@@ -109,14 +115,19 @@ export function words(lines: Lines): Words {
   const plain = (ref: Ref, e: Eyes): string => {
     const [head, rest] = [ref.slice(0, 1), ref.slice(2)];
     const own = head === 'l' ? `phrase.spot-name.${rest.slice(rest.indexOf('/') + 1)}` : head === 'j' ? `phrase.post.${rest.split('@')[0]}` : `phrase.name.${ref}`;
-    const known = e.name(ref) ?? (say(own) || say(`phrase.name.${head}`));
-    // Names are told to the leader: "what you promised Ulpet". When the leader speaks, it is "what I promised Ulpet".
-    return e.i && !e.you ? known.replace(/\byour\b/g, 'my').replace(/\byou\b/g, 'I') : known;
+    return e.name(ref) ?? (say(own) || say(`phrase.name.${head}`));
   };
   const name: Words['name'] = (ref, e) => (ref === e.i ? 'me' : ref === e.you ? 'you' : plain(ref, e));
   const at: Words['at'] = (ref, e) => {
     const spot = `phrase.spot.${ref.slice(ref.indexOf('/') + 1)}`;
     return say(ref.includes('/') && has(spot) ? spot : 'phrase.at', { what: name(ref, e) });
+  };
+  /** "How the old warden drowned" follows its verb without a word between them. */
+  const CLAUSE = /^(?:what|how|who|why|where|when|whether)\b/;
+  const about: Words['about'] = (ref, e) => { const what = name(ref, e); return CLAUSE.test(what) ? what : say('phrase.about', { what }); };
+  const task: Words['task'] = (aim, ref, e) => {
+    const does = say('phrase.aim.' + aim), what = ref ? name(ref, e) : '';
+    return [ref && !CLAUSE.test(what) ? does : does.replace(ref ? / about$/ : / (?:about|for|to)$/, ''), what].filter(Boolean).join(' ');
   };
   const amount: Words['amount'] = (stock, n) => say(`phrase.stock.${stock}${n === 1 ? '.one' : ''}`, { n: number(n) });
 
@@ -139,12 +150,20 @@ export function words(lines: Lines): Words {
       slots.at = at(g.what, e);
       slots.taker = second?.slots.who ?? slots.what;
       slots.about = say('phrase.about', slots);
-      slots.of = /^(?:what|how|who|why|where|when|whether)\b/.test(slots.what) ? slots.what : slots.about;
+      slots.of = CLAUSE.test(slots.what) ? slots.what : slots.about;
     }
+    if (who === 'place') slots.there = at(g.who, e);
     slots.n = number(n);
-    const base = `phrase.goal.${g.that}`, counted = n > 0 && what !== 'stock' && what !== 'band' ? '.n' : '', not = g.not ? '.not' : '';
-    const keys = [`${base}.${who}-${what}`, `${base}.${who}-`, `${base}.${what}`, base].flatMap((k) => (counted ? [`${k}${counted}${not}`, `${k}${not}`] : [`${k}${not}`]));
+    const base = `phrase.goal.${g.that}`, not = g.not ? '.not' : '', stock = what === 'stock';
+    // "Eel Weir stays mine", "there are forty sacks at Eel Weir", "Drusk comes over": what a table would say in the same words every time.
+    const near = form === 2 ? 'me' : g.who === e.you ? 'you' : null;
+    const own = [...(near ? [`${base}.${near}-${what}`] : []), ...(g.what && e.here && g.what === e.here.split('/')[0] ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
+    const counted = n > 0 && !stock && what !== 'band' ? '.n' : '';
+    const keys = [
+      ...own.flatMap((k) => (n > 0 ? [`${k}.n${not}`, ...(stock ? [] : [`${k}${not}`])] : [`${k}${not}`])),
+      ...[`${base}.${who}-${what}`, `${base}.${who}-`, `${base}.${what}`, base].flatMap((k) => (counted ? [`${k}${counted}${not}`, `${k}${not}`] : [`${k}${not}`])),
+    ];
     return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
   };
-  return { say, has, name, at, amount, time, day, goal, subject };
+  return { say, has, name, at, amount, time, day, goal, subject, task, about };
 }
