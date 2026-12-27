@@ -22,7 +22,7 @@
 
 **When thread goes,** it goes along the rows, not in a round bite. The loose end keeps the waves of its stitches. Stubs of the old colour stay in the holes, and the picture can still be read in what is left. In our drawing holes alone nearly vanish at full size (2.1 L of unevenness, bare ground has 1.1). Holes, dents, stubs and a few stitches of the outline give 5.6.
 
-**Fading** comes in clouds as large as a figure and takes colour before lightness. **Mending** shows: a square of nearly the right red with its rows the wrong way. One cape from Huldremose has [22 patches, and one covers no hole but a comb](https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-early-iron-age/the-woman-from-huldremose/the-huldremose-womans-clothes/).
+**Fading** comes in clouds as large as a figure and takes colour before lightness. In code, mixing a thread with 60 per cent of the ground turns most of our house threads grey, brown or olive (nearest pair 9.0 to 10.4 apart). Pulling only its lightness 45 per cent towards the ground keeps them 13.5 apart on all four grounds, and old news still steps back. **Mending** shows: a square of nearly the right red with its rows the wrong way. One cape from Huldremose has [22 patches, and one covers no hole but a comb](https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-early-iron-age/the-woman-from-huldremose/the-huldremose-womans-clothes/).
 
 **Faces.** A ring of light thread round one dark stitch, a heavy line above and little below. Where the dark stitch sits is where they look. Three to five flat areas with hard edges, each with its own direction.
 

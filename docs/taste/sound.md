@@ -34,7 +34,7 @@ The model for our strings is a small harp covered with skin: dry, quick, a littl
 
 - **An arrival is a real thing and never a tune:** keys, wet boots, a cough, claws. They differ in material and not in pitch. Real things can be told apart while somebody reads, and tunes cannot.
 - **A sound belongs to something made, undone, put down or arriving.** Never to a line of text, a step, a letter, or the pointer passing.
-- **Grave and trivial never share a sound.** One sound is kept for a death or a leaving.
+- **Grave and trivial never share a sound.** One sound is kept for a death or a leaving, and it comes after the words. Before them it would tell the news in place of the person who brings it.
 - **No sound judges.** Nothing rises or falls after an act to say whether it was wise.
 - **The needle** has at least six variants and stops while a speech is unread. Unpicking is rarer and may be the one sound that everybody remembers.
 - **The game is whole with the sound off.** Music and things have a slider each.

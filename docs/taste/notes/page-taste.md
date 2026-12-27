@@ -14,8 +14,10 @@
 
 **App or object.** We drew the same words twice. With borders, round corners, a shadow, spaced capitals and four filled buttons it was an account page at once. With an edge cut by hand, the name and day in one line and underlined verbs it was a sheet that somebody had put down.
 
-**Wall of text.** 24 of 3,199 reviews use the words, and 18 of those recommend the game. It becomes a complaint when the reader has read it before, when the words change nothing, or when the panel is small and the screen empty.
+**Wall of text.** 24 of 3,199 reviews use the words, and 18 of those recommend the game. That is 75 per cent where the whole sample has 83, and 24 are too few to prove anything. It becomes a complaint when the reader has read it before, when the words change nothing, or when the panel is small and the screen empty.
 
 **Hands.** 32 of 400 reviews of Pentiment name its lettering and 30 of them recommend it. One reader's eyes were tired after twenty minutes and was glad of the plain setting. So the writer shows in words, edge and ink, and not in a second typeface.
+
+**Screens.** 1920 by 1080 has 49.9 per cent of players, 2560 by 1440 22.3, 1440 by 900 0.7 and 1280 by 720 0.2 ([Steam, November 2026](https://store.steampowered.com/hwsurvey)). The two sizes in our plan are the smallest that must work, and hardly anybody's.
 
 **Not found:** a study that lasts longer than minutes, and how our letters look on Windows and on a Mac. Somebody should look before the first public build.
