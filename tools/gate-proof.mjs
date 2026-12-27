@@ -238,6 +238,12 @@ for (const [name, team, broken, expected, says, more = {}] of mine) {
   console.log(`${good ? 'as it should' : 'WRONG       '}  ${name.padEnd(48)} ${team.padEnd(8)} ${got.padEnd(28)} exit ${r.code}`);
   if (!good) console.log(`${out.split('\n').map((l) => `      ${l}`).join('\n')}\n      expected: ${expected}, exit ${code}${says ? `, ${says}` : ''}`);
 }
+if (part === 1 && (!o.only || 'taste'.includes(o.only))) {
+  const r = run('node', ['tools/taste.mjs']);
+  if (r.code !== 0) failed++;
+  rows.push([]);
+  console.log(`${r.code === 0 ? 'as it should' : 'WRONG       '}  ${"Taste's own examples for the banned list".padEnd(48)} ${(r.out + r.err).trim()}`);
+}
 if (o.keep) console.log(`\nThe copy: ${top}`);
 else rmSync(top, { recursive: true, force: true });
 console.log(`\n${rows.length - failed} of ${rows.length} as they should be`);
