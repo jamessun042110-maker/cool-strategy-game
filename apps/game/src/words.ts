@@ -1,0 +1,359 @@
+/**
+ * Every word that is the interface's own: headings, what can be pressed, dates, prices. Taste reads this file.
+ * Whatever somebody says, and the words for a goal, a thing or a posture, come from Voice.
+ * Rules for this file: docs/plan/screens.md, section 15, and docs/taste/banned.json.
+ */
+import type { Minute, Season, Stock, Verb, View } from '@holds/contracts';
+import type { Piece } from './game/draft.ts';
+import type { NoteLine, SaidFilter } from './game/types.ts';
+import { dayOf, dayOfMonth, isNight, monthOf, partOfDay, watchEnd, watchFresh, type PartOfDay } from './game/time.ts';
+import { BREATH, DAY, FIELD_BREATH, WATCH } from './numbers.ts';
+
+// ------------------------------------------------------------------ small tools
+
+export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+export const and = (list: readonly string[], word = 'and'): string =>
+  list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} ${word} ${list[list.length - 1]}`;
+const SMALL = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+export const count = (n: number): string => SMALL[n] ?? String(n);
+export const some = (n: number, one: string, many = `${one}s`): string => `${count(n)} ${n === 1 ? one : many}`;
+export const ordinal = (n: number): string => {
+  const last = n % 10, teen = Math.floor((n % 100) / 10) === 1;
+  return `${n}${!teen && last === 1 ? 'st' : !teen && last === 2 ? 'nd' : !teen && last === 3 ? 'rd' : 'th'}`;
+};
+export const stop = (s: string): string => (/[.?!]["']?$/.test(s) ? s : `${s}.`);
+
+// ------------------------------------------------------------------ dates
+
+const PART: Record<PartOfDay, string> = {
+  morning: 'morning', midday: 'midday', afternoon: 'afternoon', evening: 'evening', night: 'night', late: 'late in the night',
+};
+const SEASON: Record<Season, string> = { spring: 'spring', summer: 'summer', harvest: 'harvest', winter: 'winter' };
+export const season = (s: Season): string => SEASON[s];
+export const theDay = (at: Minute): string => `the ${ordinal(dayOfMonth(at))}`;
+/** "today", "tomorrow", "the 14th", "the 14th of the fourth month". People name the month only when it is not this one. */
+export function when(now: Minute, at: Minute): string {
+  const days = dayOf(at) - dayOf(now);
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days === -1) return 'yesterday';
+  return monthOf(at) === monthOf(now) && Math.abs(days) < 30 ? theDay(at) : `${theDay(at)}${far(now, at)}`;
+}
+const MONTHS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
+const far = (now: Minute, at: Minute) => (Math.abs(dayOf(at) - dayOf(now)) < 25 ? '' : ` of the ${MONTHS[monthOf(at) - 1]} month`);
+/** A point in the nearest days, in the words people have for it. */
+export function moment(now: Minute, at: Minute): string {
+  const part = partOfDay(at), fresh = watchFresh(at);
+  const time = part === 'morning' && fresh ? 'first light' : part === 'midday' ? (fresh ? 'mid-morning' : 'noon') : part === 'afternoon' ? 'the afternoon'
+    : part === 'evening' ? 'dusk' : part === 'night' ? 'nightfall' : 'the middle of the night';
+  const sameNight = isNight(now) && at - now < 600;
+  if (sameNight || dayOf(at) === dayOf(now)) return time;
+  return dayOf(at) - dayOf(now) === 1 ? `${time} tomorrow` : when(now, at);
+}
+export const ago = (now: Minute, at: Minute): string => {
+  const days = dayOf(now) - dayOf(at);
+  if (now - at < WATCH) return 'just now';
+  if (days <= 0) return 'earlier today';
+  if (days === 1) return 'yesterday';
+  if (days < 60) return `${cap(some(days, 'day'))} ago`.replace(/^./, (c) => c.toLowerCase());
+  return `${some(Math.floor(days / 30), 'month')} ago`;
+};
+export const dayNumber = (at: Minute): string => `Day ${dayOf(at) + 1}`;
+export const YEAR = (n: number): string => `year ${n}`;
+
+// ------------------------------------------------------------------ the lamp
+
+/** What is left of the day. In a quiet week it says whether the evening is still yours. */
+export function lamp(v: View, evening: 'free' | 'spent', spentWord?: string): string {
+  if (v.gear === 'run') return evening === 'free' ? 'A quiet week. One evening is free.' : `A quiet week. ${spentWord ?? 'Its evening is spent.'}`;
+  const part = partOfDay(v.now);
+  if (part === 'night') return v.now - (watchEnd(v.now) - WATCH) < 60 ? 'Night. All of it is left.' : 'Night. Most of it is left.';
+  if (part === 'late') return 'Night. Half of it is left.';
+  const rest = (['midday', 'the afternoon', 'the evening'] as const).slice({ morning: 0, midday: 1, afternoon: 2, evening: 3 }[part]);
+  return rest.length === 0 ? 'Evening. Only the night is left.' : `${cap(PART[part])}. ${cap(and(rest))} ${rest.length === 1 ? 'is' : 'are'} left.`;
+}
+
+// ------------------------------------------------------------------ what an act costs
+
+const HALF: Record<PartOfDay, string> = {
+  morning: 'the morning', midday: 'the middle of the day', afternoon: 'the afternoon', evening: 'the evening', night: 'half the night', late: 'the rest of the night',
+};
+/** "the afternoon", "half the night", "two days". Never a figure for less than a day. */
+export function span(now: Minute, minutes: Minute): string {
+  const end = now + minutes;
+  if (minutes < WATCH * 2 && end <= watchEnd(now) + 5) return minutes < 110 ? 'a little while' : watchFresh(now) || isNight(now) ? HALF[partOfDay(now)] : `the rest of ${HALF[partOfDay(now)]}`;
+  if (minutes < DAY - 60) {
+    const parts = Math.round(minutes / WATCH);
+    const night = isNight(now) && end <= now + 3 * WATCH;
+    return parts <= 1 ? `${HALF[partOfDay(end - 1)]}` : night ? 'the whole night' : parts === 2 ? 'half a day' : 'the whole day';
+  }
+  return some(Math.max(1, Math.round(minutes / DAY)), 'day');
+}
+export function price(v: View, minutes: Minute, how: { explained: boolean; visit: boolean; field: boolean }): string {
+  if (minutes <= 0) return how.explained ? 'Explained properly. Takes no time.' : 'Said in passing. Takes no time.';
+  if (how.field || (minutes === FIELD_BREATH && v.scene.kind === 'field')) return 'Then everybody moves.';
+  if (minutes <= BREATH) return 'Takes a moment.';
+  if (v.gear === 'run' && minutes >= 120 && minutes <= WATCH * 2) return "Takes this week's free evening. Seven days go by.";
+  const takes = `takes ${span(v.now, minutes)}`;
+  if (how.visit) return `${cap(takes)}, however short the talk.`;
+  return how.explained ? `Explained properly. ${cap(takes)}.` : `${cap(takes)}.`;
+}
+/** Beside a part that would make a proper briefing of it. */
+export const makesDearer = (v: View, minutes: Minute): string => (minutes <= BREATH ? 'Explaining this takes a moment.' : `Explaining this takes ${v.gear === 'run' ? "this week's free evening" : span(v.now, minutes)}.`);
+export const PRICE = {
+  there: (name: string, day: string) => `By the road you know, ${name} ${day}.`,
+  thereOn: (day: string) => `there on ${day}`,
+  rider: (back: string | null, left: number) => `One rider${back ? `, back on ${back}` : ''}. ${left === 0 ? 'None' : cap(count(left))} would be left.`,
+  along: 'Goes with the same rider.',
+  also: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it too.`,
+  nobodyElse: 'Nobody else hears it.',
+  reign: 'Your reign ends here.',
+  seen: 'They have seen this.',
+  went: (what: string) => `${cap(what)} is open again. It can no longer be had.`,
+  kept: (name: string) => `A sentence for ${name}, not said yet.`,
+  keptPlain: 'A sentence, not said yet.',
+};
+
+// ------------------------------------------------------------------ the sentence
+
+export const LEFT_OPEN = 'Leave it open';
+/** The question at the head of the list, what stands beside an open part, and what the part is called. */
+export const PIECE: Record<Piece, { ask: string; open: string; name: string }> = {
+  to: { ask: 'Who?', open: 'who', name: 'Who' },
+  aim: { ask: 'To do what?', open: 'to do what', name: 'What to do' },
+  about: { ask: 'What?', open: 'what', name: 'What it is about' },
+  claim: { ask: 'What do you say is so?', open: 'what is so', name: 'What you say is so' },
+  give: { ask: 'I give', open: 'what I give', name: 'What I give' },
+  want: { ask: 'I want', open: 'what I want', name: 'What I want' },
+  at: { ask: 'Where?', open: 'where', name: 'Where' },
+  by: { ask: 'By when?', open: 'by when', name: 'By when' },
+  means: { ask: 'With what?', open: 'with what', name: 'With what' },
+  doNot: { ask: 'One thing not to do', open: 'one thing not to do', name: 'One thing not to do' },
+  ifThen: { ask: 'One "if"', open: 'one "if"', name: 'One if' },
+  tellMe: { ask: 'When will you hear?', open: 'when I hear', name: 'When you hear' },
+  why: { ask: 'What is it for?', open: 'what it is for', name: 'What it is for' },
+  until: { ask: 'Until when?', open: 'until when', name: 'Until when' },
+};
+export const leftOpen = (p: Piece): string => `${PIECE[p].name}, left open`;
+export const SAY = {
+  mustChoose: (p: Piece) => `First choose: ${PIECE[p].open}.`,
+  thenDo: 'Then',
+  amount: (what: string, most: number) => `${what}, at most ${most}`,
+  bands: 'Who goes along',
+  undo: 'Undo',
+  away: 'Put it away',
+  show: 'Show this to the table',
+  back: 'Back',
+  nobodyTold: 'Nobody has told you this.',
+  toldBy: (who: string, day: string) => `${who} says so, ${day}.`,
+  seenBy: (day: string) => `You saw it, ${day}.`,
+  pickedAll: 'Three are enough.',
+  gone: 'It can no longer be said', goneWhy: 'What it was about has changed since you began.',
+};
+
+/**
+ * How a sentence reads, by its verb. A piece in braces is filled by the player or stands fixed. Whatever is in square brackets falls away
+ * if the form has none of its pieces. Pieces that are not named here follow in the order of draft.ts.
+ */
+export const READS: Record<Verb, string> = {
+  go: 'I go[ to {about}]', wait: 'I wait[ {until}]', see: 'I see {to}[ about {about}]', ask: '{to}, tell me[ about {about}]', tell: '{to}, I tell you this: {claim}[, about {about}]',
+  show: 'I show this[ to {to}]', order: '{to}, {aim}[ {about}][ {at}][ {by}][ {means}]', offer: '{to}, I give this: {give}[. I want this: {want}][ {by}]', promise: '[{to}, ]I promise this: {give}[ {by}]',
+  swear: '[{to}, ]I swear this: {give}[. I want this: {want}][ {by}]', threaten: '{to}, I want this: {want}[. Otherwise {give}]', refuse: '{to}, I refuse you[ {about}]',
+  appoint: '{to}, from today you have {about}', dismiss: '{to}, you no longer have {about}', seat: '{to}, take {about}', judge: '[{to}, ]I judge {about}[: {give}]',
+  share: 'I share this out: {give}[, among {to}]', name: 'I say what this means: {about}[. {claim}]', call: 'I call {to}[: {aim}][ {about}][ {at}][ {by}]', yield: '{to}, I yield[. {give}]',
+  stand: 'I stand here', ride: 'I ride[ to {about}]', 'send-rider': 'I send a rider[ to {to}][: {aim}][ {about}]', loose: 'I loose the reserve[ to {about}]', shout: '{to}, {aim}[ {about}]', 'break-off': 'We break off',
+};
+/** An `ask` with an aim is a request and not a question. An order that begins with a wish starts something of your own. */
+export const READS_REQUEST = '{to}, I ask you to {aim}[ {about}][ {at}][ {by}][ {means}]';
+export const READS_WISH = '{to}, see to this for me: {want}[. {aim}][ {about}][ {at}][ {by}][ {means}]';
+
+/** What stands on the thing you press to open a sentence. The dots say that there is something to choose. */
+export const OPENS: Record<Verb, (who: string, about: string | null) => string> = {
+  go: (_, a) => `Go to ${a ?? 'another place'}`, wait: () => 'Let time run', see: (w, a) => (w ? `See ${w}` : a ? `Go to ${a}` : 'Keep the morning open for whoever comes'),
+  ask: (w, a) => `Ask ${w}${a ? ` about ${a}` : ' about something'}`, tell: (w) => `Tell ${w} something`, show: () => 'Show a plan to the table',
+  order: (w) => `Give ${w} an order`, offer: (w) => `Offer ${w} something`, promise: (w) => `Promise ${w} something`, swear: (w) => `Swear to ${w}`,
+  threaten: (w) => `Threaten ${w}`, refuse: (w, a) => `Refuse ${w}${a ? ` ${a}` : ''}`, appoint: (w, a) => `Give ${w} ${a ?? 'a post'}`, dismiss: (w, a) => `Take ${a ?? 'the post'} from ${w}`,
+  seat: (w, a) => `Give ${w} ${a ?? 'another seat'}`, judge: (w, a) => `Judge ${a ?? w}`, share: () => 'Share something out', name: (_, a) => `Say what ${a ?? 'it'} means`,
+  call: () => 'Call them to the field', yield: (w) => `Yield to ${w}`,
+  stand: () => 'Stand here', ride: (_, a) => `Ride to ${a ?? 'another part'}`, 'send-rider': (_, a) => `Send a rider${a ? ` to ${a}` : ''}`, loose: (_, a) => `Loose the reserve${a ? ` to ${a}` : ''}`,
+  shout: (w) => `Shout to ${w || 'whoever is near'}`, 'break-off': () => 'Break off',
+};
+/** The deed, on the thing that does it. */
+export const COMMITS: Record<Verb, (before: number) => string> = {
+  go: () => 'Go', wait: () => 'Let time run', see: () => 'Go', ask: () => 'Ask it', tell: () => 'Say it', show: () => 'Show it', order: () => 'Say it',
+  offer: () => 'Offer it', promise: (n) => (n > 0 ? `Promise it before ${n === 1 ? 'one other' : `these ${count(n)}`}` : 'Promise it'),
+  swear: (n) => (n > 0 ? `Swear it before ${n === 1 ? 'one other' : `these ${count(n)}`}` : 'Swear it'), threaten: () => 'Say it', refuse: () => 'Refuse',
+  appoint: () => 'Give it', dismiss: () => 'Take it', seat: () => 'Move them', judge: () => 'Judge', share: () => 'Share it out', name: () => 'Say it', call: () => 'Call them',
+  yield: () => 'Yield', stand: () => 'Stand', ride: () => 'Ride', 'send-rider': () => 'Send him', loose: () => 'Loose them', shout: () => 'Shout', 'break-off': () => 'Break off',
+};
+export const SEND_IT = 'Send it';
+/** In a talk it is plain whom you speak to, so the words are shorter. `whom` is "him", "her" or "them". */
+export const SHORT: Record<Verb, (whom: string) => string> = {
+  go: () => 'Go somewhere', wait: () => 'Let time run', see: (w) => `Take ${w} aside`, ask: (w) => `Ask ${w} something`, tell: (w) => `Tell ${w} something`, show: (w) => `Show ${w} a plan`, order: (w) => `Give ${w} an order`,
+  offer: (w) => `Offer ${w} something`, promise: (w) => `Promise ${w} something`, swear: (w) => `Swear to ${w}`, threaten: (w) => `Threaten ${w}`, refuse: (w) => `Refuse ${w}`,
+  appoint: (w) => `Give ${w} a post`, dismiss: (w) => `Take a post from ${w}`, seat: () => 'Change the seats', judge: () => 'Judge', share: () => 'Share something out', name: () => 'Say what it means',
+  call: () => 'Call them to the field', yield: (w) => `Yield to ${w}`,
+  stand: () => 'Stand here', ride: () => 'Ride somewhere', 'send-rider': () => 'Send a rider', loose: () => 'Loose the reserve', shout: (w) => `Shout to ${w}`, 'break-off': () => 'Break off',
+};
+export const WHOM = { he: 'him', she: 'her', them: 'them' } as const;
+
+// ------------------------------------------------------------------ regions, headings and what can be pressed
+
+export const REGION = {
+  table: 'Table', lamp: 'Lamp', tallies: 'Tallies', map: 'Map', meanwhile: 'Meanwhile', door: 'Door', strip: 'Days ahead', hem: 'Hem', foot: 'More', talk: 'Talk', leaf: 'Leaf',
+};
+export const FOOT = {
+  places: 'Places', people: 'People', said: 'What was said', begun: 'What you began', notebook: 'Notebook', settings: 'Settings', keys: 'Keys', report: 'Report',
+};
+export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
+  grain: { name: 'Grain', of: (n) => `${n} ${n === 1 ? 'sack' : 'sacks'}` },
+  silver: { name: 'Silver', of: (n) => `${n} by weight` },
+  hands: { name: 'Hands', of: (n) => `${n} ${n === 1 ? 'hand' : 'hands'}` },
+};
+export const CLAIM = {
+  counted: (who: string, day: string) => `Counted by ${who}, ${day}.`,
+  countedYou: (day: string) => `You counted it, ${day}.`,
+  told: (who: string, day: string) => `Says ${who}, ${day}.`,
+  saw: (day: string) => `You saw it, ${day}.`,
+  guessed: (who: string, day: string) => `${cap(who)} thinks so, ${day}.`,
+  guessedYou: (day: string) => `As far as you know, ${day}.`,
+  uncounted: 'Nobody has counted it.',
+};
+export const TABLE = {
+  empty: 'Nobody sits here.', emptySeat: (n: number) => `Seat ${n}, empty`,
+  open: (name: string) => name,
+};
+export const DOOR = {
+  waits: (who: string, since: string) => `${who} waits, since ${since}`,
+  stranger: 'Somebody you have not met',
+  empty: 'Nobody waits.',
+  away: (who: string, far: string) => `${who} keeps it, ${far} from here.`,
+  riders: (free: number, back: string[]) => {
+    const out = back.length;
+    if (out === 0) return free === 1 ? 'One rider is at home.' : `${cap(count(free))} riders are at home.`;
+    return `${cap(count(out))} ${out === 1 ? 'is' : 'are'} out. ${out === 1 ? 'Back' : 'One is back'} on ${back[0]}.`;
+  },
+  more: (n: number) => `And ${count(n)} more.`,
+};
+export const MAP = {
+  place: (name: string) => name,
+  whose: (who: string) => `Answers to ${who}.`, nobody: 'Answers to nobody.', yours: 'Yours.',
+  nearer: 'Nearer', farther: 'Farther',
+  more: (n: number) => (n === 1 ? 'One more thing waits.' : `${cap(count(n))} more things wait.`),
+  you: 'You are here',
+  days: (n: number) => `${some(n, 'day')} on foot`,
+  shut: 'shut in winter', closed: 'shut until the thaw',
+  soldiers: 'Soldiers stand there.', noSoldiers: 'No soldiers stand there.',
+  wall: ['No wall.', 'An earth bank and a palisade.', 'A stone wall.'],
+  houses: (n: number) => `${n} households.`,
+  holder: 'Holds it', voice: 'They listen to', works: 'Being built', roads: 'Ways from here', bands: 'Men seen there', men: (n: number) => `${n} men`,
+  waits: 'What waits here',
+};
+export const MATTER = {
+  until: (until: string) => `It can wait ${until}.`, noDate: 'Nobody has said how long it can wait.',
+  nearest: (who: string) => `${cap(who)} is nearest.`,
+  go: (where: string) => `Go to ${where}`, send: 'Send somebody', sendWho: (who: string) => `Send ${who}`, leaveTo: (who: string) => `Leave it to ${who}`, leave: 'Leave it',
+  left: (who: string) => `${cap(who)} is nearest. Nobody has told ${who.startsWith('the ') ? 'them' : who} anything.`, leftNobody: 'Nobody has been told anything.',
+  takeUp: 'Take it up again', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
+};
+export const TALK = {
+  aside: (who: string) => `Take ${who} aside`,
+  door: (who: string) => `${who} is looking at the door.`,
+  go: (who: string) => `Let ${who} go`, leave: 'Leave', nobodyBehind: 'Nobody stands behind you.',
+  alsoHere: 'Also here', stage: 'Who stands here', men: (n: number) => some(n, 'person', 'people'), with: (who: string, men: string) => `${who} with ${men}`,
+  stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
+};
+export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
+export const STRIP = {
+  run: 'Let time run', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning open for whoever comes',
+  things: (n: number, day: string) => `${cap(some(n, 'thing'))} ${/^(the \d|\d)/.test(day) ? 'on ' : /^(the|noon|dusk|first|nightfall|mid)/.test(day) ? 'by ' : ''}${day}`, from: (n: number, day: string) => `${cap(some(n, 'thing'))} from ${day} on`, one: (what: string, day: string) => `${cap(day)}: ${what}`,
+  untilDawn: 'The night, until first light', ahead: (n: number) => `${n} days ahead`, away: 'On the way to',
+  resume: 'Go on with it',
+};
+export const RUN = { heading: 'Time runs', stop: 'Stop', day: dayNumber };
+export const DARK = { open: 'Open the door', ask: 'Ask who it is', outside: 'Somebody hammers at the door.' };
+/** The one line the game says about itself. PLAN.md, 2.12. */
+export const FIRST_LINE = 'The world moves when you do.';
+export const NAMING = { label: 'What they call you', plain: 'the Warden', say: 'Tell her', saysTo: (who: string) => `Tell ${who}` };
+export const WOKEN = { sleep: 'Let me sleep', up: 'Get up', came: (day: string) => `It came ${day}.` };
+export const MIDWINTER = {
+  heading: 'Midwinter', counted: 'What was counted', promises: 'Promises still open', noPromises: 'No promise is open.', people: 'At your table', goOn: 'Go on', lamp: 'Put out the lamp',
+};
+export const MUSTER = { heading: 'Who came to the field', came: 'Who came', missing: 'Who is not here', nobodyMissing: 'Everybody you called is here.', men: (n: number) => `${n} men`, gap: (who: string) => `The men of ${who} have not come.`, noMen: 'Nobody has counted them.' };
+export const PARTS_OF_FIELD = { left: 'the left', middle: 'the middle', right: 'the right', reserve: 'the reserve' } as const;
+export const FIELD = {
+  eve: 'The eve', heading: 'The field', after: 'After', ours: 'Ours', theirs: 'Theirs', here: 'You stand here.', riding: 'You are riding.',
+  unseen: (part: string) => `${cap(part)} cannot be seen from here.`, before: (stance: string) => `A moment ago: ${stance}.`, earlier: (stance: string) => `When you last heard: ${stance}.`, never: 'Nothing has been heard from there.',
+  told: 'What they were told', nothingTold: 'Nobody was told anything.', captain: (who: string) => `Under ${who}`, noCaptain: 'Nobody leads it.', plan: 'What each was told', leftOpen: (what: string) => `Left open: ${what}.`,
+  riders: (n: number) => (n === 0 ? 'No rider is left with you.' : `${cap(some(n, 'rider'))} ${n === 1 ? 'is' : 'are'} with you.`), theirPart: (part: string) => `Their ${part.replace('the ', '')}`, ourPart: (part: string) => `Our ${part.replace('the ', '')}`,
+  waits: 'Where you could be', nobodySays: 'No rider has come.',
+};
+export const STANCE = { straight: 'standing straight', leaning: 'leaning', bunching: 'bunching round the standard', leaking: 'leaking from the back', running: 'running', gone: 'gone' } as const;
+export const TENT = { heading: (who: string) => `Held by ${who}`, map: 'Your cloth, as it was that day', since: (day: string) => `Since ${day}.` };
+export const END = {
+  words: 'The last words', what: 'What is sewn at the end', did0: 'Who has been', nobodyYet: 'Nobody has been here yet.', sew: 'Sew this', leave: 'Leave it to her', left: (n: number) => `${n} letters left`, letters: 'Only capitals can be sewn, with . , \' - ? & and figures.',
+  tooLong: 'It must fit on three lines of eighteen letters.', come: 'They come', next: 'Let the next one in', did: { sewed: 'sewed a stitch', mended: 'mended a hole', cut: 'cut a town out of the cloth', unpicked: 'unpicked a caption', stood: 'stood there for a while' },
+  years: 'The years after', goOn: 'Go on', back: 'The back of the cloth', codes: 'Who they were', nearest: 'You came nearest to', yourCode: 'You', again: 'New reign', put: 'Turn it over',
+  didNot: 'has not touched the cloth yet', write: 'What shall be sewn?', fits: (lines: number) => (lines === 0 ? 'Three lines of eighteen letters.' : lines === 1 ? 'It fits on one line.' : `It fits on ${count(lines)} lines.`), asSewn: 'As it will be sewn', stop: 'Stop',
+};
+export const PERSON = {
+  last: (where: string) => `At ${where}.`, unknown: 'Nobody has said where they are.', others: 'What others say', saidLately: 'What they said', nothing: 'You have heard nothing from them yet.',
+  promises: 'Between you', noPromises: 'Nothing has been promised between you.', notes: 'Your notes', verbs: 'What you can do', none: 'There is nothing you can do with them from here.',
+  door: 'Standing words for the door', noDoor: 'You have left no word about the door.', wears: 'Wears', age: (n: number) => `About ${n}`,
+};
+export const NOTE: Record<NoteLine, string> = { wakes: 'What wakes them', feeds: 'What feeds them', wears: 'What wears them out', told: 'What they cannot bear to be told' };
+export const NOTES = {
+  empty: (they: 'he' | 'she') => `You have written nothing about ${they === 'he' ? 'him' : 'her'}.`, add: (line: string) => `Write under "${line}"`, keep: 'Keep this', keepAs: 'Where does it belong?',
+  strike: (text: string) => `Strike out "${text}"`, write: 'Write it', nobody: 'You have written nothing about anybody.', full: 'Three to a line. Strike one out first.',
+};
+export const GUESS = { ask: 'How will they take it?', open: 'Write down how they will take it', seal: 'Seal it', sealed: 'Your guess is sealed.', yours: 'What you guessed', theirs: 'What came', why: 'Why', shut: 'Do not guess' };
+export const SAID: Record<SaidFilter, string> = {
+  all: 'Everything', promised: 'Promised', threatened: 'Threatened', dated: 'With a date', meanwhile: 'Meanwhile', 'left-alone': 'Left alone',
+};
+export const LEDGER = { find: 'Find', which: 'Which of it', none: 'Nobody said that.', nothingYet: 'Nothing has been said yet.', noPromise: 'Nothing has been promised yet.', due: (day: string) => `Due ${day}.`, open: 'Still open', kept: 'Kept', broken: 'Broken', released: 'Let go' };
+export const BEGUN = {
+  none: 'You have begun nothing.', begin: 'Begin something', beginHere: 'Begin something here', before: (who: string) => `Said before ${who}.`, charge: (who: string) => `In charge: ${who}.`, nobody: 'Nobody is in charge, so it stands still.',
+  needs: 'Still missing', last: 'The last word', give: 'Give it up', what: 'What do you want?', cannot: 'There is nobody here whom you could put in charge.',
+};
+export const LISTS = { noPlaces: 'You have been told of no place.', noPeople: 'You have met nobody.', nearest: 'Nearest first', lastSeen: 'Last seen first' };
+export const CORNER = {
+  heading: 'A piece of the hem', sewnBy: (who: string) => `Sewn by ${who}.`, lift: 'Lift the corner', turnBack: 'Lay it down', notYet: 'It is not finished. Whoever sews it is still at it.', behind: 'Behind it', end: 'This is what has come out.',
+  earlier: 'Earlier', later: 'Later', seam: (day: string) => `An unpicked seam, ${day}`, hearsay: 'Sewn from hearsay.', asSeen: 'Sewn by somebody who knew.', none: 'Nothing has been sewn yet.',
+};
+/** What the foot says at its right end. */
+export const HAND = { build: `Build ${import.meta.env.VITE_BUILD ?? '0.0.0'}` };
+export const MEAN = { earlier: 'Earlier lines', none: 'Nothing has reached you.' };
+export const WHY = 'Why?';
+export const WHY_NAMES = (names: string, teller: string | null) => `${teller ? `${teller} does not know.` : 'Nobody here knows.'} ${names} might.`;
+export const SETTINGS = {
+  text: 'Size of the words', texts: ['As it is', 'Larger', 'Largest'], motion: 'Movement', motions: { system: 'As your computer is set', less: 'Hold still', full: 'Let it move' },
+  music: 'Music', sounds: 'Sounds', loud: ['Off', 'Low', 'Middle', 'Full'], plain: 'Words only, without pictures', copy: 'Keep a copy', open: 'Open a copy',
+  set: (what: string, to: string) => `${what}: ${to}`,
+};
+export const COPY = {
+  heading: 'Open a copy', file: 'A copy you kept', text: 'Or its words', open: 'Open it', here: 'Here it is, as words. Keep them somewhere safe.', words: 'The copy as words', save: 'Save it',
+  older: 'Your reign goes on from this day, and the cloth will show it.', sure: 'Open it all the same', bad: 'This is no copy of a reign. Choose the file you kept, or put in all of its words.',
+  other: 'Another reign is running. Opening this copy ends it.', wrote: 'It has been saved.',
+};
+export const REPORT = {
+  heading: 'Report', ask: 'What happened? What did you expect?', make: 'Make the report', text: 'The report as text', save: 'Save the report', nothingSent: 'Nothing is sent anywhere. Give the file, or the words below, to whoever asked for them.',
+};
+export const TITLE = {
+  name: 'What Holds', goOn: 'Go on', start: 'New reign', open: 'Open a copy', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'Another reign is running. A new one ends it.', startOver: 'End it and begin anew',
+  advised: 'How well are your neighbours advised?', advice: ['As in your first reign', 'Better', 'Very well'], begin: 'Begin', noStore: 'This browser will not keep your reign. Keep a copy of it.', where: (place: string, day: string, name: string) => `${place}, ${day}. ${name}.`,
+  elsewhere: 'This reign goes on in another window.', bring: 'Bring it back here',
+  rehearsal: 'The rules are not in this build yet. The first night is a rehearsal.',
+};
+export const BROKEN = {
+  rules: 'Something broke in the game. It was not the story.', back: 'Take back the last thing', midwinter: 'Go back to midwinter', picture: 'The picture could not be drawn. The words are all here.',
+  long: 'This is taking too long.', wait: 'Keep waiting', page: 'This part of the game could not be drawn.', again: 'Draw it again', report: 'Report what happened',
+};
+export const KEYS = {
+  heading: 'Keys', list: [
+    ['1 to 7', 'whoever sits there'], ['M', 'places'], ['D', 'the door'], ['T', 'let time run'], ['N', 'notebook'], ['L', 'what was said'], ['B', 'what you began'], ['F6', 'the next part of the table'], ['Esc', 'put a leaf away'],
+  ] as const, note: 'No key does a deed. That always takes a press on its own words.',
+};
+export const CLOSE = 'Put it away';
+export const PLAN = { heading: 'They have seen it', none: 'Nobody shows anything.' };
+/** Two things on one page never carry the same name. This is put behind the second. */
+export const APART = { letter: 'by letter', hall: 'before the others', table: 'alone', road: 'on the road', at: (where: string) => `at ${where}`, again: (n: number) => `(${n})` };
