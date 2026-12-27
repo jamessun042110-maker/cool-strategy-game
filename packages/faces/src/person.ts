@@ -21,7 +21,19 @@ export function whole(d: Part): HeadDesign {
     return [k, m === undefined ? v : typeof v === 'object' && !Array.isArray(v) ? { ...(v as object), ...(m as object) } : m];
   })) as unknown as HeadDesign;
 }
-export const designs: readonly HeadDesign[] = (heads as unknown as Part[]).map(whole);
+/** Nobody forgets a caricature. Every design is moved this much farther from the plain head than it was drawn, in hundredths. */
+const PUSH = 20;
+function pushed(d: HeadDesign): HeadDesign {
+  const far = (v: number, p: number): number => v + ((v - p) * PUSH) / 100;
+  const all = d as unknown as Record<string, unknown>, from = plain as unknown as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => {
+    if (k === 'levels') return [k, d.levels.map((l, i) => l.map((x, n) => (n === 0 || n === 4 || i === 0 ? x : Math.max(1, far(x, plain.levels[i]![n]!)))) as Level)];
+    if (typeof v !== 'object' || Array.isArray(v)) return [k, v];
+    const w = from[k] as Record<string, unknown>;
+    return [k, Object.fromEntries(Object.entries(v as object).map(([n, x]) => [n, typeof x === 'number' ? far(x, w[n] as number) : x]))];
+  })) as unknown as HeadDesign;
+}
+export const designs: readonly HeadDesign[] = (heads as unknown as Part[]).map(whole).map(pushed);
 
 const step = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const clone = (d: HeadDesign): HeadDesign => structuredClone(d);
@@ -75,7 +87,14 @@ const HABITS: Record<string, Garment[]> = {
 
 export interface Someone extends Looks { uneven: Uneven; grown: number; small: number }
 
-export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wears'>, near = false): Someone {
+/** Where a blade, a hoof or a winter leaves its line. */
+const SCARS: [number, number][][] = [
+  [[46, 6], [44, 18], [39, 30], [36, 42]], [[36, -40], [33, -30], [32, -20], [33, -9]], [[-34, -44], [-22, -38], [-8, -36]], [[-50, 24], [-40, 30], [-28, 32]], [[10, 74], [7, 84], [8, 93]], [[-12, 14], [2, 19], [13, 18]], [[-22, 48], [-20, 58], [-23, 70]],
+];
+/** Cloths are bound more often among people of the salt, the marsh and the river. */
+const BOUND: Record<string, number> = { 'n:river': 0.2, 'n:salt': 0.3, 'n:low-boats': 0.34, 'n:walkers': 0.22, 'n:immery': 0.12, 'n:twice-housed': 0.18 };
+
+export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wears'>, near = false, road = false): Someone {
   const of = (what: string): number => chance(f.seed, what)();
   const pick = <T>(from: readonly T[], what: string): T => from[Math.floor(of(what) * from.length)]!;
   const weighed = <T extends object>(from: readonly T[], by: (t: T) => number, what: string): T => {
@@ -110,6 +129,8 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   // Years.
   const old = step(46, 78, age), mid = step(28, 52, age), droop = between(0.7, 1.3, 'droop');
   d.eye.low = [d.eye.low[0] + 2.6 * old * droop, d.eye.low[1] + 2.3 * old * droop];
+  // However they hang, an open eye is seen to be open.
+  d.eye.low = d.eye.low.map((l) => Math.min(l, 0.52 * d.eye.up)) as [number, number];
   d.eye.bag += 4.5 * step(38, 66, age) * droop;
   d.eye.socket += 3.5 * old;
   d.eye.bulge -= 1.5 * old;
@@ -148,6 +169,12 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   if (!she) { const back = 7 * step(30, 65, age) * of('recede'); hair.line = [hair.line[0] - back, hair.line[1] - 1.7 * back, hair.line[2] - back]; }
   const bearded = !she && age >= 19 && of('beard') < 0.62, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
 
+  const bindsWith = of('wrap-wool') < 0.3 ? pick(WOOL, 'wrap-dye') : pick(DYED, 'wrap-dye');
+  const wrapped = age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.15), how = Math.floor(of('wrap-cut') * 3);
+  const wrap: HairStyle = { ...bob, id: 'wrap', line: how === 1 ? [-46, -44, -26] : [-56, -52, -24], peak: 0, top: [13, 17, 22][how]!, side: 13, back: 15, nape: how === 1 ? 110 : 34, fall: how === 1 ? 118 : 0, open: 78, part: how === 1 ? 'down' : null, curl: 1.6, ...(how === 2 && { bun: 'top' as const }), ...(how === 0 && { bun: 'nape' as const }) };
+  if (wrapped) { hair.top = Math.min(hair.top, 4); hair.side = Math.min(hair.side, 5); hair.back = Math.min(hair.back, 6); hair.curl = Math.min(hair.curl, 1); if (hair.bun !== 'nape') delete hair.bun; if (hair.braid === 'crown') delete hair.braid; }
+  const scarred = age > 15 && of('scar') < 0.1 + 0.1 * step(20, 60, age), scar = Math.floor(of('scar-where') * SCARS.length), scars = [...(scarred ? [SCARS[scar]!] : []), ...(f.wears.some((w) => /scar/.test(w.what)) ? [SCARS[(scar + 3) % SCARS.length]!] : [])];
+
   // Clothes: the cut from the people, the dyes from chance.
   const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), dyed = pick(DYED, 'dye'), wool = pick(WOOL, 'wool');
   const given = f.wears.find((w) => w.what === 'cloak'), skin = Math.floor(of('skin') * palette.skin.length);
@@ -156,7 +183,11 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: pick(EYES, 'iris'), style: hair, beard: bearded ? beard : null,
     build: { wide, slope: she ? 5 : between(-2, 5, 'slope'), full: 1 + 0.1 * heavy, drop: -4 + 3 * old },
     garment: near && garment !== 'mantle' ? 'tunic' : garment, dyes: near ? [wool, dyed, palette.bone] : [dyed, wool, pick([palette.bone, palette.clay, palette.rose, palette.sky, palette.bone], 'trim')],
-    ...(given && !near && { cloak: cloakOf(given.from ?? 'nobody') }),
+    // On the road everybody has a cloak of undyed wool. The one you gave has your thread in its hem.
+    ...(given && !near ? { cloak: cloakOf(given.from ?? 'nobody') } : road ? { cloak: [shade(wool, -45), shade(dyed, -20)] as [string, string] } : {}),
+    ...(!near && !given && f.people === 'n:river' && of('hood') < 0.55 && { hood: [shade(wool, -30), dyed] as [string, string] }),
+    ...(wrapped && { wrap: { cut: wrap, dyes: [bindsWith, shade(bindsWith, 60)] as [string, string] } }),
+    keeps: f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), scars,
     uneven: { eye: [between(-1.4, 1.4, 'ue1'), between(-1.4, 1.4, 'ue2')], brow: [between(-2, 2, 'ub1'), between(-2, 2, 'ub2')], mouth: (of('um') < 0.5 ? -1 : 1) * between(0.6, 1.8, 'um2'), side: (of('us') < 0.5 ? -1 : 1) * between(0.03, 0.045, 'us2'), lean: between(-0.02, 0.02, 'ul') },
     grown: 1 + 0.16 * step(50, 85, age), small: 1 - 0.2 * child,
   };
@@ -166,4 +197,15 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
 function cloakOf(from: string): [string, string] {
   const r = chance('cloak', from), a = [shade(palette['ox-red'], 50), shade(palette.woad, 40), shade(palette.plum, 50), shade(palette.alder, 45)];
   return [a[Math.floor(r() * a.length)]!, palette.saffron];
+}
+
+/**
+ * Would a stranger mix these two up? Whoever deals people asks this before a seed is given to somebody who will often be seen beside others.
+ * Strangers went by hair and beard first and by the face second, so that is how it is counted.
+ */
+export function alike(a: Parameters<typeof someone>[0], b: Parameters<typeof someone>[0]): boolean {
+  const [x, y] = [someone(a), someone(b)], grey = (s: Someone): number => Math.round((s.grey ?? 0) * 2), same = (...of: boolean[]): number => of.filter(Boolean).length;
+  if (x.design.id === y.design.id) return true;
+  if (!!x.wrap !== !!y.wrap) return false;
+  return same(x.hair === y.hair && grey(x) === grey(y), x.style?.id === y.style?.id, x.beard?.id === y.beard?.id, Math.abs(x.skin - y.skin) < 2, Math.abs(a.age - b.age) < 15) >= 5;
 }

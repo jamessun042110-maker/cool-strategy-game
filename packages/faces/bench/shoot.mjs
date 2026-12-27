@@ -15,7 +15,7 @@ const browser = await chromium.launch();
 const shoot = async (asked) => {
   // page : pixel ratio : more of the address : name of the file
   const [name, ratio = '1', more = '', out] = asked.split(':');
-  const page = await browser.newPage({ deviceScaleFactor: Number(ratio), viewport: { width: 1500, height: 1000 } });
+  const page = await browser.newPage({ deviceScaleFactor: Number(ratio), viewport: { width: 1800, height: 1000 } });
   page.on('pageerror', (e) => console.error(`${name}: ${e.stack}`));
   page.on('requestfailed', (r) => console.log(`${name}: ${r.url()} ${r.failure()?.errorText}`));
   page.on('response', (r) => { if (r.status() >= 400) console.log(`${name}: ${r.status()} ${r.url()}`); });

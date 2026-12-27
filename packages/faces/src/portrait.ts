@@ -1,6 +1,7 @@
 /** One face as the View gives it, sewn for a picture of a certain size. No canvas is needed for this. */
 import type { Face, Venue } from '@holds/contracts';
 import { figure, type Work } from './figure.ts';
+import { withLamp } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
 
@@ -8,10 +9,11 @@ import { someone } from './person.ts';
 export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number }
 
 export function portrait(face: Face, o: Portrait): Work {
-  const near = isNear(face.bearing, o.venue), who = someone(face, near), p = posture(face.bearing, o, face.seed);
+  const near = isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed);
   // A seat is 170 by 248. Whatever the picture's shape, the head keeps its share of the height, and the shoulders may touch the sides.
   const scale = Math.min(o.h / 400, o.w / 236) * who.small * p.size;
   const head = o.h * 0.375 + (1 - who.small) * o.h * 0.36 + p.down * scale;
+  if (face.wears.some((w) => w.what === 'lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
   if (o.shut) p.mood.lids = [1, 1];
   if (o.nod) { p.pitch += 9 * o.nod; p.mood.gaze[1] -= 0.7 * o.nod; }
   who.build = { ...who.build, drop: who.build.drop + p.hang };

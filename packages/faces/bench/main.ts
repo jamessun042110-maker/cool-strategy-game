@@ -1,8 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { openFace, portrait } from '../src/index.ts';
-import { SIGHT } from '../src/pose.ts';
+import { openFace, portrait, someone } from '../src/index.ts';
 import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
@@ -46,7 +45,13 @@ const row = (at: (i: number) => { look: number | null; bearing: Bearing }): Cell
 
 if (page === 'folk') sheet(Array.from({ length: 24 }, (_, i) => ({ face: face(from + i) })), 8);
 if (page === 'heads') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from + i, { age: 30, they: ask.get('they') === 'she' ? 'she' : 'he' }) })), 7);
+// Every head in the skins one asks for. Nobody may look like a mockery of anybody.
+if (page === 'skins') {
+  const want = (ask.get('skin') ?? '0,4,6').split(',').map(Number), age = Number(ask.get('age') ?? 34), they = ask.get('they') === 'she' ? 'she' : 'he';
+  sheet(want.flatMap((k) => Array.from({ length: 14 }, (_, i) => { let seed = i; while (someone(face(seed, { age, they })).skin !== k) seed += 14; return { face: face(seed, { age, they }) }; }).filter((_, i) => !ask.has('only') || ask.get('only')!.split(',').includes(`${i + 1}`))), ask.has('only') ? 6 : 14, ask.has('only') ? 230 : 128);
+}
 if (page === 'ages') sheet([0, 1, 2].flatMap((k) => [8, 14, 22, 35, 47, 60, 78].map((age) => ({ face: face(from + k, { age }) }))), 7);
+if (page === 'wears') sheet(['cloak', 'keys', 'mourning thread', 'tally cord', 'shrine key', 'horse bridle', 'scale coat', 'scar', 'lamp', 'lamp'].map((what, i) => ({ face: face(from + i, { wears: [{ what, from: 'p:you' }] }) })), 5);
 if (page === 'poses') sheet(POSES.map((pose) => ({ face: face(from + 6, { bearing: { ...rest, pose } }), look: pose === 'looking-at' ? 0.7 : null, venue: 'table' as const })), 8);
 if (page === 'habits') sheet([from, from + 1].flatMap((s) => HABITS.map((habit, i) => ({ face: face(s, { bearing: { ...rest, habit } }), venue: i > 3 ? 'table' as const : 'hall' as const }))), 8);
 if (page === 'close') sheet([0, 1, 2].map((i) => ({ face: face(from + i, { bearing: { ...rest, habit: 'sleeves-up' } }), venue: 'table' as const })), 3, 420, 440);
@@ -60,10 +65,9 @@ if (page === 'table') {
   const at = Number(ask.get('at') ?? 4), who = (ask.get('who') ?? '0,2,6').split(',').map(Number);
   sheet(row((i) => (who.includes(i) ? { look: (at - i) / 6, bearing: { ...rest, pose: 'looking-at', at: 'p:x' } } : { look: null, bearing: rest })), 7);
 }
-// For strangers. `to`: whom each of the seven looks at, 1 to 7, 0 for the player. `near` and `far`: how far heads turn.
+// For strangers. `to`: whom each of the seven looks at, 1 to 7, 0 for the player.
 if (page === 'seats') {
   const to = (ask.get('to') ?? '0,0,0,0,0,0,0').split(',').map(Number), cast = (ask.get('cast') ?? '0,1,2,3,4,5,6').split(',').map(Number);
-  SIGHT.near = Number(ask.get('near') ?? SIGHT.near); SIGHT.far = Number(ask.get('far') ?? SIGHT.far);
   sheet(to.map((t, i) => ({ face: known(cast[i]!, t ? { pose: 'looking-at', at: `p:${t}` } : {}), look: t ? (t - 1 - i) / 6 : null, note: `${i + 1}` })), 7);
 }
 // Twelve people and their names, and the same people again in another pose, dressed for the evening, in another order.
@@ -73,6 +77,7 @@ if (page === 'again') {
   console.log(`answers: ${order.map((i, n) => `${n + 1} ${NAMES[i]}`).join(', ')}`);
   sheet(order.map((i, n) => ({ face: known(i, { pose: poses[n % 6]! }), venue: 'table' as const, look: poses[n % 6] === 'looking-at' ? (n % 4 < 2 ? 0.5 : -0.5) : null, note: `${n + 1}` })), 6);
 }
+if (page === 'stool') { const c = document.body.appendChild(document.createElement('canvas')), o = openFace(c); c.style.cssText = `width:${size}px;height:${(size * 248) / 170}px`; o.show(null, { w: size, h: (size * 248) / 170, venue: 'hall', look: null, still: true }); o.finish(); }
 if (page === 'live') Array.from({ length: 7 }, (_, i) => {
   const c = document.body.appendChild(document.createElement('canvas')), open = openFace(c);
   c.style.cssText = `width:${size}px;height:${(size * 248) / 170}px`;

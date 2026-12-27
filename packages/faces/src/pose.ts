@@ -20,29 +20,34 @@ export interface Room { venue: Venue; look: number | null }
 /** Near somebody the second letter answers, and it has postures of its own. Someone who still sits as in the hall is not near yet. */
 export const isNear = (b: Bearing, venue: Venue): boolean => venue !== 'hall' && !(b.habit === 'square' || b.habit === 'sideways' || b.habit === 'upright' || b.habit === 'set-back');
 
-/** How far a head turns to see a neighbour, and somebody at the other end, in degrees. The eyes go ahead of the head. */
-export const SIGHT: { near: number; far: number } = { near: 16, far: 34 };
-function towards(look: number | null, eager: number): { yaw: number; gaze: number; body: number } {
-  if (look === null || Math.abs(look) < 0.02) return { yaw: 0, gaze: 0, body: 0 };
-  const side = Math.sign(look), far = Math.max(0, Math.min(1, (Math.abs(look) * 6 - 1) / 5)), yaw = SIGHT.near + (SIGHT.far - SIGHT.near) * far;
-  return { yaw: side * yaw * eager, gaze: side * Math.min(1, 0.62 + yaw / 90), body: side * yaw * 0.22 * eager };
+/**
+ * Seven sit behind one table, and the picture has to tell a neighbour from the far end. Strangers read the side from any turned head, and the
+ * distance from none. So the whole person does it: to a neighbour one turns round, shoulders and all, and bends over to them. To see the far end
+ * one stays as one sits, puts the head forward past the others and turns it halfway.
+ */
+interface Toward { yaw: number; gaze: number; body: number; roll: number; across: number; size: number; down: number }
+const SIGHT = { near: { yaw: 60, gaze: 0.95, body: 42, roll: 5, across: 12, size: 1, down: 0 }, far: { yaw: 33, gaze: 1, body: -4, roll: 0, across: 9, size: 1.07, down: 10 } };
+function towards(look: number | null, eager: number): Toward {
+  if (look === null || Math.abs(look) < 0.02) return { yaw: 0, gaze: 0, body: 0, roll: 0, across: 0, size: 1, down: 0 };
+  const side = Math.sign(look), t = Math.max(0, Math.min(1, (Math.abs(look) * 6 - 1) / 2.5)), { near, far } = SIGHT, at = (k: keyof Toward): number => near[k] + (far[k] - near[k]) * t;
+  return { yaw: side * at('yaw') * eager, gaze: side * at('gaze'), body: side * at('body') * eager, roll: side * at('roll'), across: side * at('across'), size: at('size'), down: at('down') };
 }
 
 export function posture(b: Bearing, room: Room, seed: number): Posture {
-  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1.15 : 1);
-  const p: Posture = { yaw: eye.yaw, pitch: 0, roll: 0, body: eye.body, size: 1, down: 0, across: 0, hang: 0, mood: structuredClone(calm), hands: hands(b, seed) }, m = p.mood;
+  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1 : 0.85);
+  const p: Posture = { yaw: eye.yaw, pitch: 0, roll: eye.roll, body: eye.body, size: eye.size, down: eye.down, across: eye.across, hang: 0, mood: structuredClone(calm), hands: hands(b, seed) }, m = p.mood;
   m.gaze[0] = eye.gaze;
   if (p.hands.gaze && b.pose === 'still' && room.look === null) m.gaze = [...p.hands.gaze];
 
   switch (b.habit) {
-    case 'square': p.size = 1.03; p.body *= 0.4; break;
+    case 'square': p.size *= 1.03; p.body *= 0.7; break;
     case 'sideways': p.body += side * 30 * w; p.yaw += side * 5; p.roll += side * 3; if (room.look === null) m.gaze[0] = -side * 0.3; break;
-    case 'upright': p.down = -5; p.hang = -5; p.pitch -= 2; break;
-    case 'set-back': p.size = 0.93; p.down = 3; p.roll += side * 7 * w; break;
-    case 'good-seat': p.size = 1.05; p.hang = -2; break;
-    case 'feet-up': p.pitch -= 5; p.body += side * 24; p.roll += side * 5; p.across = side * 6; break;
-    case 'sleeves-up': p.size = 1.02; p.hang = 1; break;
-    case 'cup-in-hands': p.size = 1.02; p.roll += side * 6; p.pitch += 2; break;
+    case 'upright': p.down -= 5; p.hang = -5; p.pitch -= 2; break;
+    case 'set-back': p.size *= 0.93; p.down += 3; p.roll += side * 7 * w; break;
+    case 'good-seat': p.size *= 1.05; p.hang = -2; break;
+    case 'feet-up': p.pitch -= 5; p.body += side * 24; p.roll += side * 5; p.across += side * 6; break;
+    case 'sleeves-up': p.size *= 1.02; p.hang = 1; break;
+    case 'cup-in-hands': p.size *= 1.02; p.roll += side * 6; p.pitch += 2; break;
     case undefined: break;
   }
   const lids = (a: number): void => { m.lids[0] = Math.max(m.lids[0], a); m.lids[1] = Math.max(m.lids[1], a); };
@@ -53,14 +58,14 @@ export function posture(b: Bearing, room: Room, seed: number): Posture {
     case 'amused': m.corners = side > 0 ? [0.4, 5.4] : [5.4, 0.4]; m.brow = side > 0 ? [0, 2.5] : [2.5, 0]; m.squint = 0.35; break;
     case 'jaw-set': m.press = 1; m.frown = 0.8; m.corners = [-1, -1]; break;
     case 'nodding-fast': p.yaw = 0; m.gaze[0] = 0; m.brow = [4, 4]; m.corners = [1.4, 1.4]; m.squint = -0.25; break;
-    case 'looking-down': p.pitch += 15; p.yaw *= 0.3; m.gaze = [0, 0.8]; lids(0.62); break;
+    case 'looking-down': p.pitch += 15; p.yaw *= 0.3; m.gaze = [0, 0.8]; lids(1); break;
     case 'looking-at-door': p.yaw = 27; p.body = Math.max(p.body, 6); m.gaze = [1, -0.1]; m.brow = [1, 1]; break;
-    case 'slumped': p.pitch += 13; p.down += 16; p.hang += 15; p.roll += side * 5; m.gaze = [m.gaze[0] * 0.4, 0.5]; m.corners = [-2, -2]; lids(0.4); break;
-    case 'laughing': p.pitch -= 9; p.roll += side * 5; m.corners = [6.5, 6.5]; m.open = 1; m.squint = 1; m.brow = [3, 3]; lids(0.32); break;
+    case 'slumped': p.pitch += 13; p.down += 16; p.hang += 15; p.roll += side * 5; m.gaze = [m.gaze[0] * 0.4, 0.5]; m.corners = [-2, -2]; m.brow = [-1, -1]; lids(0.45); break;
+    case 'laughing': p.pitch -= 9; p.roll += side * 5; m.corners = [6.5, 6.5]; m.open = 1; m.squint = 1; m.brow = [3, 3]; break;
     case 'face-in-hands': p.pitch += 24; p.down += 26; p.hang += 8; p.yaw = 0; m.gaze = [0, 0.8]; lids(1); break;
     case 'turned-away': { const away = room.look !== null && room.look > 0 ? 1 : room.look !== null ? -1 : side; p.yaw = away * 66; p.body = away * 50; m.gaze = [away, 0.2]; m.press = 0.5; break; }
     case 'moved-closer': p.size *= 1.1; p.down += 9; p.roll += side * 3; m.brow = [1.5, 1.5]; break;
-    case 'hands-busy': p.pitch += 13; p.yaw *= 0.4; m.gaze = [m.gaze[0] * 0.3, 0.7]; lids(0.5); break;
+    case 'hands-busy': p.pitch += 13; p.yaw *= 0.4; m.gaze = [m.gaze[0] * 0.3, 0.7]; lids(0.86); break;
   }
   // Each step of tired: lids a pixel lower, shoulders three.
   if (b.tired > 0) { lids(0.13 + 0.12 * b.tired); p.hang += 4.8 * b.tired; p.down += 2.4 * b.tired; p.pitch += 1.5 * b.tired; m.brow = [m.brow[0] - 0.6 * b.tired, m.brow[1] - 0.6 * b.tired]; }

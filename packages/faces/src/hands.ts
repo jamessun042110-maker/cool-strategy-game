@@ -35,11 +35,11 @@ export function tube(knots: readonly Knot[], o: TubeOptions): Form {
     const want = o.broad ?? [0, 0, 1], across = unit(add(want, way, -dot(want, way))), over = cross(way, across);
     return { ...k, r: k.r * Math.max(0.02, shut), across, over, t };
   });
-  const flat = o.flat ?? 1;
-  return form(o.cols, o.rows, true, o.stuff, o.layer, (i, j) => {
+  const flat = o.flat ?? 1, made = form(o.cols, o.rows, true, o.stuff, o.layer, (i, j) => {
     const g = rings[j]!, a = (i / o.cols) * 2 * Math.PI, r = g.r + (o.fold?.(a, g.t) ?? 0);
     return { p: add(add(g.p, g.across, r * Math.cos(a)), g.over, r * flat * Math.sin(a)), along: o.along ?? [0, 1], u: i / o.cols, v: g.t };
   });
+  return { ...made, closed: true };
 }
 
 /** Thumb, then first finger to little finger: 0 straight, 1 shut. */
@@ -55,13 +55,13 @@ export function hand(side: -1 | 1, h: HandPose, size: number, layer: number): { 
   const to = unit(h.to), back = unit(add(h.back, to, -dot(h.back, to))), c = cross(to, back), thumb: P3 = side < 0 ? c : [-c[0], -c[1], -c[2]];
   const at = (f: number, t: number, b: number): P3 => add(add(add(h.at, to, f * size), thumb, t * size), back, b * size);
   const wrist = at(-31, -1, 0), forms: Form[] = [], nails: P3[][] = [];
-  forms.push(tube([{ p: at(-40, -1, 0), r: 14 * size }, { p: at(-27, -1, 0.5), r: 15.5 * size }, { p: at(-8, 1, 1.5), r: 22 * size }, { p: at(14, 0.5, 2), r: 24.5 * size }, { p: at(27, 0, 0.5), r: 22 * size }], { cols: 26, rows: 16, stuff: STUFF.hand, layer, broad: cross(back, to), flat: 0.46, ends: [false, true] }));
+  forms.push(tube([{ p: at(-40, -1, 0), r: 14 * size }, { p: at(-27, -1, 0.5), r: 15.5 * size }, { p: at(-8, 1, 1.5), r: 22 * size }, { p: at(14, 0.5, 2), r: 24.5 * size }, { p: at(27, 0, 0.5), r: 22 * size }], { cols: 22, rows: 14, stuff: STUFF.hand, layer, broad: cross(back, to), flat: 0.46, ends: [false, true] }));
   // A finger bends about the line across the palm, each joint more than the last one.
   const bent = (from: P3, dir: P3, axis: P3, joints: readonly [number, number, number], bones: readonly [number, number, number], r: number, l: number): void => {
     let p = from, d = dir;
     const knots: Knot[] = [{ p: add(from, dir, -5 * size), r: r * size }, { p: from, r: r * 1.04 * size }];
     bones.forEach((b, i) => { d = round(d, axis, joints[i]!); p = add(p, d, b * size); knots.push({ p, r: r * [0.98, 0.9, 0.76][i]! * size }); });
-    forms.push(tube(knots, { cols: 12, rows: 18, stuff: STUFF.hand, layer: layer + l, broad: axis, ends: [false, true] }));
+    forms.push(tube(knots, { cols: 10, rows: 14, stuff: STUFF.hand, layer: layer + l, broad: axis, ends: [false, true] }));
     const up = unit(cross(d, axis)), n = dot(up, back) * Math.cos(joints[0] + joints[1] + joints[2]) >= 0 ? up : ([-up[0], -up[1], -up[2]] as P3);
     nails.push([add(add(p, d, -7 * size), n, r * 0.8 * size), add(add(p, d, -1.5 * size), n, r * 0.62 * size)]);
   };

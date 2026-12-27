@@ -8,7 +8,7 @@ import { chance } from './sew.ts';
 import type { P3 } from './solid.ts';
 
 export type Thing =
-  | { what: 'cup' | 'jug' | 'stone' | 'bone' | 'tally' | 'bird' | 'crumb' | 'needle' | 'cloth'; x: number; up: number; z: number; lean?: P3; size?: number }
+  | { what: 'cup' | 'jug' | 'stone' | 'bone' | 'tally' | 'bird' | 'crumb' | 'needle' | 'cloth' | 'lamp'; x: number; up: number; z: number; lean?: P3; size?: number }
   ;
 export interface Reach {
   x: number; up: number; z: number;
@@ -132,4 +132,7 @@ export function hands(b: Bearing, seed: number): Hands & { side: -1 | 1 } {
   const chosen = busy ? own! : pick ?? own ?? rest;
   return { ...chosen, bare: b.habit === 'sleeves-up', side };
 }
-export const GESTURE_COUNT: Record<string, number> = Object.fromEntries(Object.entries(GESTURES).map(([k, v]) => [k, v.length]));
+/** Whoever keeps the lamp holds it in the hand that is free. */
+export const withLamp = <H extends Hands>(h: H): H => ({ ...h, other: held(64, 48, { to: [-0.55, -0.16, 0.82], back: [0.5, 0.8, 0.3], curl: HOLD, spread: 0.1, z: 96 }), things: [...h.things.filter((t) => t.what !== 'cup'), { what: 'lamp', x: -46, up: 72, z: 120, size: 1.4 }] });
+/** What hands can do for a function, for a test or a page that shows them all. */
+export const gestures = (fn: string): readonly Hands[] => GESTURES[fn] ?? [];
