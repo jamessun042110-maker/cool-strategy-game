@@ -9,15 +9,16 @@ import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
 import { sameEvent, scrapsOf, type Deed } from './deeds.ts';
-import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
-import { gossip } from './margin.ts';
+import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, sure, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
+import { gossip, whose } from './margin.ts';
 import { forget, heard, listen, waiting } from './talk.ts';
+import { theirCloth, theirsOf } from './theirs.ts';
 import { became, keepWords, unsewn, WHAT_FOR } from './whatfor.ts';
 
 const OLD = 45 * YEAR, YOUNG = 14 * YEAR;
 
 export const make: Make<'chronicle'> = (kit: Kit) => {
-  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), { tune } = kit;
+  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), { tune } = kit;
 
   /** Whoever sews lives under the leader's roof and has no work that gives orders. */
   function people(c: C): void {
@@ -38,20 +39,29 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     const tone = toneOf(sewer, cast[0], s), said = words.choose({ ...d, cast, marks: twice ? [...d.marks, 'again'] : d.marks }, tone, f, c);
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
-      places: f.where ? [f.where] : [], loose: known !== null && known.how !== 'saw' && known.how !== 'counted', sewnBy: sewer,
+      places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
       margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: false, said,
     });
     // One event, one picture: whatever else came of it in the same minute is not sewn again.
     mine.talk = (mine.talk ?? []).filter((t) => { const x = s.facts[t.fact]; return x && x.id !== f.id && !sameEvent(x, f); });
   }
+  /** What the leader came for is sewn as soon as she takes up the needle, or at the latest when the leader is gone, with whatever has become of it by then. */
+  function answer(c: C): void {
+    const said = unsewn(c.s);
+    if (!said) return;
+    sew(said.f, said.d, null, c);
+    keepWords(c.mine.pictures.at(-1)!, c.s);
+    for (const id of c.s.about[leaderOf(c.s)] ?? []) if (c.s.facts[id]) became(c.s.facts[id], c);
+  }
   /** She works on one picture at a time. `rest`: it is midwinter, and the year must not stand empty. */
   function needle(c: C, rest: boolean): void {
-    const first = unsewn(c.s), { now } = c.s.slices.time, others = c.mine.pictures.filter((p) => p.shows !== WHAT_FOR), last = others.at(-1)?.said?.at, year = yearOf(now - (rest ? 1 : 0));
-    if (first) { sew(first.f, first.d, null, c); keepWords(c.mine.pictures.at(-1)!, c.s); }
+    const { now } = c.s.slices.time, others = c.mine.pictures.filter((p) => p.shows !== WHAT_FOR), last = others.at(-1)?.said?.at, year = yearOf(now - (rest ? 1 : 0));
+    answer(c);
     const sewn = others.filter((p) => yearOf((p.said?.at ?? p.at) - (rest ? 1 : 0)) === year).length;
     if (!rest && (sewn >= tune('chronicle.sew.year') || (last !== undefined && now - last < tune('chronicle.sew.days') * DAY))) return;
     if (rest && sewn > 0) return;
-    const next = waiting(c, tune), best = rest ? next[0] : next.find((w) => w.points >= tune('chronicle.sew.points'));
+    // What she has just sewn has to be talked of even more to be sewn again.
+    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next[0] : next.find((w) => w.points >= enough && w.rather >= enough);
     if (best) sew(best.f, best.d, best.t.known ?? null, c);
     else if (rest) quiet(c);
   }
@@ -84,8 +94,14 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   const due = (what: string, at: Int): Outcome<'chronicle'>['dues'][number] => ({ at, to: 'chronicle', what, data: null });
 
   function picture(p: Sewn, s: S): Picture {
-    const { said, ...rest } = p, key = said?.key.split('#')[0] ?? 'caption';
-    return { ...rest, caption: { who: p.sewnBy, text: words.text(said), key, fact: said?.fact ?? null, at: p.at }, back: p.finished ? back(p, s, kit.ask, s.slices.chronicle.end?.stage === 'the-back') : [] };
+    const { said, ...rest } = p, key = said?.key.split('#')[0] ?? 'caption', hers = whose(p.margin, s, kit.ask.voice);
+    return { ...rest, ...(hers && { whose: hers }), caption: { who: p.sewnBy, text: words.text(said), key, fact: said?.fact ?? null, at: p.at }, back: p.finished ? back(p, s, kit.ask, s.slices.chronicle.end?.stage === 'the-back') : [] };
+  }
+
+  /** Beside the back of the leader's own cloth hangs the other one. */
+  function other(s: S): { theirs?: { of: PersonId; hem: Picture[] } } {
+    const t = theirsOf(s);
+    return t && s.slices.chronicle.end?.stage === 'the-back' ? { theirs: { of: t.of, hem: t.pictures.map((p) => picture(p, s)) } } : {};
   }
 
   return {
@@ -98,7 +114,11 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
         return { ...nothing(c), dues: [due('needle', now + tune('chronicle.sew.look') * DAY), due('midwinter', now + (((MIDWINTER - now) % YEAR) + YEAR) % YEAR)] };
       },
       due(d, c) {
-        if (c.mine.end) return end.due(d, c);
+        if (c.mine.end) {
+          // The other house hears of the end, too.
+          if (d.what === 'end.year') theirs.midwinter(c);
+          return end.due(d, c);
+        }
         if (d.what === 'needle') {
           needle(c, false);
           names.call(c, tune);
@@ -107,13 +127,14 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
         }
         needle(c, true);
         for (const p of c.mine.pictures) p.finished = true;
+        theirs.midwinter(c);
         return { ...nothing(c), dues: [due('midwinter', d.at + YEAR)] };
       },
       hear(f, c) {
         const leader = leaderOf(c.s);
         if (f.kind === 'named' && c.mine.end && f.by === leader) return end.named(f, c);
         // The leader has died, or has handed the seat to somebody else.
-        if (!c.mine.end && ((f.kind === 'person.died' && f.who.includes(leader)) || (f.kind === 'post.given' && f.by === leader && f.data.post.startsWith('j:warden@')))) return end.begin(c);
+        if (!c.mine.end && ((f.kind === 'person.died' && f.who.includes(leader)) || (f.kind === 'post.given' && f.by === leader && f.data.post.startsWith('j:warden@')))) { answer(c); return end.begin(c); }
         if (f.kind === 'person.died') {
           if (f.who.includes(c.mine.sewer) || f.who.includes(c.mine.child)) people(c);
         }
@@ -123,12 +144,14 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       },
       news(who, h, c) {
         heard(who, h, c, tune);
+        theirs.hears(who, h, c);
         return nothing(c);
       },
       see(who, c) {
         if (who !== leaderOf(c.s)) return {};
-        const hem = c.mine.pictures.map((p) => picture(p, c.s));
-        return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: end.scene(c.s) }) };
+        // Some news arrives late, and belongs further back.
+        const hem = [...c.mine.pictures].sort((a, b) => a.at - b.at).map((p) => picture(p, c.s));
+        return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: { ...end.scene(c.s), ...other(c.s) } }) };
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),
     },

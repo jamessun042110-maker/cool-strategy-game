@@ -3,13 +3,13 @@
  * short again. Twelve points and she sews it: one for each outsider who heard within sixty days (twelve at most), four for a word kept or broken, three for
  * the first of its kind, two if somebody from the table is in it.
  */
-import type { Fact, FactId, Heard, Int, PersonId } from '@holds/contracts';
-import { alive, DAY, isOfTheHouse, leaderOf, type C, type Told } from './look.ts';
+import type { Fact, FactId, Heard, Int, PersonId, Talk } from '@holds/contracts';
+import { alive, DAY, homeOf, isOfTheHouse, leaderOf, sure, type C } from './look.ts';
 import { deedOf, isLoss, isTheirSide, type Deed } from './deeds.ts';
 
 export type Tune = (id: string) => Int;
-const talks = (c: C): Told[] => (c.mine.talk ??= []);
-export const talkOf = (id: FactId, c: C): Told | undefined => talks(c).find((t) => t.fact === id);
+const talks = (c: C): Talk[] => (c.mine.talk ??= []);
+export const talkOf = (id: FactId, c: C): Talk | undefined => talks(c).find((t) => t.fact === id);
 
 /** Something has happened. If there is a picture for it, she keeps an ear open. */
 export function listen(f: Fact, c: C): void {
@@ -22,6 +22,8 @@ export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
   if (!t) return;
   if (who === leaderOf(c.s)) t.open = true;
   if (who === c.mine.sewer) { if (t.known?.how !== 'saw') t.known = h; return; }
+  // Talk goes to people of weight, and she is none. But what somebody under the same roof has heard is told in the kitchen that evening, as they have it.
+  if (who !== leaderOf(c.s) && alive(who, c.s) && homeOf(who, c.s) === homeOf(c.mine.sewer, c.s) && (!t.known || (!sure(t.known) && sure(h)))) t.known = { ...h, from: who };
   const person = c.s.slices.court.people[who], f = c.s.facts[h.fact];
   if (!person || !f || isOfTheHouse(who, c.s) || !alive(who, c.s)) return;
   // First it was a guess, then somebody confirmed it: that is one person who has heard of it.
@@ -32,7 +34,7 @@ export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
 }
 
 /** How much a deed is talked about. */
-export function points(t: Told, f: Fact, d: Deed, c: C, tune: Tune): Int {
+export function points(t: Talk, f: Fact, d: Deed, c: C, tune: Tune): Int {
   const leader = leaderOf(c.s), seats = c.s.slices.court.seats;
   return Math.min(t.heard, 12) + (f.kind === 'vow.kept' || f.kind === 'vow.broken' ? tune('chronicle.sew.word') : 0)
     + (c.mine.pictures.some((p) => p.shows === d.shows) ? 0 : tune('chronicle.sew.first'))
@@ -40,7 +42,7 @@ export function points(t: Told, f: Fact, d: Deed, c: C, tune: Tune): Int {
 }
 
 /** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice within three years, least of all within one, and a loss is told more often. */
-export interface Waiting { t: Told; f: Fact; d: Deed; points: Int; rather: Int }
+export interface Waiting { t: Talk; f: Fact; d: Deed; points: Int; rather: Int }
 export function waiting(c: C, tune: Tune): Waiting[] {
   const { now } = c.s.slices.time, year = 360 * DAY, all: Waiting[] = [];
   for (const t of talks(c)) {

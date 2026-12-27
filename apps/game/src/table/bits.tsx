@@ -58,7 +58,7 @@ export function Replies({ v, line }: { v: View; line: Line | undefined }) {
   const f = list[0]!.form, hearers = f.seenBy.filter((p) => !list[0]!.act.to.includes(p)), letter = f.venue === 'letter';
   const notes = [...(letter ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [])];
   return (
-    <div className="replies" role="group" aria-label={REPLY.heading}>
+    <div className={`replies${list.length > 3 ? ' many' : ''}`} role="group" aria-label={REPLY.heading}>
       <ul>{list.map((r) => (
         <li key={r.says + r.act.verb}>
           <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.form))}><q>{typeset(r.says)}</q></button>

@@ -1,6 +1,7 @@
 /** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
-import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Json, PersonId, PlaceId } from '@holds/contracts';
-import { act, base, type C, charge, DAY, due, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, say, seatOf, standsAt } from './world.ts';
+import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Form, Json, PersonId, PlaceId } from '@holds/contracts';
+import { feeds } from './food.ts';
+import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, withYou } from './world.ts';
 
 /** What nobody lets come near without a word at the gate. */
 const HARMS: readonly Aim[] = ['take', 'raid', 'burn', 'cross', 'chase'];
@@ -11,10 +12,9 @@ export function setOut(f: FactOf<'set-out'>, c: C): Out {
   const out = nothing(c), a = f.act, by = f.by, others = new Map<PersonId, BandId[]>();
   if (!a || !by) return out;
   const body = c.s.slices.time.bodies[by]?.at;
-  for (const id of a.say?.means.bands ?? []) {
-    const b = c.mine.bands[id], here = b && f.where !== null && standsAt(b) === base(f.where);
-    if (!b) continue;
-    if (walks(b, by, c)) { if (here) others.set(b.captain, [...(others.get(b.captain) ?? []), id]); continue; }
+  for (const b of bandsIn(a, c)) {
+    const here = f.where !== null && standsAt(b) === base(f.where);
+    if (walks(b, by, c)) { if (here) others.set(b.captain, [...(others.get(b.captain) ?? []), b.id]); continue; }
     // Nobody takes along men who are somewhere else.
     if (!here && typeof b.at === 'string') continue;
     if (body && typeof body !== 'string') b.at = { ...body, road: [...body.road] };
@@ -28,18 +28,17 @@ const moves = (kind: 'band.left' | 'band.arrived', b: Band, by: PersonId, where:
 export function came(f: FactOf<'came'>, c: C): Out {
   const out = nothing(c), a = f.act, by = f.by, at = f.where;
   if (!a || !by || !at) return out;
-  for (const id of a.say?.means.bands ?? []) {
-    const b = c.mine.bands[id];
-    if (!b || walks(b, by, c) || (typeof b.at === 'string' && standsAt(b) !== base(at))) continue;
+  for (const b of bandsIn(a, c)) {
+    if (walks(b, by, c) || (typeof b.at === 'string' && standsAt(b) !== base(at))) continue;
     b.at = at;
     out.facts.push(moves('band.arrived', b, by, at, f, c));
-    if (b.from !== null && b.from === at && a.say?.aim === 'come-back') delete c.mine.bands[id];
+    if (b.from !== null && b.from === at && (a.say?.aim === 'come-back' || b.id === withYou(by))) delete c.mine.bands[b.id];
   }
-  return out;
+  return HARMS.includes(a.say?.aim ?? 'hold') && base(a.at) === base(at) ? out : also(out, feeds(bandsIn(a, c), at, c));
 }
 /** Whoever comes to do harm is seen a day before he is there, once for each march. If the last stretch is longer, on the morning in between. */
 export function sighted(f: FactOf<'set-out'>, c: C): Out {
-  const out = nothing(c), a = f.act, place = a && HARMS.includes(a.say?.aim ?? 'hold') ? placeAt(a.at, c.s) : null, bands = (a?.say?.means.bands ?? []).flatMap((id) => c.mine.bands[id] ?? []), of = bands[0]?.of;
+  const out = nothing(c), a = f.act, place = a && HARMS.includes(a.say?.aim ?? 'hold') ? placeAt(a.at, c.s) : null, bands = a ? bandsIn(a, c) : [], of = bands[0]?.of;
   if (!a || !place || !of || place.answersTo === of) return out;
   const { now } = c.s.slices.time, men = menIn(bands), data = { at: place.id, of, men, road: f.id };
   if (f.data.due - now <= DAY) return seen(data, c);
@@ -58,6 +57,14 @@ function seen(x: Sight, c: C): Out {
 export function sight(d: Json, c: C): Out {
   const x = d as unknown as Sight & { by: PersonId; left: number }, body = c.s.slices.time.bodies[x.by]?.at;
   return body && typeof body !== 'string' && body.left === x.left && base(body.road[1]) === x.at ? seen(x, c) : nothing(c);
+}
+/** A ruler who is not the player leads his men himself, if he wants to. */
+export function leads(who: PersonId, c: C): Form[] {
+  const own = powerOf(who, c.s), at = placeOf(who, c.s);
+  if (!own || !at || who === leaderOf(c.s)) return [];
+  const bands = bandsOf(c, (b) => (b.captain === who || b.of === own.id) && standsAt(b) === at).map((b) => b.id);
+  return bands.length === 0 ? [] : Object.values(c.s.slices.land.places).filter((p) => p.id !== at).sort(byId)
+    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'come-back'], parts: ['aim', 'about', 'means'], means: { stock: {}, bands, people: [] } }));
 }
 /** Where a band belongs: where its men come from, or else the seat, or else the nearest place that is still theirs. */
 export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | null {
