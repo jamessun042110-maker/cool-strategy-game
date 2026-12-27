@@ -129,7 +129,7 @@ export function near(a: PersonId, b: PersonId, s: S): boolean {
   }
   return false;
 }
-/** They want an evening of the leader's, and have had none for sixty days, nor a day on the road: then they no longer come by themselves. */
+/** They want an evening of the leader's, and have had none for sixty days, at a table or on a road: then they no longer come by themselves. */
 export function distant(who: PersonId, s: S): boolean {
   const you = leaderOf(s), now = s.slices.time.now, since = now - 60 * DAY, { seats, people } = s.slices.court, own = Object.values(s.slices.rivals.powers).find((p) => p.head === you)?.id;
   const wants = seats.includes(who) || !!people[who]?.kin.some((k) => k.who === you && k.as !== 'parent' && k.as !== 'sibling')
@@ -137,7 +137,7 @@ export function distant(who: PersonId, s: S): boolean {
   if (!wants || (pairOf(who, you, s)?.since ?? now) > since) return false;
   for (const f of between(who, you, s)) {
     if (f.at < since) break;
-    if (eveningOf(who, you, f) || (f.kind === 'met' && f.act?.venue === 'road')) return false;
+    if (eveningOf(who, you, f)) return false;
   }
   return true;
 }
