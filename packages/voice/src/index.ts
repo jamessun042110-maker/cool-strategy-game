@@ -17,7 +17,7 @@ export { phraser } from './phrase.ts';
 
 const MONTH = 43200, KEPT = 60;
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done|bent|tell)\./;
+const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
 
 export const make: Make<'voice'> = (kit: Kit) => {
   const lines = index(kit.content.lines), know = knows(lines, () => kit.ask);
