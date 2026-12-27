@@ -1,0 +1,7 @@
+{
+  "id": "letter.apostrophe",
+  "strokes": [
+    {"path": "M110 150C108 176 112 219 100 260C88 301 70 306 60 320", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [200, 850]}
+}

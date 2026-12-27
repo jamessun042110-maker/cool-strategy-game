@@ -1,0 +1,8 @@
+{
+  "id": "margin.needle-and-thread",
+  "strokes": [
+    {"path": "M200 860L800 180M185 845L785 165", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M800 180C824 216 943 270 900 330C857 390 654 365 620 430C586 495 774 535 760 600C746 665 570 635 560 700C550 765 682 829 720 870", "stitch": "stem", "thread": "saffron", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}

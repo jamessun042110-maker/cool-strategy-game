@@ -1,0 +1,18 @@
+{
+  "id": "thing.meadow",
+  "strokes": [
+    {"path": "M100 930C95 889 90 827 80 760C70 693 65 676 60 650", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M180 930C184 889 188 839 195 760C202 681 206 638 210 600", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M280 930C278 889 275 820 270 760C265 700 262 699 260 680", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M370 930C376 889 383 834 395 760C407 686 414 654 420 620", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M470 930C465 889 460 842 450 760C440 678 435 631 430 590", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M560 930C562 889 565 825 570 760C575 695 578 684 580 660", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M650 930C646 889 642 839 635 760C628 681 624 638 620 600", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M740 930C745 889 750 830 760 760C770 690 775 669 780 640", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M830 930C828 889 825 837 820 760C815 683 812 646 810 610", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M910 930C914 889 918 822 925 760C932 698 936 692 940 670", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M360 570C377 570 390 583 390 600C390 617 377 630 360 630C343 630 330 617 330 600C330 583 343 570 360 570Z", "stitch": "satin", "thread": "saffron", "angle": 0},
+    {"path": "M640 550C657 550 670 563 670 580C670 597 657 610 640 610C623 610 610 597 610 580C610 563 623 550 640 550Z", "stitch": "satin", "thread": "bone", "angle": 0}
+  ],
+  "anchors": {"foot": [500, 920], "size": [260, 1000]}
+}

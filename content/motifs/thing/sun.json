@@ -1,0 +1,18 @@
+{
+  "id": "thing.sun",
+  "strokes": [
+    {"path": "M500 290C616 290 710 384 710 500C710 616 616 710 500 710C384 710 290 616 290 500C290 384 384 290 500 290Z", "stitch": "satin", "thread": "saffron", "angle": 30},
+    {"path": "M500 290C616 290 710 384 710 500C710 616 616 710 500 710C384 710 290 616 290 500C290 384 384 290 500 290Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M784 558L931 587", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M696 714L797 824", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M533 788L550 937", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M357 753L284 883", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M236 620L100 683", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M216 442L69 413", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M304 286L203 176", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M467 212L450 63", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M643 247L716 117", "stitch": "stem", "thread": "saffron", "angle": -1},
+    {"path": "M764 380L900 317", "stitch": "stem", "thread": "saffron", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [420, 1000]}
+}
