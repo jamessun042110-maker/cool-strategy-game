@@ -106,7 +106,7 @@ const REST: Record<NonNullable<Bearing['habit']>, readonly Hands[]> = {
   ],
   'cup-in-hands': [
     { ...both(held(25, 32, { to: [-0.62, -0.28, 0.72], back: [0.9, 0, 0.42], curl: HOLD, spread: 0.1, z: 100 })), things: [{ what: 'cup', x: 0, up: 12, z: 112 }] },
-    { ...both(held(25, 74, { to: [-0.62, -0.3, 0.72], back: [0.9, 0.1, 0.42], curl: HOLD, spread: 0.1, z: 100, elbow: [84, 8, 64] })), things: [{ what: 'cup', x: 0, up: 54, z: 112 }], sits: { down: 5 } },
+    { ...both(held(25, 62, { to: [-0.62, -0.3, 0.72], back: [0.9, 0.1, 0.42], curl: HOLD, spread: 0.1, z: 100, elbow: [84, 8, 64] })), things: [{ what: 'cup', x: 0, up: 42, z: 112 }], sits: { down: 5 } },
     { lead: held(26, 30, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: lying(26, { up: 12, z: 92, curl: LOOSE }), things: [{ what: 'cup', x: 10, up: 10, z: 114 }] },
   ],
 };
