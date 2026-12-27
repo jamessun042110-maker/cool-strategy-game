@@ -8,6 +8,10 @@ const here = import.meta.dirname, lineFolder = path.join(here, '../lines/world')
 const all = <T>(folder: string): T[] => readdirSync(folder).filter((f) => f.endsWith('.json')).sort().flatMap((f) => JSON.parse(readFileSync(path.join(folder, f), 'utf8')) as T | T[]);
 const peoples = all<PeopleKind>(path.join(here, 'peoples')), places = all<PlaceName>(path.join(here, 'places'));
 const customs = all<Usage>(path.join(here, 'customs')), stones = all<Stone>(path.join(here, 'stones')), lines = all<VoiceLine>(lineFolder);
+/** Omens and nuisances have no type in the contracts yet, so their rows stand in a block at the end of their pages. */
+const rows = <T>(page: string): T[] => JSON.parse(/```json\n([\s\S]*?)\n```/.exec(readFileSync(path.join(here, page), 'utf8'))?.[1] ?? '[]') as T[];
+const omens = rows<{ id: string; where: string; months: number[] | null }>('omens.md');
+const nuisances = rows<{ id: string; they: 'he' | 'she'; age: [number, number]; shows: string[] }>('nuisances.md');
 const keys = new Set(lines.map((l) => l.key));
 
 /** One letter more, less or other. */
@@ -23,6 +27,9 @@ describe('the lines', () => {
     const named = [
       ...peoples.flatMap((p) => { const n = p.id.slice(2); return [...p.funny, ...p.rude, `people.${n}`, `greet.${n}`, `thanks.${n}`, `no.${n}`, `argue.${n}.yes`, `argue.${n}.no`, `swear.${n}`, `of.${n}`]; }),
       ...places.map((p) => p.because), ...customs.flatMap((c) => [...c.told, ...c.broken, `custom.${c.id}.plain`]), ...stones.flatMap((s) => [...s.signs, `${s.makes}.told`]),
+      ...stones.filter((s) => s.id === 'old-tally').map((s) => `${s.makes}.owing`),
+      ...omens.flatMap((o) => ['seen', 'go', 'stay', 'name.go', 'name.stay', 'name.plain'].map((x) => `omen.${o.id}.${x}`)),
+      ...nuisances.flatMap((n) => [...n.shows, 'knows', 'about', 'sent', 'kept', 'gone'].map((x) => `nuisance.${n.id}.${x}`)),
       ...Array.from({ length: 12 }, (_, i) => [`month.${i + 1}`, `month.why.${i + 1}`]).flat(),
     ];
     expect(named.filter((k) => !keys.has(k))).toEqual([]);
@@ -38,7 +45,7 @@ describe('the lines', () => {
   });
 
   it('does not say everything in one rhythm', () => {
-    for (const f of ['places', 'customs', 'peoples', 'stones']) {
+    for (const f of ['places', 'customs', 'peoples', 'stones', 'omens', 'nuisances']) {
       const own = JSON.parse(readFileSync(path.join(lineFolder, `${f}.json`), 'utf8')) as VoiceLine[];
       const joined = own.filter((l) => /, and /.test(l.text)).length;
       expect(joined * 100, `${f}: "..., and ..." in ${joined} of ${own.length}`).toBeLessThanOrEqual(own.length * 40);
@@ -101,5 +108,19 @@ describe('the loose stones', () => {
     }
     const page = readFileSync(path.join(here, 'stones.md'), 'utf8');
     for (const s of stones) expect(page, s.id).toContain(`| \`${s.id}\` |`);
+  });
+});
+
+describe('omens and nuisances', () => {
+  it('has sixteen omens, one at least for every month, and each can be read both ways', () => {
+    expect(omens).toHaveLength(16);
+    for (let m = 1; m <= 12; m++) expect(omens.filter((o) => !o.months || o.months.includes(m)).length, `month ${m}`).toBeGreaterThanOrEqual(5);
+    for (const o of omens) expect(['place', 'seat', 'road', 'river', 'sky'], o.id).toContain(o.where);
+  });
+
+  it('has six nuisances with six to nine appearances', () => {
+    expect(nuisances).toHaveLength(6);
+    const page = readFileSync(path.join(here, 'nuisances.md'), 'utf8');
+    for (const n of nuisances) { expect(n.shows.length, n.id).toBeGreaterThanOrEqual(6); expect(n.shows.length, n.id).toBeLessThanOrEqual(9); expect(page, n.id).toContain(`\`${n.id}\``); }
   });
 });
