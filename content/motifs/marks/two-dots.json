@@ -1,7 +1,8 @@
 {
   "id": "mark.two-dots",
   "strokes": [
-    {"path": "M280 380A120 120 0 1 1 279 380ZM720 380A120 120 0 1 1 719 380Z", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M500 135C575 135 635 195 635 270C635 345 575 405 500 405C425 405 365 345 365 270C365 195 425 135 500 135Z", "stitch": "satin", "thread": "mark", "angle": 0},
+    {"path": "M500 595C575 595 635 655 635 730C635 805 575 865 500 865C425 865 365 805 365 730C365 655 425 595 500 595Z", "stitch": "satin", "thread": "mark", "angle": 0}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }

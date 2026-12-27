@@ -1,7 +1,0 @@
-{
-  "id": "mark.cross-stitch",
-  "strokes": [
-    {"path": "M170 170L830 830M830 170L170 830", "stitch": "stem", "thread": "mark", "angle": -1}
-  ],
-  "anchors": {}
-}
