@@ -84,3 +84,11 @@ After every larger change of the map or the faces, twelve new strangers get the 
 5. **"Forty what?"** asked all four who saw the opened deed.
 
 **A bar was wrong, and I say so after the fact.** Every one of the twelve named the Bayeux embroidery, and none of them said that this is a copy of it: it is the one old embroidery people know, so the question measured the material. From now on the question that follows is "does it look like somebody else's picture, and whose?", and three of twelve who name one are too many.
+
+## Fine thread or thick, the same day
+
+*Six new judges saw the same seven people over the same map, once in fine thread and once in the thread of the map. `build/look/strangers/belong-1.md`.*
+
+People and map come more from one hand: **thick, 6 of 6.** With whom would you rather sit down and talk: **fine, 6 of 6,** by a small margin, because in thick thread the gaps break up the skin. So clothes, hair and hands take the thick thread, and faces a thread in between, without dark gaps. Where the two answers pull apart, the second one wins: this is a game about people.
+
+All six said unasked that the people look like busts on a shelf: big heads, narrow bodies, shoulders cut off in a straight line. People at a table overlap.
