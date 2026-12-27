@@ -3,6 +3,7 @@ import type { Aim, Claim, Form, Minute, PersonId, Phrased, PhrasePart, Ref, View
 import { content } from '@holds/contracts/content';
 import { phraser } from '@holds/voice';
 import { dayOf } from './game/time.ts';
+import { WATCH } from './numbers.ts';
 import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, some, theDay, when } from './words.ts';
 
 /** `to`: whoever hears it. They are "you" in it. */
@@ -48,6 +49,10 @@ export const untilWhen = (v: View, at: Minute): string => phrase(v, 'until', at)
 export const placeOf = (id: string): string => id.split('/')[0]!;
 export const here = (v: View): string => (typeof v.at === 'string' ? v.at : v.at.road[0]);
 
+/** Whoever is in the room without being the one you talk to: known to stand here, and somebody to whom something can be said. */
+export const present = (v: View): PersonId[] => (v.scene.kind !== 'meeting' || v.scene.venue !== 'hall' ? [] : v.people.map((p) => p.who.id).filter((id) =>
+  v.scene.kind === 'meeting' && !v.scene.who.includes(id) && !v.scene.behind?.some((b) => b.who === id) && !v.table.some((f) => f?.id === id)
+  && v.people.some((p) => p.who.id === id && p.at?.value === v.at && p.at.how === 'saw' && v.now - p.at.asOf < WATCH) && v.can.some((f) => f.to.includes(id) && f.venue !== 'letter' && f.at === v.at)));
 export function labelOf(v: View, f: Form): string {
   const about = f.about.length === 1 ? nameOf(v, f.about[0]) : null;
   const who = names(v, f.to, (f.upTo ?? 1) >= f.to.length ? 'and' : 'or');
@@ -60,7 +65,7 @@ export function labelOf(v: View, f: Form): string {
   }
   if (f.verb === 'see') {
     // The same person at a nearer distance is taken aside, and a spot in your own town is somewhere you go.
-    if (v.scene.kind === 'meeting' && f.venue !== 'hall' && f.to.some((p) => v.scene.kind === 'meeting' && v.scene.who.includes(p))) return TALK.aside(who);
+    if (v.scene.kind === 'meeting' && f.venue !== 'hall' && f.to.some((p) => (v.scene.kind === 'meeting' && v.scene.who.includes(p)) || present(v).includes(p))) return TALK.aside(who);
     return OPENS.see(f.at.includes('/') && f.at !== here(v) && f.to.length <= 1 ? '' : who, f.at.includes('/') ? nameOf(v, f.at) : f.to.length ? null : null);
   }
   if (f.verb === 'go') return OPENS.go('', nameOf(v, f.at));
