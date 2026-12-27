@@ -18,7 +18,7 @@ export interface Stitch {
   w: number;
   /** A colour from the palette, or one made from it with `shade` or `fade`. */
   thread: string;
-  /** How dark the stitch is where it sinks into the cloth, as `shade` takes it. -130 if it is not said; skin wants less, or a face falls to pieces. */
+  /** How much darker the stroke under it is, in per cent. Missing: 130, a deep furrow round every thread. */
   shade?: number;
 }
 /** An outline as SVG path text, as points, or cut already. Points are closed for a filling and open for a line, so end them where they began if the line is to close. */

@@ -19,10 +19,10 @@ export function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: numbe
 /** The tones of one thread: its own shade, the furrow between its strands, and the light on top. */
 interface Tones { dark: string; furrow: string; light: string }
 const known = new Map<string, Tones>();
-const tones = (thread: string, dark = -130): Tones => {
-  const key = dark === -130 ? thread : `${thread} ${dark}`;
+const tones = (thread: string, under = 130): Tones => {
+  const key = under === 130 ? thread : `${thread} ${under}`;
   let t = known.get(key);
-  if (!t) known.set(key, (t = { dark: shade(thread, dark), furrow: shade(thread, Math.max(-62, dark * 0.8)), light: shade(thread, 55) }));
+  if (!t) known.set(key, (t = { dark: shade(thread, -under), furrow: shade(thread, -62), light: shade(thread, 55) }));
   return t;
 };
 
