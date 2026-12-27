@@ -13,7 +13,7 @@ html[data-text='2'] { font-size: 125%; }
 /* `font:` puts figures back to the old ones, in which a 1 looks like an I. */
 *, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
 body { margin: 0; min-width: 1280px; height: calc(100vh / var(--grown, 1)); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
-#root { height: 100%; display: flex; flex-direction: column; }
+#root { height: 100%; display: flex; flex-direction: column; overflow-x: clip; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2 { font: 600 1.5rem/1.15 var(--said); }

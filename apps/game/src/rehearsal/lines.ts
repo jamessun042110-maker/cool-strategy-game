@@ -73,7 +73,7 @@ export function answerOf(who: PersonId, venue: Venue | 'late', about: Ref | null
 export type Verdict = 'dies' | 'pays' | 'is-away' | 'free';
 export const JUDGED: Record<Verdict, string> = {
   dies: 'Then it is done before it gets light. You will not have to look.', pays: 'Thirty silver from a man with one shoe. We will be old.',
-  'is-away': 'Over the river with him, then. Drusk can have him.', free: 'Free. And what do I say to the five who carried the warden up?',
+  'is-away': 'Over the river with him, then. Drusk can have him.', free: 'Free. Then you tell the five who carried the warden up. I shall not.',
 };
 export const HEARD: Record<Verdict, readonly [told: string, kept: string]> = {
   dies: ['For my boat.', 'It is what they wanted. I do not know what I wanted.'], pays: ['I pay it. It was my boat.', 'Then he works for us until it is paid.'],

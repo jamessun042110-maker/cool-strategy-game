@@ -72,8 +72,8 @@ textarea { resize: vertical; display: block; }
 /* What you can say back, in your own voice: a seam down the side, and each answer a whole sentence. */
 .replies { flex: none; margin: 0.1rem 0 0.7rem; }
 .page.whole .talk .replies { padding: 0 1.1rem; margin-bottom: 0.4rem; } .page.whole .talk .replies .note { padding: 0; }
-.replies li { margin-bottom: 0.1rem; }
-.reply { display: block; width: 100%; padding: 0.25rem 0.5rem 0.3rem 0.7rem; border-left: 3px dashed var(--line); font: italic 400 1.125rem/1.3 var(--said); text-align: left; }
+.replies li { display: flex; align-items: baseline; margin-bottom: 0.1rem; } .replies .why { flex: none; margin-right: 0.5rem; }
+.reply { flex: 1; min-width: 0; padding: 0.25rem 0.5rem 0.3rem 0.7rem; border-left: 3px dashed var(--line); font: italic 400 1.125rem/1.3 var(--said); text-align: left; }
 .reply:hover, .reply:focus-visible { background: var(--press); border-left-style: solid; }
 .replies .note { margin-top: 0.15rem; }
 .room .reply { font-size: 1.3125rem; } .room .replies { margin-bottom: 1rem; }

@@ -120,6 +120,9 @@ function Send({ id }: { id: Matter['about'] }) {
 
 function Wait() {
   const v = useView(), doing = usePage((p) => p.doing !== null);
+  // Beside each time stands what comes up to it and after the one before.
+  const times = v.can.flatMap((f) => (f.verb === 'wait' ? f.untils ?? [] : [])).filter((t): t is number => typeof t === 'number').sort((a, b) => a - b);
+  const pegs = (until: number) => { const from = times[times.indexOf(until) - 1] ?? v.now; return v.strip.filter((s) => s.at > from && s.at <= until); };
   const forms = v.can.filter((f) => f.verb === 'wait'), open = v.can.filter((f) => f.verb === 'see' && f.to.length === 0 && !f.at.includes('/'));
   return (
     <LeafSheet heading={v.woken ? WOKEN.sleep : STRIP.run} sub={STRIP.what}>
@@ -127,7 +130,7 @@ function Wait() {
         {forms.flatMap((f) => (f.untils ?? [null]).map((until) => (
           <li key={JSON.stringify(until)}>
             <button type="button" className="verb" disabled={doing || !!f.blocked} onClick={() => void commit(toAct(v, f, { parts: {}, ...(until === null ? {} : { until }) }))}>{until === null ? STRIP.nobody : cap(phrase(v, 'until', until))}</button>
-            {typeof until === 'number' && v.strip.filter((s) => dayOf(s.at) === dayOf(until)).slice(0, 2).map((s) => <small key={s.at + s.label.text}>{s.label.text}</small>)}
+            {typeof until === 'number' && pegs(until).slice(0, 2).map((s) => <small key={s.at + s.label.text}>{s.label.text}</small>)}
           </li>
         )))}
       </ul>

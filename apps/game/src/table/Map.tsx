@@ -12,7 +12,7 @@ import { MARKS, OLD_NEWS } from '../numbers.ts';
 import { nameOf, placeOf, untilWhen, whose } from '../say.ts';
 import { MAP, MATTER, REGION, cap, theDay, when } from '../words.ts';
 import { GreyMap } from '../grey/Map.tsx';
-import { knot, layOut, type Box } from './layout.ts';
+import { covering, knot, layOut, type Box, type Lay } from './layout.ts';
 import { useLarge } from './regions.tsx';
 
 /** The names of those at the table stand on this much of the cloth's upper edge. */
@@ -26,6 +26,8 @@ export const NEWS_WIDE = { small: 300, large: 340 } as const;
 /** The middle of the window over the cloth, so that no more of the table shows than has to. */
 const within = (at: number, from: number, to: number, wide: number): number => (to - from <= wide ? (from + to) / 2 : Math.max(from + wide / 2, Math.min(to - wide / 2, at)));
 
+/** Where each tag lay the last time. A talk takes the map away and brings it back, so this outlives the map. */
+const LAY = new Map<string, Lay>();
 /** `news`: the birch with what was said meanwhile lies at the right. */
 export function MapRegion({ children, quiet = false, news = false, caller }: { children?: ReactNode; quiet?: boolean; news?: boolean; caller?: { at: Ref | View['at']; look: ReactNode } }) {
   const v = useView(), last = usePage((p) => p.last), leaf = usePage((p) => p.leaf), large = useLarge();
@@ -122,7 +124,12 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const zoomed: Box[] = v.places.length > 4 ? [{ x: 0, y: EDGE, w: 170, h: waiting.length > MARKS ? 62 : 34 }] : [];
   const icons = marks.flatMap((m) => { const w = map.current?.where(m.about); if (!w) return []; const at = toScreen(w[0], w[1]), r = 20 * camera.zoom; return [{ x: at.x - r, y: at.y - r * 1.3, w: r * 2, h: r * 2 }]; });
   const ways = marks.length === 0 ? [] : (map.current?.lines() ?? []).flatMap((l) => pieces(l.map(([x, y]) => toScreen(x, y))));
-  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed], ways);
+  const taken = [...names, ...patches, ...icons, ...zoomed];
+  // Kept as so far from the place it belongs to, so that a tag stays where it is when the cloth is moved, and when another tag goes.
+  const homes = marks.map((m) => { const p = v.places.find((q) => q.id === placeOf(m.at ?? seat)); return p ? toScreen(p.x, p.y) : { x: 0, y: 0 }; });
+  const key = (i: number) => `${marks[i]!.about} ${sizes[i]!.w}`;
+  const tags = quiet ? [] : layOut(anchors, sizes, bounds, taken, ways, marks.map((_, i) => { const l = LAY.get(key(i)), h = homes[i]!; return l && { x: h.x + l.x, y: h.y + l.y, covers: l.covers }; }));
+  useEffect(() => tags.forEach((t, i) => LAY.set(key(i), { x: t.x - homes[i]!.x, y: t.y - homes[i]!.y, covers: covering(t, anchors[i]!, taken) })));
 
   return (
     <section ref={box} className={`map ground-${v.look.ground}${quiet ? ' quiet' : ''}`} aria-label={REGION.map} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

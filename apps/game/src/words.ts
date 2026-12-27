@@ -276,7 +276,7 @@ export const TALK = {
   stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
 };
 /** What you say to somebody who has asked you something. */
-export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', other: 'Or something else' };
+export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why' };
 export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
 export const STRIP = {
   run: 'Let time run', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning open for whoever comes',
@@ -342,7 +342,8 @@ export const CORNER = {
 export const HAND = { build: `Build ${import.meta.env.VITE_BUILD ?? '0.0.0'}` };
 export const MEAN = { earlier: 'Earlier lines', none: 'Nothing has reached you.' };
 export const WHY = 'Why?';
-export const WHY_NAMES = (names: string, teller: string | null) => `${teller ? `${teller} does not know.` : 'Nobody here knows.'} ${names} might.`;
+/** Whoever could know has a name, and it says who that is: you may not have met them yet. */
+export const WHY_NAMES = (who: readonly string[], teller: string | null) => `${teller ? `${teller} does not know.` : 'Nobody here knows.'} ${cap(and(who, 'or'))} might.`;
 export const SETTINGS = {
   text: 'Size of the words', texts: ['As it is', 'Larger', 'Largest'], motion: 'Movement', motions: { system: 'As your computer is set', less: 'Hold still', full: 'Let it move' },
   music: 'Music', sounds: 'Sounds', loud: ['Off', 'Low', 'Middle', 'Full'], plain: 'Words only, without pictures', copy: 'Keep a copy', open: 'Open a copy',

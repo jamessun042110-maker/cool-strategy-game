@@ -18,8 +18,8 @@
 .room.brought > .portrait, .room.brought > .grey-face { align-self: end; justify-self: start; }
 .telling h1 { font: 700 1.125rem/1.2 var(--plain); color: var(--quiet); } .telling .said p { font: 400 1.75rem/1.36 var(--said); } .telling .said { margin: 0.4rem 0 1.6rem; } .telling .because .said p { font-size: 1.25rem; } .telling .verb { font-size: 1.1875rem; padding: 0.4rem 1.6rem 0.4rem 0; }
 /* In the room as well, a little further off, with their names beneath. */
-.there { grid-area: 1 / 2; align-self: end; justify-self: center; display: flex; z-index: 1; pointer-events: none; } .there figcaption { position: absolute; left: 0; right: 0; bottom: 0.4rem; text-align: center; } .there figure { position: relative; margin: 0; } .there figcaption { background: var(--oak-near); }
-.page.whole:has(.leaf.wide) .there { display: none; }
+.there { grid-area: 1 / 2; align-self: end; justify-self: center; display: flex; z-index: 1; pointer-events: none; } .there figcaption { position: absolute; left: 0; right: 0; bottom: 100%; text-align: center; } .there figure { position: relative; margin: 0; }
+.page.whole:has(.leaf.wide) .there { display: none; } .page.whole:has(.hall.out) .seat.empty { visibility: hidden; }
 /* Several at one table. You sit on this side of it. */
 .close-room .room.board { display: grid; grid-template: auto 5.6rem minmax(0, 1fr) / minmax(0, 1fr); gap: 0; align-items: stretch; padding: 1rem var(--lamp) 0; position: relative; }
 .sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 1; } .sitting li { flex: none; }

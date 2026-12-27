@@ -2,19 +2,20 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { PersonId } from '@holds/contracts';
 import { broughtBy, namingForm } from '../game/base.ts';
-import { toAct } from '../game/draft.ts';
+import { findForm, toAct } from '../game/draft.ts';
 import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
 import { face, fullName, nameOf, onDay, pose, present, source } from '../say.ts';
 import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
-import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
+import { Doables, Figure, Replies, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
+import { lastAsked } from './reply.ts';
 import { Board, NightDoor } from './Drawn.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, allOut, useLarge, ELBOW } from './regions.tsx';
-import { Behind, Counts, Lines, Talk, TalkVerbs, letterIn, meeting } from './Talk.tsx';
+import { Behind, Counts, Lines, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
 export function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
@@ -68,6 +69,8 @@ export function RunBase() {
 /** Whoever stands there, large, over the left of the map, with their people behind and yours in front. */
 export function HallBase({ leaf }: { leaf: ReactNode }) {
   const v = useView(), m = meeting(v), large = useLarge(), letter = letterIn(v), there = present(v).slice(0, 2);
+  // While you speak to somebody else who is here, they stand before you.
+  const open = usePage((p) => p.leaf), to = open?.kind === 'sentence' ? findForm(v, open.form)?.to : undefined, turned = to?.length === 1 && there.includes(to[0]!) ? to[0]! : null;
   const out = allOut(v), h = out ? (large ? 460 : 390) : large ? 330 : 270, w = Math.round(h * 0.86);
   return (
     <Whole heading={false} middle={(
@@ -75,7 +78,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
       <section className={`map ground-${v.look.ground}`} aria-label={REGION.map}>
         {/* The visitor is drawn first, and the people behind after that. */}
         <div className={`hall${out ? ' out' : ''}`} role="group" aria-label={TALK.stage}>
-          <div className="visitors">{m.who.slice(0, 3).map((p) => <Portrait key={p} face={face(v, p)} w={m.who.length > 1 ? Math.round(w * 0.8) : w} h={m.who.length > 1 ? Math.round(h * 0.8) : h} venue="hall" />)}</div>
+          <div className="visitors">{(turned ? [turned] : m.who.slice(0, 3)).map((p) => <Portrait key={p} face={face(v, p)} w={m.who.length > 1 ? Math.round(w * 0.8) : w} h={m.who.length > 1 ? Math.round(h * 0.8) : h} venue="hall" />)}</div>
           {there.length > 0 && <div className="there">{there.map((p) => <figure key={p}><Portrait face={face(v, p)} w={Math.round(h * 0.6)} h={Math.round(h * 0.68)} venue="hall" quiet /><figcaption>{cap(nameOf(v, p))}</figcaption></figure>)}</div>}
           <Behind v={v} side="theirs" w={large ? 485 : 429} h={h} />
           <Behind v={v} side="mine" w={large ? 335 : 295} h={(large ? 170 : 130) * (out ? 1.35 : 1)} />
@@ -85,6 +88,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
               <h2>{LETTER.from(nameOf(v, letter[0]!.who))}</h2>
               {letter.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
               {letter[0]!.at !== undefined && <p className="sub">{LETTER.written(onDay(v, letter[0]!.at))}</p>}
+              <Replies v={v} line={lastAsked(letter, letter[0]!.who)} />
             </section>
           )}
         </div>
@@ -132,6 +136,7 @@ export function BoardBase({ leaf }: { leaf: ReactNode }) {
               <Lines v={v} lines={v.woken ? [...m.said, v.woken.news] : m.said} alone={null} beside={(l) => beside.get(l)?.map(({ form, about }) => (
                 <button key={form.verb + about} type="button" className="why of-this" aria-label={`${OF_THIS[form.verb as 'name' | 'judge']}: ${nameOf(v, about)}`} onClick={() => doIt(v, form, { about })}>{OF_THIS[form.verb as 'name' | 'judge']}</button>
               ))} />
+              <Replies v={v} line={lastSaid(v, v.woken ? [v.woken.news] : m.said)} />
             </div>
             <div className="can" role="group" aria-label={TALK.verbs}>
               {to ? (
@@ -189,6 +194,7 @@ export function LetterBase({ leaf }: { leaf: ReactNode }) {
         <h1 id="who" tabIndex={-1}>{LETTER.heading(nameOf(v, from))}</h1>
         {m.said[0]?.at !== undefined && <p className="sub">{LETTER.written(onDay(v, m.said[0].at))}{v.woken ? ` ${LETTER.came(onDay(v, v.woken.came))}` : ''}</p>}
         <Lines v={v} lines={m.said} alone={from} />
+        <Replies v={v} line={lastAsked(m.said, from)} />
         <TalkVerbs v={v} who={m.who} />
       </section>
       {leaf}
