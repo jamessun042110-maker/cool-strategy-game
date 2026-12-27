@@ -109,7 +109,6 @@ describe('the end of a played reign', () => {
     expect(spoken).toMatchObject({ who: YOU, key: 'end.came-for', text: expect.stringMatching(/sixty sacks/) });
     expect(became!.key).toMatch(/^end\.became\.(?:open|kept|broken)$/);
     expect(Object.fromEntries(others.map((l) => [l.who, l.key]))).toEqual({ 'p:steward': 'end.again.yes', 'p:boatmaster': 'end.again.no' });
-    expect(others.every((l) => /^[A-Z][^(){}]+[.?]$/.test(l.text)), others.map((l) => l.text).join(' ')).toBe(true);
     expect(r.s.slices.chronicle.sewer === sewer || r.s.slices.chronicle.sewer === r.s.slices.chronicle.child).toBe(true);
   }, 60_000);
   it('takes the words from under a picture when somebody unpicks them, and they stay gone', () => {

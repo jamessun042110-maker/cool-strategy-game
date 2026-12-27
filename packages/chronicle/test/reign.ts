@@ -6,8 +6,9 @@ import { anything } from '@holds/whole/robot';
 
 export const YOU: PersonId = 'p:you';
 export const withStubs = (more: More = {}): Kernel => whole(content, PARTS, { watched: true, ...more });
-/** What somebody says is wanted in words, and only Voice has them. */
-export const withVoice = (more: More = {}): Kernel => whole(content, PARTS.filter((p) => p !== 'voice'), { watched: true, ...more });
+/** What somebody says is wanted in words, and only Voice has them. The lines of the last page belong to Voice too, and a few stand here for them. */
+const LAST = ['kept', 'broken', 'open'].map((how) => ({ key: `end.became.${how}`, text: 'It came to that.' })).concat([{ key: 'end.again.yes', text: 'If you were going anyway.' }, { key: 'end.again.no', text: 'No, you go.' }]);
+export const withVoice = (more: More = {}): Kernel => whole({ ...content, lines: [...content.lines.filter((l) => !l.key.startsWith('end.')), ...LAST.map((l) => ({ ...l, when: {}, slots: [] }))] }, PARTS.filter((p) => p !== 'voice'), { watched: true, ...more });
 
 export class Reign {
   s: State;
