@@ -10,5 +10,5 @@
   {"key":"caption.meeting-on-a-bridge.fond.winter","text":"{a} BROUGHT SOUP FOR BOTH SIDES.","when":{},"slots":["a"]},
   {"key":"caption.meeting-on-a-bridge.sour","text":"A CART OF EGGS WAS KEPT WAITING FOR THEM.","when":{},"slots":[]},
   {"key":"caption.meeting-on-a-bridge.sour","text":"{a} WAS COUNTING SPEARS THE WHOLE TIME.","when":{},"slots":["a"]},
-  {"key":"caption.meeting-on-a-bridge.sour.you","text":"{a} CAME HOME AND TALKED ABOUT THE EELS.","when":{},"slots":["a"]}
+  {"key":"caption.meeting-on-a-bridge.sour.you","text":"{a} TOLD US ABOUT THE PLANKS AND NOTHING ELSE.","when":{},"slots":["a"]}
 ]
