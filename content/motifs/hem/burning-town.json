@@ -5,10 +5,10 @@
   ],
   "anchors": {
     "person": [530, 0],
-    "put-1.burning": [800, 780],
-    "put-2.burning": [640, 890],
-    "crowd-1.carries.left": [345, 918],
-    "crowd-2.walks.left": [90, 926],
-    "cast-1.stands.left": [925, 930]
+    "put-1.burning.left": [232, 780],
+    "put-2.burning.left": [380, 890],
+    "crowd-1.carries": [606, 918],
+    "crowd-2.walks": [888, 926],
+    "cast-1.stands": [78, 930]
   }
 }
