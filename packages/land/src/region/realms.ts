@@ -133,9 +133,11 @@ export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames
   // Four places within three days under three masters. The first master holds two, and somebody else than the player is near the second.
   const close = near(start, 3).filter((i) => free.has(i));
   if (close.length < 4) return null;
-  const first = close.filter((i) => kinds[i] !== 'camp')[0];
+  const first = close.filter((i) => kinds[i] !== 'camp' && kinds[i] !== 'harbour')[0];
   if (first === undefined) return null;
-  const second = least(close.filter((i) => i !== first && apart(first, i) <= 4), (i) => apart(first, i) * 10 + roll(0, 9, 'second', i));
+  // The second place can get to your market without him, so it does not need him for that.
+  const round = fromOne(w.next, w.at[ids[start]!]!, (i) => i !== w.at[ids[first]!]);
+  const second = least(close.filter((i) => i !== first && apart(first, i) <= 4 && round[w.at[ids[i]!]!] === apart(start, i)), (i) => apart(first, i) * 10 + roll(0, 9, 'second', i));
   if (second === undefined) return null;
   const others = close.filter((i) => i !== first && i !== second).slice(0, 3);
   const third = others[roll(0, others.length - 1, 'third')]!, fourth = others.filter((i) => i !== third)[0];
@@ -190,7 +192,7 @@ export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames
   const markets = new Set(all.filter((i) => kinds[i] === 'harbour' || i === start || i === seats[0] || i === seats[1]).map((i) => ids[i]!));
   for (const [gift, n, fits] of GIFTS) {
     let left = n - (gift === 'crossing' ? 1 : 0);
-    for (const i of shuffled(all.filter((j) => fits(g.spots[j]!, kinds[j]!) && !places[ids[j]!]!.gift), roll, gift)) {
+    for (const i of shuffled(all.filter((j) => fits(g.spots[j]!, kinds[j]!) && !places[ids[j]!]!.gift && !(gift === 'crossing' && j === first)), roll, gift)) {
       if (left === 0) break;
       // Another crossing is another market, and it may not take away what the first one lives on.
       if (gift === 'crossing' && users(w, ids[start]!, new Set([...markets, ids[i]!])) < USERS) continue;

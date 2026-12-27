@@ -58,8 +58,13 @@ function bound(vows: Readonly<Record<string, Vow>>, a: PersonId, b: PersonId): b
   }
   return [...with_.get(a)!].some((x) => with_.get(b)!.has(x));
 }
-/** Somebody claims this power for themselves. Then all of its places are open to them. */
-export const claims = (p: Power, of: PowerId | null): boolean => of !== null && (p as Power & { claims?: PowerId | null }).claims === of;
+/** The places custom gives to a claimant, where a realm is divided. Null if the claim is for all of them, or if there is none. */
+export function givenTo(s: Readonly<State>, claimant: Power): readonly PlaceId[] | null {
+  const f = claimant.claims && claimant.head ? recent(s, claimant.head, s.slices.time.now - YEAR, 'claim.made').findLast((x) => x.data.as === claimant.id) : undefined;
+  return (f?.data as { places?: PlaceId[] } | undefined)?.places ?? null;
+}
+/** Somebody claims this power for themselves. Then its places are open to them: those that custom gives them, or all. */
+export const claims = (s: Readonly<State>, p: Power, of: PowerId | null, at: PlaceId): boolean => of !== null && p.claims === of && (givenTo(s, p)?.includes(at) ?? true);
 
 /** Who would take this place in if it turned, the nearest first. `x.to` is the ruler it has now. */
 export function doors(x: Asking): PowerId[] {
@@ -77,7 +82,7 @@ export function doors(x: Asking): PowerId[] {
   for (const id in powers) {
     const power = powers[id as PowerId]!, head = power.head;
     if (power.id === x.to || !head || people[head]?.dead !== null) continue;
-    const claimant = claims(power, x.to);
+    const claimant = claims(x.s, power, x.to, x.at.id);
     let days = closest.get(power.id) ?? (claimant ? daysBetween(w, power.seat, x.at.id) : undefined);
     if (days === undefined) {
       const band = stands({ ...x, to: power.id }).reduce((least, b) => Math.min(least, daysBetween(w, b.at, x.at.id)), FAR);

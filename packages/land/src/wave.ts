@@ -6,6 +6,7 @@ import type { Act, Ctx, Due, Emits, Fact, FactId, FactKind, Heard, Hold, Int, Ki
 import { DAY, YEAR } from './calendar.ts';
 import { numbers } from './numbers.ts';
 import { recent, tieNumbers, type TieNumbers } from './ties/asking.ts';
+import { claims, givenTo } from './ties/doors.ts';
 import { watches } from './ties/index.ts';
 import { daysBetween, ways } from './ways.ts';
 
@@ -136,6 +137,30 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     return and(c, to ? [left, { ...fact(c, 'place.joined', p, who, { from, to }, hold, news), cause: [0, ...left.cause] }] : [left]);
   }
 
+  /**
+   * More than one wants to follow a ruler. The holder goes to the claimant they would hold to most, if that is a good hold and better than the one the heir has
+   * on them. What custom gives to a claimant costs nobody their freedom.
+   */
+  function choose(c: C, who: PersonId, p: Place, news: FactId): Outcome<'land'> | null {
+    const { s } = c, from = p.answersTo, heir = from && headOf(s, from), { powers } = s.slices.rivals;
+    if (who !== (p.holder ?? p.voice) || !from || !heir || s.slices.court.people[heir]?.dead) return null;
+    const now = reckon(c, who, p, news);
+    if (!now) return null;
+    let best: { id: PowerId; hold: Hold } | null = null;
+    for (const id of (Object.keys(powers) as PowerId[]).sort((a, b) => (a < b ? -1 : 1))) {
+      const w = powers[id]!;
+      if (!w.head || s.slices.court.people[w.head]?.dead || !claims(s, w, from, p.id)) continue;
+      const freedom: Reason[] = givenTo(s, w) ? [] : [{ kind: 'habit', weight: -n.freedom, fact: null, fn: null, line: 'because.freedom' }];
+      // Whoever claims it holds to themselves.
+      const hold: Hold = w.head === who ? { ...now, to: id, margin: 99, because: [{ kind: 'want', weight: 1, fact: news, fn: null, line: 'because.want' }] } : ask.mind.hold(who, id, api.ties(who, id, s), api.burdens(who, id, s), [], freedom, s);
+      if (hold.margin >= 1 && hold.margin > now.margin && hold.margin > (best?.hold.margin ?? 0)) best = { id, hold };
+    }
+    if (!best) return null;
+    const data = { from, to: best.id }, left = fact(c, 'place.left', p, who, data, now, news);
+    p.answersTo = best.id;
+    return and(c, [left, { ...fact(c, 'place.joined', p, who, data, best.hold, news), cause: [0, ...left.cause] }]);
+  }
+
   /** They reckon as if the place answered to it already, less the freedom they give up, or less what holds them now if that is more. */
   function comes(c: C, p: Place, to: PowerId, held = (who: PersonId): Int | null => reckon(c, who, p, null)?.margin ?? null): Hold | null {
     const { s } = c, both = [...new Set([p.holder, p.voice])].filter((x): x is PersonId => x !== null), own = p.answersTo;
@@ -159,6 +184,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       case 'place.left': return f.where !== p.id && f.data.from === to && near(f.where);
       case 'place.joined': return f.where !== p.id && f.data.to !== to && near(f.where);
       case 'band.left': return f.data.of === to && near(f.where);
+      case 'ruler.named': case 'claim.made': return f.data.of === to;
       case 'vow.made': case 'asked': return f.by !== head && f.by !== who && (f.act?.verb === 'offer' || f.act?.verb === 'swear' || f.act?.verb === 'promise');
       case 'war.called': return f.by !== head && near(f.where);
       case 'set-out': return false;
@@ -174,6 +200,12 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       if (!f || !TURNS.has(f.kind) || h.how === 'guessed') return out;
       for (const p of placesOf(c, who)) {
         if (!p.answersTo || !touches(c.s, f, who, p)) continue;
+        const goes = f.kind === 'ruler.named' || f.kind === 'claim.made' ? choose(c, who, p, f.id) : null;
+        if (goes) {
+          const before = out.facts.length;
+          out.facts.push(...goes.facts.map((x) => ({ ...x, cause: x.cause.map((y) => (typeof y === 'number' ? y + before : y)) })));
+          continue;
+        }
         const hold = reckon(c, who, p, f.id);
         if (!hold || hold.margin >= 0) continue;
         // Whoever would wait four days does not, once two of the places they watch have gone.
@@ -192,6 +224,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       if (d.what === 'seat') {
         // Nobody has been named, so whoever they would follow anyway takes the seat, or else the oldest post.
         if (p.holder) return nothing(c);
+        const power = p.answersTo && c.s.slices.rivals.powers[p.answersTo];
+        if (power && power.seat === p.id && power.head) { p.holder = power.head; return nothing(c); }
         const old = Object.values(c.s.slices.court.posts).filter((j) => j.at.includes(p.id) && j.who).sort((a, b) => a.since - b.since || (a.id < b.id ? -1 : 1))[0];
         p.holder = p.voice ?? old?.who ?? null;
         return nothing(c);

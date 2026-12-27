@@ -13,7 +13,7 @@ const DAY = 1440;
 /** Nobody in the lab reckons on the rest or looks it up by who has heard it, so it is not carried about. */
 const CARRIED: ReadonlySet<FactKind> = new Set<FactKind>([
   'field.lost', 'field.won', 'place.left', 'place.joined', 'band.arrived', 'band.left', 'person.died', 'person.taken', 'vow.broken', 'asked', 'post.taken',
-  'ruler.named', 'war.called', 'waited', 'raid.done', 'place.burned', 'person.married',
+  'ruler.named', 'claim.made', 'war.called', 'waited', 'raid.done', 'place.burned', 'person.married',
 ]);
 
 export interface Item { at: Minute; seq: number; what: string; data: unknown }
