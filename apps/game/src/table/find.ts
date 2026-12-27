@@ -1,5 +1,5 @@
 /** Where on the map each thing that can be done is found. Every form of `can` stands on at least one leaf, and a test holds that. */
-import type { Form, Matter, PersonId, PlaceId, Ref, View } from '@holds/contracts';
+import type { Form, Line, Matter, PersonId, PlaceId, Ref, View } from '@holds/contracts';
 import { keyOf, speaksOf } from '../game/draft.ts';
 import { here, placeOf } from '../say.ts';
 
@@ -26,3 +26,26 @@ export function ofMatter(v: View, m: Matter): Form[] {
   return once([...go, ...rest.filter((f) => !['order', 'wait', 'ask'].includes(f.verb)), ...rest.filter((f) => f.verb === 'ask'), ...wait]);
 }
 export const ofPerson = (v: View, id: PersonId): Form[] => v.can.filter((f) => f.to.includes(id));
+
+/**
+ * At a table with several people nobody reads a list of ten things. What is for all of them stands there at rest, what is for one of them
+ * comes when you turn to that person, and what is about a thing stands beside the words in which it was spoken of.
+ */
+export interface Company { rest: Form[]; of: Map<PersonId, Form[]>; beside: Map<Line, { form: Form; about: Ref }[]> }
+const LAST = ['ask', 'tell', 'offer', 'show', 'share', 'see', 'go', 'wait'];
+export function inCompany(v: View, who: readonly PersonId[], said: readonly Line[]): Company {
+  const beside: Company['beside'] = new Map(), rest: Form[] = [], of: Company['of'] = new Map(who.map((p) => [p, []]));
+  for (const f of v.can) {
+    if (f.verb === 'name' || f.verb === 'judge') {
+      const spoken = f.about.flatMap((about) => { const line = [...said].reverse().find((l) => l.fact === about); return line ? [{ line, about }] : []; });
+      for (const { line, about } of spoken) beside.set(line, [...(beside.get(line) ?? []), { form: f, about }]);
+      if (spoken.length === f.about.length && spoken.length > 0) continue;
+    }
+    const here = f.to.filter((p) => who.includes(p));
+    for (const p of here) of.get(p)!.push(f);
+    // A seat, an order or an oath is for one person. A question, a word and the way out are for the table.
+    if (here.length === 0 || here.length < f.to.length || (f.to.length > 1 && f.verb !== 'seat')) rest.push(f);
+  }
+  const rank = (f: Form) => { const i = LAST.indexOf(f.verb); return i < 0 ? 4.5 : i; };
+  return { rest: rest.sort((a, b) => rank(a) - rank(b)), of, beside };
+}
