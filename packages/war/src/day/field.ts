@@ -17,7 +17,7 @@ const howIs = (m: Meets, c: C): Ground['how'] => {
   return (placeAt(m.at, c.s)?.wall ?? 0) === 0 && bandsOf(c, (b) => b.of === m.sides[1] && b.from !== null && standsAt(b) === m.at).length > 0 ? 'field' : 'assault';
 };
 const meetsOf = (d: Json): Meets => d as unknown as Meets;
-const hostsOf = (m: Meets, c: C): [Host, Host] => [hostAt(0, m.sides[0], m, c), hostAt(1, m.sides[1], m, c)];
+const hostsOf = (m: Meets, c: C): [Host, Host] => [hostAt(0, m.sides[0], m, c, m.sides[1]), hostAt(1, m.sides[1], m, c, m.sides[0])];
 /** Whether the leader stands there and one of the sides is theirs. */
 const attended = (m: Meets, c: C): boolean => { const me = leaderOf(c.s); return m.how !== 'raid' && isFree(me, c.s) && placeOf(me, c.s) === m.at && m.sides.some((w) => c.s.slices.rivals.powers[w]?.head === me); };
 
