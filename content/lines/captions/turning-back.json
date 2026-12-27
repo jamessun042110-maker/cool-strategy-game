@@ -1,4 +1,6 @@
 [
+  {"key":"caption.turning-back.plain","text":"THE WAR ENDED AND NOBODY HAD WON IT.","when":{"did":"war.over"},"slots":[]},
+  {"key":"caption.turning-back.plain","text":"{a} WOULD NOT FIGHT AT {place}.","when":{"did":"field.refused"},"slots":["a","place"]},
   {"key":"caption.turning-back.flat","text":"THE SPEARS WENT BACK UP INTO THE RAFTERS.","when":{},"slots":[]},
   {"key":"caption.turning-back.flat","text":"{a} COUNTED THE BREAD THAT WAS LEFT.","when":{},"slots":["a"]},
   {"key":"caption.turning-back.flat","text":"BOTH SIDES COULD HEAR THE OTHER PACKING.","when":{"did":"field.none"},"slots":[]},

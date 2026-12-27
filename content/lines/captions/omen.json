@@ -1,4 +1,5 @@
 [
+  {"key":"caption.omen.plain","text":"SOMETHING WAS SEEN AT {place}.","when":{},"slots":["place"]},
   {"key":"caption.omen.flat","text":"SOMEBODY POURED A DAY'S MILK ON THE GROUND.","when":{},"slots":[]},
   {"key":"caption.omen.flat","text":"THEY ARGUED ABOUT IT UNTIL THE BEER WAS GONE.","when":{},"slots":[]},
   {"key":"caption.omen.flat.spring","text":"THE SOWING STARTED A DAY LATE.","when":{},"slots":[]},
