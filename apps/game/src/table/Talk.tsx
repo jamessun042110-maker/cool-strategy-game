@@ -6,6 +6,7 @@ import { VERBS_AT_REST } from '../numbers.ts';
 import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
 import { Doables, Replies, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
+import { Hands } from './Hands.tsx';
 
 /** Lines that have been in sight. */
 const heard = new WeakSet<Line>();
@@ -63,7 +64,7 @@ const order = (f: Form) => ['see', 'go', 'wait'].indexOf(f.verb);
 
 /** The words of a talk. `news` is what somebody was woken for. */
 export function Talk({ v, children }: { v: View; children?: ReactNode }) {
-  const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v);
+  const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v), last = lastSaid(v, v.woken ? [v.woken.news] : m.said);
   return (
     <section className="talk" aria-labelledby="who">
       <header>
@@ -74,7 +75,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}
       <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said} alone={one} />
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
-      <Replies v={v} line={lastSaid(v, v.woken ? [v.woken.news] : m.said)} />
+      <Hands v={v} line={last} /><Replies v={v} line={last} />
       <TalkVerbs v={v} who={m.who} />
     </section>
   );
