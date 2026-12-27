@@ -4,7 +4,7 @@
   "full": "{second} {name}",
   "seconds": [
     "Anchor", "Ladle", "Rope", "Bell", "Kettle", "Hook", "Oar", "Stair", "Basket", "Barrel", "Bucket", "Needle",
-    "Comb", "Pitcher", "Shell", "Shuttle", "Candle", "Mallet", "Trough", "Sieve", "Whetstone", "Yoke", "Thimble", "Cradle",
+    "Comb", "Pitcher", "Shell", "Shuttle", "Funnel", "Mallet", "Trough", "Sieve", "Whetstone", "Yoke", "Thimble", "Cradle",
     "Wheel", "Broom", "Tongs", "Razor", "Spindle", "Horn"
   ],
   "wears": ["sailcloth-coat", "knotted-cord"],

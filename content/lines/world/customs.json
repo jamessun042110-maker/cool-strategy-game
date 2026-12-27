@@ -28,7 +28,7 @@
   {"key":"custom.open-gate.told","text":"How many men were you thinking of? People who open their gate don't expect a guard on the wall afterwards.","when":{},"slots":[]},
   {"key":"custom.open-gate.plain","text":"If a town there opens its gate to you, leave its wall and its holder alone. A few of your men they'll put up with, a whole guard they won't.","when":{},"slots":[]},
   {"key":"custom.open-gate.broken","text":"If we'd kept you out for a winter, you'd at least have had some right to stand up there.","when":{},"slots":[]},
-  {"key":"custom.open-gate.broken","text":"We opened to you, and now I have to ask one of your lads before I can go out for water.","when":{},"slots":[]},
+  {"key":"custom.open-gate.broken","text":"We opened to you, and now I have to ask one of your men before I can go out for water.","when":{},"slots":[]},
   {"key":"custom.notice.told","text":"Which day? People want to know, so that they can have the children indoors.","when":{},"slots":[]},
   {"key":"custom.notice.told","text":"They sent word on the third that they were coming for the cows, and they came, and it was the same cows.","when":{},"slots":[]},
   {"key":"custom.notice.plain","text":"At least five days before, tell them the day, for a raid as much as a collection. Come without warning, and all of that people will hold it against you.","when":{},"slots":[]},
