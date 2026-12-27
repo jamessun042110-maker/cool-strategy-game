@@ -32,7 +32,7 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **A standard** is a pole with the house mark in leather, two strips of unequal length and one real thing, a jawbone or a bunch of rushes. A flag with two points belongs to a knight.
 - **An army** is smaller than the town it stands beside, and points somewhere.
 - **Red and gold may be strong, and nothing else.** On the old cloths blue, green and purple are dull and look strong beside them. Yours is the strongest thread on the map.
-- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy.
+- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy. **Never an empty hole:** a hole says that a place has left, and the cloth is evidence.
 - **Loose means weak, and nothing else may be loose.** The thread says how firmly a place is held, and twelve strangers of twelve read it unasked. So nothing hangs, lifts, frays or thins for beauty at a town that is held. A folded corner or a paler track to it counts against it.
 - **What was lost can still be read.** Dents, stubs of the old thread and four or five stitches of the outline stay. Holes alone are not seen.
 - **No stitch is cut by an edge.** It stops short or it sticks out.
@@ -55,6 +55,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **A scrap is darker than the figures on it,** and bone on it reaches 4.5 to 1. Scraps are 84 to 124 px wide, 104 on average (66 to 94 in a small window), and neighbours differ in width, height and colour.
 - **One thing happens.** A stranger can say who does what to whom. If the picture would be as true under another caption, it goes back.
 - **Hands hold.** Fingers close round the thing, on the side where its weight is.
+- **The leader is seen from behind, and it is a head:** a plait, a knot or a parting that is not straight, a neck, the edge of an ear. A brown oval with one dark line down the middle is a bean.
+- **No sign from a schoolbook:** a wedding under a flowering bow, a court under a pair of scales, a wall with teeth, a flag with two points, a key with a ring and a beard. Two people drink from one bowl, somebody waits at a doorstep, a bank with a fence, a pole with a jawbone, an iron bar with a hook.
 - **Not one dress on everybody.** Two lengths, a cloak, somebody in trousers, belts that sit differently. The brightest garment is on whoever the picture is about.
 - **Nothing floats and nothing hangs in the sky** that is not a bird or weather.
 - An oath is a hand laid **on** a thing. A shrine is a hollow stone in a low bank of stones and turf, with cords tied on a bush.
@@ -62,7 +64,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## Faces
 
-- **One thread for the whole page.** The people are sewn with the thread of the map, in three or four flat tones with hard edges, each with its own direction. Only eyes, lids and lips take a thinner one. Shaded like balls they belong to another picture, said nine strangers of twelve.
+- **One thread for the whole page, and a gentler one for skin.** Clothes, hair and hands are sewn with the thread of the map, in three or four flat tones with hard edges, each with its own direction. Shaded like balls they belong to another picture, said nine strangers of twelve. In a face the thread is finer and no dark gap shows between the stitches, or one sees the stitches before the person.
+- **People at a table overlap.** Nobody is cut off by a straight line, shoulders are as wide as shoulders are, and two or three people sit close together.
 - **Hands do something.** At one table two people at most hold them alike, and one or two have none on the table.
 - **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
 - **Head and eyes go the same way,** and the head turns more the nearer the other person sits. Faces draws 60 degrees with the shoulders to a neighbour and 33 to anybody farther off, and strangers told near from far 16 times in 17. A pupil moves only because of a fact.
@@ -75,7 +78,9 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## The page
 
-- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character.
+- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character, and equal heads in equal boxes with names underneath are a video call.
+- **The page is one picture, and it grows with the window.** Half of all players have 1920 by 1080 and a fifth 2560 by 1440 ([Steam's survey](https://store.steampowered.com/hwsurvey)). From 1440 by 900 upwards everything grows by one number, up to three times its size, and nothing stands small in a corner of a dark screen. Look at every screen at 1280 by 720, 1440 by 900 with a device ratio of 1.5, and 1920 by 1080.
+- **The first night is not empty.** With three places known the camera stands near. Six empty stools and a bare cloth look like a page that is still loading.
 - **The light says who matters.** It is the only soft thing here: warm on the table, strongest on whoever speaks, nearly gone at the ends.
 - **The flame stands still while nothing passes.** It leans and burns only while time does. A candle that burns while one is still looking says *hurry*, and nobody has to.
 - **A note never lies on what it is about,** nor on a town, a river, a name or a thread. A person's sentence never ends in three dots.
