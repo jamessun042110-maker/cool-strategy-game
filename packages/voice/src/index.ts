@@ -53,7 +53,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
     if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
     const answers = family.startsWith('answer.');
-    if (because) {
+    // A line that asks for a reason by itself has it in its words already.
+    if (because && !(answers && x.reason && lines.one(parts[0] as string)?.line.when.reason)) {
       const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
       if (answers) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
       else add('why', pick(because.line, why, 30), why);
@@ -77,8 +78,9 @@ export const make: Make<'voice'> = (kit: Kit) => {
       case 'answered': {
         const asked = f.act?.by === f.by ? null : f.act;
         const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
-        // Somebody who means to do little says yes like everybody else, and so gives no reason either.
-        speak(c, { ...base, asked, asksFor }, `answer.${does}.${of}`, f, does === 'as-you-would' || does === 'says-yes-does-little' ? null : reason);
+        // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
+        const yes = does === 'as-you-would' || does === 'says-yes-does-little';
+        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : reason);
         return;
       }
       case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;

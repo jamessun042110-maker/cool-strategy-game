@@ -10,8 +10,8 @@ const river = 'n:river', hills = 'n:hills', salt = 'n:salt';
 const face = (id: PersonId, name: string, they: Face['they'], seed: number, age: number, people: PeopleId, wears: Face['wears'] = []): Face =>
   ({ id, name, they, seed, age, people, bearing: pose('still'), wears });
 
-export const teske = face('p:teske', 'Teske', 'she', 1911, 44, river, [{ what: 'tally cord', from: null }]);
-export const harl = face('p:harl', 'Harl', 'he', 4077, 36, river, [{ what: 'cloak', from: 'p:you' }]);
+export const teske = face('p:teske', 'Teske', 'she', 1915, 44, river, [{ what: 'tally cord', from: null }]);
+export const harl = face('p:harl', 'Harl', 'he', 4086, 36, river, [{ what: 'cloak', from: 'p:you' }]);
 export const ilvane = face('p:ilvane', 'Ilvane', 'she', 2650, 41, hills);
 export const bannet = face('p:bannet', 'Bannet', 'she', 7302, 52, river, [{ what: 'shrine key', from: null }]);
 export const luzeme = face('p:luzeme', 'Luzeme', 'she', 9120, 39, salt, [{ what: 'knotted belt', from: null }]);
@@ -21,7 +21,7 @@ export const hesk = face('p:hesk', 'Hesk', 'he', 8241, 47, river);
 export const oslet = face('p:oslet', 'Oslet', 'she', 5563, 66, hills);
 
 export const daro = face('p:daro', 'Daro', 'he', 1422, 30, river);
-export const keth = face('p:keth', 'Keth', 'he', 9075, 45, river, [{ what: 'scale coat', from: null }]);
+export const keth = face('p:keth', 'Keth', 'he', 9085, 45, river, [{ what: 'scale coat', from: null }]);
 export const sunnet = face('p:sunnet', 'Sunnet', 'she', 6190, 38, river);
 export const yessa = face('p:yessa', 'Yessa', 'she', 2804, 29, hills, [{ what: 'horse bridle', from: 'p:you' }]);
 export const ormec = face('p:ormec', 'Ormec', 'he', 7713, 49, hills);
