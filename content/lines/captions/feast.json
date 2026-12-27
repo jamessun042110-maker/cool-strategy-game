@@ -1,4 +1,5 @@
 [
+  {"key":"caption.feast.plain","text":"{a} GAVE A FEAST.","when":{},"slots":["a"]},
   {"key":"caption.feast.flat","text":"THE TABLES HAD BEEN DOORS THE DAY BEFORE.","when":{},"slots":[]},
   {"key":"caption.feast.flat","text":"THE SOUR BEER WENT FIRST, AND THEN THE OTHER.","when":{},"slots":[]},
   {"key":"caption.feast.flat","text":"THE EELS WERE PUT IN FRONT OF {b}.","when":{},"slots":["b"]},

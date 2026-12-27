@@ -1,4 +1,5 @@
 [
+  {"key":"caption.quarrel.plain","text":"{a} AND {b} QUARRELLED.","when":{},"slots":["a","b"]},
   {"key":"caption.quarrel.flat","text":"THE DOG HAD THE SOUP.","when":{},"slots":[]},
   {"key":"caption.quarrel.flat","text":"THEY HEARD IT AS FAR AS THE GOAT SHED.","when":{},"slots":[]},
   {"key":"caption.quarrel.flat","text":"{a} WAS STILL HOLDING A LADLE.","when":{},"slots":["a"]},

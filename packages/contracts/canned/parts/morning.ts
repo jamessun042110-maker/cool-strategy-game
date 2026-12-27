@@ -5,6 +5,7 @@ import { HEARING, dorrem, drusk, harket, names, nessit, night, oddoc, powers, ro
 import { view as two } from '../night-two.ts';
 
 export const YARD = 'l:eel-weir/yard';
+const BEANS = on(30, 18);
 
 export function morning(now: Minute, where: View['at']): View {
   const { line, saw, places, known, nessitSays } = night(now);
@@ -20,7 +21,10 @@ export function morning(now: Minute, where: View['at']): View {
       known(dorrem, nessitSays('l:eel-weir/gate', two.now), 'keeps the gate'),
       known(oddoc, saw('l:eel-weir/cellar', on(1, 22, 25)), 'speaks for the ferrymen'),
     ],
-    strip: [{ at: HEARING, label: line('p:oddoc', 'He is heard before everybody.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' }],
+    strip: [
+      { at: HEARING, label: line('p:oddoc', 'He is heard before everybody.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
+      { at: BEANS, label: line('p:ulpet', 'Her beans are back by then.', 'strip.vow'), sure: 'told' },
+    ],
     places,
     roads,
     powers,
@@ -32,14 +36,14 @@ export function morning(now: Minute, where: View['at']): View {
       ...two.vows,
       {
         vow: {
-          id: 'v:beans', kind: 'promise', by: 'p:you', to: ['p:ulpet'], heard: [], due: null, state: 'open',
+          id: 'v:beans', kind: 'promise', by: 'p:you', to: ['p:ulpet'], heard: [], due: BEANS,
           words: {
             by: 'p:you', verb: 'promise', to: ['p:ulpet'], venue: 'table', at: 'l:eel-weir/barn', before: [], about: 'f:far-bank', say: null,
             give: [{ that: 'returns', who: 's:grain', what: 'p:ulpet' }], want: [{ that: 'comes', who: 'p:ulpet', what: YARD, n: 30 }], until: null,
           },
         },
         state: saw('open'),
-        text: 'Ulpet has her beans back before the sowing.',
+        text: 'Ulpet has her beans back within the month.',
       },
     ],
   };

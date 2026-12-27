@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { motifs } from '@holds/contracts/drawn';
 import { fits } from '../src/caption.ts';
-import { scrapsOf, shown } from '../src/deeds.ts';
+import { isHeavy, scrapsOf, shown } from '../src/deeds.ts';
 import { OBJECTS } from '../src/margin.ts';
 import { content } from './bench.ts';
 
@@ -21,11 +21,17 @@ describe('what the pictures and their words are made of', () => {
       expect(all.some((l) => l.key === `caption.${x}.flat` && !l.when.did && l.slots.length === 0), `${x} needs a flat caption without a condition or a slot`).toBe(true);
     }
   });
+  it('says plainly what was done, for every deed but the one that is nothing', () => {
+    const plain = (x: string) => captions.filter((l) => l.key.startsWith(`caption.${x}.plain`));
+    expect(shown.filter((x) => x !== 'nothing' && plain(x).length === 0)).toEqual([]);
+    expect(shown.filter(isHeavy).length).toBe(8);
+    for (const x of shown.filter(isHeavy)) expect(plain(x).length, x).toBeGreaterThanOrEqual(4);
+  });
   it('has captions for pictures only, and all of them fit the longest names', () => {
     for (const l of captions) {
       const [, shows, tone] = l.key.split('.');
       expect(shown, l.key).toContain(shows);
-      expect(['fond', 'flat', 'sour'], l.key).toContain(tone);
+      expect(['fond', 'flat', 'sour', 'plain'], l.key).toContain(tone);
       expect(fits(l.text.replace(/\{(\w+)\}/g, (_, slot: string) => LONG[slot] ?? 'no such slot at all')), l.text).toBe(true);
     }
     expect(new Set(captions.map((l) => l.text)).size).toBe(captions.length);

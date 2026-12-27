@@ -11,7 +11,7 @@ const face = (id: PersonId, name: string, they: Face['they'], seed: number, age:
   ({ id, name, they, seed, age, people, bearing: pose('still'), wears });
 
 export const teske = face('p:teske', 'Teske', 'she', 1915, 44, river, [{ what: 'tally cord', from: null }]);
-export const harl = face('p:harl', 'Harl', 'he', 4086, 36, river, [{ what: 'cloak', from: 'p:you' }]);
+export const tibbroc = face('p:tibbroc', 'Tibbroc', 'he', 4086, 36, river, [{ what: 'cloak', from: 'p:you' }]);
 export const ilvane = face('p:ilvane', 'Ilvane', 'she', 2650, 41, hills);
 export const bannet = face('p:bannet', 'Bannet', 'she', 7302, 52, river, [{ what: 'shrine key', from: null }]);
 export const luzeme = face('p:luzeme', 'Luzeme', 'she', 9120, 39, salt, [{ what: 'knotted belt', from: null }]);
@@ -21,7 +21,7 @@ export const hesk = face('p:hesk', 'Hesk', 'he', 8241, 47, river);
 export const oslet = face('p:oslet', 'Oslet', 'she', 5563, 66, hills);
 
 export const daro = face('p:daro', 'Daro', 'he', 1422, 30, river);
-export const keth = face('p:keth', 'Keth', 'he', 9085, 45, river, [{ what: 'scale coat', from: null }]);
+export const kolmet = face('p:kolmet', 'Kolmet', 'he', 9085, 45, river, [{ what: 'scale coat', from: null }]);
 export const sunnet = face('p:sunnet', 'Sunnet', 'she', 6190, 38, river);
 export const yessa = face('p:yessa', 'Yessa', 'she', 2804, 29, hills, [{ what: 'horse bridle', from: 'p:you' }]);
 export const ormec = face('p:ormec', 'Ormec', 'he', 7713, 49, hills);
@@ -37,8 +37,8 @@ export const tovrel = face('p:tovrel', 'Tovrel', 'he', 2239, 34, river);
 export const names: View['names'] = {
   ...first,
   'p:you': 'Sefke', 'p:hessa': 'Hessa', 'p:mip': 'Mip', 'p:timsel': 'Timsel',
-  'p:teske': 'Teske', 'p:harl': 'Harl', 'p:ilvane': 'Ilvane', 'p:bannet': 'Bannet', 'p:luzeme': 'Luzeme', 'p:marroc': 'Marroc of Long Table', 'p:vennick': 'Vennick',
-  'p:hesk': 'Hesk', 'p:oslet': 'Oslet of Cold Kitchen', 'p:daro': 'Daro', 'p:keth': 'Keth', 'p:sunnet': 'Sunnet', 'p:yessa': 'Yessa', 'p:ormec': 'Ormec',
+  'p:teske': 'Teske', 'p:tibbroc': 'Tibbroc', 'p:ilvane': 'Ilvane', 'p:bannet': 'Bannet', 'p:luzeme': 'Luzeme', 'p:marroc': 'Marroc of Long Table', 'p:vennick': 'Vennick',
+  'p:hesk': 'Hesk', 'p:oslet': 'Oslet of Cold Kitchen', 'p:daro': 'Daro', 'p:kolmet': 'Kolmet', 'p:sunnet': 'Sunnet', 'p:yessa': 'Yessa', 'p:ormec': 'Ormec',
   'p:ruvane': 'Ruvane', 'p:pell': 'Pell', 'p:sivra': 'Sivra', 'p:dorrim': 'Dorrim', 'p:anwe': 'Anwe', 'p:teml': 'Teml', 'p:tovrel': 'Tovrel',
   'l:thin-acre': 'Thin Acre', 'l:cold-kitchen': 'Cold Kitchen', 'l:ladder-ford': 'Ladder Ford', 'l:nine-kilns': 'Nine Kilns', 'l:sallow-weir': 'Sallow Weir',
   'l:oxwait': 'Oxwait', 'l:grey-stairs': 'Grey Stairs', 'l:red-weir': 'Red Weir', 'l:sarn-ford': 'Sarn Ford', 'l:iron-stair': 'Iron Stair', 'l:ash-landing': 'Ash Landing',
