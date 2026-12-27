@@ -81,8 +81,8 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */
   raid({ i, k, c, mine, guard }) {
     if (mine || i.whose === null || k.friends.has(i.whose) || i.days! > 4 || guard.men < toRaid(c, i, i.men) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
-    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), x = { men: guard.men, brings: loot(k, guard.men) };
-    return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
+    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], x = { men: guard.men, brings: [...pays, ...loot(k, guard.men)] };
+    return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
   shut({ i, k, mine }) {
     const hits = mine && !tried(k, 'hold', i.id, 360) ? k.through(i.id) : [];
