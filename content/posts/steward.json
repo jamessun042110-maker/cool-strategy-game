@@ -1,0 +1,1 @@
+{"id": "steward", "needs": {"L": 2, "S": 1, "P": 1}, "skill": "count", "venue": "table", "aims": ["count", "feed", "collect", "spend"]}

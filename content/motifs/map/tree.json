@@ -1,0 +1,9 @@
+{
+  "id": "map.tree",
+  "strokes": [
+    {"path": "M500 900V560", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M500 110C340 110 250 260 270 400C200 480 260 640 400 640C460 680 560 680 610 640C750 640 800 480 730 400C750 250 660 110 500 110Z", "stitch": "satin", "thread": "leaf", "angle": 58},
+    {"path": "M500 580C440 520 400 470 380 400M500 540C560 480 600 420 610 330M500 480V230", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}
