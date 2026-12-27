@@ -137,7 +137,7 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 
 | | Row | Fits when | What it leaves |
 |---|---|---|---|
-| no picture of you yet | `trap` | you ask them to reveal something | one rung down |
+| no picture of you yet | `trap` | you ask them to reveal something, and the question weighs on them (load, or a bad step). Otherwise `sign-of-you`, good | one rung down |
 | | `permission` | you pass over a fault | sentence |
 | better, on them | `weakness` | you gave way to their demand or threat, and they have an `elsewhere` | sentence; their next demand is larger |
 | | `kindness` | visible cost, nothing wanted in the act or in the 30 days before it | `owes`, as large as the largest charge, if that is 2 or 3 |
@@ -159,6 +159,17 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 **Tell them first.** Somebody who sees the post or thing they want go to somebody else is `passed_over`. If you refused it to them alone and with a reason within the 30 days before, that is `sign-of-you` as well. Told by nobody, it is `insult` if it was said before others, and otherwise `wrong` or `ownership`.
 
 **A wish that came true** makes room. Within a season they want something else, and dread to lose what they got. A wish about somebody who has died ends as well.
+
+**The big moments** are where a code has to show. Fresh readers found two people alike just where it hurts: after a death, when somebody else got what they had wanted, when a year's silver was put in their hands. So these moments have rules of their own.
+
+- *What they do.* When somebody they are kin to or `caresFor` has died, when what they `want` is refused or goes to somebody else, and when they get it, `own` (section 8) is called for them once, within three days, and may not return null. After a death, F goes after whoever had a part in it, or stands guard over who is left. S cooks for the whole house. E weeps before everybody and wants them there. R sits with those who are left and speaks to nobody else. I wants to be gone, or to begin something else. T had known it, and says who is next. P works until they drop. L orders the things, the burial, what is owed.
+- *Come in their worst days.* A `see` within ten days of a death near them, or while they are ill or at load 7, counts +2 once for that time with the nine types on whom a word alone works (`repair()`): `kindness`, and they move closer. The other seven would rather be busy. With them the same +2 goes to whoever brings something in the function of their starter (section 9, the way back) or their hunger. Something on the brake leaves a bad sentence with anybody: well meant. If they live under your roof, and you were at home and did nothing for ten days, that is `sign-of-you`, with a bad sentence.
+- *What they ask for instead.* Somebody you told first and alone that they will not get it names on the spot what they would settle for. If the card has nothing, their hunger names it: F men or a post, S rest, E a word before everybody, R your promise, I leave to go, T a day, L a rule that holds for all, P silver. If you give it, the good news and the bad cancel out.
+- *A gift is the mirror of harm.* One of size 2 or 3 at your visible cost, with nothing asked, is always *better*. How it is taken is their nature (`repair()`): `kindness` with the six types on whom gifts work, `price` with the nine on whom they do nothing, `debt` with ESI.
+- *A true rebuke before others* is an `insult` only where it lands badly. If they know that it is true and the code part is 0 or more, it is `sign-of-you`. About half can take a public word.
+- *Asking somebody to war* brings `fear` for those they dread to lose, if you ask for them too. If the march goes against people who would take them in, `door` is one point Against.
+
+*Mark:* of the 384 codes of the Lab, no more than a third may give the same answer in one of these scenes, taking together the row, the act, what they ask for and the family of the first words.
 
 **The sentence** is rebuilt from the loudest noticed function whose shown step is not 0: +1 makes a good sentence, −1 a bad one. If the act is what they hope for in a leader (`Card.goodLeader`), the sentence is good, and if it is what they cannot respect (`cannotRespect`), bad, whatever the step. Such a row fits an act with its verb and with a charge in its function and half, and a row with half 0 fits both. A row of `cannotRespect` with `wait` fits an `unattended` demand for something in its function. A row of `goodLeader` with `wait` is never dealt, because nobody reads a `wait`: take the next one. The verb alone is not enough, or some people would be won by any `tell`. The sentence keeps its last two facts, and so does `seenDoneToOthers`. **The picture** moves by `observe()`: one step for every noticed charge except what was only asked, two for size 3, in `far` for hall, letter and hearsay, otherwise in `near`. At midwinter a function nobody saw all year loses one step.
 
@@ -190,6 +201,7 @@ Section 11 answers an `ask` for a fact they are silent about. The rest goes in t
 | `hurts-loved` | it hurts somebody they care for. The sum cannot exceed 1, or 0 with `fear` | R, S |
 | `others-punished` | they saw somebody punished for the same | T, S |
 | `sentence-bad` | their sentence about you is bad | F, E, L |
+| `door` | it goes against people who would take them in | nothing |
 
 **`presence`** is one more point, never doubled, when two sides face each other in a hall, a yard or at a gate: For if yours has half as many more hands in sight, Against if theirs has. Ten or more whom somebody has brought stay within call, so they count when you take that person aside as well. If somebody this person cares for, trusts or watches stands behind you, that also counts as `trusted-agrees`.
 
@@ -209,7 +221,9 @@ One event counts once. A request is as large as its largest asked or pressed cha
 
 The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
 
-**What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. In the vow of whoever says yes the words are turned round: what was wanted of them stands in `give`. You say yes yourself by a `promise` whose `about` is the fact of the offer. `appoint` is put to `decide` like an offer, and `post.given` is made only on a yes, by letter after 2 T.
+**What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. In the vow of whoever says yes the words are turned round: what was wanted of them stands in `give`. You say yes yourself by a `promise` whose `about` is the fact of the offer, and no by a `refuse` whose `about` it is.
+
+**They ask you, and you can answer.** Whatever somebody asks the leader is an `ask` or `offer` of theirs with a `want`, and stands open until it is answered, its date has passed, or three days are over. Then it is `unattended`. Yes gives what they want and is your word. No may carry a reason. Both cost no time and no patience. A wish for silence is a `want` as well: somebody shall *not learn* it. If somebody asks whether what they promised in your name was right, yes makes the promise yours, and no sends them back to take it from the other person themselves. If the doorkeeper asks whether they should have woken you, yes is a standing word for that kind of news, and no is thanks. **No line asks the leader a real question without a yes and a no behind it.** `appoint` is put to `decide` like an offer, and `post.given` is made only on a yes, by letter after 2 T.
 
 **Mending an injury** takes an act at a visible cost, of a kind for which `repair()` gives 1. A meal is an evening at the table, a gift or payment `share` at size 2 or more, a deed the harm undone, an admission `tell`, alone or in the hall. `temper()` says when it is final, and with whom it passes by itself: *fades* after `injuryWeeks` without another from the same person, *fades if the reason was true* after the same time if a reason came with it and has not proved false. When it passes, Mind sets `repairedBy` to the fact of the injury itself. All other injuries stay until somebody mends them. Half of the types let one pass, and they are about three people in ten of a starting town.
 
