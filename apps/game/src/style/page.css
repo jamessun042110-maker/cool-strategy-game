@@ -1,11 +1,11 @@
 /* The oak table and the regions on it. Regions never move. Sizes: docs/plan/screens.md, section 2. */
 :root {
   --said: 'Vollkorn'; --plain: 'Alegreya Sans';
-  --side: 56px; --lamp: 104px; --seat: 152px; --sheet: 380px; --news: 300px; --hem: 124px; --strip: 2.25rem; --foot: 1.75rem; --table: 164px; --edge: 1.7rem; --read: 1.125rem;
+  --side: 68px; --lamp: 116px; --frame: 14px; --rim: 16px; --seat: 152px; --sheet: 380px; --news: 300px; --hem: 124px; --strip: 2.25rem; --foot: 1.75rem; --table: 164px; --edge: 1.7rem; --read: 1.125rem;
   --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak-near);
 }
 @media (min-width: 1440px) and (min-height: 900px) {
-  :root { --side: 64px; --lamp: 120px; --seat: 170px; --sheet: 420px; --news: 340px; --hem: 168px; --strip: 2.5rem; --foot: 2rem; --table: 212px; --read: 1.25rem; }
+  :root { --side: 76px; --lamp: 134px; --rim: 20px; --seat: 170px; --sheet: 420px; --news: 340px; --hem: 168px; --strip: 2.5rem; --foot: 2rem; --table: 212px; --read: 1.25rem; }
 }
 html { font-size: 100%; background: var(--oak); }
 html[data-text='1'] { font-size: 112.5%; }
@@ -67,16 +67,19 @@ button:disabled { cursor: default; }
 /* The page */
 .page { flex: 1; min-height: 0; position: relative; }
 .page.whole {
-  display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--lamp); grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) var(--hem);
-  grid-template-areas: 'table table lamp' 'tallies map door' 'strip strip strip' 'hem hem hem';
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--lamp); grid-template-rows: var(--table) minmax(300px, 1fr) var(--hem) var(--frame) var(--strip);
+  grid-template-areas: 'table table door' 'tallies map lamp' 'tallies hem lamp' '. . .' 'strip strip strip';
 }
+/* One cloth lies on a table, the map and the hem in one piece, and a hand's breadth of wood shows round it. People sit behind the far edge with their hands on it. */
+.page.whole::before { content: ''; grid-area: 2 / 2 / 5 / 3; margin: calc(-1 * var(--rim)) calc(-1 * var(--frame)) 0; }
+.page.whole:is(.at-field, .at-muster)::before, .page.whole:has(.hall)::before { display: none; } .page.whole:has(.hall) { --frame: 0px; }
 /* Nothing is sewn on the hem yet, so the cloth has its room. */
 .hem.bare { display: none; }
-.page.whole:has(.hem.bare) { grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) 0; }
+.page.whole:has(.hem.bare) { --hem: 0px; }
 /* Everybody has gone out into the yard, and the yard takes the room of the table. */
-.page.whole:has(.hall.out) { --table: 4.6rem; } .page.whole:has(.hall.out) .lamp { grid-row: 1 / 3; height: 164px; }
+.page.whole:has(.hall.out) { --table: 4.6rem; }
 /* A field reaches to the front edge of the table. */
-.page.whole:is(.at-field, .at-muster) { grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) 0; } :is(.at-field, .at-muster) > .hem { display: none; }
+.page.whole:is(.at-field, .at-muster) { --hem: 0px; --frame: 0px; } :is(.at-field, .at-muster) > .hem { display: none; }
 /* People sit right behind the cloth, with their hands on it. Their names stand on its edge. */
 .table { grid-area: table; padding-left: var(--side); position: relative; z-index: 2; }
 .table ol { height: 100%; display: flex; align-items: end; padding-left: 28px; }
@@ -92,15 +95,16 @@ button:disabled { cursor: default; }
 .seat.seen b { color: var(--saffron); }
 button.seat:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
 button.seat:focus-visible { outline-offset: -3px; }
-.lamp { grid-area: lamp; display: flex; flex-direction: column; align-items: center; justify-content: end; padding: 0 0.4rem 0.4rem; text-align: center; }
+.lamp { grid-area: lamp; align-self: end; display: flex; flex-direction: column; align-items: center; padding: 0 0.4rem 0 calc(var(--frame) + 0.3rem); text-align: center; }
 .lamp p { font-size: 1rem; line-height: 1.2; }
-.tallies { grid-area: tallies; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; padding: 0.5rem 0; }
+.tallies { grid-area: tallies; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; padding: 0.5rem var(--frame) 0.5rem 0; }
 .tally { position: relative; text-align: center; font-size: 0.9375rem; line-height: 1.2; }
 .tally b { display: block; font-weight: 500; color: var(--bone-quiet); }
 .tally .stick { display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 14px; min-height: 56px; margin: 0.2rem auto; padding: 4px 0 4px 5px; background: var(--birch); }
 .tally .stick i { height: 2px; background: var(--oak); }
 .tally .tag { left: calc(100% + 4px); top: 0; }
-.door { grid-area: door; position: relative; padding: 0.4rem 0.3rem; text-align: center; font-size: 0.9375rem; line-height: 1.2; overflow: hidden; }
+/* At the height of the faces, so that whoever looks at the door looks at somebody. */
+.door { grid-area: 1 / 3 / 4 / 4; align-self: start; max-height: calc(100% - 11rem); position: relative; padding: 0.4rem 0.3rem 0.4rem calc(var(--frame) + 0.2rem); text-align: center; font-size: 0.9375rem; line-height: 1.2; overflow: hidden; }
 .door > canvas { margin: 0 auto 0.3rem; }
 .door:hover, .door:focus-within { overflow: visible; }
 .bridles { position: relative; display: flex; justify-content: center; gap: 7px; padding: 4px 0 8px; }
@@ -126,7 +130,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .peg.late > span:first-child { margin-left: auto; }
 .peg.late { padding: 0 0.45rem 0.55rem 0.3rem; border-left: 0; border-right: 4px solid var(--birch); text-align: right; } .peg.late .tag { left: auto; right: 0; }
 .strip .day { position: absolute; right: 0.5rem; align-self: center; }
-.hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; }
+.hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; border-top: 2px dashed var(--bone-quiet); }
 .hem > .ground { position: absolute; left: 0; top: 0; } .hem > :not(.ground) { position: relative; }
 .hem:hover, .hem:focus-within { overflow: visible; }
 .hem .bynames { flex: none; min-width: 7rem; max-width: 16rem; margin-right: 1rem; font: italic 400 1.0625rem/1.25 var(--said); }
@@ -143,10 +147,8 @@ button.seat:focus-visible { outline-offset: -3px; }
 .map { grid-area: map; position: relative; overflow: hidden; background: var(--ground-ox-red); touch-action: none; }
 .map.ground-woad { background: var(--ground-woad); } .map.ground-alder { background: var(--ground-alder); } .map.ground-plum { background: var(--ground-plum); }
 .map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The hem along the upper edge, on which hands rest and names stand. */
+/* The upper edge, on which hands rest and names stand, in the shadow of whoever sits there (lamp.css). */
 .map > .edge { position: absolute; left: 0; right: 0; top: 0; height: 28px; pointer-events: none; }
-.map > .edge::before, .map > .edge::after { content: ''; position: absolute; inset: 0; background: var(--soot); opacity: 0.52; }
-.map > .edge::after { background: none; border-bottom: 2px dashed var(--bone); opacity: 0.26; }
 .map .place { position: absolute; }
 .map .place:hover, .map .place:focus-visible { outline: 2px dashed var(--bone); outline-offset: 2px; }
 .map .place:focus-visible { outline: 3px solid var(--saffron); }

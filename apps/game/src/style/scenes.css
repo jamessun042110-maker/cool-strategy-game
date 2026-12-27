@@ -33,7 +33,7 @@
 .board .verbs.two { display: block; } .board .of-this { margin: 0 1rem 0.5rem 0; }
 .room.board > .leaf { grid-area: 2 / 1 / 4 / 2; justify-self: center; align-self: end; width: min(100%, 54rem); height: calc(100% - 2rem); max-height: none; }
 .page.close-room { display: grid; grid-template-rows: minmax(0, 1fr) var(--strip); }
-.close-room .lamp { position: absolute; right: 0; top: 0; width: var(--lamp); height: 192px; z-index: 1; }
+.close-room .lamp { position: absolute; right: 0; bottom: calc(var(--strip) + var(--frame)); width: var(--lamp); z-index: 1; }
 .close-room .strip { grid-area: 2 / 1; }
 .room.broken { grid-area: 1 / 1 / -1 / -1; } .room.broken .verb { width: 20rem; }
 .room { min-height: 0; padding: 2rem 3rem; background: var(--soot); }
