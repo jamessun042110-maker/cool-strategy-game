@@ -107,12 +107,14 @@ describe('in a browser', () => {
   });
   it('a machine without a loudspeaker breaks nothing', async () => {
     broken = true;
-    const s = openSound();
+    const fails = vi.fn(), s = openSound(fails);
     s.hear(nightDoor);
     touch();
+    expect(fails).toHaveBeenCalledOnce();
     expect(s.hear(nightName)).toEqual({});
     await pass(1);
     s.levels(1, 1);
+    expect(fails).toHaveBeenCalledOnce();
     s.close();
   });
   it('after it is closed it hears nothing more', () => {
