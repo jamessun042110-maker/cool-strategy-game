@@ -1,5 +1,5 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
-import { draw, felt, palette } from '@holds/cloth';
+import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
 import { glance, openFace, portrait, someone } from '../src/index.ts';
 import { chance } from '../src/sew.ts';
@@ -20,21 +20,24 @@ const known = (i: number, bearing: Partial<Bearing> = {}): Face => { const r = c
 
 /** As at the table: every picture is wider than its seat by `EDGE` on both sides, neighbours overlap, and every second one is in front. */
 const EDGE = 28;
+/** `over=20`: a table with a red cloth stands before each row, and hands lie on it. */
+const over = Number(ask.get('over') ?? 0);
 function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248) / 170)): void {
-  const foot = cells.some((x) => x.note) ? 26 : 0, wide = w + 2 * EDGE;
+  const foot = cells.some((x) => x.note) ? 26 : 2 * over, wide = w + 2 * EDGE;
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!;
   c.width = (cols * w + 2 * EDGE) * ratio; c.height = Math.ceil(cells.length / cols) * (h + foot) * ratio;
   c.style.width = `${cols * w + 2 * EDGE}px`;
   g.scale(ratio, ratio);
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
+  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]] as const) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, foot - y); }
   let ms = 0, n = 0;
   for (const turn of [1, 0]) cells.forEach((cell, i) => {
     if ((i % cols) % 2 !== turn) return;
-    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }) });
+    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(over && { over }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
     if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, wide / 2, h + 18); }
-    g.beginPath(); g.rect(0, 0, wide, h); g.clip();
+    g.beginPath(); g.rect(0, 0, wide, h + over); g.clip();
     for (const f of work.felt) felt(g, f.outline, f.colour);
     draw(g, work.stitches);
     g.restore();
