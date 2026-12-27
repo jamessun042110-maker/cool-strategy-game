@@ -3,7 +3,7 @@
  * "loses the toll" and "does not lose the toll" are one state seen from two sides.
  */
 import type { Act, Fact, Goal, PersonId, Ref, Sentence } from '@holds/contracts';
-import { bandsOf, cardOf, isFact, isPerson, isPlace, leaderOf, type S, some, thinksWell, whereIs, within } from '../who.ts';
+import { bandsOf, cardOf, isFact, isKin, isPerson, isPlace, leaderOf, type S, serves as belongs, some, thinksWell, whereIs, within } from '../who.ts';
 
 type State = 'has' | 'at' | 'lives' | 'knows' | 'wed' | 'pays' | 'shamed' | 'asked' | 'breaks';
 const STATE: Record<Goal['that'], [State, 1 | -1]> = {
@@ -110,6 +110,7 @@ export function effects(act: Act, s: S): Goal[] {
     }
     if (act.verb === 'tell' && act.before.length > 0 && isFact(about) && s.facts[about]?.by === to && isWrong(s.facts[about]!)) out.push(goal('is-shamed', to));
   }
+  if (act.verb === 'go' && act.say) out.push(...done(act.say, by, null, s));
   if (act.verb === 'refuse') out.push(...act.want.map(flip));
   return out;
 }
@@ -156,13 +157,16 @@ export function couldGive(by: PersonId, g: Goal, s: S): boolean {
   if (g.that === 'learns' || g.that === 'is-asked' || g.not) return true;
   if (what === 't:seat') return seat && s.slices.court.seats.includes(null);
   if (what === 't:rest' || what === 't:freedom') return true;
-  if (what === 't:health') return false;
+  if (what === 't:health' || (g.that === 'stays' && what === null)) return false;
+  // Nobody can be given away, unless they are close to whoever gives.
+  if (g.that === 'marries') return [g.who, what].some((x) => isPerson(x) && (x === by || isKin(x, by, s) || belongs(x, by, s)));
   for (const id in places) {
     const p = places[id as `l:${string}`]!;
     if (p.holder !== by) continue;
     if (what?.startsWith('s:') && p.stock[what.slice(2) as 'grain'] >= (g.n ?? 1)) return true;
     if (isPlace(what) && within(what, p.id)) return true;
-    if (what?.startsWith('j:') && s.slices.court.posts[what as `j:${string}`]?.at.includes(p.id)) return true;
+    // A post nobody has thought of yet can still be made.
+    if (what?.startsWith('j:') && (s.slices.court.posts[what as `j:${string}`]?.at.includes(p.id) || what.endsWith(`@${p.id}`))) return true;
   }
   if (what?.startsWith('b:')) return s.slices.war.bands[what as `b:${string}`]?.captain === by || seat;
   if (isPerson(what) || what === null) return isPerson(g.who) && (g.who === by || g.who in s.slices.court.people);
