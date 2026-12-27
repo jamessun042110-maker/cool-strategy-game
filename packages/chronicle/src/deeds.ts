@@ -58,7 +58,7 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       const cast = [v.by, ...v.to], stock = v.words.give.some(isStock), n = grain(v.words);
       if (kept) return stock ? show('return', owed(v), counted(n)) : show('kept-word', cast);
       if (v.words.give.some((g) => g.that === 'comes' && g.who === v.by)) return show('arriving-late', cast);
-      return stock ? show('short-measure', owed(v), came(f, n, s)) : show('broken-oath', cast);
+      return stock ? show('short-measure', owed(v), came(f, n, s)) : show('broken-oath', cast, { marks: [v.kind] });
     }
     case 'vow.released': { const v = vowOf(f, s); return show('pardon', [by ?? v?.to[0], v?.by]); }
     case 'league.made': return show('treaty', [by, ...others]);
@@ -155,6 +155,7 @@ export function deedOf(f: Fact, s: S, as: Fact['data'] = f.data): Deed | null {
 
 /** What it is sewn on: whatever cloth belonged to it. */
 const SCRAPS: Record<string, string[]> = {
+  'what-for': ['door curtain', 'table cloth'],
   gift: ['grain sack', 'basket cloth'], 'refused-gift': ['good linen', 'basket cloth'], 'short-measure': ['grain sack'], loan: ['grain sack', 'apron'], return: ['grain sack', 'cart cover'],
   kneeling: ['cloak hem', 'linen'], petition: ['blanket', 'cloak hem'], letter: ['linen', 'saddle cloth'], waiting: ['horse blanket', 'cloak hem'], 'at-the-door': ['door curtain', 'apron'],
   oath: ['linen', 'table cloth'], marriage: ['wedding cloth'], fostering: ['blanket'], treaty: ['table cloth', 'good linen'], 'broken-oath': ['torn linen', 'cloak hem'], 'kept-word': ['good linen'],
@@ -173,6 +174,9 @@ export const scrapsOf = (shows: string): readonly string[] => SCRAPS[shows] ?? [
 /** People tell one another about a loss far more often than about a victory, and so does she. */
 const LOSSES = ['short-measure', 'refused-gift', 'waiting', 'at-the-door', 'broken-oath', 'gate-shut', 'left-outside', 'arriving-late', 'empty-stool', 'quarrel', 'dismissal', 'standard-leaving', 'rout', 'the-dead', 'burning-town', 'flood', 'starving', 'burial', 'town-leaving', 'fall', 'raid', 'captive'];
 export const isLoss = (shows: string): boolean => LOSSES.includes(shows);
+/** The first of each of these in a reign is said plainly, because nobody may misunderstand it. */
+const HEAVY = ['burning-town', 'town-leaving', 'broken-oath', 'the-dead', 'line', 'raid', 'treaty', 'marriage'];
+export const isHeavy = (shows: string): boolean => HEAVY.includes(shows);
 
 /** One event makes several facts in the same minute at the same place, such as a battle won by one and lost by the other. It gets one picture. */
 export const sameEvent = (a: Fact, b: Fact): boolean => a.at === b.at && a.where === b.where && (a.where !== null || a.kind === b.kind);

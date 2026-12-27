@@ -1,4 +1,5 @@
 [
+  {"key":"caption.waiting.plain","text":"{a} CAME AND WAS NOT RECEIVED.","when":{},"slots":["a"]},
   {"key":"caption.waiting.flat","text":"IN THE END THE EGGS WENT TO THE PIGS.","when":{},"slots":[]},
   {"key":"caption.waiting.flat","text":"{a} WAS BROUGHT SOUP AND NO ANSWER.","when":{},"slots":["a"]},
   {"key":"caption.waiting.flat","text":"TWICE THE DOOR OPENED AND IT WAS A CHILD WITH WOOD.","when":{},"slots":[]},
