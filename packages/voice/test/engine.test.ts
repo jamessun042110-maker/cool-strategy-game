@@ -53,6 +53,18 @@ describe('from a fact to a line', () => {
       expect([see[0]!.text, see[0]!.because, said[0]!.because, Object.keys(said[0]!.slots)]).toEqual(['It will be open.', undefined, null, []]);
     }
   });
+  it('repeats an answer in the words it was given in, and has some for one that was never recorded', () => {
+    const lines = [line('answer.refuses.open', 'Not the gate.'), line('answer.refuses.open', 'It stays shut.'), line('because.owed.R3', 'You swore.'), line('tell.answered', '{who} has answered.')];
+    const { voice, s, text } = when([oath, refusal()], lines), again = (who: `p:${string}`) => voice.api.text({ at: NOW, who, key: 'tell.answered', slots: {}, fact: 'f:no', because: null }, s);
+    expect(again('p:teske')).toBe(text[0]);
+    expect(again('p:hesk')).toBe('Teske has answered.');
+    s.slices.voice.said = [];
+    expect(again('p:teske')).toMatch(/^(?:Not the gate|It stays shut)\.$/);
+  });
+  it('lets nobody report that somebody else has said yes', () => {
+    const lines = [line('tell.answered', '{who} has answered.')], told = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], lines, { from: 'p:hesk' }).text;
+    expect([told('refuses'), told('as-you-would')]).toEqual([['Teske has answered.'], []]);
+  });
   it('lets somebody who was told a wrong number say the wrong number', () => {
     const paid = fact('f:tenth', 'tenth.paid', null, { where: 'l:cold-kitchen', data: { to: 'w:you', sacks: 40, due: 40 } });
     const { text } = when([paid], [line('tell.tenth.paid', '{amount} came from {place}, {short} too few.')], { from: 'p:hesk', as: { to: 'w:you', sacks: 28, due: 40 } });
@@ -147,6 +159,16 @@ describe('from a fact to a line', () => {
     expect(when([judged('p:you')], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
     // What the leader did is no news to them.
     expect(when([judged('p:you')], lines, { from: 'p:hesk' }).text).toEqual([]);
+  });
+  it('lets nobody speak who is not there: a day has passed, and the leader works out by themselves what that means', () => {
+    const gone = fact('f:gone', 'vow.broken', 'p:harl', { act: act('p:harl', 'swear', { to: ['p:you'], give: oath.act!.give }), data: { vow: 'v:oath', got: 28 } });
+    const s = world(gone), k = kit([...WORDS, line('say.swear', 'I swore it.'), line('tell.vow.broken', 'I had believed {doer}.'), line('tell.vow.broken', '{doer} said {amount}. {got} came.')]), voice = make(k);
+    voice.system.news!('p:you', { ...heard('f:gone'), how: 'counted' }, ctx(k, s));
+    expect(voice.system.see!('p:you', ctx(k, s)).meanwhile).toMatchObject([{ who: null, text: 'Harl said forty sacks. Twenty-eight came.' }]);
+  });
+  it('greets whoever comes in with their own first words', () => {
+    const came = fact('f:came', 'came', 'p:hesk', { data: { from: 'l:cold-kitchen' } });
+    expect(when([came], [line('tell.came.me', 'Is that seat free?'), line('say.go', "I'd like to go.")]).text).toEqual(['Is that seat free?']);
   });
   it('puts you on the other side of a quarrel', () => {
     const left = fact('f:left', 'quarrel', 'p:you', { who: ['p:you', 'p:hesk'] });

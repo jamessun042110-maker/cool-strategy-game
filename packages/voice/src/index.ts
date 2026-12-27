@@ -24,7 +24,7 @@ const DAY = 1440, MONTH = 43200, KEPT = 60;
 const FELT = 3;
 /** What the leader said has no family, only words. */
 const OWN = 'own';
-const LITTLE = 'answer.says-yes-does-little';
+const LITTLE = 'answer.says-yes-does-little', GREETS = 'tell.came.me', YES: ReadonlySet<string> = new Set(['as-you-would', 'says-yes-does-little']);
 /** What the leader did with their own hands or mouth is no news to them. That a word of theirs was kept or broken is. */
 const MINE: ReadonlySet<string> = new Set(['asked', 'said', 'told', 'shown', 'named', 'order.given', 'met', 'wake', 'waited', 'set-out', 'came']);
 /** And this only comes from somebody whom it was done to. */
@@ -102,11 +102,15 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const base: Telling = { who: h.from ?? f.by, to: leader, venue: f.act?.venue ?? 'hall', fact: f, asked: null, asksFor: null, reason: null };
     const first = f.because?.[0] ?? null, told = h.from !== null && h.from !== f.by;
     if (f.kind === 'sign') { speak(c, { ...base, who: null }, f.data.line, f, null); return; }
+    // The day has passed and nobody came: the leader works that out alone. Whoever broke their word is not there to say so.
+    if (h.how === 'counted' && f.by !== leader) { speak(c, { ...base, who: null }, `tell.${f.kind}`, f, null); return; }
     if (f.kind === 'cannot') { if (first && f.by === leader) speak(c, { ...base, who: null, reason: first }, first.line, f, null); return; }
     if (!base.who || base.who === leader) return;
     // Nobody has to be told what they did themselves, or that somebody has come who stands in front of them.
     const theirs = h.from !== null && [...f.who, ...(f.act?.to ?? [])].includes(h.from);
     if (told && ((f.by === leader && (MINE.has(f.kind) || (!theirs && DONE_TO.has(f.kind)))) || (f.kind === 'came' && near(f.by, s)))) return;
+    // That somebody has said yes to somebody else is no news. What they then do may be.
+    if (told && f.kind === 'answered' && YES.has(f.data.does)) return;
     if (told) { speak(c, { ...base, venue: near(h.from, s) ? 'table' : 'letter' }, `tell.${f.kind}`, f, aloud(h.from, leader, first, s)); return; }
     const reason = aloud(f.by, leader, first, s);
     switch (f.kind) {
@@ -114,7 +118,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
         const asked = f.act?.by === f.by ? null : f.act;
         const { does, asksFor } = f.data;
         // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
-        const yes = does === 'as-you-would' || does === 'says-yes-does-little';
+        const yes = YES.has(does);
         // Nobody says the same thing twice in one talk. They say that they have said it.
         const same = question(f);
         if (same && lines.of('again').length > 0 && c.mine.said.some((x) => x.who === f.by && x.fact !== f.id && s.slices.time.now - x.at < DAY / 2 && question(x.fact ? s.facts[x.fact] : undefined) === same)) {
@@ -139,6 +143,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
         return;
       }
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
+      // Whoever has just come in says something first, and it is not yet what they came for.
+      case 'came': speak(c, base, GREETS, f, null); return;
       default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
     }
   }
@@ -190,6 +196,11 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const recorded = lines.one(id);
     if (recorded) return polish(fill(recorded.line.text, own));
     const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null, told = /^(?:tell|ledger|done|bent)\./.test(family);
+    // An answer that comes up again is said again in the words it was given in. Nobody reports what they answered themselves.
+    if (family === 'tell.answered' && fact?.kind === 'answered' && fact.by === said.who) {
+      const given = s.slices.voice.said.find((x) => x.fact === fact.id && x.who === said.who && !x.key.startsWith('tell.'));
+      return text(given ?? { ...said, key: `answer.${fact.data.does}.${fact.act?.say?.aim ?? fact.act?.verb ?? 'any'}` }, s);
+    }
     // What a fact is called, as one asks about it: "the answer Hesk gave". Without the fact it is "an answer".
     if (family === 'thing') return fact ? know.w.name(fact.id, know.eyes(null, s.slices.court.leader, s)) : '';
     if (!said.who && !fact && told) return lines.of(family.replace(/^tell/, 'thing')).find((m) => m.line.slots.length === 0)?.line.text ?? `(${family})`;
@@ -200,7 +211,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const plain = told && x.slots.deed && (!said.who || said.who === s.slices.court.leader) ? polish([x.slots.deed, '.'].join('')) : null;
     if (plain) return plain;
     if (family === 'tell.sign' && fact?.kind === 'sign') return part(fact.data.line, name, said, s);
-    const m = choose(lines, family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
+    const m = choose(lines, family === 'tell.came' && fact && fact.by === said.who ? GREETS : family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
     if (m) return polish(fill(m.line.text, mention(m.line.text, always.slots)));
     // What happened, in the plainest words there are. Whoever plays before any are written sees what is missing.
     return x.slots.deed && told ? polish([x.slots.deed, '.'].join('')) : `(${family})`;
