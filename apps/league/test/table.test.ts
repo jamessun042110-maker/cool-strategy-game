@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { canPlay, FIXED, playerCalled, players, campaign, rewinds, world } from '@holds/robots';
 import { content } from '@holds/contracts/content';
 import { copy, whole } from '@holds/whole';
-import { begin, breed } from '../../apps/league/src/breed.ts';
-import { Night, QUESTIONS } from '../../apps/league/src/questions.ts';
-import { ratio, share, verdict, worst } from '../../apps/league/src/sums.ts';
-import { asText, claim, type Row } from '../../apps/league/src/table.ts';
-import type { Reigned, Told } from '../../apps/league/src/jobs.ts';
+import { begin, breed } from '../src/breed.ts';
+import { Night, QUESTIONS } from '../src/questions.ts';
+import { ratio, share, verdict, worst } from '../src/sums.ts';
+import { asText, claim, type Row } from '../src/table.ts';
+import type { Reigned, Told } from '../src/jobs.ts';
 
 const reigned = (households: number, more: Partial<Reigned> = {}): Reigned => ({
   years: [], end: { day: 7000, places: 1, households, again: 0 }, after: { places: 1, households }, most: 1, of: 48, forced: [], acts: 1, ...more,
