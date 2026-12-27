@@ -14,6 +14,7 @@
  */
 import type { Act, Aim, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
 import { cardOf, codeOf, DAY, holds, isFact, isPerson, isPlace, leaderOf, placeAt, placeIn, type S, some, within } from '../who.ts';
+import { threats } from '../past.ts';
 import { isWrong, nearerSeat, ownerOf } from './goals.ts';
 
 type Thing = [Fn, 1 | 0 | -1];
@@ -129,7 +130,9 @@ export function late(act: Act, who: PersonId, s: S): boolean {
   const f = isFact(act.about) ? s.facts[act.about] : undefined;
   if (!f || act.verb !== 'tell' || f.by === who) return false;
   const known = s.slices.court.heard[act.by]?.find((h) => h.fact === f.id)?.at, mine = f.who.includes(who) || (!!f.where && holds(who, s).some((p) => within(f.where!, p.id)));
-  return mine && known !== undefined && s.slices.time.now - known > 3 * DAY;
+  // Whoever was there, or has it from somebody else, was not kept waiting for it.
+  const before = s.slices.court.heard[who]?.some((h) => h.fact === f.id && h.at < s.slices.time.now && h.how !== 'guessed');
+  return mine && !before && known !== undefined && s.slices.time.now - known > 3 * DAY;
 }
 /** The first dawn, an accession or a muster, in front of the whole place. */
 function solemn(act: Act, s: S): boolean {
@@ -175,7 +178,12 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       put(['R', 1], others.length > 0 ? 2 : 1, 'gave', to);
       if (verb === 'swear') put(['E', 1], 1, 'gave', to);
       break;
-    case 'threaten': put(['F', -1], 3, 'pressed', to, ready('threatened')); break;
+    case 'threaten': {
+      const empty = to.filter((who) => threats(who, act.by, s).empty), other = to.filter((who) => !empty.includes(who));
+      if (other.length > 0) put(['F', -1], 3, 'pressed', other, ready('threatened'));
+      if (empty.length > 0) put(['F', -1], 1, 'pressed', empty, ready('threatened'));
+      break;
+    }
     case 'refuse': {
       const g = act.want[0], what = g ? ofGoal(g, s) : thing(act.about, s);
       const dear = !!g && to.some((who) => { const c = cardOf(who, s); return [c.want, c.settlesFor].some((x) => x.what === g.what && x.that === g.that); });

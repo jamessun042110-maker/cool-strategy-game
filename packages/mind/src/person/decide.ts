@@ -125,6 +125,8 @@ function cannot(who: PersonId, asked: Act, s: S): boolean {
   return !!store && holds(asked.by, s).some((p) => p.id === store.id) && (['grain', 'silver'] as const).some((x) => (needs[x] ?? 0) > store.stock[x]);
 }
 
+/** A plain question, or a visit. It costs nobody anything, so whoever has nothing against you answers. */
+const merelyTalk = (asked: Act): boolean => asked.verb === 'see' || (asked.verb === 'ask' && !asked.say && asked.want.length === 0);
 /** An errand of less than a day for the household, or for whoever gave them their post. */
 function errand(who: PersonId, asked: Act, s: S): boolean {
   if (asked.verb !== 'order' && asked.verb !== 'ask') return false;
@@ -178,7 +180,7 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const { double } = doubles(code, card.rolls.pro, card.rolls.con), w = weigh(kinds, { double }, lands.step, load, place);
   const weighed = on.map((r, i) => ({ ...r, weight: w.parts[i]!.weight })), caps = (kinds.includes('fear') ? 1 : 0) + (kinds.includes('hurts-loved') ? 1 : 0);
   const plus = (parts: readonly Reason[], manner: Int): Int => { const n = parts.reduce((x, r) => x + r.weight, manner); return caps ? Math.min(n, 2 - caps) : n; };
-  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.by, asked.say?.aim, s), near = errand(who, asked, s) || bound(k, who, asked, s);
+  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.by, asked.say?.aim, s), near = errand(who, asked, s) || bound(k, who, asked, s) || merelyTalk(asked);
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
   let does = doesAt(sum);
   if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
