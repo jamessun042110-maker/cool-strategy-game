@@ -2,7 +2,7 @@
 import { readdirSync } from 'node:fs';
 import type { Player } from './player.ts';
 
-export type { Player } from './player.ts';
+export type { Player, Robot } from './player.ts';
 export * from './campaign.ts';
 export { isStub, RULES, TEAM, teamIn, teamOf, Watch, type Broken, type Rule } from './watch.ts';
 

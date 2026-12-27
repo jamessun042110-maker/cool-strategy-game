@@ -14,8 +14,8 @@ export interface How {
   look: number | null;
   /** Reduced motion: nothing blinks or nods. */
   still: boolean;
-  /** Nobody has met them yet: a dark shape. */
-  unknown?: boolean;
+  /** Nobody has met them yet: a dark shape with a few lines, or the same with eyes that are seen in the dark. */
+  unknown?: boolean | 'eyes';
   /** Nobody blinks or nods while it is set, and it costs nothing to change. For everybody but the one who speaks. */
   quiet?: boolean;
   /** Called when this picture is on the canvas, at once if it is there already. */
@@ -55,10 +55,10 @@ function later(key: string, make: () => Sheet, done: (s: Sheet) => void, soon: b
   if (!running) { running = true; setTimeout(next, 0); }
 }
 
-function sewn(face: Face | null, o: Portrait, ratio: number, unknown: boolean): Sheet {
+function sewn(face: Face | null, o: Portrait, ratio: number, unknown: boolean | 'eyes'): Sheet {
   const s = new OffscreenCanvas(Math.max(1, Math.round(o.w * ratio)), Math.max(1, Math.round(o.h * ratio))), g = s.getContext('2d')!;
   g.scale(ratio, ratio);
-  const work = face ? portrait(face, unknown ? { ...o, dark: true } : o) : stool(o.w, o.h);
+  const work = face ? portrait(face, unknown ? { ...o, dark: unknown } : o) : stool(o.w, o.h);
   for (const f of work.felt) felt(g, f.outline, f.colour);
   draw(g, work.stitches);
   return s;
