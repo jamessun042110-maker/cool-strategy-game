@@ -20,10 +20,14 @@ export function chance(...key: (string | number)[]): () => number {
 export interface Edge { label: number; points: XY[]; beyond: number[]; within: number[] }
 
 /** The edges of all areas at once. `label` says what a point belongs to, 0 is nothing. `rows`: outside of these there is nothing. */
+/** Room for the steps, kept from one call to the next. Between two calls `lead` holds nothing but -1, and `used` nothing but 0. */
+let lead = new Int32Array(0), over = new Int32Array(0), under = new Int32Array(0), used = new Uint8Array(0);
 export function edges(s: Seen, label: Uint8Array, [y0, y1]: readonly [number, number] = [0, s.h]): Edge[] {
   const { w, h, grain } = s, wide = w + 1, first0 = y0 * wide * 4;
   // At a corner of the raster up to four steps begin, one for each point round it: where they lead, and the points on both sides.
-  const to = new Int32Array(wide * (y1 - y0 + 1) * 4).fill(-1), over = new Int32Array(to.length), under = new Int32Array(to.length), starts: number[] = [];
+  const size = wide * (y1 - y0 + 1) * 4, starts: number[] = [], found: Edge[] = [];
+  if (lead.length < size) { lead = new Int32Array(size).fill(-1); over = new Int32Array(size); under = new Int32Array(size); used = new Uint8Array(size); }
+  const to = lead;
   const add = (from: number, next: number, beyond: number, within: number): void => {
     let k = from * 4 - first0;
     while (to[k] !== -1) k++;
@@ -39,7 +43,6 @@ export function edges(s: Seen, label: Uint8Array, [y0, y1]: readonly [number, nu
     if (y === h - 1 || label[m + w] !== l) add(c + wide + 1, c + wide, y === h - 1 ? -1 : m + w, m);
     if (x === 0 || label[m - 1] !== l) add(c + wide, c, x === 0 ? -1 : m - 1, m);
   }
-  const used = new Uint8Array(to.length), found: Edge[] = [];
   for (const first of starts) {
     if (used[first]) continue;
     const l = label[under[first]!]!, start = (first + first0) >> 2, e: Edge = { label: l, points: [], beyond: [], within: [] };
@@ -54,6 +57,7 @@ export function edges(s: Seen, label: Uint8Array, [y0, y1]: readonly [number, nu
     }
     if (e.points.length >= 4) found.push(e);
   }
+  for (const k of starts) { to[k] = -1; used[k] = 0; }
   return found;
 }
 
@@ -126,6 +130,10 @@ export interface Laying {
   how(area: number): Lay;
   thread(m: number, roll: number): string | null;
   key: string;
+  /** Which form an area is part of. A thread takes room from its own form alone, so a blink moves no thread of a coat. */
+  form(area: number): number;
+  /** The narrowest gap there can be, seen or not. */
+  least: number;
   /** Direction, if it is not that of the form. */
   way?(m: number): XY | null;
 }
@@ -133,22 +141,40 @@ export interface Laying {
 /** Satin over every area. Threads lie side by side, follow the form, and begin and end at uneven places. */
 export function satin(s: Seen, l: Laying): Stitch[] {
   const lays = new Map<number, Lay>();
-  for (const a of new Set(l.area)) if (a > 0) lays.set(a, l.how(a));
+  // A plain count of the numbers in use. A Set would ask the iterator once for every point of the view.
+  const used = new Uint8Array(256);
+  for (let m = 0; m < l.area.length; m++) used[l.area[m]!] = 1;
+  for (let a = 1; a < 256; a++) if (used[a]) lays.set(a, l.how(a));
   if (lays.size === 0) return [];
-  const least = Math.min(...[...lays.values()].map((x) => x.gap)), { grain, w: sw, h: sh } = s, { area } = l;
+  const { least } = l, { grain, w: sw, h: sh } = s, { area } = l;
   const fine = Math.max(2, Math.ceil(2.3 / least)), W = Math.ceil((sw / grain) * fine), H = Math.ceil((sh / grain) * fine);
-  const taken = new Uint8Array(W * H), roll = chance(l.key), found: Stitch[] = [];
+  const taken = new Uint8Array(W * H), start = Math.floor(chance(l.key)() * 4294967296), found: Stitch[] = [];
+  // Every place has chances of its own, whatever happened before it.
+  let h = 0;
+  const roll = (): number => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const at = (x: number, y: number): number => {
     const i = Math.floor(x * grain), j = Math.floor(y * grain);
     return i < 0 || j < 0 || i >= sw || j >= sh ? -1 : j * sw + i;
   };
+  // The form that lies at each point of the finer grid in which room is taken.
+  const owner = new Uint8Array(W * H), forms = Uint8Array.from({ length: 256 }, (_, a) => (a === 0 ? 0 : l.form(a)));
+  for (let j = 0, c = 0; j < H; j++) { const row = Math.min(sh - 1, Math.floor(((j + 0.5) / fine) * grain)) * sw; for (let i = 0; i < W; i++, c++) owner[c] = forms[area[row + Math.min(sw - 1, Math.floor(((i + 0.5) / fine) * grain))]!]!; }
   const free = (x: number, y: number): boolean => {
     const i = Math.floor(x * fine), j = Math.floor(y * fine);
     return i >= 0 && j >= 0 && i < W && j < H && taken[j * W + i] === 0;
   };
-  const take = (x: number, y: number, r: number): void => {
+  const take = (x: number, y: number, r: number, own: number): void => {
     const cx = x * fine, cy = y * fine, r2 = r * r, x1 = Math.min(W - 1, Math.floor(cx + r)), y1 = Math.min(H - 1, Math.floor(cy + r));
-    for (let j = Math.max(0, Math.floor(cy - r)); j <= y1; j++) for (let i = Math.max(0, Math.floor(cx - r)), dy = (j + 0.5 - cy) ** 2; i <= x1; i++) if ((i + 0.5 - cx) ** 2 + dy < r2) taken[j * W + i] = 1;
+    const x0 = Math.max(0, Math.floor(cx - r));
+    for (let j = Math.max(0, Math.floor(cy - r)); j <= y1; j++) {
+      // A row of a disc has no gaps: look for its two ends only, and fill what lies between.
+      const dy = (j + 0.5 - cy) * (j + 0.5 - cy), row = j * W;
+      if (dy >= r2) continue;
+      let i = x0, e = x1;
+      while (i <= e && (i + 0.5 - cx) * (i + 0.5 - cx) + dy >= r2) i++;
+      while (e > i && (e + 0.5 - cx) * (e + 0.5 - cx) + dy >= r2) e--;
+      for (; i <= e; i++) if (owner[row + i] === own) taken[row + i] = 1;
+    }
   };
   const path = new Float32Array(400);
   const stride = 0.9;
@@ -177,14 +203,15 @@ export function satin(s: Seen, l: Laying): Stitch[] {
   };
   const every = least * 0.68;
   for (let j = 0; j * every < H / fine; j++) for (let i = 0; i * every < W / fine; i++) {
+    h = start ^ Math.imul(i, 73856093) ^ Math.imul(j, 19349663);
     const x = (i + roll()) * every, y = (j + roll()) * every, m = at(x, y);
     if (m < 0 || area[m] === 0 || !free(x, y)) continue;
-    const { long, w, gap, shade: under } = lays.get(area[m]!)!, soft = under === undefined ? null : { shade: under }, r = gap * 0.86 * fine;
+    const { long, w, gap, shade: under } = lays.get(area[m]!)!, soft = under === undefined ? null : { shade: under }, r = gap * 0.86 * fine, own = forms[area[m]!]!;
     const most = long * (0.55 + 0.9 * roll()), ahead = roll() * most, back = walk(x, y, m, -1, ahead, 0), on = walk(x, y, m, 1, most - ahead, back * 2), n = back + on;
     // `path` holds first the way back, then the way on. A point of the whole thread, counted from its beginning:
     const px = (k: number): number => (k < back ? path[(back - 1 - k) * 2]! : k === back ? x : path[(k - 1) * 2]!);
     const py = (k: number): number => (k < back ? path[(back - 1 - k) * 2 + 1]! : k === back ? y : path[(k - 1) * 2 + 1]!);
-    for (let k = 0; k <= n; k++) take(px(k), py(k), r);
+    for (let k = 0; k <= n; k++) take(px(k), py(k), r, own);
     const x1 = px(0), y1 = py(0), x2 = px(n), y2 = py(n), mx = px(n >> 1), my = py(n >> 1), thread = l.thread(Math.max(0, at(mx, my)), roll());
     if (!thread) continue;
     const len = Math.hypot(x2 - x1, y2 - y1);
