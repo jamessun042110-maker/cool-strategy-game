@@ -6,6 +6,8 @@ import { crosses, strangers } from './near.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { briefed, burns, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
+import { ends } from './over.ts';
+import { can as canPay, payday, pays, sized } from './pay.ts';
 import { came, leads, setOut, sight, sighted } from './road.ts';
 import { begins, can as canSiege, dated, fifth, offered, sallies, siegeAt } from './siege.ts';
 import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
@@ -27,7 +29,7 @@ function begin(c: C): Out & { cast: Casting[] } {
     c.mine.bands[id] = { id, of: w.id, captain, from: null, men, mounted: false, at: w.seat, homeBy: null, food: 10 * men, unpaid: 0 };
     cast.push({ id: captain, as: 'captain', at: w.seat, people: seat?.people ?? 'n:river', of: w.id });
   }
-  return { ...nothing(c), cast, dues: [first(c.s.slices.time.now)] };
+  return { ...nothing(c), cast, dues: [first(c.s.slices.time.now), payday(c.s.slices.time.now)] };
 }
 
 /** Somebody has come to the place they were sent against. */
@@ -69,7 +71,8 @@ export const make: Make<'war'> = () => ({
         case 'leaves': return { ...nothing(c), acts: d.act && c.mine.bands[d.data as BandId]?.captain === d.act.by ? [d.act] : [] };
         case 'mustered': return mustered(d.data as FactId, c);
         case 'not-asked': { const x = d.data as { who: PersonId; call: FactId }; return notAsked(x.who, x.call, c); }
-        case 'day': return day(c);
+        case 'day': return also(day(c), ends(c));
+        case 'pay': return pays(c);
         case 'carts': return carts(d.data, c);
         case 'siege': return fifth(d.data, c);
         case 'siege.date': return dated(d.data, c);
@@ -82,7 +85,7 @@ export const make: Make<'war'> = () => ({
         case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': return fallen(f.who, c);
-        case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return nothing(c);
+        case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
         case 'vow.made': case 'said': case 'asked': offered(f, c); return settles(f, c);
@@ -104,6 +107,6 @@ export const make: Make<'war'> = () => ({
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...canPay(who, c)],
   },
 });
