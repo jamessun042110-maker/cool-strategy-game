@@ -9,7 +9,7 @@ import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
 import { sameEvent, scrapsOf, type Deed } from './deeds.ts';
-import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
+import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, sure, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
 import { gossip, whose } from './margin.ts';
 import { forget, heard, listen, waiting } from './talk.ts';
 import { theirCloth, theirsOf } from './theirs.ts';
@@ -39,7 +39,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     const tone = toneOf(sewer, cast[0], s), said = words.choose({ ...d, cast, marks: twice ? [...d.marks, 'again'] : d.marks }, tone, f, c);
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
-      places: f.where ? [f.where] : [], loose: known !== null && known.how !== 'saw' && known.how !== 'counted', sewnBy: sewer,
+      places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
       margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: false, said,
     });
     // One event, one picture: whatever else came of it in the same minute is not sewn again.
@@ -60,7 +60,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     const sewn = others.filter((p) => yearOf((p.said?.at ?? p.at) - (rest ? 1 : 0)) === year).length;
     if (!rest && (sewn >= tune('chronicle.sew.year') || (last !== undefined && now - last < tune('chronicle.sew.days') * DAY))) return;
     if (rest && sewn > 0) return;
-    const next = waiting(c, tune), best = rest ? next[0] : next.find((w) => w.points >= tune('chronicle.sew.points'));
+    // What she has just sewn has to be talked of even more to be sewn again.
+    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next[0] : next.find((w) => w.points >= enough && w.rather >= enough);
     if (best) sew(best.f, best.d, best.t.known ?? null, c);
     else if (rest) quiet(c);
   }
@@ -148,7 +149,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       },
       see(who, c) {
         if (who !== leaderOf(c.s)) return {};
-        const hem = c.mine.pictures.map((p) => picture(p, c.s));
+        // Some news arrives late, and belongs further back.
+        const hem = [...c.mine.pictures].sort((a, b) => a.at - b.at).map((p) => picture(p, c.s));
         return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: { ...end.scene(c.s), ...other(c.s) } }) };
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),
