@@ -26,6 +26,8 @@ export interface Looks {
   style: HairStyle | null;
   beard: BeardStyle | null;
   build: Build;
+  /** The thread of the one they serve, round both wrists. Nobody has it who serves nobody. */
+  cuff?: string;
   garment: Garment;
   cut?: Cut;
   dyes: string[];
@@ -62,12 +64,19 @@ export function hairDyes(i: number): string[] {
   return i === 0 ? [palette.soot, shade(c, -60), c, shade(c, 25), shade(c, 60), shade(palette['hair-rim'], -55), palette['hair-rim']] : [-150, -90, -45, -10, 25, 60, 100].map((k) => shade(c, Math.max(-100, k)));
 }
 
+/** How much larger the body is than it would be beside a head of this size in a drawing. */
+const GROWN = 1.24;
+
 export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const { design: d, uneven } = who, h = head(d, uneven ? { ...mood, brow: [mood.brow[0] + uneven.brow[0], mood.brow[1] + uneven.brow[1]], corners: [mood.corners[0] + uneven.mouth, mood.corners[1] - uneven.mouth] } : mood), px = shot.place.scale, W = shot.thread ?? 1.4, /** Everything but skin, eyes and lips is sewn in the thread of the map. */ B = W * 1.6, roll = chance(shot.key, 'form');
   const bent = turner({ yaw: shot.yaw, pitch: shot.pitch, roll: shot.roll, pivot: [0, 66, -22], move: [0, 0, 0] });
   // One half of every face is a little wider than the other, and hangs a little lower.
   const turn = (p: P3): P3 => (uneven ? bent([p[0] * (1 + uneven.side * Math.sign(p[0])) + uneven.lean * p[1], p[1] + uneven.lean * p[0] * 1.4, p[2]]) : bent(p));
-  const trunk = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
+  // Everything below the neck is larger than the head was drawn for. Eighteen judges out of eighteen saw grown heads on children's bodies.
+  const build = { ...who.build, neck: d.neck.wide * 1.1 }, at = shoulders(build), over = shoulders(build, true);
+  const leant = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
+  // The broadest are a little less so where the picture ends.
+  const grown = Math.min(GROWN, Math.max(1, (shot.w / 2 - 2) / px / (over(200)[1] + (who.garment === 'cape' || who.cloak ? 17 : 11)))), trunk = (p: P3): P3 => leant([p[0] * grown, 112 + (p[1] - 112) * grown, -18 + (p[2] + 18) * grown]);
 
   const skin = skinDyes(who.skin), /** On a pale face a rim as light as the light itself looks cut out. */ flesh: Cloth = { dyes: [skin], rim: who.skin < 3 ? fade(skin[4]!, skin[3]!, 35) : skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
@@ -81,9 +90,8 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
 
   add({ ...skull(h, Math.min(1, 0.4 + 0.5 * px)), closed: true }, flesh, turn);
   // Whoever wears a hood has their ears in it.
-  const ears = (who.cover && (who.cover.kind === 'hood' || who.cover.kind === 'laid') ? [] : [-1, 1] as const).map((side) => ear(h, side, who.grown));
+  const ears = (who.cover?.kind === 'hood' ? [] : [-1, 1] as const).map((side) => ear(h, side, who.grown));
   for (const e of ears) add(e.shell, flesh, turn);
-  const build = { ...who.build, neck: d.neck.wide * 1.1 }, at = shoulders(build), over = shoulders(build, true);
   add(neck(h), flesh, (p) => { const t = Math.min(1, Math.max(0, (p[1] - 62) / 60)), a = turn(p), b = trunk(p); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; });
   add(chest(at), flesh, trunk);
   if (who.style) for (const f of hair(h, who.style, roll)) add(f, hairy, turn);
@@ -100,22 +108,22 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
 
   if (shot.hands) {
     // Hands lie where the table is, whichever way the body has turned.
-    const doing = shot.hands, table = (shot.h - shot.place.y) / px, k = 1.06 * (0.4 + 0.6 * who.build.wide), sleeve = woven([who.dyes[who.garment === 'mantle' || who.garment === 'cape' ? 1 : 0] ?? who.dyes[0]!]);
-    const spot = (r: Reach, side: number, [x, up, z]: P3): P3 => (r.face ? turn([side * x, up, z]) : [side * x, table - up, z]);
+    const doing = shot.hands, table = (shot.h - shot.place.y) / px, big = (p: P3): P3 => [p[0] * grown, table - (table - p[1]) * grown, p[2] * grown], small = (p: P3): P3 => [p[0] / grown, table - (table - p[1]) / grown, p[2] / grown], k = 1.06 * (0.4 + 0.6 * who.build.wide), sleeve = woven([who.dyes[who.garment === 'mantle' || who.garment === 'cape' ? 1 : 0] ?? who.dyes[0]!]);
+    const spot = (r: Reach, side: number, [x, up, z]: P3): P3 => (r.face ? small(turn([side * x, up, z])) : [side * x, table - up, z]);
     ([-1, 1] as const).forEach((side, i) => {
-      const r = side === doing.side ? doing.lead : doing.other, top = trunk([side * 93 * who.build.wide, 150, -18]), layer = 20 + 10 * i;
+      const r = side === doing.side ? doing.lead : doing.other, top = small(trunk([side * 93 * who.build.wide, 150, -18])), layer = 20 + 10 * i;
       let line: [P3, P3, P3] = [top, [side * 107 * who.build.wide, table + 12, 0], [side * 70, table + 60, 50]];
       if (r) {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
         line = [top, elbow, h.wrist];
-        for (const f of h.forms) add(f, handy, (p) => p);
+        for (const f of h.forms) add(f, handy, big);
       }
-      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, trim: who.dyes[1] ?? palette.bone, layer: layer + 6, roll });
-      for (const p of w.parts) add(p.form, p.cloth, (q) => q);
-      for (const q of w.seams) seams.push({ ...q, turn: (p) => p });
+      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), layer: layer + 6, roll, ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
+      for (const p of w.parts) add(p.form, p.cloth, big);
+      for (const q of w.seams) seams.push({ ...q, turn: big });
     });
-    doing.things.forEach((t, i) => { const w = thing(t, doing.side, table, 40 + 2 * i); for (const p of w.parts) add(p.form, p.cloth, (q) => q); for (const q of w.seams) seams.push({ ...q, turn: (p) => p }); });
+    doing.things.forEach((t, i) => { const w = thing(t, doing.side, table, 40 + 2 * i); for (const p of w.parts) add(p.form, p.cloth, big); for (const q of w.seams) seams.push({ ...q, turn: big }); });
   }
 
   // From here on `stuff` in the view is the number of the part, plus one.
@@ -252,7 +260,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
   work.stitches.push(...satin(s, {
     area, thread: (m, r) => (area[m]! < 20 ? colour(m, r) : plain(m, r, area[m]! % 5)), key: `${shot.key}/satin`,
-    how: (a) => { if (skins.has(a)) return { long: 12 + 4 * px, w: W * 1.24, gap: W * 1.2, shade: 58 }; if (a === PATCH.white || a === PATCH.iris || a === PATCH.teeth) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!, eased = 1 + (c.w - 1) * 0.5; return a < 20 ? { long: c.long, w: W * c.w, gap: W * c.gap } : { long: c.long * 1.35, w: B * eased, gap: B * (eased + c.gap - c.w), ...(c === handy && { shade: 85 }) }; },
+    how: (a) => { if (skins.has(a)) return { long: 12 + 4 * px, w: W * 1.4, gap: W * 1.36, shade: 70 }; if (a === PATCH.white || a === PATCH.iris || a === PATCH.teeth) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!, eased = 1 + (c.w - 1) * 0.5; return a < 20 ? { long: c.long, w: W * c.w, gap: W * c.gap } : { long: c.long * 1.35, w: B * eased, gap: B * (eased + c.gap - c.w), ...(c === handy && { shade: 85 }) }; },
     way: (m) => (patch[m] === PATCH.iris ? [0.1, 1] : patch[m] === PATCH.white || patch[m] === PATCH.teeth ? [1, 0.05] : area[m]! >= 20 && area[m]! % 5 > 2 && !tender(m) ? [1, 0.12] : null),
   }));
 
