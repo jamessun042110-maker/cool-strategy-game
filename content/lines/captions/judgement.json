@@ -1,0 +1,15 @@
+[
+  {"key":"caption.judgement.flat","text":"IT WAS KNOWN IN THE YARD BEFORE IT WAS SAID.","when":{},"slots":[]},
+  {"key":"caption.judgement.flat","text":"{b} HAD BORROWED A CLEAN CLOAK FOR IT.","when":{},"slots":["b"]},
+  {"key":"caption.judgement.flat","text":"THE SCALES HAD SALT IN THEM FROM THE MARKET.","when":{},"slots":[]},
+  {"key":"caption.judgement.flat.harvest","text":"HALF OF THEM WERE OUT REAPING AND MISSED IT.","when":{},"slots":[]},
+  {"key":"caption.judgement.flat.winter","text":"BOTH SIDES SHARED THE ONE FIRE.","when":{},"slots":[]},
+  {"key":"caption.judgement.flat.again","text":"{a} SAT AGAIN, ON A FOLDED FLEECE.","when":{},"slots":["a"]},
+  {"key":"caption.judgement.fond","text":"{a} ASKED THE OLD WOMAN WHAT SHE HAD SEEN.","when":{},"slots":["a"]},
+  {"key":"caption.judgement.fond","text":"{a} GAVE {b} THE STOOL AFTERWARDS.","when":{},"slots":["a","b"]},
+  {"key":"caption.judgement.fond.you","text":"{a} ATE NOTHING UNTIL IT WAS SAID.","when":{},"slots":["a"]},
+  {"key":"caption.judgement.sour","text":"{a} HAD SUPPER WAITING AND SAID SO.","when":{},"slots":["a"]},
+  {"key":"caption.judgement.sour","text":"THE LAST WITNESS WAS NOT CALLED.","when":{},"slots":[]},
+  {"key":"caption.judgement.sour","text":"{b} HAD TO ASK WHAT IT MEANT.","when":{},"slots":["b"]},
+  {"key":"caption.judgement.sour.night","text":"IT WAS LATE AND {a} MADE IT SHORT.","when":{},"slots":["a"]}
+]

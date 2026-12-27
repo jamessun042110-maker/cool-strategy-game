@@ -1,0 +1,15 @@
+[
+  {"key":"caption.omen.flat","text":"SOMEBODY POURED OUT A WHOLE DAY'S MILK OVER IT.","when":{},"slots":[]},
+  {"key":"caption.omen.flat","text":"THEY ARGUED ABOUT IT UNTIL THE BEER WAS GONE.","when":{},"slots":[]},
+  {"key":"caption.omen.flat.spring","text":"THE SOWING STARTED A DAY LATE.","when":{},"slots":[]},
+  {"key":"caption.omen.flat.harvest","text":"THE REAPERS WENT HOME WITH THE ROW HALF CUT.","when":{},"slots":[]},
+  {"key":"caption.omen.flat.night","text":"EVERY LAMP IN THE LANE WAS LIT AND STAYED LIT.","when":{},"slots":[]},
+  {"key":"caption.omen.flat.you","text":"PEOPLE LOOKED AT IT AND THEN AT {a}.","when":{},"slots":["a"]},
+  {"key":"caption.omen.flat.again","text":"{a} HAS SEEN ANOTHER ONE.","when":{},"slots":["a"]},
+  {"key":"caption.omen.fond","text":"{a} STOOD IN FRONT OF THE CHILDREN.","when":{},"slots":["a"]},
+  {"key":"caption.omen.fond","text":"{a} SAID WHAT WAS SEEN AND WENT BACK TO WORK.","when":{},"slots":["a"]},
+  {"key":"caption.omen.fond","text":"THE CHILDREN WERE LET INTO THE BIG BED.","when":{},"slots":[]},
+  {"key":"caption.omen.sour","text":"THE ONES WHO MISSED IT KNEW THE MOST ABOUT IT.","when":{},"slots":[]},
+  {"key":"caption.omen.sour","text":"{a} HAD SEEN TWICE AS MUCH BY MARKET DAY.","when":{},"slots":["a"]},
+  {"key":"caption.omen.sour","text":"{a} TOLD THE CHILDREN, WHO DID NOT SLEEP.","when":{},"slots":["a"]}
+]
