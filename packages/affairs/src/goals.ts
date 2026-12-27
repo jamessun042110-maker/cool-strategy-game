@@ -12,8 +12,13 @@ const w = (r: string): PowerId => r as PowerId;
 const place = (l: PlaceId, k: Look) => k.s.slices.land.places[base(l)];
 const injuredBy = (who: PersonId, by: PersonId, k: Look): boolean =>
   (k.s.slices.mind.stances[who] ?? []).some((x) => x.about === by && x.injuries.some((i) => i.repairedBy === null));
-const works: Record<string, string> = { bridge: 'bridge', granary: 'granary', wall: 'stone-wall', bank: 'bank' };
+export const works: Record<string, string> = { bridge: 'bridge', granary: 'granary', wall: 'stone-wall', bank: 'bank' };
 
+/** A bridge, a bank or the like stands there. Some towns had a wall before anybody here was born. */
+export const stands = (l: PlaceId, k: Pick<Look, 's'>): boolean => {
+  const here = k.s.slices.land.places[base(l)], what = works[spotOf(l)];
+  return !!here && !!what && (here.works.some((x) => x.what === what && x.left === 0) || (what === 'stone-wall' && here.wall === 2) || (what === 'bank' && here.wall > 0));
+};
 /** A field belongs to whoever holds the town until somebody else keeps it. Anything else at a spot has to be there first. */
 function holdsPlace(who: PersonId, l: PlaceId, k: Look): boolean {
   const here = place(l, k), spot = spotOf(l);
@@ -21,7 +26,7 @@ function holdsPlace(who: PersonId, l: PlaceId, k: Look): boolean {
   if (spot) {
     const kept = k.s.slices.affairs.spots[l];
     if (kept) return kept.by === who;
-    if (works[spot]) return here.works.some((x) => x.what === works[spot] && x.left === 0) && here.holder === who;
+    if (works[spot]) return stands(l, k) && here.holder === who;
     return spot === 'field' && here.holder === who;
   }
   const own = headed(who, k.s);
@@ -48,7 +53,7 @@ const holds: Record<string, Row> = {
   'p v': (who: PersonId, v: VowId, k) => { const x = k.s.slices.court.vows[v]; return x?.state === 'open' && x.by === who; },
   'p w': (who: PersonId, x: PowerId, k) => { const own = k.s.slices.rivals.powers[x]; return own?.head === who; },
   'p s': (who: PersonId, _s: Ref, k) => happened(who, ['stock.drawn', 'shared'], k, (f) => f.by === who) !== null,
-  'l -': (l: PlaceId, _none: null, k) => safe(l, k),
+  'l -': (l: PlaceId, _none: null, k) => (works[spotOf(l)] ? stands(l, k) : safe(l, k)),
   'l s': (l: PlaceId, s: Ref, k, n) => (place(l, k)?.stock[s.slice(2) as 'grain'] ?? 0) >= (n ?? 1),
   'w p': (x: PowerId, who: PersonId, k) => { const own = headed(who, k.s); return own !== null && k.s.slices.rivals.powers[own]?.under === x; },
   'n l': (n: PeopleId, l: PlaceId, k) => happened(l, ['moved-house', 'place.joined'], k, (f) => f.kind !== 'moved-house' || f.data.to === base(l)) !== null && (place(l, k)?.households ?? 0) > 0 && !!n,
