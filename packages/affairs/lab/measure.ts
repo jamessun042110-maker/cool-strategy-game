@@ -11,6 +11,10 @@ export interface Felt {
   deed: boolean;
   opens: number;
   closes: number;
+  /** The leader was there before it closed. */
+  went?: boolean;
+  /** An answer has weeks. It presses only in its last four days. */
+  letter?: boolean;
 }
 export interface Lived {
   years: number;
@@ -32,7 +36,7 @@ const day = (m: number) => Math.floor(m / DAY);
 export function knots(demands: readonly Felt[], years: number): Knot[] {
   const days = years * YEAR;
   const found: { first: number; last: number }[] = [];
-  const sorted = [...demands].sort((a, b) => a.opens - b.opens);
+  const sorted = demands.map((f) => (f.letter ? { ...f, opens: Math.max(f.opens, f.closes - 4 * DAY) } : f)).sort((a, b) => a.opens - b.opens);
   for (let d = 0; d < days; d++) {
     const open = sorted.filter((f) => day(f.opens) < d + 4 && day(f.closes) >= d);
     if (open.length < 4 || open.filter((f) => day(f.closes) < d + 4).length < 2) continue;
@@ -79,6 +83,7 @@ export function table(lives: readonly Lived[], unshaped?: readonly Lived[]): Row
     row('knots a year', every.length / years, '', (v) => v >= 2 && v <= 3, (v) => v < 1.5 || v > 4),
     row('knots with four to seven demands', share(every.filter((k) => k.demands.length <= 7).length, every.length), '%', (v) => v >= 80, (v) => v < 60),
     row('knots touching place, person and word', share(every.filter((k) => new Set(k.demands.map((f) => f.hurts)).size === 3).length, every.length), '%', (v) => v >= 50, (v) => v < 30),
+    row('knots in which they were at every demand', share(every.filter((k) => k.demands.every((f) => f.went)).length, every.length), '%', (v) => v <= 55, (v) => v > 70),
     row('demands where somebody has done something', share(demands.filter((f) => f.deed).length, demands.length), '%', (v) => v >= 50, (v) => v < 35),
     row('campaigns with more than two dull stretches running', share(lives.filter((l) => dull(l.demands, l.years)).length, n), '%', (v) => v <= 5, (v) => v > 15),
     row('knots longer than six days', share(every.filter((k) => k.to - k.from + 1 > 6).length, every.length), '%', (v) => v <= 5, (v) => v > 15),
