@@ -17,7 +17,7 @@
     [100, 11, 46, 6, 2],
     [102, 3, 26, 2, 2]
   ],
-  "ear": {"y": 4, "high": 52, "wide": 26, "off": 62, "lobe": 7, "z": -4},
+  "ear": {"y": 4, "high": 47, "wide": 23, "off": 55, "lobe": 7, "z": -4},
   "nose": {"tip": 35, "base": 45, "out": 27, "wide": 8.5, "wings": 12, "bridge": 6},
   "eye": {"x": 27, "wide": 14.5, "up": 8.5, "down": 5.5},
   "mouth": {"wide": 25, "upper": 4, "lower": 6},
