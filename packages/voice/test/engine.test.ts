@@ -252,6 +252,13 @@ describe('somebody who begins of their own accord', () => {
     voice.system.news!('p:you', heard('f:row', 'p:teske'), ctx(kit([...WORDS, ...LINES]), s));
     expect(s.slices.voice.said).toHaveLength(1);
   });
+  it('is not reported to the leader by others, nor by themselves in other words', () => {
+    const asks = fact('f:asks', 'asked', 'p:teske', { act: act('p:teske', 'ask', { to: ['p:you'], about: 'l:eel-weir/store' }) });
+    const lines = [line('say.ask', 'A word about the store.'), line('tell.asked', '{who} has asked something.')], { voice, s, text } = when([asks], lines);
+    const shown = (who: `p:${string}`) => voice.api.text({ at: NOW, who, key: 'tell.asked', slots: {}, fact: 'f:asks', because: null }, s);
+    expect([text, shown('p:teske')]).toEqual([['A word about the store.'], 'A word about the store.']);
+    expect(when([asks], lines, { from: 'p:hesk' }).text).toEqual([]);
+  });
   it('says what nobody is to do meanwhile', () => {
     expect(when([tells(null, { aim: 'hold', about: 'l:eel-weir/gate', doNot: { aim: 'take', about: 'l:eel-weir/store' }, by: null, at: null })], LINES).text).toEqual(['I will. And nobody is to take the store.']);
   });

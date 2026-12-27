@@ -24,7 +24,7 @@ const DAY = 1440, MONTH = 43200, KEPT = 60;
 const FELT = 3;
 /** What the leader said has no family, only words. */
 const OWN = 'own';
-const LITTLE = 'answer.says-yes-does-little', GREETS = 'tell.came.me', YES: ReadonlySet<string> = new Set(['as-you-would', 'says-yes-does-little']);
+const LITTLE = 'answer.says-yes-does-little', GREETS = 'tell.came.me', TALK: ReadonlySet<string> = new Set(['said', 'asked', 'shown']), YES: ReadonlySet<string> = new Set(['as-you-would', 'says-yes-does-little']);
 /** What the leader did with their own hands or mouth is no news to them. That a word of theirs was kept or broken is. */
 const MINE: ReadonlySet<string> = new Set(['asked', 'said', 'told', 'shown', 'named', 'order.given', 'met', 'wake', 'waited', 'set-out', 'came']);
 /** And this only comes from somebody whom it was done to. */
@@ -109,6 +109,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
     // Nobody has to be told what they did themselves, or that somebody has come who stands in front of them.
     const theirs = h.from !== null && [...f.who, ...(f.act?.to ?? [])].includes(h.from);
     if (told && ((f.by === leader && (MINE.has(f.kind) || (!theirs && DONE_TO.has(f.kind)))) || (f.kind === 'came' && near(f.by, s)))) return;
+    // What somebody asked or told the leader, the leader has heard from them.
+    if (told && TALK.has(f.kind) && f.act?.to.includes(leader)) return;
     // That somebody has said yes to somebody else is no news. What they then do may be.
     if (told && f.kind === 'answered' && YES.has(f.data.does)) return;
     if (told && c.mine.said.some((x) => x.fact === f.id && x.who === h.from && s.slices.time.now - x.at < DAY / 2)) return;
@@ -207,10 +209,13 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const recorded = lines.one(id);
     if (recorded) return polish(fill(recorded.line.text, own));
     const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null, told = /^(?:tell|ledger|done|bent)\./.test(family);
-    // An answer that comes up again is said again in the words it was given in. Nobody reports what they answered themselves.
-    if (family === 'tell.answered' && fact?.kind === 'answered' && fact.by === said.who) {
-      const given = s.slices.voice.said.find((x) => x.fact === fact.id && x.who === said.who && !x.key.startsWith('tell.'));
-      return text(given ?? { ...said, key: `answer.${fact.data.does}.${fact.act?.say?.aim ?? fact.act?.verb ?? 'any'}` }, s);
+    // Whatever comes up again is said again in the words it was said in. Nobody reports that they answered, asked or told.
+    if (fact && said.who && said.who !== s.slices.court.leader && family.startsWith('tell.')) {
+      const again = (id: Fact['id']): Said | undefined => s.slices.voice.said.find((x) => x.fact === id && x.who === said.who), own = fact.by === said.who, { act } = fact;
+      const given = again(fact.id) ?? (own && act?.verb === 'tell' && act.about?.startsWith('f:') ? again(act.about as Fact['id']) : undefined);
+      if (given) return text(given, s);
+      if (own && fact.kind === 'answered') return text({ ...said, key: `answer.${fact.data.does}.${act?.say?.aim ?? act?.verb ?? 'any'}` }, s);
+      if (own && act && TALK.has(fact.kind)) return text({ ...said, key: `say.${act.verb}` }, s);
     }
     // What a fact is called, as one asks about it: "the answer Hesk gave". Without the fact it is "an answer".
     if (family === 'thing') return fact ? know.w.name(fact.id, know.eyes(null, s.slices.court.leader, s)) : '';

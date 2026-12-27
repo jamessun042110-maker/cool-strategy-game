@@ -15,6 +15,10 @@ const said = (verb: Verb, to: PersonId[], more: Partial<Act> = {}, open: Piece[]
 const NINTH = 8 * 1440 + 600, bank = goal('gets', 'p:drusk', 'l:eel-weir/far-bank'), riders = goal('gets', 'p:you', 'b:drusk', { n: 2 }), CAUGHT = 'p:caught' as PersonId;
 
 describe('what the leader says', () => {
+  it('has no hole where nothing is promised, threatened or given away', () => {
+    expect([said('promise', ['p:harket'], {}), said('threaten', ['p:harket'], { give: [goal('holds', 'l:eel-weir', 's:grain')] }), said('appoint', ['p:harket'], {})].map((x) => x.split(',')[1]))
+      .toEqual([' you have my word.', ' do as I say', ' from today you work for me.']);
+  });
   it('speaks to somebody, and says what stays the same once', () => {
     expect([
       said('offer', ['p:drusk'], { give: [bank], want: [riders], say: does('hold', 'l:eel-weir/far-bank', { by: NINTH }) }),

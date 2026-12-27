@@ -70,6 +70,12 @@ export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Pi
 
     const out: Spoken[] = [], put = (x: Spoken): void => { if (x.text) out.push(x); };
     const fixed = (t: string): void => put({ piece: null, text: t, open: false });
+    // Nothing is promised, threatened or given away: then the verb alone is said, and no sentence with a hole in it.
+    const bare = open.length === 0 && [...frame.replace(/\[[^\]]*\]/g, '').matchAll(/\{(\w+)\}/g)].some((m) => text(m[1] as Piece) === '');
+    if (bare && w.has(`phrase.short.${verb}`)) {
+      const has = Object.fromEntries((['to', 'give', 'want', 'about'] as Piece[]).flatMap((p) => (text(p) ? [[p, text(p)]] : [])));
+      return tidy([{ piece: null, text: w.say(`phrase.short.${verb}`, has), open: false }]);
+    }
     // Two brackets deep is enough: "[{to}, ][{give}]". A bracket whose pieces are neither filled nor open falls away.
     for (const group of frame.split(/(\[[^\]]*\])/)) {
       const inner = group.startsWith('[') ? group.slice(1, -1) : group, inside = [...inner.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as Piece);

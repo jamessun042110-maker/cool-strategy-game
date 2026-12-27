@@ -115,5 +115,21 @@
   {"key":"phrase.spot-name.old-room","text":"the old warden's room","when":{},"slots":[]},
   {"key":"phrase.spot.hill-road","text":"on {what}","when":{},"slots":["what"]},
   {"key":"phrase.spot.guard-house","text":"in {what}","when":{},"slots":["what"]},
-  {"key":"phrase.spot.old-room","text":"in {what}","when":{},"slots":["what"]}
+  {"key":"phrase.spot.old-room","text":"in {what}","when":{},"slots":["what"]},
+  {"key":"phrase.short.promise","text":"{to}, you have my word.","when":{},"slots":["to"]},
+  {"key":"phrase.short.promise","text":"You have my word.","when":{},"slots":[]},
+  {"key":"phrase.short.swear","text":"{to}, I swear it.","when":{},"slots":["to"]},
+  {"key":"phrase.short.swear","text":"I swear it.","when":{},"slots":[]},
+  {"key":"phrase.short.threaten","text":"{to}, do as I say, or {give}.","when":{},"slots":["to","give"]},
+  {"key":"phrase.short.threaten","text":"{to}, do as I say.","when":{},"slots":["to"]},
+  {"key":"phrase.short.threaten","text":"Do as I say.","when":{},"slots":[]},
+  {"key":"phrase.short.appoint","text":"{to}, from today you work for me.","when":{},"slots":["to"]},
+  {"key":"phrase.short.appoint","text":"From today you work for me.","when":{},"slots":[]},
+  {"key":"phrase.short.offer","text":"{to}, I have an offer for you.","when":{},"slots":["to"]},
+  {"key":"phrase.short.offer","text":"I have an offer for you.","when":{},"slots":[]},
+  {"key":"phrase.short.name","text":"I say what that means.","when":{},"slots":[]},
+  {"key":"phrase.short.order","text":"{to}, see to it.","when":{},"slots":["to"]},
+  {"key":"phrase.short.order","text":"See to it.","when":{},"slots":[]},
+  {"key":"phrase.short.share","text":"This is how it is shared out.","when":{},"slots":[]},
+  {"key":"phrase.short.give","text":"{to}, this is for you.","when":{},"slots":["to"]}
 ]
