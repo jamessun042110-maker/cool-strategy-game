@@ -3,11 +3,13 @@ import { describe, expect, it, test } from 'vitest';
 import type { Verb } from '@holds/contracts';
 import { baseOf } from '../src/game/base.ts';
 import { dayOf, partOfDay, watchEnd } from '../src/game/time.ts';
+import { PIECES, begin, offers, toAct } from '../src/game/draft.ts';
+import { isFixed, reads, spoken } from '../src/read.ts';
 import { doables, labelOf } from '../src/say.ts';
 import { ofMatter, ofPerson, ofPlace, senders } from '../src/table/find.ts';
 import { layOut, type Box } from '../src/table/layout.ts';
 import { stitched, wrap } from '../src/ends/caption.ts';
-import { COMMITS, OPENS, READS, SHORT, count, when } from '../src/words.ts';
+import { COMMITS, OPENS, SHORT, count, when } from '../src/words.ts';
 import { canned, view } from './canned.ts';
 
 test('the View decides the base', () => {
@@ -38,7 +40,22 @@ it.each(canned)('%s: no two things in one list have the same name, and none is e
 });
 it('has words for every verb', () => {
   const verbs = [...new Set(canned.flatMap(([, v]) => v.can.map((f) => f.verb)))] satisfies Verb[];
-  for (const v of verbs) for (const words of [READS, OPENS, COMMITS, SHORT] as Record<string, unknown>[]) if (!['wait', 'go', 'see', 'stand'].includes(v)) expect(words[v], v).toBeDefined();
+  for (const v of verbs) for (const words of [OPENS, COMMITS, SHORT] as Record<string, unknown>[]) if (!['wait', 'go', 'see', 'stand'].includes(v)) expect(words[v], v).toBeDefined();
+});
+
+test.each(canned)('%s: every sentence reads whole, with its gaps and without them', (_, v) => {
+  for (const f of v.can) {
+    const d = begin(f), parts = reads(v, f, d), text = parts.map((x) => x.text).join('');
+    // Every gap can be pressed, every piece is there once, and no key shows.
+    for (const p of PIECES) if (offers(f, p) && !isFixed(f, p)) expect(parts.filter((x) => x.piece === p), `${f.verb} ${p}: ${text}`).toHaveLength(1);
+    expect(text, f.verb).toMatch(/^[A-Z].*[.!?]$/);
+    expect(text).not.toMatch(/\(\w+\.|[{}]|undefined| {2}| [.,!?]/);
+  }
+});
+test('what you said stands in the talk, and what you did does not', () => {
+  const v = canned.find(([n]) => n === 'cellar-hall')![1], ask = v.can.find((f) => f.verb === 'ask')!, go = v.can.find((f) => f.verb === 'see')!;
+  expect(spoken(v, toAct(v, ask, { ...begin(ask), about: ask.about[0]! }))).toMatch(/^Oddoc, tell me .+\.$/);
+  expect(spoken(v, toAct(v, go, begin(go)))).toBeNull();
 });
 
 test('tags stand inside the map and never on one another', () => {

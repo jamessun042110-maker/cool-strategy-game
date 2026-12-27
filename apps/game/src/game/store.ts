@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
-import { baseOf, namingForm, onlyReport } from './base.ts';
+import { baseOf, broughtBy, isKey, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -22,6 +22,8 @@ export interface Page {
   base: Base;
   /** The midwinter whose accounts have been put aside. */
   read: Minute | null;
+  /** Whoever came with news and has been heard out. */
+  met: string | null;
   leaf: Leaf | null;
   doing: 'act' | 'run' | null;
   /** The world has been moving for a while, and then for too long. */
@@ -43,7 +45,7 @@ export interface Page {
 }
 
 let page: Page = {
-  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, leaf: null, doing: null, moving: false, slow: false,
+  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, doing: null, moving: false, slow: false,
   broken: null, desk: emptyDesk(), head: null, keeps: true, elsewhere: false, sent: [], news: [], opened: [],
 };
 const listeners = new Set<() => void>();
@@ -85,7 +87,7 @@ async function openCanned(name: string): Promise<void> {
 }
 const asksFor = (what: 'rehearsal' | 'rules') => new URLSearchParams(location.search).has(what);
 /** A world whose lines are still bare keys has nobody in it who speaks. */
-const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => /^\([\w.@:/-]+\)$/.test(n));
+const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => isKey(n));
 async function firstPlayer(open: (p: Player) => Promise<Turn>, rehearsed = asksFor('rehearsal')): Promise<Turn> {
   player?.close();
   // Until the world can speak, the rehearsal of the first night stands in for it. `?rules` shows the rules as they are.
@@ -121,12 +123,14 @@ export const goOn = (): Promise<void> => opening(async () => {
   if (!kept) return set({ head: null });
   await openSave(kept);
 });
+/** The reign that goes on in this browser, also while the title is open. */
+export const ongoing = async (): Promise<Save | null> => (page.phase === 'playing' ? currentSave() : saves.load());
 export const openCopy = (copy: Save): Promise<void> => opening(async () => {
-  const running = page.phase === 'playing' ? currentSave() : await saves.load();
+  const mine = await ongoing();
   // Going back in the same reign leaves a seam in the cloth at the day that was opened again.
-  const older = running && running.seed === copy.seed && running.acts.length > copy.acts.length;
+  const older = mine && mine.seed === copy.seed && mine.acts.length > copy.acts.length;
   await openSave(copy);
-  if (older && page.view) { set({ opened: [...(running.opened ?? []), page.view.now] }); save!.opened = page.opened; keep(); }
+  if (older && page.view) { set({ opened: [...(mine.opened ?? []), page.view.now] }); save!.opened = page.opened; keep(); }
 });
 async function openSave(kept: Save): Promise<void> {
   const desk = saves.deskOf(kept.desk), turn = await firstPlayer((p) => p.open(kept), desk.rehearsed ?? false);
@@ -193,7 +197,7 @@ export const keepWaiting = (): void => { set({ slow: false }); setTimeout(() => 
 function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
   const last = page.phase === 'playing' ? page.view : null;
   const read = page.read === t.view.now ? page.read : null;
-  const base = baseOf(t.view, read);
+  const base = baseOf(t.view, read, page.met);
   if (save) {
     if (t.act) save.acts.push(t.act); else save.acts.length = Math.min(save.acts.length, t.acts);
     save.hash = t.hash;
@@ -230,7 +234,7 @@ export const hasMidwinter = (): boolean => save?.snapshot !== undefined;
 function enter(v: View): void {
   const has: [string, boolean][] = [
     ['map', v.scene.kind === 'map' && !namingForm(v)],
-    ['door', v.door.length > 0 && v.now > 1800], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0 || v.myByNames.length > 0],
+    ['door', v.door.length > 0 && v.now > 1800], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0],
     ['riders', v.riders.back.length > 0 || page.sent.length > 0], ['said', v.vows.length > 0], ['begun', v.begun.length > 0 || v.can.some((f) => f.verb === 'order' && (f.goals?.want?.length ?? 0) > 0)],
     ['people', v.people.length > 2 && v.now > 1800], ['notebook', v.people.filter((p) => p.heard.length > 0).length > 1], ['run', v.now > 1800], ['meanwhile', v.meanwhile.length > 0],
     ...v.table.map((f, i): [string, boolean] => [`seat-${i}`, f !== null]),
@@ -253,7 +257,9 @@ export function closeLeaf(): void {
   opener = null;
   requestAnimationFrame(() => { if (back?.isConnected) back.focus(); else document.querySelector<HTMLElement>('h1')?.focus(); });
 }
-export const readAccounts = (): void => { const read = page.view!.now; set({ read, base: baseOf(page.view!, read) }); };
+export const readAccounts = (): void => { const read = page.view!.now; set({ read, base: baseOf(page.view!, read, page.met) }); };
+/** Whoever came with news goes again, and the map is there. */
+export const heardOut = (): void => { const met = broughtBy(page.view!); set({ met, base: baseOf(page.view!, page.read, met) }); };
 
 // ------------------------------------------------------------------ the desk
 
