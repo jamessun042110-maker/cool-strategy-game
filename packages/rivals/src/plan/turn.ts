@@ -2,7 +2,7 @@
 import type { Aim, Because, Due, Fact, FactKind, Int, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId, Ref, Sentence } from '@holds/contracts';
 import { base, DAY, due, headed, join, nothing, SEASON, sentence, YEAR, type C, type Out } from '../half.ts';
 import { convene } from '../league/convene.ts';
-import { callOf, consent, legal, letterOf, liking, orderOf, showOf } from './council.ts';
+import { agreed, callOf, consent, legal, letterOf, liking, orderOf, showOf } from './council.ts';
 import { tryOut, ways } from './forward.ts';
 import { daysTo, look, table, type Known } from './know.ts';
 import { ABROAD, KINDS, plans, same, type Kind, type Plan } from './make.ts';
@@ -64,7 +64,10 @@ export function onDue(d: Due, c: C): Out {
     if (last >= since && d.what === 'turn.now') return nothing(c);
     if (now - last < APART) return { ...nothing(c), dues: d.what === 'turn' ? again : [due('turn.now', last + APART, { who: id, since })] };
     if (lately >= MOST || c.s.slices.war.taken[w.head]) return { ...nothing(c), dues: again };
-    return join(c, [{ ...nothing(c), dues: again }, think(w, m, c)]);
+    const k = look(c, w);
+    // On the road there is no table to put anything on. They think about it as soon as they are home.
+    if (!k?.home) return { ...nothing(c), dues: [...again, due('turn.now', now + 5 * DAY, { who: id, since })] };
+    return join(c, [{ ...nothing(c), dues: again }, think(w, m, k, c)]);
   }
   const b = m.begun;
   if (!b || typeof x === 'string' || b.agreed !== x.agreed || b.on === null) return nothing(c);
@@ -85,9 +88,8 @@ export function weigh(k: Known, c: C, keep: Int, stood: Plan | null, not: (p: Pl
   return list.map((p) => { const l = liking(p, k, c); return { ...p, points: tryOut(p, wants, k, c, apart) + l.points, because: l.because }; }).sort(best);
 }
 /** Look, want, search, try forward, ask. */
-function think(w: Power, m: Mood, c: C): Out {
-  const { now } = c.s.slices.time, k = look(c, w);
-  if (!k) return nothing(c);
+function think(w: Power, m: Mood, k: Known, c: C): Out {
+  const { now } = k;
   c.mine.beliefs[w.id] = table(k.places);
   m.turns = [...m.turns.filter((t) => t > now - YEAR), now];
   // Somebody is out doing it. Until they are back, or have been away too long, there is nothing to decide.
@@ -158,9 +160,10 @@ function blow(w: Power, m: Mood, c: C): Out {
   // Whoever has said yes at night waits for men at the gate. The gate need not be stormed.
   const p = k && say ? (asked ? opened(say, k, c) : again({ kind, say }, { ...k, called }, c)) : null;
   const over = (): Out => { forget(w, m, c); return { ...nothing(c), dues: [due('turn.now', now, w.id)] }; };
-  if (!k || !p) return over();
   const later = (days: Int): Out => { b.on = now + days * DAY; return { ...nothing(c), dues: [due('blow', b.on, { who: w.id, agreed: b.agreed })] }; };
   const wait = (): Out => { if (now - b.agreed <= PATIENCE) return later(3); forget(w, m, c); return nothing(c); };
+  if (!k?.home) return wait();
+  if (!p) return over();
   if (p.call) {
     const call = legal(k.v, callOf(p, k, c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who)));
     if (!call) return wait();
@@ -177,7 +180,7 @@ function blow(w: Power, m: Mood, c: C): Out {
     b.on = null;
     return { ...nothing(c), acts: [letter] };
   }
-  const order = legal(k.v, orderOf(p, k));
+  const order = legal(k.v, agreed(p, k, c)) ?? legal(k.v, orderOf(p, k));
   if (!order) return wait();
   b.on = null;
   b.carrier = p.carrier;

@@ -48,6 +48,8 @@ export interface Known {
   seats: Map<PowerId, PlaceId>;
   /** The places near enough to plan about, the nearest first: this ruler's own, and those within eight days or named in a goal. */
   near: Idea[];
+  /** Whether they are at their seat. Nobody plans on the road. */
+  home: boolean;
   /** Their own people who are with them now and can be told something. */
   here: PersonId[];
   /** Whether there are words for it now: an order at home, or an offer by letter. */
@@ -111,7 +113,7 @@ const REACH = 8, NEAREST = 16;
 export function look(c: C, power: Power): Known | null {
   const { head } = power, { people } = c.s.slices.court;
   if (!head) return null;
-  const v = c.view(head), now = v.now, guess = c.tune('rivals.guardGuess'), garrison = c.tune('rivals.garrisonGuess'), card = c.s.slices.mind.cards[head];
+  const v = c.view(head), now = v.now, stands = c.s.slices.time.bodies[head]?.at, guess = c.tune('rivals.guardGuess'), garrison = c.tune('rivals.garrisonGuess'), card = c.s.slices.mind.cards[head];
   const own = (w: PowerId | null): PowerId | null => (w?.startsWith('w:own:') ? null : w);
   const heads = new Map<PowerId, PersonId | null>(v.powers.map((w) => [w.id, w.head])), headsOf = new Map([...heads].map(([w, p]) => [p, w]));
   const ideas = new Map<PlaceId, Idea>();
@@ -253,7 +255,7 @@ export function look(c: C, power: Power): Known | null {
   const beside = leagues(c).filter((l) => l.aim === 'take' && everybody(l).includes(head)).flatMap(everybody).flatMap((p) => (p === head ? [] : headed(c.mine.powers, p)?.id ?? [])), help = [...new Set(beside)].reduce((n, w) => n + Math.floor(might(w, places, c) / 2), 0);
   const whoseSeat = new Map([...seats].map(([w, at]) => [at, w]));
   return {
-    power, head, now, v, places, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to),
+    power, head, now, v, places, home: typeof stands === 'string' && base(stands) === power.seat, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to),
     says: (verb, aim) => v.can.some((f) => f.verb === verb && (f.venue === 'letter') === (verb === 'offer') && f.aims.includes(aim)),
     card, tried, called: false, refused, wrongs, lost, fears: new Map(threats(c, power, v).map((t) => [t.of, t.rests])), friends: new Set(allies(c, power)), leagued: leagues(c).some((l) => everybody(l).includes(head)), word: bound(c, power).map((b) => ({ at: b.at, by: b.by, men: help })),
     at: (id) => whoseSeat.get(id) ?? null, through: passing(c, places, near, power.id, now),

@@ -1,5 +1,5 @@
 /** The thirteen things a ruler can plan, and what each takes. Whether a plan is worth it is asked elsewhere: here it only has to be possible, as this ruler sees things. */
-import type { BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
+import type { Aim, BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
 import { base, byId, DAY, goal, MONTH, sentence, YEAR, type C } from '../half.ts';
 import { grip, might, type Idea, type Known } from './know.ts';
 
@@ -48,7 +48,9 @@ export function carrierOf(say: Sentence, k: Known, c: C): PersonId | null {
   const { posts } = c.s.slices.court, near = (p: PersonId): boolean => k.here.includes(p) && !say.means.people.includes(p) && p !== say.about;
   if (say.means.bands.length > 0 || ['take', 'raid', 'burn'].includes(say.aim)) return say.means.bands.map((id) => c.s.slices.war.bands[id]).find((b) => b && b.captain !== k.head && near(b.captain))?.captain ?? null;
   const table = k.power.council.filter(near), can = Object.values(posts).filter((p) => p.of === k.power.id && p.who && table.includes(p.who)).sort(byId);
-  return can.find((p) => c.content.posts.find((x) => x.id === p.job)?.aims.includes(say.aim))?.who ?? table[say.aim === 'win-over' ? 0 : say.aim === 'feed' ? 1 : table.length - 1] ?? table[0] ?? null;
+  // For what is nobody's job they ask whoever speaks for them abroad, or else the last at the table.
+  const does = (aim: Aim): PersonId | null => can.find((p) => c.content.posts.find((x) => x.id === p.job)?.aims.includes(aim))?.who ?? null;
+  return does(say.aim) ?? (['marry', 'bring', 'win-over'].includes(say.aim) ? (does('win-over') ?? table[0]) : null) ?? table.at(-1) ?? null;
 }
 /** Hands under arms are missed if the cut falls into the time they are away. */
 function atTheCut(now: Minute, days: Int): boolean {
@@ -84,9 +86,9 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
     const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], x = { men: guard.men, brings: [...pays, ...loot(k, guard.men)] };
     return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
-  shut({ i, k, mine }) {
-    const hits = mine && !tried(k, 'hold', i.id, 360) ? k.through(i.id) : [];
-    return hits.length >= 2 ? [{ say: about('hold', i), hits, brings: [goal('gets', k.head, 's:silver')] }] : [];
+  shut({ i, k, mine, guard }) {
+    const hits = mine && guard.men > 0 && !tried(k, 'hold', i.id, 360) ? k.through(i.id) : [];
+    return hits.length >= 2 ? [{ say: about('hold', i, i.id, { bands: guard.bands }), men: guard.men, hits, brings: [goal('gets', k.head, 's:silver')] }] : [];
   },
   /** Whoever answers in full does not come over for an oath. Of a ruler's own places those are asked that waver. */
   win({ i, k, c, loose, mine, hungry, has, yes }) {
@@ -105,7 +107,9 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   },
   marry({ i, k, c }) {
     if (tried(k, 'marry', i.id, 360)) return [];
-    const pair = couple(i, k, c);
+    // One wedding a year is as much as a house can bear, unless they have set their heart on this one.
+    const pair = couple(i, k, c), feast = [...k.tried].some(([x, at]) => x.startsWith('marry ') && at > k.now - YEAR);
+    if (feast && ![k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'marries' && g.who === pair?.[0])) return [];
     return pair ? [{ say: about('marry', i, pair[1], { people: pair[0] === k.head ? [] : [pair[0]] }), brings: [goal('marries', pair[0], pair[1]), goal('marries', pair[1], pair[0])], silver: 30, odds: c.tune('rivals.odds.treaty') }] : [];
   },
   /** Whoever lost this place still has people there who speak their name. */

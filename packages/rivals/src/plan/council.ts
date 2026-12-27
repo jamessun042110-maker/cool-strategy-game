@@ -25,9 +25,14 @@ export function liking(p: Plan, k: Known, c: C): { points: Int; because: Because
   return { points: 8 * LIKES[says.does], because: says.because };
 }
 
-/** What somebody can be given on the spot. Whoever asks for more has as good as said no. */
-const CHEAP = new Set(['is-asked', 'learns']);
-const grants = (d: Decision): boolean => d.asksFor !== null && (CHEAP.has(d.asksFor.that) || d.asksFor.what === 't:rest' || d.asksFor.what === 't:freedom');
+/** What somebody can be given on the spot: less than two points, and a point is 100 silver. Whoever asks for more has as good as said no. */
+const CHEAP = new Set(['is-asked', 'learns']), MOST = 200;
+const grants = (d: Decision): boolean => d.asksFor !== null && (CHEAP.has(d.asksFor.that) || ['t:rest', 't:freedom'].includes(d.asksFor.what ?? '') || (d.asksFor.that === 'gets' && ['s:silver', 's:grain'].includes(d.asksFor.what ?? '') && (d.asksFor.n ?? 0) <= MOST));
+/** The order as it is given, with what they have asked for. */
+export function agreed(p: Plan, k: Known, c: C): Act {
+  const order = orderOf(p, k), says = c.ask.mind.decide(p.carrier, order, c.s);
+  return says.does === 'asks-for' && grants(says) ? { ...order, give: [says.asksFor!] } : order;
+}
 /**
  * Whoever would have to carry it can stop it alone. Of the others it takes half who say no aloud. Somebody who says yes and means no is not found out here,
  * and whoever only asks for time or for something else has not said no.
