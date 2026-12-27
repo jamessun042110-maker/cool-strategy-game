@@ -1,11 +1,12 @@
 /** One person. The canvas lies behind, and name and posture stand on the page as text, so nothing is lost without the picture. */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Face as FaceData, PersonId, Venue, View } from '@holds/contracts';
 import type { FaceCanvas } from '@holds/faces';
 import { drawn } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { still } from '../game/motion.ts';
 import { hold, letGo } from '../game/settled.ts';
+import { unseen } from '../game/sound.ts';
 import { useDesk } from '../game/store.ts';
 import { GreyFace } from '../grey/Face.tsx';
 
@@ -35,6 +36,8 @@ export function Portrait({ face, w, h, venue, look = null, unknown = false, quie
     hold(me);
     try { open.current.show(face, { w, h, venue, look, still: still(), done: () => letGo(me), ...(unknown ? { unknown } : {}), ...(quiet ? { quiet } : {}) }); } catch (e) { letGo(me); noteError(e, true); setBroken(true); }
   }, [face, w, h, venue, look, unknown, quiet, real, motion]);
+  // Somebody who comes in is heard first.
+  const wait = useMemo(() => unseen(face?.id), [face]);
   if (plain) return null;
-  return real ? <canvas ref={canvas} className="portrait" style={{ width: w, height: h }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown !== false} />;
+  return real ? <canvas ref={canvas} className={`portrait${wait > 0 ? ' comes' : ''}`} style={{ width: w, height: h, animationDelay: `${wait}ms` }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown !== false} />;
 }

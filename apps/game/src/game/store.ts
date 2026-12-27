@@ -7,6 +7,7 @@ import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
 import * as saves from './saves.ts';
+import { hearPage, soundKept } from './sound.ts';
 import { endSewing, hold, letGo } from './settled.ts';
 import { yearOf } from './time.ts';
 import { emptyDesk, type Base, type Desk, type Draft, type Leaf, type Note, type NoteLine, type Settings } from './types.ts';
@@ -49,7 +50,11 @@ let page: Page = {
   broken: null, desk: emptyDesk(), head: null, keeps: true, elsewhere: false, sent: [], news: [], opened: [],
 };
 const listeners = new Set<() => void>();
-const set = (more: Partial<Page>) => { page = { ...page, ...more }; for (const l of listeners) l(); };
+const set = (more: Partial<Page>) => {
+  page = { ...page, ...more };
+  if (page.phase !== 'opening') hearPage(page.phase === 'playing' ? page.view : null, page.doing === 'run', page.desk.settings, page.desk.sound);
+  for (const l of listeners) l();
+};
 export const now = (): Page => page;
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 export const usePage = <T>(pick: (p: Page) => T): T => useSyncExternalStore(subscribe, () => pick(page));
@@ -267,7 +272,7 @@ let deskTimer = 0;
 function desk(more: Partial<Desk>): void {
   set({ desk: { ...page.desk, ...more } });
   clearTimeout(deskTimer);
-  deskTimer = window.setTimeout(() => { if (page.kind !== 'canned') void saves.keepDesk(page.desk); }, 150);
+  deskTimer = window.setTimeout(() => { if (page.kind !== 'canned') void saves.keepDesk({ ...page.desk, sound: soundKept() }); }, 150);
 }
 export const putDraft = (key: string, d: Draft): void => desk({ drafts: { ...page.desk.drafts, [key]: d } });
 export function dropDraft(key: string): void { const { [key]: _, ...rest } = page.desk.drafts; desk({ drafts: rest }); }
@@ -290,7 +295,7 @@ export function keepHoles(holes: Desk['holes']): void { if (JSON.stringify(holes
 
 // ------------------------------------------------------------------ keeping
 
-export const currentSave = (): Save | null => (save ? { ...save, build: BUILD, opened: page.opened, desk: saves.deskJson(page.desk) } : null);
+export const currentSave = (): Save | null => (save ? { ...save, build: BUILD, opened: page.opened, desk: saves.deskJson({ ...page.desk, sound: soundKept() }) } : null);
 function keep(withSnapshot = false): void {
   const s = currentSave(), v = page.view;
   if (!s || !v || page.kind === 'canned') return;

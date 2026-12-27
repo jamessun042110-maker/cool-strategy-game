@@ -113,6 +113,10 @@ Two types that share a place differ by sign: one enlarges a good thing, the othe
 
 Slots are finished words. `{who}` is always a third person with a name, `{he} {him} {his}` theirs, `{kin}` "my sister" if they are the speaker's. `{deed}` is a whole clause in the past: "you judged Teske". `{word}` is what was promised: "Cold Kitchen would get forty sacks". `{do}` is what is asked now: "open the gate", `{thing}` what it is about. `{place}` a town, `{at}` "at Cold Kitchen", `{when}` "on the 9th", `{n}` a number in words, `{amount}` "twenty-eight sacks", `{short}` how many are missing. `{ask}` what the speaker wants instead: "I get forty sacks". `{hope} {fear} {line}` clauses from the speaker's own life, each only under the reason of that name.
 
+In news and reasons `{doer}` is who did it, as a subject, and `{other}` whom it was done to: "you" or a name. Only a verb in the past that is the same for everybody may follow: "{doer} said", never "{doer} was". Of a promise `{amount}` is what was said ("forty sacks"), `{got}` what came of it ("twenty-eight"), and `{place}` whom it was for.
+
+A line without a full stop breaks off. Nothing is added to it, and the reason waits for *Why?*.
+
 A line with a slot is passed over when the slot cannot be filled. In every family at least three lines have no slot and no condition, so that nobody falls silent.
 
 | Family | What is true |
@@ -138,20 +142,30 @@ A line with a slot is passed over when the slot cannot be filled. In every famil
 | `because.line` | It is something they never do. `{line}` |
 | `because.cannot` | They are not able to |
 | `because.manner` | How you asked decided it. What was loud in your asking is the function in the key: F pressure, S bodily ease or want, E a show, R closeness or coldness, I openness or vagueness, T haste or waiting, P gain or cost, L rule or order |
-| `because.habit` | It has always been done so |
+| `because.habit` | It has always been done so. Of a town that stays, for example. In an answer to you this reason is `because.theirs` |
+| `because.theirs` | It is their work anyway, because of what they are over or whom they lead. It must fit after a yes, a delay and a no |
+| `because.asked` | You asked, and nothing weighs for it or against it. It must fit after a yes, a delay and a no |
+| `because.out-of-reach` | What you did or ask for puts what they want further away. `{hope}` |
 | `because.load` | They are worn out. They do not say it: it shows |
 | `because.tie` | They answer to somebody else, and it holds |
 | `because.burden` | You have drawn more from them than custom allows, or put something on them |
 | `because.others-gone` | Others have left already |
 | `because.presence` | Two sides face each other, and one has far more hands |
 | `because.door` | Somebody else would take them in |
-| `because.order` | It followed from what the order said, or did not say |
+| `because.order` | It followed from what the order said, or did not say. In an answer to you this reason is `because.asked` |
+| `why.bent.<reason>` | Why they did it otherwise than you said: `order` (you left something out, and they filled it), `habit` (one part the way they always do it), `manner` (as they believe you would have done it), `want` (it also serves them), `load` (the least that would do). Without a line of its own it goes by the `because` of that reason, last to `why.bent`, which is true of every change |
 | `because.season` | The time of year or the weather decided it |
 | `quiet.<reason>` | They kept something back from you and now say why: fear, kindness, protecting, self (their own mistake), purpose (it served them), ordered |
 | `sentence.<Fn><place>.<good or bad>` | What they say about you to others. "You" are `{you}` or *the warden* here, never *you* |
 | `done.<aim>`, `bent.<aim>` | They carried out an order of yours, or did it otherwise |
 | `tell.<fact>` | They bring you this news. `{deed}` |
 | `say.<verb>` | They come to you with this on their own account |
+| `end.visit.<cut, unpicked, mended, sewed, stood>` | At the end of the game somebody stands before the cloth and does this to it. You are dead or gone. `{deed}` is what they hold for or against you |
+| `end.again.<yes, no, unsure>` | The last page: would they come along again? They speak to you, and it is the last thing anybody says to the player |
+| `ask.<quiet, in-your-name, woken, bargain>` | A real question to you: may it stay between us, was I right to promise that `{give}` in your name, should I have knocked, will you if `{ask}`. **Each comes with a `.yes` and a `.no`, which are your own words**, and the check fails without them. A line that asks you for something you cannot answer with a button does not belong in any other family either |
+| `again` | You asked the same thing twice in one talk, and they have said it already |
+| `unknown.ask`, `unknown.ask.who` | They really do not know. `{who}` might, who is over `{post}` |
+| `custom.follows-<x>` | Who follows a ruler. `.plain` explains it to you, `.told` is their reason. No slots |
 | `tail.<Fn>` | At most ten words, after something else was said |
 | `sign.*` | Something anybody could notice. Nobody says it, so it has no "I". It gives nothing away, and it could be innocent |
 
