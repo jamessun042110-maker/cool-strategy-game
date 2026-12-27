@@ -56,6 +56,18 @@ export const speaksOf = (who: PersonId, m: Mind, s: S): FactId[] => once([
   ...m.facts, ...m.answers, ...m.asked.map((f) => f.id), ...(s.slices.court.heard[who] ?? []).filter((h) => s.facts[h.fact]?.kind === 'judged').map((h) => h.fact),
 ]);
 
+/**
+ * Somebody who had work, ruled, held a place or did things that people heard of. Nobody learns by a gap that they are dead, and nobody hears of a
+ * child far away only because it has died.
+ */
+export function counted(dead: PersonId, s: S): boolean {
+  const p = s.slices.court.people[dead]!, home = base(p.home), holder = s.slices.land.places[home]?.holder ?? null;
+  // Their place is empty, or a child, a brother or a sister has it now.
+  if (p.born <= now(s) - 18 * YEAR && (holder === null || p.kin.some((k) => k.who === holder && k.as !== 'spouse') || Object.values(s.slices.rivals.powers).some((w) => w.seat === home && w.head === null))) return true;
+  for (const f of about(dead, s)) if (f.kind === 'post.empty' || f.kind === 'ruler.named' || (f.by === dead && f.act !== null)) return true;
+  return false;
+}
+
 // ------------------------------------------------------------------ what one can give, want and wish for
 
 /** Nobody knows how much lies in another's store. So much could be asked for. */

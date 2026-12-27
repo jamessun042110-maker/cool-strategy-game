@@ -6,7 +6,7 @@ import { outNow, ridersOf } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
 import { madeBy } from '../say/vows.ts';
 import { face } from './face.ts';
-import { mindOf, speaksOf } from './known.ts';
+import { counted, mindOf, speaksOf } from './known.ts';
 
 /** They have stood before each other, or live in one house. */
 const MEETS = new Set(['met', 'said', 'asked', 'answered', 'order.given', 'vow.made', 'post.given', 'shown', 'named']);
@@ -112,9 +112,4 @@ const RECENT = 40;
 function servedAs(dead: PersonId, s: S): string | null {
   for (const f of about(dead, s)) if (f.kind === 'post.empty' && f.who.includes(dead)) return s.slices.court.posts[f.data.post]?.job ?? null;
   return null;
-}
-/** Somebody who had work, ruled or did things that people heard of. Children and the like were never known here, and nobody learns by a gap that they are dead. */
-function counted(dead: PersonId, s: S): boolean {
-  for (const f of about(dead, s)) if (f.kind === 'post.empty' || f.kind === 'ruler.named' || (f.by === dead && f.act !== null)) return true;
-  return false;
 }

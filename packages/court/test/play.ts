@@ -35,10 +35,10 @@ export function answering(decide: (who: PersonId, asked: Act, usual: Decision) =
     return { api, system };
   };
 }
-/** War is a stand-in that also makes happen whatever the test has put down for a minute. */
+/** War is a stand-in that also makes happen, or has somebody do, whatever the test has put down for a minute. */
 const happening: Make<'war'> = (kit) => {
   const { api, system } = stubs.war(kit), usual = system.due!.bind(system);
-  return { api, system: { ...system, due: (d, c) => (d.what === 'test.happens' ? { mine: c.mine, facts: [d.data as never], dues: [], acts: [] } : usual(d, c)) } };
+  return { api, system: { ...system, due: (d, c) => (d.what === 'test.happens' ? { mine: c.mine, facts: [d.data as never], dues: [], acts: [] } : d.what === 'test.does' ? { mine: c.mine, facts: [], dues: [], acts: [d.act!] } : usual(d, c)) } };
 };
 export const stubbed = (more: More['instead'] = {}): Kernel => whole(content, PARTS, { watched: true, instead: { court: real, war: happening, ...more } });
 export const PLAINLY: Sentence = { aim: 'promise', about: null, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
@@ -80,11 +80,16 @@ export class Reign {
     this.due('war', 'test.happens', { kind, at, by: null, who: [], act: null, charges: [], cause: [], seenBy: here, ...fact }, at);
     return this.until(at + 1).find((f) => f.kind === kind && f.at === at)!.id;
   }
+  /** Somebody else does something of their own accord. */
+  other(act: Partial<Act> & Pick<Act, 'by' | 'verb'>, at = this.now + 1): Fact[] {
+    this.due('war', 'test.does', null, at, { to: [], venue: 'table', at: placeOf(act.by, this.s) ?? SEAT, before: [], about: null, say: null, give: [], want: [], until: null, ...act });
+    return this.until(at + 1);
+  }
   /** Puts something down for a minute. */
-  due(to: 'war' | 'court', what: string, data: unknown, at: Minute): void {
+  due(to: 'war' | 'court', what: string, data: unknown, at: Minute, act?: Act): void {
     const s = JSON.parse(JSON.stringify(this.s)) as State, { queue } = s.slices.time, lane = what.startsWith('body.') ? 0 : 3;
     const i = queue.findIndex((q) => q.at > at);
-    queue.splice(i < 0 ? queue.length : i, 0, { at, lane, began: this.now, tie: 0, seq: 0, what: { due: { at, to, what, data: data as never } } });
+    queue.splice(i < 0 ? queue.length : i, 0, { at, lane, began: this.now, tie: 0, seq: 0, what: { due: { at, to, what, data: data as never, ...(act ? { act } : {}) } } });
     this.s = s;
   }
   /** Whoever does anything, for so many days. */
