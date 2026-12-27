@@ -3,7 +3,7 @@ import type { Act, Band, BandId, Field, Int, Part, PersonId, PlaceId, PowerId } 
 import { FACES, isFront, LAST_BREATH, other, PARTS, type Side, SIDES } from '../field/shape.ts';
 import { heirs, home } from '../road.ts';
 import { after } from '../siege.ts';
-import { act, also, base, BREATH, type C, charge, here, isFree, lately, leaderOf, type Made, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, say, seatOf, standsAt, under, why } from '../world.ts';
+import { act, also, base, BREATH, type C, charge, here, isFree, lately, leaderOf, type Made, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, say, seatOf, standsAt, strayed, under, why } from '../world.ts';
 import { alone, type Did } from './after.ts';
 import { captainsOf, defeat, triumph } from './breaths.ts';
 import type { Between, Ground } from './kept.ts';
@@ -146,8 +146,8 @@ export function raided({ at, cause, act: a }: Ground, of: PowerId, who: readonly
     const robbed = present(at, c.s).filter((p) => !bands.some((x) => x.captain === p)), raid = facts.length;
     facts.push({ ...here(c.s, at, by, cause, { act: a, who: place.holder ? [place.holder] : [], charges: [charge('P', 2, -1, 'pressed', robbed, true)] }), kind: 'raid.done', data: { of, took: { grain, silver } } });
     for (const [stock, n] of [['silver', silver], ['grain', grain]] as const) if (n > 0) facts.push({ ...here(c.s, at, by, [raid]), kind: 'stock.drawn', data: { from: at, stock, n, to: seatOf(of, c.s) } });
-    if (a) facts.push(order(a, c, 'raid', [raid]));
-  } else if (a) facts.push(order(a, c, 'raid', facts.length > 0 ? [facts.length - 1] : cause, why0));
+    if (a && !strayed(a, c)) facts.push(order(a, c, 'raid', [raid]));
+  } else if (a && !strayed(a, c)) facts.push(order(a, c, 'raid', facts.length > 0 ? [facts.length - 1] : cause, why0));
   out.acts.push(...home(bands, c, [], at));
   return out;
 }

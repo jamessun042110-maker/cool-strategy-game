@@ -11,6 +11,7 @@ import { can as canFight, scene } from './day/look.ts';
 import { tempted, walks } from './day/eve.ts';
 import { ends } from './over.ts';
 import { can as canPay, payday, pays, sized } from './pay.ts';
+import { finds, opens } from './open.ts';
 import { came, heirs, leads, setOut, sight, sighted } from './road.ts';
 import { begins, can as canSiege, dated, fifth, measured, offered, rations, sallies, siegeAt } from './siege.ts';
 import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
@@ -75,7 +76,7 @@ export const make: Make<'war'> = () => ({
     },
     hear(f, c) {
       switch (f.kind) {
-        case 'set-out': return also(takesAlong(f, c), setOut(f, c), sighted(f, c), strangers(f, c));
+        case 'set-out': return also(takesAlong(f, c), setOut(f, c), sighted(f, c), strangers(f, c), opens(f, c));
         case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': heirs(f.who, c); return nothing(c);
@@ -84,7 +85,7 @@ export const make: Make<'war'> = () => ({
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
         case 'vow.made': return also(settles(f, c), deal(f, c));
         case 'answered': return also(deal(f, c), tempted(f, c));
-        case 'order.done': return walks(f, c);
+        case 'order.done': return also(walks(f, c), finds(f, c));
         case 'war.over': return overWith(f, c);
         case 'field.won': return rescues(f.where, f.data.of, f.by, [f.id], c);
         case 'gate.opened': { const of = f.by && under(f.by, c.s); return of ? rescues(f.where, of, f.by, [f.id], c) : nothing(c); }
