@@ -1,8 +1,8 @@
-/** For tests: a system may change its own slice, and nothing else. Whoever writes elsewhere is named in the error. */
+/** For tests: a system may change its own slice through `mine`, and nothing else. Whoever writes elsewhere is named in the error. */
 export function guard(who: string): <T extends object>(thing: T) => T {
   const kept = new WeakMap<object, object>(), given = new WeakSet<object>();
   const refuse = (_: object, field: string | symbol): never => {
-    throw new Error(`${who} tried to change "${String(field)}", which belongs to somebody else. Copy it, or answer with a fact.`);
+    throw new Error(`${who} tried to change "${String(field)}" through "s", which is for reading. Its own slice is "mine", and everything else changes by facts.`);
   };
   return function only<T extends object>(thing: T): T {
     if (given.has(thing)) return thing;

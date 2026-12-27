@@ -76,6 +76,8 @@ function deal(r: Rules, seed: Int, setup: Setup): State {
   };
   DEALS.forEach((name) => one(name));
   m.mark();
+  // What belongs to the first minute has happened before anybody looks.
+  m.thisVeryMinute();
   s.slices.time.gear = gearNow(s);
   return s;
 }

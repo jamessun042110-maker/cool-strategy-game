@@ -46,7 +46,7 @@ export const affairs: Make<'affairs'> = () => ({
     hear(f, c) {
       const me = c.s.slices.court.leader, { now } = c.s.slices.time;
       const visit = f.by ? c.mine.open[`a:${f.by.slice(2)}`] : undefined, seat = seatOf(me, c.s);
-      if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, now + DAY - 1320 + 600);
+      if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, DAY + 600);
       if (f.kind === 'came' && f.by && visit && f.where === seat) return opens(c, f, f.by, now + STAYS);
       if (f.kind === 'person.died') for (const who of f.who) { c.mine.waiting = c.mine.waiting.filter((x) => x.who !== who); delete c.mine.open[`a:${who.slice(2)}`]; }
       // Each thing said to somebody in the room is a breath, and uses up some of their patience.

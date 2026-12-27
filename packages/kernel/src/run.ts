@@ -187,7 +187,7 @@ export function machine(r: Rules, s: State) {
     if (a.say?.aim === 'bring' && !body.doing.back && typeof from === 'string') body.doing.back = base(from);
     add([{
       kind: 'set-out', at: t.now, where: typeof from === 'string' ? here : null, by: a.by, who: a.say?.means.people ?? [], act: a, data: { to: goal, due: ends },
-      charges: [], cause: a.cause ?? [], seenBy: typeof from === 'string' ? withOne(thereIn(here, s), a.by) : [a.by],
+      charges: [], cause: a.cause ?? [], seenBy: typeof from === 'string' ? whoSees(here, a) : [a.by],
     }]);
     own(t.now + link, 'arrive.link', a);
     return true;
@@ -198,7 +198,7 @@ export function machine(r: Rules, s: State) {
     const from = body.at.road[0], here = body.at.road[1], goal = body.doing.turned && body.doing.back ? body.doing.back : base(a.at);
     body.at = here === base(a.at) && !body.doing.turned ? a.at : here;
     add([{
-      kind: 'came', at: t.now, where: here, by: a.by, who: [], act: a, data: { from }, charges: [], cause: lastSetOut(a.by), seenBy: withOne(thereIn(here, s), a.by),
+      kind: 'came', at: t.now, where: here, by: a.by, who: [], act: a, data: { from }, charges: [], cause: lastSetOut(a.by), seenBy: whoSees(here, a),
     }]);
     if (here !== goal) { walk(a, body); return; }
     // Whoever is to bring something has only fetched it by now. The work is the way home.
@@ -209,6 +209,12 @@ export function machine(r: Rules, s: State) {
       return;
     }
     settleTo(a, body);
+  }
+  /** Everybody there sees somebody come and go. Only the leader, at home, is told of it at the door. */
+  function whoSees(here: PlaceId, a: Act): PersonId[] {
+    const me = leaderOf(s), home = headOf(me, s)?.seat === here && a.by !== me && !a.say?.means.people.includes(me);
+    const list = thereIn(here, s).filter((p) => !(home && p === me));
+    return list.includes(a.by) ? list : [...list, a.by];
   }
   function lastSetOut(who: PersonId): FactId[] {
     const list = s.about[who] ?? [];
@@ -270,6 +276,8 @@ export function machine(r: Rules, s: State) {
     }
     settle();
   }
+  /** Whatever is due in this minute. */
+  function thisVeryMinute(): void { while (t.queue[0] && t.queue[0].at <= t.now) handle(t.queue.shift()!); }
   /** Exactly one system answers. A `go` with an aim is a sentence that has been carried out. */
   function answer(a: Act): void {
     const table = a.verb === 'go' && a.say ? 'aim' : 'act';
@@ -385,7 +393,7 @@ export function machine(r: Rules, s: State) {
         pass(next);
       }
       t.gear = gearNow(s);
-      while (t.queue[0] && t.queue[0].at === t.now) handle(t.queue.shift()!);
+      thisVeryMinute();
       t.gear = gearNow(s);
 
       const meeting = meetingOf(who, s);
@@ -416,13 +424,12 @@ export function machine(r: Rules, s: State) {
     return over(act);
   }
 
-  return { turn, begin, settle, store, add, facts, later, queueDue, own, mark };
+  return { turn, store, add, facts, queueDue, own, mark, thisVeryMinute };
 }
 
 /** Guarding, chasing, fleeing and carrying word do not wait for the morning. */
 const DAY_AND_NIGHT: readonly string[] = ['guard', 'chase', 'leave', 'send-word', 'come-back'];
 const inBreath = (body: Body): boolean => !!body.doing && body.doing.ends - body.doing.began <= FIELD_BREATH;
-const withOne = (list: PersonId[], who: PersonId): PersonId[] => (list.includes(who) ? list : [...list, who]);
 
 /** The places, people and powers a fact names. */
 function namesIn(f: Fact): Set<Ref> {

@@ -2,7 +2,7 @@ import type { Content, Kernel, Make, PartName } from '@holds/contracts';
 import { make as affairs } from '@holds/affairs';
 import { make as chronicle } from '@holds/chronicle';
 import { make as court } from '@holds/court';
-import { kernel } from '@holds/kernel';
+import { kernel, type Options } from '@holds/kernel';
 import { make as land } from '@holds/land';
 import { make as mind } from '@holds/mind';
 import { make as rivals } from '@holds/rivals';
@@ -18,19 +18,19 @@ export function part<K extends PartName>(name: K, stub: readonly PartName[] = []
   return theirs && !stub.includes(name) ? theirs : stubs[name];
 }
 
-/** The only place that knows every part. Screens, Robots, the Lab and the tests ask here for a kernel. */
-export function whole(content: Content, stub: readonly PartName[] = []): Kernel {
-  return kernel(content, {
-    court: part('court', stub),
-    mind: part('mind', stub),
-    land: part('land', stub),
-    rivals: part('rivals', stub),
-    war: part('war', stub),
-    affairs: part('affairs', stub),
-    chronicle: part('chronicle', stub),
-    voice: part('voice', stub),
-  });
+export interface More extends Options {
+  /** One part taken from here, before the real one and the stub. For a team that tries something out, and for tests. */
+  instead?: { [K in PartName]?: Make<K> };
 }
+/** The only place that knows every part. Screens, Robots, the Lab and the tests ask here for a kernel. */
+export function whole(content: Content, stub: readonly PartName[] = [], { instead = {}, ...options }: More = {}): Kernel {
+  const one = <K extends PartName>(name: K): Make<K> => (instead as { [N in K]?: Make<N> })[name] ?? part(name, stub);
+  return kernel(content, {
+    court: one('court'), mind: one('mind'), land: one('land'), rivals: one('rivals'), war: one('war'), affairs: one('affairs'), chronicle: one('chronicle'),
+    voice: one('voice'),
+  }, options);
+}
+export { copy, diceOf, open, same, saveOf, type Opened } from '@holds/kernel';
 
 /** Reads `--stub=mind` or `--stub=mind,land` from the words of a command. A name that is no part is an error. */
 export function stubsIn(words: readonly string[]): PartName[] {

@@ -138,7 +138,7 @@ function attack(a: Act, c: C, aim: 'take' | 'raid' | 'burn'): Outcome<'war'> {
   const place = c.s.slices.land.places[base(a.at)], ours = (a.say?.means.bands ?? []).flatMap((id) => (c.mine.bands[id] ? [c.mine.bands[id]!] : []));
   const of = ours[0]?.of ?? under(a.by, c.s);
   if (!place || !of || ours.length === 0 || place.answersTo === of) return done(a, c, aim);
-  const theirs = bandsAt(place.id, place.answersTo, c.s), men: [number, number] = [menIn(ours), strength(place.id, c.s)], wins = aim === 'take' ? men[0] > men[1] : 2 * men[0] > men[1];
+  const theirs = bandsAt(place.id, place.answersTo, c.s).map((b) => c.mine.bands[b.id]!), men: [number, number] = [menIn(ours), strength(place.id, c.s)], wins = aim === 'take' ? men[0] > men[1] : 2 * men[0] > men[1];
   const lose = (list: Band[], part: number): number => list.reduce((n, b) => { const k = Math.floor(b.men / part); b.men -= k; return n + k; }, 0);
   const [lost, fell] = [lose(ours, wins ? 10 : 5), lose(theirs, wins ? 5 : 10)], here = plain(c.s, place.id, a.by, a.cause ?? []);
   // Bands that are only visiting go home again. Whoever has taken a place stays there.
