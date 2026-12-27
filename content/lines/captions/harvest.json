@@ -1,4 +1,5 @@
 [
+  {"key":"caption.harvest.plain","text":"THE HARVEST WAS GOOD THAT YEAR.","when":{},"slots":[]},
   {"key":"caption.harvest.flat","text":"WHEN THE SACKS RAN OUT THEY USED BLANKETS.","when":{},"slots":[]},
   {"key":"caption.harvest.flat","text":"BARLEY WAS STANDING IN THE BOAT SHED.","when":{},"slots":[]},
   {"key":"caption.harvest.flat","text":"THE GEESE AT {place} GREW FAT ON IT.","when":{},"slots":["place"]},

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.kneeling.plain","text":"{place} ANSWERS TO {b} NOW.","when":{},"slots":["place","b"]},
   {"key":"caption.kneeling.flat","text":"THE KEY HAD BEEN CLEANED WITH ASH.","when":{},"slots":[]},
   {"key":"caption.kneeling.flat","text":"{place} KEPT ITS OVENS LIT THROUGH IT.","when":{},"slots":["place"]},
   {"key":"caption.kneeling.flat","text":"{b} WAS GIVEN A CHEESE THE SIZE OF A STOOL.","when":{},"slots":["b"]},
