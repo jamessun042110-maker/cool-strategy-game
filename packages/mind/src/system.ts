@@ -90,7 +90,8 @@ function shared(who: PersonId, f: Fact, c: C): void {
 /** What a new fact does to the things somebody keeps back, and whether it is one of them itself. */
 function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, out: Out): void {
   const list = (c.mine.silences[who] ?? []).filter((x) => !known(x, c.s)).map((x) => {
-    if (!opens(who, x, f, c.s)) return r && closes(who, x, f, r, c.s) ? down(who, x, c.s) : x;
+    const rung = opens(who, x, f, c.s);
+    if (rung !== 1) return rung !== null ? { ...x, rung } : r && closes(who, x, f, r, c.s) ? down(who, x, c.s) : x;
     const open = told(x), act = f.act?.verb === 'ask' ? null : says(who, open, c.s);
     if (act) out.acts.push(act);
     return open;
