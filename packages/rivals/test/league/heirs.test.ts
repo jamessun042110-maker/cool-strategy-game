@@ -105,6 +105,8 @@ describe('customs of single peoples', () => {
     const w = among(new Reign(likes(['p:holder-five-elms', bren, 4])).custom(WELL, 'eldest').has(well, ulla, 'child', 25).has(well, bren, 'child', 20), 'walks-bounds').dies(well).days(16);
     // Bren found a friend at once. That claim came to nothing, and a year later there is another one, for the place of this people nobody has come to. Ash Hill belongs to another people.
     expect(w.rows('claim.made').map((x) => x.is.places)).toEqual([undefined]);
+    // Whoever is kept at home, for a year, goes round nowhere.
+    w.s.slices.time.bodies[ulla]!.doing = { act: 'a:0', until: w.now + 380 * DAY, away: false } as never;
     w.days(390);
     expect(w.rows('claim.made').map((x) => x.is.places)).toEqual([undefined, ['l:five-elms']]);
   });
