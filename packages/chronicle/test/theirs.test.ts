@@ -3,7 +3,7 @@ import type { Fact, Heard, PersonId, Stance } from '@holds/contracts';
 import { byNames } from '../src/bynames.ts';
 import { captions, hash } from '../src/caption.ts';
 import { theirCloth, theirsOf } from '../src/theirs.ts';
-import { act, AWAY, bench, comes, content, DAY, HOME, YOU, type Bench } from './bench.ts';
+import { act, AWAY, bench, comes, content, DAY, grain, HOME, YOU, type Bench } from './bench.ts';
 
 const HEAD: PersonId = 'p:head-grey-stairs', [KIT, MARSH] = AWAY as [PersonId, PersonId];
 const words = captions(content.lines), their = theirCloth(words, byNames(content.lines, words));
@@ -63,7 +63,7 @@ describe("a rival's cloth of the same years", () => {
     hears(b, HEAD, late(b, HEAD));
     sew();
     b.s.slices.court.people[HEAD]!.dead = b.later(10);
-    const again = late(b, HEAD);
+    const again = late(b, next);
     w.head = null;
     hears(b, next, again);
     sew();
@@ -110,5 +110,23 @@ describe("a rival's cloth of the same years", () => {
     sew();
     expect(theirsOf(b.s)!.pictures[0]!.said!.key).not.toMatch(/violence/);
     expect(b.s.slices.chronicle).toHaveProperty('ears', {});
+  });
+  it('tires of the same thing, and leaves a year empty rather than sew it once more', () => {
+    const b = bench(), sew = cloth(b), years: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      b.later(360);
+      hears(b, HEAD, b.fact('met', null, { by: YOU, who: [HEAD], act: act('see', YOU, [HEAD], { venue: 'table' }), where: 'l:grey-stairs' }));
+      const before = theirsOf(b.s)?.pictures.length ?? 0;
+      sew();
+      years.push(theirsOf(b.s)!.pictures.length - before);
+    }
+    expect(years).toEqual([1, 1, 1, 0, 0, 1, 1, 1]);
+  });
+  it('gives nothing to half a sentence', () => {
+    const b = bench(5), own = captions(content.lines.filter((l) => !l.key.startsWith('caption.gift.') || /\{a\}/.test(l.text)));
+    const f = b.fact('shared', null, { by: YOU, who: [KIT], act: act('share', YOU, [KIT], { give: [grain(12, KIT)] }) }), said = (leader: string | null): string[] =>
+      Array.from({ length: 60 }, (_, i) => own.text(own.choose({ shows: 'gift', cast: [YOU, KIT], marks: [], n: 12 }, 'sour', { ...f, id: `f:x${i}` }, b.c, { pictures: [], sewer: HEAD, leader })));
+    expect(said(null).some((x) => x.includes("'S COOK"))).toBe(true);
+    expect(said('OWES US A LOAF').filter((x) => x.includes("LOAF'S"))).toEqual([]);
   });
 });

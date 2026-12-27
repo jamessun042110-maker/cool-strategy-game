@@ -16,5 +16,15 @@
   {"key":"caption.burial.fond","text":"{b} CAME BACK LATER WITH A BLANKET.","when":{},"slots":["b"]},
   {"key":"caption.burial.sour","text":"NOBODY KNEW A SONG THAT {a} HAD LIKED.","when":{},"slots":["a"]},
   {"key":"caption.burial.sour","text":"{a}'S NAME WAS SAID WRONG AT THE GRAVE.","when":{},"slots":["a"]},
-  {"key":"caption.burial.sour.hunger","text":"THERE WAS BREAD AT {a}'S BURIAL.","when":{},"slots":["a"]}
+  {"key":"caption.burial.sour.hunger","text":"THERE WAS BREAD AT {a}'S BURIAL.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat","text":"THE DOG WAITED AT THE WRONG DOOR.","when":{},"slots":[]},
+  {"key":"caption.burial.flat","text":"{a}'S STOOL WENT BACK TO THE WALL.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat","text":"SOMEBODY HAD TO FEED {a}'S HENS.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat","text":"THE BREAD CAME FROM FOUR DIFFERENT OVENS.","when":{},"slots":[]},
+  {"key":"caption.burial.flat","text":"NOBODY SAT IN {a}'S PLACE THAT WEEK.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat","text":"{a}'S COAT FITTED THE BOY NEXT DOOR.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat","text":"THE GROUND WAS SOFT. IT DID NOT TAKE LONG.","when":{},"slots":[]},
+  {"key":"caption.burial.flat.winter","text":"THEY LIT A FIRE ON THE GROUND TO DIG IT.","when":{},"slots":[]},
+  {"key":"caption.burial.fond","text":"THE CAT SLEPT ON {a}'S COAT FOR A MONTH.","when":{},"slots":["a"]},
+  {"key":"caption.burial.sour","text":"{a} STILL OWED ME A SIEVE.","when":{},"slots":["a"]}
 ]
