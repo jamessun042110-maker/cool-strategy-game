@@ -1,0 +1,16 @@
+{
+  "id": "thing.bed",
+  "strokes": [
+    {"path": "M60 300L130 300L130 915L60 915Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M60 300L130 300L130 915L60 915Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M890 480L950 480L950 915L890 915Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M890 480L950 480L950 915L890 915Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M130 640L890 640L890 770L130 770Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M130 640L890 640L890 770L130 770Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M130 630C137 593 104 551 150 520C196 489 272 474 320 500C368 526 340 587 350 630C277 630 203 630 130 630Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M130 630C137 593 104 551 150 520C196 489 272 474 320 500C368 526 340 587 350 630C277 630 203 630 130 630Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M340 630C367 587 334 534 420 500C506 466 587 456 700 490C813 524 827 590 890 640C707 637 523 633 340 630Z", "stitch": "satin", "thread": "deep-woad", "angle": 90},
+    {"path": "M340 630C367 587 334 534 420 500C506 466 587 456 700 490C813 524 827 590 890 640C707 637 523 633 340 630Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [470, 1000]}
+}

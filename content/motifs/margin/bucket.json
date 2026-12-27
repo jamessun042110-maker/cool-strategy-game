@@ -1,0 +1,10 @@
+{
+  "id": "margin.bucket",
+  "strokes": [
+    {"path": "M190 380L810 380L730 900L270 900Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M190 380L810 380L730 900L270 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M200 370C234 310 230 180 340 120C450 60 550 60 660 120C770 180 766 310 800 370", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M215 560L785 560", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}
