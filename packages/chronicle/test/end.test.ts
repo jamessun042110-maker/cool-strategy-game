@@ -89,6 +89,8 @@ describe('the end of a played reign', () => {
       expect(e.who).toHaveLength(1);
       expect(e.did.at(-1)!.who).toBe(e.who[0]!.id);
       expect(e.codes).toEqual({});
+      expect(e.said, 'each says one thing over what they do').toMatchObject([{ who: e.who[0]!.id, key: `end.visit.${e.did.at(-1)!.how}` }]);
+      expect(e.said[0]!.text).not.toMatch(/[(){}]|visit/);
       came.push(e.who[0]!.id);
       next(r);
     }

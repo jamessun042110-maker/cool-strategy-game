@@ -139,13 +139,13 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
     },
   };
 
-  /** What they hold is what they say. Whoever holds nothing says nothing. */
+  /** One sentence over what their hands do, with the deed they came for, if there is one. It stays the same for as long as they stand there. */
   function saying(who: PersonId, s: S): Line[] {
-    const x = feels(who, s), about = x.hurt ?? x.owes, kind = x.hurt ? 'injury' as const : 'owed' as const, leader = leaderOf(s);
-    if (!about) return [];
-    const key = `because.${kind}`, now = s.slices.time.now, fact = s.facts[about.fact] ? about.fact : null;
-    const text = kit.ask.voice.text({ at: now, who, key, slots: {}, fact, because: { kind, weight: 1, fact, fn: null, line: key } }, s);
-    return text.startsWith('(') || who === leader ? [] : [{ who, text, key, fact, at: now }];
+    const x = feels(who, s), about = x.hurt ?? x.owes, kind = x.hurt ? 'injury' as const : 'owed' as const, did = s.slices.chronicle.end?.did?.at(-1);
+    if (did?.who !== who) return [];
+    const at = (nextOf(s) ?? s.slices.time.now) - WATCH, fact = about && s.facts[about.fact] ? about.fact : null, key = `end.visit.${did.how}`;
+    const text = kit.ask.voice.text({ at, who, key, slots: {}, fact, because: fact ? { kind, weight: 1, fact, fn: null, line: key } : null }, s);
+    return /^\(|\{/.test(text) ? [] : [{ who, text, key, fact, at }];
   }
 }
 
