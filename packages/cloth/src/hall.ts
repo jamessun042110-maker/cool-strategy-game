@@ -22,6 +22,8 @@ export function drawCandle(canvas: HTMLCanvasElement, { w, h }: Room, how: { lef
     ...satin([[x, top - 38 * k], [x + 7 * k, top - 18 * k], [x + 5 * k, top - 7 * k], [x, top - 4 * k], [x - 5 * k, top - 7 * k], [x - 7 * k, top - 18 * k]], 90, palette.saffron, 'flame', 1.5 * k),
     ...satin([[x, top - 24 * k], [x + 3 * k, top - 13 * k], [x, top - 6 * k], [x - 3 * k, top - 13 * k]], 90, palette.cream, 'heart', 1.2 * k),
   );
+  // Somebody has just put it out.
+  else stitches.push(...stem(Array.from({ length: 13 }, (_, i): Point => [x + (2 + Math.sin(i / 1.9) * (0.6 + i * 0.34)) * k, top - (9 + i * 3.1) * k]), 1.2 * k, shade(palette.grey, 24), 'smoke', 0.8 * k));
   stitches.push(...satin([[x - 30 * k, foot], [x + 30 * k, foot], [x + 22 * k, foot + 12 * k], [x - 22 * k, foot + 12 * k]], 0, palette.clay, 'dish', 1.6 * k), ...stem([[x - 31 * k, foot], [x + 31 * k, foot]], 2.2 * k, shade(palette.clay, 60), 'rim'));
   draw(sized(canvas, { w, h }, how.ratio), stitches);
 }
@@ -49,24 +51,41 @@ export function drawDoor(canvas: HTMLCanvasElement, { w, h }: Room, how: { open:
   return { x: (l + r) / 2, y: foot, w: r - l, h: high - 12 * k };
 }
 
-/** The far edge of a long table, seen from the front: a bowl and a cup before each place, two loaves between them. `places` are parts of the width, from 0 to 1. */
-export function drawBoard(canvas: HTMLCanvasElement, { w, h }: Room, how: { places: readonly number[]; ratio?: number }): void {
-  const k = h / 90, roll = hand('board'), wood = (n: number): string => fade(palette.soot, palette.clay, n), stitches: Stitch[] = [], y = 44 * k;
+/**
+ * The far edge of a long table, seen from the front: a bowl and a cup before each place, two loaves between them. `places` are parts of the width, from 0 to 1.
+ * `gone` are the places of those who died or left: their bowl is still there, turned upside down.
+ */
+export function drawBoard(canvas: HTMLCanvasElement, { w, h }: Room, how: { places: readonly number[]; gone?: readonly number[]; key?: string; ratio?: number }): void {
+  const k = h / 90, roll = hand(`board ${how.key ?? how.places.length}`), wood = (n: number): string => fade(palette.soot, palette.clay, n), stitches: Stitch[] = [], y = 44 * k;
   // The top in three boards, its edge towards us, and the dark under it.
   for (const [i, [a, b, n]] of ([[34, 44, 58], [44, 56, 66], [56, 69, 61]] as const).entries()) stitches.push(...rows([[(18 - i * 5) * k, a * k], [w - (18 - i * 5) * k, a * k], [w - (13 - i * 5) * k, b * k], [(13 - i * 5) * k, b * k]], 0, wood(n), `top ${i}`, 'rows', 1, 1.3 * k));
   stitches.push(...rows(quad(2 * k, 69 * k, w - 2 * k, 83 * k), 0, wood(44), 'edge', 'rows', 1, 1.3 * k), ...stem([[2 * k, 69 * k], [w - 2 * k, 69 * k]], 2.6 * k, wood(84), 'rim'));
   for (let i = 0, n = Math.round(w / (90 * k)); i < n; i++) { const x = ((i + 0.5 + about(roll, 0.4)) / n) * w, at = (38 + roll() * 26) * k; stitches.push(...stem([[x - 16 * k, at], [x + 16 * k, at + about(roll, 1.4) * k]], 1.3 * k, wood(40), `grain ${i}`)); }
+  /** Points in px round a place, given for a table 90 high. */
+  const round = (x: number, down: number, points: readonly Point[]): Point[] => points.map(([u, v]) => [x + u * k, y + (v + down) * k]);
   const thing = (outline: Point[], thread: string, key: string, angle = 0): void => { stitches.push(...satin(outline, angle, thread, key, 1.8 * k), ...stem([...outline, outline[0]!], 1.8 * k, palette.ink, `${key} edge`, 0.8 * k)); };
-  const places = [...how.places].sort((a, b) => a - b), bowl = (x: number, key: string): void => {
-    thing([[x - 19 * k, y - 11 * k], [x + 19 * k, y - 11 * k], [x + 15 * k, y + k], [x + 8 * k, y + 7 * k], [x - 8 * k, y + 7 * k], [x - 15 * k, y + k]], fade(palette.clay, palette.ink, 12), key);
-    thing(oval(x, y - 11 * k, 19 * k, 4.6 * k), shade(palette.clay, -90), `${key} in`); stitches.push(...satin(oval(x, y - 10.4 * k, 13 * k, 2.4 * k), 0, palette.birch, `${key} food`, 1.6 * k));
-  }, cup = (x: number, key: string): void => thing([[x - 7 * k, y - 17 * k], [x + 7 * k, y - 17 * k], [x + 6 * k, y + 5 * k], [x - 6 * k, y + 5 * k]], fade(palette.birch, palette.ink, 14), key, 90);
-  places.forEach((p, i) => { bowl(p * w - 8 * k, `bowl ${i}`); cup(p * w + 25 * k, `cup ${i}`); });
-  // The loaves lie where there is most room between two places.
-  places.slice(1).map((p, i) => [(p + places[i]!) / 2, p - places[i]!, i] as const).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 0.5) - Math.abs(b[0] - 0.5)).slice(0, 2).forEach(([p, gap], i) => {
-    if (gap * w < 118 * k) return;
-    const x = p * w + 9 * k; thing([[x - 24 * k, y + 8 * k], [x - 26 * k, y - 2 * k], [x - 17 * k, y - 11 * k], [x, y - 14 * k], [x + 17 * k, y - 11 * k], [x + 26 * k, y - 2 * k], [x + 24 * k, y + 8 * k]], shade(palette.clay, -14), `loaf ${i}`, 86);
-    for (const dx of [-10, 0, 10]) stitches.push(...stem([[x + (dx - 3) * k, y - 9 * k], [x + (dx + 3) * k, y - 2 * k]], 1.7 * k, palette.bone, `cut ${i} ${dx}`));
+  const clay = [fade(palette.clay, palette.ink, 12), fade(palette.birch, palette.ink, 34), fade(palette.rose, palette.ink, 38)], horn = [fade(palette.birch, palette.ink, 14), fade(palette.clay, palette.ink, 30), fade(palette['deep-woad'], palette.birch, 30)];
+  const upright: Point[] = [[-19, -11], [19, -11], [15, 1], [8, 7], [-8, 7], [-15, 1]], over: Point[] = [[-19, 7], [19, 7], [15, -5], [8, -11], [-8, -11], [-15, -5]];
+  const places = [...how.places.map((p) => ({ p, gone: false })), ...(how.gone ?? []).map((p) => ({ p, gone: true }))].sort((a, b) => a.p - b.p), here = places.flatMap(({ gone }, i) => (gone ? [] : [i]));
+  // One has finished, and one cup lies where it was pushed over.
+  const finished = here[Math.floor(roll() * here.length)], fallen = here.length > 1 ? here.filter((i) => i !== finished)[Math.floor(roll() * (here.length - 1))] : undefined;
+  places.forEach(({ p, gone }, i) => {
+    const x = p * w - (8 + about(roll, 5)) * k, down = about(roll, 3), dye = clay[Math.floor(roll() * clay.length)]!, key = `place ${i}`;
+    if (gone) { thing(round(x, down, over), dye, key, 0); stitches.push(...stem(round(x, down, [[-9, -12.5], [9, -12.5]]), 2.4 * k, palette.ink, `${key} foot`)); return; }
+    const mouth = oval(x, y + (down - 11) * k, 19 * k, 4.6 * k);
+    thing(round(x, down, upright), dye, key); thing(mouth, shade(dye, -90), `${key} in`);
+    if (i !== finished) stitches.push(...satin(oval(x, y + (down - 10.4) * k, 13 * k, 2.4 * k), 0, palette.birch, `${key} food`, 1.6 * k));
+    const cup = x + (31 + about(roll, 7) + (i === fallen ? 10 : 0)) * k, mug = horn[Math.floor(roll() * horn.length)]!, low = 2 + about(roll, 4);
+    if (i === fallen) { thing(round(cup, low, [[-10, -6], [10, -7], [11, 5], [-10, 4]]), mug, `${key} cup`, 0); thing(oval(cup + 11 * k, y + (low - 1) * k, 2.6 * k, 6 * k), shade(mug, -110), `${key} cup in`); }
+    else thing(round(cup, low, [[-7, -17], [7, -17], [6, 4], [-6, 4]]), mug, `${key} cup`, 90);
+  });
+  // The loaves lie where there is most room between two places. From the second somebody has torn a piece.
+  places.slice(1).map(({ p }, i) => [(p + places[i]!.p) / 2, p - places[i]!.p] as const).sort((a, b) => b[1] - a[1] || Math.abs(a[0] - 0.5) - Math.abs(b[0] - 0.5)).slice(0, 2).forEach(([p, gap], i) => {
+    if (gap * w < 124 * k) return;
+    const x = p * w + (12 + about(roll, 8)) * k, bread = shade(palette.clay, -14);
+    if (i === 0) thing(round(x, 0, [[-24, 8], [-26, -2], [-17, -11], [0, -14], [17, -11], [26, -2], [24, 8]]), bread, 'loaf', 86);
+    else { thing(round(x, 0, [[-24, 8], [-26, -2], [-17, -11], [-2, -14], [5, -13], [1, -7], [7, -2], [2, 3], [6, 8]]), bread, 'loaf b', 86); stitches.push(...stem(round(x, 0, [[5, -12], [1, -7], [7, -2], [2, 3], [6, 7]]), 2.6 * k, palette.cream, 'crumb')); thing(round(x + 21 * k, 3, [[-5, 4], [-6, -3], [0, -6], [6, -2], [5, 4]]), bread, 'piece', 60); }
+    for (const dx of i === 0 ? [-10, 0, 10] : [-13, -5]) stitches.push(...stem(round(x, 0, [[dx - 3, -9], [dx + 3, -2]]), 1.7 * k, palette.bone, `cut ${i} ${dx}`));
   });
   draw(sized(canvas, { w, h }, how.ratio), stitches);
 }
