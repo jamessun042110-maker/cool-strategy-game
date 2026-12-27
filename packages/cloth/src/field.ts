@@ -49,6 +49,7 @@ interface Thing { y: number; stitches: Stitch[]; holes?: Point[]; cords?: { line
 interface Group { id: string; sig: string; z: number; things: Thing[]; home: Point; thread: string }
 
 export function drawField(canvas: HTMLCanvasElement, size: { w: number; h: number }, view: FieldView, how: FieldHow = {}): DrawnField {
+  if (size.w < 1 || size.h < 1) return { spots: [], finish: () => undefined, busy: () => false, close: () => undefined };
   const g = sized(canvas, size, how.ratio), scale = g.getTransform().a, dye = groundOf(view), scene = view.scene as FieldScene;
   const room = how.room ?? { left: 0, top: 0, right: size.w, bottom: size.h }, plan = layout(scene, room), base = surface(canvas.width, canvas.height), b = base.getContext('2d') as Canvas2D;
   b.setTransform(scale, 0, 0, scale, 0, 0);

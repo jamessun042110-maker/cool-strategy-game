@@ -24,11 +24,11 @@ export function drawReign(canvas: HTMLCanvasElement, hem: readonly Picture[], ho
   const title = how.title ?? [], head = title.length > 0 ? 40 + title.length * 58 : 0, all = [...hem].sort((a, b) => a.at - b.at), plan = unroll(all.length, head);
   drawCloth(canvas, plan, how.ground, 1);
   const g = canvas.getContext('2d')!, one = document.createElement('canvas');
-  title.forEach((line, i) => { const high = i === 0 ? 44 : 24; draw(g, letters(line, [(plan.w - width(line, high)) / 2, EDGE + 44 + i * 58], high, 'bone', `title ${i}`)); });
+  title.forEach((line, i) => { const most = i === 0 ? 44 : 24, high = Math.min(most, (most * (plan.w - 2 * EDGE)) / width(line, most)); draw(g, letters(line, [(plan.w - width(line, high)) / 2, EDGE + 44 + i * 58], high, 'bone', `title ${i}`)); });
   let last = '';
   all.forEach((p, i) => {
     const [x, y] = plan.at[i]!, year = how.year?.(p.at) ?? '';
-    drawPicture(one, p, plan.px, { ratio: 1, ...(how.dress && { dress: how.dress }) });
+    drawPicture(one, p, plan.px, { ratio: 1, on: how.ground, ...(how.dress && { dress: how.dress }) });
     g.drawImage(one, x, y);
     if (year !== last) draw(g, letters(year, [x + 14, y - 4], 15, 'saffron', `year ${year}`));
     last = year;
