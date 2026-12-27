@@ -18,7 +18,7 @@ export function hold(k: Kit, who: PersonId, to: PowerId, ties: Tie[], burdens: F
   for (const t of ties) {
     const w = weigh(who, t, s);
     if (t.kind === 'force') force += w; else rest += w;
-    if (w > 0) all.push({ ...reason(who, 'tie', w, t.rests[0] ?? null, s), line: `because.tie.${t.kind}` });
+    if (w > 0) all.push(reason(who, 'tie', w, t.rests[0] ?? null, s));
   }
   for (const id of burdens) all.push(reason(who, wounds.some((i) => i.fact === id && !i.repairedBy) ? 'injury' : 'burden', wounds.some((i) => i.fact === id && !i.repairedBy) ? -2 : -1, id, s));
   const ending = ties.find((t) => t.ending);
@@ -86,9 +86,18 @@ function answersToWaking(door: PersonId, s: S): { good: 1 | -1; fact: FactId }[]
     const f = s.facts[list[i]!];
     if (!f || s.slices.time.now - f.at > YEAR) break;
     if (f.kind !== 'wake' || f.by !== door) { after.push(f.id); continue; }
-    const then = after.map((id) => s.facts[id]!).filter((g) => g.at - f.at < DAY && g.by === leaderOf(s) && g.who.includes(door));
+    const you = leaderOf(s), mine = s.about[you] ?? [], then = after.map((id) => s.facts[id]!).filter((g) => g.at - f.at < DAY && g.by === you && g.who.includes(door));
+    // To act on the news that same day is an answer too, whoever the order went to.
+    const heeded = (): boolean => {
+      for (let j = mine.length - 1; j >= 0; j--) {
+        const g = s.facts[mine[j]!], act = g?.act;
+        if (!g || g.at < f.at) return false;
+        if (g.by === you && act && g.at - f.at < DAY && f.cause.some((id) => g.cause.includes(id) || act.cause?.includes(id) || act.about === id || act.say?.why === id)) return true;
+      }
+      return false;
+    };
     if (then.some((g) => g.charges.some((x) => x.on.includes(door) && (x.harm || x.act === 'rebuke_private')))) out.push({ good: -1, fact: f.id });
-    else if (then.some((g) => g.act?.verb === 'name' || g.act?.verb === 'share' || g.act?.verb === 'tell') || f.cause.some((id) => then.some((g) => g.cause.includes(id)))) out.push({ good: 1, fact: f.id });
+    else if (then.some((g) => g.act?.verb === 'name' || g.act?.verb === 'share' || g.act?.verb === 'tell') || heeded()) out.push({ good: 1, fact: f.id });
     after = [];
   }
   return out;

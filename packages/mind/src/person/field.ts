@@ -1,9 +1,9 @@
 /** A captain in a battle: near breaking the letter goes first and then the type, and a broken enemy tempts. */
-import type { Act, Because, Field, Part, PersonId, Sentence, SociType } from '@holds/contracts';
+import type { Act, Because, Decision, Field, Part, PersonId, PlaceId, Sentence, SociType } from '@holds/contracts';
 import { leans } from '../shs/rules.ts';
 import { codeOf, innerOf, leaderOf, type S } from '../who.ts';
 import { because, reason } from './reasons.ts';
-import { temptation } from './fill.ts';
+import { jobOf, temptation } from './fill.ts';
 
 const OPPOSITE: Record<Part, Part> = { left: 'right', middle: 'middle', right: 'left', reserve: 'middle' };
 const BESIDE: Record<Part, Part> = { left: 'middle', middle: 'left', right: 'middle', reserve: 'left' };
@@ -22,7 +22,7 @@ function partOf(who: PersonId, field: Field): { side: 0 | 1; part: Part } | null
   return null;
 }
 /** Null if this person stands in no battle. */
-export function stand(who: PersonId, told: Sentence, s: S): { does: Act[]; because: Because } | null {
+export function stand(who: PersonId, told: Sentence, s: S, answer?: Decision['does']): { does: Act[]; because: Because } | null {
   const field = s.slices.war.field, c = codeOf(who, s), mine = field && partOf(who, field);
   if (!field || !mine || !c || field.breath < 1) return null;
   const p = field.parts[mine.side][mine.part], load = innerOf(who, s).load, opposite = OPPOSITE[mine.part], plain = reason(who, 'habit', 1, null, s);
@@ -32,7 +32,10 @@ export function stand(who: PersonId, told: Sentence, s: S): { does: Act[]; becau
   });
   if (told.left.length < 8) {
     // The line before them has broken, and they still have their wits about them: do they run after it?
-    const chase = tell('chase', opposite), t = temptation(who, chase, { say: told, by: s.slices.rivals.powers[field.sides[mine.side]]?.head ?? leaderOf(s), does: 'usual' }, s);
+    const chase = tell('chase', opposite), line = field.fronts.length === 1 ? 0 : ['left', 'middle', 'right'].indexOf(mine.part), wet = !!field.fronts[line]?.wet;
+    const from = field.parts[mine.side === 0 ? 1 : 0][opposite].bands.map((b) => s.slices.war.bands[b]?.at).find((x) => typeof x === 'string') ?? field.at;
+    const job = { say: told, by: s.slices.rivals.powers[field.sides[mine.side]]?.head ?? leaderOf(s), does: answer ?? jobOf(who, s)?.does ?? 'usual' };
+    const t = temptation(who, { ...chase, verb: 'go', at: from as PlaceId, say: { ...chase.say!, at: from as PlaceId } }, job, s, wet);
     return { does: [t.sum >= 1 ? chase : tell('hold', null)], because: t.because };
   }
   if (p.nerve === 0) {

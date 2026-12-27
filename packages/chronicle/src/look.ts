@@ -1,5 +1,5 @@
 /** Looking things up in the world, always from what the kernel keeps for a name and never over all facts. */
-import type { Ctx, Fact, FactId, FactKind, Int, Minute, Outcome, PersonId, PlaceId, PowerId, Slices, Stance, State } from '@holds/contracts';
+import type { Ctx, Fact, FactId, FactKind, Heard, Int, Minute, Outcome, PersonId, PlaceId, PowerId, Slices, Stance, State } from '@holds/contracts';
 
 export const DAY = 1440, MONTH = 43200, YEAR = 518400;
 /** The minute of a year in which a picture is finished and its corner can be turned. */
@@ -28,6 +28,8 @@ export const seasonOf = (at: Minute): string => ['spring', 'summer', 'harvest', 
 export const isNight = (at: Minute): boolean => { const clock = ((at % DAY) + DAY) % DAY; return clock >= 1320 || clock < 360; };
 /** The seven at the table, and everybody who lives where the leader lives. What only they know is no talk yet. */
 export const isOfTheHouse = (who: PersonId, s: S): boolean => s.slices.court.seats.includes(who) || homeOf(who, s) === homeOf(leaderOf(s), s);
+/** They saw it, or counted it themselves. */
+export const sure = (h: Heard): boolean => h.how === 'saw' || h.how === 'counted';
 export const uniq = <T>(all: readonly T[]): T[] => [...new Set(all)];
 export const byId = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 

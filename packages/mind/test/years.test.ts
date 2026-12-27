@@ -25,7 +25,7 @@ describe('news', () => {
     for (let i = 0; i < 4; i++) blow(w, [ANN]);
     expect(w.load(ANN)).toBe(3);
     expect(w.s.slices.mind.stances[ANN]!.find((x) => x.about === YOU)!.injuries.length).toBe(4);
-    w.now += 60;
+    w.now += 5 * 60;
     blow(w, [ANN]);
     expect(w.load(ANN)).toBeGreaterThan(3);
   });
