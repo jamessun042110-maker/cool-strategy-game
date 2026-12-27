@@ -3,7 +3,7 @@ import type { Act, Fact, FactId, Int, Json, Minute, PersonId, PlaceId, Power, Po
 import { base, DAY, due, goal, headed, join, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
 import { dress } from '../plan/realm.ts';
 import { could } from './customs.ts';
-import { house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
+import { has, house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
 import { alive, days, knows, lately, made, may, powerOf, present, turned, YES } from './words.ts';
 
 export const SETTLED = 40;
@@ -41,8 +41,10 @@ export function learns(who: PersonId, f: Fact, c: C): Out {
 }
 /** They go to the holder who takes to them best, if that is better than the holder takes to the heir, and only if it is in them to do so. */
 function stands(c: C, w: Power, who: PersonId, holders: readonly PersonId[]): { friend: PersonId; out: Out } | null {
-  const like = (h: PersonId, x: PersonId): Int => c.ask.mind.contact(h, x, c.s), { bodies, now } = c.s.slices.time, here = bodies[who]?.at;
-  const friend = holders.filter((h) => alive(c, h)).map((h) => ({ h, n: like(h, who) - like(h, w.head!) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || (a.h < b.h ? -1 : 1))[0]?.h;
+  const like = (h: PersonId, x: PersonId): Int => c.ask.mind.contact(h, x, c.s), { bodies, now } = c.s.slices.time, here = bodies[who]?.at, last = lastNamed(c, w);
+  // Where everybody stands at the bier, whoever did not has something to explain.
+  const late = last && has(c, w, 'at-the-bier') && !last.seenBy.includes(who) ? 1 : 0;
+  const friend = holders.filter((h) => alive(c, h)).map((h) => ({ h, n: like(h, who) - like(h, w.head!) - late })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || (a.h < b.h ? -1 : 1))[0]?.h;
   // Whoever gets on that well with the heir leaves it to them.
   if (!friend || typeof here !== 'string' || like(who, w.head!) >= 5) return null;
   const there = bodies[friend]?.at, near = typeof there === 'string' && base(there) === base(here), act = says(c, w, who, friend, near ? 'table' : 'letter');

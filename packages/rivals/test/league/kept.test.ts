@@ -91,6 +91,24 @@ describe('at the bier', () => {
   });
 });
 
+it('a new ruler goes round where that is the custom, and nobody can say they never came', () => {
+  const start = (id: string): Reign => among(new Reign(likes(['p:holder-tall-barns', bren, 3])).custom(OXWAIT, 'eldest').has(ox, ulla, 'child', 30).has(ox, bren, 'child', 25, { home: 'l:tall-barns' }), id).dies(ox).days(100);
+  const w = start('walks-bounds'), been = new Set(w.made('came').filter((f) => f.by === ulla).map((f) => f.where));
+  expect([...been].sort()).toEqual(['l:long-marsh', 'l:mill-end', 'l:nine-kilns', 'l:oxwait', 'l:sallow-weir', 'l:tall-barns']);
+  expect(w.s.slices.time.bodies[ulla]!.at).toBe('l:oxwait');
+  expect(w.days(300).rows('claim.made').filter((x) => x.is.places)).toEqual([]);
+  expect(start('none').made('came').filter((f) => f.by === ulla)).toEqual([]);
+});
+
+it('an heir who rules beside somebody for a year calls no league, except against an attacker', () => {
+  const start = (id: string): Reign => among(new Reign(() => 0, () => 'stalls').custom(WELL, 'eldest').has(well, ulla, 'child', 30), id).dies(well).days(20);
+  const asked = (w: Reign): number => w.calls(WELL, 'w:grey-stairs').days(6).made('asked').filter((f) => f.by === ulla).length;
+  expect(asked(start('none'))).toBeGreaterThan(0);
+  expect(asked(start('year-of-two'))).toBe(0);
+  expect(asked(start('year-of-two').soon(turns(21 * DAY, 'l:ash-hill', 'w:grey-stairs')).days(20))).toBeGreaterThan(0);
+  expect(asked(start('year-of-two').days(365))).toBeGreaterThan(0);
+});
+
 describe('somebody who could have been named', () => {
   it('can be a captain without any kin', () => {
     const w = new Reign(likes(['p:holder-nine-kilns', 'p:holder-mill-end', 5])).custom(OXWAIT, 'muster');
