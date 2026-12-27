@@ -5,13 +5,16 @@ import { applyMotion } from './game/motion.ts';
 import { bringBack, closeLeaf, hasMidwinter, keepWaiting, now, openLeaf, takeBack, useDesk, usePage } from './game/store.ts';
 import { endSewing } from './game/settled.ts';
 import type { Base } from './game/types.ts';
+import type { View } from '@holds/contracts';
 import { Safe } from './Safe.tsx';
 import { nameOf } from './say.ts';
+import { partOfDay } from './game/time.ts';
 import { AfterBase, EveBase, FieldBase, MusterBase, TentBase } from './field/Field.tsx';
 import { BackBase, LastWordsBase, TheyComeBase, YearsAfterBase } from './ends/Ends.tsx';
 import { CloseBase, DarkBase, HallBase, LetterBase, MapBase, MidwinterBase, NameBase, RunBase, TitleBase, WokenBase } from './table/bases.tsx';
 import { LeafOf } from './table/leaves.tsx';
 import { Foot } from './table/regions.tsx';
+import { useFineness } from './style/grow.ts';
 import { BROKEN, FOOT, STRIP, TITLE } from './words.ts';
 
 function draw(base: Base, leaf: ReactNode): ReactNode {
@@ -40,6 +43,9 @@ function draw(base: Base, leaf: ReactNode): ReactNode {
 }
 const ROOMS = new Set<Base>(['title', 'dark', 'name', 'midwinter', 'last-words', 'they-come', 'years-after', 'the-back']);
 
+/** How far the light reaches. After dark it is only the lamp in somebody's hand. */
+const lightOf = (v: View) => (v.gear === 'run' ? 'day' : { morning: 'day', midday: 'day', afternoon: 'day', evening: 'dusk', night: 'dark', late: 'dark' }[partOfDay(v.now)]);
+
 export function App() {
   const phase = usePage((p) => p.phase), base = usePage((p) => p.base), leaf = usePage((p) => p.leaf), at = usePage((p) => p.view?.now), view = usePage((p) => p.view), doing = usePage((p) => p.doing);
   const { text, motion, plain } = useDesk().settings;
@@ -52,13 +58,14 @@ export function App() {
     if (plain) d.plain = 'true'; else delete d.plain;
   }, [phase, base, leaf, at, text, plain]);
   useEffect(() => applyMotion(motion), [motion]);
+  const fine = useFineness();
   useKeys();
   useFocus(base, view, doing !== null);
   if (phase === 'opening') return null;
   const bare = ROOMS.has(base);
   return (
     <>
-      <main className={`page ${wholeTable(base) ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`}>
+      <main key={fine} className={`page ${wholeTable(base) ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`} data-light={view ? lightOf(view) : undefined}>
         {/* A leaf that breaks does not take the table with it, and a table that breaks does not take the report with it. */}
         <Safe key={base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
         {bare && base !== 'title' && base !== 'the-back' && leaf && <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf} /></Safe>}
