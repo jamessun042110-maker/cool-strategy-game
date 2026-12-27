@@ -112,6 +112,16 @@ Read only the last clauses, one after another, then only the first three words, 
 
 An average that is right with everybody alike is still a failure: the longest speaker's middle line has three times the words of the shortest speaker's. Then come people who have not seen it: three lines of each of twelve speakers, one new line, who says it? Two in three must be right, and if they say they knew it by a noun, the voice is not proven.
 
+## What the leader says
+
+Everybody in this world talks. The sentence the player puts together is the only thing the player ever says, so it matters more than any single line of anybody else.
+
+- **It is said to somebody.** Whoever is addressed is *you*, and is called what one calls them: "Drusk, you get the far bank, and I get two of your riders by the 9th." Never "Drusk of Tave, I give this: Drusk of Tave gets the far bank."
+- **It has no label in it.** *I give this, I want this, I promise this* belong on a form. An offer is two halves with *and*, a threat two halves with *or*, a promise ends on "You have my word", a refusal begins with "No".
+- **The gaps read along:** "Drusk, *what you get*, and *what I get for it*, *by when*."
+- **It stays in the talk** above the answer, and *What was said* keeps the words and not a summary of them.
+- **The test:** a whole talk read aloud, both sides. A listener cannot say which lines were put together by clicking.
+
 ## The game's own voice, buttons and captions
 
 - **The game** gives a place, a date, a quantity and who said so. It has no opinion, no humour and no "you feel".
