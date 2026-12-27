@@ -49,7 +49,7 @@ const before = existsSync(path.join(copy, 'node_modules')) ? locked() : null;
 run('git', ['checkout', '--quiet', '--force', '--detach', commit]);
 run('git', ['clean', '--quiet', '--force', '-d']);
 if (locked() !== before) run('npm', ['ci', '--no-audit', '--no-fund', '--silent']);
-const frozen = path.join(top, number), page = path.join(root, 'dist/page'), sheet = path.join(top, `sheet-${number}`);
+const frozen = path.join(top, number), page = path.join(root, 'dist/page'), lab = path.join(root, 'dist/lab'), sheet = path.join(top, `sheet-${number}`);
 for (const old of [frozen, page, sheet]) rmSync(old, { recursive: true, force: true });
 console.log(`${number} from ${commit.slice(0, 9)}, ${news.length} new`);
 // The game shows the number at its foot and writes it into every save.
@@ -60,6 +60,10 @@ const index = readFileSync(path.join(page, 'index.html'), 'utf8');
 // The address of a private page takes no question mark, only a name behind a #, so #rules and #plain open what ?rules and ?plain open.
 const doors = "const door = location.hash.slice(1); if (/^(?:rules|plain)$/.test(door)) history.replaceState(null, '', `?${door}&${location.search.slice(1)}#${door}`); addEventListener('hashchange', () => location.reload());";
 writeFileSync(path.join(page, 'index.html'), index.replace('</title>', `</title>\n    <meta name="claude:search" content="${about}" />\n    <script>${doors}</script>`));
+// The Lab has a private page of its own.
+run('npx', ['vite', 'build', 'apps/lab', '--bypass-lock', '--emptyOutDir', '--logLevel=error', `--outDir=${lab}`]);
+const aboutLab = 'The Lab of a strategy game that is being built. Pick a personality code of the sixteen-type kind, and one invented person with that code answers twelve situations: a rebuke, a gift, an order full of gaps, an open camp. Two people can stand side by side, and every scene can be marked as ringing true or false. A long, quiet page of text with sewn faces, like a reader\'s proof.';
+writeFileSync(path.join(lab, 'index.html'), readFileSync(path.join(lab, 'index.html'), 'utf8').replace('</title>', `</title>\n    <meta name="claude:search" content="${aboutLab}" />`));
 
 // ------------------------------------------------------------------ the comparison sheet
 
@@ -89,8 +93,7 @@ console.log(`
 Released ${number}.
   to play     ${path.resolve(to)}
   the sheet   ${path.join(shared, 'sheet', number)}
-  the page    publish_files with mode "replace" and the slug in ${path.join(shared, 'page.json')}. These files, each under its path below ${page}:
-${readdirSync(page, { recursive: true }).filter((n) => statSync(path.join(page, n)).isFile()).map((n) => `                ${n}`).join('\n')}`);
+  two pages   publish_files with mode "replace" and the slugs in ${path.join(shared, 'page.json')}, the game from ${page} and the Lab from ${lab}, each file under its path below that folder`);
 for (const line of news) console.log(`  new: ${line}`);
 
 function stop(why) {
