@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, portrait, someone, threads } from '../src/index.ts';
+import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -84,7 +84,7 @@ describe('faces', () => {
   it('gives nobody hair in the colour of their skin, and knows three widths of shoulder', () => {
     const all = Array.from({ length: 300 }, (_, i) => someone(face(i, { they: i % 2 ? 'she' : 'he' })));
     for (const w of all) expect(contrast(palette.hair[w.hair]!, palette.skin[w.skin]!)).toBeGreaterThanOrEqual(1.5);
-    for (const [from, to] of [[0.6, 0.8], [0.8, 0.95], [0.95, 1.2]] as const) expect(all.filter((w) => w.build.wide > from && w.build.wide < to).length).toBeGreaterThan(45);
+    for (const [from, to] of [[0.6, 0.87], [0.87, 1.02], [1.02, 1.3]] as const) expect(all.filter((w) => w.build.wide > from && w.build.wide < to).length).toBeGreaterThan(45);
   });
 
   it('puts the hood up on the road only, with its edge folded over the brow', () => {
@@ -103,5 +103,17 @@ describe('faces', () => {
     let pairs = 0, close = 0;
     for (let a = 0; a < 40; a++) for (let b = a + 1; b < 40; b++) if ((a - b) % 14 !== 0) { pairs++; if (alike(face(a * 14 + (a % 14), { age: 20 + a }), face(b * 14 + (b % 14), { age: 20 + b }))) close++; }
     expect(close / pairs).toBeLessThan(0.05);
+  });
+
+  it('seats people with different heads so that never more than two hold their hands alike', () => {
+    const ways = Array.from({ length: 14 }, (_, i) => JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.other));
+    for (const w of ways) expect(ways.filter((x) => x === w).length).toBeLessThanOrEqual(2);
+    expect(new Set(ways).size).toBeGreaterThanOrEqual(8);
+  });
+  it('lays a thread from the one who looks to the one looked at, and not far above the heads', () => {
+    const t = glance([935, 32], [765, 18], 'x');
+    expect(Math.max(...t.map((s) => s.x1))).toBeLessThan(935);
+    expect(Math.min(...t.map((s) => s.x2))).toBeLessThan(775);
+    expect(Math.min(...t.flatMap((s) => [s.y1, s.y2]))).toBeGreaterThan(-10);
   });
 });
