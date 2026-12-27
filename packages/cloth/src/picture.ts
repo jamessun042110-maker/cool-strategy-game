@@ -5,7 +5,8 @@
  * in the order in which they are sewn, each point being where the feet are:
  *   `cast-1.gives`, `cast-2.kneels.left`   the first and the second of `Picture.cast`, in a pose of content/motifs/body
  *   `crowd-1.walks`                        somebody nobody named
- *   `put-1.gate-open`, `put-2.sack.left`   a thing of content/motifs/thing, as large as it is beside a person
+ *   `cast-1.sits.small`                    a child; `left` and `small` go in any order
+ *   `put-1.gate-open`, `put-2.sack.left`   a thing of content/motifs/thing, as large as it is beside a person. If there is a second drawing of it, `<thing>-b`, the deed decides which
  *   `person`                               how tall a grown person is, in thousandths of the picture; 620 if it is not said
  */
 import type { Motif, Picture } from '@holds/contracts';
@@ -48,6 +49,7 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   }
   const words = plan.words ? caption(p.caption.text, plan.words, plan.scrap[2] - plan.words[0], 'bone') : [];
   draw(g, words);
+  if (plan.words && p.caption.key.endsWith('.unpicked')) unpicked(g, plan.words, dyeOf(how.ground ?? 'ox-red'), key);
   if (p.margin) draw(g, childish(p.margin, beside(plan, words), key));
 }
 
@@ -130,18 +132,18 @@ export function scene(p: Picture, plan: Plan = large, dress: PictureHow['dress']
   const drawn = (l: Looks): Looks => (p.loose ? ({ ...l, ink: shade(palette.birch, -45) } as Looks) : l);
   const all = sew(m, at, drawn(guessed('ground')), key);
   for (const [name, point] of Object.entries(m.anchors)) {
-    const [who, what, turned] = name.split('.') as [string, string?, string?], [kind, n] = who.split('-') as [string, string?], more = { yarn: plan.yarn, loose: p.loose, ...(turned === 'left' && { mirrored: true }) };
+    const [who, what, ...how] = name.split('.') as [string, ...string[]], [kind, n] = who.split('-') as [string, string?], more = { yarn: plan.yarn, loose: p.loose, ...(how.includes('left') && { mirrored: true }) };
     if (!what || !n) continue;
     const foot = put(point), i = Number(n) - 1;
     if (kind === 'put') {
-      const thing = motif(`thing.${what}`), size = (grown * (thing.anchors['size']?.[0] ?? 500)) / 1000 / tall(thing), [fx, fy] = place({ x: 0, y: 0, size, ...more })(thing.anchors['foot']!);
+      const twin = motifs.get(`thing.${what}-b`), thing = twin && hash(`${key} ${name} which`) % 2 ? twin : motif(`thing.${what}`), size = (grown * (thing.anchors['size']?.[0] ?? 500)) / 1000 / tall(thing), [fx, fy] = place({ x: 0, y: 0, size, ...more })(thing.anchors['foot']!);
       all.push(...sew(thing, { x: foot[0] - fx, y: foot[1] - fy, size, ...more }, drawn(guessed(p.cast[0] ?? 'ground')), `${key} ${name}`));
       continue;
     }
     const id = kind === 'cast' ? p.cast[i] : `${key} ${name}`;
     if (!id) continue;
     // The old woman makes those she likes a tenth larger, and those she does not a fifth smaller.
-    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1), l = drawn(looks(id));
+    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1) * (how.includes('small') ? 0.66 : 1), l = drawn(looks(id));
     all.push(...figure(what, foot, size, what === 'lies' ? { ...l, head: 'asleep' } : kind === 'cast' ? l : { ...l, 'cloth-a': shade(palette[(['clay', 'birch', 'bone'] as const)[hash(id) % 3]!], -30) }, `${key} ${name}`, more));
   }
   return all;
@@ -211,6 +213,12 @@ export const width = (text: string, high: number): number => [...text].reduce((w
 function caption(text: string, [x, y]: Point, room: number, thread: string): Stitch[] {
   const all = lines(text), high = Math.min(22, ...all.map((l) => (22 * room) / Math.max(1, width(l, 22))));
   return all.flatMap((l, i) => letters(l, [x, y + i * 33], high, thread, `caption ${l}`));
+}
+/** Somebody has taken the words out again. The holes stay, and nobody can read them. */
+function unpicked(g: Canvas2D, [x, y]: Point, ground: string, key: string): void {
+  const h = hand(`gone ${key}`), any = (n: number): string => Array.from({ length: n }, () => 'NEAHROTSIMDL'[Math.floor(h() * 12)]!).join('');
+  const all = Array.from({ length: h() < 0.5 ? 2 : 3 }, (_, i) => letters([any(3 + Math.floor(h() * 3)), any(4 + Math.floor(h() * 4)), any(2 + Math.floor(h() * 3))].join(' '), [x, y + i * 33], 20, 'bone', `gone ${i}`)).flat();
+  punch(g, all.filter(() => h() < 0.62).map((s): Point => [s.x1 + about(h, 1.5), s.y1 + about(h, 1.5)]), ground);
 }
 
 // ------------------------------------------------------------------ the cloth of the hem

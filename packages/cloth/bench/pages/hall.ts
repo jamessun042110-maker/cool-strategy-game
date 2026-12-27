@@ -15,6 +15,6 @@ export const page: Page = {
       draw(c.getContext('2d')!, figure('stands', [way.x, way.y], way.h * 0.72, { head: 'hood', dress: 'cloak', 'cloth-a': dark, 'cloth-b': dark, skin: dark, hair: dark, ink: rim, bone: dark, clay: dark } as Looks, 'waits', { yarn: 0.85 * way.w / 70, mirrored: true }));
     }
     drawBoard(put(20, 480), { w: 1200, h: 90 }, { places: [0.1, 0.3, 0.5, 0.7, 0.9] });
-    drawBoard(put(20, 610), { w: 1200, h: 90 }, { places: [0.2, 0.42, 0.78] });
+    drawBoard(put(20, 610), { w: 1200, h: 90 }, { places: [0.2, 0.42, 0.78], gone: [0.62] });
   },
 };
