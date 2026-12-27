@@ -9,7 +9,7 @@
   {"key":"caption.short-measure.fond","text":"{a} LOOKED IN EVERY JAR AT HOME FIRST.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.fond","text":"{a} WOULD NOT SIT DOWN TO EAT.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.fond.again","text":"THIS TIME {a} CAME IN BY THE FRONT GATE.","when":{},"slots":["a"]},
-  {"key":"caption.short-measure.sour","text":"{b} HAD ALREADY TOLD THE COOK A NUMBER.","when":{},"slots":["b"]},
+  {"key":"caption.short-measure.sour","text":"THE COOK HAD ALREADY BEEN TOLD A NUMBER.","when":{},"slots":[]},
   {"key":"caption.short-measure.sour.you","text":"{a} HAD SUPPER AS USUAL.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.sour.again","text":"LAST TIME TOO, {a} BLAMED THE ROAD.","when":{},"slots":["a"]}
 ]

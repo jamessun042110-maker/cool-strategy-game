@@ -9,8 +9,8 @@
   ],
   "anchors": {
     "person": [540, 0],
-    "crowd-1.sits": [60, 822],
+    "crowd-1.sits": [80, 822],
     "cast-2.carries": [480, 820],
-    "cast-1.walks": [905, 790]
+    "cast-1.walks": [880, 792]
   }
 }

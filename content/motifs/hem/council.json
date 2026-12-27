@@ -9,7 +9,7 @@
   "anchors": {
     "person": [520, 0],
     "cast-1.sits": [215, 610],
-    "cast-2.sits.left": [655, 915],
-    "cast-3.sits.left": [935, 910]
+    "cast-2.sits.left": [640, 915],
+    "cast-3.sits.left": [915, 910]
   }
 }
