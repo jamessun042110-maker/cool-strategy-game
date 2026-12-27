@@ -2,7 +2,7 @@
 import type { Int, LineKey, SociType, VoiceLine } from '@holds/contracts';
 
 /** `id` is what gets recorded: the key and a hash of the words, so it stays the same when other lines come and go. */
-export interface Member { id: string; line: VoiceLine; words: Int; opens: string }
+export interface Member { id: string; line: VoiceLine; words: Int; opens: string; mine: readonly string[] }
 export interface Lines {
   /** Only the members of exactly this key. */
   of(family: LineKey): readonly Member[];
@@ -13,7 +13,7 @@ export function index(all: readonly VoiceLine[]): Lines {
   const families = new Map<LineKey, Member[]>();
   const ids = new Map<string, Member>();
   for (const line of all) {
-    const member: Member = { id: `${line.key}#${hash(line.text).toString(36)}`, line, words: count(line.text), opens: opening(line.text) };
+    const member: Member = { id: `${line.key}#${hash(line.text).toString(36)}`, line, words: count(line.text), opens: opening(line.text), mine: relations(line.text) };
     const family = families.get(line.key);
     if (family) family.push(member);
     else families.set(line.key, [member]);
@@ -24,9 +24,11 @@ export function index(all: readonly VoiceLine[]): Lines {
 
 /**
  * `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. `sentence.F5.bad` keeps what it ends on: `sentence.F.bad`,
- * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`.
+ * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`. An answer to a question, `.ask`, has no wider
+ * family: "I'll see to it" is no answer to "How did he drown?".
  */
 export function wider(family: LineKey): LineKey[] {
+  if (QUESTION.test(family)) return [family];
   const [first = '', ...rest] = family.split('.'), all: LineKey[] = [];
   const end = /^(?:good|bad)$/.test(rest.at(-1) ?? '') ? [rest.pop() as string] : [];
   while (rest.length > 0) {
@@ -38,6 +40,7 @@ export function wider(family: LineKey): LineKey[] {
   if (ANY.test(first) && family !== first + '.any') all.push(first + '.any');
   return all;
 }
+const QUESTION = /^answer\.(?!leaves\.)[a-z-]+\.ask$/;
 const ANY = /^(?:tell|done|bent|say)$/;
 
 /** Whole numbers only, the same in Node and in every browser. */
@@ -61,3 +64,12 @@ export function typeOf(reachesFor: readonly string[]): SociType | null {
   return first.length < 2 ? null : (Object.keys(ROWS) as SociType[]).find((t) => ROWS[t].startsWith(first)) ?? null;
 }
 export const placeOf = (type: SociType | null, fn: string): Int | null => (type ? ROWS[type].indexOf(fn) + 1 : null);
+
+/** Whom of their own somebody mentions, as `sibling.m`. Such a line is only for people of whom the game does not know better. */
+export function relations(text: string): string[] {
+  return [...text.toLowerCase().matchAll(/\bmy (?:[a-z]+ )?(brother|sister|mother|father|son|boy|daughter|girl|children|child|wife|husband)s?\b/g)].flatMap((m) => KIN[m[1] as string] ?? []);
+}
+const KIN: Record<string, string[]> = {
+  brother: ['sibling.m'], sister: ['sibling.f'], mother: ['parent.f'], father: ['parent.m'], son: ['child.m'], boy: ['child.m'], daughter: ['child.f'], girl: ['child.f'],
+  child: ['child.m', 'child.f'], children: ['child.m', 'child.f'], wife: ['spouse.f'], husband: ['spouse.m'],
+};

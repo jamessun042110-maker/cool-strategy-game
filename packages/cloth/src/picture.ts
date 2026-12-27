@@ -10,12 +10,12 @@
  */
 import type { Motif, Picture } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
-import { cord, draw, felt, punch, within, type Canvas2D } from './draw.ts';
+import { cord, draw, felt, punch, within, type Canvas2D, sized } from './draw.ts';
 import { motif, motifs } from './motifs.ts';
-import { box, type Point } from './path.ts';
+import type { Point } from './path.ts';
 import { fade, isGround, palette, rulers, shade } from './palette.ts';
-import { figure, type Looks } from './people.ts';
-import { place, sew, stem, type Stitch } from './sew.ts';
+import { dresses, figure, type Looks } from './people.ts';
+import { basting, place, sew, stem, type Roles, type Stitch } from './sew.ts';
 import { compositions } from './stand-in.ts';
 import { lie, weave } from './weave.ts';
 
@@ -51,27 +51,30 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   if (p.margin) draw(g, childish(p.margin, beside(plan, words), key));
 }
 
-function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }, ratio = globalThis.devicePixelRatio ?? 1): CanvasRenderingContext2D {
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
-  canvas.style.width = `${w}px`;
-  canvas.style.height = `${h}px`;
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return g;
-}
 const dyeOf = (ground: string): string => palette[isGround(ground) ? ground : 'ox-red'];
 
 // ------------------------------------------------------------------ the scrap
 
-/** What a piece of cloth was before. The first that fits counts. All are paler or duller than the threads that lie on them. */
+/** What a piece of cloth was before. The first that fits counts. All are darker than what is sewn on them, and bone can be read on each. */
 const STUFF: [RegExp, string][] = [
-  [/sail|linen|sheet|shroud|shirt|bandage/, palette.bone], [/sack|barn|grain|bag|tent/, shade(palette.birch, -12)], [/kiln|apron|leather|saddle|hide|boot/, shade(palette.clay, 22)],
-  [/cloak|mantle|coat|blanket|hood/, fade(palette.sky, palette.grey, 42)], [/wedding|feast|table|curtain/, shade(palette.shell, -14)],
+  [/sail|linen|sheet|shroud|bandage/, shade(palette.clay, -112)], [/sack|barn|grain|bag|tent/, palette.grey], [/kiln|apron|leather|saddle|hide|boot/, fade(palette.rose, palette.oak, 58)],
+  [/cloak|mantle|coat|blanket|hood/, fade(palette['deep-woad'], palette.oak, 24)], [/wedding|feast|table|curtain/, fade(palette.mallow, palette.plum, 58)],
 ];
-const stuffOf = (scrap: string): string => STUFF.find(([r]) => r.test(scrap))?.[1] ?? [palette.birch, shade(palette.bone, -14), shade(palette.clay, 30)][hash(scrap) % 3]!;
+const stuffOf = (scrap: string): string => STUFF.find(([r]) => r.test(scrap))?.[1] ?? [palette.grey, shade(palette.clay, -112), fade(palette.leaf, palette.alder, 62)][hash(scrap) % 3]!;
 
-/** Nobody cut it straight. One corner may be torn, and there may be a darn in it. It is held by stitches over the edge. */
+/** How wide the scraps of a hem are: 104 px on average, or whatever is asked for, and no two neighbours alike. */
+export function pictureWidths(hem: readonly Pick<Picture, 'at' | 'shows'>[], average = 104): number[] {
+  const steps = [0.81, 0.9, 0.97, 1.05, 1.12, 1.19];
+  let last = -9;
+  return hem.map((p) => {
+    let i = hash(`wide ${p.at} ${p.shows}`) % steps.length;
+    if (Math.abs(i - last) < 2) i = (i + 3) % steps.length;
+    last = i;
+    return Math.round(average * steps[i]!);
+  });
+}
+
+/** Nobody cut it straight. One corner may be torn. It is held by stitches over the edge. */
 function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number): void {
   const h = hand(`scrap ${key}`), [left, top, right, bottom] = plan.scrap, by = plan.unit / 104, dye = stuffOf(what), edge: Point[] = [];
   const corners: Point[] = [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => [x! + h() * 4 * by * (x === left ? 1 : -1), y! + h() * 4 * by * (y === top ? 1 : -1)]);
@@ -87,13 +90,8 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
   felt(g, edge.map(([x, y]): Point => [x + 0.7 * by, y + 0.9 * by]), shade(dye, -120));
   felt(g, edge, dye);
   within(g, edge, () => lie(g, weave(g, dye, scale), dye, { left, top, right, bottom }, scale));
-  const { left: l, top: t } = box([{ points: edge, closed: true }]);
-  if (h() < 0.5) {
-    const x = l + (0.1 + h() * 0.72) * (right - l), y = t + (0.07 + h() * 0.13) * (bottom - t), wide = (3 + h() * 5) * by, n = 3 + Math.floor(h() * 5), slope = about(h, 0.5);
-    for (let i = 0; i < n; i++) draw(g, stem([[x + i * 1.3 * by, y + about(h, by)], [x + (i * 1.3 + slope * 3) * by, y + wide + about(h, by)]], 0.55 * by, shade(dye, -30), `darn ${key} ${i}`));
-  }
   // Over the edge, one after another, and never quite as far apart as the last.
-  const whip: Stitch[] = [], track = [...edge, edge[0]!], thread = h() < 0.5 ? palette.oak : shade(dye, -90), n = Math.round(track.length * 1.15);
+  const whip: Stitch[] = [], track = [...edge, edge[0]!], thread = h() < 0.5 ? palette.bone : shade(palette.clay, 20), n = Math.round(track.length * 1.15);
   for (let i = 0; i < n; i++) {
     const at = ((i + about(h, 0.18) + 0.5) / n) * (track.length - 1), k = Math.min(track.length - 2, Math.max(0, Math.floor(at))), a = track[k]!, b = track[k + 1]!, d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     const x = a[0] + (b[0] - a[0]) * (at - k), y = a[1] + (b[1] - a[1]) * (at - k), nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, tx = (b[0] - a[0]) / d, ty = (b[1] - a[1]) / d, long = (3.1 + about(h, 0.6)) * Math.sqrt(by);
@@ -109,33 +107,42 @@ const HEADS = ['short', 'long', 'knot', 'beard', 'hood', 'band', 'bald', 'wrap']
 function guessed(id: string): Looks {
   const pick = <T>(from: readonly T[], what: string): T => from[hash(`${id} ${what}`) % from.length]!;
   return {
-    head: pick(HEADS, 'head'), 'cloth-a': pick([...rulers.slice(1), 'rose', 'deep-woad', 'leaf'], 'coat'), 'cloth-b': pick(['clay', 'bone', 'oak', 'grey'], 'under'),
+    head: pick(HEADS, 'head'), dress: pick(dresses, 'dress'), 'cloth-a': palette[pick([...rulers.slice(1), 'rose', 'sky', 'leaf', 'birch'] as const, 'coat')], 'cloth-b': palette[pick(['clay', 'bone', 'birch', 'rose'] as const, 'under')],
     skin: pick(palette.skin, 'skin'), hair: pick(palette.hair, 'hair'), owner: 'saffron', mark: 'bone',
   };
 }
 /** The leader wears saffron and is seen from behind. Everybody has their back. */
-const YOU: Partial<Looks> = { head: 'back', 'cloth-a': 'saffron', 'cloth-b': 'clay' };
+const YOU: Partial<Looks> = { head: 'back', dress: 'long', 'cloth-a': palette.saffron, 'cloth-b': palette.clay };
+/** Wool that was dyed at home: the same hue, a step greyer and darker. */
+const quiet = (hex: string): string => shade(fade(hex, palette.grey, 26), -10);
 
 /** The stitches of a picture without its scrap, for whoever wants to paint it elsewhere. */
 export function scene(p: Picture, plan: Plan = large, dress: PictureHow['dress'] = undefined): Stitch[] {
   const key = `${p.at} ${p.shows}`, m: Motif = motifs.get(`hem.${p.shows}`) ?? compositions[p.shows] ?? row(p.cast.length);
   const at = { ...plan.scene, yarn: plan.yarn, loose: p.loose }, put = place(at), grown = ((m.anchors['person']?.[0] ?? 620) / 1000) * plan.scene.size;
-  const looks = (id: string): Looks => ({ ...guessed(id), ...(id === 'p:you' ? YOU : dress?.(id as Picture['cast'][number])) });
-  const all = sew(m, at, guessed('ground'), key);
+  // One bright garment says who matters: the leader, or else the first of them.
+  const first = p.cast.includes('p:you') ? 'p:you' : p.cast[0];
+  const looks = (id: string): Looks => {
+    const l: Looks = { ...guessed(id), ...(id === 'p:you' ? YOU : dress?.(id as Picture['cast'][number])) };
+    return id === first ? l : { ...l, 'cloth-a': quiet(l['cloth-a']!), 'cloth-b': quiet(l['cloth-b']!) };
+  };
+  // What is only basted has no dark edge to stand out by, so its outline is pale.
+  const drawn = (l: Looks): Looks => (p.loose ? ({ ...l, ink: shade(palette.birch, -45) } as Looks) : l);
+  const all = sew(m, at, drawn(guessed('ground')), key);
   for (const [name, point] of Object.entries(m.anchors)) {
     const [who, what, turned] = name.split('.') as [string, string?, string?], [kind, n] = who.split('-') as [string, string?], more = { yarn: plan.yarn, loose: p.loose, ...(turned === 'left' && { mirrored: true }) };
     if (!what || !n) continue;
     const foot = put(point), i = Number(n) - 1;
     if (kind === 'put') {
       const thing = motif(`thing.${what}`), size = (grown * (thing.anchors['size']?.[0] ?? 500)) / 1000 / tall(thing), [fx, fy] = place({ x: 0, y: 0, size, ...more })(thing.anchors['foot']!);
-      all.push(...sew(thing, { x: foot[0] - fx, y: foot[1] - fy, size, ...more }, guessed(p.cast[0] ?? 'ground'), `${key} ${name}`));
+      all.push(...sew(thing, { x: foot[0] - fx, y: foot[1] - fy, size, ...more }, drawn(guessed(p.cast[0] ?? 'ground')), `${key} ${name}`));
       continue;
     }
     const id = kind === 'cast' ? p.cast[i] : `${key} ${name}`;
     if (!id) continue;
     // The old woman makes those she likes a tenth larger, and those she does not a fifth smaller.
-    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1), l = looks(id);
-    all.push(...figure(what, foot, size, what === 'lies' ? { ...l, head: 'asleep' } : kind === 'cast' ? l : { ...l, 'cloth-a': (['grey', 'clay', 'birch'] as const)[hash(id) % 3]! }, `${key} ${name}`, more));
+    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1), l = drawn(looks(id));
+    all.push(...figure(what, foot, size, what === 'lies' ? { ...l, head: 'asleep' } : kind === 'cast' ? l : { ...l, 'cloth-a': shade(palette[(['clay', 'birch', 'bone'] as const)[hash(id) % 3]!], -30) }, `${key} ${name}`, more));
   }
   return all;
 }
@@ -167,7 +174,9 @@ function childish(what: string, at: Plan['margin'] & { yarn: number }, key: stri
   const m = motifs.get(`margin.${what.trim().toLowerCase().replace(/\s+/g, '-')}`);
   if (!m) return [];
   const h = hand(`child ${key}`), off = () => about(h, 0.6 * at.yarn);
-  return sew(m, { ...at, turn: about(h, 9) }, {}, `child ${key}`).map((s) => ({ ...s, x1: s.x1 + off(), y1: s.y1 + off(), x2: s.x2 + off(), y2: s.y2 + off() }));
+  // It lies on the dark cloth of the hem, so she has taken paler wool than the thing itself has.
+  const pale = { oak: 'clay', grey: 'birch', ink: shade(palette.clay, -60) } as Roles;
+  return sew(m, { ...at, turn: about(h, 9) }, pale, `child ${key}`).map((s) => ({ ...s, x1: s.x1 + off(), y1: s.y1 + off(), x2: s.x2 + off(), y2: s.y2 + off() }));
 }
 
 // ------------------------------------------------------------------ words
@@ -210,6 +219,21 @@ function caption(text: string, [x, y]: Point, room: number, thread: string): Sti
 export function drawCloth(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, ratio?: number): void {
   const g = sized(canvas, size, ratio), k = g.getTransform().a, dye = dyeOf(ground);
   lie(g, weave(g, dye, k), dye, { left: 0, top: 0, right: size.w, bottom: size.h }, k);
+}
+/** The long strip for the pictures: turned under and hemmed along the foot, a running thread along the top. `next` is the middle and the width of the picture that comes next: its place is basted already, and the needle waits there. */
+export function drawHem(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, how: { next?: { x: number; px: number }; ratio?: number; key?: string } = {}): void {
+  drawCloth(canvas, size, ground, how.ratio);
+  const g = canvas.getContext('2d')!, dye = dyeOf(ground), roll = hand(`hem ${how.key ?? ''}`), low = size.h - 11, run = (y: number, long: number, gap: number, w: number, thread: string): Stitch[] => {
+    const done: Stitch[] = [];
+    for (let x = -roll() * long; x < size.w; x += long + gap + about(roll, 1.2)) done.push({ x1: x, y1: y + about(roll, 0.7), x2: x + long + about(roll, 1), y2: y + about(roll, 0.7), w, thread });
+    return done;
+  };
+  felt(g, [[0, low], [size.w, low], [size.w, size.h], [0, size.h]], shade(dye, 10));
+  felt(g, [[0, low], [size.w, low], [size.w, low + 1.4], [0, low + 1.4]], shade(dye, -46));
+  draw(g, [...run(low + 5, 7, 7, 1.7, fade(palette.clay, dye, 25)), ...run(5, 11, 9, 1.7, fade(palette.clay, dye, 45))]);
+  if (!how.next) return;
+  const { x, px } = how.next, plan = planOf(px), k = px / plan.unit, [l, t, r, b] = plan.scrap, at = (px0: number, py: number): Point => [x - px / 2 + px0 * k, (size.h - 8 - pictureSize(px).h) / 2 + py * k];
+  draw(g, [...basting([at(l, t), at(r, t), at(r, b), at(l, b), at(l, t)], fade(palette.bone, dye, 35), 'next'), ...sew(motif('map.needle'), { x: at((l + r) / 2, 0)[0], y: at(0, (t + b) / 2)[1], size: px * 0.3, yarn: 0.8 }, {}, 'next needle')]);
 }
 /** Where an older copy of the reign was opened: a seam, 26 px wide, that somebody has unpicked. The cloth under it has not faded, and one end of the thread still hangs there. */
 export function drawSeam(canvas: HTMLCanvasElement, h: number, how: { ground?: string; ratio?: number; key?: string } = {}): void {

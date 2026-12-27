@@ -9,16 +9,20 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sizeOf } from './keep.ts';
 import { type Answer, type Ask, type Opening, keep } from './keeper.ts';
 
-const HELP = `./play open [--as name] [--size 1440x900] [--save file] [--still] [--frame]
-                          starts the game, 1280 x 720 unless you say otherwise. Again: closes the page and opens it anew
+const HELP = `./play open [--as name] [--size 1440x900@2] [--save file] [--still] [--frame]
+                          starts the game, in a window of its usual size. Again: closes the page and opens it anew
+                          --size: @2 or @1.25 behind it is how many dots of the screen make one point, as on a laptop
                           --save: begins from a saved copy   --still: without movement   --frame: inside another page
 ./play look               saves a picture of the screen and says where. Open the picture to see it
 ./play read [part]        prints what can be read, and everything that can be pressed, with a number. [part]: only that part of the page
 ./play click <number or "name">
                           clicks, and prints what changed. ./play click 400,300 clicks at a point of the picture
 ./play type "text"        types where the focus is
+./play type <number> "text"
+                          presses it first, and puts your words in place of what stood there
 ./play key <key> [times]  presses a key: Tab, Enter, Escape, ArrowDown, a, Shift+Tab
 ./play point <number or 400,300>
                           holds the mouse there without clicking
@@ -47,14 +51,13 @@ function tell(ask: Ask): Promise<Answer | null> {
 }
 
 function opening(words: string[]): Opening {
-  const o: Opening = { as: 'tester', size: [1280, 720], save: null, still: false, frame: false };
+  const o: Opening = { as: 'tester', size: null, save: null, still: false, frame: false };
   for (let i = 0; i < words.length; i++) {
     const [name, joined] = words[i]!.split(/=(.*)/s) as [string, string | undefined];
     const value = () => joined ?? words[++i] ?? stop(`${name} needs a value.`);
     if (name === '--as') o.as = value().replace(/[^\w-]+/g, '-').slice(0, 40) || 'tester';
     else if (name === '--size') {
-      const m = value().match(/^(\d{3,4})x(\d{3,4})$/i) ?? stop('Say the size like this: --size 1440x900');
-      o.size = [Number(m[1]), Number(m[2])];
+      o.size = sizeOf(value()) ?? stop('Say the size like this: --size 1440x900 or --size 1440x900@2');
     } else if (name === '--save') o.save = value();
     else if (name === '--still') o.still = true;
     else if (name === '--frame') o.frame = true;

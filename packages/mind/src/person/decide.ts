@@ -4,7 +4,7 @@ import { placeOf, reasons as doubles, weigh } from '../shs/rules.ts';
 import type { Weighed } from '../shs/table.ts';
 import { answered, brokenWord, carriesOn, keptAtCost, pricePaid } from '../past.ts';
 import {
-  bandsOf, cardOf, codeOf, DAY, holds, innerOf, isFact, leaderOf, openInjury, placeAt, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
+  bandsOf, cardOf, codeOf, DAY, distant, holds, innerOf, isFact, leaderOf, openInjury, placeAt, placeIn, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
 } from '../who.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
 import { couldGive, effects, flip, likes, nearer, outcome } from './goals.ts';
@@ -44,11 +44,12 @@ const loudestOf = (k: Kit, who: PersonId, f: Fact, s: S): Fn | null => {
 function hands(asked: Act, who: PersonId, s: S): [Int, Int] | null {
   const mine = powerOf(asked.by, s), theirs = powerOf(who, s), company = [asked.by, ...asked.to, ...asked.before];
   if (serves(who, asked.by, s) || asked.venue === 'letter') return null;
+  // Whom somebody has brought stands within call, also if the two go aside.
   let a = 1 + asked.before.filter((x) => serves(x, asked.by, s)).length, b = 1 + asked.before.filter((x) => x !== who && !serves(x, asked.by, s) && (powerOf(x, s) === theirs || cardOf(who, s).watches.includes(x))).length;
   const bands = s.slices.war.bands;
   for (const id in bands) {
-    const x = bands[id as `b:${string}`]!, here = typeof x.at === 'string' && x.at.includes('/') && x.at === asked.at;
-    if (!here && !(company.includes(x.captain) && whereIs(x.captain, s) !== null)) continue;
+    const x = bands[id as `b:${string}`]!, at = typeof x.at === 'string' ? x.at : null;
+    if (!at || !((at.includes('/') && at === asked.at) || (x.men >= 10 && company.includes(x.captain) && placeIn(at) === placeIn(asked.at)))) continue;
     if (x.captain === who || (x.of === theirs && theirs !== mine)) b += x.men; else if (x.captain === asked.by || x.of === mine) a += x.men;
   }
   return [a, b];
@@ -105,11 +106,12 @@ const sameDeed = (deed: Fact, asked: Act): boolean => {
   return !!say && !!asked.say && (say.aim === asked.say.aim || (say.about !== null && say.about === asked.say.about));
 };
 
-/** What would mend things: what was taken from them or theirs, or what they would settle for. */
+/** What would mend things: what was taken from them or theirs, or what they would settle for. If this very act gives that, then what they want most. */
 export function asksOf(who: PersonId, asked: Act, s: S): Goal[] {
   const card = cardOf(who, s), wound = openInjury(stanceOf(who, asked.by, s)), hurt = wound ? s.facts[wound] : undefined, circle = [who, ...card.caresFor];
   const taken = hurt ? outcome(hurt, s).filter((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who)) : [];
-  return [...taken.map(back), card.settlesFor];
+  const given = (g: Goal): boolean => nearer(g, asked.give), rest = taken.map(back).filter((g) => !given(g));
+  return given(card.settlesFor) ? [...rest, ...(given(card.want) ? [] : [card.want])] : [...rest, card.settlesFor];
 }
 const back = (g: Goal): Goal => (g.that === 'loses' ? { ...g, that: 'gets' } : g.that === 'is-away' ? { ...g, that: 'returns' } : flip(g));
 
@@ -123,6 +125,8 @@ function cannot(who: PersonId, asked: Act, s: S): boolean {
   return !!store && holds(asked.by, s).some((p) => p.id === store.id) && (['grain', 'silver'] as const).some((x) => (needs[x] ?? 0) > store.stock[x]);
 }
 
+/** A plain question, or a visit. It costs nobody anything, so whoever has nothing against you answers. */
+const merelyTalk = (asked: Act): boolean => asked.verb === 'see' || (asked.verb === 'ask' && !asked.say && asked.want.length === 0);
 /** An errand of less than a day for the household, or for whoever gave them their post. */
 function errand(who: PersonId, asked: Act, s: S): boolean {
   if (asked.verb !== 'order' && asked.verb !== 'ask') return false;
@@ -130,10 +134,17 @@ function errand(who: PersonId, asked: Act, s: S): boolean {
   const long = asked.say?.by ? asked.say.by - s.slices.time.now > DAY && far : far;
   return !long && (serves(who, asked.by, s) || (asked.by === leaderOf(s) && s.slices.court.people[who]?.home === s.slices.court.people[asked.by]?.home && !!s.slices.court.people[who]?.home.includes('/')));
 }
-export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, aim: Aim | undefined, s: S): boolean {
+/** Called by a ruler to whom something holds them. */
+function bound(k: Kit, who: PersonId, asked: Act, s: S): boolean {
+  if (asked.verb !== 'call') return false;
+  const to = Object.values(s.slices.rivals.powers).find((p) => p.head === asked.by)?.id;
+  return !!to && k.ask.mind.hold(who, to, k.ask.land.ties(who, to, s), k.ask.land.burdens(who, to, s), k.ask.land.doors(who, s), [], s).margin >= 1;
+}
+/** Whether this is their work anyway: that of their post, or of a captain for whoever they ride for. */
+export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, by: PersonId, aim: Aim | undefined, s: S): boolean {
   if (!aim) return false;
   const jobs = postsOf(who, s).map((p) => p.job);
-  return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, leaderOf(s), s));
+  return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, by, s));
 }
 
 /** Rung 1 and 2 say it. Before others, or in a letter, 2 is not enough. */
@@ -143,8 +154,9 @@ function answersAsk(k: Kit, who: PersonId, asked: Act, s: S): Decision | null {
   const alone = asked.venue !== 'letter' && asked.before.every((x) => x === asked.by || x === who) && asked.to.length === 1;
   const kept = (s.slices.mind.silences[who] ?? []).filter((x) => x.about === asked.by && concerns(s.facts[x.fact], about)).sort((a, b) => a.rung - b.rung)[0];
   if (!kept && !isFact(about)) return null;
+  const rung = kept && Math.max(kept.rung, asked.by === leaderOf(s) && distant(who, s) ? 2 : 1);
   const why = reason(who, kept ? KEPT[kept.because] : 'order', kept ? -1 : 1, kept?.fact ?? (isFact(about) ? about : null), s);
-  if (!kept || kept.rung === 1 || (kept.rung === 2 && alone)) return { by: who, about: asked, does: 'as-you-would', asksFor: null, hides: null, because: [why] };
+  if (!kept || rung === 1 || (rung === 2 && alone)) return { by: who, about: asked, does: 'as-you-would', asksFor: null, hides: null, because: [why] };
   return { by: who, about: asked, does: kept.rung === 4 ? 'says-yes-does-little' : 'stalls', asksFor: null, hides: kept, because: [{ ...why, line: `quiet.${kept.because}.${kept.because === 'kindness' ? subject(s.facts[kept.fact])[0] : why.fn ?? 'L'}` }] };
 }
 const KEPT: Record<Silence['because'], Reason['kind']> = { fear: 'fear', kindness: 'manner', protecting: 'hurts-loved', self: 'cannot', purpose: 'want', ordered: 'order' };
@@ -168,7 +180,7 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const { double } = doubles(code, card.rolls.pro, card.rolls.con), w = weigh(kinds, { double }, lands.step, load, place);
   const weighed = on.map((r, i) => ({ ...r, weight: w.parts[i]!.weight })), caps = (kinds.includes('fear') ? 1 : 0) + (kinds.includes('hurts-loved') ? 1 : 0);
   const plus = (parts: readonly Reason[], manner: Int): Int => { const n = parts.reduce((x, r) => x + r.weight, manner); return caps ? Math.min(n, 2 - caps) : n; };
-  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.say?.aim, s), near = errand(who, asked, s);
+  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.by, asked.say?.aim, s), near = errand(who, asked, s) || bound(k, who, asked, s) || merelyTalk(asked);
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
   let does = doesAt(sum);
   if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
@@ -186,7 +198,10 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
 function outcomeOf(k: Kit, who: PersonId, asked: Act, sum: Int, theirs: boolean, s: S): Decision['does'] {
   if (sum >= 2) return 'as-you-would';
   if (sum === 1) return 'own-way';
-  if (sum === 0) return theirs ? 'usual' : asksOf(who, asked, s).some((g) => couldGive(asked.by, g, s)) ? 'asks-for' : 'stalls';
+  if (sum === 0) {
+    const asks = theirs ? [] : asksOf(who, asked, s);
+    return theirs ? 'usual' : asks.length === 0 ? 'own-way' : asks.some((g) => couldGive(asked.by, g, s)) ? 'asks-for' : 'stalls';
+  }
   const card = cardOf(who, s), courage = s.slices.court.people[who]!.courage, free = card.elsewhere.length > 0;
   let does: Decision['does'] = free || courage >= 3 ? 'refuses' : 'says-yes-does-little';
   if (card.watches.some((x) => x !== asked.by && (likes(x, asked.by, s) < 0 || openInjury(stanceOf(x, asked.by, s)) !== null))) does = 'stalls';

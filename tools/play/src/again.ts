@@ -24,7 +24,8 @@ export interface PlayReport {
   tester: string;
   build: string;
   commit: string | null;
-  size: [number, number];
+  /** Width, height, and the dots of the screen for each point. The third is missing in reports before 27 December. */
+  size: [number, number, number?];
   still: boolean;
   frame: boolean;
   at: string;
@@ -35,7 +36,7 @@ export interface PlayReport {
   save?: string | null;
   /** Why the page could not be asked. */
   stuck?: string | null;
-  commands: { cmd: string; words: string[]; name?: string }[];
+  commands: { cmd: string; words: string[]; name?: string; state?: string | null }[];
   page: PageReport | null;
   why: string | null;
 }

@@ -10,24 +10,34 @@ import type { Telling } from './know.ts';
 import { hash, index } from './lines.ts';
 import type { Member } from './lines.ts';
 import { phraseWith } from './phrase.ts';
+import { speechWith } from './speech.ts';
 import { fill } from './words.ts';
 import type { Slots } from './words.ts';
 
 export { phraser } from './phrase.ts';
+export { speaker } from './speech.ts';
+export type { Piece, Speech, Spoken } from './speech.ts';
 
-const MONTH = 43200, KEPT = 60;
+const DAY = 1440, MONTH = 43200, KEPT = 60;
+/** With this many more of one kind of manner than of the other, a council of five to seven can feel it. */
+const FELT = 3;
+/** What the leader said has no family, only words. */
+const OWN = 'own';
+/** Done, and not said. */
+const DEEDS: ReadonlySet<string> = new Set(['go', 'wait', 'see', 'seat', 'stand', 'ride', 'send-rider', 'loose', 'break-off']);
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
 const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
 
 export const make: Make<'voice'> = (kit: Kit) => {
-  const lines = index(kit.content.lines), know = knows(lines, () => kit.ask);
+  const lines = index(kit.content.lines), know = knows(lines, () => kit.ask), speech = speechWith(lines);
 
   /** Everything the choice looks at, for one thing somebody says. */
   function speaks(t: Telling, s: Readonly<State>): Speaks {
     const person = t.who ? s.slices.court.people[t.who] : undefined;
     return {
       manner: t.who ? kit.ask.mind.manner(t.who, t.venue, s, t.to) : null, venue: t.venue, people: person?.people ?? null,
-      reason: t.reason, did: know.did(t.fact), slots: know.slots(t, s),
+      reason: t.reason, did: know.did(t.fact, t.who), slots: know.slots(t, s),
+      kin: person?.kin.map((k) => `${k.as}.${s.slices.court.people[k.who]?.sex ?? 'f'}`) ?? [],
     };
   }
 
@@ -89,6 +99,24 @@ export const make: Make<'voice'> = (kit: Kit) => {
       default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
     }
   }
+  /** The leader's own words stand among what was said, whole, in the words of that day. */
+  function own(h: Heard, c: Ctx<'voice'>): void {
+    const f = c.s.facts[h.fact], { leader } = c.s.slices.court, act = f?.act;
+    if (!f || !act || h.from !== null || f.by !== leader || act.by !== leader || DEEDS.has(act.verb) || c.mine.said.some((x) => x.fact === f.id && x.who === leader)) return;
+    const text = speech(know.eyes(leader, act.to.length === 1 ? act.to[0] as PersonId : null, c.s), act).map((x) => x.text).join('');
+    c.mine.said.push({ at: c.s.slices.time.now, who: leader, key: OWN, slots: { text }, fact: f.id, because: null });
+  }
+  /** The first time in a reign that the mixture of a council can be felt, somebody who sits there says so, after somebody else has spoken. */
+  function room(h: Heard, c: Ctx<'voice'>): void {
+    const { s } = c, f = s.facts[h.fact], m = s.slices.affairs.meeting, { leader } = s.slices.court;
+    if (!f || f.kind !== 'answered' || m?.venue !== 'hall') return;
+    const seats = m.who.filter((p) => p !== leader), said = new Set(c.mine.said.flatMap((x) => x.key.split('#')[0] ?? []));
+    if (seats.length < 5 || c.mine.said.some((x) => x.key.startsWith('room.') && s.slices.time.now - x.at < DAY)) return;
+    const is = kit.ask.mind.room(seats, s), side = (n: Int): string => (n > 0 ? 'high' : 'low');
+    const of = (['heat', 'closure', 'hearing'] as const).filter((k) => Math.abs(is[k]) >= FELT).sort((a, b) => Math.abs(is[b]) - Math.abs(is[a])).map((k) => `room.${k}.${side(is[k])}`).find((key) => !said.has(key));
+    const who = seats.filter((p) => p !== f.by);
+    if (of) speak(c, { who: c.dice.pick(who, 'room', f.id), to: leader, venue: 'hall', fact: null, asked: null, asksFor: null, reason: null }, of, f, null);
+  }
   /** Somebody who dodges or denies does not name what they are hiding as their reason. */
   function aloud(who: PersonId | null, leader: PersonId, reason: Reason | null, s: Readonly<State>): Reason | null {
     const silent = who && reason?.fact && s.slices.mind.silences[who]?.some((x) => x.fact === reason.fact && x.about === leader && x.rung >= 3);
@@ -100,6 +128,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
    * about the speaker, so it is the same whenever it is asked for.
    */
   function text(said: Said, s: Readonly<State>): string {
+    if (said.key === OWN) return said.slots.text ?? '';
     if (said.key === 'why') return said.slots.why ? part(said.slots.why, 'why', said, s) : '';
     return said.key.split('+').map((id, k) => part(id, String(k), said, s)).join(' ');
   }
@@ -127,7 +156,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
       hear: (_f, c) => nothing(c),
       /** News comes after every system has heard the fact, so Voice speaks about what the others have settled. */
       news(who, h, c) {
-        if (who === c.s.slices.court.leader) reaches(h, c);
+        if (who === c.s.slices.court.leader) { own(h, c); reaches(h, c); room(h, c); }
         return nothing(c);
       },
       see(who, c) {

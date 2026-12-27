@@ -51,11 +51,11 @@ All colours live in `packages/cloth/palette.json`. Contrast uses the WCAG formul
 | Sky | `#8DB9C9` | 6.45 | 5.54 | 6.06 | 6.66 | 8.38 | **text**, rivers |
 | Saffron | `#E0A62E` | 6.29 | 5.40 | 5.91 | 6.49 | 8.17 | **text**, you |
 | Shell | `#F0C4AE` | 8.60 | 7.38 | 8.08 | 8.87 | 11.17 | ruler |
-| Willow | `#C6DB86` | 9.03 | 7.75 | 8.49 | 9.32 | 11.73 | ruler |
-| Mallow | `#AE88C8` | 4.66 | 4.00 | 4.38 | 4.80 | 6.05 | ruler |
+| Willow | `#B5B37F` | 6.32 | 5.43 | 5.94 | 6.52 | 8.22 | ruler |
+| Mallow | `#A78DB0` | 4.61 | 3.95 | 4.33 | 4.75 | 5.99 | ruler |
 | Verdigris | `#549788` | 4.01 | 3.44 | 3.77 | 4.13 | 5.21 | ruler |
 | Clay | `#A98268` | 3.96 | 3.39 | 3.72 | 4.08 | 5.14 | ruler |
-| Leaf | `#8FA956` | 5.19 | 4.45 | 4.88 | 5.36 | 6.74 | fields, woods |
+| Leaf | `#8B9664` | 4.32 | 3.71 | 4.06 | 4.46 | 5.62 | fields, woods |
 | Rose | `#D9795D` | 4.45 | 3.82 | 4.18 | 4.59 | 5.79 | roofs, blood |
 | Deep woad | `#2C5872` | 1.79 | 1.53 | 1.68 | 1.84 | 2.32 | filling for sea |
 
@@ -63,7 +63,7 @@ All colours live in `packages/cloth/palette.json`. Contrast uses the WCAG formul
 - **Text on cloth or oak is bone, sky or saffron.** Shell and willow pass but belong to rulers. The other six fail 4.5 on at least one ground.
 - **A name lies on bare cloth,** or in bone on the sea (5.78). Bone on saffron is only 1.64. Anything sewn on a patch is outlined in ink (7.89 on saffron).
 - **Reading matter** is birch `#D8D5CC` with ink `#211A17` (11.68), ox-red (9.31), deep woad (5.21) or grey `#5E5650` (4.90).
-- The ruler threads and saffron stay at least 13.7 apart in normal, red-blind and green-blind sight (CIE 1976, computed). Leaf and rose fall to 3.0, so roofs and fields must differ in shape.
+- The ruler threads and saffron stay at least 13.7 apart in normal, red-blind and green-blind sight (CIE 1976, computed). Leaf and rose fall to 4.4, and sky and mallow to 9.1, so roofs, fields, rivers and a mallow holding must differ in shape as well.
 - **Colour never works alone.** Every ruler has a house mark in bone at the edge of each holding: bar, ring, fork, two dots, ladder, hook, cross-stitch, comb, arrowhead, split ring.
 - Skin: `#F0CDB4 #DDAE8C #C98F66 #B47A52 #A0694A #8C5A40 #7D4E38`. The darkest reaches 2.55 on oak, so faces are outlined in their own light shade (4.97 for the darkest). Hair: `#2A211E #5A3A28 #9A4F2C #CFA765 #A9A59B #E4DED2`, dark hair rimmed with `#756860` (3.30).
 - Two functions may compute a colour. `shade()` mixes in 35 per cent soot `#120E0D` for a dark stroke or 30 per cent cream `#FFF6E2` for a light one. `fade()` mixes in the ground.
@@ -268,16 +268,9 @@ The letter is the one the line was written for. By the ear in people.md, section
 
 **Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of. If two give the same answer, the row is rewritten.
 
-| People | Names | Manners and dress | Funny; rude | They argue whether |
-|---|---|---|---|---|
-| **River Towns**, settled | two beats, *-et -ke -oc*: Teske, Bannet | feed you, then ask. Felt hood, belted coat, apron even on judges | weighing a gift; refusing bread | whoever feeds a stranger answers for what he does |
-| **Salt Houses**, settled coast | three beats, *z* and *l*, open ending: Luzeme, Mezuli | the house's name before their own. Dyed coat, a knot in the belt for every voyage | inland people talking about weather; asking who has not come back | the orders of a drowned captain still stand |
-| **Immery**, settled hills | doubled consonants, *-er -ar -el*: Ossimer, Ennavar | the case first, then who they are. Mantle, a stripe for each case | surprise at a raid; interrupting the rememberer | the dead can be sued for ever |
-| **Walkers**, herds | one hard beat, then the parent's: Drusk of Tave, Skenn of Semma. Their *camps* have sentence names: Nearly There, Asks Twice | talk walking; sitting is serious. Layers, stamped felt boots | people who cannot tell their own beasts apart; walking behind somebody without speaking | a well belongs to whoever dug it |
-| **Low Boats**, marsh and river mouths | one beat and the boat: Pell of the Borrowed Oar | shout the cargo, then greet. Oiled cape, bare feet | owning a door; stepping over a net | a boat can be sold with its name |
-| **Twice-Housed**, summer pasture and winter valley | two open beats: Kemmu, Ilvu | other laws in each house. Coat reversed with the season | the same neighbours all year; winter business uphill | the dead belong uphill |
+River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
 
-**Customs** are `Usage` files. `Usage.rule` names a function in the `usages/` folder of the package that owns the hook: `tie` and `burden` are Land's, `call` War's, `vow` Court's, `decide` and `silence` Mind's. The first fifteen of forty follow. The five that also stand in [land-and-rivals.md](land-and-rivals.md), section 16, follow the effect given there. A people has at most one of the first three, and each party judges a vow by its own.
+**Customs** are `Usage` files. `Usage.rule` names a function in the `usages/` folder of the package that owns the hook: `tie` and `burden` are Land's, `call` War's, `vow` Court's, `decide` and `silence` Mind's. The first fifteen of forty follow, and [customs.md](../../content/world/customs.md) has them all. The five that also stand in [land-and-rivals.md](land-and-rivals.md), section 16, follow the effect given there. A people has at most one of the first three, and each party judges a vow by its own.
 
 | `rule` | Hook | How somebody tells you | Effect |
 |---|---|---|---|
@@ -288,7 +281,7 @@ The letter is the one the line was written for. By the ear in people.md, section
 | `first-hay` | `call` | "After the first cut." | a call before then gets an excuse, and nobody is injured |
 | `notice` | `burden` | "His letter says the eleventh, so have the children inside by the tenth." | a raid without notice is a burden in every place of that people |
 | `guest-stool` | `silence` | "Whoever sits there tonight can say what they did and walk out again." | one night a year its guest is on rung 1 for all they know |
-| `eaten-here` | `silence` | "He ate here, so he'll send word before he sends the horses." | whoever ate your bread this year keeps a plan against you at rung 2 at worst |
+| `eaten-here` | `silence` | "He ate here, so he'll send word before he sends the horses." | whoever had an evening at your table this year keeps a plan against you at rung 2 at worst. The others at that table owe you nothing |
 | `seven-names` | `decide` | "The silver went with my old name, but my brother is still dead." | every seventh year debts end; injuries stay |
 | `widows-year` | `tie` | "It's her post till the year is out." | Office outlives a dead post-holder by 360 days |
 | `dead-in-court` | `decide` | "They read the charge at his grave, and his son answered it." | once a year a judgement on you or on a dead person can mend an injury |
@@ -303,9 +296,9 @@ The letter is the one the line was written for. By the ear in people.md, section
 
 Upper Argument lies lower than Lower Argument, because that is what the argument was about. The pair is the one joke of a map. Captions use the name a place's own people use.
 
-**Omens.** One or two a year: a two-headed calf, a ring round the moon. An omen is a fact without a charge. Two people present read it in opposite ways, and anyone may use `name` on it, once. Only what people then do has effects.
+**Omens.** One or two a year: a two-headed calf, a ring round the moon. An omen is a fact without a charge. Two people present read it in opposite ways, and anyone may use `name` on it, once. Only what people then do has effects. A leader who names one as a reason to go, and fails in it within 90 days, has a year in which naming an omen does nothing. Otherwise it would always be right to say go. The sixteen stand in [omens.md](../../content/world/omens.md).
 
-**The nuisance.** One is dealt per campaign: a man who says he is the real Warden and has one honest witness, a collector for a king who is dead, a widow who stands at your gate every market day. It has a card, one true piece of knowledge, and six to nine appearances. Nothing schedules when it matters.
+**The nuisance.** One is dealt per campaign: a man who says he is the real Warden and has one honest witness, a collector for a king who is dead, a widow who stands at your gate every market day. It has a card, one true piece of knowledge, and six to nine appearances. Nothing schedules when it matters. The six stand in [nuisances.md](../../content/world/nuisances.md).
 
 **Loose stones** are `Stone` files, rare events set loose by conditions and never by dates: a mine giving out, a river about to move, a hidden claimant. World writes fifteen, and Tempo tries them once a month.
 
@@ -313,14 +306,14 @@ Upper Argument lies lower than Lower Argument, because that is what the argument
 
 **Arrivals.** Everyone at the table has one sound under 1.2 seconds, dealt by dice and never by code: keys, a cough before the latch, wet boots, a whistle that stops at the door, a dog's claws. Thread through cloth is sewing, and backwards it is unpicking. The screen shows whatever a sound tells.
 
-**The music** has one pulse, 66 a minute, in a cycle of 48, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
+**The music** has one pulse, 66 a minute, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
 
 | Seat | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
 | Instrument | low string | frame drum | low reed | middle string | high reed | drum rim | high string |
-| Repeats every | 8 | 6 | 16 | 12 | 24 | 4 | 48 |
+| Repeats every | 8 | 7 | 17 | 13 | 23 | 5 | 45 |
 
-All lengths divide 48, so any set of seats fits. The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
+The lengths share almost no divisor, so the whole does not come round again in a campaign. (With 8, 6, 16, 12, 24, 4 and 48 everything repeated every 43.6 seconds.) The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
 
 | State, read only from the View | Change |
 |---|---|
@@ -338,16 +331,11 @@ Taste keeps the lists in [`docs/taste/banned.json`](../taste/banned.json), and H
 
 The file is the list. It is not repeated here, because a copy goes stale.
 
-## 14. The three-way look test
+## 14. The look test
 
-Three pictures of the same content: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. Cloth makes the cloth, Faces the plaster and Screens the leaf map, with equal time. The plaster and the leaf map are drawn outside the repository, because the gate refuses lines and colours that do not come from `packages/cloth`. Only their pictures are kept, in `build/look/` in the shared folder. The cloth's two rivals:
+The owner saw the embroidered map on 27 December and chose it, so there are no rivals any more. What strangers still have to show is that it can be read. Twelve fresh judges see one picture without explanation: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom?
 
-- **The painted plaster.** Flat figures in mineral colours. Claimed places are underdrawing, lost ones have flaked off. It may win on faces.
-- **The leaf map.** Ink and wash on birch, each part in the hand of whoever reported it. It may win on clarity and cost.
-
-Twelve fresh judges see all three without explanation, four starting with each. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom? Which game would you open first?
-
-The cloth wins if seven of twelve would open it first, nine find the claimed town and ten the gaze. If three of twelve name the Bayeux embroidery, the cloth has not passed. If only the gaze fails, faces become flat dyed shapes with sewn outlines. In every other case Cloth gets one repair and twelve new judges. If it fails again, the winner is drawn from the same `Motif` files.
+It has passed if nine find the claimed town and ten the gaze, and if fewer than three name the Bayeux embroidery. If only the gaze fails, faces become flat dyed shapes with sewn outlines. Otherwise Cloth gets one repair and twelve new judges. [look-test.md](../taste/look-test.md) is Taste's and says how it is done.
 
 ## 15. Contracts, and cases to decide once
 

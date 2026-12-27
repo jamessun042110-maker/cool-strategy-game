@@ -44,7 +44,7 @@ const { whole } = await import('@holds/whole');
 const { content } = await import('@holds/contracts/content');
 const got = again(whole(content), found);
 
-if (play) console.log(`${play.tester}, build ${play.build}, ${play.size.join(' x ')}${play.frame ? ', in a frame' : ''}${play.still ? ', without movement' : ''}`);
+if (play) console.log(`${play.tester}, build ${play.build}, ${play.size.slice(0, 2).join(' x ')}${play.frame ? ', in a frame' : ''}${play.still ? ', without movement' : ''}`);
 const said = play?.said ?? page?.said;
 if (said) console.log(`"${said}"`);
 if (play?.save) console.log(`Began from ${play.save}.`);
@@ -54,8 +54,15 @@ if (got.how === 'same') console.log('The same moment.');
 if (got.how === 'other') console.log(`*** Another moment: the rules give ${got.hash} and the report holds ${save.hash}.`);
 if (got.broke) console.log(`*** Act ${got.broke.nth + 1} broke: ${JSON.stringify(got.broke.act)}\n${got.broke.error}`);
 if (got.view) console.log(`\n${moment(got.view)}`);
-for (const e of new Set([...(page?.error ? [page.error] : []), ...(play?.errors ?? []).map((x) => `${x.what}\n(at ${x.at}, after ${x.after})`)])) console.log(`\nError on the page: ${e}`);
-const steps = page?.clicks.slice(-10).map((c) => `${c.how} ${c.what} (${c.state})`) ?? play?.commands.slice(-10).map((c) => [c.cmd, c.name ?? c.words.join(' ')].join(' ')) ?? [];
+// The page and play both write down the same error. The first words say whether it is the same.
+const errors = new Map<string, string>();
+const first = (what: string) => what.split('\n')[0]!.replace(/^(?:Uncaught )?\w*Error: /, '');
+const short = (what: string) => what.split('\n').slice(0, 7).join('\n');
+for (const x of play?.errors ?? []) errors.set(first(x.what), `${short(x.what)}\n(at ${x.at}, after ${x.after})`);
+if (page?.error && !errors.has(first(page.error))) errors.set(first(page.error), short(page.error));
+for (const e of errors.values()) console.log(`\nError on the page: ${e}`);
+// What a tester did in play says more than the clicks the page saw.
+const steps = play?.commands.slice(-12).map((c) => [c.cmd, c.name ?? c.words.join(' '), c.state ? `(${c.state})` : ''].filter(Boolean).join(' ')) ?? page?.clicks.slice(-12).map((c) => `${c.how} ${c.what} (${c.state})`) ?? [];
 if (steps.length > 0) console.log(`\nThe last steps:\n${steps.map((s) => `  ${s}`).join('\n')}`);
 
 if (keep) {
@@ -69,7 +76,7 @@ if (has('open')) {
   const to = mkdtempSync(path.join(tmpdir(), 'replay-'));
   run('node', ['tools/play/freeze.ts', `--out=${to}`], root);
   writeFileSync(path.join(to, 'saves', 'moment.json'), JSON.stringify(save));
-  const size = (play?.size ?? page?.size ?? [1280, 720]).join('x');
+  const [w, h, ratio = 1] = play?.size ?? page?.size ?? [1280, 720], size = `${w}x${h}@${ratio}`;
   const r = spawnSync('./play', ['open', '--as', 'maker', '--size', size, '--save', 'saves/moment.json', ...(play?.still ? ['--still'] : []), ...(play?.frame ? ['--frame'] : [])], { cwd: to, encoding: 'utf8' });
   console.log(`\n${r.stdout.trim()}\nGo on with ${to}/play look`);
 }

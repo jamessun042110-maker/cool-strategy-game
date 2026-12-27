@@ -32,7 +32,7 @@ it('reads the page as a person would, and nothing that is hidden', '', ({ play }
   expect(map).toContain('# Eel Weir');
   expect(map).toContain('Nessit: "They have him in the cellar."');
   expect(map).toMatch(/\[\d+\] The gate {3}\[\d+\] The cellar {3}\[\d+\] The far bank \(cannot be pressed now\)/);
-  expect(map).toMatch(/Nessit, \[\d+\] What to do, open the gate \(it says "open the gate to them"\)\. \[\d+\] By when, left open/);
+  expect(map).toMatch(/Nessit, \[\d+\] open the gate to them\. \[\d+\] _+ by when/);
   expect(map).not.toMatch(/Nobody can read|Nobody hears|aloud only|Settings/);
   expect(play('read', 'cellar')).toContain('There is: Map, Settings, Foot.');
 });
@@ -67,10 +67,30 @@ it('waits while the page sews', '', ({ play }) => {
   expect(play('click', 'sew for')).toContain('It is sewn.');
 });
 
-it('types, chooses, ticks, and walks by keyboard', '', ({ play }) => {
+it('waits for a page that has drawn nothing yet', 'late.html', ({ play }) => {
+  expect(play('open')).toContain('Settled.');
+  expect(play('read')).toContain('New reign');
+});
+
+it('opens a window as sharp as a laptop, and a point of the picture stays a point of the page', 'late.html', ({ home, play }) => {
+  expect(play('open', '--size', '800x600@1.5')).toBe('Build 0.0.1, 800 x 600 at 1.5 dots a point. Settled.');
+  expect(play('read')).toContain('Dots 1.5');
+  const png = readFileSync(path.join(home, 'kept/tester', path.basename(play('look'))));
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([800, 600]);
+  // A folder can have a window of its own.
+  writeFileSync(path.join(home, 'build.json'), JSON.stringify({ build: '0.0.1', commit: 'abc', at: 'late.html', size: [900, 500, 2] }));
+  play('done', 'bye');
+  expect(play('open')).toContain('900 x 500 at 2 dots a point');
+  expect(play('open', '--size', '800')).toContain('--size 1440x900@2');
+});
+
+it('types, chooses, ticks, and walks by keyboard', '', ({ play, number }) => {
   play('open');
   play('click', 'Your note');
   expect(play('type', 'She lied.')).toContain('Your note: "She lied."');
+  expect(play('type', number('Your note'), 'He lied.')).toContain('Your note: "He lied."');
+  expect(play('type', number('Text size'), 'middle')).toContain('Chose Middle.');
+  expect(play('type', number('The gate'), 'men')).toMatch(/takes no text.*put everything in quotes: \.\/play type "\d+ men"/);
   expect(play('click', 'text size')).toContain('Small / Middle / Large');
   expect(play('type', 'large')).toContain('Chose Large.');
   expect(play('click', 'music')).toContain('Music (on)');
@@ -160,7 +180,7 @@ it('reads what is seen, however it is built, and nothing that is not', 'hard.htm
   for (const line of [
     /CONTENTS\n {2}He wants 40 sacks\.\n {2}\[\d+\] Pay him\n {2}Seen in a hidden house\./, /Words under linen\.\n {2}\[\d+\] Through the linen\n/, /\] Bread \(on\) {3}\[\d+\] Swords \(off\)/,
     /Grain for the poor, at most 40 sacks \[\d+\] Grain: empty field/, /Your name: empty field \(it suggests "At most 12 letters"\) {3}\[\d+\] Clear it/,
-    /House 1 {3}.*House 9 \(further down\)/, /Send men \(cannot be pressed now\)\n/, /The mill \(cannot be pressed now\)\n/, /A label that lets the mouse through/, /Why\? \(closed\)\n/, /\] Nessit\n/,
+    /House 1 {3}.*House 9 \(further down\)/, /Send men \(cannot be pressed now\)\n/, /The mill \(cannot be pressed now\)\n/, /A label that lets the mouse through/, /Why\?\n/, /\] Nessit\n/,
   ]) expect(all).toMatch(line);
   expect(all).not.toMatch(/Not seen|ferryman|grudge|trait|Scaled|Clipped|secret|Shut the drawer|traitor|betray|CNHD/);
   expect(play('read', 'matter')).toMatch(/He waits\.\nWHAT YOU KNOW\n {2}He lied twice\.\n {2}\[\d+\] Ask him/);
@@ -173,7 +193,7 @@ it('tells every change that an eye would see', 'hard.html', ({ play, number, kep
   play('open');
   expect(play('click', 'swords')).toMatch(/Swords \(on\)/);
   expect(play('click', 'largest first')).toMatch(/In another order now:\n {2}ORDER\n {4}Nessit owes 40\n {4}Orrin owes 3/);
-  expect(play('click', 'how many men')).toContain('(it says "6 men")');
+  expect(play('click', 'how many men')).toMatch(/\[\d+\] 6 men/);
   expect(play('click', 'sew a stitch')).toBe(`Clicked [${number('Sew a stitch')}] Sew a stitch.\nNo words changed, but the drawing did. ./play look shows it.`);
   expect(play('point', 'a heron')).toContain('It stands on one leg.');
   expect(play('click', 'house 9')).toContain('Went to House 9');

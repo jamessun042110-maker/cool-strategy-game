@@ -1,0 +1,68 @@
+/** A country for leagues and successions: twenty-six places, ten powers besides yours, two of them great, on a map somebody could draw. */
+import { stubs } from '@holds/stubs';
+import type { Casting, Due, FactId, Form, Goal, Int, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road } from '@holds/contracts';
+
+/** Place, x, y, houses, whose. The first place of a power is its seat. */
+const PLACES: [string, Int, Int, Int, string | null][] = [
+  ['two-ovens', 500, 500, 420, 'you'], ['thin-acre', 460, 460, 180, 'you'],
+  ['oxwait', 150, 400, 700, 'oxwait'], ['nine-kilns', 230, 420, 380, 'oxwait'], ['sallow-weir', 210, 500, 300, 'oxwait'], ['long-marsh', 120, 480, 340, 'oxwait'], ['tall-barns', 180, 320, 260, 'oxwait'], ['mill-end', 280, 360, 220, 'oxwait'],
+  ['grey-stairs', 850, 420, 640, 'grey-stairs'], ['red-ford', 760, 460, 240, 'grey-stairs'], ['stone-bridge', 800, 340, 320, 'grey-stairs'], ['salt-pans', 900, 500, 280, 'grey-stairs'], ['high-pens', 880, 320, 200, 'grey-stairs'],
+  ['cold-kitchen', 400, 400, 300, 'cold-kitchen'], ['goose-green', 380, 340, 160, 'cold-kitchen'],
+  ['low-ferry', 420, 580, 340, 'low-ferry'], ['reed-house', 360, 620, 140, 'low-ferry'],
+  ['white-well', 620, 420, 360, 'white-well'], ['five-elms', 600, 340, 220, 'white-well'], ['ash-hill', 680, 360, 150, 'white-well'],
+  ['sarn-ford', 620, 560, 280, 'sarn-ford'], ['last-light', 700, 600, 240, 'sarn-ford'],
+  ['hollow-way', 300, 480, 260, 'hollow-way'],
+  ['far-gate', 520, 260, 300, 'far-gate'],
+  ['black-spring', 560, 640, 200, null], ['old-toll', 540, 420, 170, null],
+];
+const ROADS: [string, string, Int][] = [
+  ['two-ovens', 'thin-acre', 1], ['two-ovens', 'low-ferry', 2], ['two-ovens', 'old-toll', 1], ['two-ovens', 'sarn-ford', 2], ['two-ovens', 'black-spring', 2], ['thin-acre', 'cold-kitchen', 1],
+  ['cold-kitchen', 'goose-green', 1], ['cold-kitchen', 'mill-end', 2], ['goose-green', 'far-gate', 2], ['mill-end', 'nine-kilns', 1], ['mill-end', 'tall-barns', 2], ['nine-kilns', 'oxwait', 2], ['nine-kilns', 'sallow-weir', 1],
+  ['sallow-weir', 'long-marsh', 1], ['long-marsh', 'oxwait', 1], ['tall-barns', 'oxwait', 1], ['hollow-way', 'nine-kilns', 1], ['hollow-way', 'low-ferry', 2], ['hollow-way', 'cold-kitchen', 2], ['low-ferry', 'reed-house', 1], ['reed-house', 'sallow-weir', 3],
+  ['old-toll', 'white-well', 1], ['white-well', 'five-elms', 1], ['five-elms', 'far-gate', 2], ['five-elms', 'ash-hill', 1], ['ash-hill', 'stone-bridge', 2], ['white-well', 'red-ford', 2], ['sarn-ford', 'last-light', 1], ['last-light', 'red-ford', 2],
+  ['red-ford', 'grey-stairs', 1], ['red-ford', 'salt-pans', 2], ['grey-stairs', 'salt-pans', 1], ['grey-stairs', 'stone-bridge', 1], ['stone-bridge', 'high-pens', 1], ['high-pens', 'grey-stairs', 1], ['black-spring', 'sarn-ford', 1],
+];
+export const headOf = (w: string): PersonId => (w === 'you' ? 'p:you' : `p:head-${w}`);
+
+/** The stand-in of Land with this country in it. A test may let a place change its ruler: `turns` is the due for that. */
+export const country: Make<'land'> = (kit) => {
+  const { api, system } = stubs.land(kit);
+  return {
+    api,
+    system: {
+      ...system,
+      begin(setup, c, cast) {
+        const out = system.begin(setup, c, cast);
+        c.mine.places = {};
+        const asks: Casting[] = PLACES.map(([id, x, y, households, to]) => {
+          const at: PlaceId = `l:${id}`, seat = PLACES.find((p) => p[4] === to)![0] === id && to !== null, who = seat ? headOf(to) : (`p:holder-${id}` as const);
+          c.mine.places[at] = {
+            id: at, name: `place.${id}`, people: x < 330 ? 'n:hill' : x > 660 ? 'n:salt' : 'n:river', x, y, kind: 'town', households, larder: households * 27, gift: null, holder: who, voice: who, works: [],
+            stock: { grain: households * 3, silver: Math.floor(households / 2), hands: households }, wall: 0, answersTo: to ? `w:${to}` : null,
+          } satisfies Place;
+          return { id: who, as: seat ? 'head' : 'holder', at, people: c.mine.places[at]!.people, ...(to ? { of: `w:${to}` as const } : {}) };
+        });
+        c.mine.roads = ROADS.map(([a, b, n]): Road => ({ id: `r:${a}--${b}`, a: `l:${a}`, b: `l:${b}`, kind: 'road', days: { summer: n, winter: n } }));
+        return { ...out, cast: asks };
+      },
+      /** Whoever heads a power can send something from their store to another head, wherever they are. */
+      can(who, c) {
+        const { powers } = c.s.slices.rivals, me = Object.values(powers).find((w) => w.head === who), at = c.s.slices.time.bodies[who]?.at, store = me && c.mine.places[me.seat]?.stock;
+        const to = Object.values(powers).flatMap((w) => (w.head && w.head !== who ? [w] : []));
+        if (!me || !store || at !== me.seat || to.length === 0) return system.can?.(who, c) ?? [];
+        const give = to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['grain', 'silver'] as const).filter((g) => store[g] > 0).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: store[g] }))));
+        return [...(system.can?.(who, c) ?? []), { verb: 'share', at: me.seat, venue: 'letter', to: to.map((w) => w.head!), about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give } } satisfies Form];
+      },
+      due(d, c) {
+        if (d.what !== 'test.turns') return system.due(d, c);
+        const { at, to, cause } = d.data as { at: PlaceId; to: PowerId | null; cause: FactId[] }, p = c.mine.places[at]!, from = p.answersTo;
+        p.answersTo = to;
+        const seen = (Object.keys(c.s.slices.time.bodies) as PersonId[]).filter((x) => c.s.slices.time.bodies[x]!.at === at);
+        const common = { at: c.s.slices.time.now, where: at, by: p.holder, who: [], act: null, charges: [], cause, seenBy: seen, data: { from, to } };
+        // One fact, as in the real Land: `place.left` if somebody lost it.
+        return { mine: c.mine, facts: [{ ...common, kind: from ? 'place.left' : 'place.joined' } as NewFact<'place.left'>], dues: [], acts: [] };
+      },
+    },
+  };
+};
+export const turns = (at: number, place: PlaceId, to: PowerId | null, cause: FactId[] = []): Due => ({ at, to: 'land', what: 'test.turns', data: { at: place, to, cause } });

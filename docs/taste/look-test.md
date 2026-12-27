@@ -1,20 +1,12 @@
-# The three-way look test
+# The look test
 
-*Taste keeps this page. Cloth, Faces and Screens each draw one picture of the same moment. Twelve strangers choose. The rules for winning stand in [look-sound-words.md](../plan/look-sound-words.md), section 14. This page says exactly what is in the picture, so that nobody wins by drawing a better story.*
+*Taste keeps this page. **The look is chosen: the embroidery.** The owner saw the sewn map on 27 December 2026 and liked it, so the two rivals of [look-sound-words.md](../plan/look-sound-words.md), section 14, the painted plaster and the leaf map, are not drawn. What is left to find out is whether strangers can read it, and what it reminds them of. This page says exactly what is in the picture, so that a later one can be compared with it.*
 
-| Picture | Drawn by | In the manner of |
-|---|---|---|
-| **The cloth** | Cloth, with heads by Faces | thread on dyed wool, as planned |
-| **The painted plaster** | Faces | flat figures in mineral colours on a wall. A place that is only claimed is underdrawing, a lost one has flaked off |
-| **The leaf map** | Screens | ink and wash on birch, each part in the hand of whoever reported it |
+## The picture
 
-## What everybody gets, and nobody goes beyond
-
-- **One picture, 1440 by 900,** at `build/look/<cloth|plaster|leaf>.png` in the shared folder, plus the same at 1280 by 720. No movement, no sound, no buttons, no row of words at the foot.
-- **Time:** one working day of a worker for each picture, counted in rounds: at most six times drawn, looked at and changed. Write the number of rounds under the picture's name in `build/look/ROUNDS.md`. The cloth may use everything that is already on main. The two rivals may use any way of drawing, outside the repository.
-- **Colours** may differ. The rivals choose their own.
-- **The only words** in the picture are the six names of places, the house marks if letters are wanted for them, and one caption. No title, no explanation, no legend.
-- Nobody shows a picture to the other two before all three are finished.
+- **One picture, 1440 by 900,** at `build/look/cloth.png` in the shared folder, and the same at 1280 by 720. Drawn by Cloth, with heads by Faces. No movement, no sound, no buttons, no row of words at the foot.
+- **What the owner saw stays:** the wine-red ground, the thread, patches in rows with a chained edge, pale roads, the sea, the threads of the rulers. Whatever is changed is laid beside the first version, `build/look/cloth/country.png`, and if the first is better anywhere, the first wins.
+- **The only words** in the picture are the six names of places, in Vollkorn 16 px, and one sewn caption. No title, no explanation, no legend.
 
 ## The moment
 
@@ -39,31 +31,64 @@ Late in the third year, on a harvest afternoon. The warden of Eel Weir looks at 
 
 | Seat | Who | Looks at |
 |---|---|---|
-| 1 | a woman near sixty, broad neck | **seat 5** |
-| 2 | a man of thirty, ears like jug handles, keys at his belt | you |
-| 3 | a woman of forty, dark skin, a scar through one brow | **seat 5** |
-| 4 | an old man, eyes shut | nobody |
-| 5 | a young man with a small chin | the map |
-| 6 | a man of fifty, grey in his beard | **seat 5** |
-| 7 | a woman of twenty-five in somebody else's cloak | the door |
+| 1 | a woman near sixty, broad neck | seat 5 |
+| 2 | a man of thirty, ears like jug handles, keys at his belt | seat 5 |
+| 3 | a woman of forty, dark skin, a scar through one brow | seat 5 |
+| 4 | an old man | seat 5 |
+| 5 | a young man with a small chin | you. The light is on him |
+| 6 | a man of fifty, grey in his beard | seat 5 |
+| 7 | a woman of twenty-five in somebody else's cloak | **the door** |
 
-Nobody smiles and nobody weeps. The three who look at seat 5 are the whole drama of the table.
+Nobody smiles and nobody weeps. In the next picture the light is on seat 5, six people look there, and only seat 7 looks at the door. (In the first one seats 1, 3 and 6 looked at seat 5, and nobody found it.)
 
-**The hem or its equal,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SWORN. TWENTY-EIGHT CAME.`
+**The hem,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SACKS SWORN. TWENTY-EIGHT CAME.`
 
 **The door,** at the right: one dark shape waiting.
 
-## What the judges are asked
+## What strangers are asked
 
-Proving starts twelve fresh helpers, four of whom begin with each picture. They see the picture and nothing else, and answer one question before they see the next. Proving writes the final wording.
+Proving starts twelve fresh helpers. They see the picture and nothing else, and answer one question before they see the next. Proving writes the final wording.
 
 1. What does this picture remind you of? What is it?
 2. What would you ask somebody who knows it?
 3. These are towns. Which of them would you trust least to belong to whoever sits here? What makes you think so?
 4. Which one has gone? Which one is held down by soldiers?
-5. Who at the top is looking at whom?
-6. After all three: which of these games would you open first? Which last? Say one thing you liked and one you did not.
+5. Look at the people at the top. Who is not looking where the others look, and at what?
+6. Say one thing you like and one you do not.
 
-**The cloth wins** if seven of twelve would open it first, nine find Thin Acre in question 3, and ten name seat 5 in question 5. Question 4 does not decide anything, but every wrong answer goes to Cloth. If three of twelve name the Bayeux embroidery, or three call it a children's or a craft game, the cloth has not passed.
+**It has passed** if nine of twelve find Thin Acre in question 3 and nine say in question 5 who is not looking where the others look. Every wrong answer to question 4 goes to Cloth. If three of twelve say that the people and the map come from two pictures, or three call it a children's or a craft game, something in the drawing is wrong and not the choice of embroidery, and Taste says what.
 
-Taste judges none of this. It checks beforehand that the three pictures show the same things, and may send a picture back once for that reason alone.
+After every larger change of the map or the faces, twelve new strangers get the same questions.
+
+## First result, 27 December 2026
+
+*Twelve strangers saw round four of `build/look/cloth.png`, four others the opened deed. All answers stand in the shared folder, `build/look/strangers/cloth-1.md`.*
+
+| | Asked for | Came out |
+|---|---|---|
+| Thin Acre is trusted least | 9 | **12**, all by the loose stitches |
+| Sallow Weir has gone | | 12, but six saw the needle holes only when they were asked |
+| Oath Stone is held by soldiers | | 12, hardly surer than half, because nobody stands in it |
+| Seat 5 is the one the others look at | 10 | **0. Failed.** Eight saw a duel between seats 3 and 6 |
+| Names the Bayeux embroidery | fewer than 3 | **12. Failed** |
+| A children's or a craft game | fewer than 3 | none |
+
+**What works, and is not to be touched:** the thread itself says how firmly a town is held. "The map started to talk without any numbers or labels." "The map got sad in a way that coloured blobs would not."
+
+**What failed, and what follows:**
+
+1. **Nine of twelve: the people come from another picture.** They are shaded and round and sewn with thread half as thick as the map's, and all seven fold their hands alike. One thickness of thread for the whole page, three flat tones with hard edges, hands that do something.
+2. **A head in a row says left or right, and never who.** At rest everybody looks at whoever speaks, or at you. A glance is the one who does not. Question 5 now asks for that, and the picture changes with it: six look at seat 5, one looks at the door.
+3. **Loose means weak.** Folded corners made them distrust the one town that had truly come over.
+4. **The burning candle pressed nine of them.** The flame stands still while nothing passes.
+5. **"Forty what?"** asked all four who saw the opened deed.
+
+**A bar was wrong, and I say so after the fact.** Every one of the twelve named the Bayeux embroidery, and none of them said that this is a copy of it: it is the one old embroidery people know, so the question measured the material. From now on the question that follows is "does it look like somebody else's picture, and whose?", and three of twelve who name one are too many.
+
+## Fine thread or thick, the same day
+
+*Six new judges saw the same seven people over the same map, once in fine thread and once in the thread of the map. `build/look/strangers/belong-1.md`.*
+
+People and map come more from one hand: **thick, 6 of 6.** With whom would you rather sit down and talk: **fine, 6 of 6,** by a small margin, because in thick thread the gaps break up the skin. So clothes, hair and hands take the thick thread, and faces a thread in between, without dark gaps. Where the two answers pull apart, the second one wins: this is a game about people.
+
+All six said unasked that the people look like busts on a shelf: big heads, narrow bodies, shoulders cut off in a straight line. People at a table overlap.

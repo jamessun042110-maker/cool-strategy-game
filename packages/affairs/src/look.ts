@@ -4,7 +4,7 @@ import type { Act, Aim, Ctx, Fact, FactId, FactKind, Goal, Minute, PersonId, Pla
 export const DAY = 1440, WATCH = 240, YEAR = 360 * DAY;
 export type C = Ctx<'affairs'>;
 /** `since`: only what happened from then on counts as having happened. */
-export interface Look { s: Readonly<State>; ask: Services; since: Minute }
+export interface Look { s: Readonly<State>; ask: Services; since: Minute; /** What was worked out about the roads within one call. It lives no longer, so nothing depends on it. */ memo?: Map<string, PlaceId[]> }
 
 export const sort = (ref: string): string => ref.slice(0, 1);
 export const isPerson = (r: Ref | null | undefined): r is PersonId => !!r && sort(r) === 'p';
@@ -61,7 +61,9 @@ export const overPlace = (at: PlaceId, s: Readonly<State>): PersonId | null => {
 export const seatOf = (p: PersonId, s: Readonly<State>): PlaceId | null => { const w = headed(p, s); return w ? (s.slices.rivals.powers[w]?.seat ?? null) : null; };
 
 /** Places within so many days on foot in summer, the nearest first, without the place itself. */
-export function near(from: PlaceId, days: number, s: Readonly<State>): PlaceId[] {
+export function near(from: PlaceId, days: number, s: Readonly<State>, memo?: Map<string, PlaceId[]>): PlaceId[] {
+  const kept = memo?.get(`${from} ${days}`);
+  if (kept) return kept;
   const far = new Map<PlaceId, number>([[base(from), 0]]);
   const { roads } = s.slices.land;
   const open: PlaceId[] = [base(from)];
@@ -76,7 +78,9 @@ export function near(from: PlaceId, days: number, s: Readonly<State>): PlaceId[]
     }
   }
   far.delete(base(from));
-  return [...far.keys()].sort((a, b) => (far.get(a) as number) - (far.get(b) as number) || byId(a, b));
+  const found = [...far.keys()].sort((a, b) => (far.get(a) as number) - (far.get(b) as number) || byId(a, b));
+  memo?.set(`${from} ${days}`, found);
+  return found;
 }
 
 /** The facts that name this, newest first, back to `since`. */
@@ -99,3 +103,18 @@ export const sentence = (aim: Aim, about: Ref | null, at: PlaceId | null): Sente
   ({ aim, about, at, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] });
 export const act = (a: Partial<Act> & Pick<Act, 'by' | 'verb' | 'at'>): Act =>
   ({ to: [], venue: 'hall', before: [], about: null, say: null, give: [], want: [], until: null, ...a });
+
+/**
+ * Three days a year on which people come to a seat from everywhere: in spring, after harvest, and at midwinter when the accounts are read. Each
+ * realm has its own days, dealt once. Whoever has a way to go and something to ask keeps it for one of them.
+ */
+export const gatherings = (seat: PlaceId, year: number, dice: C['dice']): Minute[] =>
+  [dice.int(12, 45, 'gathering', seat, 'spring'), dice.int(188, 222, 'gathering', seat, 'harvest'), 315].map((d) => (year * 360 + d) * DAY);
+/** For two days the hall is open to everybody, and whoever sits in it can be nowhere else. The whole country knows the date. */
+export function isGathering(seat: PlaceId, now: Minute, dice: C['dice']): boolean {
+  return gatherings(seat, Math.floor(now / YEAR), dice).some((g) => now >= g && now < g + 2 * DAY);
+}
+export function nextGathering(seat: PlaceId, after: Minute, dice: C['dice']): Minute {
+  const year = Math.floor(after / YEAR);
+  return [...gatherings(seat, year, dice), ...gatherings(seat, year + 1, dice)].find((x) => x >= after - DAY) as Minute;
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { palette } from '@holds/cloth';
+import { contrast, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, portrait, someone, threads } from '../src/index.ts';
+import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -66,6 +66,7 @@ describe('faces', () => {
       expect(work.stitches.every((s) => [s.x1, s.y1, s.x2, s.y2, s.w].every(Number.isFinite))).toBe(true);
       expect(work.felt.every((p) => p.outline.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)))).toBe(true);
     });
+    for (const dark of [true, 'eyes'] as const) expect(portrait(face(3), { ...seat, dark }).stitches.length).toBeLessThan(400);
     expect(stool(170, 248).stitches.length).toBeGreaterThan(200);
   });
 
@@ -80,10 +81,57 @@ describe('faces', () => {
     expect(all.every((t) => [t.skin, t.hair, t['cloth-a'], t['cloth-b']].every((c) => /^#[0-9a-f]{6}$/i.test(c)))).toBe(true);
   });
 
+  it('gives nobody hair in the colour of their skin, and knows three widths of shoulder', () => {
+    const all = Array.from({ length: 300 }, (_, i) => someone(face(i, { they: i % 2 ? 'she' : 'he' })));
+    for (const w of all) expect(contrast(palette.hair[w.hair]!, palette.skin[w.skin]!)).toBeGreaterThanOrEqual(1.5);
+    for (const [from, to] of [[0.8, 1.01], [1.01, 1.15], [1.15, 1.4]] as const) expect(all.filter((w) => w.build.wide > from && w.build.wide < to).length).toBeGreaterThan(45);
+  });
+
+  it('puts the hood up on the road only, with its edge folded over the brow', () => {
+    const all = Array.from({ length: 120 }, (_, i) => face(i, { people: 'n:walkers' })), up = all.filter((f) => someone(f, false, true).cover?.kind === 'hood');
+    expect(up.length).toBeGreaterThan(20);
+    expect(all.some((f) => someone(f).cover?.kind === 'hood')).toBe(false);
+    expect(up.every((f) => someone(f).hood)).toBe(true);
+    // At seven a table hardly ever has more than two heads covered.
+    let many = 0;
+    for (let t = 0; t < 100; t++) if (Array.from({ length: 7 }, (_, i) => someone(face(t * 7 + i, { people: 'n:salt' }))).filter((w) => w.cover).length > 2) many++;
+    expect(many).toBeLessThan(15);
+  });
+
+  it('dresses somebody the same all day, and lays off only what is for outside', () => {
+    for (let i = 0; i < 90; i++) {
+      const f = face(i * 7, { people: (['n:river', 'n:salt', 'n:immery', 'n:walkers', 'n:low-boats', 'n:twice-housed'] as const)[i % 6]!, age: 20 + (i % 50) }), [out, near] = [someone(f), someone(f, true)];
+      expect([near.garment, near.dyes, near.cut, near.cover?.dyes]).toEqual([out.garment, out.dyes, out.cut, out.cover?.dyes]);
+      expect(near.hood ?? near.cloak).toBeUndefined();
+    }
+  });
+  it('mends the coats of the Salt Houses again and again, so the oldest are the brightest', () => {
+    const patches = (age: number): number => Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:salt', age })).cut?.patches?.length ?? 0).reduce((a, b) => a + b, 0);
+    expect(patches(65)).toBeGreaterThan(3 * patches(24));
+  });
+  it('has several ways to hold the hands for every habit', () => {
+    for (const habit of ['square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'] as const) {
+      const ways = new Set(Array.from({ length: 14 }, (_, i) => JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.other)));
+      expect(ways.size, habit).toBeGreaterThanOrEqual(3);
+    }
+  });
+
   it('knows whom a stranger would mix up', () => {
     expect(alike(face(3), face(17))).toBe(true);
     let pairs = 0, close = 0;
     for (let a = 0; a < 40; a++) for (let b = a + 1; b < 40; b++) if ((a - b) % 14 !== 0) { pairs++; if (alike(face(a * 14 + (a % 14), { age: 20 + a }), face(b * 14 + (b % 14), { age: 20 + b }))) close++; }
     expect(close / pairs).toBeLessThan(0.05);
+  });
+
+  it('seats people with different heads so that never more than two hold their hands alike', () => {
+    const ways = Array.from({ length: 14 }, (_, i) => JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.other));
+    for (const w of ways) expect(ways.filter((x) => x === w).length).toBeLessThanOrEqual(2);
+    expect(new Set(ways).size).toBeGreaterThanOrEqual(8);
+  });
+  it('lays a thread from the one who looks to the one looked at, and not far above the heads', () => {
+    const t = glance([935, 32], [765, 18], 'x');
+    expect(Math.max(...t.map((s) => s.x1))).toBeLessThan(935);
+    expect(Math.min(...t.map((s) => s.x2))).toBeLessThan(775);
+    expect(Math.min(...t.flatMap((s) => [s.y1, s.y2]))).toBeGreaterThan(-10);
   });
 });

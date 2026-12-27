@@ -1,0 +1,17 @@
+{
+  "id": "hem.muster",
+  "strokes": [
+    {"path": "M0 915C250 925 480 905 720 915C830 920 910 908 1000 915", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [520, 0],
+    "put-1.spears": [140, 860],
+    "put-2.spears": [375, 860],
+    "crowd-1.spear": [95, 882],
+    "crowd-2.spear": [250, 890],
+    "crowd-3.spear": [405, 900],
+    "cast-2.spear": [562, 914],
+    "cast-1.gives.left": [935, 925],
+    "put-3.tally": [795, 722]
+  }
+}

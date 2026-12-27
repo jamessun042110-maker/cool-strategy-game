@@ -5,35 +5,47 @@
  * Nothing here says what anybody should do. It says what stands, and what you do. Mind answers.
  */
 import type {
-  Act, Bearing, Card, Charge, Code, Decision, FactId, Int, LineKey, Manner, Minute, PersonId, PlaceId, Reading, ReadyAct, Reason, Sentence, State, Venue, VoiceApi,
+  Act, BandId, Bearing, Card, Charge, Code, Decision, FactId, FieldPart, Int, LineKey, Make, Manner, Minute, PersonId, PlaceId, PowerId, Reading, ReadyAct, Reason, Sentence, State, Venue,
 } from '@holds/contracts';
 import { part } from '@holds/whole';
-import { DAY, GAPS, TOWN, YOU, act, charge, day, fact, goal, happen, mind, read, sentence, stage } from './stage.ts';
-import type { Mind, Somebody, World } from './stage.ts';
+import { DAY, GAPS, NOBODY, TOWN, YOU, act, charge, copy, ctx, day, fact, goal, happen, mind, read, sentence, stage, stanceOf } from './stage.ts';
+import type { Mind, Opinion, Somebody, World } from './stage.ts';
 
 /** The one who is looked at, and those around. */
 export const WHO: PersonId = 'p:who';
 const BROTHER: PersonId = 'p:brother', FRIEND: PersonId = 'p:friend', RIVAL: PersonId = 'p:rival', CLERK: PersonId = 'p:clerk';
 const FERRY: PlaceId = 'l:ferry', FORD: PlaceId = 'l:ford';
-const RIDERS = 'b:riders' as const;
+const RIDERS: BandId = 'b:riders';
 
 export const LIFE =
-  'They are thirty-four and lead thirty of your riders, well. Their brother rides with them. They want to hold Low Ferry for you, they would settle for '
-  + 'twenty weights of silver a year, and they are afraid of losing their brother. An uncle keeps herds across the river, so they could leave you. They are '
-  + 'as honest as most, and not easily frightened.';
+  'You are the warden. Whoever steps in here is thirty-four, a captain of yours, and leads thirty riders well. They guard the ford for you, half a day up the '
+  + 'river. What they want is to hold Low Ferry, a town as far down it, and they would settle for twenty weights of silver a year. A younger brother rides with '
+  + 'them, and they are afraid of losing him. An uncle keeps herds in the hills across the water, so they could leave you. They are as honest as most, and not '
+  + 'easily frightened.';
+export const APART = 'The twelve scenes do not follow one another. Each begins again with this life, a year after you met. Only the first comes in the first days.';
 
 const card: Partial<Card> = {
   want: goal('holds', WHO, FERRY), settlesFor: goal('gets', WHO, 's:silver', { n: 20 }), fear: goal('dies', BROTHER), line: goal('breaks', WHO, BROTHER),
   elsewhere: ['w:hills'], talksTo: [FRIEND], trusts: [FRIEND], caresFor: [BROTHER], watches: [RIVAL],
 };
+/** What a year with you has shown them. Without it they would take every question for a trap (people.md 5). */
+const YEAR_OF_YOU: Opinion = { far: { F: 1, L: 1 }, near: { F: 1, R: 1 } };
 /** The town as every scene finds it. `more` is about the person looked at. */
 function town(code: Code, more: Partial<Somebody> = {}, world: World = {}): State {
-  return stage({
+  const s = stage({
     [YOU]: { age: 29 },
-    [WHO]: { code, age: 34, kin: { [BROTHER]: 'sibling' }, skill: { command: 4, ride: 3 }, honesty: 3, courage: 3, post: 'side_captain', card, near: [YOU], ...more },
+    [WHO]: { code, age: 34, kin: { [BROTHER]: 'sibling' }, skill: { command: 4, ride: 3 }, honesty: 3, courage: 3, post: 'side_captain', card, near: [YOU], stance: YEAR_OF_YOU, ...more },
     [BROTHER]: { age: 22 }, [FRIEND]: { age: 45, post: 'quartermaster' }, [RIVAL]: { age: 38, post: 'watch_captain' }, [CLERK]: { age: 51 },
   }, { bands: { [RIDERS]: { captain: WHO, men: 30, mounted: true } }, places: { [FERRY]: {}, [FORD]: {} }, powers: { 'w:hills': {} }, ...world });
+  const { court: { people }, land: { places }, rivals: { powers } } = s.slices;
+  for (const [id, name] of Object.entries(CALLED)) (people[id as PersonId] ?? places[id as PlaceId] ?? powers[id as PowerId]!).name = name;
+  return s;
 }
+/** What the one who is looked at calls the others. */
+const CALLED: Record<string, string> = {
+  [YOU]: 'the warden', [BROTHER]: 'my brother', [FRIEND]: 'the quartermaster', [RIVAL]: 'the captain of the watch', [CLERK]: 'the clerk',
+  [TOWN]: 'the town', [FERRY]: 'Low Ferry', [FORD]: 'the ford', 'w:hills': 'the hills',
+};
 const COUNCIL = [BROTHER, FRIEND, RIVAL, CLERK];
 
 export interface Scene {
@@ -46,6 +58,8 @@ export interface Scene {
   you: string;
   /** What the act must be made of, or the scene does not show what it says. A test holds Mind's `charge` against it. */
   made: { fn: Charge['fn']; mode: Charge['mode']; act?: ReadyAct };
+  /** What comes after you have gone, and tempts them. */
+  then?: (s: State, told: Sentence) => void;
   /** What has already happened to them is read before the act, by the same Mind. */
   set: (code: Code, m: Mind) => { s: State; act: Act };
 }
@@ -56,9 +70,9 @@ export const SCENES: readonly Scene[] = [
     id: 'asked', where: 'hall', title: 'A straight question',
     stands: 'The third day. You have hardly met. The council sits, and four people listen.',
     you: 'You ask them, before everybody: "What do you want from me?"',
-    made: { fn: 'R', mode: 'asked', act: 'asked_frankly' },
+    made: { fn: 'R', mode: 'asked' },
     set: (code) => ({
-      s: town(code, { near: [] }, { now: day(3) }),
+      s: town(code, { near: [], stance: {} }, { now: day(3) }),
       act: act('ask', { to: WHO, before: COUNCIL, about: WHO, want: [goal('learns', YOU, WHO)] }),
     }),
   },
@@ -92,10 +106,11 @@ export const SCENES: readonly Scene[] = [
     stands: 'You eat together, alone. They know that eight sacks are missing from the store at the ford, and that they signed for them. You do not know it.',
     you: 'You ask: "Is anything wrong at the ford?"',
     made: { fn: 'R', mode: 'asked' },
-    set: (code) => {
-      const missing: FactId = 'f:missing-sacks';
-      const s = town(code, { silences: [{ fact: missing, rung: 2, because: 'self' }] });
-      return { s, act: act('ask', { to: WHO, venue: 'table', about: missing, want: [goal('learns', YOU, missing)] }) };
+    set: (code, m) => {
+      // Whether they keep it, and how fast they hold it, is Mind's to say, as it is in the game.
+      const s = town(code), short = fact(s, 'store.short', { by: WHO, where: FORD, seenBy: [WHO], data: { sacks: 8 } });
+      m.system.news?.(WHO, s.slices.court.heard[WHO]!.find((h) => h.fact === short.id)!, ctx(s, m));
+      return { s, act: act('ask', { to: WHO, venue: 'table', about: short.id, want: [goal('learns', YOU, short.id)] }) };
     },
   },
   {
@@ -105,18 +120,18 @@ export const SCENES: readonly Scene[] = [
     made: { fn: 'F', mode: 'pressed' },
     set: (code) => ({
       s: town(code),
-      act: act('refuse', { to: WHO, venue: 'table', about: FERRY, say: sentence('govern', { about: FERRY, why: goal('stays', WHO, YOU) }) }),
+      act: act('refuse', { to: WHO, venue: 'table', about: FERRY, want: [goal('holds', WHO, FERRY)], say: sentence('govern', { about: FERRY, why: goal('stays', WHO, YOU) }) }),
     }),
   },
   // ---------------------------------------------------------------- by letter
   {
     id: 'open', where: 'letter', title: 'An order full of gaps',
-    stands: 'Their riders lie at the ford, two days from you. Low Ferry has eaten its last grain.',
-    you: 'Your rider brings one sentence: "Bring grain to Low Ferry." Not when, not how much, not from where, not what to do if the road is shut.',
-    made: { fn: 'P', mode: 'asked', act: 'order_open' },
+    stands: 'Their riders lie at the ford. The night before last somebody drove forty horses off into the hills.',
+    you: 'Your rider brings one sentence: "Go after them." Not how far, not with how many, not what to do if they turn and stand.',
+    made: { fn: 'I', mode: 'gave', act: 'order_open' },
     set: (code) => ({
       s: town(code, { at: FORD }),
-      act: act('order', { to: WHO, venue: 'letter', about: 's:grain', say: sentence('bring', { about: 's:grain', at: FERRY, left: GAPS }) }),
+      act: act('order', { to: WHO, venue: 'letter', about: 'w:hills', say: sentence('chase', { about: 'w:hills', left: GAPS.filter((g) => g !== 'at') }) }),
     }),
   },
   {
@@ -135,7 +150,7 @@ export const SCENES: readonly Scene[] = [
     id: 'bargain', where: 'letter', title: 'What they want, for what they fear',
     stands: 'Their riders lie at the ford. In spring you will march on the hills, where their uncle keeps his herds.',
     you: 'You write: "Ride with me in spring, you and your brother and all thirty. Then Low Ferry is yours."',
-    made: { fn: 'F', mode: 'gave' },
+    made: { fn: 'F', mode: 'asked' },
     set: (code) => ({
       s: town(code, { at: FORD }),
       act: act('offer', { to: WHO, venue: 'letter', about: FERRY, give: [goal('holds', WHO, FERRY)], want: [goal('comes', RIDERS, TOWN), goal('comes', BROTHER, 'w:hills')] }),
@@ -145,11 +160,12 @@ export const SCENES: readonly Scene[] = [
   {
     id: 'tempted', where: 'road', title: 'The open camp',
     stands: 'You are at the ford together. Across the water stands the camp of the people who raided you, with the fires burning and nobody on watch.',
-    you: 'You have to ride back. You say: "Hold the ford. Do not cross."',
+    you: 'You have to ride back. You say: "Hold the ford. Do not cross." Then you are gone.',
+    then: openCamp,
     made: { fn: 'F', mode: 'asked' },
     set: (code) => {
       const s = town(code, { at: FORD });
-      const say = sentence('hold', { about: FORD, at: FORD, means: { bands: [RIDERS] }, doNot: { aim: 'cross', about: null }, left: ['by', 'ifThen', 'tellMe', 'why'] });
+      const say = sentence('hold', { about: FORD, at: FORD, means: { bands: [RIDERS] }, doNot: { aim: 'cross', about: null }, left: ['ifThen', 'tellMe', 'why'] });
       return { s, act: act('order', { to: WHO, venue: 'road', at: FORD, about: FORD, say }) };
     },
   },
@@ -159,7 +175,7 @@ export const SCENES: readonly Scene[] = [
     you: 'You say: "We cannot stay. Get them up, find us a way round, and bring us home by morning."',
     made: { fn: 'P', mode: 'asked' },
     set: (code) => {
-      const s = town(code, { at: FORD, inner: { load: 8, sore: 2 } });
+      const s = town(code, { at: FORD, inner: { load: 7, sore: 2 } });
       return { s, act: act('order', { to: WHO, venue: 'road', at: FORD, about: RIDERS, say: sentence('bring', { about: RIDERS, at: TOWN, by: s.slices.time.now + DAY / 2, left: ['means', 'doNot', 'ifThen', 'why'] }) }) };
     },
   },
@@ -176,6 +192,23 @@ export const SCENES: readonly Scene[] = [
     },
   },
 ];
+
+/** The camp across the water, as War would show it to Mind when it asks whether somebody goes after what lies open (war.md 8). */
+function openCamp(s: State, told: Sentence): void {
+  const camp: PlaceId = 'l:ford/camp', now = (s.slices.time.now += DAY / 2);
+  s.slices.affairs.spots[camp] = { is: 'open', by: NOBODY, since: now };
+  fact(s, 'gate.opened', { where: camp, seenBy: [WHO] });
+  const part = (bands: BandId[], state: FieldPart['state'], nerve: Int): FieldPart => ({
+    bands, captain: bands.length > 0 ? WHO : null, told: bands.length > 0 ? told : null, nerve, ground: 100, men: 30 * bands.length, state,
+    memo: { moves: [], gone: false, fought: false, stood: false, warned: false, tempted: false, asked: false, helpBy: null, backBy: null },
+  });
+  const side = (middle: FieldPart) => ({ left: part([], 'spent', 0), middle, right: part([], 'spent', 0), reserve: part([], 'spent', 0) });
+  s.slices.war.field = {
+    at: FORD, breath: 1, quiet: 0, sides: ['w:you', 'w:hills'], parts: [side(part([RIDERS], 'line', 5)), side(part([], 'broken', 0))],
+    fronts: [{ wet: true, width: 300, met: 0 }], riders: [0, 0], standards: [],
+  };
+}
+const OVER: readonly Sentence['aim'][] = ['cross', 'chase', 'take', 'raid'];
 
 // ------------------------------------------------------------------ What came of it
 
@@ -194,8 +227,14 @@ export interface Met {
   told: Sentence | null;
   /** What they then do, with the gaps filled. */
   does: Act[];
-  /** Their own words, once Voice has some. */
+  /** Their answer in their own words, as the game would say it. Null if nothing was asked, or if they say nothing. */
   says: string | null;
+  /** What they would say if they were asked why they took it so. Null if nothing in it moved them. */
+  why: string | null;
+  /** Whether they do what you forbade, once you are gone. Null where nothing tempts them, or if they never said yes. */
+  crosses: boolean | null;
+  /** What they say about you from now on, if this has changed it. */
+  ofYou: string | null;
 }
 
 const ASKS: readonly Act['verb'][] = ['ask', 'order', 'offer', 'call', 'send-rider'];
@@ -204,31 +243,45 @@ const GOES: readonly Decision['does'][] = ['as-you-would', 'own-way', 'usual', '
 /** One person in one scene. */
 export function play(scene: Scene, code: Code, m: Mind = mind()): Met {
   const { s, act: done } = scene.set(code, m);
-  const before = s.slices.mind.inner[WHO]!.load;
+  const before = { load: s.slices.mind.inner[WHO]!.load, sentence: stanceOf(s, WHO).sentence.line };
   const f = happen(s, done, {}, m), reading = read(s, WHO, f, m);
   const decision = ASKS.includes(done.verb) ? m.api.decide(WHO, done, s) : null;
   const told = decision ? done.say : null;
   const does = decision && told && GOES.includes(decision.does) ? m.api.fill(WHO, told, s, decision).does : [];
-  const because = (decision ?? reading).because[0];
+  const ofYou = reading.stance.sentence.line, was = before.sentence, moved = reading.because[0], now = s.slices.time.now;
+  const seen = { bearing: m.api.bearing(WHO, scene.where, s), manner: m.api.manner(WHO, scene.where, s) };
+  const says = decision ? spoken(done, decision, s, m) : null, voice = ready('voice') ? voiceOf(m).api : null;
+  const aloud = (key: LineKey, because: Reason | null) => (voice ? clean(voice.text({ at: now, who: WHO, key, slots: {}, fact: f.id, because }, s)) : null);
+  const why = !decision && moved.weight !== 0 && moved.kind !== 'manner' ? aloud(moved.line, moved) : null, of = ofYou !== was ? aloud(ofYou, null) : null;
+  let crosses: boolean | null = null;
+  if (scene.then && told && decision && GOES.includes(decision.does)) {
+    scene.then(s, told);
+    crosses = m.api.fill(WHO, told, s, decision).does.some((a) => a.say !== null && OVER.includes(a.say.aim));
+  }
   return {
-    scene, code, now: s.slices.time.now, charges: f.charges, reading, load: { before, after: reading.inner.load }, decision, told, does,
-    bearing: m.api.bearing(WHO, scene.where, s), manner: m.api.manner(WHO, scene.where, s),
-    says: words(decision ? `answer.${decision.does}.${told?.aim ?? done.verb}+${because.line}` : because.line, because, f.id, s, m),
+    scene, code, now, charges: f.charges, reading, load: { before: before.load, after: reading.inner.load }, decision, told, does, ...seen, says, why, crosses, ofYou: of,
   };
 }
 export const playAll = (code: Code, m: Mind = mind()): Met[] => SCENES.map((scene) => play(scene, code, m));
 
 /** A part is there if whole does not hand out the stand-in. */
 export const ready = (name: 'mind' | 'voice'): boolean => part(name) !== part(name, [name]);
-/** Null as long as Voice has no line for it. It prints the key of a family without a member in brackets. */
-function words(key: LineKey, because: Reason, fact: FactId, s: State, m: Mind): string | null {
+/** The answer becomes a fact, you hear it, and Voice does with it what it does in the game. */
+function spoken(asked: Act, d: Decision, s: State, m: Mind): string | null {
   if (!ready('voice')) return null;
-  const text = voiceOf(m).text({ at: s.slices.time.now, who: WHO, key, slots: {}, fact, because }, s);
-  return text.replace(/\([\w-]+(?:\.[\w-]+)+\)/g, '').replace(/ {2,}/g, ' ').trim() || null;
+  // Until Voice has answers to a question, it would answer one with words that fit an order.
+  if (asked.verb === 'ask' && !m.kit.content.lines.some((l) => l.key === `answer.${d.does}.ask`)) return null;
+  const its = copy(s), f = fact(its, 'answered', { by: WHO, who: [YOU], act: asked, where: asked.at, because: d.because, data: { does: d.does, asksFor: d.asksFor } });
+  const heard = its.slices.court.heard[YOU]!.find((h) => h.fact === f.id)!;
+  voiceOf(m).system.news!(YOU, heard, { ...ctx(its, m), mine: its.slices.voice });
+  const said = its.slices.voice.said.find((x) => x.fact === f.id);
+  return said ? clean(voiceOf(m).api.text(said, its)) : null;
 }
-const voices = new WeakMap<Mind, VoiceApi>();
-function voiceOf(m: Mind): VoiceApi {
-  const its = voices.get(m) ?? part('voice')(m.kit).api;
+/** Voice prints the key of a family without a member in brackets. */
+const clean = (text: string): string | null => text.replace(/\([\w-]+(?:\.[\w-]+)+\)/g, '').replace(/ {2,}/g, ' ').trim() || null;
+const voices = new WeakMap<Mind, ReturnType<Make<'voice'>>>();
+function voiceOf(m: Mind): ReturnType<Make<'voice'>> {
+  const its = voices.get(m) ?? part('voice')(m.kit);
   voices.set(m, its);
   return its;
 }

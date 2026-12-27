@@ -3,6 +3,7 @@ export const BREATH = 5;
 export const FIELD_BREATH = 30;
 export const WATCH = 240;
 export const DAY = 1440;
+export const WEEK = 10080;
 export const MONTH = 43200;
 export const YEAR = 518400;
 
@@ -17,6 +18,8 @@ export const PICTURES = 8;
 export const STRIP_DAYS = 10;
 export const STRIP_DAYS_RUN = 40;
 export const BEGUN_AT_MOST = 3;
+/** In a talk so many things to do stand there at once. Two more are no reason to hide them. */
+export const VERBS_AT_REST = 8;
 /** On each side of an offer. */
 export const GOALS_AT_MOST = 3;
 

@@ -1,10 +1,13 @@
 {
   "id": "map.wagon",
   "strokes": [
-    {"path": "M140 640V360C300 230 700 230 860 360V640Z", "stitch": "satin", "thread": "cloth-a", "angle": 90},
-    {"path": "M140 640V360C300 230 700 230 860 360V640Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M300 660A115 115 0 1 0 300 890A115 115 0 1 0 300 660ZM700 660A115 115 0 1 0 700 890A115 115 0 1 0 700 660Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M860 640L990 740", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M180 560L20 690", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M170 470L960 450L920 660L210 670Z", "stitch": "satin", "thread": "cloth-b", "angle": 0},
+    {"path": "M170 470L960 450L920 660L210 670Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M330 470L330 350M560 465L560 345M800 455L800 335M200 350L930 330", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M560 540C659 540 740 621 740 720C740 819 659 900 560 900C461 900 380 819 380 720C380 621 461 540 560 540Z", "stitch": "satin", "thread": "clay", "angle": 50},
+    {"path": "M560 540C659 540 740 621 740 720C740 819 659 900 560 900C461 900 380 819 380 720C380 621 461 540 560 540Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M560 680C582 680 600 698 600 720C600 742 582 760 560 760C538 760 520 742 520 720C520 698 538 680 560 680Z", "stitch": "satin", "thread": "ink", "angle": 0}
   ],
   "anchors": {"foot": [500, 900]}
 }

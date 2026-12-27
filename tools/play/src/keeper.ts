@@ -7,12 +7,13 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext, Download, ElementHandle, FileChooser, Frame, JSHandle, Page } from '@playwright/test';
-import { type Build, Kept, buildIn } from './keep.ts';
-import { change, changed, focus, nothing, page as pageText } from './print.ts';
+import { type Build, Kept, type Size, buildIn } from './keep.ts';
+import { called, change, changed, focus, full, nothing, page as pageText } from './print.ts';
 import { serve } from './serve.ts';
 import { type Control, type Fault, type Numbers, type Survey, numbers, survey } from './survey.ts';
 
-export interface Opening { as: string; size: [number, number]; save: string | null; still: boolean; frame: boolean }
+/** `size` is null if nobody named one: then the build says it, and if it does not, 1280 x 720. */
+export interface Opening { as: string; size: Size | null; save: string | null; still: boolean; frame: boolean }
 export interface Ask { cmd: string; words: string[]; opening?: Opening }
 export interface Answer { text: string; ok: boolean }
 
@@ -40,7 +41,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 export class Table {
   private readonly build: Build;
-  private opening: Opening | null = null;
+  private opening: Opening & { size: Size } | null = null;
   private kept!: Kept;
   private context: BrowserContext | null = null;
   private page!: Page;
@@ -115,7 +116,7 @@ export class Table {
       case 'look': return this.look();
       case 'read': return this.read(all || undefined);
       case 'click': return this.click(all);
-      case 'type': return this.type(all);
+      case 'type': return this.type(words);
       case 'key': return this.key(words);
       case 'wait': return this.wait(words[0]);
       case 'scroll': return this.scroll(words);
@@ -144,7 +145,8 @@ export class Table {
 
   // ---------------------------------------------------------------- open and close
 
-  private async open(o: Opening): Promise<string> {
+  private async open(asked: Opening): Promise<string> {
+    const o = { ...asked, size: asked.size ?? this.build.size ?? [1280, 720, 1] as Size };
     const again = this.context !== null && this.opening?.as === o.as && this.opening.frame === o.frame;
     const save = o.save === null ? null : this.file(o.save);
     await this.close();
@@ -167,7 +169,7 @@ export class Table {
     const folder = this.folder = path.join(this.home, '.play', 'browser', `${o.as}${o.frame ? '-frame' : ''}`);
     if (o.frame) rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
-    const how = { viewport: { width: o.size[0], height: o.size[1] }, reducedMotion: o.still ? 'reduce' : 'no-preference', acceptDownloads: true, locale: 'en-GB' } as const;
+    const how = { viewport: { width: o.size[0], height: o.size[1] }, deviceScaleFactor: o.size[2], reducedMotion: o.still ? 'reduce' : 'no-preference', acceptDownloads: true, locale: 'en-GB' } as const;
     this.context = await chromium.launchPersistentContext(folder, how)
       .catch(() => chromium.launchPersistentContext(folder, { ...how, executablePath: '/opt/pw-browsers/chromium' }));
     if (o.frame) await this.context.addInitScript(withoutStorage);
@@ -188,7 +190,7 @@ export class Table {
     this.box = null;
     const settled = await this.settle();
     this.last = await this.survey();
-    const head = `Build ${this.build.build}, ${o.size[0]} x ${o.size[1]}. ${settled ? 'Settled.' : 'Still moving after 30 seconds.'}`;
+    const head = `Build ${this.build.build}, ${o.size[0]} x ${o.size[1]}${o.size[2] === 1 ? '' : ` at ${o.size[2]} dots a point`}. ${settled ? 'Settled.' : 'Still moving after 30 seconds.'}`;
     if (save) return `${head}\n${await this.openCopy(save)}`;
     return again ? `${head}\nThe page was closed and opened again.` : head;
   }
@@ -266,7 +268,9 @@ export class Table {
     const calm = await this.frame.evaluate(async (ms) => {
       const html = document.documentElement;
       const next = () => new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 100); });
-      const until = performance.now() + ms;
+      const until = performance.now() + ms, blank = performance.now() + Math.min(ms, 15000);
+      // On a slow machine the script has drawn nothing yet. Silence over an empty page is no rest, unless it lasts.
+      const empty = () => !document.body?.innerText.trim() && !document.body?.querySelector('canvas, img, svg, button, input');
       await next(); await next();
       while (performance.now() < until) {
         if (html.dataset['settled'] !== undefined) {
@@ -280,7 +284,7 @@ export class Table {
           const timer = setTimeout(() => { done(true); }, 250);
           watch.observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
         });
-        if (quiet) return true;
+        if (quiet && (performance.now() > blank || !empty())) return true;
       }
       return false;
     }, most).catch(async () => { this.box = null; await this.frame.waitForLoadState('load'); return true; });
@@ -296,7 +300,8 @@ export class Table {
 
   private async look(): Promise<string> {
     const file = this.kept.picture();
-    await this.page.screenshot({ path: file });
+    // One dot of the picture is one point of the page, so that ./play click 400,300 meets what stands there.
+    await this.page.screenshot({ path: file, scale: 'css' });
     this.last = await this.survey();
     this.kept.share();
     return `Picture: ${file}`;
@@ -323,7 +328,7 @@ export class Table {
     const [w, h] = this.opening!.size;
     const b = c && await (await this.element(c.n)).boundingBox();
     // What is itself out of sight lies in a list whose middle is not known here. So it is brought into sight, as the wheel would do in the end.
-    if (c?.is.some((x) => /^(?:further|to the side)/.test(x))) { await (await this.element(c.n)).scrollIntoViewIfNeeded(); await this.settle(); this.last = await this.survey(); return `[${c.n}] ${c.name} is in sight now. ./play look shows it.`; }
+    if (c?.is.some((x) => /^(?:further|to the side)/.test(x))) { await (await this.element(c.n)).scrollIntoViewIfNeeded(); await this.settle(); this.last = await this.survey(); return `[${c.n}] ${called(c)} is in sight now. ./play look shows it.`; }
     await this.page.mouse.move(b ? b.x + b.width / 2 : w / 2, b ? b.y + b.height / 2 : h / 2);
     const stands = () => this.frame.evaluate(() => [scrollY, ...[...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight).map((e) => e.scrollTop)].join());
     const was = await stands();
@@ -345,15 +350,15 @@ export class Table {
     if (number) {
       const c = all.find((x) => x.n === Number(number));
       const was = this.last ? this.controls(this.last).find((x) => x.n === Number(number)) : undefined;
-      if (!c) throw new Sorry(was ? `[${number}] "${was.name}" is no longer on the page.` : `There is no [${number}] on the page. ./play read shows what there is.`);
-      if (was && was.name !== c.name) throw new Sorry(`[${number}] was "${was.name}" and is now "${c.name}". Press it again if you want that.`);
+      if (!c) throw new Sorry(was ? `[${number}] "${called(was)}" is no longer on the page.` : `There is no [${number}] on the page. ./play read shows what there is.`);
+      if (was && called(was) !== called(c)) throw new Sorry(`[${number}] was "${called(was)}" and is now "${called(c)}". Press it again if you want that.`);
       return c;
     }
     const want = what.trim().toLowerCase();
     const by = (f: (name: string) => boolean) => all.filter((c) => f(c.name.toLowerCase()) || (c.shows !== null && f(c.shows.toLowerCase())));
     const found = [by((n) => n === want), by((n) => n.startsWith(want)), by((n) => n.includes(want))].find((f) => f.length > 0) ?? [];
     if (found.length === 0) throw new Sorry(`Nothing to press is called "${what}". ./play read shows what there is.`);
-    if (found.length > 1) throw new Sorry(`${found.length} things fit "${what}". Say the number:\n${found.map((c) => `  [${c.n}] ${c.name}`).join('\n')}`);
+    if (found.length > 1) throw new Sorry(`${found.length} things fit "${what}". Say the number:\n${found.map((c) => `  [${c.n}] ${called(c)}${c.shows ? ` (${c.name})` : ''}`).join('\n')}`);
     return found[0]!;
   }
   /** `face`: what a hand would press. */
@@ -390,8 +395,8 @@ export class Table {
         return null;
       });
       if (free) await this.page.mouse.click(...free);
-      else if (edge) throw new Sorry(`You cannot press [${c.n}] ${c.name}. It is cut off.`);
-      return this.after(before, off ? `[${c.n}] ${c.name} cannot be pressed now.` : `Clicked the edge of [${c.n}] ${c.name}.`);
+      else if (edge) throw new Sorry(`You cannot press [${c.n}] ${full(c)} It is cut off.`);
+      return this.after(before, off ? `[${c.n}] ${called(c)} cannot be pressed now.` : `Clicked the edge of [${c.n}] ${full(c)}`);
     }
     try {
       await el.click({ timeout: 4000 });
@@ -399,14 +404,14 @@ export class Table {
       const why = String(e);
       if (/crashed|closed/i.test(why)) throw e;
       this.fault('covered', `pressing "${c.name}" failed: ${why.slice(0, 500)}`);
-      if (/intercepts pointer events/.test(why)) throw new Sorry(`You cannot press [${c.n}] ${c.name}. Something lies over it.`);
-      throw new Sorry(`You cannot press [${c.n}] ${c.name}. It keeps moving, or it is out of reach.`);
+      if (/intercepts pointer events/.test(why)) throw new Sorry(`You cannot press [${c.n}] ${full(c)} Something lies over it.`);
+      throw new Sorry(`You cannot press [${c.n}] ${full(c)} It keeps moving, or it is out of reach.`);
     }
     if (c.kind === 'choice') {
       await this.page.keyboard.press('Escape').catch(() => undefined);
-      return this.after(before, `[${c.n}] ${c.name} has the focus. Choose with ./play type "one of: ${c.options.join(' / ')}"`);
+      return this.after(before, `[${c.n}] ${called(c)} has the focus. Choose with ./play type "one of: ${c.options.join(' / ')}"`);
     }
-    return this.after(before, `Clicked [${c.n}] ${c.name}.`, c.kind === 'field' || c.kind === 'file' ? undefined : c.n);
+    return this.after(before, `Clicked [${c.n}] ${full(c)}`, c.kind === 'field' || c.kind === 'file' ? undefined : c.n);
   }
   /** Only holds the mouse there. Some pages say more then. */
   private async point(what: string): Promise<string> {
@@ -421,9 +426,9 @@ export class Table {
     this.last = before;
     await (await this.element(c.n, true)).hover({ timeout: 4000 }).catch((e: unknown) => {
       if (/crashed|closed/i.test(String(e))) throw e;
-      throw new Sorry(`The mouse does not get to [${c.n}] ${c.name}. Something lies over it, or it is out of reach.`);
+      throw new Sorry(`The mouse does not get to [${c.n}] ${full(c)} Something lies over it, or it is out of reach.`);
     });
-    return this.after(before, `The mouse is on [${c.n}] ${c.name}.`);
+    return this.after(before, `The mouse is on [${c.n}] ${full(c)}`);
   }
 
   /** Waits, reads the page again and says what is different. `pressed`: the control that should have done something. */
@@ -439,9 +444,19 @@ export class Table {
     return [did, calm ? '' : 'The page is still moving after 30 seconds.', changed(c), same && now.focus ? focus(now) : ''].filter(Boolean).join('\n');
   }
 
-  private async type(text: string): Promise<string> {
-    if (!text) throw new Sorry('Say what: ./play type "some words"');
-    const before = await this.survey();
+  /** `./play type 9 "words"` presses [9] first, and the words take the place of what stood in it. */
+  private async type(words: string[]): Promise<string> {
+    if (words.length === 0) throw new Sorry('Say what: ./play type "some words"');
+    const start = await this.survey();
+    const into = words.length > 1 && /^\[?\d+\]?$/.test(words[0]!) ? this.controls(start).find((c) => c.n === Number(words[0]!.replace(/\D/g, ''))) : undefined;
+    let before = start;
+    if (into) {
+      if (!['field', 'choice', 'file'].includes(into.kind)) throw new Sorry(`[${into.n}] ${called(into)} takes no text. To type a number, put everything in quotes: ./play type "${words.join(' ')}"`);
+      await this.click(String(into.n));
+      if (into.kind === 'field') await this.page.keyboard.press('ControlOrMeta+a');
+      before = await this.survey();
+    }
+    const text = (into ? words.slice(1) : words).join(' ');
     if (this.chooser) {
       const chooser = this.chooser;
       this.chooser = null;
@@ -522,7 +537,7 @@ export class Table {
     try {
       here = await within(10_000, this.survey());
       this.last = here;
-      await within(10_000, this.page.screenshot({ path: path.join(this.kept.dir, `${name}.png`) })).then(() => { picture = `${name}.png`; }, () => undefined);
+      await within(10_000, this.page.screenshot({ path: path.join(this.kept.dir, `${name}.png`), scale: 'css' })).then(() => { picture = `${name}.png`; }, () => undefined);
       write(here, picture, { page: null, why: 'The page gave no answer while the report was made.' });
       const own = await within(25_000, this.ownReport(text)).catch((e: unknown) => ({ page: null, why: `The page's own report failed: ${String(e).split('\n')[0]!}` }));
       write(here, picture, own);
@@ -580,8 +595,10 @@ export class Table {
 
   /** Opens a kept copy through the page itself. */
   private async openCopy(file: string): Promise<string> {
-    const s = await this.survey();
-    const door = this.controls(s).find((c) => c.name.toLowerCase() === 'open a copy');
+    let door: Control | undefined;
+    // A slow page may stand before its doors do.
+    for (const until = Date.now() + 5000; !door && Date.now() < until; await new Promise((ok) => setTimeout(ok, door ? 0 : 200)))
+      door = this.controls(await this.survey()).find((c) => c.name.toLowerCase() === 'open a copy');
     if (!door) return `This build cannot open a copy, so ${path.basename(file)} was not opened.`;
     await (await this.element(door.n)).click({ timeout: 4000 });
     await this.settle();

@@ -1,0 +1,15 @@
+[
+  {"key":"caption.entering.flat","text":"THE MEN WHO CAME IN ATE THE BREAD OUT OF THE OVENS.","when":{},"slots":[]},
+  {"key":"caption.entering.flat","text":"{place} KEPT ITS SHUTTERS CLOSED.","when":{},"slots":["place"]},
+  {"key":"caption.entering.flat","text":"{b} WAS ASKED WHICH KEY WAS WHICH.","when":{},"slots":["b"]},
+  {"key":"caption.entering.flat","text":"THE SMITH OF {place} PUT OUT THE FORGE.","when":{"did":"gate.opened"},"slots":["place"]},
+  {"key":"caption.entering.flat","text":"{place} ASKED WHEN MARKET DAY WOULD BE.","when":{"did":"place.joined"},"slots":["place"]},
+  {"key":"caption.entering.flat.harvest","text":"THE SCYTHES WERE LEFT LYING IN THE BARLEY.","when":{},"slots":[]},
+  {"key":"caption.entering.flat.winter","text":"THE MEN WHO CAME IN WENT STRAIGHT TO THE HEARTHS.","when":{},"slots":[]},
+  {"key":"caption.entering.fond","text":"{a} SET A MAN TO WATCH THE OVENS.","when":{},"slots":["a"]},
+  {"key":"caption.entering.fond","text":"AT THE WELL {a} GOT DOWN AND WALKED.","when":{},"slots":["a"]},
+  {"key":"caption.entering.fond","text":"{a} ASKED WHO HAD NOT EATEN.","when":{"did":"place.joined"},"slots":["a"]},
+  {"key":"caption.entering.sour","text":"THERE WAS NOT A HEN LEFT IN {place}.","when":{},"slots":["place"]},
+  {"key":"caption.entering.sour","text":"{a} ATE {b}'S SUPPER.","when":{},"slots":["a","b"]},
+  {"key":"caption.entering.sour","text":"{a} RODE OVER WHAT PEOPLE HAD DROPPED.","when":{"did":"gate.opened"},"slots":["a"]}
+]

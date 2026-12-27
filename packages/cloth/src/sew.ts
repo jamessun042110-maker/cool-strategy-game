@@ -32,6 +32,8 @@ export const GAUGE = {
   rows: { length: 7, every: 4.2, w: 2.4, slant: 9, row: 2.6 },
   /** The filling of a patch on the map: longer and further apart, so that one sees which way it runs. */
   field: { length: 12, every: 8, w: 3.2, slant: 9, row: 4.2 },
+  /** Level rows mean that soldiers hold the place, so they have to look level. */
+  level: { length: 12, every: 8, w: 3.2, slant: 4, row: 4.2 },
   chain: { length: 8, every: 7, w: 1.4, wide: 5 },
   basting: { length: 11, gap: 9, w: 1.8, wander: 1.5 },
   satin: { length: 22, w: 1.4, row: 1.5 },
@@ -53,7 +55,9 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
     const lean = ((n < 3 ? 6 : GAUGE.stem.slant) * Math.PI) / 180;
     for (let i = 0; i < n; i++) {
       const a = start(i * step), m = middle(i * step + each / 2), b = stop(i * step + each);
-      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) - lean + about(h, 0.07), half = each / 2 + about(h, 0.35 * size);
+      // Round a tight bend it lies flatter, or a small ring would grow teeth.
+      const round = Math.abs(Math.atan2((m[0] - a[0]) * (b[1] - m[1]) - (m[1] - a[1]) * (b[0] - m[0]), (m[0] - a[0]) * (b[0] - m[0]) + (m[1] - a[1]) * (b[1] - m[1])));
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) - lean * Math.max(0.2, 1 - 1.7 * round) + about(h, 0.07), half = each / 2 + about(h, 0.35 * size);
       const cx = (a[0] + b[0] + 2 * m[0]) / 4, cy = (a[1] + b[1] + 2 * m[1]) / 4;
       const dx = Math.cos(turn) * half, dy = Math.sin(turn) * half;
       done.push({ x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy, w: w * (1 + about(h, 0.1)), thread: uneven(thread, h, 14) });
@@ -63,7 +67,7 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
 }
 
 /** Rows of stem stitch side by side, every second row shifted by half a stitch. No threads run across them. */
-export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' = 'rows', every = 1, size = 1): Stitch[] {
+export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' | 'level' = 'rows', every = 1, size = 1): Stitch[] {
   const g = { ...GAUGE[gauge] }, h = hand(key), done: Stitch[] = [];
   if (size !== 1) for (const k of ['length', 'every', 'w', 'row'] as const) g[k] *= size;
   const { back, outlines } = turned(cut(area, true), angle);

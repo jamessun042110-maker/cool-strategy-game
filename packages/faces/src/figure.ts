@@ -1,5 +1,6 @@
 /** Somebody at the table: head, hair, clothes, and the thread that all of it is sewn in. */
-import { fade, palette, shade, type Stitch } from '@holds/cloth';
+import { contrast, fade, palette, shade, type Stitch } from '@holds/cloth';
+import { cover, type Cover } from './cover.ts';
 import { beard, hair, type BeardStyle, type HairStyle } from './hair.ts';
 import { calm, ear, head, skull, STUFF, type Head, type HeadDesign, type Mood } from './head.ts';
 import { chance, edges, even, pieces, satin, smooth, stem, type XY } from './sew.ts';
@@ -8,12 +9,11 @@ import { hand } from './hands.ts';
 import { thing } from './things.ts';
 import type { Uneven } from './person.ts';
 import { form, look, turned, turner, type Form, type P3, type Place } from './solid.ts';
-import { arm, chest, cloak, cowl, dress, kept, shoulders, woven, type Build, type Cloth, type Garment, type Part, type Seam } from './wear.ts';
+import { arm, chest, cloak, cowl, dress, kept, shoulders, woven, type Build, type Cloth, type Cut, type Garment, type Part, type Seam } from './wear.ts';
 
 /** `name` tells a test what it is looking at. */
 export interface Felt { outline: XY[]; colour: string; name?: 'pupil' }
-/** `shape` is the dye of a figure nobody has met yet. */
-export interface Work { felt: Felt[]; stitches: Stitch[]; shape: string }
+export interface Work { felt: Felt[]; stitches: Stitch[] }
 
 export interface Looks {
   design: HeadDesign;
@@ -27,12 +27,13 @@ export interface Looks {
   beard: BeardStyle | null;
   build: Build;
   garment: Garment;
+  cut?: Cut;
   dyes: string[];
   cloak?: [string, string];
   /** A felt hood, pushed back. */
   hood?: [string, string];
-  /** A cloth bound round the head, over whatever hair there is. */
-  wrap?: { cut: HairStyle; dyes: [string, string] };
+  /** What is on their head, over whatever hair there is. */
+  cover?: Cover;
   /** What `Face.wears` says, by its words. */
   keeps?: string[];
   scars?: [number, number][][];
@@ -41,7 +42,7 @@ export interface Looks {
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 } }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes' }
 
 /** Areas of the face that thread does not cross. */
 const PATCH = { skin: 1, lid: 2, white: 3, iris: 4, pupil: 5, upper: 6, lower: 7, gap: 8, teeth: 9 } as const;
@@ -62,41 +63,48 @@ export function hairDyes(i: number): string[] {
 }
 
 export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
-  const { design: d, uneven } = who, h = head(d, uneven ? { ...mood, brow: [mood.brow[0] + uneven.brow[0], mood.brow[1] + uneven.brow[1]], corners: [mood.corners[0] + uneven.mouth, mood.corners[1] - uneven.mouth] } : mood), px = shot.place.scale, W = shot.thread ?? 1.4, roll = chance(shot.key, 'form');
+  const { design: d, uneven } = who, h = head(d, uneven ? { ...mood, brow: [mood.brow[0] + uneven.brow[0], mood.brow[1] + uneven.brow[1]], corners: [mood.corners[0] + uneven.mouth, mood.corners[1] - uneven.mouth] } : mood), px = shot.place.scale, W = shot.thread ?? 1.4, /** Everything but skin, eyes and lips is sewn in the thread of the map. */ B = W * 1.6, roll = chance(shot.key, 'form');
   const bent = turner({ yaw: shot.yaw, pitch: shot.pitch, roll: shot.roll, pivot: [0, 66, -22], move: [0, 0, 0] });
   // One half of every face is a little wider than the other, and hangs a little lower.
   const turn = (p: P3): P3 => (uneven ? bent([p[0] * (1 + uneven.side * Math.sign(p[0])) + uneven.lean * p[1], p[1] + uneven.lean * p[0] * 1.4, p[2]]) : bent(p));
-  const trunk = turner({ yaw: shot.body, pitch: 0, roll: 0, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
+  const trunk = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
 
   const skin = skinDyes(who.skin), flesh: Cloth = { dyes: [skin], rim: skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
   const handy: Cloth = { ...flesh, dyes: [skin, skin.map((c, i) => shade(c, i < 2 ? 0 : 8 + 7 * who.skin))], pick: (u) => (u > 0.5 ? 1 : 0) };
-  const locks = hairDyes(who.hair), hairy: Cloth = { dyes: [locks], rim: who.hair === 0 ? palette['hair-rim'] : locks[5]!, dark: locks[0]!, long: 20, w: 1, gap: 1.04, lift: -0.06, depth: 1.15 };
+  const locks = hairDyes(who.hair), seenHair = (who.grey ?? 0) > 0.5 ? hairDyes((who.white ?? 0) > 0.5 ? 5 : 4) : locks;
+  // Where hair and skin are nearly one colour a line has to part them. Otherwise hair simply begins, or it looks like a cap.
+  const plainly = contrast(seenHair[3]!, skin[4]!) >= 1.6;
+  const hairy: Cloth = { dyes: [locks], rim: who.hair === 0 && seenHair === locks ? palette['hair-rim'] : seenHair[5]!, dark: plainly ? seenHair[1]! : skin[0]!, long: 20, w: 1, gap: 1.04, lift: -0.06, depth: 1.15 };
   const parts: Part[] = [], seams: (Seam & { turn: (p: P3) => P3 })[] = [];
   const add = (f: Form, cloth: Cloth, by: (p: P3) => P3): void => { parts.push({ form: turned(f, by), cloth }); };
 
   add({ ...skull(h, Math.min(1, 0.4 + 0.5 * px)), closed: true }, flesh, turn);
-  const ears = ([-1, 1] as const).map((side) => ear(h, side, who.grown));
+  // Whoever wears a hood has their ears in it.
+  const ears = (who.cover && (who.cover.kind === 'hood' || who.cover.kind === 'laid') ? [] : [-1, 1] as const).map((side) => ear(h, side, who.grown));
   for (const e of ears) add(e.shell, flesh, turn);
-  const at = shoulders(who.build), over = shoulders(who.build, true);
+  const build = { ...who.build, neck: d.neck.wide * 1.1 }, at = shoulders(build), over = shoulders(build, true);
   add(neck(h), flesh, (p) => { const t = Math.min(1, Math.max(0, (p[1] - 62) / 60)), a = turn(p), b = trunk(p); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; });
   add(chest(at), flesh, trunk);
   if (who.style) for (const f of hair(h, who.style, roll)) add(f, hairy, turn);
-  if (who.wrap) {
-    const [one, two] = who.wrap.dyes, bound = woven([one, two], { long: 13, w: 1.2, gap: 1.12, pick: (a, y) => (Math.abs(((y - a * 9) % 21 + 21) % 21 - 4) < 2.4 ? 1 : 0) });
-    for (const f of hair(h, who.wrap.cut, roll)) add({ ...f, stuff: STUFF.hood, layer: f.layer + 5 }, bound, turn);
+  if (who.cover) {
+    const on = cover(h, who.cover, roll);
+    for (const p of on.parts) add(p.form, p.cloth, turn);
+    for (const q of on.seams) seams.push({ ...q, turn });
+    // A hood goes on down over the shoulders.
+    if (who.cover.kind === 'hood') { const low = cowl(at, who.cover.dyes[0], who.cover.dyes[1], roll); for (const p of low.parts) add(p.form, p.cloth, trunk); }
   }
   if (who.beard) for (const f of beard(h, who.beard, roll)) add(f, { ...hairy, long: 14 }, turn);
-  const worn = [dress(who.garment, at, over, who.dyes, roll), ...(who.cloak ? [cloak(over, who.cloak[0], who.cloak[1], roll)] : []), ...(who.hood ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, over, roll))];
+  const worn = [dress(who.garment, at, over, who.dyes, roll, who.cut), ...(who.cloak ? [cloak(shoulders({ ...build, wide: Math.max(1, build.wide * 1.06) }, true), who.cloak[0], who.cloak[1], roll)] : []), ...(who.hood && who.cover?.kind !== 'hood' ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, over, roll))];
   for (const w of worn) { for (const p of w.parts) add(p.form, p.cloth, trunk); for (const q of w.seams) seams.push({ ...q, turn: trunk }); }
 
   if (shot.hands) {
     // Hands lie where the table is, whichever way the body has turned.
-    const doing = shot.hands, table = (shot.h - shot.place.y) / px, k = 0.98 * (0.4 + 0.6 * who.build.wide), sleeve = woven([who.dyes[who.garment === 'mantle' || who.garment === 'cape' ? 1 : 0] ?? who.dyes[0]!]);
+    const doing = shot.hands, table = (shot.h - shot.place.y) / px, k = 1.06 * (0.4 + 0.6 * who.build.wide), sleeve = woven([who.dyes[who.garment === 'mantle' || who.garment === 'cape' ? 1 : 0] ?? who.dyes[0]!]);
     const spot = (r: Reach, side: number, [x, up, z]: P3): P3 => (r.face ? turn([side * x, up, z]) : [side * x, table - up, z]);
     ([-1, 1] as const).forEach((side, i) => {
       const r = side === doing.side ? doing.lead : doing.other, top = trunk([side * 93 * who.build.wide, 150, -18]), layer = 20 + 10 * i;
-      let line: [P3, P3, P3] = [top, [side * 100 * who.build.wide, table + 12, 0], [side * 70, table + 60, 50]];
+      let line: [P3, P3, P3] = [top, [side * 107 * who.build.wide, table + 12, 0], [side * 70, table + 60, 50]];
       if (r) {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
@@ -111,8 +119,39 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
 
   // From here on `stuff` in the view is the number of the part, plus one.
-  const grain = Math.min(1.9, Math.sqrt(240_000 / (shot.w * shot.h)));
+  const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt(240_000 / (shot.w * shot.h)));
   const s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), shot.w, shot.h, grain, shot.place);
+  const work: Work = { felt: [], stitches: [] };
+
+  // Lines on a surface: a point of it, its place in the picture, and whether something stands before it.
+  const place = (p: P3, by: (p: P3) => P3): { at: XY; open: boolean } => {
+    const q = by(p), x = q[0] * px + shot.place.x, y = q[1] * px + shot.place.y, i = Math.floor(x * grain), j = Math.floor(y * grain);
+    return { at: [x, y], open: i < 0 || j < 0 || i >= s.w || j >= s.h || s.z[j * s.w + i]! < q[2] + 3 };
+  };
+  const line = (points: P3[], w: number | ((t: number) => number), dye: string, by = turn, least = 2): void => {
+    const p = points.map((q) => place(q, by));
+    for (const piece of pieces(p.map((a) => a.at), (i) => p[i]!.open, false, least)) work.stitches.push(...stem(even(piece, 1), w, dye));
+  };
+  const on = (x: number, y: number, up = 1.5): P3 => [x, y, h.z(x, y) + up];
+  const along = (a: number, b: number, f: (u: number) => P3, k = 24): P3[] => Array.from({ length: k + 1 }, (_, i) => f(a + ((b - a) * i) / k));
+
+  // Somebody nobody has met stands in the dark: a shape, a paler thread round it, and the lines of chin, hair and shoulder.
+  if (shot.dark) {
+    const night = [palette.soot, fade(palette.grey, palette.soot, 80)], thread = (inside: boolean): string => shade(palette.grey, inside ? -10 : 45), body = s.stuff.map((v) => (v ? 1 : 0)), skinned = s.stuff.map((v) => (v && [STUFF.skin, STUFF.ear, STUFF.neck, STUFF.hand].includes(parts[v - 1]!.form.stuff as 1) ? 1 : 0));
+    [body, skinned].forEach((label, i) => { for (const e of edges(s, label)) work.felt.push({ outline: smooth(e.points, 1.6 * grain, true), colour: night[i]! }); });
+    for (const e of edges(s, s.layer)) {
+      const p = smooth(e.points, 2 * grain, true), way = e.points.map((_, i) => { const b = e.beyond[i]!; return b < 0 ? 0 : s.layer[b] === 0 ? 1 : s.z[b]! < s.z[e.within[i]!]! - 5 ? 2 : 0; });
+      for (const kind of [1, 2]) for (const piece of pieces(p, (i) => way[i] === kind, true, kind === 1 ? 4 : 9)) work.stitches.push(...stem(even(piece, 1.5), W * (kind === 1 ? 0.95 : 0.7), thread(kind === 2)));
+    }
+    // What is seen of a face in the dark first is the white of its eyes.
+    if (shot.dark === 'eyes') for (const side of [-1, 1] as const) {
+      if (side * shot.yaw > 28) continue;
+      // The iris is a gap, as dark as the face.
+      const e = h.eye(side), mid = (u: number): P3 => on(e.at(u), (e.top(u) + e.bottom(u)) / 2, 3);
+      for (const [a, b] of [[-0.85, -0.3], [0.3, 0.85]] as const) line(along(a, b, mid, 6), W * 1.9, shade(palette.bone, -60), turn, 1);
+    }
+    return work;
+  }
   const is = (m: number): number => (s.stuff[m] ? parts[s.stuff[m]! - 1]!.form.stuff : STUFF.none);
 
   // What lies where on the face: only near the eyes and the mouth does anything but skin.
@@ -178,65 +217,69 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
       case PATCH.upper: return lip[Math.max(0, Math.min(2, Math.floor(t * 3)))]!;
       case PATCH.lower: return lip[Math.max(0, Math.min(3, Math.floor(t * 4)))]!;
     }
-    const cloth = parts[s.stuff[m]! - 1]!.cloth, dyes = cloth.dyes[cloth.pick?.(s.u[m]!, s.v[m]!) ?? 0]!, k = Math.min(dyes.length - 1, Math.max(0, Math.floor(t * dyes.length)));
-    if (dyes === locks && grey > 0) { const g = (r * 7.919) % 1; if (g < grey) return ((r * 31.7) % 1 < white ? whites : greys)[k]!; }
-    if (r < warm * 1.5 && k > 1) return fade(rose, dyes[k]!, deep ? 72 : 60);
-    return dyes[k]!;
+    return skin[t < 0.5 ? 3 : 4]!;
   };
 
-  const work: Work = { felt: [], stitches: [], shape: shade(palette.grey, -100) };
+  /** Where the light changes from one flat tone to the next: shadow, day, light, and the blood in a cheek. */
+  const TONES = [2, 4, 5] as const, BLOOD = 4;
+  /** The skin of a face is laid softer than anything else, in thinner thread and with a step more, or it breaks into pieces. */
+  const tender = (m: number): boolean => { const a = is(m); return a === STUFF.skin || a === STUFF.neck || a === STUFF.ear; };
+  /** A patch, a stripe or a scale is an area of its own, sewn across. */
+  const pieced = (m: number): number => { const { form: f, cloth } = parts[s.stuff[m]! - 1]!, i = f.stuff === STUFF.cloth || f.stuff === STUFF.cloak || f.stuff === STUFF.metal ? cloth.pick?.(s.u[m]!, s.v[m]!) ?? 0 : 0; return i === 0 ? 0 : 3 + (i % 2); };
+  const flat = (m: number): number => { const t = toned(m); const piece = pieced(m); if (piece) return piece; return tender(m) ? (warm > 0.25 && is(m) === STUFF.skin ? BLOOD : t < 0.4 ? 0 : t < 0.56 ? 1 : t < 0.8 ? 2 : 3) : t < 0.42 ? 0 : t < 0.8 ? 1 : 2; };
+  const plain = (m: number, r: number, tone: number): string => {
+    const cloth = parts[s.stuff[m]! - 1]!.cloth, dyes = cloth.dyes[cloth.pick?.(s.u[m]!, s.v[m]!) ?? 0]!, k = tender(m) ? (tone === BLOOD ? (toned(m) < 0.42 ? 2 : 4) : tone + 2) : TONES[tone] ?? (toned(m) < 0.42 ? 2 : 4);
+    // One grey, and a second only where it is as good as white: two of them in one head are flour.
+    if (dyes === locks && grey > 0) { const g = (r * 7.919) % 1; if (g < grey) return ((r * 31.7) % 1 < (white < 0.35 ? 0 : white > 0.65 ? 1 : white) ? whites : greys)[k]!; }
+    return tone === BLOOD && tender(m) ? fade(rose, dyes[k]!, deep ? 84 : 80) : dyes[k]!;
+  };
   const lay = (label: Uint8Array, dye: (label: number) => string, name?: Felt['name']): void => { for (const e of edges(s, label, name === undefined && label === s.stuff ? undefined : eyeRows)) work.felt.push({ outline: smooth(e.points, 1.1 * grain, true), colour: dye(e.label), ...(name && { name }) }); };
-  lay(s.stuff, (i) => { const dyes = parts[i - 1]!.cloth.dyes[0]!; return dyes === locks && grey > 0.45 ? (white > 0.5 ? whites : greys)[2]! : dyes[2]!; });
+  lay(s.stuff, (i) => { const dyes = parts[i - 1]!.cloth.dyes[0]!; return dyes === locks && grey > 0.45 ? (white > 0.5 ? whites : greys)[2]! : dyes[[STUFF.skin, STUFF.neck, STUFF.ear].includes(parts[i - 1]!.form.stuff as 1) ? 3 : 2]!; });
   const some = (from: number, to: number): Uint8Array => { const l = new Uint8Array(n); for (let m = eyeRows[0] * s.w; m < eyeRows[1] * s.w; m++) l[m] = patch[m]! >= from && patch[m]! <= to ? 1 : 0; return l; };
   lay(some(PATCH.white, PATCH.pupil), () => palette.bone);
   lay(some(PATCH.iris, PATCH.pupil), () => shade(who.iris, -40));
   lay(some(PATCH.pupil, PATCH.pupil), () => palette.soot, 'pupil');
 
-  // Areas: the patches of the face by their number, and every other layer from 20 on.
-  const area = new Uint8Array(n), how = new Map<number, Cloth>();
+  // Areas: the patches of the face by their number, and every other layer from 20 on, five numbers for each: its tones, and what is pieced into it.
+  const area = new Uint8Array(n), how = new Map<number, Cloth>(), skins = new Set<number>();
   for (let m = 0; m < n; m++) {
     const i = s.stuff[m]!, p = patch[m]!;
     if (i === 0 || p === PATCH.pupil) continue;
-    area[m] = p > 1 ? p : 20 + s.layer[m]!;
-    if (!how.has(area[m]!)) how.set(area[m]!, parts[i - 1]!.cloth);
+    area[m] = p > 1 ? p : 20 + 5 * Math.min(46, s.layer[m]!) + flat(m);
+    if (!how.has(area[m]!)) { how.set(area[m]!, parts[i - 1]!.cloth); if (area[m]! >= 20 && tender(m)) skins.add(area[m]!); }
   }
   work.stitches.push(...satin(s, {
-    area, thread: colour, key: `${shot.key}/satin`,
-    how: (a) => { if (a === PATCH.white || a === PATCH.iris) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!; return { long: c.long, w: W * c.w, gap: W * c.gap }; },
-    way: (m) => (patch[m] === PATCH.iris ? [0.1, 1] : patch[m] === PATCH.white ? [1, 0.05] : null),
+    area, thread: (m, r) => (area[m]! < 20 ? colour(m, r) : plain(m, r, area[m]! % 5)), key: `${shot.key}/satin`,
+    how: (a) => { if (skins.has(a)) return { long: 12 + 4 * px, w: W * 1.24, gap: W * 1.2, shade: 58 }; if (a === PATCH.white || a === PATCH.iris) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!, eased = 1 + (c.w - 1) * 0.5; return a < 20 ? { long: c.long, w: W * c.w, gap: W * c.gap } : { long: c.long * 1.35, w: B * eased, gap: B * (eased + c.gap - c.w), ...(c === handy && { shade: 85 }) }; },
+    way: (m) => (patch[m] === PATCH.iris ? [0.1, 1] : patch[m] === PATCH.white ? [1, 0.05] : area[m]! >= 20 && area[m]! % 5 > 2 && !tender(m) ? [1, 0.12] : null),
   }));
 
-  // Lines on a surface: a point of it, its place in the picture, and whether something stands before it.
-  const place = (p: P3, by: (p: P3) => P3): { at: XY; open: boolean } => {
-    const q = by(p), x = q[0] * px + shot.place.x, y = q[1] * px + shot.place.y, i = Math.floor(x * grain), j = Math.floor(y * grain);
-    return { at: [x, y], open: i < 0 || j < 0 || i >= s.w || j >= s.h || s.z[j * s.w + i]! < q[2] + 3 };
-  };
-  const line = (points: P3[], w: number | ((t: number) => number), dye: string, by = turn, least = 2): void => {
-    const p = points.map((q) => place(q, by));
-    for (const piece of pieces(p.map((a) => a.at), (i) => p[i]!.open, false, least)) work.stitches.push(...stem(even(piece, 1), w, dye));
-  };
-  const on = (x: number, y: number, up = 1.5): P3 => [x, y, h.z(x, y) + up];
-  const along = (a: number, b: number, f: (u: number) => P3, k = 24): P3[] => Array.from({ length: k + 1 }, (_, i) => f(a + ((b - a) * i) / k));
-
   // Edges: every form is edged where something farther off begins. Against the dark table in a light thread, against itself in a dark one.
+  const armpit = Math.round((shot.place.y + (152 + who.build.drop) * px) * grain) * s.w;
   for (const e of edges(s, s.layer)) {
     const p = smooth(e.points, 1.8 * grain, true);
-    const edge = e.points.map((_, i) => { const b = e.beyond[i]!; return b < 0 ? 0 : s.layer[b] === 0 ? 1 : s.z[b]! < s.z[e.within[i]!]! - 1 ? 2 : 0; });
+    const edge = e.points.map((_, i) => { const b = e.beyond[i]!; if (b < 0) return 0;
+      if (s.layer[b] === 0) return 1;
+      const here = e.within[i]!, a = is(here), c = is(b);
+      // A beard grows out of a face, and a sleeve out of a coat: above the armpit there is no line, unless one really stands before the other.
+      return s.z[b]! < s.z[here]! - (c === STUFF.skin && (a === STUFF.beard || (a === STUFF.hair && plainly)) ? 9 : a === STUFF.cloth && c === STUFF.cloth && here < armpit ? 9 : 1) ? 2 : 0; });
     const cloth = parts[s.stuff[e.within[0]!]! - 1]!.cloth;
-    for (const kind of [1, 2]) for (const piece of pieces(p, (i) => edge[i] === kind, true, 4)) work.stitches.push(...stem(even(piece, 1), W * 1.15, kind === 1 ? cloth.rim : cloth.dark));
+    for (const kind of [1, 2]) for (const piece of pieces(p, (i) => edge[i] === kind, true, 4)) work.stitches.push(...stem(even(piece, 1), B * 0.92, kind === 1 ? cloth.rim : cloth.dark));
   }
   for (const e of ears) for (const l of e.lines) line(l, W * 0.9, skin[0]!);
-  for (const q of seams) line(q.points, W * q.w, q.thread, q.turn);
+  for (const q of seams) { const k = W + 0.4 * (B - W), { w } = q; line(q.points, typeof w === 'number' ? k * w : (t) => k * w(t), q.thread, q.turn); }
 
-  const dark = palette.soot, brown = skin[0]!, soft = skin[1]!;
+  const dark = palette.soot, brown = skin[0]!, soft = skin[1]!, pale = who.skin < 3;
+  // On the darkest skins a dark line is lost, and a light one draws the nose.
+  const drawn = who.skin > 4 ? shade(skin[6]!, 15) : brown, thin = who.skin > 4 ? skin[5]! : who.skin < 2 ? brown : soft;
   for (const side of [-1, 1] as const) {
     const e = h.eye(side), { nose } = d, nx = h.noseX(nose.base);
     // Lashes are a dark line over an open eye. Over a shut one they are thinner, or the eye would look like a hole.
     const lid = mood.lids[side < 0 ? 0 : 1]!, lash = Math.max(lid, mood.squint * 0.9) > 0.35 ? 0.55 : 1;
     line(along(-0.99, 1.08, (u) => on(e.at(u), e.top(Math.min(1, u)) - (u > 1 ? 1.2 : 0.3), 3)), (t) => W * (1.1 + 0.9 * lash * Math.sin(Math.PI * Math.min(1, t * 1.05))), lid > 0.8 ? brown : dark);
-    if (lid < 0.8) line(along(-0.9, 0.98, (u) => on(e.at(u), e.bottom(u) + 0.4, 3)), W * 0.85, brown);
+    if (lid < 0.8) line(along(-0.9, 0.98, (u) => on(e.at(u), e.bottom(u) + 0.4, 3)), W * (pale ? 1.1 : 0.85), brown);
     line(along(-0.8, 1.02, (u) => on(e.at(u), e.crease(Math.min(1, u)), 2)), W * 0.9, brown);
-    line(along(0, 1, (t) => { const a = -2.1 + t * 2.9; return on(nx + side * (nose.wings - 1.5 + 3.2 * Math.cos(a * 0.9)), nose.base - 5 + 6 * Math.sin(a), 2.5); }, 12), W * 0.95, brown);
+    line(along(0, 1, (t) => { const a = -2.1 + t * 2.9; return on(nx + side * (nose.wings - 1.5 + 3.2 * Math.cos(a * 0.9)), nose.base - 5 + 6 * Math.sin(a), 2.5); }, 12), W * 0.95, drawn);
     line(along(0, 1, (t) => on(nx + side * (nose.wings * 0.32 + t * nose.wings * 0.5), nose.base + 0.5 - 1.5 * Math.sin(Math.PI * t), 3), 8), W * 1.3, dark);
     if (d.fold > 2.6) line(along(0.06, Math.min(1, 0.3 + d.fold * 0.1), (t) => on(side * (nose.wings + 4 + t * (d.mouth.wide - nose.wings + 5)), nose.base - 7 + t * (d.mouth.y - nose.base + 8 + d.fold * 1.6)), 14), (t) => W * (0.35 + 0.08 * d.fold) * (1.2 - 0.6 * t), d.fold > 5 ? brown : soft);
     // The brow is a strip of satin, each stitch laid outwards and up.
@@ -252,11 +295,12 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
   {
     const { nose } = d, far = shot.yaw > 4 ? 1 : shot.yaw < -4 ? -1 : 1;
-    line(along(0, 1, (t) => { const y = nose.top - 6 + t * (nose.tip - nose.top + 4); return on(h.noseX(y) + far * (nose.bridge * 0.95 + t * t * (nose.wide - nose.bridge) * 0.9), y, 2.5); }, 18), (t) => W * (0.6 + 0.6 * t), soft);
+    line(along(0, 1, (t) => { const y = nose.top - 6 + t * (nose.tip - nose.top + 4); return on(h.noseX(y) + far * (nose.bridge * 0.95 + t * t * (nose.wide - nose.bridge) * 0.9), y, 2.5); }, 18), (t) => W * (0.6 + 0.6 * t), thin);
   }
   line(along(-1, 1, (u) => { const l = h.lips(u); return on(l.x, (l.mid[0] + l.mid[1]) / 2, 8); }, 30), (t) => W * (0.8 + 0.7 * Math.sin(Math.PI * t)), d.mouth.apart > 1 || mood.open > 0 ? brown : palette.ink);
-  // A scar is a pale seam with a shadow under it.
-  for (const l of who.scars ?? []) { line(l.map(([x, y]) => on(x + 1, y + 1.2, 1.8)), W * 1.1, skin[1]!); line(l.map(([x, y]) => on(x, y, 2.4)), W * 1.25, fade(rose, skin[6]!, 45)); }
+  // A scar is a seam with a shadow under it, pale on dark skin and dark on pale.
+  const healed = pale ? shade(fade(rose, skin[2]!, 60), -25) : fade(rose, skin[6]!, 78);
+  for (const l of who.scars ?? []) { line(l.map(([x, y]) => on(x + 1, y + 1.2, 1.8)), W, skin[1]!); line(l.map(([x, y]) => on(x, y, 2.4)), W * 1.15, healed); }
   for (const l of d.lines) line(l.at.map(([x, y]) => on(x, y)), W * l.w, brown);
   return work;
 }
@@ -264,8 +308,12 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
 function neck(h: Head): Form {
   const { neck: k } = h.d;
   return form(56, 26, true, STUFF.neck, 5, (i, j) => {
-    const a = ((i / 56) * 2 - 1) * Math.PI, t = j / 25, y = 52 + t * k.long * 1.2, wide = k.wide * (1 + 0.9 * Math.max(0, t - 0.6) ** 1.3);
-    const cords = 2.2 * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
-    return { p: [wide * Math.sin(a), y, -20 + 3 * t + (40 * (1 + 0.12 * t) + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
+    const a = ((i / 56) * 2 - 1) * Math.PI, t = j / 25, y = 52 + t * k.long * 1.2, in0 = Math.min(1, t / 0.42), jaw = h.level(Math.min(52, 90))[1] * 0.8;
+    // It comes out from under the jaw and runs into the shoulders: nowhere does it end in a corner.
+    const wide = (Math.min(k.wide, jaw) + (k.wide - Math.min(k.wide, jaw)) * in0 * in0 * (3 - 2 * in0)) * (1 + (k.wide > 52 ? 0.25 : 1.1) * Math.max(0, t - 0.4) ** 1.35);
+    // Below the collar the chest goes on, or the neck would come through the cloth.
+    const sunk = Math.min(1, Math.max(0, (t - 0.66) / 0.2)), front = 40 * (1 + 0.12 * t) * (1 - 0.4 * sunk);
+    const cords = 2.2 * (1 - sunk) * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
+    return { p: [wide * (1 - 0.3 * Math.min(1, Math.max(0, (k.wide - 40) / 10)) * Math.min(1, Math.max(0, (t - 0.5) / 0.2))) * Math.sin(a), y, -20 + 3 * t + (front + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
   });
 }

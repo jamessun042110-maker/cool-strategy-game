@@ -2,11 +2,12 @@
 import type {
   Act, Aim, Because, Decision, Fn, Gap, Goal, Int, Kit, Letter, PersonId, PlaceId, Reason, Ref, Sentence, Stock,
 } from '@holds/contracts';
-import { fnAt, leans, pictureLetters, type Psyche, relate } from '../shs/rules.ts';
+import { fit, fnAt, leans, pictureLetters, type Psyche, relate } from '../shs/rules.ts';
 import { T, type Question } from '../shs/table.ts';
 import {
-  bandsOf, between, cardOf, codeOf, DAY, isFact, isPlace, isPrivate, leaderOf, openInjury, placeAt, placeIn, type S, serves, some, stanceOf, whereIs, within, YEAR,
+  bandsOf, between, cardOf, codeOf, DAY, isFact, isPlace, isPrivate, leaderOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, whereIs, within, YEAR,
 } from '../who.ts';
+import { jobOf as workOf } from '../between/contact.ts';
 import { carriesOn } from '../past.ts';
 import { effects, nearer } from './goals.ts';
 import { because, reason } from './reasons.ts';
@@ -106,6 +107,9 @@ function meansFor(k: Kit, who: PersonId, how: Way['means'], told: Sentence, plac
   return { means: { stock, bands, people: told.means.people }, short: k.tune('mind.fill.borrow') > 0 ? short : null };
 }
 
+/** The work of a post that nothing in them drives forward: it takes a third longer. */
+const drags = (k: Kit, who: PersonId, aim: Aim, s: S): boolean =>
+  postsOf(who, s).some((p) => k.content.posts.find((x) => x.id === p.job)?.aims.includes(aim) && fit(codeOf(who, s)!, workOf(p.job)).gap === 'D');
 /** Fill every gap from the first source that has an answer. */
 export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, does: Decision['does'], s: S, third?: { letter: Letter; gap: Gap } | null): Filled {
   const c = codeOf(who, s), say: Sentence = { ...told, left: [] }, why: Reason[] = [], card = cardOf(who, s), old = before(who, by, told, s), now = s.slices.time.now;
@@ -138,7 +142,8 @@ export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, do
     } else if (gap === 'by') {
       const start = whereIs(who, s), to = say.at ?? here, trip = start && !within(to, placeIn(start)) ? k.ask.land.travel(start, to, 'foot', now, s)?.minutes ?? DAY : 0, takes = trip + 240, how = way('by');
       const own = sources[0] === 'want' && card.ownDate && card.ownDate.at > now + takes ? card.ownDate.at : null;
-      say.by = own ?? now + (how === 'at-once' ? takes : how === 'when-ready' ? Math.floor((takes * 4) / 3) : takes + DAY);
+      const time = how === 'at-once' ? takes : how === 'when-ready' ? Math.floor((takes * 4) / 3) : takes + DAY;
+      say.by = own ?? now + (drags(k, who, told.aim, s) ? Math.floor((time * 4) / 3) : time);
     } else if (gap === 'means') {
       if (past) say.means = past.means;
     } else if (gap === 'doNot') {
@@ -174,9 +179,11 @@ export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decis
   }
   return { does: out, because: because(why, plain) };
 }
-/** With their want in reach, somebody fills one gap in the manner of their third letter: at the first such order of every half year. */
+/** Where a letter shows itself soonest. */
+const SHOWS: Record<Letter, readonly (keyof Way)[]> = { D: ['means', 'ifThen', 'by'], C: ['ifThen', 'tellMe', 'means'], N: ['doNot', 'by', 'tellMe'], H: ['by', 'doNot', 'ifThen'] };
+/** With their want in reach, somebody fills one gap in the manner of their third letter, and not as they always do: at the first such order of every half year. */
 function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S): { letter: Letter; gap: Gap } | null {
-  const c = codeOf(who, s), card = cardOf(who, s), gap = (['by', 'means', 'doNot', 'tellMe', 'ifThen'] as const).find((g) => told.left.includes(g));
+  const c = codeOf(who, s), card = cardOf(who, s), third = c?.order[2] ?? 'N', gap = c && SHOWS[third].find((g) => told.left.includes(g) && BY_LETTER[third][g] !== ownWay(c, g));
   const serves = (say: Sentence): boolean => nearer(card.want, effects({ by, verb: 'order', to: [who], venue: 'hall', at: 'l:nowhere', before: [], about: null, say, give: [], want: [], until: null }, s));
   if (!c || !gap || !serves(told)) return null;
   const half = (at: Int): Int => Math.floor((2 * at) / YEAR), now = s.slices.time.now;
@@ -184,7 +191,7 @@ function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S): { lette
     if (half(f.at) !== half(now)) break;
     if (f.kind === 'order.given' && f.at < now && f.who.includes(who) && f.act?.say && serves(f.act.say)) return null;
   }
-  return { letter: c.order[2], gap };
+  return { letter: third, gap };
 }
 
 // ------------------------------------------------------------------ temptation
@@ -208,7 +215,9 @@ export function temptation(who: PersonId, act: Act, job: { say: Sentence; by: Pe
   const c = codeOf(who, s), card = cardOf(who, s), x = stanceOf(who, job.by, s), aim = act.say?.aim, { say } = job, plain = reason(who, 'habit', 0, null, s);
   if (!c) return { sum: 0, because: [plain] };
   const ban = forbids(say, act), store = aim === 'spend' || aim === 'feed' || aim === 'collect';
-  const lean = leans(c, ban ? 'cross_limit' : store ? 'open_store' : act.verb === 'yield' || act.verb === 'promise' || act.verb === 'swear' ? 'change_side' : 'pursue');
+  // The code never says who is honest. Where that is the question it only tips the scales.
+  const honest = !ban && (store || act.verb === 'yield' || act.verb === 'promise' || act.verb === 'swear'), by = leans(c, ban ? 'cross_limit' : store ? 'open_store' : honest ? 'change_side' : 'pursue');
+  const lean = honest ? Math.max(-1, Math.min(1, by)) + 2 - (s.slices.court.people[who]?.honesty ?? 3) : by;
   const all: Reason[] = lean === 0 ? [] : [reason(who, 'habit', lean, null, s)];
   if (nearer(card.want, effects(act, s))) all.push(reason(who, 'want', 1, null, s));
   const wound = openInjury(x);

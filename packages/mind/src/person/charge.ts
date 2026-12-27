@@ -14,6 +14,7 @@
  */
 import type { Act, Aim, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
 import { cardOf, codeOf, DAY, holds, isFact, isPerson, isPlace, leaderOf, placeAt, placeIn, type S, some, within } from '../who.ts';
+import { threats } from '../past.ts';
 import { isWrong, nearerSeat, ownerOf } from './goals.ts';
 
 type Thing = [Fn, 1 | 0 | -1];
@@ -111,18 +112,27 @@ const isOpen = (say: Sentence): boolean => say.left.length >= 3;
 const isFull = (say: Sentence): boolean => say.left.length === 0 && !!say.doNot && !!say.ifThen && !!say.tellMe && some(say.by) && !!say.why;
 const cause = (act: Act, who: PersonId, s: S): boolean => !!act.cause?.some((id) => { const f = s.facts[id]; return f?.by === who && f.act?.verb === 'ask'; });
 
-/** Whether they were already at it and are now to be done sooner. */
+/** Whether they were already at it, or had a later date for it, and are now to be done sooner. */
 function rushed(act: Act, who: PersonId, s: S): boolean {
-  const body = s.slices.time.bodies[who], say = act.say;
-  if (!body || !say?.by) return false;
-  return [body.doing?.act, body.paused?.act, ...body.then].some((a) => a?.say?.aim === say.aim && a.say.about === say.about && !!a.say.by && a.say.by > say.by!);
+  const body = s.slices.time.bodies[who], say = act.say, until = say?.by;
+  if (!until) return false;
+  const later = (a: Act | null | undefined): boolean => a?.say?.aim === say.aim && a.say.about === say.about && !!a.say.by && a.say.by > until;
+  if (body && [body.doing?.act, body.paused?.act, ...body.then].some(later)) return true;
+  return [...(act.cause ?? []), ...(s.about[who] ?? []).slice(-20)].some((id) => { const f = s.facts[id]; return f?.kind === 'order.given' && f.by === act.by && f.who.includes(who) && f.at < s.slices.time.now && later(f.act); });
 }
+/** Whoever is told, by this, that they have done wrong: the deed is theirs, or the words say that they broke something. */
+const blamed = (act: Act, about: Fact | undefined): boolean =>
+  (!!about && isWrong(about) && !!about.by && act.to.includes(about.by)) || (!!act.claims && !act.claims.not && act.claims.that === 'breaks' && act.to.some((x) => x === act.claims!.who));
+/** Alone, about the very thing they keep silent on: that opens a mouth, and is no rebuke. */
+const spoken = (act: Act, about: Fact | undefined, s: S): boolean => !!about && act.to.some((who) => s.slices.mind.silences[who]?.some((x) => x.fact === about.id && x.about === act.by));
 /** Whether this concerned them and the teller has sat on it for more than three days. */
 export function late(act: Act, who: PersonId, s: S): boolean {
   const f = isFact(act.about) ? s.facts[act.about] : undefined;
   if (!f || act.verb !== 'tell' || f.by === who) return false;
   const known = s.slices.court.heard[act.by]?.find((h) => h.fact === f.id)?.at, mine = f.who.includes(who) || (!!f.where && holds(who, s).some((p) => within(f.where!, p.id)));
-  return mine && known !== undefined && s.slices.time.now - known > 3 * DAY;
+  // Whoever was there, or has it from somebody else, was not kept waiting for it.
+  const before = s.slices.court.heard[who]?.some((h) => h.fact === f.id && h.at < s.slices.time.now && h.how !== 'guessed');
+  return mine && !before && known !== undefined && s.slices.time.now - known > 3 * DAY;
 }
 /** The first dawn, an accession or a muster, in front of the whole place. */
 function solemn(act: Act, s: S): boolean {
@@ -150,7 +160,9 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       if (!why) { if (isOpen(say)) put(['I', 1], 1, 'gave', to, ready('order_open')); else put(['F', 1], 2, 'gave', to, { flat: true, ...ready('order_bare') }); }
       if (say.doNot) put(['L', 1], isFull(say) ? 2 : 1, 'pressed', to);
       if (to.some((who) => rushed(act, who, s))) put(['T', -1], 2, 'pressed', to, ready('rushed'));
-      break;
+    } else {
+      put(act.want[0] ? ofGoal(act.want[0], s) : thing(act.about, s), 1, 'asked', to);
+      put(['F', 1], 2, 'gave', to, { flat: true, ...ready('order_bare') });
     } break;
     case 'ask':
       if (act.about || act.want[0]) put(act.about ? thing(act.about, s) : ofGoal(act.want[0]!, s), 1, 'asked', to);
@@ -166,7 +178,12 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       put(['R', 1], others.length > 0 ? 2 : 1, 'gave', to);
       if (verb === 'swear') put(['E', 1], 1, 'gave', to);
       break;
-    case 'threaten': put(['F', -1], 3, 'pressed', to, ready('threatened')); break;
+    case 'threaten': {
+      const empty = to.filter((who) => threats(who, act.by, s).empty), other = to.filter((who) => !empty.includes(who));
+      if (other.length > 0) put(['F', -1], 3, 'pressed', other, ready('threatened'));
+      if (empty.length > 0) put(['F', -1], 1, 'pressed', empty, ready('threatened'));
+      break;
+    }
     case 'refuse': {
       const g = act.want[0], what = g ? ofGoal(g, s) : thing(act.about, s);
       const dear = !!g && to.some((who) => { const c = cardOf(who, s); return [c.want, c.settlesFor].some((x) => x.what === g.what && x.that === g.that); });
@@ -188,7 +205,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     }
     case 'tell': {
-      if (about && isWrong(about) && about.by && to.includes(about.by)) {
+      if (blamed(act, about) && !(alone && spoken(act, about, s))) {
         if (others.length > 0) { put(['F', -1], 2, 'pressed', to, { harm: true, ...ready('rebuke_public') }); wounds = true; }
         else put(['R', -1], 2, 'gave', to, { flat: true, ...ready('rebuke_private') });
       } else put(told(act, about, s), big ? 3 : 1, 'gave', to);
@@ -201,7 +218,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     case 'see': case 'go': {
       const look = !!say && (say.aim === 'find-out' || say.aim === 'count') || act.about === 's:grain' || act.about === 's:silver' || (isPlace(act.about) && /\/(?:store|work|book)/.test(act.about));
-      if (to.length > 0) put(['R', 1], 1, 'gave', to);
+      if (to[0] && (act.by !== leaderOf(s) || s.slices.time.evening <= s.slices.time.now)) put(['R', 1], 1, 'gave', [to[0]]);
       if (look) put(['L', 1], 1, 'pressed', answers(say?.about ?? act.about ?? act.at, s).filter((who) => who !== act.by), ready('inspected'));
       if (verb === 'see' && act.venue === 'table') put(['S', -1], 1, 'gave', to);
       break;
@@ -217,7 +234,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     }
     case 'seat': {
-      const down = to.filter((who) => !nearerSeat(act, who, s)), up = to.filter((who) => nearerSeat(act, who, s));
+      const down = to.filter((who) => nearerSeat(act, who, s) < 0), up = to.filter((who) => nearerSeat(act, who, s) > 0);
       if (up.length > 0) put(['L', 1], 1, 'gave', up);
       if (down.length > 0) { put(['L', -1], 1, 'pressed', down, { harm: true }); wounds = true; }
       break;
@@ -268,7 +285,8 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
   if (say?.means.bands.length && ['ask', 'tell', 'offer', 'threaten'].includes(verb)) put(['F', -1], 1, 'pressed', to);
   if (wounds) {
     const carers = caring(to, s);
-    if (carers.length > 0) put(['R', -1], 2, 'pressed', carers, { harm: true, ...ready('friend_harmed') });
+    const worst = Math.max(1, ...out.filter((c) => c.harm).map((c) => c.size));
+    if (carers.length > 0) put(['R', -1], worst > 1 ? 2 : 1, 'pressed', carers, { harm: true, ...ready('friend_harmed') });
   }
   if (others.length >= 3 && act.venue !== 'letter' && verb !== 'wait' && verb !== 'go') {
     const fair = verb === 'judge' && !out.some((c) => c.fn === 'L' && c.harm);
@@ -299,13 +317,13 @@ function told(act: Act, f: Fact | undefined, s: S): Thing {
   if (g.that === 'returns' || g.that === 'holds') return ['E', 1];
   return ofGoal(g, s);
 }
-/** Who had set their heart on this post, for themselves or for one of theirs. */
+/** Who had set their heart on this post for themselves. */
 function hopeful(post: Ref, not: PersonId[], s: S): PersonId[] {
   const out: PersonId[] = [], cards = s.slices.mind.cards;
   for (const id in cards) {
     const who = id as PersonId, c = cards[who]!;
     if (not.includes(who) || s.slices.court.people[who]?.dead) continue;
-    if ([c.want, c.settlesFor].some((g) => g.that === 'gets' && g.what === post && isPerson(g.who) && !not.includes(g.who))) out.push(who);
+    if ([c.want, c.settlesFor].some((g) => g.that === 'gets' && g.what === post && g.who === who)) out.push(who);
   }
   return out;
 }
@@ -315,12 +333,23 @@ function caring(hurt: PersonId[], s: S): PersonId[] {
   for (const id in cards) if (!hurt.includes(id as PersonId) && id !== leaderOf(s) && cards[id as PersonId]!.caresFor.some((x) => hurt.includes(x))) out.push(id as PersonId);
   return out;
 }
-/** On whom a war is pressed: the holder of the one place and their ruler, one ruler and whoever has given them a word, or every ruler there is. */
+/** Who is on the way to this place with armed men, or lies before it. */
+function comers(at: PlaceId, not: string | undefined, s: S): string[] {
+  const out = new Set<string>(), { bands, sieges } = s.slices.war;
+  for (const id in bands) {
+    const b = bands[id as `b:${string}`]!;
+    if (b.of !== not && within(typeof b.at === 'string' ? b.at : b.at.road[1], at)) out.add(b.of);
+  }
+  for (const x of sieges) if (x.at === at && x.by !== not) out.add(x.by);
+  return [...out];
+}
+/** On whom a war is pressed: whoever comes for the place that is to be kept; the holder of one place and their ruler; one ruler and whoever has given them a word; or every ruler there is. */
 function aimedAt(act: Act, s: S): { on: PersonId[]; size: Size } {
   const about = act.say?.about ?? act.about, powers = Object.values(s.slices.rivals.powers), own = powers.find((p) => p.head === act.by || p.council.includes(act.by));
   const heads = powers.filter((p) => p !== own && p.head && p.head !== act.by && !act.to.includes(p.head));
   if (isPlace(about)) {
     const p = placeAt(about, s);
+    if (act.say?.aim === 'hold' || (own && p?.answersTo === own.id)) { const from = comers(placeIn(about), own?.id, s); return { size: 1, on: heads.filter((x) => from.includes(x.id)).map((x) => x.head).filter(some) }; }
     return { size: 1, on: [p?.holder, heads.find((x) => x.id === p?.answersTo)?.head].filter(some) };
   }
   const head = ownerOf(about, s);
