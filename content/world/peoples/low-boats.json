@@ -6,7 +6,7 @@
     "Weir", "Bend", "Sandbar", "Willows", "Long Reeds", "Mudbank", "Eel Traps", "Landing", "Island", "Backwater", "Broken Pier",
     "Shallows", "Fork", "Sluice", "Ford", "Fish Racks", "Old Bridge", "Reed Beds", "Withies", "Deep Pool", "Bar", "Drying Poles",
     "Ferry", "Alders", "Saltings", "Side Channel", "Tanners", "Stepping Stones", "Tarred Post", "Lower Bend", "Upper Bend",
-    "Heronry", "Watermeadow", "Sunk Barge", "Cattle Ford", "Cut", "Point", "Slack Water", "Far Bank", "Big Stump", "Nettles",
+    "Heronry", "Watermeadow", "Sunk Raft", "Cattle Ford", "Cut", "Point", "Slack Water", "Far Bank", "Big Stump", "Bulrushes",
     "Washing Stones"
   ],
   "wears": ["oiled-cape", "reed-whistle"],
@@ -16,7 +16,7 @@
     "Alth", "Blailsh", "Blence", "Blosh", "Bloulve", "Brilve", "Brinth", "Broam", "Broolve", "Delsh", "Dralm", "Drauve",
     "Dreave", "Drith", "Drume", "Dursh", "Emlow", "Flaurn", "Flealve", "Floume", "Flouth", "Fralb", "Frelm", "Frole",
     "Frumb", "Glaim", "Glaulve", "Glaun", "Gleele", "Glilsh", "Glorve", "Gloush", "Halsh", "Hoone", "Lansh", "Lelve",
-    "Lirm", "Lonth", "Mirsh", "Mollow", "Molth", "Nelth", "Nethow", "Nilb", "Nolsh", "Orrow", "Orsh", "Plairm",
+    "Lirm", "Lonth", "Mirsh", "Mollow", "Molth", "Nelth", "Nethow", "Nilb", "Nolsh", "Orlum", "Orsh", "Plairm",
     "Pleave", "Pleth", "Plewn", "Plolsh", "Plooth", "Quelm", "Rainth", "Roulve", "Rulm", "Sealb", "Shamb", "Shilve",
     "Shoanth", "Shorve", "Slorn", "Sluve", "Smerve", "Smolsh", "Snaulve", "Swailb", "Swaum", "Swenth", "Swirth", "Swoalsh",
     "Telb", "Thaul", "Thessow", "Thilsh", "Thrinn", "Throun", "Thrume", "Thwen", "Toalsh", "Toarve", "Trolve", "Vairn",
