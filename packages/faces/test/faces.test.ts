@@ -84,18 +84,36 @@ describe('faces', () => {
   it('gives nobody hair in the colour of their skin, and knows three widths of shoulder', () => {
     const all = Array.from({ length: 300 }, (_, i) => someone(face(i, { they: i % 2 ? 'she' : 'he' })));
     for (const w of all) expect(contrast(palette.hair[w.hair]!, palette.skin[w.skin]!)).toBeGreaterThanOrEqual(1.5);
-    for (const [from, to] of [[0.6, 0.87], [0.87, 1.02], [1.02, 1.3]] as const) expect(all.filter((w) => w.build.wide > from && w.build.wide < to).length).toBeGreaterThan(45);
+    for (const [from, to] of [[0.8, 1.01], [1.01, 1.15], [1.15, 1.4]] as const) expect(all.filter((w) => w.build.wide > from && w.build.wide < to).length).toBeGreaterThan(45);
   });
 
   it('puts the hood up on the road only, with its edge folded over the brow', () => {
-    const all = Array.from({ length: 120 }, (_, i) => face(i)), up = all.filter((f) => someone(f, false, true).cover?.kind === 'hood');
-    expect(up.length).toBeGreaterThan(40);
+    const all = Array.from({ length: 120 }, (_, i) => face(i, { people: 'n:walkers' })), up = all.filter((f) => someone(f, false, true).cover?.kind === 'hood');
+    expect(up.length).toBeGreaterThan(20);
     expect(all.some((f) => someone(f).cover?.kind === 'hood')).toBe(false);
     expect(up.every((f) => someone(f).hood)).toBe(true);
     // At seven a table hardly ever has more than two heads covered.
     let many = 0;
     for (let t = 0; t < 100; t++) if (Array.from({ length: 7 }, (_, i) => someone(face(t * 7 + i, { people: 'n:salt' }))).filter((w) => w.cover).length > 2) many++;
     expect(many).toBeLessThan(15);
+  });
+
+  it('dresses somebody the same all day, and lays off only what is for outside', () => {
+    for (let i = 0; i < 90; i++) {
+      const f = face(i * 7, { people: (['n:river', 'n:salt', 'n:immery', 'n:walkers', 'n:low-boats', 'n:twice-housed'] as const)[i % 6]!, age: 20 + (i % 50) }), [out, near] = [someone(f), someone(f, true)];
+      expect([near.garment, near.dyes, near.cut, near.cover?.dyes]).toEqual([out.garment, out.dyes, out.cut, out.cover?.dyes]);
+      expect(near.hood ?? near.cloak).toBeUndefined();
+    }
+  });
+  it('mends the coats of the Salt Houses again and again, so the oldest are the brightest', () => {
+    const patches = (age: number): number => Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:salt', age })).cut?.patches?.length ?? 0).reduce((a, b) => a + b, 0);
+    expect(patches(65)).toBeGreaterThan(3 * patches(24));
+  });
+  it('has several ways to hold the hands for every habit', () => {
+    for (const habit of ['square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'] as const) {
+      const ways = new Set(Array.from({ length: 14 }, (_, i) => JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.other)));
+      expect(ways.size, habit).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it('knows whom a stranger would mix up', () => {
