@@ -18,7 +18,7 @@ export interface Speaks {
 }
 export interface Memory { used: ReadonlySet<string>; opens: readonly string[] }
 
-const WORTH = { reason: 8, fn: 5, state: 4, letter: 3, venue: 2, people: 1, type: 5, did: 5, length: -4, asks: 2, step: -3 } as const;
+const WORTH = { reason: 8, fn: 5, state: 4, letter: 3, venue: 2, people: 1, type: 5, did: 5, length: -4, asks: 2, step: -3, any: -12 } as const;
 /** Null: a condition of the line does not hold, or it needs a word that this speaker does not have. */
 function score(m: Member, x: Speaks, asks: boolean): Int | null {
   const { when } = m.line, { manner } = x;
@@ -51,6 +51,7 @@ const length = (m: Member, slots: Slots): Int => fill(m.line.text, slots).split(
 /**
  * The best member of a family, or of a wider one: first the place goes, then the function. Every step wider costs a line something, so that one
  * made for this person still beats one that anybody could say about this very thing.
+ * What fits any news at all is said when nothing is left that speaks of this one.
  * `most`: how many words are left. Lines that were used in this reign, or begin like one of the last three, are passed over.
  */
 export function choose(lines: Lines, family: LineKey, x: Speaks, memory: Memory, dice: Dice, key: string[], most = 30): Member | null {
@@ -58,7 +59,7 @@ export function choose(lines: Lines, family: LineKey, x: Speaks, memory: Memory,
   const fits = wider(family).flatMap((wide, step) => lines.of(wide).flatMap((m) => {
     if (memory.used.has(m.id) || memory.opens.includes(m.opens) || length(m, x.slots) > most) return [];
     const worth = score(m, x, asks);
-    return worth === null ? [] : [{ m, worth: worth + step * WORTH.step }];
+    return worth === null ? [] : [{ m, worth: worth + step * WORTH.step + (wide.endsWith('.any') && !m.line.when.type ? WORTH.any : 0) }];
   }));
   const top = Math.max(...fits.map((f) => f.worth)), best = fits.filter((f) => f.worth === top);
   return best.length > 0 ? dice.pick(best, 'line', family, ...key).m : null;
