@@ -4,8 +4,8 @@ export { basting, chain, place, rows, satin, sew, stem, type Placement, type Rol
 export { draw, felt, type Canvas2D } from './draw.ts';
 export type { Outline, Point } from './path.ts';
 export { markOf, marks, motif, motifs } from './motifs.ts';
-export { drawCloth, drawPicture, drawSeam, letters, pictureSize, scene, width, type PictureHow } from './picture.ts';
-export { figure, poses, type Looks } from './people.ts';
+export { drawCloth, drawPicture, drawSeam, letters, pictureSize, pictureWidths, scene, width, type PictureHow } from './picture.ts';
+export { dresses, figure, poses, type Looks } from './people.ts';
 export { openMap, type Camera, type ClothMap, type Holes, type How } from './map.ts';
 export { faded, sewing, type MapView, type Sewing } from './items.ts';
 export { CLOTH, type Box } from './lay.ts';

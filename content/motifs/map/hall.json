@@ -1,13 +1,10 @@
 {
   "id": "map.hall",
   "strokes": [
-    {"path": "M120 900V520H880V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
-    {"path": "M20 560L170 200H830L980 560Z", "stitch": "satin", "thread": "cloth-a", "angle": 70},
-    {"path": "M430 900V620H570V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
-    {"path": "M230 660V780M330 660V780M670 660V780M770 660V780", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M20 560L170 200H830L980 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M120 580V900H880V580", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M260 200V130H400V200", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M120 900L120 520L880 520L880 900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M20 570C73 457 127 343 180 230C287 222 346 205 500 205C654 205 713 222 820 230C873 343 927 457 980 570C660 570 340 570 20 570Z", "stitch": "satin", "thread": "cloth-a", "angle": 70},
+    {"path": "M430 900L430 620L570 620L570 900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M250 660L250 780M340 660L340 780M660 660L660 780M750 660L750 780M20 570C73 457 127 343 180 230C287 222 346 205 500 205C654 205 713 222 820 230C873 343 927 457 980 570C660 570 340 570 20 570ZM120 590L120 900L880 900L880 590M200 240L120 120M180 250L270 110M800 240L880 120M820 250L730 110", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
   "anchors": {"foot": [500, 900]}
 }

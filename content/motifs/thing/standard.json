@@ -1,10 +1,20 @@
 {
   "id": "thing.standard",
   "strokes": [
-    {"path": "M290 40L340 40L340 940L290 940Z", "stitch": "satin", "thread": "clay", "angle": 90},
-    {"path": "M290 40L340 40L340 940L290 940Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M340 80L760 80L670 200L760 320L340 320Z", "stitch": "satin", "thread": "owner", "angle": 0},
-    {"path": "M340 80L760 80L670 200L760 320L340 320Z", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M480 60L520 60L520 990L480 990Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M478 60L478 990M522 60L522 990", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M530 330L615 322L620 825L572 780L535 840Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M530 330L615 322L620 825L572 780L535 840Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M655 318L738 310L741 605L696 565L660 620Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M655 318L738 310L741 605L696 565L660 620Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M515 150C557 143 580 130 640 128C700 126 723 136 765 140C761 180 751 210 752 260C753 310 764 320 770 350C727 357 700 369 640 372C580 375 560 365 520 362C518 291 517 221 515 150Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M515 150C557 143 580 130 640 128C700 126 723 136 765 140C761 180 751 210 752 260C753 310 764 320 770 350C727 357 700 369 640 372C580 375 560 365 520 362C518 291 517 221 515 150Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M505 185L560 185M505 325L560 322", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M500 130C494 99 492 44 476 0C459-44 441-42 430-55", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M500 130C500 99 501 52 502 0C503-52 504-67 505-88", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M500 130C507 99 509 46 530 0C550-46 572-47 585-62", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M590 200C590 217 578 246 590 270C602 294 616 300 640 300C664 300 678 294 690 270C702 246 690 217 690 200", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M640 300L640 335", "stitch": "stem", "thread": "bone", "angle": -1}
   ],
-  "anchors": {"foot": [500, 920], "size": [1300, 1000]}
+  "anchors": {"foot": [500, 990], "size": [1080, 1000]}
 }

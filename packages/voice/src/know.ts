@@ -7,6 +7,7 @@ import type { Lines } from './lines.ts';
 import { dateOf, number, words } from './words.ts';
 import type { Eyes, Slots, Words } from './words.ts';
 
+const TRAVELS: ReadonlySet<string> = new Set(['set-out', 'moved-house']);
 const DAY = 1440, MONTH = 43200, YEAR = 518400;
 
 /** One thing somebody says to somebody. */
@@ -26,8 +27,8 @@ export interface Knows {
   slots(t: Telling, s: Readonly<State>): Slots;
   /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
   named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
-  /** What did it: the act, or the kind of fact. */
-  did(f: Fact | null): string[];
+  /** What did it: the act, or the kind of fact. And `told`, if the speaker was not there and has it from others. */
+  did(f: Fact | null, speaker: PersonId | null): string[];
 }
 
 export function knows(lines: Lines, ask: () => Services): Knows {
@@ -69,8 +70,9 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     const other = f.act?.to.filter((p) => p !== doer) ?? f.who.filter((p) => p !== doer);
     if (other.length > 0) out.to = all(other, e);
     if (f.by && f.who[0] && f.who[0] !== f.by) out.whom = w.name(f.who[0], e);
-    const place = (d.to as string | undefined)?.startsWith?.('l:') ? d.to as PlaceId : f.where ?? f.act?.at;
-    if (place) { out.place = w.name(place.split('/')[0] as PlaceId, e); out.at = w.at(place, e); }
+    // A journey is told by where it goes to, everything else by where it happened. A gate that was opened stands in a town and not at itself.
+    const goal = TRAVELS.has(f.kind) && typeof d.to === 'string' ? d.to as PlaceId : null, place = goal ?? f.where ?? f.act?.at;
+    if (place) { out.place = w.name(place.split('/')[0] as PlaceId, e); out.at = w.at(f.kind === 'gate.opened' ? place.split('/')[0] as PlaceId : place, e); }
     if (typeof d.from === 'string') out.from = w.name(d.from as Ref, e);
     if (typeof d.to === 'string') out.power = w.name(d.to as Ref, e);
     if (typeof d.of === 'string' && d.of.includes(':')) out.power = w.name(d.of as Ref, e);
@@ -133,7 +135,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
       }
       return out;
     },
-    did: (f) => (f ? [f.kind, ...(f.act ? [f.act.verb] : [])] : []),
+    did: (f, speaker) => (f ? [f.kind, ...(f.act ? [f.act.verb] : []), ...(speaker && [f.by, ...f.who, ...(f.act ? [...f.act.to, ...f.act.before] : [])].includes(speaker) ? [] : ['told'])] : []),
     slots(t, s) {
       const e = eyes(t.who, t.to, s), out: Slots = { you: w.say('thing.you') };
       const name = e.name(t.to);
@@ -150,7 +152,11 @@ export function knows(lines: Lines, ask: () => Services): Knows {
         for (const x of ['who', 'whom', 'he', 'him', 'his']) delete told[x];
         const other = third(f, e);
         if (other) {
+          // Then `{to}` is the one on the other side, also when that is you: "Nessit and you have fallen out".
+          if (doer && other !== doer) told.to = w.name(doer, e);
           Object.assign(told, w.subject(other, e).slots);
+          // Nobody says of the dead what they do now, or that somebody should look in on them.
+          if (t.reason && s.slices.court.people[other]?.dead != null) { delete told.he; delete told.him; }
           const kin = t.who && s.slices.court.people[t.who]?.kin.find((k) => k.who === other)?.as;
           if (kin) told.kin = w.say(`kin.${kin}.${s.slices.court.people[other]?.sex ?? 'f'}`);
         }
