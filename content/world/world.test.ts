@@ -2,16 +2,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
+import type { Nuisance, Omen, PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
 
 const here = import.meta.dirname, lineFolder = path.join(here, '../lines/world');
 const all = <T>(folder: string): T[] => readdirSync(folder).filter((f) => f.endsWith('.json')).sort().flatMap((f) => JSON.parse(readFileSync(path.join(folder, f), 'utf8')) as T | T[]);
 const peoples = all<PeopleKind>(path.join(here, 'peoples')), places = all<PlaceName>(path.join(here, 'places'));
 const customs = all<Usage>(path.join(here, 'customs')), stones = all<Stone>(path.join(here, 'stones')), lines = all<VoiceLine>(lineFolder);
-/** Omens and nuisances have no type in the contracts yet, so their rows stand in a block at the end of their pages. */
-const rows = <T>(page: string): T[] => JSON.parse(/```json\n([\s\S]*?)\n```/.exec(readFileSync(path.join(here, page), 'utf8'))?.[1] ?? '[]') as T[];
-const omens = rows<{ id: string; where: string; months: number[] | null }>('omens.md');
-const nuisances = rows<{ id: string; they: 'he' | 'she'; age: [number, number]; shows: string[] }>('nuisances.md');
+const omens = all<Omen>(path.join(here, 'omens')), nuisances = all<Nuisance>(path.join(here, 'nuisances'));
 const keys = new Set(lines.map((l) => l.key));
 
 /** One letter more, less or other. */
