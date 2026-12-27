@@ -8,7 +8,7 @@ type C = Ctx<'court'>;
 type Made = NewFact<Emits['court']>;
 /** Four people keep your house, and the captain of the guard lives there too. */
 const HOUSE: [id: PersonId, job: string][] = [['p:doorkeeper', 'doorkeeper'], ['p:steward', 'steward'], ['p:boatmaster', 'factor'], ['p:priest', 'priest']];
-const NAMES = ['ossa', 'teske', 'oddoc', 'bannet', 'harl', 'hesk', 'vennick', 'luzeme', 'marroc', 'ilvane', 'daro', 'keth', 'sunnet', 'yessa'];
+const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Harl', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Keth', 'Sunnet', 'Yessa'];
 const RIDERS = 4, KEPT = 60;
 /** What people talk about, wherever it comes from. Everything else is known to those who were there. */
 const TALK: readonly FactKind[] = [
@@ -17,6 +17,7 @@ const TALK: readonly FactKind[] = [
 ];
 /** The doorkeeper brings these to the leader, with the news they are about. */
 const FROM_THE_DOOR: readonly FactKind[] = ['wake', 'met', 'told', 'told-late'];
+const ANSWERED: readonly Act['verb'][] = ['order', 'ask', 'offer'];
 const ALL_AIMS: readonly Aim[] = [
   'hold', 'open', 'guard', 'find-out', 'count', 'bring', 'feed', 'collect', 'spend', 'build', 'win-over', 'settle', 'govern', 'send-word', 'take', 'raid', 'burn', 'chase',
   'escort', 'cross', 'come-back', 'leave', 'wake-me', 'keep-from-me', 'decide-yourself',
@@ -39,9 +40,10 @@ export const court: Make<'court'> = () => {
         const people = cast.find((x) => x.id === me)?.people ?? 'n:river';
         c.mine.leader = me;
         const make = (id: PersonId, at: PlaceId, of: Person['people'], kin: Person['kin'] = []): void => {
-          const i = Object.keys(c.mine.people).length, name = i < NAMES.length ? NAMES[i]! : `${NAMES[i % NAMES.length]}-${NAMES[Math.floor(i / NAMES.length) % NAMES.length]}`;
+          const known = c.content.peoples.find((x) => x.id === of)?.names ?? [], taken = Object.values(c.mine.people).map((p) => p.name);
+          const free = (known.length > 0 ? known : NAMES).filter((x) => !taken.includes(x)), name = free.length === 0 ? id : known.length > 0 ? c.dice.pick(free, 'name', id) : free[0]!;
           c.mine.people[id] ??= {
-            id, name: `name.${id === me ? 'you' : name}`, sex: c.dice.chance(500, 'sex', id) ? 'f' : 'm', people: of, born: -c.dice.int(22 * 360, 55 * 360, 'born', id) * DAY, dead: null,
+            id, name, sex: c.dice.chance(500, 'sex', id) ? 'f' : 'm', people: of, born: -c.dice.int(22 * 360, 55 * 360, 'born', id) * DAY, dead: null,
             home: at, kin, code: id === me ? null : c.ask.mind.drawCode(id, 'town', c.dice), skill: {}, honesty: 3, courage: 3,
           };
         };
@@ -102,6 +104,11 @@ export const court: Make<'court'> = () => {
         const more = (o: Outcome<'court'>): void => { out.dues.push(...o.dues); out.facts.push(...o.facts); out.told!.push(...(o.told ?? [])); };
         record(f, c);
         if (FROM_THE_DOOR.includes(f.kind)) more(tell(c, [c.mine.leader], f.cause, f.by));
+        // The rider who took a letter brings back that it was read, or what was answered.
+        if (f.act?.venue === 'letter' && f.by && f.kind !== 'cannot') {
+          if (f.by !== f.act.by) more({ ...nothing(c), dues: back(c, f.where, f.act.by, [...f.cause.filter((x): x is FactId => typeof x === 'string'), f.id], f.by) });
+          else if (!ANSWERED.includes(f.act.verb)) more({ ...nothing(c), dues: back(c, f.where, f.by, [f.id], f.who[0] ?? f.by) });
+        }
         if (TALK.includes(f.kind) && f.where) more(spread(f, c));
         if (f.kind === 'war.called' && f.act) for (const to of f.act.to) if (!f.seenBy.includes(to)) more({ ...nothing(c), dues: back(c, f.where, to, [f.id], f.act.by) });
         if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by) {
@@ -118,15 +125,15 @@ export const court: Make<'court'> = () => {
         const seats = me ? c.mine.seats : [], known = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (p.home === seatOf(who, c.s) || holds(p.id, c.s) || placeOf(p.id, c.s) === here));
         const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
         const names: Partial<Record<Ref, string>> = {};
-        for (const p of Object.values(c.mine.people)) names[p.id] = text(p.name);
-        for (const p of Object.values(c.s.slices.land.places)) names[p.id] = text(p.name);
-        for (const spot of Object.keys(c.s.slices.affairs.spots) as PlaceId[]) names[spot] = text(`place.${spot.slice(2).replace('/', '-')}`);
-        for (const w of Object.values(c.s.slices.rivals.powers)) names[w.id] = text(w.name);
-        for (const b of Object.values(c.s.slices.war.bands)) names[b.id] = text(`power.${b.id.slice(2)}`);
+        for (const p of Object.values(c.mine.people)) names[p.id] = p.name;
+        for (const p of Object.values(c.s.slices.land.places)) names[p.id] = p.name;
+        for (const spot of Object.keys(c.s.slices.affairs.spots) as PlaceId[]) names[spot] = text(`phrase.spot-name.${spot.slice(spot.indexOf('/') + 1)}`);
+        for (const w of Object.values(c.s.slices.rivals.powers)) names[w.id] = w.name;
+        for (const b of Object.values(c.s.slices.war.bands)) names[b.id] = c.mine.people[b.captain]?.name ?? b.id;
         for (const p of Object.values(c.mine.posts)) names[p.id] = text(`post.${p.job}`);
-        for (const h of c.mine.heard[who] ?? []) names[h.fact] = text(`fact.${c.s.facts[h.fact]?.kind ?? 'old'}`);
+        for (const h of c.mine.heard[who] ?? []) names[h.fact] = text(`tell.${c.s.facts[h.fact]?.kind ?? 'old'}`);
         for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = text(`post.seat-${i}`);
-        Object.assign(names, { 's:grain': text('stock.grain'), 's:silver': text('stock.silver'), 's:hands': text('stock.hands') });
+        for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = text(`phrase.name.${stock}`);
         const out = (c.mine.riders[who] ?? []).filter((x) => x > now).sort((a, b) => a - b);
         return {
           me: face(who, who, 'hall', c.s),
@@ -208,7 +215,7 @@ function word(a: Act, to: PersonId[], c: C): Outcome<'court'> {
     default: add({ ...common, kind: 'said', data: { claims: a.claims ?? null } });
   }
   // It is heard and read first, and answered in the same minute. The leader answers with an act, and nobody does it for them.
-  if (a.verb === 'order' || a.verb === 'ask' || a.verb === 'offer') for (const p of to) if (p !== c.mine.leader) out.dues.push(due('court', 'arrive.answer', now, p, a));
+  if (ANSWERED.includes(a.verb)) for (const p of to) if (p !== c.mine.leader) out.dues.push(due('court', 'arrive.answer', now, p, a));
   return out;
 }
 function answer(a: Act, who: PersonId, now: number, c: C): Outcome<'court'> {
@@ -307,7 +314,7 @@ function face(who: PersonId, by: PersonId, venue: Venue, s: S): Face {
   const i = Object.keys(s.slices.court.people).indexOf(who), end = p.dead ?? s.slices.time.now;
   // Fourteen heads: people who were made one after the other never look alike.
   return {
-    id: who, name: p.name.slice('name.'.length).split('-').map((w) => w.slice(0, 1).toUpperCase() + w.slice(1)).join(' '), they: p.sex === 'f' ? 'she' : 'he', seed: 14 * (3 * i + 100) + (i % 14),
+    id: who, name: p.name, they: p.sex === 'f' ? 'she' : 'he', seed: 14 * (3 * i + 100) + (i % 14),
     age: Math.floor((end - p.born) / YEAR), people: p.people, bearing: { pose: 'still', at: null, tired: 0, hands: null, ...(who === by ? {} : { habit: venue === 'hall' ? 'upright' as const : 'good-seat' as const }) }, wears: [],
   };
 }
