@@ -94,14 +94,14 @@ There is one clock, counted in minutes of the world. It never follows real secon
 |---|---|---|---|
 | **Breath** | one thing said in a talk, or half an hour of battle | somebody stands before you, or you are in the field | 40 seconds of play |
 | **Watch** | a quarter of the waking day | things are dense | 50 seconds |
-| **Run** | until something you name, or until somebody interrupts | nobody waits, and no two dates that others have set crowd the next three days | a month in 5 seconds |
+| **Run** | until something you name, or until somebody interrupts | nobody has just come, and no two dates that others have set crowd the next three days | a month in 5 seconds |
 
-The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within the next three days, when an enemy is in sight, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until that morning.
+The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within the next three days, when an enemy is in sight, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until the last morning from which you can still be there in time.
 
 - **Free:** thinking, reading what you have been given, turning the map, searching what was said and promised, drafting an order.
 - **Costs time:** seeing someone, going to look, travelling, explaining, leaving a watch open for whoever may come.
 - **Going to somebody costs the watch.** The talk itself runs in breaths, and when it ends the rest of the watch is gone.
-- **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson. It belongs to one person, and only an evening brings anybody nearer to you. Everybody else at the table is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week.
+- **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson. It belongs to one person, and only an evening brings anybody nearer to you. Everybody else at the table is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week, but a visit that was all you promised is still a visit.
 - **Clarity costs time.** A one-line order to somebody in the room is free. A proper briefing (what it is for, one thing they must not do, one thing to do if matters change) takes a watch with them.
 - **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. If three stand before you, every breath costs each of them one, whoever you speak to. Turning to ask your clerk costs them two, and it is seen.
 - **A letter needs a rider,** and you have four. One rider carries any number of letters to one place and is away for the way there and back. An order is recalled only by a faster horse: an army covers one marching day in a day, a rider three, a cart half.
@@ -299,8 +299,8 @@ The three demands are dealt from fifteen, with new people each time, and none th
 
 | Entered by | What is new |
 |---|---|
-| The first night | go, send, leave; one person in two places; the sentence with gaps |
-| The first weeks | the door, the strip, letting time run, three people wanting one post |
+| The first night | go, send, leave; the strip; one person in two places; the sentence with gaps |
+| The first weeks | the door, letting time run, three people wanting one post |
 | The first season | grain, silver, hands; seating; a neighbour's request; a first supper; the first undertaking; a nearby town changes its ruler, and somebody who was there says why |
 | The first year | a promise that hurts; the muster; the first battle or the first refusal to fight |
 | Years 2 to 4 | a second place and somebody to hold it; a rival with a council; load showing |
