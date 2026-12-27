@@ -1,0 +1,15 @@
+[
+  {"key":"caption.burning-town.flat","text":"SOMEBODY HAD CARRIED OUT THE LOOM WEIGHTS.","when":{},"slots":[]},
+  {"key":"caption.burning-town.flat","text":"YOU COULD SMELL {place} FROM THE ROAD.","when":{},"slots":["place"]},
+  {"key":"caption.burning-town.flat","text":"{n} HOUSES. THE WELL IS STILL GOOD.","when":{"did":"place.burned"},"slots":["n"]},
+  {"key":"caption.burning-town.flat","text":"ONLY THE OVENS OF {place} STOOD.","when":{"did":"place.burned"},"slots":["place"]},
+  {"key":"caption.burning-town.flat","text":"THE BUCKET ROPE BROKE AND THEY USED A BELT.","when":{"did":"fire"},"slots":[]},
+  {"key":"caption.burning-town.flat.winter","text":"THEY STOOD CLOSE TO IT. IT WAS {month}.","when":{},"slots":["month"]},
+  {"key":"caption.burning-town.flat.night","text":"THE COCKS CROWED IN THE MIDDLE OF THE NIGHT.","when":{},"slots":[]},
+  {"key":"caption.burning-town.fond","text":"THE OLD WERE CARRIED OUT ON THEIR BEDS.","when":{},"slots":[]},
+  {"key":"caption.burning-town.fond","text":"ONE OF THEM WENT BACK IN FOR A HEN.","when":{},"slots":[]},
+  {"key":"caption.burning-town.fond","text":"{a} LET THEM GO BACK FOR THE BEASTS.","when":{},"slots":["a"]},
+  {"key":"caption.burning-town.sour","text":"THE BUCKETS WERE LOCKED IN THE STORE.","when":{},"slots":[]},
+  {"key":"caption.burning-town.sour","text":"{a} ASKED WHETHER THE GRAIN WAS OUT.","when":{},"slots":["a"]},
+  {"key":"caption.burning-town.sour","text":"THE NEW THATCH WENT FIRST.","when":{},"slots":[]}
+]

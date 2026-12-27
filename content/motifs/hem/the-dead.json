@@ -1,0 +1,7 @@
+{
+  "id": "hem.the-dead",
+  "strokes": [
+    {"path": "M30 900C260 912 480 890 700 902C800 906 900 894 970 900", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"person": [600, 0], "put-1.spears": [835, 900], "cast-1.lies": [590, 905], "cast-2.kneels": [165, 915]}
+}

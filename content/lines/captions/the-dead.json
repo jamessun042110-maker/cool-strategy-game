@@ -1,0 +1,15 @@
+[
+  {"key":"caption.the-dead.flat","text":"A NEIGHBOUR BROUGHT THE BOOTS HOME.","when":{},"slots":[]},
+  {"key":"caption.the-dead.flat","text":"{a} WAS KNOWN BY THE BELT.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.flat","text":"{b} ASKED WHO HAD BEEN STANDING NEAREST.","when":{},"slots":["b"]},
+  {"key":"caption.the-dead.flat.spring","text":"{a}'S BEANS WERE HALF PLANTED.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.flat.winter","text":"THEY HAD TO LIGHT A FIRE TO DIG THE GRAVE.","when":{},"slots":[]},
+  {"key":"caption.the-dead.flat.yours","text":"THE WARDEN STILL HAD {a}'S WHETSTONE.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.fond","text":"{a} WAS LYING IN FRONT OF THE OTHERS.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.fond","text":"THE BREAD WAS STILL IN {a}'S BAG.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.fond.harvest","text":"THE NEIGHBOURS CUT {a}'S BARLEY.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.fond.you","text":"WE HAD THE WARDEN'S SUPPER READY.","when":{},"slots":[]},
+  {"key":"caption.the-dead.sour","text":"{a} OWED THE SMITH FOR THAT SPEAR.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.sour","text":"{a} LEFT A FIELD AND NO WORD ABOUT IT.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.sour","text":"{a} HAD SOLD THE BETTER SHIELD.","when":{},"slots":["a"]}
+]

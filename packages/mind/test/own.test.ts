@@ -60,3 +60,23 @@ describe('unasked', () => {
     expect(own(w.kit, ANN, w.s, [only])).toBeNull();
   });
 });
+
+describe('unasked, for years', () => {
+  it('nobody does one and the same thing over and over', () => {
+    let twice = 0, all = 0;
+    for (const code of codes.slice(0, 40)) {
+      const w = town(code), did: string[] = [];
+      for (let i = 0; i < 6; i++) {
+        w.now += 130 * DAY;
+        const f = raid(w), does = own(w.kit, ANN, w.s)?.does;
+        if (!does) continue;
+        w.fact('said', { claims: null }, { by: ANN, who: does.to, act: does, cause: [f.id] });
+        did.push(`${does.verb} ${does.say?.aim} ${does.about?.startsWith('f:') ? 'news' : does.about} ${does.to[0]}`);
+      }
+      all += did.length;
+      twice += did.filter((x, i) => x === did[i - 1] && !x.includes('news')).length;
+    }
+    expect(all).toBeGreaterThan(150);
+    expect(twice).toBe(0);
+  });
+});

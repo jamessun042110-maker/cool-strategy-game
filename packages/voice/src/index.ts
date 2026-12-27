@@ -14,6 +14,8 @@ import { fill } from './words.ts';
 import type { Slots } from './words.ts';
 
 export { phraser } from './phrase.ts';
+export { speaker } from './speech.ts';
+export type { Piece, Speech, Spoken } from './speech.ts';
 
 const MONTH = 43200, KEPT = 60;
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Card, Code, PersonId } from '@holds/contracts';
-import { makeCard } from '../src/person/card.ts';
+import { makeCard, renew } from '../src/person/card.ts';
 import { couldGive, ownerOf, toward } from '../src/person/goals.ts';
 import { country } from './country.ts';
-import { DAY, dice, YOU } from './world.ts';
+import { DAY, dice, goal, YOU } from './world.ts';
 
 const worlds = [1, 2, 3, 4].map(country), all = worlds.flatMap(({ w, cards }) => [...cards].map(([who, card]) => ({ w, who, card })));
 const share = (n: number): number => Math.round((100 * n) / all.length);
@@ -57,5 +57,24 @@ describe('a life', () => {
     expect(doors).toBeGreaterThan(35);
     expect(doors).toBeLessThan(65);
     expect(Math.abs(dates - 40)).toBeLessThan(6);
+  });
+  it('goes on: whoever has got it wants something else, and dreads to lose it', () => {
+    const { w, cards } = country(9), post = 'j:judge@l:mill' as const;
+    let changed = 0, n = 0;
+    for (const [who, old] of [...cards].slice(0, 120)) {
+      const me = w.s.slices.court.people[who]!, card: Card = { ...old, want: goal('gets', who, post) };
+      w.post('judge', null, 'l:mill');
+      expect(renew(card, me, w.s, dice(9), 4)).toEqual(card);
+      w.post('judge', who, 'l:mill');
+      const next = renew(card, me, w.s, dice(9), 4);
+      n++;
+      if (next === card) continue;
+      changed++;
+      expect(next.want).not.toEqual(card.want);
+      expect(next.fear).toEqual(goal('loses', who, post));
+      expect(toward(next.want, next.settlesFor)).toBe(0);
+      expect([next.line, next.trusts, next.rolls]).toEqual([card.line, card.trusts, card.rolls]);
+    }
+    expect(changed / n).toBeGreaterThan(0.7);
   });
 });
