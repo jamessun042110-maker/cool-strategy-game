@@ -1,0 +1,15 @@
+[
+  {"id": "rivals.guardGuess", "value": 60, "min": 20, "max": 200, "unit": "men", "why": "What a ruler supposes at another's seat when nobody has counted."},
+  {"id": "rivals.garrisonGuess", "value": 30, "min": 10, "max": 100, "unit": "men", "why": "The same for a place where men are said to stand."},
+  {"id": "rivals.onWall", "value": 50, "min": 10, "max": 60, "unit": "men for a hundred households", "why": "How many of a place's own people a ruler expects on the wall, beside its garrison."},
+  {"id": "rivals.storm.open", "value": 200, "min": 100, "max": 300, "unit": "men for a hundred defenders", "why": "What it takes to carry a place without a wall. War's assault gives this number."},
+  {"id": "rivals.storm.bank", "value": 250, "min": 100, "max": 400, "unit": "men for a hundred defenders", "why": "The same behind a bank."},
+  {"id": "rivals.storm.stone", "value": 333, "min": 100, "max": 500, "unit": "men for a hundred defenders", "why": "The same behind stone."},
+  {"id": "rivals.levy", "value": 12, "min": 3, "max": 33, "unit": "men for a hundred households", "why": "How many a ruler expects another to be able to call."},
+  {"id": "rivals.want", "value": 6, "min": 3, "max": 9, "unit": "points", "why": "What a ruler's want is worth at the end of a year tried forward."},
+  {"id": "rivals.settles", "value": 3, "min": 1, "max": 6, "unit": "points", "why": "The same for what they would settle for."},
+  {"id": "rivals.fear", "value": 6, "min": 3, "max": 9, "unit": "points", "why": "What it costs if their fear has come true."},
+  {"id": "rivals.seat", "value": 8, "min": 4, "max": 12, "unit": "points", "why": "What it costs to lose the seat."},
+  {"id": "rivals.better", "value": 3, "min": 1, "max": 6, "unit": "points", "why": "Another plan must be better by this before a ruler drops the one agreed on."},
+  {"id": "rivals.notice", "value": 10, "min": 10, "max": 30, "unit": "days", "why": "Signs can be seen for at least so long before the blow."}
+]
