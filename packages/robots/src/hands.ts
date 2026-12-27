@@ -57,7 +57,8 @@ export function fit(f: Form, x: Idea, me: PersonId, now: Minute): Act | null {
     const stock: Sentence['means']['stock'] = {}, most = f.means;
     if (may('means')) for (const [k, n] of Object.entries(x.stock ?? {}) as [keyof typeof stock, Int][]) { const m = Math.min(n, most?.stock[k] ?? 0); if (m > 0) stock[k] = m; }
     const bands = !may('means') ? [] : x.bands === 'all' ? [...(most?.bands ?? [])] : (most?.bands ?? []).filter((b) => x.bands?.includes(b));
-    if (x.bands && bands.length === 0) return null;
+    // Marching has another price than going alone, so a form that lists bands is for somebody who takes one along.
+    if (bands.length === 0 && (x.bands || (f.verb === 'go' && (most?.bands.length ?? 0) > 0))) return null;
     const sign = x.inFull && may('ifThen') ? f.goals?.sign?.[0] : undefined;
     act.say = {
       aim, about: x.about ?? null, at: null, by: x.by ?? null, means: { stock, bands, people: may('means') ? (x.people ?? []).filter((p) => most?.people.includes(p)) : [] },
