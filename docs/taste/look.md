@@ -62,7 +62,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## Faces
 
-- **One thread for the whole page.** The people are sewn with the thread of the map, in three or four flat tones with hard edges, each with its own direction. Only eyes, lids and lips take a thinner one. Shaded like balls they belong to another picture, said nine strangers of twelve.
+- **One thread for the whole page, and a gentler one for skin.** Clothes, hair and hands are sewn with the thread of the map, in three or four flat tones with hard edges, each with its own direction. Shaded like balls they belong to another picture, said nine strangers of twelve. In a face the thread is finer and no dark gap shows between the stitches, or one sees the stitches before the person.
+- **People at a table overlap.** Nobody is cut off by a straight line, shoulders are as wide as shoulders are, and two or three people sit close together.
 - **Hands do something.** At one table two people at most hold them alike, and one or two have none on the table.
 - **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
 - **Head and eyes go the same way,** and the head turns more the nearer the other person sits. Faces draws 60 degrees with the shoulders to a neighbour and 33 to anybody farther off, and strangers told near from far 16 times in 17. A pupil moves only because of a fact.
