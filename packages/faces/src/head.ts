@@ -90,12 +90,16 @@ export function head(d: HeadDesign, mood: Mood): Head {
       table.push(a.map((v, n) => (n === 0 ? y : mix(v, b[n]!, t))) as Level);
     }
   }
+  // A form is made row by row, so nearly every question is the one before. Nobody writes into the answer.
+  let asked = NaN, answer = table[0]!;
   const level = (y: number): Level => {
+    if (y === asked) return answer;
     const t = Math.min(TABLE - 1e-6, Math.max(0, ((y - y0) / (y1 - y0)) * TABLE)), i = Math.floor(t);
     const l = table[i]!.map((v, n) => mix(v, table[i + 1]![n]!, t - i)) as Level;
     // Teeth pressed together widen the jaw.
     if (mood.press > 0) l[1] += 4.8 * mood.press * bell((y - 68) / 22);
-    return l;
+    asked = y;
+    return (answer = l);
   };
 
   const { nose, brow, cheek, chin, mouth } = d;
@@ -140,44 +144,57 @@ export function head(d: HeadDesign, mood: Mood): Head {
     return [x, brow.y - brow.tilt * (u - 0.4) - brow.arch * Math.sin(Math.PI * pow(u, 1.25)) - raise + mood.frown * 6 * inner];
   };
 
+  /** What a whole row has in common. Forms are made row by row, so it is worked out once for each. */
+  const across = (y: number) => {
+    const s = (y - nose.top) / (nose.tip - nose.top);
+    return {
+      y, brow: bell((y - brow.y - 3) / 9), socket: bell((y - d.eye.y + 1) / 13), ball: bell((y - d.eye.y) / 10.5), bag: bell((y - d.eye.y - d.eye.down - 8) / 2.5),
+      cheek: bell((y - cheek.y) / 11), hollow: bell((y - cheek.y - 32) / 17), full: bell((y - 44) / 22), mouth: bell((y - mouth.y) / 17), chin: bell((y - chin.y) / 11), cleft: bell((y - chin.y) / 9),
+      groove: step(nose.base, nose.base + 5, y), tip: bell((y - nose.tip) / 7), wing: bell((y - nose.base + 6) / 6.5), noseX: noseX(y),
+      up: s < 0 ? nose.dip * bell(s * (nose.tip - nose.top) / 13) : s <= 1 ? mix(nose.dip, nose.out, pow(s, 1.15)) + nose.bump * bell((y - nose.bumpY) / 8) : nose.out * Math.sqrt(Math.max(0, 1 - ((y - nose.tip) / (nose.base + 2 - nose.tip)) ** 2)),
+      half: s < 0 ? nose.bridge * (1 - s * 1.4) : mix(nose.bridge, nose.wide, pow(Math.min(1, s), 1.6)),
+    };
+  };
+  let row = across(0);
   /** Everything that stands out from the plain egg. */
   const relief = (x: number, y: number): number => {
-    const side = x < 0 ? -1 : 1, ax = Math.abs(x), e = side < 0 ? eyes.left : eyes.right;
+    if (y !== row.y) row = across(y);
+    const side = x < 0 ? -1 : 1, ax = Math.abs(x), e = side < 0 ? eyes.left : eyes.right, r = row;
     let z = 0;
     // Brow ridge, sockets, eyeballs.
-    z += brow.ridge * bell((y - brow.y - 3) / 9) * bell((ax - 24) / 26);
-    z -= d.eye.socket * bell((y - d.eye.y + 1) / 13) * bell((ax - d.eye.x + 2) / 17);
-    z += d.eye.bulge * bell((y - d.eye.y) / 10.5) * bell((x - e.x) / 14.5);
-    z -= d.eye.bag * 0.35 * bell((y - d.eye.y - d.eye.down - 8) / 2.5) * bell((x - e.x) / 13);
+    z += brow.ridge * r.brow * bell((ax - 24) / 26);
+    z -= d.eye.socket * r.socket * bell((ax - d.eye.x + 2) / 17);
+    z += d.eye.bulge * r.ball * bell((x - e.x) / 14.5);
+    z -= d.eye.bag * 0.35 * r.bag * bell((x - e.x) / 13);
     // Cheeks.
-    z += cheek.out * bell((ax - cheek.x) / 15) * bell((y - cheek.y) / 11);
-    z -= cheek.hollow * bell((ax - cheek.x + 3) / 15) * bell((y - cheek.y - 32) / 17);
-    z += cheek.full * bell((ax - 30) / 19) * bell((y - 44) / 22);
-    // Mouth and chin.
-    const m = lipsAt(Math.max(-1, Math.min(1, x / mouth.wide)));
-    z += mouth.out * bell(x / 30) * bell((y - mouth.y) / 17);
-    if (ax < mouth.wide * 1.05) {
-      const edge = 1 - pow(ax / (mouth.wide * 1.05), 3);
-      if (y < m.mid[0]) z += edge * 4.4 * bell((y - (m.top + m.mid[0]) / 2 - 0.6) / (1.4 + (m.mid[0] - m.top) * 0.55));
-      else if (y > m.mid[1]) z += edge * 5.4 * bell((y - (m.bottom + m.mid[1]) / 2) / (1.6 + (m.bottom - m.mid[1]) * 0.55));
-      else z -= edge * 5;
+    z += cheek.out * bell((ax - cheek.x) / 15) * r.cheek;
+    z -= cheek.hollow * bell((ax - cheek.x + 3) / 15) * r.hollow;
+    z += cheek.full * bell((ax - 30) / 19) * r.full;
+    // Mouth and chin. So far above the lips nothing is left of them.
+    z += mouth.out * bell(x / 30) * r.mouth;
+    if (y > mouth.y - 80) {
+      const m = lipsAt(Math.max(-1, Math.min(1, x / mouth.wide)));
+      if (ax < mouth.wide * 1.05) {
+        const edge = 1 - pow(ax / (mouth.wide * 1.05), 3);
+        if (y < m.mid[0]) z += edge * 4.4 * bell((y - (m.top + m.mid[0]) / 2 - 0.6) / (1.4 + (m.mid[0] - m.top) * 0.55));
+        else if (y > m.mid[1]) z += edge * 5.4 * bell((y - (m.bottom + m.mid[1]) / 2) / (1.6 + (m.bottom - m.mid[1]) * 0.55));
+        else z -= edge * 5;
+      }
+      z -= 3.2 * bell((y - m.bottom - 6) / 4.5) * bell(x / 20);
+      if (r.groove > 0) z -= 1.8 * bell(x / 3.4) * r.groove * step(m.top, m.top - 5, y);
     }
-    z -= 3.2 * bell((y - m.bottom - 6) / 4.5) * bell(x / 20);
-    z -= 1.8 * bell(x / 3.4) * step(nose.base, nose.base + 5, y) * step(m.top, m.top - 5, y);
-    z += chin.out * bell(x / chin.wide) * bell((y - chin.y) / 11) - chin.cleft * bell(x / 3) * bell((y - chin.y) / 9);
+    z += chin.out * bell(x / chin.wide) * r.chin - chin.cleft * bell(x / 3) * r.cleft;
     // A second chin hangs under the first, with a furrow between them.
     if (chin.second > 0) { const c = chin.y + 12 - (ax / 34) ** 2 * 7; z -= chin.second * 3 * bell((y - c) / 4) * bell(ax / 34); z += chin.second * 5 * bell((y - c - 12) / 10) * bell(ax / 38); }
     // The line from nose to mouth: the cheek stands over it.
     const t = (y - nose.base + 9) / (mouth.y + 8 - nose.base + 9);
     if (t > -0.1 && t < 1.5) { const fx = nose.wings + 5 + t * (mouth.wide - nose.wings + 4); z += d.fold * 0.5 * step(-2, 5, ax - fx) * bell((ax - fx - 3) / 11) * bell((t - 0.5) / 0.75); }
     // Nose.
-    const s = (y - nose.top) / (nose.tip - nose.top), nx = x - noseX(y);
     if (y < nose.base + 5 && y > nose.top - 26) {
-      const up = s < 0 ? nose.dip * bell(s * (nose.tip - nose.top) / 13) : s <= 1 ? mix(nose.dip, nose.out, pow(s, 1.15)) + nose.bump * bell((y - nose.bumpY) / 8) : nose.out * Math.sqrt(Math.max(0, 1 - ((y - nose.tip) / (nose.base + 2 - nose.tip)) ** 2));
-      const half = s < 0 ? nose.bridge * (1 - s * 1.4) : mix(nose.bridge, nose.wide, pow(Math.min(1, s), 1.6));
-      z += up * Math.exp(-pow(Math.abs(nx) / half, 2.3));
-      z += nose.ball * bell(nx / (nose.wide * 0.8)) * bell((y - nose.tip) / 7);
-      z += nose.out * 0.5 * bell((Math.abs(nx) - nose.wings + 3) / 5) * bell((y - nose.base + 6) / 6.5);
+      const nx = x - r.noseX;
+      z += r.up * Math.exp(-pow(Math.abs(nx) / r.half, 2.3));
+      z += nose.ball * bell(nx / (nose.wide * 0.8)) * r.tip;
+      z += nose.out * 0.5 * bell((Math.abs(nx) - nose.wings + 3) / 5) * r.wing;
     }
     return z;
   };
