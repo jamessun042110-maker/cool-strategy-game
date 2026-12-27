@@ -1,6 +1,6 @@
 /** A place that is shut in: with somebody inside who opens, with nobody who does, and with somebody who comes from outside. */
 import type { Act, Decision, Make, PersonId, PlaceId, PowerId, State } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
+import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
@@ -9,7 +9,7 @@ const FORD: PlaceId = 'l:red-ford', HOME: PlaceId = 'l:two-ovens', KEEPER: Perso
 type Does = Decision['does'];
 /** Whoever is asked to open answers as the test wants, and nobody else is touched. */
 const minded = (opens: Partial<Record<PersonId, (s: State) => Does>>): Make<'mind'> => (kit) => {
-  const real = mind!(kit);
+  const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => { const x = opens[who], d = real.api.decide(who, asked, s); return asked.say?.aim === 'open' ? { ...d, does: x ? x(s) : 'refuses', asksFor: null } : d; } } };
 };
 interface Sent { on: number; by: PersonId; at: PlaceId; bands: string[]; until?: number }
