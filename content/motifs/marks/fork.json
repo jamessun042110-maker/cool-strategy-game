@@ -1,7 +1,8 @@
 {
   "id": "mark.fork",
   "strokes": [
-    {"path": "M500 900V480M500 480L200 130M500 480L800 130M500 480V130", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M280 120C280 182 268 274 280 380C292 486 277 502 330 560C383 618 418 620 500 620C582 620 617 618 670 560C723 502 708 486 720 380C732 274 720 182 720 120", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M500 640L500 900", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }
