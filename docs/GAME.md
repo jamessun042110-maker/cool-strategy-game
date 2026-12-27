@@ -60,7 +60,7 @@ You put it together from parts that you pick, and it reads as one sentence in yo
 - A bare order, with no word on what it is for, is taken as a push. Some people like that.
 - A limit that somebody did not need is heard as distrust.
 - What they borrow, promise or take to get it done, they do in your name.
-- It comes back as a fact with a reason: done, or done otherwise.
+- It comes back with the gaps filled in their hand: what they did, and why. A gap they say nothing about stays a gap, and you can ask.
 
 The other things you can do are sentences too: see, ask, tell, offer, promise, swear, threaten, refuse, appoint, dismiss, seat, judge, share out, say what a thing means, call the men, yield. You may say what is not true.
 
