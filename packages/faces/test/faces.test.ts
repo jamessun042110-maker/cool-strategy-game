@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, palette } from '@holds/cloth';
+import { contrast, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
 import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
@@ -135,5 +135,35 @@ describe('faces', () => {
     // It stays in the picture, or a row could not show it.
     expect(Math.min(...high)).toBeGreaterThan(1);
     expect(Math.max(...high)).toBeLessThan(95);
+  });
+
+  it('moves no thread of a coat when somebody blinks', () => {
+    for (const seed of [1, 4, 9]) {
+      const [open, shut] = [false, true].map((s) => portrait(face(seed), { ...seat, shut: s }).stitches.filter((t) => t.y1 > 200).map((t) => JSON.stringify(t)));
+      expect(shut).toEqual(open);
+    }
+  });
+  it('lays hands on the table, and never a coat', () => {
+    // The first holds the hands before them, the third keeps them under the table.
+    const low = (seed: number): number => portrait(face(seed), { ...seat, over: 22 }).stitches.filter((t) => Math.max(t.y1, t.y2) > seat.h + 4).length;
+    expect(low(0)).toBeGreaterThan(40);
+    expect(low(2)).toBe(0);
+  });
+  it('ends in loose threads where nobody has a table, and lets the hands hang there', () => {
+    const [plain, loose] = [false, true].map((l) => portrait(face(0), { ...seat, loose: l }).stitches);
+    const low = (s: typeof plain): number => s!.filter((t) => t.y1 > seat.h - 8).length;
+    expect(low(loose)).toBeLessThan(low(plain) / 2);
+    expect(low(loose)).toBeGreaterThan(5);
+  });
+  it('shows on the road what somebody has from you, and to an absent friend not the player', () => {
+    const f = face(4, { wears: [{ what: 'cloak', from: 'p:you' }], bearing: { ...rest, habit: 'sleeves-up' } });
+    expect(portrait(f, { ...seat, venue: 'road' }).stitches.some((t) => t.thread === palette.saffron)).toBe(true);
+    expect(posture({ ...rest, pose: 'looking-at', at: 'p:x' }, seat, 4).yaw).not.toBe(0);
+  });
+  it('shows whom somebody serves, at the neck as well as at the wrists', () => {
+    const gold = (wears: Face['wears'], from: number, to: number): number => portrait(face(1, { wears }), seat).stitches.filter((t) => [shade(palette.saffron, 12), shade(palette.saffron, -12), shade(palette.saffron, 15)].includes(t.thread) && t.y1 > from && t.y1 <= to).length;
+    expect(gold([], 0, 248)).toBe(0);
+    expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
+    expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
   });
 });
