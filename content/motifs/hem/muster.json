@@ -1,7 +1,11 @@
 {
   "id": "hem.muster",
   "strokes": [
-    {"path": "M0 915C250 925 480 905 720 915C830 920 910 908 1000 915", "stitch": "stem", "thread": "clay", "angle": -1}
+    {"path": "M0 915C250 925 480 905 720 915C830 920 910 908 1000 915", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M322 905L322 236", "stitch": "satin", "thread": "saffron", "angle": 0},
+    {"path": "M314 905L314 238M331 905L331 238", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M322 236C262 226 262 150 268 66M322 236C382 226 382 150 376 66", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M334 236C276 220 276 150 281 66M310 236C368 220 368 150 363 66", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
   "anchors": {
     "person": [520, 0],
@@ -11,7 +15,6 @@
     "crowd-2.spear": [250, 890],
     "crowd-3.spear": [405, 900],
     "cast-2.spear": [562, 914],
-    "cast-1.gives.left": [935, 925],
-    "put-3.tally": [795, 722]
+    "cast-1.counts.left": [900, 925]
   }
 }

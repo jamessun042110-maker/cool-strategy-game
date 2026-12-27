@@ -3,7 +3,7 @@
   {"key":"byname.burned","text":"Black Thatch","when":{},"slots":[]},
   {"key":"byname.burned","text":"Came With Torches","when":{},"slots":[]},
   {"key":"byname.burned","text":"Ash on the Water","when":{"people":"n:salt"},"slots":[]},
-  {"key":"byname.burned","text":"Left No Hurdle","when":{"people":"n:walkers"},"slots":[]},
+  {"key":"byname.burned","text":"Left No Firewood","when":{"people":"n:walkers"},"slots":[]},
   {"key":"byname.burned","text":"Burned the Ovens","when":{"people":"n:river"},"slots":[]},
   {"key":"byname.raid-warned","text":"Wrote First","when":{},"slots":[]},
   {"key":"byname.raid-warned","text":"Knocked With a Spear","when":{},"slots":[]},

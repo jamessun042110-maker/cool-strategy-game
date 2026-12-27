@@ -73,6 +73,8 @@ export interface Desk {
   folded: FactId[];
   /** Where thread was pulled out of the map. The cloth keeps the holes, and the reign keeps them for the cloth. */
   holes: Partial<Record<PlaceId, string[]>>;
+  /** Who brings which sound along. Only the sound reads it. */
+  sound?: unknown;
   /** This reign is the rehearsal of the first night, which the rules could not play again. */
   rehearsed?: true;
 }
