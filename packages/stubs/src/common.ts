@@ -29,4 +29,6 @@ export const line = <K extends SliceName>(c: Ctx<K>, key: string, more: Partial<
   return { who, key, fact, at, ...more, text: c.ask.voice.text({ at, who, key, slots: {}, fact, because: null }, c.s) };
 };
 export const due = <K extends SliceName>(to: K, what: string, at: Minute, data: Json = null, a?: Act) => ({ to, what, at, data, ...(a ? { act: a } : {}) });
+/** "two-ovens" is called Two Ovens. */
+export const title = (id: string): string => id.split('-').map((w) => w.slice(0, 1).toUpperCase() + w.slice(1)).join(' ');
 export const byId = (a: { id: string }, b: { id: string }): number => (a.id < b.id ? -1 : 1);

@@ -1,0 +1,112 @@
+/** Small pieces that many screens use: a line somebody says, a figure with its source, a list of things to do. */
+import { useId, useState, type ReactNode } from 'react';
+import type { Act, Claim, Form, Line, PersonId, Stock, View } from '@holds/contracts';
+import { begin, draftKey, isBare, isBreath, isOpen, keyOf, lacks, toAct } from '../game/draft.ts';
+import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
+import type { Leaf, NoteLine } from '../game/types.ts';
+import { NOTES_TO_A_LINE } from '../numbers.ts';
+import { goes } from './find.ts';
+import { doables, nameOf, names, onDay, shortOf, source, typeset } from '../say.ts';
+import { GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, price } from '../words.ts';
+
+const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
+
+/** One line. Whoever speaks is named, unless the page already says who it is. *Why?* opens a line or a name, never nothing. */
+export function Said({ v, line, alone = false, day = false, keep = true, answers = false }: { v: View; line: Line; alone?: boolean; day?: boolean; keep?: boolean; answers?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const { entered, guesses } = useDesk();
+  const known = entered.includes('notebook'), guess = answers && line.act !== undefined ? guesses.find((g) => g.act === line.act) : undefined;
+  const could = line.couldSay?.length ? WHY_NAMES(names(v, line.couldSay, 'or'), line.who ? nameOf(v, line.who) : null) : null;
+  const can = line.because ?? could;
+  const spoken = line.who !== null;
+  return (
+    <div className={`said${spoken ? '' : ' sign'}`}>
+      {guess && <p className="guessed"><small>{GUESS.yours}</small> <q>{guess.text}</q></p>}
+      {(spoken && !alone || day) && (
+        <span className="who">{spoken && !alone ? nameOf(v, line.who) : ''}{day && line.at !== undefined ? <em>{spoken && !alone ? ', ' : ''}{onDay(v, line.at)}</em> : null}</span>
+      )}
+      <p><q>{typeset(line.text)}</q>
+        {can && <button type="button" className="why" aria-expanded={open} aria-label={`${WHY} ${brief(line.text)}`} onClick={() => setOpen(!open)}>{WHY}</button>}
+        {keep && known && spoken && <Keep line={line} who={line.who!} v={v} />}
+      </p>
+      {open && (line.because
+        ? <div className="because"><Said v={v} line={line.because} alone={line.because.who === line.who} keep={false} /></div>
+        : <p className="because plain">{could}</p>)}
+    </div>
+  );
+}
+/** Puts spoken words into the notebook, under one of its four lines. */
+function Keep({ v, line, who }: { v: View; line: Line; who: PersonId }) {
+  const [open, setOpen] = useState(false);
+  const notes = useDesk().notes[who];
+  if (!open) return <button type="button" className="why" aria-label={`${NOTES.keep}: ${brief(line.text)}`} onClick={() => setOpen(true)}>{NOTES.keep}</button>;
+  return (
+    <span className="keep" role="group" aria-label={NOTES.keepAs}>
+      {(Object.keys(NOTE) as NoteLine[]).filter((k) => (notes?.[k]?.length ?? 0) < NOTES_TO_A_LINE).map((k) => (
+        <button key={k} type="button" className="why" aria-label={`${NOTE[k]}, ${nameOf(v, who)}`} onClick={() => { addNote(who, k, line.text); setOpen(false); }}>{NOTE[k]}</button>
+      ))}
+    </span>
+  );
+}
+
+/** A figure is never without its source. */
+export function Figure<T>({ v, claim, children }: { v: View; claim: Claim<T>; children: ReactNode }) {
+  return <p className="figure"><span>{children}</span> <small>{source(v, claim)}</small></p>;
+}
+export const stockWords = (s: Stock, c: Claim<number>): string => STOCK[s].of(c.value);
+
+/** What an act takes, if that is worth saying: a moment in a talk is not. */
+export const priceOf = (v: View, f: Form): string | null =>
+  isBreath(f.costs) || (f.costs <= 0 && f.verb !== 'order') || f.verb === 'wait' ? null : price(v, f.costs, { explained: false, visit: f.verb === 'see', field: v.scene.kind === 'field' });
+
+/** Does it at once if nothing is left to choose, otherwise opens the sentence. `about` is what the player came from. */
+export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}): void {
+  if (f.verb === 'wait' && (f.untils?.length ?? 0) > 1) { openLeaf({ kind: 'wait' }); return; }
+  // Whoever comes from a matter goes there about that matter, and has nothing left to say first.
+  const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && !isOpen(d, 'about'));
+  if (settled) { void commit(toAct(v, f, d), undefined, after(v, f)); return; }
+  const who = known.to?.[0];
+  openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who), with: known });
+}
+/** On the map, whoever was asked something stays open, because the answer stands there. */
+export const after = (v: View, f: Form): Leaf | undefined =>
+  v.scene.kind === 'map' && (f.verb === 'ask' || f.verb === 'tell') && f.venue !== 'letter' && f.to.length === 1 ? { kind: 'person', id: f.to[0]! } : undefined;
+
+/** What can be done, as a list. With `to` it stands in a talk with these people, and the words are shorter. */
+export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {
+  const list = doables(v, forms);
+  if (list.length === 0) return null;
+  const short = to ? list.map((d) => shortOf(v, d.form, to)) : [];
+  return (
+    <ul className={to ? 'verbs two' : 'verbs'}>
+      {list.map((d, i) => {
+        const brief = short[i] !== undefined && short.indexOf(short[i]) === short.lastIndexOf(short[i]) ? short[i] : undefined;
+        return <Verb key={keyOf(d.form) + d.label} v={v} form={d.form} name={brief ?? d.label} full={brief && to!.length === 1 && / (him|her)( |$)/.test(brief) ? `${brief}, ${nameOf(v, to![0])}` : undefined} known={known} />;
+      })}
+    </ul>
+  );
+}
+function Verb({ v, form, name, full, known }: { v: View; form: Form; name: string; full: string | undefined; known: Parameters<typeof begin>[1] | undefined }) {
+  const id = useId(), doing = usePage((p) => p.doing !== null);
+  const takes = priceOf(v, form);
+  if (form.blocked) {
+    return <li className="blocked"><b>{name}</b> <span>{form.blocked.text}{form.blocked.who ? ` ${sayer(v, form.blocked.who)}` : ''}</span></li>;
+  }
+  const notes = [takes, ...(isBare(form) || goes(form) ? (form.also ?? []).map((l) => (l.who ? `${nameOf(v, l.who)}: "${l.text}"` : l.text)) : [])].filter(Boolean);
+  return (
+    <li className={notes.length ? 'noted' : ''}>
+      <button type="button" className="verb" aria-label={full} aria-describedby={notes.length ? id : undefined} disabled={doing} onClick={() => doIt(v, form, known)}>{name}</button>
+      {notes.length > 0 && <small id={id}>{notes.join(' ')}</small>}
+    </li>
+  );
+}
+export const sayer = (v: View, who: PersonId): string => `So says ${nameOf(v, who)}.`;
+
+/** The act itself, as a deed on a thing that can be pressed. */
+export function Commit({ act, draft, children, name, then, describedBy, blocked }: { act: () => Act; draft?: string; children: ReactNode; name?: string; then?: Leaf; describedBy?: string; blocked?: boolean }) {
+  const doing = usePage((p) => p.doing !== null);
+  return (
+    <button type="button" className="commit" aria-label={name} aria-describedby={describedBy} disabled={doing || blocked} onClick={() => void commit(act(), draft, then)}>{children}</button>
+  );
+}
+export const nearestWord = (v: View, who: PersonId | null): string | null => (who ? MATTER.nearest(nameOf(v, who)) : null);

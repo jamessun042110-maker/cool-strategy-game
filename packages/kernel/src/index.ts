@@ -1,5 +1,6 @@
 import type { Act, Casting, Content, Int, Kernel, NewFact, Parts, Played, Setup, SliceName, State, View } from '@holds/contracts';
 import { OPENS } from './calendar.ts';
+import { onlyWhole } from './guard.ts';
 import { hashOf } from './plain.ts';
 import { DEALS, rulesOf, type Rules } from './rules.ts';
 import { gearNow, machine } from './run.ts';
@@ -10,7 +11,7 @@ export { copy, same } from './plain.ts';
 export { open, saveOf, type Opened } from './save.ts';
 
 export interface Options {
-  /** For tests. A system that writes into somebody else's slice is stopped with its name. It is slower. */
+  /** For tests. A system that writes into somebody else's slice is stopped with its name, and so is a state that holds anything but plain JSON and whole numbers. */
   watched?: boolean;
 }
 /**
@@ -18,13 +19,15 @@ export interface Options {
  * It gives every part one `Kit`, whose `ask` finds the other parts when it is called, not when it is handed in.
  */
 export function kernel(content: Content, parts: Parts, options: Options = {}): Kernel {
-  const r = rulesOf(content, parts, options.watched ?? false);
+  const { watched = false } = options, r = rulesOf(content, parts, watched);
+  const checked = (s: State): State => { if (watched) onlyWhole(s); return s; };
   return {
-    begin: (seed, setup) => deal(r, seed, setup),
+    begin: (seed, setup) => checked(deal(r, seed, setup)),
     play(s, act) {
       const days = machine(r, s).turn(act, false);
       let day = days.next(false);
       while (!day.done) day = days.next(false);
+      checked(s);
       return day.value;
     },
     run: (s, act) => machine(r, s).turn(act, true) as Generator<View, Played, boolean>,

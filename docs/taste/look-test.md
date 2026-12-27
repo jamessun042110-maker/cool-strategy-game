@@ -1,20 +1,12 @@
-# The three-way look test
+# The look test
 
-*Taste keeps this page. Cloth, Faces and Screens each draw one picture of the same moment. Twelve strangers choose. The rules for winning stand in [look-sound-words.md](../plan/look-sound-words.md), section 14. This page says exactly what is in the picture, so that nobody wins by drawing a better story.*
+*Taste keeps this page. **The look is chosen: the embroidery.** The owner saw the sewn map on 27 December 2026 and liked it, so the two rivals of [look-sound-words.md](../plan/look-sound-words.md), section 14, the painted plaster and the leaf map, are not drawn. What is left to find out is whether strangers can read it, and what it reminds them of. This page says exactly what is in the picture, so that a later one can be compared with it.*
 
-| Picture | Drawn by | In the manner of |
-|---|---|---|
-| **The cloth** | Cloth, with heads by Faces | thread on dyed wool, as planned |
-| **The painted plaster** | Faces | flat figures in mineral colours on a wall. A place that is only claimed is underdrawing, a lost one has flaked off |
-| **The leaf map** | Screens | ink and wash on birch, each part in the hand of whoever reported it |
+## The picture
 
-## What everybody gets, and nobody goes beyond
-
-- **One picture, 1440 by 900,** at `build/look/<cloth|plaster|leaf>.png` in the shared folder, plus the same at 1280 by 720. No movement, no sound, no buttons, no row of words at the foot.
-- **Time:** one working day of a worker for each picture, counted in rounds: at most six times drawn, looked at and changed. Write the number of rounds under the picture's name in `build/look/ROUNDS.md`. The cloth may use everything that is already on main. The two rivals may use any way of drawing, outside the repository.
-- **Colours** may differ. The rivals choose their own.
-- **The only words** in the picture are the six names of places, the house marks if letters are wanted for them, and one caption. No title, no explanation, no legend.
-- Nobody shows a picture to the other two before all three are finished.
+- **One picture, 1440 by 900,** at `build/look/cloth.png` in the shared folder, and the same at 1280 by 720. Drawn by Cloth, with heads by Faces. No movement, no sound, no buttons, no row of words at the foot.
+- **What the owner saw stays:** the wine-red ground, the thread, patches in rows with a chained edge, pale roads, the sea, the threads of the rulers. Whatever is changed is laid beside the first version, `build/look/cloth/country.png`, and if the first is better anywhere, the first wins.
+- **The only words** in the picture are the six names of places, in Vollkorn 16 px, and one sewn caption. No title, no explanation, no legend.
 
 ## The moment
 
@@ -49,21 +41,21 @@ Late in the third year, on a harvest afternoon. The warden of Eel Weir looks at 
 
 Nobody smiles and nobody weeps. The three who look at seat 5 are the whole drama of the table.
 
-**The hem or its equal,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SWORN. TWENTY-EIGHT CAME.`
+**The hem,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SWORN. TWENTY-EIGHT CAME.`
 
 **The door,** at the right: one dark shape waiting.
 
-## What the judges are asked
+## What strangers are asked
 
-Proving starts twelve fresh helpers, four of whom begin with each picture. They see the picture and nothing else, and answer one question before they see the next. Proving writes the final wording.
+Proving starts twelve fresh helpers. They see the picture and nothing else, and answer one question before they see the next. Proving writes the final wording.
 
 1. What does this picture remind you of? What is it?
 2. What would you ask somebody who knows it?
 3. These are towns. Which of them would you trust least to belong to whoever sits here? What makes you think so?
 4. Which one has gone? Which one is held down by soldiers?
 5. Who at the top is looking at whom?
-6. After all three: which of these games would you open first? Which last? Say one thing you liked and one you did not.
+6. Say one thing you like and one you do not.
 
-**The cloth wins** if seven of twelve would open it first, nine find Thin Acre in question 3, and ten name seat 5 in question 5. Question 4 does not decide anything, but every wrong answer goes to Cloth. If three of twelve name the Bayeux embroidery, or three call it a children's or a craft game, the cloth has not passed.
+**It has passed** if nine of twelve find Thin Acre in question 3 and ten name seat 5 in question 5. Every wrong answer to question 4 goes to Cloth. If three of twelve name the Bayeux embroidery, or three call it a children's or a craft game, something in the drawing is wrong and not the choice of embroidery, and Taste says what. If only the glances fail, faces become flatter shapes with sewn outlines.
 
-Taste judges none of this. It checks beforehand that the three pictures show the same things, and may send a picture back once for that reason alone.
+After every larger change of the map or the faces, twelve new strangers get the same questions.
