@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { BROW, CROWN, glance, openFace, portrait, someone } from '../src/index.ts';
+import { glance, openFace, portrait, someone } from '../src/index.ts';
 import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
@@ -42,7 +42,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   });
   // `glance=6-5`: as if the player pointed at the sixth, who looks at the fifth.
   const [who, whom] = (ask.get('glance') ?? '').split('-').map(Number);
-  if (who && whom) draw(g, glance([(who - 1 + BROW[0]) * w + EDGE, h * BROW[1]], [(whom - 1 + CROWN[0]) * w + EDGE, h * CROWN[1]], 'bench'));
+  if (who && whom) draw(g, glance((who - 0.5) * w + EDGE, (whom - 0.5) * w + EDGE, h, 'bench'));
   document.title = `${cells.length} faces, ${Math.round(ms / cells.length)} ms and ${Math.round(n / cells.length)} stitches each`;
 }
 
@@ -78,7 +78,7 @@ if (page === 'table') {
 // The seven of docs/taste/look-test.md, for the picture that strangers judge.
 if (page === 'cast') {
   const at5: Partial<Bearing> = { pose: 'looking-at', at: 'p:5' };
-  const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears, bearing: { ...rest, ...bearing } }), look });
+  const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears: [...wears, { what: 'cuff 0', from: 'p:you' }], bearing: { ...rest, ...bearing } }), look });
   sheet([
     seat(158, 'she', 59, 'n:twice-housed', at5, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', at5, 3 / 6, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', at5, 2 / 6),
     seat(180, 'he', 74, 'n:river', at5, 1 / 6), seat(182, 'he', 22, 'n:salt', {}), seat(3796, 'he', 50, 'n:salt', at5, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
