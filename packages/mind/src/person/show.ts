@@ -2,7 +2,7 @@
 import type { Bearing, Int, Kit, Letter, Manner, PersonId, Venue } from '@holds/contracts';
 import { activeLetter, fnAt, isNear, temper } from '../shs/rules.ts';
 import { T } from '../shs/table.ts';
-import { cardOf, codeOf, DAY, distance, innerOf, isKin, leaderOf, openInjury, type S, stanceOf } from '../who.ts';
+import { cardOf, codeOf, distance, innerOf, leaderOf, mourns, near, openInjury, type S, stanceOf, voiceOf } from '../who.ts';
 import { nearer, outcome } from './goals.ts';
 import { impact } from './read.ts';
 
@@ -10,7 +10,7 @@ const SPEAKS: Record<Letter, { words: [Int, Int]; directness: Int; asks: Int }> 
   D: { words: [5, 16], directness: 3, asks: 1 }, C: { words: [8, 28], directness: 1, asks: 3 }, N: { words: [3, 18], directness: 2, asks: 2 }, H: { words: [8, 22], directness: 1, asks: 6 },
 };
 export function manner(who: PersonId, venue: Venue, s: S, to: PersonId = leaderOf(s)): Manner {
-  const c = codeOf(who, s), load = innerOf(who, s).load;
+  const c = voiceOf(who, s), load = innerOf(who, s).load;
   if (!c) return { fn: 'R', letter: null, pull: null, state: 'steady', speaks: { words: [5, 18], directness: 2, asks: 2, reachesFor: ['R', 'S'], never: 'F' } };
   const letter = activeLetter(c, distance(who, to, venue, s), load), state = load >= 10 ? 'broken' : load >= 7 ? 'bare' : load >= 4 ? 'flaring' : 'steady';
   const tone = state === 'broken' ? { words: [0, 0] as [Int, Int], directness: 0, asks: 0 } : state === 'bare' ? { words: [1, 8] as [Int, Int], directness: 3, asks: 0 }
@@ -22,11 +22,11 @@ const HALL: Record<Letter, NonNullable<Bearing['habit']>> = { D: 'square', C: 's
 const CLOSE: Record<Letter, NonNullable<Bearing['habit']>> = { D: 'good-seat', C: 'feet-up', N: 'sleeves-up', H: 'cup-in-hands' };
 
 export function bearing(k: Kit, who: PersonId, venue: Venue, s: S, to: PersonId = leaderOf(s)): Bearing {
-  const c = codeOf(who, s), inner = innerOf(who, s), room = isNear(venue);
+  const c = voiceOf(who, s), inner = innerOf(who, s), room = isNear(venue);
   if (!c) return { pose: 'still', at: null, tired: 0, hands: null };
   const where = distance(who, to, venue, s), letter = activeLetter(c, where, inner.load), shows = T.letter[letter ?? c.order[0]].showsAt;
   const tired = inner.load >= 10 ? 3 : inner.load < shows ? (inner.load >= 7 && shows < 8 ? 2 : 0) : inner.load >= 7 ? 2 : 1, hands = c.accent ? `gesture.${c.accent}` : null;
-  const pose = poseOf(k, who, room, letter, s, to), habit = letter ? (isNear(where) ? CLOSE : HALL)[letter] : undefined;
+  const pose = poseOf(k, who, room, letter, s, to), habit = letter && mourns(who, s) === null ? (isNear(where) ? CLOSE : HALL)[letter] : undefined;
   return { ...pose, tired, hands, ...(habit ? { habit } : {}) };
 }
 function poseOf(k: Kit, who: PersonId, room: boolean, letter: Letter | null, s: S, to: PersonId): Pick<Bearing, 'pose' | 'at'> {
@@ -36,8 +36,10 @@ function poseOf(k: Kit, who: PersonId, room: boolean, letter: Letter | null, s: 
   const last = s.slices.mind.landed[who], f = last && s.facts[last.fact], fresh = !!f && f.by === to && (now - f.at < 240 || (inIt && m.said.includes(f.id))), step = fresh ? last!.step : 0;
   if (room) {
     // The breath in which the talk turns.
-    if (inIt && m.breath === 2 && distance(who, to, 'table', s) === 'table' && !isKin(who, to, s)) return step < 0 ? is('turned-away', to) : is('moved-closer', to);
-    if (load >= 10 || mourns(who, s)) return is('face-in-hands');
+    if (inIt && m.breath === 2 && distance(who, to, 'table', s) === 'table' && !near(who, to, s)) return step < 0 ? is('turned-away', to) : is('moved-closer', to);
+    if (load >= 10) return is('face-in-hands');
+    // Some hold on to whoever comes, some hide their face, and some will not have it seen.
+    if (mourns(who, s) !== null) return fresh && s.slices.mind.landed[who] && x.owes.some((o) => o.fact === f.id) ? is('moved-closer', to) : letter === 'C' || letter === 'H' || !letter ? is('face-in-hands') : is('still');
     if (load >= 7) return is('slumped');
     if (openInjury(x)) return is('turned-away', to);
     if (step > 0) return letter === 'C' ? is('laughing') : is('moved-closer', to);
@@ -53,13 +55,4 @@ function poseOf(k: Kit, who: PersonId, room: boolean, letter: Letter | null, s: 
   if (letter === 'C' && step > 0) return is('amused');
   if ((s.slices.mind.silences[who] ?? []).some((q) => q.about === to && q.rung >= 3)) return is('looking-down');
   return calm;
-}
-/** Somebody of theirs has died within the week. */
-function mourns(who: PersonId, s: S): boolean {
-  const heard = s.slices.court.heard[who] ?? [], now = s.slices.time.now, card = cardOf(who, s);
-  for (let i = heard.length - 1; i >= 0 && now - heard[i]!.at < 7 * DAY; i--) {
-    const f = s.facts[heard[i]!.fact];
-    if (f?.kind === 'person.died' && f.who.some((x) => isKin(who, x, s) || card.caresFor.includes(x))) return true;
-  }
-  return false;
 }

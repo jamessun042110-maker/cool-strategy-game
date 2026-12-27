@@ -12,5 +12,13 @@
   {"key":"caption.birth.fond.winter","text":"{a} STOOD THE CRADLE BETWEEN TWO EWES.","when":{},"slots":["a"]},
   {"key":"caption.birth.sour","text":"IT CRIED UNTIL {a} HAD FINISHED TALKING.","when":{},"slots":["a"]},
   {"key":"caption.birth.sour","text":"{a} FORGOT WHO HAD HEATED THE WATER.","when":{},"slots":["a"]},
-  {"key":"caption.birth.sour.you","text":"{a} HAD A TABLET IN THE OTHER HAND.","when":{},"slots":["a"]}
+  {"key":"caption.birth.sour.you","text":"{a} HAD A TABLET IN THE OTHER HAND.","when":{},"slots":["a"]},
+  {"key":"caption.birth.flat","text":"THE FATHER WAS SENT TO FETCH WATER TWICE.","when":{},"slots":[]},
+  {"key":"caption.birth.flat","text":"THE DOOR WAS TIED SO THAT IT WOULD NOT BANG.","when":{},"slots":[]},
+  {"key":"caption.birth.flat","text":"IT SLEPT THROUGH ITS OWN FEAST.","when":{},"slots":[]},
+  {"key":"caption.birth.flat","text":"{b} WAS WRAPPED IN A FLOUR CLOTH AT FIRST.","when":{},"slots":["b"]},
+  {"key":"caption.birth.flat","text":"THE NEIGHBOURS BROUGHT SEVEN SPOONS.","when":{},"slots":[]},
+  {"key":"caption.birth.flat.night","text":"EVERY HOUSE IN THE STREET HAD A LAMP LIT.","when":{},"slots":[]},
+  {"key":"caption.birth.fond","text":"{a} COUNTED THE TOES AND THEN AGAIN.","when":{},"slots":["a"]},
+  {"key":"caption.birth.sour","text":"THEY ASKED FOR MY GOOD NEEDLE AND KEPT IT.","when":{},"slots":[]}
 ]

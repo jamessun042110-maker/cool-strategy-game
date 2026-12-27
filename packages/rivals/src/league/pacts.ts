@@ -4,7 +4,7 @@
  */
 import type { Act, Fact, FactId, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, VowId } from '@holds/contracts';
 import { DAY, headed, YEAR, type C } from '../half.ts';
-import { alive, asKnown, knows, lately, NUMBERS, powerOf, row } from './words.ts';
+import { alive, asKnown, knows, lately, NUMBERS, powerOf, row, YES } from './words.ts';
 
 type S = Pick<C, 's'>;
 export interface Pact { vow: VowId; by: PersonId; with: PersonId; about: PowerId; act: Act; due: Minute | null }
@@ -102,15 +102,47 @@ export function heardOf(c: C, who: PersonId, sits: PersonId): { fact: FactId; al
 }
 /** What a member was promised out of the prize. */
 export const shareOf = (p: Pact): PlaceId | null => (p.act.give.find((g) => g.that === 'gets' && g.who === p.with && g.what?.startsWith('l:'))?.what ?? null) as PlaceId | null;
-/** The goods a member was promised for coming and has not had yet. */
+/** Goods for coming, as far as somebody has offered them. */
+export const goods = (a: Act): Goal[] => a.give.filter((g) => g.that === 'gets' && g.what?.startsWith('s:'));
+/** The goods a member was promised for coming and has not had yet. What was sent goes to the oldest promise first, and it is the same whether it was sent to them or to their town. */
 export function price(c: S, p: Pact): Goal[] {
-  const from = madeBy(c, p)?.at ?? c.s.slices.time.now;
-  return p.act.give.filter((g) => g.that === 'gets' && g.what?.startsWith('s:') && came(c, p, g, from) < (g.n ?? 1));
+  if (goods(p.act).length === 0) return [];
+  const town = powerOf(c, p.with)?.seat, all = Object.values(c.s.slices.court.vows).filter((v) => v.kind === 'treaty' && v.by === p.by && v.to[0] === p.with)
+    .flatMap((v) => { const at = madeBy(c, { vow: v.id, by: v.by })?.at; return at === undefined ? [] : [{ vow: v.id, at, left: goods(v.words).map((g) => ({ ...g, n: g.n ?? 1 })) }]; }).sort((a, b) => a.at - b.at || (a.vow < b.vow ? -1 : 1));
+  for (const f of [...lately(c, p.by, all[0]?.at ?? c.s.slices.time.now)].reverse()) {
+    if (f.kind !== 'shared' || f.act?.by !== p.by || !f.act.to.includes(p.with)) continue;
+    for (const g of f.act.give) {
+      let n = g.who === p.with || g.who === town ? g.n ?? 0 : 0;
+      // It goes to the promise it was sent for, if it says so.
+      const for_ = f.cause.flatMap((id) => { const y = c.s.facts[id]; return y?.kind === 'vow.made' ? [y.data.vow] : []; });
+      for (const x of [...all].sort((a, b) => Number(for_.includes(b.vow)) - Number(for_.includes(a.vow)))) if (x.at <= f.at) for (const y of x.left) if (y.what === g.what) { const part = Math.min(n, y.n); y.n -= part; n -= part; }
+    }
+  }
+  return (all.find((x) => x.vow === p.vow)?.left ?? []).filter((g) => g.n > 0);
 }
-const came = (c: S, p: Pact, g: Goal, from: Minute): Int =>
-  [...lately(c, p.by, from)].reduce((n, f) => n + (f.kind === 'shared' && f.act?.by === p.by && f.act.to.includes(p.with) ? f.act.give.reduce((m, x) => m + (x.what === g.what && x.who === g.who ? x.n ?? 0 : 0), 0) : 0), 0);
-/** Everything somebody still has to send to those they called. */
-export const unpaid = (c: S, who: PersonId): Goal[] => pacts(c).filter((p) => p.by === who && !isPeace(c, p)).flatMap((p) => price(c, p));
+/** Everything somebody still has to send to those they called, and what they have offered in letters nobody has answered yet. */
+export const unpaid = (c: C, who: PersonId): Goal[] => [...pacts(c).filter((p) => p.by === who && !isPeace(c, p)).flatMap((p) => price(c, p)), ...offered(c, who).flatMap((x) => goods(x.act))];
+/** The offers somebody has made in letters that are still open: on the road, or without an answer they know of. Of several to one person about one enemy only the last one counts. */
+export function offered(c: C, who: PersonId): { to: PersonId; act: Act }[] {
+  const { now, queue, bodies } = c.s.slices.time, last = new Map<string, { to: PersonId; act: Act } | null>();
+  const add = (act: Act, of: readonly PersonId[], open: boolean): void => { for (const to of of) { const key = `${to} ${act.about}`; if (!last.has(key)) last.set(key, open ? { to, act } : null); } };
+  // The newest first: what is being written, what is on the road, and then what has arrived.
+  for (const act of [...(bodies[who]?.then ?? [])].reverse()) if (isOffer(act)) add(act, act.to, true);
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const { what } = queue[i]!, act = 'ends' in what ? what.ends : what.due.what === 'arrive.answer' ? undefined : what.due.act;
+    if (act?.by === who && isOffer(act)) add(act, act.to, true);
+  }
+  for (const f of lately(c, who, now - YEAR)) {
+    if (f.act?.by !== who || !isOffer(f.act)) continue;
+    if (f.kind === 'asked') add(f.act, f.act.to, true);
+    // A yes has become a treaty.
+    if (f.kind === 'answered' && f.by && f.data.does !== 'stalls' && (YES.includes(f.data.does) || knows(c, who, f))) add(f.act, [f.by], false);
+  }
+  return [...last.values()].flatMap((x) => x ?? []);
+}
+const isOffer = (a: Act): boolean => a.verb === 'offer' && isPower(a.about);
+/** Against whom somebody has given others their word. */
+export const against = (c: S, who: PersonId): PowerId[] => leagues(c).filter((l) => everybody(l).includes(who)).map((l) => l.against);
 /** What somebody has bound themselves to take, with whom, and by when. Once the prize is won, it is what the others were promised and the enemy still has. */
 export function bound(c: S, me: Power): { foe: PowerId; at: PlaceId; by: Minute; leads: PersonId }[] {
   const { places } = c.s.slices.land;
