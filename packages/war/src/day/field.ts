@@ -13,7 +13,7 @@ import { betweenOf, type Between, type Fought, type Ground, type Host } from './
 interface Meets extends Ground { sides: [PowerId, PowerId] }
 /** Men called up stand before an open place. A garrison, and whoever is behind a bank or a wall, is stormed. */
 const howIs = (m: Meets, c: C): Ground['how'] => {
-  if (m.how === 'raid') return 'raid';
+  if (m.how !== 'assault') return m.how;
   return (placeAt(m.at, c.s)?.wall ?? 0) === 0 && bandsOf(c, (b) => b.of === m.sides[1] && b.from !== null && standsAt(b) === m.at).length > 0 ? 'field' : 'assault';
 };
 const meetsOf = (d: Json): Meets => d as unknown as Meets;
@@ -158,7 +158,7 @@ function bury(field: Field, b: Between, side: Side, holds: Side | null, c: C): I
 }
 /** Their band is inside. From then on the place answers to whoever holds it by force, until its people have another reason. */
 function taken(m: Pick<Meets, 'at' | 'how' | 'cause' | 'act'>, c: C, by: PowerId, who: PersonId | null, cause: Made['cause']): Out {
-  const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'take', out: Out = nothing(c);
+  const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'hold', out: Out = nothing(c);
   if (!who || !place) return out;
   if (aim === 'take' && place.answersTo !== by) out.facts.push({ ...here(c.s, m.at, who, [...m.cause, ...cause], { act: a }), kind: 'gate.opened', data: null });
   if (aim === 'burn') out.facts.push(burns(m.at, who, a, c, [...m.cause, ...cause]));

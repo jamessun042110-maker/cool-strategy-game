@@ -1,11 +1,13 @@
 /** War as the kernel sees it: who answers which act, and what follows from what happens elsewhere. */
 import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { call, called, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
+import { can as canAsk, day, first, takesAlong } from './food.ts';
+import { crosses, strangers } from './near.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { briefed, burns, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
-import { came, home, leads, setOut, sight, sighted } from './road.ts';
-import { also, bandsOf, base, byId, type C, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
+import { came, leads, setOut, sight, sighted } from './road.ts';
+import { also, bandsIn, bandsOf, base, byId, type C, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 const GUARD = 7;
 /** What stands at a place if somebody comes: the garrison, half the hands at home, and the wall. */
@@ -24,12 +26,12 @@ function begin(c: C): Out & { cast: Casting[] } {
     c.mine.bands[id] = { id, of: w.id, captain, from: null, men, mounted: false, at: w.seat, homeBy: null, food: 10 * men, unpaid: 0 };
     cast.push({ id: captain, as: 'captain', at: w.seat, people: seat?.people ?? 'n:river', of: w.id });
   }
-  return { ...nothing(c), cast };
+  return { ...nothing(c), cast, dues: [first(c.s.slices.time.now)] };
 }
 
 /** Somebody has come to the place they were sent against. */
 function attack(a: Act, c: C, how: Meets['how']): Out {
-  const place = placeAt(a.at, c.s), ours = (a.say?.means.bands ?? []).flatMap((id) => c.mine.bands[id] ?? []), of = ours[0]?.of ?? under(a.by, c.s);
+  const place = placeAt(a.at, c.s), ours = bandsIn(a, c), of = ours[0]?.of ?? under(a.by, c.s);
   // It follows from their coming, whoever sent them.
   const cause = coming(a, c);
   if (!place || !of || ours.length === 0) return done(a, c);
@@ -49,13 +51,6 @@ function fallen(who: readonly PersonId[], c: C): Out {
   return nothing(c);
 }
 
-/** Their time is over. Whoever is in his own place already goes to his own house. */
-function goHome(id: BandId, c: C): Out {
-  const b = c.mine.bands[id], out = nothing(c);
-  if (b && b.from !== null && standsAt(b) === b.from) delete c.mine.bands[id]; else if (b) out.acts.push(...home([b], c));
-  return out;
-}
-
 export const make: Make<'war'> = () => ({
   api: { strength, wouldCome: (power: PowerId, _say, s) => wouldCome(power, s) },
   system: {
@@ -71,14 +66,14 @@ export const make: Make<'war'> = () => ({
         case 'leaves': return { ...nothing(c), acts: d.act && c.mine.bands[d.data as BandId]?.captain === d.act.by ? [d.act] : [] };
         case 'mustered': return mustered(d.data as FactId, c);
         case 'not-asked': { const x = d.data as { who: PersonId; call: FactId }; return notAsked(x.who, x.call, c); }
-        case 'home': return goHome(d.data as BandId, c);
+        case 'day': return day(c);
         default: return nothing(c);
       }
     },
     hear(f, c) {
       switch (f.kind) {
-        case 'set-out': return also(setOut(f, c), sighted(f, c));
-        case 'came': return also(came(f, c), gathers(f.where ?? 'l:', c));
+        case 'set-out': return also(takesAlong(f, c), setOut(f, c), sighted(f, c), strangers(f, c));
+        case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': return fallen(f.who, c);
         case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return nothing(c);
@@ -103,6 +98,6 @@ export const make: Make<'war'> = () => ({
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c)],
   },
 });
