@@ -95,7 +95,7 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 | Part | Question | Reads as | Values from |
 |---|---|---|---|
 | `to` | Who? | *Dorrem,* | `Form.to` |
-| `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about`. A refusal with a reason, or an oath with a date, is a sentence without an aim |
+| `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about`. Every sentence has an aim. A refusal takes over the aim of the request. A promise, an offer or an oath with no other aim has `promise`. Only an order that begins an undertaking has no sentence |
 | `at` | Where? | *at Cold Kitchen* | known places |
 | `by` | By when? | *before the ford closes* | pegs, then 3, 7, 14, 30 days |
 | `means` | With what? | *with forty hands* | `Form.means` as ceilings |

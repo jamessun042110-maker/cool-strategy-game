@@ -8,7 +8,7 @@ All numbers are first guesses and live in `tuning/tempo.json` or `tuning/keel.js
 
 The slice `time` belongs to Keel, the slice `affairs` to Tempo. An `AffairKind` is content and an `Affair` one person's instance of it. A `Demand` is a thing that needs the leader, a `Matter` in the View. A `Standing` is one of at most three words left with the doorkeeper, by an `order` with the aim `wake-me` or `keep-from-me`. It must name a thing or a kind of news. Only Tempo makes the facts `wake`, which stops the clock, `unattended`, `met` (a meeting has opened) and `waited` (somebody keeps a watch open here).
 
-**Spots.** The id of a gate or granary extends the town's: `l:two-ovens/gate`. Walking between spots costs nothing. A river without a bridge costs 60 minutes each way by boat.
+**Spots.** The id of a gate or granary extends the town's: `l:two-ovens/gate`. A work is named by the spot where it stands or will stand: `/granary`, `/bank`, `/bridge`, `/wall`. A thing without an id is named by the fact that brought it up. Walking between spots costs nothing. A river without a bridge costs 60 minutes each way by boat.
 
 **Roles.** Content names people by role: `p:$me`, `p:$leader`, `p:$kin`, `p:$foe`, `l:$home`, `l:$near`, `w:$chief`. Tempo binds them at birth. If a role finds nobody, the kind does not apply.
 
@@ -154,7 +154,7 @@ An `order` is a **briefing** once `why`, `doNot` or `ifThen` is filled. Without 
 
 ### Evenings and quiet weeks
 
-**One evening a week is your own.** An *evening* is time with one or two people that no demand asks for: a `see` of one or two, or a lesson. Only an evening mends by a meal, counts towards *near*, answers the sixty days of [people.md](people.md), section 15, and carries the R+1 of a visit. You have one in seven days, in every gear and in every place, and `time.evening` says when the next begins. With three or more at the table it is *company*: everybody hears the same thing, sits beside somebody and shows the first letter unless they are near to you, and it is an evening for nobody. In watches you may see as many people as there are watches. It is business then, and counts for nothing more.
+**One evening a week is your own.** An *evening* is time with one person that no demand asks for, a `see` or a lesson, and it belongs to whoever stands first in `to`. Only an evening mends by a meal, counts towards *near*, answers the sixty days of [people.md](people.md), section 15, and carries the R+1 of a visit. You have one in seven days, in every gear and in every place, and `time.evening` says when the next begins. Anybody else at that table is *company*: they hear the same thing, sit beside somebody and show the first letter unless they are near to you, and it is no evening for them. In watches you may see as many people as there are watches. It is business then, and counts for nothing more.
 
 **The week.** An act priced W that you begin in gear Run at your own seat is done at once, and then the clock runs seven days (`time.quiet`), which go to the ordinary work of your post. The seven days pass like a `wait`: the doorkeeper decides about callers, and a date that ends a `wait` ends them. An interruption never undoes what you did, and it gives you no second week: until `time.evening` the other acts of a watch are `blocked` in gear Run, and the form names the day.
 
@@ -162,7 +162,7 @@ An `order` is a **briefing** once `why`, `doNot` or `ifThen` is filled. Without 
 
 **On the road** you may talk with a companion. While you march with a band that is one talk a day, otherwise one in seven days. The first in seven days is the evening.
 
-A year without trouble has room for about 48 evenings. Some fifteen people want one every two months, which makes 90, or 45 if you always ask two of them who can bear each other. But somebody tells you what they hold back only when they are alone with you.
+A year without trouble has room for about 48 evenings. Some fifteen people want one every two months, which makes 90.
 
 ### Riders
 
@@ -177,7 +177,7 @@ Every letter, call and recall needs a rider, and so does an order to somebody el
 | `find-out`, `count` | W | scout, count | the carrier has `Heard` every fact about that spot or prisoner that somebody there holds at rung 1 or 2, and `count` has a stock as `counted` |
 | `bring` | the way back | ride | a person was first asked through `decide`. Goods make `stock.drawn` |
 | `open`, `hold`, `guard` | 60 | command | `spots` has it as open, shut or watched until somebody is told otherwise. A gate also makes `gate.opened` |
-| `feed`, `spend`, `collect` | 120 | trade | `stock.drawn`, from the store or place that `about` names |
+| `feed`, `spend`, `collect` | 120 | trade | `stock.drawn`, from the store or place that `about` names. If `spend` is about a band, War sets its size instead (war.md, section 13) |
 | `build` | W | build | a `Work` has begun, with the carrier `inCharge` |
 | `settle`, `win-over`, `marry`, `promise` | W | speak | an `offer` or `promise` was made in the sender's name, binds the sender, and was answered through `decide` |
 | `govern` | W | judge | the carrier is deputy there (land-and-rivals.md, section 10) |
@@ -193,9 +193,9 @@ Every letter, call and recall needs a rider, and so does an order to somebody el
 
 ## 4. Gears, patience, nights
 
-**`gearFor`.** *Breath:* a meeting is open, or your standard is in a field. *Watch:* it is the first night or the day after it, until 22:00; two dates that others have set lie within three days of each other, the first at most one day off; somebody came to your door within the last watch; you march with a band; or you heard within the last three days that a place has left you. *Run:* everything else. Others have set a date if it closes a demand, or if somebody outside your household named it without being asked. What you promised or ordered yourself, a rider's way home, a forecast and a custom hang on the strip and change no gear. A single known date inside ten days allows Run, which then ends that morning. In watches you may wait longer than one, and every arrival stops you.
+**`gearFor`.** *Breath:* a meeting is open, or your standard is in a field. *Watch:* it is the first night or the day after it, until 22:00; two dates that others have set lie within the next three days, by the days you were told; an enemy is in sight of you or you are inside a siege; somebody came to your door within the last watch; you march with a band; or you heard within the last three days that a place has left you. *Run:* everything else. Others have set a date if it closes a demand, or if somebody outside your household named it without being asked. What you promised or ordered yourself, a rider's way home, a forecast and a custom hang on the strip and change no gear. A single known date inside ten days allows Run, which then ends that morning. In watches you may wait longer than one, and every arrival stops you.
 
-**Patience** is 3 breaths, plus 1 if they came to get something or you asked them to your table, 1 if they owe you, 1 if the letter they show here is N; minus 1 for D, 1 if they waited over a day, 1 at load 4 or more. Keep it between 2 and 5, on the first night at 4 or 5. Each breath uses one from everybody in the meeting, whoever you speak to, except the first straight answer to what they asked. Turning to somebody who is not part of it uses two and is a fact they have seen. So three candidates give you a question each, and the naming. At nought, `MindApi.decide` says what they do. With one breath left their `Bearing` is `looking-at-door`, and nothing else shows it.
+**Patience** is 3 breaths, plus 1 if they came to get something or you asked them to your table, 1 if they owe you, 1 if the letter they show here is N; minus 1 for D, 1 if they waited over a day, 1 at load 4 or more. Keep it between 2 and 5, on the first night at 4 or 5, and at 4 or more for everybody who stands there while a post is given. Each breath uses one from everybody in the meeting, whoever you speak to, except the first straight answer to what they asked. Turning to somebody who is not part of it uses two and is a fact they have seen. So three candidates give you a question each, and the naming. At nought, `MindApi.decide` says what they do. With one breath left their `Bearing` is `looking-at-door`, and nothing else shows it.
 
 **Nights.** Control returns at 22:00 unless time runs. A night in which you work either watch adds one to `nightsAwake`, which falls by one after two nights slept in a row. Working the second watch also costs the first whole watch of the next day at whose start nothing is forced on you: you sleep through it, a `wait` that stood in `then`. At 2 you sleep from 06:00 to 18:00, and it is 0 again. A ride of up to 480 minutes may cross the night and counts as work. Longer journeys include sleep and end between 06:00 and 22:00.
 
@@ -225,7 +225,7 @@ Errors are shares of the days still to go, times (5 minus the better of `count` 
 
 **Waiting until you are busy.** Some ways need the leader away or busy, *as this person has heard*: you set out for a place two days off on foot or farther, called a muster, keep two people waiting at your door, are ill or in mourning. When such news reaches them they may start at once. After 60 days they take another way or go ahead. Aim for this need on half of the steps that touch the leader.
 
-**From step to demand.** A step becomes a `Demand` if it is addressed to you, or if it harms a place, person or vow of yours and a witness brings the news. A demand opens when the news reaches you or whoever keeps your door. It closes with the act behind it, but never while you are in a meeting at its spot. If somebody only asks, that is after 1 to 6 days. If somebody has begun a deed, it is 1 to 3 watches after you could be there. So a crowd of them cannot be visited in turn. If it comes by letter, it is 10 to 20 days after an answer could have come back. A call from the power over you, an ally or a league is a demand that closes on the last morning from which your men can be there in time ([war.md](war.md), section 3). You *went* if, before it closed, you opened a meeting with whoever it is about or whoever speaks for them, or began an inspection there. To a letter you also went if a `promise`, `offer`, `refuse`, `judge` or `share` of yours that answers it was sent in time.
+**From step to demand.** A step becomes a `Demand` if it is addressed to you, or if it harms a place, person or vow of yours and a witness brings the news. A demand opens when the news reaches you or whoever keeps your door. It closes with the act behind it, but never while you are in a meeting at its spot. If somebody only asks, that is after 1 to 6 days. If somebody has begun a deed, it is 1 or 2 watches after you could be there. So a crowd of them cannot often be visited in turn. If it comes by letter, it is 10 to 20 days after an answer could have come back, reckoned from the last day on which your doorkeeper would tell you (`Held.tellBy`). The minute is fixed when the letter arrives. A call from the power over you, an ally or a league is a demand that closes on the last morning from which your men can be there in time ([war.md](war.md), section 3). You *went* if, before it closed, you opened a meeting with whoever it is about or whoever speaks for them, or began an inspection there. To a letter you also went if a `promise`, `offer`, `refuse`, `judge` or `share` of yours that answers it was sent in time.
 
 **Ends.** The wish came true or became impossible; every way failed, and `settlesFor` may start a new affair; no step was possible for 360 days; or the person died, and somebody who cared for them may start one with that death as `since`.
 
@@ -241,7 +241,7 @@ A step moves once, by ten days at most, and eight move in a year at most. The fu
 
 Something you want and nobody asked for, such as a bridge, a peace or a town, is an `Affair` of the kind `undertaking` whose `of` is the leader. Three can be open at once, beside the limits above.
 
-- **Beginning.** An `order` with the wish in `want`, whoever is to be in charge in `to`, and at least one hearer in `before`. Its `say` is null, so nobody sets out yet. Tempo hears `answered` and opens the affair, with nobody in charge if the answer was no. A plain `order` to `build` opens the same undertaking, and its first step is taken at once.
+- **Beginning.** An `order` with the wish in `want`, whoever is to be in charge in `to`, and at least one hearer in `before`. Its `say` is null, so nobody sets out yet. Tempo hears `answered` and opens the affair, with nobody in charge if the answer was no. A plain `order` to `build` opens the same undertaking, and its first step is taken at once. If three are running, it is an order and nothing more.
 - **Steps.** The first comes within 20 days, the others at most one a season. `MindApi.own` picks it for whoever is `inCharge`, from the ways of all kinds whose wish has the same `that` and is about the same sort of thing (a place, a person, a post or a stock), and from `go` with an aim that serves the wish. They come to you for what it needs: hands, silver, a letter, an evening. Once you or somebody else has given that, it is taken. Otherwise, or with nobody in charge, the undertaking stands still. A step for a place goes to its holder and its voice on one journey, and what is promised there with your consent is your oath, thin until you have stood before them ([land-and-rivals.md](land-and-rivals.md), section 7).
 - **Against it.** Whoever the wish or a step would hurt may start an affair of their own, with that fact as `since`.
 - **Giving it up** is an `order` as a line with the aim `leave` and `about` the affair, to whoever is in charge, or to anybody in the room if nobody is. Tempo hears `order.given` and closes the affair. Those who stood in `before` hear of it as news.
@@ -261,7 +261,7 @@ World writes them. On the first of each month Tempo checks the `when` goals of e
 
 **A knot** is a window of four days with at least four demands you know of, two of which close inside it. It ends after two days without one. Aim for four to seven demands, with your undertakings on top. No screen says that it is one.
 
-**Shown at once:** five demands, three on the first night, ordered by when they are said to close. One line says how many more wait. Each shows who told you, when it closes *as they say*, and `nearest`: the free person who could be there first. A person is nearest for one demand only, in order of closing. You may go, send somebody, or leave it, which is no act. If you have sent nobody, whoever is nearest does what `MindApi.own` says, in the minute in which you begin something else that takes time, a `wait` included.
+**Shown at once:** five demands, three on the first night, ordered by when they are said to close. One line says how many more wait. Each shows who told you, when it closes *as they say*, and `nearest`: the free person who could be there first. A person is nearest for one demand only, in order of closing. You may go, send somebody, or leave it, which is no act. If you have sent nobody, whoever is nearest does what `MindApi.own` says, in the last watch before it closes, from the minute in which you begin something else that takes time, a `wait` included.
 
 **The Unattended.** If a demand closes and you did not go, word from you still counts for three more days. Then Tempo makes the fact `unattended`: the demand, who waited and for how many minutes, whom you `sent`, which `word` of yours reached them, and `toldWhy` if it gave a reason. Its `by` is the leader. It carries T+2 asked of whoever waited, with the id `kept_waiting`, and `harm` if neither anybody nor a word came. Those who waited have seen it, and [people.md](people.md), sections 4 and 5, says how they read it. No screen shows a count.
 
@@ -324,7 +324,7 @@ The first four rows are *dawn*, all others close at 02:00. A star means from out
 - **The morning.** The dawn meeting is over about seven, and one act of a watch fits before ten. If you worked the second watch, you then sleep until 14:00. At 14:00 whoever you left waiting walks in, and a reason still counts.
 - **`ridge-fire`.** The fire is a raid of that noon (`raid.done`), and the forty are hands of the town ([war.md](war.md), section 4). Sent before 02:00 they leave at once, are there after one marching day and home by day 5. That you came is a firm Need for Thin Acre ([land-and-rivals.md](land-and-rivals.md), section 5).
 - **`fever`.** The `body.turn` is at 06:00. By then the healer must have been there for a watch, and the boat takes 60 minutes each way.
-- **The first letter** from outside is an ordinary affair, `chief-counts` or `test-you`, and arrives between days 4 and 20. If `Setup.first` is true, `Kernel.begin` deals the lamp-bearer and the letter again, up to 40 times, until the doorkeeper's own rules hold it for 6 to 12 days and it can still be answered for at least five days after you are told. Every later reign takes what the deal gives.
+- **The first letter** from outside is an ordinary affair, `chief-counts` or `test-you`, and arrives between days 4 and 20. If `Setup.first` is true, `Kernel.begin` deals the lamp-bearer and the letter again, up to 40 times, until the doorkeeper's own rules hold it for 6 to 12 days and it can still be answered for at least three days after you are told. Every later reign takes what the deal gives.
 - **The order of the deal** is land, rivals, war, court, mind, affairs, chronicle, voice, time. Whoever comes before Court names the people it needs in `cast`, and Court makes them. Facts of the deal are stored and handed only to Court's `hear`, which tells those who saw them.
 
 ## 10. One affair, followed all the way
@@ -350,7 +350,7 @@ Do honest collisions of forty kinds give a rhythm? With timers in place of peopl
 | The same without shaping | 1.5 or more | under 1 |
 | Knots with four to seven demands | 80 per cent | under 60 |
 | Knots touching place, person and word | 50 per cent | under 30 |
-| Knots in which whoever goes to what closes first is at every demand | 40 per cent at most | over 60 |
+| Knots in which whoever goes to what closes first is at every demand | 55 per cent at most | over 70 |
 | Demands where somebody has done something and not only asks | 50 per cent | under 35 |
 | Campaigns with more than two dull stretches running | 5 per cent at most | over 15 |
 | Knots longer than six days | 5 per cent at most | over 15 |

@@ -42,7 +42,7 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 
 **Dense and quiet.** When dates that others have set crowd together, when somebody has just come to your door, when you march, and while a loss is fresh, you decide watch by watch. Otherwise you let time run, until something you named or until somebody interrupts.
 
-**One evening a week is your own,** in dense weeks and quiet ones: a supper, a visit or a lesson with one or two people. Only an evening brings anybody nearer to you. With three or more at the table it is company. In quiet weeks the ordinary work of your post fills the days, so any visit uses up the week. Going where something waits for you, or where you promised to be, costs a watch and no week. About fifteen people would like an evening every two months. They will not all get it.
+**One evening a week is your own,** in dense weeks and quiet ones: a supper, a visit or a lesson. It belongs to one person, and only an evening brings anybody nearer to you. Everybody else at the table is company. In quiet weeks the ordinary work of your post fills the days, so any visit uses up the week. Going where something waits for you, or where you promised to be, costs a watch and no week. About fifteen people would like an evening every two months. They will not all get it.
 
 **Nights.** You may work through a night. Then you lose the next morning. Two nights running, and you fall asleep, and others decide what happens.
 
@@ -52,7 +52,7 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 
 ## 4. A sentence
 
-> *Keth*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are. **Tell me** when it changes. It is for the winter bread.
+> *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are. **Tell me** when it changes. It is for the winter bread.
 
 The parts are: who, what, where, by when, with what, one *do not*, one *if*, when you want to hear, and what it is for. You must fill the first two. Each other part may stay open, and an open part is information: they will fill it by who they are, and you will find out who that is.
 
@@ -128,14 +128,14 @@ A strong tie counts two and a thin one counts one, and each person's code makes 
 
 - Both at least 1: the place answers in full.
 - One or both at 0: it sends less and comes short when you call.
-- One below 0 and the other not above it: it leaves, **if there is a door**, which is another ruler close by who is known to take places in. With no door it stays and hides the grain.
+- One below 0 and the other not above it: it leaves, **if there is a door**, which is another ruler close by who is known to take places in. With no door it stays and hides the grain. Whoever has no tie left at all counts as below 0.
 - One holds and one does not: the place is split, and whoever hears of it has an opening.
 
 **The wave.** When news of a loss arrives, everybody who hangs on the same tie does the sum again, and each looks at the two or three places they watch. If those have gone, that counts against you as well. So a collapse travels along roads at the speed of news, and you can outride it: be standing in the next market before the news arrives. It works for you too, when the ruler who fell was your enemy.
 
 **Three stocks.** *Grain* is eaten every month and comes in once, in the seventh month. *Silver* comes from markets and crossings and goes to the guard. *Hands* are farmers. Under arms at the harvest they are missing in the field. No technology, no build queue, no unit types. A granary, a bank, a bridge or a wall takes months or years and somebody in charge.
 
-**Winning a place without a war:** its holder and its voice both take your oath, and you owe each of them something they want, with a date. For both of them that has to outweigh what ties them to the ruler they have. **With one:** a gate opens, for ladders or for a reason. After that only your soldiers hold it, until its people get another reason.
+**Winning a place without a war:** its holder and its voice both take your oath, and you owe each of them something they want, with a date. That wins no place that answers in full to its ruler, so look for one where somebody wavers. **With one:** a gate opens, for ladders or for a reason. After that only your soldiers hold it, until its people get another reason.
 
 Past about seven places you will rarely be where you are needed. Then you need deputies, and the ties attach to *them*.
 
@@ -186,6 +186,7 @@ Nobody announces a stage. There are many ways to rise, and each ends by succeedi
 
 - **No number, bar or colour for what somebody thinks of you.** You can ask them.
 - **No right answer that can be learned once.** A habit that always works is a fault in the rules, and we change the rules.
+- **No loss that nobody could have seen coming.** The sign was on your screen, and you can find it again afterwards.
 - **No written story.** If you can find the branch, we have failed.
 - **No reward for cruelty,** though you can be cruel. Nobody is owned, bought or sold. No people, sex or family has a type.
 - **No tutorial, no hints, no clock that runs while you think.**
@@ -205,7 +206,7 @@ Draw a strip of twelve months of 30 days: spring 1 to 3, summer 4 to 6, harvest 
 3. The leader does one thing, says it as a sentence, and leaves open what they like.
 4. The holder moves the day on by its price (section 3). Whatever falls due on the way comes first.
 5. Everybody who saw it, and everybody else on the day they hear of it, takes it. Whoever was asked answers. Whoever was sent fills the gaps and goes.
-6. If somebody has just come to the door, or two dates that others have set lie within three days and the first is no more than a day off, the next step is one watch. Otherwise the leader says what to wait for, and the days run. A visit in such days uses up a week.
+6. If somebody has just come to the door, or two dates that others have set lie within the next three days, the next step is one watch. Otherwise the leader says what to wait for, and the days run. A visit in such days uses up a week.
 
 ### How a deed lands
 
@@ -230,7 +231,7 @@ Ask which of the eight things it touches, and look at the person's four lines.
 | what they **cannot bear** | load 1 | sour, load 2 | sour, load 3 |
 | anything else | nothing | nothing | nothing |
 
-Then the life. Nearer to what they want: glad. Nearer to what they fear, or harm to them or to somebody they love: sour, whatever else it was. *Glad* or *sour* becomes their sentence about you. Sour through harm is also an **injury**, until it is made good at a cost they can see. With Nessit and Luzeme it passes after 60 days, and with Oddoc if you gave a reason that was true. With Ulpet it never ends. A gift that costs you something and asks for nothing leaves a **debt**. The same thing pleases or relieves the same person once in 90 days.
+Then the life. Nearer to what they want: glad. Nearer to what they fear, or harm to them or to somebody they love: sour, whatever else it was. *Glad* or *sour* becomes their sentence about you. Sour through harm is also an **injury**, until it is made good at a cost they can see. With Nessit and Luzeme it passes after eight weeks, and with Oddoc if you gave a reason that was true. With Ulpet it never ends. A gift that costs you something and asks for nothing leaves a **debt**. The same thing pleases or relieves the same person once in 90 days.
 
 ### How somebody answers, and fills
 
@@ -246,10 +247,10 @@ A sack feeds one mouth for a month, and a house has five people and one hand. Fo
 
 | | |
 |---|---|
-| Pay | 60 silver and 60 sacks from your chest and store for 60 guards. If it is not there, count the months. After one the captain says so, after three he may go |
-| Eating | larders lose 1,680 sacks (2,520 in month 11), one less for each hand away |
-| Rot | larders and store each lose 15 in 1,000 |
 | Silver in | 35 from the market, and 24 from the crossing in months 1 to 9 |
+| Pay | 60 silver and 60 sacks from your chest and store for 60 guards. If it is not there, count the months. After one the captain says so, after three he may go |
+| Eating | larders lose 1,680 sacks (2,520 in month 11), one less for each hand under arms or at work elsewhere |
+| Rot | larders and store each lose 15 in 1,000 |
 | The cut, end of month 7 | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away that month, and 15 for each away in month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver if you still stand under Ennavar |
 | Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in ten of those leaves. A second month running, one in twenty of those dies out as well, and two of the dead have names |
 

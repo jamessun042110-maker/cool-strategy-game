@@ -72,22 +72,22 @@ Mind owns this table and offers `charge(act)` to every team. `F+2 gave` means fu
 
 **Things** (`Goal` or `Ref`): grain S− · silver P+ · a place, a band, hands or a post F+ · a person, marriage or return R+ · a rule or term L+ · a forecast T+ · praise E+ · leave to choose I−. Four have no other id (`SelfId`): `t:rest` S− (load 3 or less), `t:health` S− (not ill), `t:freedom` I− (nobody gives them orders) and `t:seat` L+ (a seat at your table).
 
-**Size of a thing in grain or silver** (`Goal.n`): 1 if it is less than the receiver's household or place uses in a month, 2 up to a season's worth, 3 above. Whoever holds a place, leads men or heads a power counts as ten households, so that a gift of size 2 costs them 10 silver or 40 sacks. A household uses 4 sacks, or 1 silver, a month, whatever grain costs that year. An `offer` counts as 1 until it is delivered. Only size 2 or more mends an injury or leaves something owed. Debts from one person do not add up: the largest stands.
+**Size of a thing in grain or silver** (`Goal.n`): 1 if it is less than the receiver's household or place uses in a month, 2 up to a season's worth, 3 above. Whoever holds a place, leads men or heads a power counts as ten households, so that a gift of size 2 costs about 13 silver or 52 sacks. A household uses 13 silver in ten months, food and the rest, and four sacks count as one silver whatever grain costs that year. An `offer` counts as 1 until it is delivered. Only size 2 or more mends an injury or leaves something owed. Debts from one person do not add up: the largest stands.
 
 | Verb | Charges |
 |---|---|
-| `order`, `send-rider` | the aim, asked, or for a wish without an aim its function, 1 asked. Without a `why`, also F+2 gave, flat. With three or more parts left open, I+1 gave in its place |
+| `order`, `send-rider` | the aim, asked. For an order without a sentence the function of its wish, 1 asked. Without a `why`, also F+2 gave, flat. With three or more parts left open, I+1 gave in its place |
 | `ask` | the subject's function, 1 asked. Alone, also R+1 asked |
 | `offer` | the thing, 1 gave; what is wanted, 1 asked. An oath that is wanted: R+2 asked |
 | `promise`; `swear` | the thing, 1 gave, and R+1 gave, R+2 before others; the same, and E+1 gave |
 | `threaten` | F−3 pressed |
 | `refuse` | the thing, 1 pressed, 2 if it is their `want` or what they settle for; harm if no reason came with it |
 | `share` | the thing, gave, at its size. P−2 pressed, harm, on whoever gets less than half of what the others in the same `share` get on average |
-| `tell` | the function of what is told, 1 gave: good news E+, a wrong E−, a danger T−, a chance I+. A fault of theirs: alone R−2 gave, flat; before others F−2 pressed, harm. Alone, about the very thing they are silent on, it is the opener of section 11 and no rebuke. Every `tell` with `claims` also makes a `Vow` of the kind `forecast`, true or not, due at its date or after 30 days. It is `vow.broken` for a hearer who sees or counts that it was false, hears so from a second person, or waits for it in vain |
+| `tell` | the function of what is told, 1 gave: good news E+, a wrong E−, a danger T−, a chance I+. A fault of theirs: alone R−2 gave, flat; before others F−2 pressed, harm. Alone, about the very thing they are silent on, it is the opener of section 11 and no rebuke. Every `tell` with `claims` also makes a `Vow` of the kind `forecast`, true or not, due ten days after its date, or after 30 days if it has none. It is `vow.broken` for a hearer who sees or counts that it was false, hears so from a second person, or waits for it in vain |
 | `show` | armed men F+2 pressed, finished work P−1 gave, anything else its function, 1 gave |
-| `see`; `go` | R+1 gave to the one or two whose evening it is. A look at stores, books or work: L+1 pressed on whoever answers for them |
+| `see`; `go` | R+1 gave to the one whose evening it is. A look at stores, books or work: L+1 pressed on whoever answers for them |
 | `unattended` (a fact, not an act) | T+2 asked of whoever waited for you, harm if neither anybody nor a word came. A reason that reached them adds its function, 1 gave. `wait` itself is read by nobody |
-| `appoint` | L+2 gave. After that the post speaks for itself, through `fit()`. F−1 pressed, harm, on those passed over who wanted the post |
+| `appoint` | L+2 gave. After that the post speaks for itself, through `fit()`. F−1 pressed, harm, on those passed over who wanted the post, and nothing for their friends |
 | `dismiss` | L−3 pressed, harm, unless they asked to go |
 | `seat` | nearer to the middle stool L+1 gave; further L−1 pressed, harm; as near as before, nothing |
 | `judge`, punishing | L+2 pressed (1 for a fine, 3 for death), harm only if that is larger than the largest charge of the deed; what is taken (`want`), pressed, harm: goods P−2, a band or post F−2, F−3 before their own people. To the wronged what is given back (`give`), 2 gave, or else L+2 gave |
@@ -130,7 +130,7 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 1. **Code.** Take the charges on the reader and the shown ones they notice. Look up the reader's picture of the actor in that function (`far` or `near`, by distance). If it is 2 or 3 the other way, the charge counts one size larger, 3 at most. If the charge is only *shown* and the picture has the same sign, subtract the picture from the times counted. Drop charges whose step and load are both 0 and keep the two loudest, ties to the lower place. The code part is step times count, added up and held between −3 and 3. Load is the sum of both, held the same way. If the act harms the reader, nothing in it has a good step for them or relieves them. The two are landed one after the other, each on the state the first has left, and `inner` is the whole new state. `Reading.step` is the step of the loudest charge they noticed, taken before any is dropped. So an order that lands on the lead has the step 0, even if the ban beside it lands on the brake.
 
    **Once is enough.** Within 90 days one person can lighten or please another only once through each function (`Stance.pleased`). After that the act still does its work, but its good step and its relief count 0. What weighs on them always counts. Nothing by letter and no order without a `why` takes load off. What an order asks within their own post moves no load, because the post has already cost it. After any relief nothing else relieves them until `eased` is back at 0, four weeks at most.
-2. **Life.** Take the strongest line on each side. For: +2 if it brings their `want` nearer (+1 for `settlesFor`) or honours what they `protects`. Against: −3 for harm of size 2 or 3 to them or to somebody they `caresFor` (having waited aside), or for a promise to them broken; −2 if it brings their `fear` nearer, or if they heard late; −2 if they waited and you neither came, nor sent, nor said why within three days (−1 if you sent somebody, or word without a reason; 0 with a reason, once a year for one person, and after that −1).
+2. **Life.** Take the strongest line on each side. For: +2 if it brings their `want` nearer (+1 for `settlesFor`) or honours what they `protects`. Against: −3 for harm of size 2 or 3 to them or to somebody they `caresFor` (having waited aside), or for a promise to them broken; −2 if it brings their `fear` nearer, or if they heard late; −2 if they waited and you neither came, nor sent, nor said why within three days (−1 if you sent somebody, or word without a reason; 0 with a reason, twice a year for one person, and after that −1).
 3. **Total.** 2 or more is *better* than expected, −2 or less *worse*, the rest *about the same*. Harm of size 2 or 3 is always worse.
 4. **Row.** *On them* means in `on`, or done to somebody they `caresFor`. Collect all rows that fit. If one belongs to their fear, take it (`is-shamed`: insult or debt; `loses`, `dies`: warning or ownership; `learns`: trap or warning; `pays`, `is-asked`: price). If not, take the first.
 
@@ -199,9 +199,9 @@ One event counts once. A request is as large as its largest asked or pressed cha
 
 The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
 
-**What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. You say yes yourself by a `promise` whose `about` is the fact of the offer. `appoint` is put to `decide` like an offer, and `post.given` is made only on a yes, by letter after 2 T.
+**What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. In the vow of whoever says yes the words are turned round: what was wanted of them stands in `give`. You say yes yourself by a `promise` whose `about` is the fact of the offer. `appoint` is put to `decide` like an offer, and `post.given` is made only on a yes, by letter after 2 T.
 
-**Mending an injury** takes an act at a visible cost, of a kind for which `repair()` gives 1. A meal is an evening at the table, a gift or payment `share` at size 2 or more, a deed the harm undone, an admission `tell`, alone or in the hall. `temper()` says when it is final, and with whom it passes by itself: *fades* after `injuryWeeks` without another from the same person, *fades if the reason was true* after the same time if a reason came with it and has not proved false. All other injuries stay until somebody mends them. About half of the types let one pass.
+**Mending an injury** takes an act at a visible cost, of a kind for which `repair()` gives 1. A meal is an evening at the table, a gift or payment `share` at size 2 or more, a deed the harm undone, an admission `tell`, alone or in the hall. `temper()` says when it is final, and with whom it passes by itself: *fades* after `injuryWeeks` without another from the same person, *fades if the reason was true* after the same time if a reason came with it and has not proved false. When it passes, Mind sets `repairedBy` to the fact of the injury itself. All other injuries stay until somebody mends them. Half of the types let one pass, and they are about three people in ten of a starting town.
 
 ## 7. Filling the gaps: `fill`
 
@@ -268,7 +268,7 @@ Their town loses in the function of their brake, and their letters never mention
 | each act read | −3 to 3 |
 | the post, by `fit()` | −3 to 4 |
 | a second post | its whole cost and 1 more |
-| up to three daily companions, by `wear()` | −3 to 3 each |
+| companions, as in section 10, by `wear()` | −3 to 3 each |
 | trouble at home; an open injury; a knot worked through | 1 each |
 | no post; help through the starter, once | −3 |
 | load 4 or more; 7 or more: they work less, or keep to their bed for a week | −1; −3 |
@@ -410,7 +410,7 @@ Skill on a screen is always a `Claim` with a name. `says` is `claims()` less the
 ## 15. Private life
 
 - **Marriage** is an `offer` or `swear` with goal `marries`, between adults of 18 or more who can both refuse. A spouse has a card and an `elsewhere`.
-- **An evening** is what your spouse, child, foster child and friends want, everybody at your table, and every holder and voice who answers to you ([time-and-trouble.md](time-and-trouble.md), section 3). After 60 days without one, or a day on the road with you, they stop at rung 2 with you until they have had one: they no longer come unasked. One promised and missed is a broken word.
+- **An evening** is what your spouse, child, foster child and friends want, everybody at your table, and every holder and voice who answers to you ([time-and-trouble.md](time-and-trouble.md), section 3). After 60 days without one, or a day on the road with you, they stop at rung 2 with you until they have had one: they no longer come unasked. The realm outgrows your evenings, so from about four places on this is most of them. That is meant: late in a reign the truth is scarce, and you need people whom others tell. One promised and missed is a broken word.
 - **A friend** is somebody whose want nothing of yours can serve. A post makes `price` possible.
 - **Children** have codes dealt at birth, independent of their parents. Until thirteen only the first letter and the strained function act, at every distance. The ear is 1 plus the parts for letter, strain and mood, without places. A main function of the letter counts +1 when gave and −1 when pressed. From thirteen the type joins, from sixteen the second letter. Load stops at 6.
 - **What a child needs** from whoever raises them. D: something to win, and a clear limit. C: a net under them, and praise for what was new. N: time, and orders that do not contradict each other. H: somebody who listens and does not shame them.
@@ -452,22 +452,22 @@ In the hall, `temper()` *hardly visible* turns `nodding-fast`, `looking-at` and 
 
 *Computed with these rules and version 2.1.0 of the study.*
 
-Low Ferry opened its gate because you swore at its shrine that no store would be touched. Morl, who leads thirty riders, took a widow's grain and denied it. Before the riders and the town you take his riders from him and send the grain back: `judge`, `hall`, `why` the oath.
+Low Ferry opened its gate because you swore at its shrine that no store would be touched. Brold, who leads thirty riders, took a widow's grain and denied it. Before the riders and the town you take his riders from him and send the grain back: `judge`, `hall`, `why` the oath.
 
-**Charges:** L+2 pressed on Morl and on Radda, who answers for him, and no harm, because a theft of size 2 earned it. F−3 pressed, harm, on both. R−2 pressed, harm, on Radda, because he is one of hers. S−2 gave to the town. E−2 shown, because it was public. P−1 shown, because the sacks were yours.
+**Charges:** L+2 pressed on Brold and on Radda, who answers for him, and no harm, because a theft of size 2 earned it. F−3 pressed, harm, on both. R−2 pressed, harm, on Radda, because he is one of hers. S−2 gave to the town. E−2 shown, because it was public. P−1 shown, because the sacks were yours.
 
 | Reader | Code part | Life | Row and what is left |
 |---|---|---|---|
 | **Bredo**, quartermaster, LSI-NHDC-L | L: lead, main, strained, ear 7, loudness 14, own half, +3. S: tool, loudness 6, +1. Held to 3 | none | +3, `sign-of-you`: "Same measure for everyone." |
-| **Radda**, side captain, SEE-CDHN | F: lead, loudness 9, step 0, load 1. L: brake, −1, load 4. E would please her, but the act harms her. Load held to 3 | Morl is hers: −3 | −4, `insult`. An injury, and a bad sentence: "Shames his own before strangers." |
+| **Radda**, side captain, SEE-CDHN | F: lead, loudness 9, step 0, load 1. L: brake, −1, load 4. E would please her, but the act harms her. Load held to 3 | Brold is hers: −3 | −4, `insult`. An injury, and a bad sentence: "Shames his own before strangers." |
 | **Oshenne**, priestess, EIE-CNHD | E: lead, loudness 8, own half, +2. R: eye, load 1 | the oath of her shrine honoured, +2 | +4, `sign-of-you`. Within the month she acts unasked through her tool, I: a yearly walk to the gate |
 | **Corrow**, headman, SEI-HNCD | F: eye, loudness 6, step 0, load 1 | he hides forty spears and fears that you learn it: −2 | −2, `warning`. The spears go from rung 2 to 3, and his reason is now fear |
 
 The act that reassured the town has silenced the one man with something to tell. Two signs remain: cart tracks behind the mill, and a son missing from the feast.
 
-**Two weeks later,** in council, you order Radda to hold the ford and not to cross. A command of her own is her want, which her code doubles: +2. The injury is doubled too: −2. The sentence: −1. The asking lands on her lead and moves nothing. Total −1. She has an uncle with herds, so she `refuses` to your face and names a price: Morl. Holding is part of her post and adds no load. The ban lands on her brake and adds 3. If she began at 0, two weeks of rest at work took 1 off, and she now stands at 5 and is flaring.
+**Two weeks later,** in council, you order Radda to hold the ford and not to cross. A command of her own is her want, which her code doubles: +2. The injury is doubled too: −2. The sentence: −1. The asking lands on her lead and moves nothing. Total −1. She has an uncle with herds, so she `refuses` to your face and names a price: Brold. Holding is part of her post and adds no load. The ban lands on her brake and adds 3. If she began at 0, two weeks of rest at work took 1 off, and she now stands at 5 and is flaring.
 
-- **You give Morl back before all.** The price adds 1, the total is 0, and holding a ford is part of her post: `usual`. Bredo reads the same act: the widow's right is set aside, L−2, loudness 14, the other half, −3. His sentence turns: "Same measure for everyone who cannot ride." And Corrow sees something done for the man who was punished. The spears return to rung 2. Ask him alone, at his table, and he tells you.
+- **You give Brold back before all.** The price adds 1, the total is 0, and holding a ford is part of her post: `usual`. Bredo reads the same act: the widow's right is set aside, L−2, loudness 14, the other half, −3. His sentence turns: "Same measure for everyone who cannot ride." And Corrow sees something done for the man who was punished. The spears return to rung 2. Ask him alone, at his table, and he tells you.
 - **Or you have her to supper,** on an evening three others wanted. A meal mends her injury (it would do nothing for Bredo). The total is 1: `own-way`. Corrow stays silent.
 
 In both cases she goes, and on the ninth day the far camp stands open. The temptation is `leans()` 3, less 1 for the ban, and in the first case 1 more for the open injury. She crosses.
@@ -530,7 +530,7 @@ A *reaction* differs when the total, the load or the loudest function differs. I
 | Swap the strained function; the mood, on the road | 25% where one is touched | 59, 34 |
 | Swap the third letter | two filled gaps differ within two years | not yet run |
 | Swap the fourth letter | what a post leaves undone differs in every post held for a year | not yet run |
-| Replace one of three companions | load state, a quarrel or who speaks last differs within two years in 25% | 57 |
+| Replace one companion (run with three, has to be run again with two neighbours) | load state, a quarrel or who speaks last differs within two years in 25% | 57 |
 | Set every relation to none (a knob in `tuning/mind.json`) | in half of all campaigns a named person leaves, breaks down or is reconciled differently within five years | not yet run |
 | The brake asked or pressed at size 2 or 3 | it answers in 90% | 97 to 98 |
 | Good and bad surprises | within a third of each other | 16 and 18 in 100 |

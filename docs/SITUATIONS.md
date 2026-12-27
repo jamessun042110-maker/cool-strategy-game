@@ -30,7 +30,7 @@ At dawn the horses come over, and behind you stand the people the night gave you
 
 **The tolls have nobody.** Three people stand in the hall on the morning you were told of. Harket's nephew speaks well and has his uncle behind him. Ulpet's cousin has kept tallies for nine years and says so in one sentence. The third came about a cart that was held at the crossing, and does not ask for anything. While the others speak she has turned the beam scale round to see how it hangs.
 
-You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, or two, and then the third will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
+You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, and then the others will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
 
 You ask the carter where he knew her. *On the road. She sold my spare wheel twice, and both times I was glad of it.* You ask the priest. *In the hall at Red Weir. She had the whole yard laughing and the count was still wrong at dusk.* Both are true.
 
@@ -40,7 +40,7 @@ You take the stranger. For a month the tolls are better than they have ever been
 
 In the autumn it is Dorrem who stops talking, and she who still thinks that they are friends.
 
-**Always:** three candidates, one of whom does not want it, and not enough patience in the room for a second question to each. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
+**Always:** three candidates, one of whom does not want it, and patience in the room for one question each. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
 
 **Never:** a list of qualities, a comparison side by side, a sign of who suits whom before they sit.
 
@@ -68,15 +68,15 @@ It is the end of the second month. The cut is five months away. Now you can do s
 
 ## 4. The battle where they thought you were running
 
-**The night before** you have four quarters of a day and seven things worth doing. You walk the ground and find a bank before your middle. You sit with Daro, who was set over his men a week ago and calls none of them by name. Then it is dark, and at the council you give each of the four a sentence. Keth gets one clause, because a second costs time that you spent on Daro: *do not chase.*
+**The night before** you have four quarters of a day and seven things worth doing. You walk the ground and find a bank before your middle. You sit with Daro, who was set over his men a week ago and calls none of them by name. Then it is dark, and at the council you give each of the four a sentence. Kolmet gets one clause, because a second costs time that you spent on Daro: *do not chase.*
 
-In the morning you stand with Keth. You see your own middle and what stands opposite. Of the left you know what a rider told you, and the rider is half an hour old. For three breaths you do nothing at all, and it is hard.
+In the morning you stand with Kolmet. You see your own middle and what stands opposite. Of the left you know what a rider told you, and the rider is half an hour old. For three breaths you do nothing at all, and it is hard.
 
 *Daro is bunching up, on the left.* You are the only one who can do something about that, and you are needed here. You ride. While you ride you see nothing. Then you stand beside Daro, and he steadies, and you are glad for as long as it takes to look round.
 
 The next rider says that the middle has gone.
 
-*Why?* you ask that evening. It is not a report with columns. It is one of Keth's men, who has lost his shield: *We saw your standard go left. Nobody had said.*
+*Why?* you ask that evening. It is not a report with columns. It is one of Kolmet's men, who has lost his shield: *We saw your standard go left. Nobody had said.*
 
 And then you remember that there was a line for it. *If my standard moves left, stay where you are.* You had looked at that empty line the night before and had chosen the other one.
 
@@ -90,13 +90,13 @@ And then you remember that there was a line for it. *If my standard moves left, 
 
 **You have won.** It is the loudest hour of the game and you have three breaths of it. The gate of Sarn Ford stands open and nobody of yours is in it yet. Ormec sits on an upturned cart and will give his sword to you, and not to Sunnet. Daro's riders are after the ones who ran. Somebody is shouting your name from the meadow, where your own men lie. You can be in three of six places. You choose, and the faces of those who stand at the other three are told to you later, one by one.
 
-At noon they come with what they are owed. Keth held the middle and wants the toll house. Yessa arrived last, turned the day, and says so. The holder of Thin Acre brought forty men and lost eleven, and asks for nothing, and stands where you can see him. The people of Sarn Ford want to know who their judge is. You have one toll house, two captains, one gate and four winters of rain in the walls.
+At noon they come with what they are owed. Kolmet held the middle and wants the toll house. Yessa arrived last, turned the day, and says so. The holder of Thin Acre brought forty men and lost eleven, and asks for nothing, and stands where you can see him. The people of Sarn Ford want to know who their judge is. You have one toll house, two captains, one gate and four winters of rain in the walls.
 
 **You could give everybody a little.** You try it in your head, with the draft open, and show it to the table. Two nod quickly. One does not nod. You notice that you cannot tell which of the three is the good sign.
 
 Whatever you share out, everybody sees what everybody got. Whoever gets less than half of what the others had will know it by evening. A post given to the man from outside is a post taken from the town. The one who asks for nothing goes home on the third day, and what he tells there is what the next four towns will have heard.
 
-In the hem a new picture is sewn that week. It is not the one you expected. FORTY CAME FROM THIN ACRE. SOMEBODY COUNTED THEM.
+In the hem a new picture is sewn that week. It is not the one you expected. THIN ACRE ASKED FOR NOTHING AND WENT HOME.
 
 **Always:** three breaths, six places, and the three you missed are settled by whoever stood there, in their way. More just claims than things to give. What you do on this one day is still a reason in people's mouths ten years later.
 

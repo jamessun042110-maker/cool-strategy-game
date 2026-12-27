@@ -24,7 +24,7 @@ You start as the warden of a small river town in an invented country, about two 
 
 **What a Civilization player will miss:** turns, a technology tree, build queues, unit types and a number for loyalty. They are left out on purpose, because a routine can be built from them. The land, the people and what they want are new in every campaign.
 
-**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold. We expect one life to take fifteen to twenty hours if you let the quiet weeks run, and about thirty if you fill half of them with visits. Stage 2 measures it, and if a life turns out longer than that, we shorten the reign.
+**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold. We expect one life to take about twenty hours if you let the quiet weeks run, and thirty-five if you fill half of them with visits. Stage 2 measures it, and if a life turns out longer than that, we shorten the reign.
 
 ## What was asked for
 
@@ -96,12 +96,12 @@ There is one clock, counted in minutes of the world. It never follows real secon
 | **Watch** | a quarter of the waking day | things are dense | 50 seconds |
 | **Run** | until something you name, or until somebody interrupts | nobody waits, and no two dates that others have set crowd the next three days | a month in 5 seconds |
 
-The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within three days of each other and the first is no more than a day off, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until that morning.
+The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within the next three days, when an enemy is in sight, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until that morning.
 
 - **Free:** thinking, reading what you have been given, turning the map, searching what was said and promised, drafting an order.
 - **Costs time:** seeing someone, going to look, travelling, explaining, leaving a watch open for whoever may come.
 - **Going to somebody costs the watch.** The talk itself runs in breaths, and when it ends the rest of the watch is gone.
-- **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson with one or two people, and only an evening brings anybody nearer to you. With more at the table it is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week.
+- **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson. It belongs to one person, and only an evening brings anybody nearer to you. Everybody else at the table is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week.
 - **Clarity costs time.** A one-line order to somebody in the room is free. A proper briefing (what it is for, one thing they must not do, one thing to do if matters change) takes a watch with them.
 - **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. If three stand before you, every breath costs each of them one, whoever you speak to. Turning to ask your clerk costs them two, and it is seen.
 - **A letter needs a rider,** and you have four. One rider carries any number of letters to one place and is away for the way there and back. An order is recalled only by a faster horse: an army covers one marching day in a day, a rider three, a cart half.
@@ -109,7 +109,7 @@ The player never picks a gear. The clock drops into watches on the first day, wh
 
 Under the map runs a **strip** of the days ahead with known dates pegged to it, and every peg names whoever told you. Some people are bad with time, and you will learn who.
 
-A year takes about an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it in stage 2. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty hours, or about thirty if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
+A year takes a little over an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it in stage 2. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty-five hours, or about thirty-five if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
 
 *Detail: [time-and-trouble.md](docs/plan/time-and-trouble.md).*
 
@@ -195,7 +195,7 @@ Every act is written down once. The program decides who knows of it. Each person
 
 Everything is a sentence spoken to somebody. The player builds it from parts by clicking, and every part may be left open:
 
-> *Keth*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are, I am coming back. **Tell me** when it changes.
+> *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are, I am coming back. **Tell me** when it changes.
 
 One "do not", one "if", never two. A limit someone did not need is heard as distrust. A gap is filled by who they are. How long it takes and whether it works depends on what you asked, on their skill and on who stands in the way, and it comes back as a fact with a reason.
 
@@ -257,7 +257,7 @@ None of these is named in the game. Players fall into one by solving what is in 
 **Nothing is rolled at the moment you choose.** By then whatever decides the matter is already true somewhere, and most of it you could have found out. Chance enters earlier, in four places:
 
 1. **The deal:** people, codes, wants, secrets, customs and the shape of the land, new every campaign.
-2. **The sky:** rain, frost and flood, fixed a season ahead, with signs, the same for everyone. A fire in the thatch belongs here too, and comes without a sign.
+2. **The sky:** rain, frost and flood, fixed a season ahead, with signs, the same for everyone. A fire in the thatch belongs here too.
 3. **The body:** illness, births, a fall from a horse.
 4. **The road:** two plans meeting. Your envoy and the king's hunting party were on the same bridge because each had a reason to be. Nobody could have predicted it, and everybody can explain it.
 
