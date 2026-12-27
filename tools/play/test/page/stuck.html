@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-GB" data-settled="true" data-state="map" data-now="10">
+  <!-- A page of the window's own height that cannot scroll, with a leaf that is too long for it. And everything that can go wrong with time. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Stuck page</title>
+    <style>
+      html, body { height: 100%; margin: 0; overflow: hidden; font: 18px sans-serif; }
+      .leaf { position: absolute; left: 500px; top: 0; width: 400px; background: linen; } .leaf p { margin: 0; height: 100px; }
+      .over { position: fixed; left: 0; top: 200px; width: 300px; height: 80px; background: white; border: 1px solid; }
+    </style>
+  </head>
+  <body>
+    <script>if (location.search === '?never') for (;;);</script>
+    <h1>Hall</h1>
+    <button id="late">Send the rider</button> <button id="loud">Ask the cook</button> <button id="loop">Let time run</button> <button id="keep">Try to remember</button>
+    <p id="said"></p>
+    <div inert style="position: absolute; top: 220px; left: 10px"><button>The gate</button></div>
+    <div class="over"><button id="burn" style="position: absolute; top: 20px; left: 10px">Burn the letters</button></div>
+    <section class="leaf" aria-label="Leaf"><p>One.</p><p>Two.</p><p>Three.</p><p>Four.</p><p>Five.</p><p>Six.</p><p>Seven.</p><p>Eight.</p><p>The answer stands down here.</p><button>Agree</button></section>
+    <script type="module">
+      const $ = (id) => document.getElementById(id), say = (text) => { $('said').textContent = text; };
+      $('late').onclick = () => { say('The rider goes.'); setTimeout(() => { throw new Error('late-rider.ts failed'); }, 700); };
+      $('loud').onclick = () => { say('The cook thinks.'); setTimeout(() => { alert('The cook says no'); }, 700); };
+      $('loop').onclick = () => { say('Time runs.'); setTimeout(() => { for (;;); }, 50); };
+      $('burn').onclick = () => { say('The letters are burnt.'); };
+      const attempt = async (what) => { try { return await what(); } catch (e) { return e.name === 'SecurityError' ? 'refused' : String(e); } };
+      $('keep').onclick = async () => {
+        document.documentElement.dataset.settled = 'false';
+        const got = [await attempt(() => { localStorage.setItem('x', '1'); return 'kept'; }), await attempt(() => { document.cookie = 'n=1'; return 'kept'; }), await attempt(async () => { await navigator.storage.getDirectory(); return 'kept'; })];
+        for (const [file, how] of [['worker.js', {}], ['worker-with-imports.js', { type: 'module' }]])
+          got.push(...await new Promise((ok) => { const w = new Worker(file, how); w.onmessage = (e) => { ok(e.data); }; w.onerror = () => { ok(['no worker']); }; w.postMessage('try'); }));
+        say(got.join(', '));
+        document.documentElement.dataset.settled = 'true';
+      };
+    </script>
+  </body>
+</html>

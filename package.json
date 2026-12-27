@@ -22,7 +22,9 @@
     "propose": "node tools/propose.mjs",
     "land": "node tools/land.mjs",
     "land:proof": "node tools/land-proof.mjs",
-    "release": "node tools/release.mjs"
+    "release": "node tools/release.mjs",
+    "taste": "node tools/taste.mjs",
+    "undo": "node tools/undo.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "5.3.1",
