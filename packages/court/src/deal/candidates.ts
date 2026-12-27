@@ -39,3 +39,5 @@ export function step(what: string, data: unknown, c: C): Out {
   }));
   return out;
 }
+/** Everybody who is here, or on the way here, because of an empty post. */
+export const comers = (c: C): ReadonlySet<PersonId> => new Set(c.s.slices.time.queue.flatMap((q) => ('due' in q.what && q.what.due.to === 'court' && q.what.due.what.startsWith('candidates.') ? (q.what.due.data as unknown as Morning).who : [])));

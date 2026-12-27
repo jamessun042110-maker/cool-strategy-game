@@ -1,9 +1,11 @@
 /** What somebody could say now, to whom, and why not. */
 import type { Aim, Form, Goal, Line, Minute, PersonId, PlaceId, PostId, PowerId, Ref, Venue } from '@holds/contracts';
 import { alive, base, byId, type C, DAY, goal, headOf, leaderOf, now, once, ownPower, personOf, placeOf, postsOf, powerOf, present, some, weighty, YEAR } from '../look.ts';
+import { knowsOf } from './see.ts';
 import { believedAt, leavesAt, leavingFor, wayFor } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
 import { freePosts, postAt } from '../say/posts.ts';
+import { madeBy } from '../say/vows.ts';
 import { counted, isAdult, mindOf, tradeOf } from './known.ts';
 
 const AIMS: readonly Aim[] = [
@@ -101,7 +103,7 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
   function reasonsFor(p: PersonId): NonNullable<NonNullable<Form['goals']>['why']> { return once([...why, ...(c.mine.heard[who] ?? []).map((h) => h.fact).filter((f) => s.facts[f]?.kind === 'judged' && s.facts[f]!.who.includes(p))]); }
   /** What one ruler can put to another about a third, or about the two of them: whom it is against, what it is for, who comes, what each gets, and whose treaty has to go. */
   function leagueWith(to: PersonId[]): Partial<Form> {
-    const treaties = Object.values(c.mine.vows).filter((v) => v.kind === 'treaty' && v.state === 'open' && madeKnown(v.by, v.to)), theirs = (p: PersonId): PowerId => headOf(p, s)!.id;
+    const treaties = Object.values(c.mine.vows).filter((v) => v.kind === 'treaty' && v.state === 'open' && knowsOf(madeBy(v, s), who, s, n.keepHeard) && (v.by === who || v.to.includes(who) || v.heard.includes(who))), theirs = (p: PersonId): PowerId => headOf(p, s)!.id;
     return {
       about: [own!.id, ...states, ...all], aims: ['take', 'guard'], parts: ['aim', 'about', 'by', 'means', 'why'], means: { stock: {}, bands: [], people: [who, ...states.map((w) => powers[w]!.head).filter((p): p is PersonId => p !== null && p !== who)] },
       goals: {
@@ -110,7 +112,6 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
       },
     };
   }
-  function madeKnown(by: PersonId, to: PersonId[]): boolean { return by === who || to.includes(who) || (c.mine.heard[who] ?? []).some((h) => { const f = s.facts[h.fact]; return f?.kind === 'vow.made' && f.by === by; }); }
 
   /** Letters to those who hold something, rule or serve elsewhere. Without a rider at home none can go, and where snow or tents lie on the way neither. */
   function letters(): Form[] {

@@ -1,13 +1,13 @@
 /** What somebody who was sent does when they are there. The owner of the aim answers, and these aims are Court's. */
 import type { Act, Aim, Because, Fact, FactId, Goal, Int, PersonId, PlaceId, Ref } from '@holds/contracts';
 import {
-  about, add, alive, base, type C, due, goal, headOf, isFact, isPerson, isPlace, leaderOf, type Made, nothing, now, once, ofWeight, type Out, placeOf, plain, powerOf, present, type S,
+  about, add, alive, bandOf, base, type C, DAY, due, goal, headOf, isFact, isPerson, isPlace, leaderOf, type Made, nothing, now, once, ofWeight, type Out, placeOf, plain, powerOf, present, type S,
 } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
 import { HOLLOW, lastHeard, recent } from '../news/heard.ts';
 import { reports } from '../news/riders.ts';
 import { ears, tells } from '../news/tell.ts';
-import { blankPost, loses, postAt, stationOf } from './posts.ts';
+import { blankPost, goes, loses, postAt, stationOf } from './posts.ts';
 
 /** The order somebody is carrying out, and whoever gave it. */
 export function orderBehind(cause: readonly (FactId | Int)[], s: S): Fact | null {
@@ -163,22 +163,45 @@ export function governs(a: Act, c: C): Out {
 
 // ------------------------------------------------------------------ and home again
 
-/** After these there is nothing left to do there. */
-const GOES_HOME: ReadonlySet<Aim> = new Set<Aim>(['find-out', 'count', 'settle', 'win-over', 'marry', 'promise', 'send-word', 'feed', 'spend', 'collect', 'open']);
+/** Whoever was sent to do one of these stays where they did it. After anything else there is nothing left for them to do there. */
+const STAYS: ReadonlySet<Aim> = new Set<Aim>(['hold', 'guard', 'govern', 'open', 'take', 'leave', 'come-back']);
 const OWN_STEPS: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['band.arrived', 'band.left', 'stock.drawn']);
 /** Too small for a rider who can carry six things. */
 const NOISE: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['order.bent', 'field.breath', 'nerve.lost', 'mustered']);
+const FOUGHT: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['field.won', 'field.lost', 'raid.done']);
+/** What this person knows of why a thing came about, two reasons at most. */
+export const whyOf = (f: Fact, who: PersonId, s: S): FactId[] => f.cause.filter((x): x is FactId => { const y = typeof x === 'string' ? s.facts[x] : undefined; return !!y && y.at >= f.at - 2 * DAY && lastHeard(who, y.id, s) !== null; }).slice(0, 2);
 /** Whoever was sent brings the word back, with what they have learnt there. */
 export function comesBack(f: Extract<Fact, { kind: 'order.done' | 'order.bent' }>, c: C, n: Numbers): Out {
   const s = c.s, given = orderBehind(f.cause, s), sender = given?.act?.by ?? given?.by, who = f.by, out = nothing(c);
   if (!who) return out;
   const here = placeOf(who, s), home = stationOf(who, s), body = s.slices.time.bodies[who];
-  if (here && here !== home && GOES_HOME.has(f.data.aim) && who !== leaderOf(s) && !headOf(who, s) && body && body.then.length === 0)
-    out.acts.push({ by: who, verb: 'go', to: [], venue: 'road', at: home, before: [], about: null, say: null, give: [], want: [], until: null, cause: [f.id] });
+  if (here && here !== home && !STAYS.has(f.data.aim) && who !== leaderOf(s) && !headOf(who, s) && !bandOf(who, s) && body && body.then.length === 0) out.acts.push(goes(who, home, [f.id]));
   if (!sender || sender === who) return out;
-  const more: FactId[] = f.cause.filter((x) => { const k = s.facts[x]?.kind; return k === 'answered' || k === 'vow.made'; });
+  // After a battle they say how it ended, and why, as far as they know it themselves.
+  const more: FactId[] = f.cause.flatMap((x) => { const y = s.facts[x]; return !y ? [] : y.kind === 'answered' || y.kind === 'vow.made' ? [y.id] : FOUGHT.has(y.kind) ? [y.id, ...whyOf(y, who, s)] : []; });
   // What they have seen counts first: a field lost, a town that burned. Where they went and what they were told there, nobody asks.
   const heard = [...recent(who, s, given!.at)].filter((h) => { const x = s.facts[h.fact]; return !!x && h.fact !== f.id && !HOLLOW.has(x.kind) && !NOISE.has(x.kind) && !(x.by === who && OWN_STEPS.has(x.kind)) && !lastHeard(sender, h.fact, s); });
   more.push(...heard.filter((h) => h.how === 'saw' || h.how === 'counted').map((h) => h.fact), ...heard.filter((h) => h.how !== 'saw' && h.how !== 'counted').map((h) => h.fact));
   return add(out, reports(c, n, who, sender, [f.id, ...more]));
+}
+const IDLE = 10 * DAY, LOOKS = 5 * DAY;
+/** Whoever works for the leader and has had nothing to do somewhere else for ten days goes home without being told. Those who wait for a post or travel with the leader do not. */
+export function strays(waits: ReadonlySet<PersonId>, c: C): Out {
+  const s = c.s, t = now(s), me = leaderOf(s), own = headOf(me, s), out: Out = { ...nothing(c), dues: [due('house.strays', t + LOOKS)] }, beside = placeOf(me, s), { bodies } = s.slices.time;
+  if (own) for (const id in bodies) {
+    const who = id as PersonId, body = bodies[who]!, here = placeOf(who, s);
+    if (who === me || here === null || here === beside || body.doing || body.then.length > 0 || waits.has(who) || s.slices.war.taken[who] || !alive(who, s) || here === stationOf(who, s)) continue;
+    if (powerOf(who, s) !== own.id || bandOf(who, s) || headOf(who, s) || busyThere(who, here, t, s)) continue;
+    out.acts.push(goes(who, stationOf(who, s), []));
+  }
+  return out;
+}
+/** They came there a short while ago, or were told to stay. */
+function busyThere(who: PersonId, here: PlaceId, t: Int, s: S): boolean {
+  for (const f of about(who, s)) {
+    if (f.by !== who || (f.kind !== 'came' && f.kind !== 'order.done' && f.kind !== 'order.bent')) continue;
+    return f.at > t - IDLE || (f.kind === 'order.done' && f.where === here && STAYS.has(f.data.aim));
+  }
+  return false;
 }

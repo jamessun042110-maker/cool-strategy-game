@@ -9,16 +9,6 @@ import { madeBy } from '../say/vows.ts';
 import { face } from './face.ts';
 import { counted, mindOf, speaksOf } from './known.ts';
 
-/** They have stood before each other, or live in one house. */
-const MEETS = new Set(['met', 'said', 'asked', 'answered', 'order.given', 'vow.made', 'post.given', 'shown', 'named']);
-export function hasMet(who: PersonId, other: PersonId, s: S): boolean {
-  let looked = 0;
-  for (const f of about(other, s)) {
-    if (++looked > 200) return false;
-    if (MEETS.has(f.kind) && f.act?.venue !== 'letter' && f.seenBy.includes(who) && f.seenBy.includes(other)) return true;
-  }
-  return false;
-}
 /** Where somebody thinks another person is: what they see, else the last they heard of it with whoever said so, else at home. */
 function whereabouts(who: PersonId, other: PersonId, s: S): Claim<PlaceId> {
   const t = now(s), here = placeOf(who, s);
@@ -46,7 +36,7 @@ function claimed(v: Vow, who: PersonId, s: S): Claim<Vow['state']> {
   return { value: 'open', saidBy: null, asOf: now(s), how: 'saw' };
 }
 /** Somebody who gave their word by letter knows it. Whoever it was given to knows it once the letter is there. A word of long ago is known. */
-const knowsOf = (m: Fact | null, who: PersonId, s: S, keep: number): boolean => m === null || m.kind !== 'vow.made' || m.at < 0 || m.seenBy.includes(who) || lastHeard(who, m.id, s) !== null || forgot(who, m.at, s, keep);
+export const knowsOf = (m: Fact | null, who: PersonId, s: S, keep: number): boolean => m === null || m.kind !== 'vow.made' || m.at < 0 || m.seenBy.includes(who) || lastHeard(who, m.id, s) !== null || forgot(who, m.at, s, keep);
 
 /** The line that is nothing but the name of whatever it is about. */
 const THING = 'thing.band.arrived';
@@ -106,7 +96,7 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   const back = outNow(who, s);
   return {
     me: seen(who),
-    table: me ? c.mine.seats.map((x) => (x && placeOf(x, s) === here && here !== null && (t >= YEAR || hasMet(who, x, s)) ? seen(x) : null)) : [null, null, null, null, null, null, null],
+    table: me ? c.mine.seats.map((x) => (x && placeOf(x, s) === here && here !== null ? seen(x) : null)) : [null, null, null, null, null, null, null],
     people: known, names, riders: { free: Math.max(0, ridersOf(who, s, n) - back.length), back },
     vows: vows.map((v) => { const { state: _hidden, ...vow } = v; return { vow, state: claimed(v, who, s), text: names[v.id]! }; }),
   };

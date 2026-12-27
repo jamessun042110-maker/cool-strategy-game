@@ -10,10 +10,10 @@ import { answers, letter, ridesBack, say, wordArrives } from './say/speak.ts';
 import { belied, dateIn, diedWith, dueNow, endedBy, ends, touched } from './say/vows.ts';
 import { blankPost, doorIs, emptied, gives, handsOver, payday, pays, under } from './say/posts.ts';
 import { carriedOut } from './say/judge.ts';
-import { brings, comesBack, fetches, governs, learns, over, sendsWord, speaksFor } from './say/errands.ts';
+import { brings, comesBack, fetches, governs, learns, over, sendsWord, speaksFor, strays } from './say/errands.ts';
 import { asked, families, household, officers, surety } from './deal/people.ts';
 import { posts } from './deal/posts.ts';
-import { begins, step } from './deal/candidates.ts';
+import { begins, comers, step } from './deal/candidates.ts';
 import { asksInMarriage, childBorn, comesHome, dies, fallsIll, fosters, takesTheSeat, turns, weds, yearBegins } from './life/house.ts';
 import { related } from './life/person.ts';
 import { face } from './show/face.ts';
@@ -44,7 +44,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
       const from = officers(c, cast, house.seat);
       posts(c, cast, house);
       const out = begins(house, c), last = c.dice.int(12 * 360, 24 * 360, 'end') * DAY + 180;
-      out.dues.push(due('body.leader', last), due('month.pay', payday(0)), ...from.map((x) => due('house.home', 1, x as never)));
+      out.dues.push(due('body.leader', last), due('month.pay', payday(0)), due('house.strays', 5 * DAY), ...from.map((x) => due('house.home', 1, x as never)));
       return add(out, yearBegins(c, n));
     },
     act: {
@@ -84,6 +84,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
         case 'body.turn': return turns((d.data as { who: PersonId }).who, c);
         case 'body.child': { const { mother, father } = d.data as { mother: PersonId; father: PersonId }; return childBorn(mother, father, c); }
         case 'life.asks': return asksInMarriage(d.data as PersonId, c);
+        case 'house.strays': return strays(comers(c), c);
         case 'house.home': return settles(d.data as unknown as { who: PersonId; home: PlaceId }, c);
         default: return d.what.startsWith('candidates.') ? step(d.what, d.data, c) : nothing(c);
       }

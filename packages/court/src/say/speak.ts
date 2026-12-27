@@ -7,6 +7,7 @@ import type { Numbers } from '../numbers.ts';
 import { HOLLOW, lastHeard } from '../news/heard.ts';
 import { believedAt, follows, type Load, rides, ridersOf, sends, takesIt, writes } from '../news/riders.ts';
 import { earOf, tells, type Written } from '../news/tell.ts';
+import { whyOf } from './errands.ts';
 import { dismissed, gives, isPost, moves, quits } from './posts.ts';
 import { binds, bindsBoth, foretells, isTreaty, takesOver } from './vows.ts';
 
@@ -143,7 +144,9 @@ export function answers(a: Act, who: PersonId, c: C, n: Numbers): Out {
 function knownOf(a: Act, who: PersonId, s: S): FactId[] {
   const alone = a.venue !== 'letter' && a.before.every((x) => x === a.by || x === who), out: FactId[] = [];
   const open = (f: FactId): boolean => { const kept = (s.slices.mind.silences[who] ?? []).find((x) => x.fact === f && x.about === a.by); return !kept || kept.rung === 1 || (kept.rung === 2 && alone); };
-  if (isFact(a.about)) return lastHeard(who, a.about, s) && open(a.about) ? [a.about] : [];
+  // Asked about something that has happened, they say what they know of it, and of why it came about.
+  const it = isFact(a.about) ? s.facts[a.about] : undefined;
+  if (isFact(a.about)) return it && lastHeard(who, it.id, s) && open(it.id) ? [it.id, ...whyOf(it, who, s).filter((x) => !HOLLOW.has(s.facts[x]!.kind) && open(x))] : [];
   let looked = 0;
   for (const f of about(isPlace(a.about) ? base(a.about) : a.about, s)) {
     if (++looked > 200 || out.length >= 3) break;
