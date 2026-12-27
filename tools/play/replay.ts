@@ -54,8 +54,15 @@ if (got.how === 'same') console.log('The same moment.');
 if (got.how === 'other') console.log(`*** Another moment: the rules give ${got.hash} and the report holds ${save.hash}.`);
 if (got.broke) console.log(`*** Act ${got.broke.nth + 1} broke: ${JSON.stringify(got.broke.act)}\n${got.broke.error}`);
 if (got.view) console.log(`\n${moment(got.view)}`);
-for (const e of new Set([...(page?.error ? [page.error] : []), ...(play?.errors ?? []).map((x) => `${x.what}\n(at ${x.at}, after ${x.after})`)])) console.log(`\nError on the page: ${e}`);
-const steps = page?.clicks.slice(-10).map((c) => `${c.how} ${c.what} (${c.state})`) ?? play?.commands.slice(-10).map((c) => [c.cmd, c.name ?? c.words.join(' ')].join(' ')) ?? [];
+// The page and play both write down the same error. The first words say whether it is the same.
+const errors = new Map<string, string>();
+const first = (what: string) => what.split('\n')[0]!.replace(/^(?:Uncaught )?\w*Error: /, '');
+const short = (what: string) => what.split('\n').slice(0, 7).join('\n');
+for (const x of play?.errors ?? []) errors.set(first(x.what), `${short(x.what)}\n(at ${x.at}, after ${x.after})`);
+if (page?.error && !errors.has(first(page.error))) errors.set(first(page.error), short(page.error));
+for (const e of errors.values()) console.log(`\nError on the page: ${e}`);
+// What a tester did in play says more than the clicks the page saw.
+const steps = play?.commands.slice(-12).map((c) => [c.cmd, c.name ?? c.words.join(' '), c.state ? `(${c.state})` : ''].filter(Boolean).join(' ')) ?? page?.clicks.slice(-12).map((c) => `${c.how} ${c.what} (${c.state})`) ?? [];
 if (steps.length > 0) console.log(`\nThe last steps:\n${steps.map((s) => `  ${s}`).join('\n')}`);
 
 if (keep) {

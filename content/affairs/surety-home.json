@@ -1,14 +1,14 @@
 {
   "id": "surety-home",
   "who": [
-    {"that": "stays", "who": "p:$kin", "what": "l:$theirs"},
+    {"that": "stays", "who": "p:$kin", "what": "l:$seat"},
     {"that": "holds", "who": "p:$me", "what": "l:$home"}
   ],
   "wish": {"that": "returns", "who": "p:$kin", "what": "l:$home"},
   "ways": [
-    {"verb": "go", "aim": "bring", "about": "p:$kin", "needs": [{"that": "is-away", "who": "p:$ruler", "what": null}], "sign": "sign.surety-home.1"},
-    {"verb": "ask", "aim": null, "to": "p:$ruler", "about": "p:$kin", "needs": [], "sign": "sign.surety-home.2"},
-    {"verb": "offer", "aim": null, "to": "p:$ruler", "about": "p:$kin", "needs": [], "sign": "sign.surety-home.3"}
+    {"verb": "go", "aim": "bring", "about": "p:$kin", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.surety-home.1"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "p:$kin", "needs": [], "sign": "sign.surety-home.2"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "p:$kin", "needs": [], "sign": "sign.surety-home.3"}
   ],
   "season": null,
   "weight": 11

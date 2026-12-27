@@ -1,0 +1,20 @@
+[
+  {"key":"post.bodyguard","text":"the spears at your back","when":{},"slots":[]},
+  {"key":"post.doorkeeper","text":"the door","when":{},"slots":[]},
+  {"key":"post.engineer","text":"the ladders and rams","when":{},"slots":[]},
+  {"key":"post.envoy","text":"the talking abroad","when":{},"slots":[]},
+  {"key":"post.factor","text":"the trading","when":{},"slots":[]},
+  {"key":"post.governor","text":"the town","when":{},"slots":[]},
+  {"key":"post.guardian","text":"the children","when":{},"slots":[]},
+  {"key":"post.healer","text":"the sick","when":{},"slots":[]},
+  {"key":"post.horse_master","text":"the horses","when":{},"slots":[]},
+  {"key":"post.judge","text":"the judging","when":{},"slots":[]},
+  {"key":"post.listener","text":"the listening","when":{},"slots":[]},
+  {"key":"post.priest","text":"the shrine","when":{},"slots":[]},
+  {"key":"post.quartermaster","text":"the baggage","when":{},"slots":[]},
+  {"key":"post.side_captain","text":"a side of the line","when":{},"slots":[]},
+  {"key":"post.steward","text":"the stores","when":{},"slots":[]},
+  {"key":"post.tollmaster","text":"the toll","when":{},"slots":[]},
+  {"key":"post.watch_captain","text":"the guard","when":{},"slots":[]},
+  {"key":"post.works","text":"the building","when":{},"slots":[]}
+]
