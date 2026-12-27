@@ -2,12 +2,12 @@
 import type { Face, View } from '@holds/contracts';
 import { as, empty, form, onDate, picture, pose } from './parts/say.ts';
 import { hem } from './parts/hem.ts';
-import { dorrem, harl, leader, names, nessit, older, place, powers, realm, roads, teske } from './parts/realm.ts';
+import { dorrem, tibbroc, leader, names, nessit, older, place, powers, realm, roads, teske } from './parts/realm.ts';
 
 const NOW = onDate(18, 4, 11, 16), HOME = 'l:eel-weir';
 const { line, saw, told, known } = realm(NOW);
 const old = (who: Face, p: Parameters<typeof pose>[0], more?: Parameters<typeof pose>[1]) => older(who, 17, pose(p, more));
-const visitor = as(old(teske, 'still', { hands: 'gesture.T' }), pose('still', { hands: 'gesture.T' }), [{ what: 'tally cord', from: null }, { what: 'mourning thread', from: 'p:harl' }]);
+const visitor = as(old(teske, 'still', { hands: 'gesture.T' }), pose('still', { hands: 'gesture.T' }), [{ what: 'tally cord', from: null }, { what: 'mourning thread', from: 'p:tibbroc' }]);
 const days = (n: number) => NOW - n * 1440;
 const wide = onDate(9, 9, 2, 12), burnt = onDate(11, 3, 19, 6), heir = onDate(14, 5, 5, 12), last = NOW - 1440;
 
@@ -31,7 +31,7 @@ export const view = {
   table: [old(nessit, 'looking-down'), visitor, null, null, null, null, null],
   people: [
     known(old(nessit, 'looking-down'), saw(HOME), 'keeps the door'), known(visitor, saw(HOME), 'kept the stores'),
-    known(old(dorrem, 'still'), saw(`${HOME}/gate`), 'keeps the gate'), known({ ...harl, age: 45 }, null, 'died in the eleventh year'),
+    known(old(dorrem, 'still'), saw(`${HOME}/gate`), 'keeps the gate'), known({ ...tibbroc, age: 45 }, null, 'died in the eleventh year'),
   ],
   places: [
     place(HOME, saw('w:you'), { proven: true, garrisoned: saw(true), households: told('p:nessit', 1410, days(140)), holder: saw('p:you'), wall: saw(2) }),
@@ -51,7 +51,7 @@ export const view = {
       caption: line('p:hessa', 'THE BRIDGE IS UP. ODDOC WALKED IT FIRST.', 'caption', { at: wide }), back: [line('p:oddoc', 'I had lent somebody a small boat once.', 'back', { at: wide })],
     }),
     picture({
-      at: burnt, shows: 'burning-town', scrap: 'wall hanging', cast: ['p:harl'], places: ['l:grey-stairs'], sewnBy: 'p:hessa', loose: true,
+      at: burnt, shows: 'burning-town', scrap: 'wall hanging', cast: ['p:tibbroc'], places: ['l:grey-stairs'], sewnBy: 'p:hessa', loose: true,
       caption: line('p:hessa', 'GREY STAIRS BURNED TWO DAYS. HARL WENT IN.', 'caption', { at: burnt }), back: [line('p:nessit', 'You told him to take it. You did not say what not to do.', 'back', { at: burnt })],
     }),
     picture({

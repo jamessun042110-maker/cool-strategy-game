@@ -317,7 +317,7 @@ export function survey(kept: Numbers): Survey {
   function check(text: string, el: Element): void {
     const code = text.match(/\b[A-Z]{3}-[DCNH]{4}\b/);
     if (code && html.dataset['state'] !== 'the-back') fault('code', `${code[0]} in "${text.slice(0, 60)}"`);
-    const raw = text.match(/(?<![\w/])(?:[plrwnbfvajxts]:[a-z$][\w:/-]*|[a-z][a-z-]*(?:\.[a-z][\w-]*){2,})(?![\w/])/);
+    const raw = text.match(/(?<![\w/])(?:[plrwnbfvajxts]:[a-z$][\w:/-]*|[a-z][a-z-]*(?:\.[a-z][\w-]*){2,})(?![\w/])|\([a-z][\w-]*(?:\.[\w-]+)+\)/);
     if (raw) fault('raw-key', `${raw[0]} in "${text.slice(0, 60)}"`);
     const broken = text.match(/\bundefined\b|\bNaN\b|\[object \w+\]|\bnull\b|\$\{|\{\{|\ufffd/);
     if (broken) fault('broken-text', `${broken[0]} in "${text.slice(0, 60)}"`);

@@ -1,4 +1,4 @@
-import type { Act, Casting, Content, Int, Kernel, NewFact, Parts, Played, Setup, SliceName, State, View } from '@holds/contracts';
+import type { Act, Casting, Content, FactId, Int, Kernel, NewFact, Parts, Played, Setup, SliceName, State, View } from '@holds/contracts';
 import { OPENS } from './calendar.ts';
 import { onlyWhole } from './guard.ts';
 import { hashOf } from './plain.ts';
@@ -20,14 +20,20 @@ export interface Options {
  */
 export function kernel(content: Content, parts: Parts, options: Options = {}): Kernel {
   const { watched = false } = options, r = rulesOf(content, parts, watched);
-  const checked = (s: State): State => { if (watched) onlyWhole(s); return s; };
+  /** The slices, and every fact since that minute. The older ones have been looked at. */
+  const checked = (s: State, since = -Infinity): State => {
+    if (!watched) return s;
+    onlyWhole(s.slices, 's.slices');
+    for (const id in s.facts) { const f = s.facts[id as FactId]!; if (f.at >= since) onlyWhole(f, `s.facts.${id}`); }
+    return s;
+  };
   return {
     begin: (seed, setup) => checked(deal(r, seed, setup)),
     play(s, act) {
-      const days = machine(r, s).turn(act, false);
+      const from = s.slices.time.now, days = machine(r, s).turn(act, false);
       let day = days.next(false);
       while (!day.done) day = days.next(false);
-      checked(s);
+      checked(s, from);
       return day.value;
     },
     run: (s, act) => machine(r, s).turn(act, true) as Generator<View, Played, boolean>,
