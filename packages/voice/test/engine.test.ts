@@ -151,6 +151,7 @@ describe('where a line is looked for when nobody has written one for this', () =
     expect(wider('because.owed.R4')).toEqual(['because.owed.R4', 'because.owed.R', 'because.owed']);
     expect(wider('sentence.F5.bad')).toEqual(['sentence.F5.bad', 'sentence.F.bad', 'sentence.bad']);
     expect(wider('answer.refuses.open')).toEqual(['answer.refuses.open', 'answer.refuses']);
+    expect(wider('answer.as-you-would.ask')).toEqual(['answer.as-you-would.ask']);
   });
   it('ends at a line for any news, because news has to be told', () => {
     expect(wider('tell.vow.broken')).toEqual(['tell.vow.broken', 'tell.vow', 'tell.any']);

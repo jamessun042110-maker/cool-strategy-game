@@ -22,6 +22,9 @@ const SENTENCES: readonly Piece[] = ['doNot', 'ifThen', 'tellMe', 'why'];
 /** Whatever a frame does not name follows before its end, in this order. */
 const REST: readonly Piece[] = ['to', 'aim', 'about', 'claim', 'give', 'want', 'at', 'by', 'means', 'until'];
 
+/** Chosen for the rules and not said aloud, if the frame does not say it. */
+const SILENT: ReadonlySet<Piece> = new Set<Piece>(['to', 'aim', 'about']);
+
 function speechWith(lines: Lines): Speech {
   const w = words(lines), phrase = phraseWith(lines);
 
@@ -71,7 +74,7 @@ function speechWith(lines: Lines): Speech {
       if (group.startsWith('[') && !inside.some(has)) continue;
       for (const t of inner.split(/(\{\w+\})/)) if (/^\{\w+\}$/.test(t)) { if (has(t.slice(1, -1) as Piece)) put(one(t.slice(1, -1) as Piece)); } else fixed(t);
     }
-    const rest = REST.filter((p) => !named.has(p) && has(p) && (p !== 'to' || text(p) === ''));
+    const rest = REST.filter((p) => !named.has(p) && has(p) && (open.includes(p) || !SILENT.has(p)));
     if (rest.length > 0) {
       const last = out.at(-1), end = last && last.piece === null ? /[.!?][^{}]*$/.exec(last.text)?.[0] ?? '' : '';
       if (last && end) last.text = last.text.slice(0, last.text.length - end.length);
