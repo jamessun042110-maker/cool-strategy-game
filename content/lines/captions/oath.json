@@ -12,5 +12,11 @@
   {"key":"caption.oath.sour","text":"{a} SAID THE LAST PART VERY QUIETLY.","when":{},"slots":["a"]},
   {"key":"caption.oath.sour","text":"{b} ASKED FOR IT IN PLAINER WORDS.","when":{},"slots":["b"]},
   {"key":"caption.oath.sour.you","text":"AFTERWARDS {a} TOLD US WHAT WE HAD SWORN.","when":{},"slots":["a"]},
-  {"key":"caption.oath.sour.night","text":"IT WAS DARK. NOBODY SAW {a}'S FACE.","when":{},"slots":["a"]}
+  {"key":"caption.oath.sour.night","text":"IT WAS DARK. NOBODY SAW {a}'S FACE.","when":{},"slots":["a"]},
+  {"key":"caption.oath.flat","text":"{a} STOOD ON ONE LEG. THE OTHER WAS ASLEEP.","when":{},"slots":["a"]},
+  {"key":"caption.oath.flat","text":"THE STONE WAS STILL WET FROM THE RAIN.","when":{},"slots":[]},
+  {"key":"caption.oath.flat","text":"SOMEBODY SNEEZED AT THE SECOND LINE.","when":{},"slots":[]},
+  {"key":"caption.oath.flat","text":"A MOTH SAT ON {a} THE WHOLE TIME.","when":{},"slots":["a"]},
+  {"key":"caption.oath.fond","text":"{b} SAID THE WORDS ALONG WITHOUT A SOUND.","when":{},"slots":["b"]},
+  {"key":"caption.oath.sour","text":"THEY HAD TO TELL {a} THE LAST LINE.","when":{},"slots":["a"]}
 ]

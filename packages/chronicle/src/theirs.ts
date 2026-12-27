@@ -7,15 +7,15 @@ import { behind } from './behind.ts';
 import type { ByNames } from './bynames.ts';
 import type { Captions } from './caption.ts';
 import { deedOf, isHeavy, sameEvent, scrapsOf, type Deed } from './deeds.ts';
-import { alive, byId, headOf, homeOf, leaderOf, powerOf, stanceOf, toneOf, type C, type S, type Sewn } from './look.ts';
+import { alive, byId, headOf, homeOf, leaderOf, powerOf, stanceOf, toneOf, YEAR, type C, type S, type Sewn } from './look.ts';
 
 /** Asked for, and not yet in the contract. `ears`: what heads of other powers have heard of the leader since the last midwinter. */
 export interface Theirs { of: PersonId; power: PowerId; pictures: Sewn[] }
 type Mine = C['mine'] & { theirs?: Theirs; ears?: Record<PersonId, Heard[]> };
 export const theirsOf = (s: S): Theirs | undefined => (s.slices.chronicle as Mine).theirs;
 
-/** Pictures in a year, and how much the second one must weigh. */
-const MOST = 2, WEIGHTY = 4;
+/** Pictures in a year, and how much the second one must weigh. The same thing over and over is sewn less and less, until some years have gone by. */
+const MOST = 2, WEIGHTY = 4, AGAIN = 5 * YEAR;
 /** So much of what somebody has heard is kept until midwinter, once there is twice as much. */
 const KEPT = 40;
 
@@ -32,14 +32,14 @@ function concerns(f: Fact, c: C): boolean {
 const names = (f: Fact, w: PowerId): boolean => Object.values(f.data ?? {}).includes(w);
 
 interface Told { h: Heard; f: Fact; d: Deed; weight: Int }
-/** The weightiest first. What was done to themselves comes before everything else. */
+/** The weightiest first. What was done to themselves or somebody of their house comes before everything else. */
 function weigh(who: PersonId, w: PowerId, all: readonly Heard[], had: readonly Sewn[], s: S): Told[] {
   const x = stanceOf(who, leaderOf(s), s), minds = new Set([...(x?.injuries ?? []), ...(x?.owes ?? [])].map((o) => o.fact));
   return all.flatMap((h): Told[] => {
     const f = s.facts[h.fact], d = f && deedOf(f, s, h.as);
     if (!d || had.some((p) => { const x = s.facts[p.behind[0]!]; return p.behind[0] === f.id || (!!x && sameEvent(x, f)); })) return [];
-    const theirs = d.cast.includes(who) || f.who.includes(who) || names(f, w);
-    return [{ h, f, d, weight: (theirs ? 4 : 0) + (minds.has(f.id) ? 4 : 0) + (isHeavy(d.shows) ? 3 : 0) - 2 * had.filter((p) => p.shows === d.shows).length }];
+    const theirs = [...d.cast, ...f.who].some((p) => p === who || (p !== leaderOf(s) && homeOf(p, s) === homeOf(who, s))) || names(f, w);
+    return [{ h, f, d, weight: (theirs ? 4 : 0) + (minds.has(f.id) ? 4 : 0) + (isHeavy(d.shows) ? 3 : 0) - 2 * had.filter((p) => p.shows === d.shows && f.at - p.at < AGAIN).length }];
   }).sort((a, b) => b.weight - a.weight || a.f.at - b.f.at || byId(a.f.id, b.f.id));
 }
 /** One event, one picture, and it is the weightiest side of it. */
@@ -72,7 +72,7 @@ export function theirCloth(words: Captions, byNames: ByNames): TheirCloth {
       t.of = who;
       const { people } = s.slices.court, house = (Object.keys(people) as PersonId[]).filter((p) => p !== who && alive(p, s) && homeOf(p, s) === homeOf(who, s)).sort((a, b) => people[a]!.born - people[b]!.born || byId(a, b));
       const sewer = house[0] ?? who, on = { pictures: t.pictures, sewer, leader: byNames.among(people[who]!.people, leader, s) }, tone = toneOf(who, leader, s);
-      for (const { f, d } of all.filter((x, i) => i === 0 || (i < MOST && x.weight >= WEIGHTY)).sort((a, b) => a.f.at - b.f.at)) {
+      for (const { f, d } of all.filter((x, i) => x.weight >= (i === 0 ? 0 : WEIGHTY) && i < MOST).sort((a, b) => a.f.at - b.f.at)) {
         // In this house it is they who are "you".
         const marks = [...d.marks.filter((m) => m !== 'you' && m !== 'yours'), ...(d.cast[0] === who ? ['you'] : d.cast[1] === who ? ['yours'] : [])];
         const said = words.choose({ ...d, marks }, d.cast[0] === leader ? tone : 'flat', f, c, on);
