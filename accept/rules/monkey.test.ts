@@ -20,6 +20,12 @@ describe('the monkey', () => {
     }
   }, 60_000);
 
+  it('is watched in everything that happens, also far away from the leader', () => {
+    const made: string[] = [];
+    const { s } = campaign(k, { world: world(3), who, days: 200, each: (m) => made.push(...m.made.map((f) => f.id)) });
+    expect(made).toEqual(Object.keys(s.facts));
+  });
+
   it('has tried every kind of act that the first year offers', () => {
     const offered = new Set<string>(), done = new Set<string>();
     for (let seed = 1; seed <= 6; seed++) campaign(k, { world: world(seed), who, days: 360, each(m) {

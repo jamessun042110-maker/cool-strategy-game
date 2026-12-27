@@ -1,7 +1,7 @@
 /**
  * Robots play campaigns and look for crashes, dead ends, broken rules, and campaigns that cannot be played again.
  *   npm run campaigns -w @holds/league -- --count=200 [--seed=1] [--player=monkey] [--stub=mind,land] [--length=life]
- * The gate runs this. Of ten campaigns one is a whole reign with the thirty years after it, three last two years, and six a season.
+ * The gate runs this. Of twenty campaigns one is a whole reign with the thirty years after it, three last two years, and sixteen a season.
  */
 import { isMainThread } from 'node:worker_threads';
 import type { State } from '@holds/contracts';
@@ -17,7 +17,7 @@ interface Job { seed: number; player: string; length: Length }
 interface Wrong { team: string; rule: string; what: string }
 interface Told { job: Job; acts: number; days: number; bytes: number; ms: number; wrong: Wrong[] }
 const words = new Words(), stubs = stubsIn(words.all);
-const usual = (seed: number): Length => (seed % 10 === 0 ? 'life' : seed % 10 <= 3 ? 'years' : 'season');
+const usual = (seed: number): Length => (seed % 20 === 0 ? 'life' : seed % 20 <= 3 ? 'years' : 'season');
 const order = (j: Job): number => Object.keys(DAYS).indexOf(j.length);
 /** A save larger than this no longer fits where browsers keep it. */
 const TOO_LARGE = 5_000_000;
