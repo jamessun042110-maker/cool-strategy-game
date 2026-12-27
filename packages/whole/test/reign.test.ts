@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import type { FactId } from '@holds/contracts';
+import { content } from '@holds/contracts/content';
 import { copy, open, PARTS, saveOf, whole } from '@holds/whole';
-import { begun, DAY, EMPTY, Reign, SETUP, stubbed, YOU } from './play.ts';
+import { begun, DAY, Reign, SETUP, stubbed, YOU } from './play.ts';
 
 const k = stubbed();
 
@@ -45,9 +46,9 @@ it('what nobody holds on to is forgotten after three years, and nothing points t
   for (const [ref, ids] of Object.entries(r.s.about)) for (const id of ids!) expect(r.s.facts[id as FactId], `${ref} names ${id}`).toBeDefined();
 }, 60_000);
 
-it('every part can be taken out alone', () => {
+it('every part can be taken out alone, and what is left still plays', () => {
   for (const name of PARTS) {
-    const one = whole(EMPTY, [name]);
+    const one = whole(content, [name]);
     expect(one.view(begun(one), YOU).can.length, name).toBeGreaterThan(5);
   }
 });

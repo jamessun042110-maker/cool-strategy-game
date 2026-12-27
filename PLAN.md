@@ -320,7 +320,7 @@ The three demands are dealt from fifteen, with new people each time, and none th
 - **Voice:** short, concrete, dry, sometimes funny, never when somebody is about to lose something. Nobody states their own feeling. The game's own voice gives only places and dates and never uses an adjective of character.
 - **Music:** one piece in seven parts, one part for each place at your table. When you send someone away, their part stops.
 
-The look is proven in the first stage against two rivals made on purpose, and strangers choose. They are also asked what it reminds them of. *Detail: [look-sound-words.md](docs/plan/look-sound-words.md) and [screens.md](docs/plan/screens.md).*
+The owner has chosen this look. Strangers are asked in the first stage whether they can read it, and what it reminds them of. *Detail: [look-sound-words.md](docs/plan/look-sound-words.md) and [screens.md](docs/plan/screens.md).*
 
 ## 2.14 The world, and lines we do not cross
 
@@ -457,7 +457,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 ### 2. Taste (one worker, to the end)
 **For:** design taste research, and the eye that says "not good enough". Owns no game code and makes nothing it judges.
 **Needs:** the web more than any other team (section 6). **Gives:** `docs/taste/`: what the best-loved strategy and people games feel like and why, picture notes on textiles of the period, what exists in this world (`things.md`), a banned list for looks and words, and a verdict on each release.
-**First:** 1. Read `things.md` and `banned.json` critically and correct them on the first day, because five teams write and draw from them. A new entry that something on main still breaks begins as `look`, and becomes `fail` when its owner has repaired it, because the gate refuses Taste for everybody's files. 2. Boards and rules for look, words and sound. 3. The three-way look test with Cloth, Faces and Screens. 4. The *comparison sheet*: the same twelve screens and one page of dialogue for every release, compared blind and in pairs with the last one.
+**First:** 1. Read `things.md` and `banned.json` critically and correct them on the first day, because five teams write and draw from them. A new entry that something on main still breaks begins as `look`, and becomes `fail` when its owner has repaired it, because the gate refuses Taste for everybody's files. 2. Boards and rules for look, words and sound. 3. The look test with Cloth, Faces and Screens. 4. The *comparison sheet*: the same twelve screens and one page of dialogue for every release, compared blind and in pairs with the last one.
 **Done when** testers prefer the newer sheet three times running, and strangers shown one picture ask what it is.
 **Power:** may refuse anything a player sees, hears or reads. Direction decides *what the game is*, Taste decides *whether it is good enough*.
 
@@ -697,7 +697,7 @@ A situation is finished when a stranger can play it from a prepared save, *and* 
 Robots play through the same `View` and `Act` as a person. At ten seconds a campaign, four cores give about 1,400 campaigns an hour in one container.
 
 - **Monkey** plays anything legal. Sixty short campaigns in every gate. Finds crashes, dead ends, dead people giving orders.
-- **Fixed players:** always sends the best person, always goes in person, waits until asked, briefs everybody in full, attacks whoever looks weakest, buys everybody one kindness early, keeps every promise, keeps one costly promise and then only orders, burns one town as a warning, holds everything by garrison, spreads its ties evenly, hoards grain, follows the majority of faces at the table, asks everybody alone each month, writes the same letter to everybody, rides a round without stopping, tells every rival whatever would stop them, starts nothing of its own, and uses every free act every day.
+- **Fixed players:** always sends the best person, always goes in person, waits until asked, briefs everybody in full, attacks whoever looks weakest, buys everybody one kindness early, keeps every promise, keeps one costly promise and then only orders, burns one town as a warning, holds everything by garrison, spreads its ties evenly, hoards grain, follows the majority of faces at the table, asks everybody alone each month, writes the same letter to everybody, rides a round without stopping, tells every rival whatever would stop them, starts nothing of its own, uses every free act every day, invites everybody at once and never one alone, always goes to the demand that closes first, swears to the holder and the voice of every neighbour, and in the field digs in, waits until the enemy's reserve is spent and then sends its own round the side.
 - **Copycat** replays a winner's acts in a new world by role: my steward, the nearest town that is not mine.
 - **Breeder** evolves rule lists all night, looking for a recipe.
 - **Attentive** uses what the screen reveals about these particular people.

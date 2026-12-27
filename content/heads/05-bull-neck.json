@@ -17,7 +17,7 @@
     [98, 16, 48, 10, 2],
     [100, 4, 26, 2, 2]
   ],
-  "neck": {"wide": 68, "long": 62, "apple": 0},
+  "neck": {"wide": 61, "long": 62, "apple": 0},
   "brow": {"y": -16, "arch": 1, "thick": 7, "ridge": 10, "from": 8},
   "eye": {"x": 27, "wide": 13.5, "up": 6, "down": 4.5, "socket": 11},
   "nose": {"tip": 29, "base": 38, "out": 20, "bridge": 8.5, "wide": 12, "wings": 16, "ball": 3},

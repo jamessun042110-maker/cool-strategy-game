@@ -1,0 +1,87 @@
+# Look
+
+*Taste keeps this page. It is for Cloth, Faces, Screens, Chronicle and War. How things are sewn stands in [look-sound-words.md](../plan/look-sound-words.md), sections 2 to 8. What must never appear is in [banned.json](banned.json) under `looks`, the first twelve entries first. This page says what a picture is judged by, in that order.*
+
+## The one danger
+
+A machine draws cleanly, evenly and to the middle. Every patch gets nearly the same size, every sleeve the same bend, every gap the same width, and each part is right. Then the whole looks like an app, a sticker sheet or a craft kit. **Somebody cut, sewed and mended this cloth, and got tired in some places and proud in others.** What we look for is a decision: this one is larger, this one is crooked, here somebody ran out of blue.
+
+## In this order
+
+**1. From across the room.** Shrink the picture to 200 px. Is there one thing you go to first, and is it the thing that matters? If everything calls, nothing does.
+
+**2. In grey.** Turn it to grey. Can you still tell yours from theirs, near from far, held from claimed, the seven faces from the table? Colour is a thread that belongs to somebody, and never the only sign.
+
+**3. In black.** Fill the shapes black. Do people differ in outline, do patches look like land, does a tool look like that tool? What cannot be told in black will not be told in colour.
+
+**4. What does it remind you of?** Ask somebody who has not seen it. *What is this?* is the best answer we can get. *The Bayeux thing*, *a children's book*, *a dashboard* and *that other game* are the four bad ones.
+
+**5. The hand.** Now go close. Thread lies along the form. Two things that should be alike never are. Nothing is centred that a person would not have centred.
+
+**6. The world.** Every object is in [things.md](things.md).
+
+## The map
+
+- **A patch is a scrap somebody cut,** and a piece of land. It is longer along its road or river, has one or two straight cut edges or a folded corner, and the largest is three times as wide as the smallest. No two neighbours alike. Filled black, a map must not look like beads, bubbles or stepping stones.
+- **Bare cloth is the most beautiful thing on it.** At least two fifths of the first map is empty. Fields and trees stand only where somebody farms or fells, in three shapes, turned.
+- **A house mark has no ring round it.** Bone thread, 14 px, thread 1.4 px, always upright, on bare cloth just outside the edge on the side away from the name. With no side free it stands on the patch in ink, and never there in bone.
+- **Names lie on bare cloth,** in Vollkorn. A name that crosses the river is gone.
+- **Touching patches** never carry one filling at 45 degrees and the other at 135. The eye flickers.
+- **Roads** follow the ground, arrive at an edge and not at a middle, and never meet at four equal angles.
+- **Walls** are banks with a level fence. No teeth, no towers.
+- **A standard** is a pole with the house mark in leather, two strips of unequal length and one real thing, a jawbone or a bunch of rushes. A flag with two points belongs to a knight.
+- **An army** is smaller than the town it stands beside, and points somewhere.
+
+| Mark | How it is drawn, so that it reads at 14 px and means nothing else |
+|---|---|
+| bar | one upright peg |
+| ring | one closed line with nothing in it |
+| fork | two parallel tines on a round shoulder. If strangers say *spoon* or *person*, a jar with two ears |
+| two dots | one above the other |
+| ladder | two rails, three rungs |
+| hook | one bend at the foot, open to the right |
+| stair (was cross-stitch) | three steps |
+| comb | a level back and five teeth |
+| arrowhead | a plain filled leaf with a short tang, never upright and alone in a patch |
+| split ring | a gap of a full quarter |
+
+## The hem
+
+- **A scrap is darker than the figures on it,** and bone on it reaches 4.5 to 1. Scraps are 84 to 124 px wide, 104 on average (66 to 94 in a small window), and neighbours differ in width, height and colour.
+- **One thing happens.** A stranger can say who does what to whom. If the picture would be as true under another caption, it goes back.
+- **Hands hold.** Fingers close round the thing, on the side where its weight is.
+- **Not one dress on everybody.** Two lengths, a cloak, somebody in trousers, belts that sit differently. The brightest garment is on whoever the picture is about.
+- **Nothing floats and nothing hangs in the sky** that is not a bird or weather.
+- An oath is a hand laid **on** a thing. A shrine is a hollow stone in a low bank of stones and turf, with cords tied on a bush.
+- Goes back at once: a stitch cut off by a straight edge, a thread you can see through, two people, trees or houses that could be laid exactly over each other.
+
+## Faces
+
+- **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
+- **Head and eyes go the same way,** and the head turns more the nearer the other person sits: about 24 degrees for the next seat, 18 for two seats, 13 for three, 10 beyond that. Three people looking at a fourth must be readable with the eyes painted out. A pupil moves only because of a fact.
+- **A hood is cloth and not hair:** a folded edge along the face, a line of shadow between edge and brow, a hanging fold at the neck, stitches that run round the face. At most two at a table.
+- **Dark skin:** nose, mouth and folds in a light thread. **Pale skin:** the white of the eye closed by a dark line.
+- **Clothes are quieter than faces.** Weld, madder, woad, walnut and what comes from dyeing one over the other, a step greyer than looks right alone.
+- A child has a head of its own, not a smaller adult. An old person has folds from nose to mouth and still looks at you hard.
+- Good faces are never praised, and bad ones are remembered for years. Ask testers for names, not whether they like the portraits.
+
+## The page
+
+- **Things on a table, and no app.** Any one of these is a no: a box round something that is no object, round corners, shadow or blur, labels in spaced capitals, filled buttons or two buttons of one size side by side, equal gaps everywhere, the same edge on every sheet, a control that shows its state by colour alone.
+- **The leaf is a picture before it is a text.** More birch than ink. You can see at a glance where it stops. Reading text is 18 px at least and 20 from 1440 px upwards, 40 to 65 characters to a line, and whatever is longer than 40 words is read on birch.
+- **Nothing that is a sentence stands under 16 px.** On dark cloth Alegreya Sans is medium.
+- **One thing moves at a time,** and while somebody reads only the speaker does. Blur the page: there is one brightest shape.
+- **At most 130 words** on the page at rest, outside a leaf. To add one, take one away.
+- All figures are lining figures. A verb is underlined, always in the same place, and at least 28 px high.
+
+## What the sources are models for
+
+| Source | About | Take | Leave |
+|---|---|---|---|
+| Paracas mantles, Peru | 100 BC to AD 200 | rows of stem stitch as a filling, one figure repeated in changing colours | the figures |
+| Pazyryk felts, Altai | 250 BC | shapes cut out and sewn on, large areas next to small ones | any proof for corded edges. There is none |
+| Portraits from the Tarim | disputed, 3rd century BC to 4th century AD | large eyes, bands of shade, heads that turn | Greek features |
+| Noin-Ula, Mongolia | about the turn of the era | for faces: fine rows that bend along brow, jaw and ear, dark thread only for brow, eye, nostril and lips | its filling, which is laid and tied like Bayeux |
+| Hallstatt, Danish bogs | 1500 BC to AD 200 | how clothes are cut, dyed and pinned | large checks, which look Scottish |
+
+We look, and we do not copy. The notes with links and licences are in [notes/](notes/).
