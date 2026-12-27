@@ -53,7 +53,7 @@ export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
   const [more, setMore] = useState(false), many = first.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
   return (
     <div className="can" role="group" aria-label={TALK.verbs}>
-      <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} to={who} />
+      <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} known={who.length === 1 ? { to: [...who] } : undefined} to={who} />
       {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
       {[...present(v)].map((p) => { const of = rest.filter((f) => f.to.length === 1 && f.to[0] === p); return of.length > 0 && <div key={p}><h3>{cap(nameOf(v, p))}</h3><Doables v={v} forms={of} to={[p]} /></div>; })}
       {others.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={others} /></>}

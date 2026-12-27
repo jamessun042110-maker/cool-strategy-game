@@ -85,7 +85,7 @@ export const priceOf = (v: View, f: Form): string | null =>
 export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}): void {
   if (f.verb === 'wait' && (f.untils?.length ?? 0) > 1) { openLeaf({ kind: 'wait' }); return; }
   // Whoever comes from a matter goes there about that matter, and has nothing left to say first.
-  const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && !isOpen(d, 'about'));
+  const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && (f.about.length === 0 || !isOpen(d, 'about')));
   if (settled) { void commit(toAct(v, f, d), undefined, after(v, f)); return; }
   const who = known.to?.[0];
   openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
