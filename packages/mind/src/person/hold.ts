@@ -23,8 +23,9 @@ export function hold(k: Kit, who: PersonId, to: PowerId, ties: Tie[], burdens: F
   for (const id of burdens) all.push(reason(who, wounds.some((i) => i.fact === id && !i.repairedBy) ? 'injury' : 'burden', wounds.some((i) => i.fact === id && !i.repairedBy) ? -2 : -1, id, s));
   const ending = ties.find((t) => t.ending);
   if (c && movesFirst(c) >= 2 && doors.length > 0 && ending) all.push(reason(who, 'door', -1, ending.ending, s));
-  // Where nothing holds somebody, no lack of burdens keeps them. Only what is seen of a ruler can.
-  const adds = (list: readonly Reason[]): Int => list.reduce((n, r) => n + r.weight, 0), own = adds(all), sum = (force + rest > 0 ? own : Math.min(own, -1)) + adds(leans), stuck = !!c && placeOf(c.type, 'F') === 7 && force > rest;
+  // Where nothing holds somebody, no lack of burdens keeps them. Only the men who are in sight can.
+  const adds = (list: readonly Reason[]): Int => list.reduce((n, r) => n + r.weight, 0), gone = leans.filter((r) => r.kind === 'others-gone'), own = adds(all) + adds(gone);
+  const sum = (force + rest > 0 ? own : Math.min(own, -1)) + adds(leans) - adds(gone), stuck = !!c && placeOf(c.type, 'F') === 7 && force > rest;
   all.push(...leans);
   const liked = [...doors].map((d, i) => ({ d, i, v: thinksWell(stanceOf(who, s.slices.rivals.powers[d]?.head ?? 'p:nobody', s)) })).sort((a, b) => b.v - a.v || a.i - b.i)[0];
   return {

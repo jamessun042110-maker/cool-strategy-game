@@ -1,5 +1,5 @@
 /** Something is asked of somebody: a few reasons they could say aloud, added up. The code doubles two of them and adds how it was asked. */
-import type { Act, Aim, Decision, Fact, FactId, Fn, Goal, Int, Kit, PersonId, PlaceId, PowerId, Reason, Silence } from '@holds/contracts';
+import type { Act, Aim, Decision, Fact, FactId, Fn, Goal, Int, Kit, PersonId, PlaceId, PowerId, Reason, Sentence, Silence } from '@holds/contracts';
 import { placeOf, reasons as doubles, weigh } from '../shs/rules.ts';
 import type { Weighed } from '../shs/table.ts';
 import { answered, brokenWord, carriesOn, keptAtCost, pricePaid } from '../past.ts';
@@ -7,7 +7,7 @@ import {
   bandsOf, cardOf, codeOf, DAY, distant, holds, innerOf, isFact, leaderOf, openInjury, placeAt, placeIn, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
 } from '../who.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
-import { couldGive, effects, flip, likes, nearer, outcome } from './goals.ts';
+import { couldGive, effects, flip, likes, nearer, outcome, serves as goalServes } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { impact } from './read.ts';
 
@@ -83,6 +83,7 @@ export function gather(k: Kit, who: PersonId, asked: Act, s: S): { on: Reason[];
   if (warned) add('others-punished', warned);
   if (thinksWell(x) < 0) add('sentence-bad', x.sentence.from.at(-1));
 
+  if (!on.some((r) => r.kind === 'want') && goalServes(card.want, now) < 0) extra.push(reason(who, 'want', -1, null, s));
   const met = pricePaid(who, asked, s, (f) => asksOf(who, asked, s).some((g) => nearer(g, outcome(f, s))));
   if (met) extra.push(reason(who, 'want', 1, met.id, s));
   const sight = hands(asked, who, s);
@@ -127,9 +128,13 @@ function cannot(who: PersonId, asked: Act, s: S): boolean {
 
 /** A plain question, or a visit. It costs nobody anything, so whoever has nothing against you answers. */
 const merelyTalk = (asked: Act): boolean => asked.verb === 'see' || (asked.verb === 'ask' && !asked.say && asked.want.length === 0);
+const MANY = new Set<Aim>(['hold', 'guard', 'take', 'raid', 'chase', 'cross', 'burn', 'build', 'settle', 'escort']);
+/** Whether one person can do it alone. Fetching thirty people is no errand. */
+const forOne = (say: Sentence, who: PersonId): boolean =>
+  !MANY.has(say.aim) && say.means.bands.length === 0 && (say.means.stock.hands ?? 0) < 2 && say.means.people.every((x) => x === who) && !(say.aim === 'bring' && !!say.about && /^[bln]:/.test(say.about));
 /** An errand of less than a day for the household, or for whoever gave them their post. */
 function errand(who: PersonId, asked: Act, s: S): boolean {
-  if (asked.verb !== 'order' && asked.verb !== 'ask') return false;
+  if ((asked.verb !== 'order' && asked.verb !== 'ask') || (asked.say && !forOne(asked.say, who))) return false;
   const at = asked.say?.at ?? null, here = whereIs(who, s), far = at !== null && here !== null && !within(at, here.split('/')[0] as PlaceId);
   const long = asked.say?.by ? asked.say.by - s.slices.time.now > DAY && far : far;
   return !long && (serves(who, asked.by, s) || (asked.by === leaderOf(s) && s.slices.court.people[who]?.home === s.slices.court.people[asked.by]?.home && !!s.slices.court.people[who]?.home.includes('/')));
