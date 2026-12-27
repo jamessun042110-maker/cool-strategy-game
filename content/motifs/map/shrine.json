@@ -1,0 +1,12 @@
+{
+  "id": "map.shrine",
+  "strokes": [
+    {"path": "M240 900V560H760V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M500 170C400 330 240 470 90 560H910C760 470 600 330 500 170Z", "stitch": "satin", "thread": "cloth-a", "angle": 90},
+    {"path": "M420 900V680H580V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M500 170C400 330 240 470 90 560H910C760 470 600 330 500 170Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M240 580V900H760V580", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 170V60M440 60H560", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

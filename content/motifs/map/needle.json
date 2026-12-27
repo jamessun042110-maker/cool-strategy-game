@@ -1,0 +1,12 @@
+{
+  "id": "map.needle",
+  "strokes": [
+    {"path": "M400 920L700 200", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M460 930L770 220", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M430 940L730 210", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M715 240C640 110 760 30 810 110C840 170 800 230 735 235", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M760 150C520 60 220 120 260 290C300 440 560 330 520 230C480 130 90 260 150 560C170 660 260 640 250 760", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M770 130C520 30 190 90 235 280C285 470 590 350 545 220C500 100 60 240 125 565C145 690 235 660 225 770", "stitch": "stem", "thread": "saffron", "angle": -1}
+  ],
+  "anchors": {"foot": [430, 940]}
+}

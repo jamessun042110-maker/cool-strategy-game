@@ -1,0 +1,15 @@
+{
+  "id": "one-more-place",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "w:$mine"},
+    {"that": "holds", "who": "p:$holder", "what": "l:$want"}
+  ],
+  "wish": {"that": "gets", "who": "p:$me", "what": "l:$want"},
+  "ways": [
+    {"verb": "offer", "aim": null, "to": "p:$holder", "about": "l:$want", "needs": [], "sign": "sign.one-more-place.1"},
+    {"verb": "go", "aim": "take", "about": "l:$want", "needs": [{"that": "is-away", "who": "p:$over", "what": null}], "sign": "sign.one-more-place.2"},
+    {"verb": "tell", "aim": null, "to": "p:$voice", "about": "p:$holder", "needs": [], "sign": "sign.one-more-place.3"}
+  ],
+  "season": ["spring", "summer", "harvest"],
+  "weight": 14
+}

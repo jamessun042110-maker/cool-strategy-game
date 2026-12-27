@@ -1,0 +1,15 @@
+{
+  "id": "guests-out",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "l:$home"},
+    {"that": "stays", "who": "b:$guests", "what": "l:$home"}
+  ],
+  "wish": {"that": "is-away", "who": "b:$guests", "what": "l:$home"},
+  "ways": [
+    {"verb": "refuse", "aim": "feed", "to": "p:$captain", "about": "b:$guests", "needs": [], "sign": "sign.guests-out.1"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "b:$guests", "needs": [], "sign": "sign.guests-out.2"},
+    {"verb": "ask", "aim": null, "to": "p:$leader", "about": "b:$guests", "needs": [], "sign": "sign.guests-out.3"}
+  ],
+  "season": null,
+  "weight": 12
+}

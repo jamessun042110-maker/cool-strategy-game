@@ -1,0 +1,14 @@
+{
+  "id": "corner",
+  "who": [
+    {"that": "holds", "who": "p:$me", "what": "j:$trade"}
+  ],
+  "wish": {"that": "gets", "who": "p:$me", "what": "s:grain"},
+  "ways": [
+    {"verb": "go", "aim": "collect", "about": "l:$near", "needs": [{"that": "is-away", "who": "p:$leader", "what": null}], "sign": "sign.corner.1"},
+    {"verb": "offer", "aim": null, "to": "p:$leader", "about": "s:grain", "needs": [], "sign": "sign.corner.2"},
+    {"verb": "tell", "aim": null, "to": "p:$friend", "about": "s:grain", "needs": [], "sign": "sign.corner.3"}
+  ],
+  "season": ["harvest", "winter"],
+  "weight": 10
+}

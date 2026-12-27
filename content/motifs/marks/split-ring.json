@@ -1,0 +1,7 @@
+{
+  "id": "mark.split-ring",
+  "strokes": [
+    {"path": "M400 150C40 260 40 740 400 850M600 150C960 260 960 740 600 850", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {}
+}

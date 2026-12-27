@@ -1,0 +1,7 @@
+{
+  "id": "mark.fork",
+  "strokes": [
+    {"path": "M500 900V480M500 480L200 130M500 480L800 130M500 480V130", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {}
+}
