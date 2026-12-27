@@ -123,6 +123,8 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     if (say) {
       if (say.about) out.do = w.task(say.aim, say.about, e);
       else if (w.has('phrase.alone.' + say.aim)) { const does = a.to[0] && w.subject(a.to[0], e); out.do = does ? w.say('phrase.alone.' + say.aim, does.slots, does.form) : w.say('phrase.alone.' + say.aim); }
+      if (out.do && w.past(out.do)) out.done = w.past(out.do);
+      if (say.doNot?.about) out.ban = w.say('phrase.ban', { do: w.task(say.doNot.aim, say.doNot.about, e) });
       if (say.at) out.at = w.at(say.at, e);
       if (say.by !== null) out.by = w.time(say.by, e.now);
     }

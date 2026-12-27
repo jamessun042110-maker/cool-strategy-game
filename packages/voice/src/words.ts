@@ -35,6 +35,8 @@ export interface Words {
   goal(g: Goal, e: Eyes, would?: boolean): string;
   /** What somebody does or is told to do: "open the gate", "find out how the old warden drowned". */
   task(aim: Aim, about: Ref | null, e: Eyes): string;
+  /** "Opened the gate", or nothing for what cannot be told as a deed. */
+  past(task: string): string;
   /** What something is about: "about the gate", "how the old warden drowned". */
   about(ref: Ref, e: Eyes): string;
   /** Everything a sentence may need to know about somebody: who, whom, he, him, his, and the form its verb takes. */
@@ -146,6 +148,7 @@ export function words(lines: Lines): Words {
     if (ref && has(whole)) return say(whole, { what, at: at(ref, e) });
     return [ref && !CLAUSE.test(what) ? does : does.replace(ref ? / about$/ : / (?:about|for|to)$/, ''), what].filter(Boolean).join(' ');
   };
+  const past: Words['past'] = (does) => { const [verb = ''] = does.split(' '), was = first(`phrase.past.${verb}`); return was && !/\b(?:me|self|yourself)\b/.test(does) ? was + does.slice(verb.length) : ''; };
   const amount: Words['amount'] = (stock, n) => say(`phrase.stock.${stock}${n === 1 ? '.one' : ''}`, { n: number(n) });
 
   const subject: Words['subject'] = (ref, e) => {
@@ -184,5 +187,5 @@ export function words(lines: Lines): Words {
     ];
     return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
   };
-  return { say, has, name, at, amount, time, day, goal, subject, task, about };
+  return { say, has, name, at, amount, time, day, goal, subject, task, past, about };
 }

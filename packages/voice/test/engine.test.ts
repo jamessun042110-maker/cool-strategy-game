@@ -239,6 +239,29 @@ describe('a line about the speaker\'s own people', () => {
   });
 });
 
+describe('somebody who begins of their own accord', () => {
+  const tells = (about: `f:${string}` | null, say: object | null = null) => fact('f:tells', 'said', 'p:teske', { act: act('p:teske', 'tell', { to: ['p:you'], about, say: say as never }) });
+  const LINES = [line('say.tell', 'A word with you.'), line('say.tell.done', '{did}. You were out.'), line('say.tell.ban', 'I will. And {ban}.'), line('tell.quarrel', 'They are at it again.')];
+  it('says what they have done, and in their own person', () => {
+    const did = fact('f:did', 'order.done', 'p:teske', { act: act('p:teske', 'go', { say: { aim: 'open', about: 'l:eel-weir/gate' } as never }), data: { aim: 'open' } as never });
+    expect(when([did, tells('f:did')], LINES).text).toEqual(['I opened the gate. You were out.']);
+  });
+  it('comes with the news itself, and the same news from the same person comes once', () => {
+    const news = fact('f:row', 'quarrel', 'p:hesk', { who: ['p:harl'] }), { text, s, voice } = when([news, tells('f:row')], LINES);
+    expect(text).toEqual(['They are at it again.']);
+    voice.system.news!('p:you', heard('f:row', 'p:teske'), ctx(kit([...WORDS, ...LINES]), s));
+    expect(s.slices.voice.said).toHaveLength(1);
+  });
+  it('says what nobody is to do meanwhile', () => {
+    expect(when([tells(null, { aim: 'hold', about: 'l:eel-weir/gate', doNot: { aim: 'take', about: 'l:eel-weir/store' }, by: null, at: null })], LINES).text).toEqual(['I will. And nobody is to take the store.']);
+  });
+  it('offers something because faith was kept with what they guard', () => {
+    const f = fact('f:offer', 'said', 'p:teske', { act: act('p:teske', 'offer', { to: ['p:you'] }), because: [reason('kept-word', 'because.kept-word.R4', 'f:oath')] });
+    const lines = [line('say.offer', 'I have something for you.'), line('because.kept-word.own', 'You brought the bowl back.'), line('because.kept-word.R4', 'You kept to it.')];
+    expect(when([oath, f], lines).why).toEqual(['You brought the bowl back.']);
+  });
+});
+
 describe('a caller that knows only ids', () => {
   it('hands them over, and Voice makes names, he and his of them', () => {
     const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));

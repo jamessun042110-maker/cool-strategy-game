@@ -2,7 +2,7 @@
  * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
  * lines.ts finds them, know.ts fills their slots with what the speaker has heard, choose.ts picks one, and here it is decided who speaks of what.
  */
-import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State } from '@holds/contracts';
+import type { Act, Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State } from '@holds/contracts';
 import { choose } from './choose.ts';
 import type { Memory, Speaks } from './choose.ts';
 import { differs } from './differ.ts';
@@ -111,6 +111,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
     if (told && ((f.by === leader && (MINE.has(f.kind) || (!theirs && DONE_TO.has(f.kind)))) || (f.kind === 'came' && near(f.by, s)))) return;
     // That somebody has said yes to somebody else is no news. What they then do may be.
     if (told && f.kind === 'answered' && YES.has(f.data.does)) return;
+    if (told && c.mine.said.some((x) => x.fact === f.id && x.who === h.from && s.slices.time.now - x.at < DAY / 2)) return;
     if (told) { speak(c, { ...base, venue: near(h.from, s) ? 'table' : 'letter' }, `tell.${f.kind}`, f, aloud(h.from, leader, first, s)); return; }
     const reason = aloud(f.by, leader, first, s);
     switch (f.kind) {
@@ -145,8 +146,18 @@ export const make: Make<'voice'> = (kit: Kit) => {
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
       // Whoever has just come in says something first, and it is not yet what they came for.
       case 'came': speak(c, base, GREETS, f, null); return;
-      default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
+      default: if (f.act && f.act.by === f.by) says(f, f.act, base, reason, c);
     }
+  }
+  /** Somebody begins of their own accord. Whoever comes with news tells it, and whoever comes about something they have done says what it was. */
+  function says(f: Fact, act: Act, base: Telling, reason: Reason | null, c: Ctx<'voice'>): void {
+    const { s } = c, of = act.verb === 'tell' && !act.claims && act.about?.startsWith('f:') ? s.facts[act.about as `f:${string}`] : undefined;
+    const why = act.verb === 'offer' && reason?.kind === 'kept-word' ? heard(reason, { 'kept-word': 'because.kept-word.own' }) : reason;
+    if (of && of.by !== s.slices.court.leader) {
+      if (c.mine.said.some((x) => x.fact === of.id && x.who === f.by && s.slices.time.now - x.at < DAY / 2)) return;
+      const t = { ...base, fact: of }, did = of.by === f.by && of.act?.by === f.by ? know.slots(t, s).deed : undefined;
+      speak(c, t, did ? 'say.tell.done' : `tell.${of.kind}`, of, why, did ? { did } : {});
+    } else speak(c, { ...base, asked: act, reason }, act.verb === 'tell' && act.say?.doNot?.about ? 'say.tell.ban' : `say.${act.verb}`, f, why);
   }
   /** Somebody at hand who was there, or has it from others. First whoever has a post, for people know what a post hears. */
   function mightKnow(of: Fact, speaker: PersonId, s: Readonly<State>): PersonId | null {
