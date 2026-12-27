@@ -1,0 +1,9 @@
+{
+  "id": "margin.comb",
+  "strokes": [
+    {"path": "M160 250L840 250L840 440L160 440Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M160 250L840 250L840 440L160 440Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M190 450V800M270 450V800M350 450V800M430 450V800M510 450V800M590 450V800M670 450V800M750 450V800M830 450V800", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}

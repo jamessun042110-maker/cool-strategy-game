@@ -1,0 +1,8 @@
+{
+  "id": "letter.question",
+  "strokes": [
+    {"path": "M50 270C72 244 80 188 140 160C200 132 233 129 300 155C367 181 401 204 420 270C439 336 423 365 380 430C337 495 276 487 240 540C204 593 232 624 230 650", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M220 800L245 850", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [480, 850]}
+}

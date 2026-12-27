@@ -1,0 +1,19 @@
+{
+  "id": "thing.wall",
+  "strokes": [
+    {"path": "M20 420L980 420L980 920L20 920Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M20 420L980 420L980 920L20 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M20 310L130 310L130 430L20 430Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M20 310L130 310L130 430L20 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M235 310L345 310L345 430L235 430Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M235 310L345 310L345 430L235 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M450 310L560 310L560 430L450 430Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M450 310L560 310L560 430L450 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M665 310L775 310L775 430L665 430Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M665 310L775 310L775 430L665 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M870 310L980 310L980 430L870 430Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M870 310L980 310L980 430L870 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M30 580L970 580M30 750L970 750M300 430L300 580M640 430L640 580M180 590L180 750M480 590L480 750M800 590L800 750", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [900, 1000]}
+}

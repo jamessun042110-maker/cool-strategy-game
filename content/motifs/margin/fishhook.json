@@ -1,0 +1,10 @@
+{
+  "id": "margin.fishhook",
+  "strokes": [
+    {"path": "M420 90C420 203 401 390 420 560C439 730 435 742 500 800C565 858 632 843 690 800C748 757 728 663 740 620", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M440 90C440 203 423 396 440 560C457 724 455 723 510 775C565 827 620 812 670 775C720 738 708 657 720 620", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M740 620L640 660", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M430 90C406 78 385 33 330 40C275 47 231 101 200 120", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}
