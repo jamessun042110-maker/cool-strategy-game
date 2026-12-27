@@ -46,7 +46,7 @@ describe('over the years', () => {
   }, 30_000);
   it('nobody storms a town that answers to them', async () => {
     const own: string[] = [], look = (m: Moment): void => {
-      const a = m.played?.act, p = a?.say?.aim === 'take' && m.v?.places.find((x) => x.id === a.at), power = m.v?.powers.find((x) => x.head === m.v!.me.id)?.id;
+      const a = m.played?.act, p = a?.say?.aim === 'take' && m.v?.places.find((x) => x.id === (a.about ?? a.at)), power = m.v?.powers.find((x) => x.head === m.v!.me.id)?.id;
       if (p && p.whose.value === power) own.push(`day ${Math.floor(m.before / 1440)}: ${p.id}`);
     };
     for (const who of ['way-conqueror', 'as-if-rome']) await reign(who, 500, 1, look);
