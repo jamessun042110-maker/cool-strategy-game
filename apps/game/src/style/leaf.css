@@ -1,0 +1,68 @@
+/* Birch: the sheet over the right side of the map, and the words of a talk in the hall. */
+.leaf, .page.whole .talk, .letter {
+  --fg: var(--ink); --quiet: var(--ink-quiet); --line: var(--birch-line); --focus: var(--deep-woad); --press: var(--birch-worn);
+  color: var(--ink); background: var(--birch); position: relative; z-index: 3; font-weight: 400;
+  clip-path: polygon(0 5px, 22% 1px, 61% 4px, 100% 0, 100% 100%, 74% calc(100% - 3px), 31% 100%, 2px calc(100% - 4px), 4px 60%, 1px 28%);
+}
+.leaf, .page.whole .talk { grid-area: map; justify-self: end; width: var(--sheet); height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+/* Lenticels, the short dark dashes in the bark. */
+.leaf::before, .page.whole .talk::before, .letter::before { content: '\2013\2003\2003\2003\2003\2003\2013\2013\2003\2003\2003\2003\2003\2003\2003\2013'; position: absolute; right: 14px; top: 2px; font: 700 1rem/1 var(--plain); color: var(--birch-bark); pointer-events: none; }
+.leaf header, .page.whole .talk header { flex: none; padding: 0.7rem 1.1rem 0.35rem; }
+.leaf header h2, .page.whole .talk h1 { font-size: 1.4375rem; }
+.leaf .body { flex: 1; min-height: 0; overflow: auto; padding: 0.2rem 1.1rem 0.8rem; overscroll-behavior: contain; }
+.leaf footer { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; padding: 0.45rem 1.1rem 0.6rem; border-top: 1px solid var(--birch-bark); }
+.leaf footer .must { width: 100%; }
+.leaf footer .put { margin-left: auto; font-size: 1.0625rem; font-weight: 500; padding: 0.2rem 0.3rem; border-bottom: 1px dashed var(--line); }
+.leaf footer .put:hover { background: var(--press); }
+.leaf .verb, .talk .verb { font-size: 1.0625rem; }
+.verbs li { margin-bottom: 0.1rem; }
+.verbs small { display: block; padding: 0.1rem 0.4rem 0.3rem; line-height: 1.25; }
+.verbs button small { display: inline; padding: 0; }
+.verbs .blocked { padding: 0.3rem 0.4rem; color: var(--quiet); line-height: 1.25; } .verbs .blocked b { font-weight: 500; }
+.verbs.two { display: grid; grid-template-columns: fit-content(60%) 1fr; column-gap: 0.9rem; }
+.verbs.two .noted, .verbs.two .blocked { grid-column: 1 / -1; }
+.verbs.two .noted { display: flex; align-items: baseline; } .verbs.two .noted .verb { flex: 1 0 auto; width: auto; } .verbs.two .noted small { flex: 0 1 auto; padding: 0 0 0 0.6rem; }
+.plain li { margin-bottom: 0.25rem; }
+.person { display: flex; gap: 0.8rem; } .person > :first-child { flex: none; background: var(--oak); }
+.alone { font-family: var(--said); font-style: italic; margin: 0.5rem 0; }
+.vow { padding: 0.35rem 0; border-bottom: 1px solid var(--birch-bark); }
+.filters { display: flex; flex-wrap: wrap; margin: 0.4rem -0.4rem 0.6rem; }
+.dark { color: var(--fg); }
+input, textarea { width: 100%; padding: 0.35rem 0.5rem; background: var(--cream); color: var(--ink); border: 1px solid var(--birch-line); font-size: 1.125rem; }
+input[type='number'] { width: 5.5rem; } input[type='checkbox'] { width: 1.1rem; height: 1.1rem; vertical-align: -0.15rem; accent-color: var(--deep-woad); } input[type='file'] { background: none; border: 0; padding-left: 0; font-size: 1rem; }
+textarea { resize: vertical; display: block; }
+.long { display: block; margin: 0.5rem 0; font-weight: 500; } .long textarea { font-weight: 400; margin-top: 0.25rem; } .long textarea[readonly] { font-size: 0.875rem; line-height: 1.3; }
+.find { display: flex; align-items: center; gap: 0.6rem; }
+.choice { margin-bottom: 0.4rem; } .choice h3 { margin-top: 0.5rem; }
+.tick input { margin-right: 0.3rem; } label.tick { position: static; display: block; height: auto; border: 0; padding: 0.5rem 0; font: inherit; color: inherit; }
+.keys div { display: flex; gap: 0.8rem; padding: 0.15rem 0; } .keys dt { width: 4rem; font-weight: 700; }
+
+/* The sentence, with what can be put into it beside it. */
+.leaf.wide { width: calc(var(--sheet) * 1.5); }
+.leaf.two .body { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; gap: 0 1rem; overflow: hidden; padding-bottom: 0; } .leaf.two .heard { grid-column: 1 / -1; } .leaf.two .saying, .leaf.two .values { grid-row: 2; }
+.leaf.two .saying, .leaf.two .values { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 0.6rem; }
+.heard { padding-bottom: 0.3rem; border-bottom: 1px solid var(--birch-bark); margin-bottom: 0.5rem; } .heard .said { margin-bottom: 0.2rem; }
+.sentence { font: 400 1.25rem/1.55 var(--said); }
+.piece { display: inline; font: inherit; line-height: 1.35; padding: 0 0.1rem; } .piece .words { padding-bottom: 0.05rem; border-bottom: 2px solid var(--ink); }
+.piece.open .words { font-style: italic; color: var(--quiet); border-bottom: 2px dashed var(--birch-line); }
+.piece:hover .words, .piece.now .words { background: var(--birch-worn); } .piece.now .words { border-bottom-color: var(--ox-red); }
+.values { padding: 0.1rem 0.6rem 0.5rem; background: var(--birch-worn); }
+.values h3 { margin-top: 0.4rem; }
+.option button { display: block; width: 100%; padding: 0.28rem 0.4rem; font-size: 1.0625rem; line-height: 1.25; border-left: 4px solid transparent; }
+.option button:hover { background: var(--birch); } .option button.on { border-left-color: var(--ox-red); font-weight: 700; }
+.option small { display: block; padding: 0 0.4rem 0.25rem 0.65rem; line-height: 1.25; } .amount { display: block; padding: 0.2rem 0.4rem; } .amount input { margin-left: 0.4rem; }
+.leaf.wide footer { flex-wrap: nowrap; gap: 0.9rem; }
+.price { flex: 1; min-width: 0; max-height: 6.4rem; overflow: auto; font-size: 1.0625rem; line-height: 1.26; } .price p { margin-bottom: 0.15rem; }
+.aside { flex: none; display: flex; flex-direction: column; align-items: stretch; } .aside .verb { padding: 0.15rem 0.3rem 0.2rem; }
+.guess textarea { margin: 0.2rem 0 0.4rem; }
+
+/* A talk in the hall: words above, what you can do below. */
+.page.whole .talk .lines { flex: 1 1 0; min-height: 4.2rem; overflow: auto; padding: 0.2rem 1.1rem; overscroll-behavior: contain; }
+.page.whole .talk .can { flex: 0 1 auto; min-height: 0; max-height: 66%; overflow: auto; padding: 0.2rem 1.1rem 0.5rem; border-top: 1px solid var(--birch-bark); }
+.page.whole .talk .note, .page.whole .talk .door-look { padding: 0 1.1rem 0.2rem; }
+.door-look { font-weight: 700; }
+.talk .lines > div:not(.newest) { color: var(--quiet); }
+.letter { grid-area: map; align-self: center; justify-self: start; margin-left: 5%; width: min(40rem, calc(100% - var(--sheet) - 5% - 1rem)); max-height: 96%; overflow: auto; padding: 1.4rem 2rem 1.2rem; }
+.letter.lying { grid-area: 1 / 2; align-self: center; margin: 0 1.4rem 0 0; width: auto; max-width: 25rem; padding: 1.1rem 1.3rem 0.9rem; } .page.whole:has(.leaf.wide) .letter.lying { display: none; }
+.letter .said p { font-size: 1.3125rem; line-height: 1.45; } .letter.lying .said p { font-size: 1.1875rem; line-height: 1.38; } .letter .lines { margin: 0.8rem 0; }
+@media (max-width: 1439px), (max-height: 899px) { .page.whole .talk .verb { padding: 0.18rem 0.2rem 0.22rem; } .page.whole .talk header { padding-top: 0.55rem; padding-bottom: 0.15rem; } }
