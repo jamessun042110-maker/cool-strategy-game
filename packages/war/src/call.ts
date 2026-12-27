@@ -4,7 +4,8 @@ import {
   act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, say, type S, seatOf, standsAt, under, YEAR,
 } from './world.ts';
 
-const SERVICE = 40 * DAY, MUSTER = 10 * DAY, CUT = 180 * DAY, NEAR = 3 * DAY;
+export const SERVICE = 40 * DAY;
+const MUSTER = 10 * DAY, CUT = 180 * DAY, NEAR = 3 * DAY;
 /** One man of how many who are at home. */
 const FULL = 3, KEEN = 2, SHORT = 6;
 
@@ -78,7 +79,6 @@ function brings(who: PersonId, place: Place, of: PowerId, part: Int, f: FactOf<'
   c.mine.bands[id] = { id, of, captain: who, from: place.id, men, mounted: false, at: place.id, homeBy, food: 10 * men, unpaid: 0 };
   // It takes until the morning to get them out of their houses.
   if (to !== place.id) out.dues.push(due('leaves', dawnAfter(now), id, act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause: [f.id], say: say({ aim: 'hold', about: to, means: { stock: {}, bands: [id], people: [] } }) })));
-  out.dues.push(due('home', homeBy, id));
   return out;
 }
 
