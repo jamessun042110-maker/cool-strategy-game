@@ -53,7 +53,7 @@ const about2 = (line: readonly Point[], by: number): Box => ({
   right: Math.max(...line.map((p) => p[0])) + by, bottom: Math.max(...line.map((p) => p[1])) + by,
 });
 /** A motif that stands with its foot on a point. */
-function stand(m: Motif, foot: Point, size: number, roles: Roles, key: string, more: { yarn?: number; loose?: boolean; mirrored?: boolean } = {}): Stitch[] {
+export function stand(m: Motif, foot: Point, size: number, roles: Roles, key: string, more: { yarn?: number; loose?: boolean; mirrored?: boolean } = {}): Stitch[] {
   const [fx, fy] = place({ x: 0, y: 0, size, ...(more.mirrored && { mirrored: true }) })(m.anchors['foot'] ?? [500, 900]);
   return sew(m, { x: foot[0] - fx, y: foot[1] - fy, size, yarn: 0.6, ...more }, roles, key);
 }
@@ -471,7 +471,7 @@ const walkY = (line: Point[], t: number): number => {
 // ------------------------------------------------------------------ people on the road
 
 /** What hangs on the pole beside the strips differs from house to house. */
-const standardOf = (power: KnownPower | undefined): string => (hash(`standard ${power?.id}`) % 2 ? 'map.standard' : 'map.standard-jaw');
+export const standardOf = (power: KnownPower | undefined): string => (hash(`standard ${power?.id}`) % 2 ? 'map.standard' : 'map.standard-jaw');
 /** Men stand in one or two rows, one for about forty. */
 function ranks(b: KnownBand): { many: number; wide: number } {
   const many = Math.min(12, Math.max(2, Math.round(b.men.value / 40) + 1));
