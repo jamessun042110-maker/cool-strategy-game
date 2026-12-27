@@ -4,7 +4,7 @@
  * the first of its kind, two if somebody from the table is in it.
  */
 import type { Fact, FactId, Heard, Int, PersonId, Talk } from '@holds/contracts';
-import { alive, DAY, isOfTheHouse, leaderOf, type C } from './look.ts';
+import { alive, DAY, homeOf, isOfTheHouse, leaderOf, sure, type C } from './look.ts';
 import { deedOf, isLoss, isTheirSide, type Deed } from './deeds.ts';
 
 export type Tune = (id: string) => Int;
@@ -22,6 +22,8 @@ export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
   if (!t) return;
   if (who === leaderOf(c.s)) t.open = true;
   if (who === c.mine.sewer) { if (t.known?.how !== 'saw') t.known = h; return; }
+  // Talk goes to people of weight, and she is none. But what somebody under the same roof has heard is told in the kitchen that evening, as they have it.
+  if (who !== leaderOf(c.s) && alive(who, c.s) && homeOf(who, c.s) === homeOf(c.mine.sewer, c.s) && (!t.known || (!sure(t.known) && sure(h)))) t.known = { ...h, from: who };
   const person = c.s.slices.court.people[who], f = c.s.facts[h.fact];
   if (!person || !f || isOfTheHouse(who, c.s) || !alive(who, c.s)) return;
   // First it was a guess, then somebody confirmed it: that is one person who has heard of it.
