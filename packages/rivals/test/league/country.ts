@@ -1,6 +1,6 @@
 /** A country for leagues and successions: twenty-six places, ten powers besides yours, two of them great, on a map somebody could draw. */
 import { stubs } from '@holds/stubs';
-import type { Casting, Due, FactId, Int, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road } from '@holds/contracts';
+import type { Casting, Due, FactId, Form, Goal, Int, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road } from '@holds/contracts';
 
 /** Place, x, y, houses, whose. The first place of a power is its seat. */
 const PLACES: [string, Int, Int, Int, string | null][] = [
@@ -44,6 +44,14 @@ export const country: Make<'land'> = (kit) => {
         });
         c.mine.roads = ROADS.map(([a, b, n]): Road => ({ id: `r:${a}--${b}`, a: `l:${a}`, b: `l:${b}`, kind: 'road', days: { summer: n, winter: n } }));
         return { ...out, cast: asks };
+      },
+      /** Whoever heads a power can send something from their store to another head, wherever they are. */
+      can(who, c) {
+        const { powers } = c.s.slices.rivals, me = Object.values(powers).find((w) => w.head === who), at = c.s.slices.time.bodies[who]?.at, store = me && c.mine.places[me.seat]?.stock;
+        const to = Object.values(powers).flatMap((w) => (w.head && w.head !== who ? [w] : []));
+        if (!me || !store || at !== me.seat || to.length === 0) return system.can?.(who, c) ?? [];
+        const give = to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['grain', 'silver'] as const).filter((g) => store[g] > 0).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: store[g] }))));
+        return [...(system.can?.(who, c) ?? []), { verb: 'share', at: me.seat, venue: 'letter', to: to.map((w) => w.head!), about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give } } satisfies Form];
       },
       due(d, c) {
         if (d.what !== 'test.turns') return system.due(d, c);

@@ -1,9 +1,9 @@
 /** A ruler calls others together against somebody: whom they ask, what they offer each, who shall command. It leaves as letters, one for each. */
-import type { Act, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
+import type { Act, Fact, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
-import { allies, leagues, shareOf } from './pacts.ts';
+import { allies, leagues, shareOf, unpaid } from './pacts.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
-import { asKnown, days, lately, may, NUMBERS, powerOf } from './words.ts';
+import { asKnown, days, knows, lately, may, NUMBERS, powerOf, row, YES } from './words.ts';
 
 /** `say` is what the ruler has decided: `bring` about the enemy, `at` the place they want for themselves, `by` the last day, all but the enemy open. */
 export function convene(c: C, me: Power, say: Sentence): Out {
@@ -50,6 +50,7 @@ export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
     if (w.id === me.id || w.id === foe || !known || w.under === foe || powers[foe]?.under === w.id || v.places.every((p) => p.whose.value !== w.id)) continue;
     // Nobody calls in somebody whom they fear as much.
     if ((head && bondKnown(c, who, known, head)) || (worst > 0 && fear.get(w.id)! >= worst)) continue;
+    if (tired(c, who, known, foe)) continue;
     const beside = theirs.reduce((n, at) => Math.min(n, days(c, w.seat, at)), 999);
     if (beside > NUMBERS.askedDays) continue;
     if (struck(c, who, w.id, me.id, v, c.s.slices.time.now - YEAR) > 0) continue;
@@ -58,6 +59,20 @@ export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
     rows.push({ w, id: w.id, sum });
   }
   return rows.sort((a, b) => b.sum - a.sum || byId(a, b)).map((x) => x.w);
+}
+
+/** Whoever said no is left alone for a year, and whoever has not made up their mind gets some weeks. Nobody follows somebody again whose last league came to nothing. */
+function tired(c: C, who: PersonId, to: PersonId, foe: PowerId): boolean {
+  const { now } = c.s.slices.time;
+  for (const f of lately(c, who, now - 2 * YEAR)) {
+    const over = row(f, 'league.ended'), from = over && c.s.facts[over.league];
+    if (over && over.how !== 'aim-met' && over.how !== 'leader-gone' && from?.by === who && f.who.includes(to) && knows(c, who, f)) return true;
+    if (f.at < now - YEAR) continue;
+    if (f.act?.by !== who || f.act.verb !== 'offer' || f.act.about !== foe || !f.act.to.includes(to)) continue;
+    if (f.kind === 'answered' && knows(c, who, f)) { if (f.data.does !== 'stalls') return !YES.includes(f.data.does); }
+    else if (f.kind === 'asked') return f.at > now - NUMBERS.waitsDays * DAY;
+  }
+  return false;
 }
 
 /** How often one power has gone against another, as somebody has heard. */
@@ -91,3 +106,31 @@ function letter(c: C, me: Power, to: Power, foe: PowerId, t: Terms, v: View): Ac
   });
   return { by: who, verb: 'offer', to: [other], venue: 'letter', at: f.at, before: [], about: foe, say, give: has(give) ? [give] : [], want: [goal('stays', other, me.id)], until: null, cause: t.cause };
 }
+
+/** Whoever was asked has named a price. If I have it to give, and it is worth it, a second letter goes out with the price in it. There is no third. */
+export function haggle(c: C, me: Power, f: Extract<Fact, { kind: 'answered' }>): Out {
+  const out = nothing(c), who = me.head!, a = f.act, price = f.data.does === 'asks-for' ? f.data.asksFor : null, { now } = c.s.slices.time;
+  if (!price || !a?.say || !f.by || a.by !== who || a.verb !== 'offer' || !a.about?.startsWith('w:') || (a.say.by ?? now) < now + NUMBERS.sharesDays * DAY) return out;
+  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other), v = c.view(who), friends = allies(c, me);
+  if (!w || w.id === foe || me.id === foe || friends.includes(foe) || friends.includes(w.id)) return out;
+  if ([...lately(c, who, now - YEAR)].filter((x) => x.kind === 'asked' && x.by === who && x.act?.verb === 'offer' && x.act.about === foe && x.act.to.includes(other)).length > 1) return out;
+  let give = a.give;
+  if (price.what?.startsWith('l:')) {
+    // Another place than the one they were offered: theirs to take, as long as nobody else was promised it.
+    const at = price.what as PlaceId, taken = [a.say.about, ...lettersOut(c, who, foe).filter((x) => !x.to.includes(other)).flatMap((x) => x.give.map((g) => g.what))];
+    if (v.places.find((p) => p.id === at)?.whose.value !== foe || taken.includes(at)) return out;
+    give = give.filter((g) => g.that !== 'gets');
+  }
+  if (price.what === 's:silver' || price.what === 's:grain') {
+    // Nobody gives away more than a third of what lies in their store, and nobody promises what cannot be sent.
+    const has = c.s.slices.land.places[me.seat]?.stock[price.what === 's:silver' ? 'silver' : 'grain'] ?? 0, n = [price, ...unpaid(c, who)].reduce((sum, g) => sum + (g.what === price.what ? g.n ?? 1 : 0), 0);
+    if (n * 3 > has || !(may(v, 'share', 'letter', other, null) ?? may(v, 'share', 'table', other, null))) return out;
+  }
+  give = [...give, price];
+  const fits = (x: Form): boolean => x.aims.includes(a.say!.aim) && give.every((g) => x.goals?.give?.some((y) => y.that === g.that && y.who === g.who && y.what === g.what && (y.n ?? 0) >= (g.n ?? 0)));
+  const form = may(v, 'offer', 'letter', other, foe, fits) ?? may(v, 'offer', 'table', other, foe, fits);
+  if (form) out.acts.push({ ...a, venue: form.venue, at: form.at, before: [], give, cause: [f.id, ...(a.cause ?? [])].slice(0, 4) });
+  return out;
+}
+/** What somebody has written to others about one enemy within the year. */
+const lettersOut = (c: C, who: PersonId, foe: PowerId): Act[] => [...lately(c, who, c.s.slices.time.now - YEAR)].flatMap((x) => (x.kind === 'asked' && x.by === who && x.act?.verb === 'offer' && x.act.about === foe ? [x.act] : []));
