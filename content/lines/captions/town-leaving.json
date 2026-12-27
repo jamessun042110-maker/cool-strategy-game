@@ -6,7 +6,7 @@
   {"key":"caption.town-leaving.flat","text":"THE KEY WAS LEFT ON ITS NAIL.","when":{},"slots":[]},
   {"key":"caption.town-leaving.flat","text":"THEY MILKED THE GOATS FIRST.","when":{},"slots":[]},
   {"key":"caption.town-leaving.flat","text":"{n} FAMILIES WENT. THE BEES STAYED.","when":{"did":"moved-house"},"slots":["n"]},
-  {"key":"caption.town-leaving.flat","text":"OF {b}'S STANDARD THEY MADE TWO SACKS.","when":{"did":"place.left"},"slots":["b"]},
+  {"key":"caption.town-leaving.flat.afar","text":"OF {b}'S STANDARD THEY MADE TWO SACKS.","when":{"did":"place.left"},"slots":["b"]},
   {"key":"caption.town-leaving.flat","text":"THE TENTH WENT INTO THEIR OWN STORE.","when":{"did":"place.left"},"slots":[]},
   {"key":"caption.town-leaving.flat.yours","text":"THEY SENT THE WARDEN'S BENCH BACK BY CART.","when":{"did":"place.left"},"slots":[]},
   {"key":"caption.town-leaving.flat.harvest","text":"THE BARLEY WAS STILL STANDING WHEN THEY WENT.","when":{"did":"moved-house"},"slots":[]},

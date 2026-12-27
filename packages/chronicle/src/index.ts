@@ -57,15 +57,16 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   function needle(c: C, rest: boolean): void {
     const { now } = c.s.slices.time, others = c.mine.pictures.filter((p) => p.shows !== WHAT_FOR), last = others.at(-1)?.said?.at, year = yearOf(now - (rest ? 1 : 0));
     answer(c);
-    const sewn = others.filter((p) => yearOf((p.said?.at ?? p.at) - (rest ? 1 : 0)) === year).length;
+    // What she sews is counted by when she sews it, but whether a year stands empty by what hangs in it: some news arrives late.
+    const inYear = (at: Int): boolean => yearOf(at - (rest ? 1 : 0)) === year, sewn = others.filter((p) => inYear(rest ? p.at : p.said?.at ?? p.at)).length;
     if (!rest && (sewn >= tune('chronicle.sew.year') || (last !== undefined && now - last < tune('chronicle.sew.days') * DAY))) return;
     if (rest && sewn > 0) return;
     // What she has just sewn has to be talked of even more to be sewn again.
-    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next[0] : next.find((w) => w.points >= enough && w.rather >= enough);
-    if (best) sew(best.f, best.d, best.t.known ?? null, c);
+    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next.find((w) => w.rather >= 0 && inYear(w.f.at)) : next.find((w) => w.points >= enough && w.rather >= enough);
+    if (best) sew(best.f, best.d, best.known, c);
     else if (rest) quiet(c);
   }
-  /** Nothing happened all year. That is a picture too. */
+  /** Nothing happened all year, or nothing but the same again. That is a picture too. */
   function quiet(c: C): void {
     const { now } = c.s.slices.time, d: Deed = { shows: 'nothing', cast: [], marks: [] }, at = now - 1;
     const said: Said = { ...words.choose(d, 'flat', { id: `f:${now}` as FactId, at, where: null, kind: 'told', act: null } as Fact, c), fact: null };
@@ -85,7 +86,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     sewOwn: (said, c) => lastOf(said, c),
     sewHers: (c) => lastOf(null, c),
     /** A stretch of years in which nothing was told is one picture, however long it was. */
-    sewBest(c) { const best = waiting(c, tune)[0]; if (best) sew(best.f, best.d, best.t.known ?? null, c); else if (c.mine.pictures.at(-1)?.shows !== 'nothing') quiet(c); },
+    sewBest(c) { const best = waiting(c, tune)[0]; if (best) sew(best.f, best.d, best.known, c); else if (c.mine.pictures.at(-1)?.shows !== 'nothing') quiet(c); },
     forget: (c) => forget(c, tune),
     finish(c) { for (const p of c.mine.pictures) p.finished = true; },
     /** The thirty years are the child's to sew. */
@@ -149,8 +150,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       },
       see(who, c) {
         if (who !== leaderOf(c.s)) return {};
-        // Some news arrives late, and belongs further back.
-        const hem = [...c.mine.pictures].sort((a, b) => a.at - b.at).map((p) => picture(p, c.s));
+        // In the order in which she sews, so the last one is new. Some news arrives late: whoever hangs them up goes by the day of the deed.
+        const hem = c.mine.pictures.map((p) => picture(p, c.s));
         return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: { ...end.scene(c.s), ...other(c.s) } }) };
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),

@@ -11,7 +11,7 @@ import { alive, byId, headOf, homeOf, leaderOf, powerOf, stanceOf, toneOf, YEAR,
 
 /** Asked for, and not yet in the contract. `ears`: what heads of other powers have heard of the leader since the last midwinter. */
 export interface Theirs { of: PersonId; power: PowerId; pictures: Sewn[] }
-type Mine = C['mine'] & { theirs?: Theirs; ears?: Record<PersonId, Heard[]> };
+export type Mine = C['mine'] & { theirs?: Theirs; ears?: Record<PersonId, Heard[]> };
 export const theirsOf = (s: S): Theirs | undefined => (s.slices.chronicle as Mine).theirs;
 
 /** Pictures in a year, and how much the second one must weigh. The same thing over and over is sewn less and less, until some years have gone by. */
@@ -38,7 +38,7 @@ function weigh(who: PersonId, w: PowerId, all: readonly Heard[], had: readonly S
   return all.flatMap((h): Told[] => {
     const f = s.facts[h.fact], d = f && deedOf(f, s, h.as);
     if (!d || had.some((p) => { const x = s.facts[p.behind[0]!]; return p.behind[0] === f.id || (!!x && sameEvent(x, f)); })) return [];
-    const theirs = [...d.cast, ...f.who].some((p) => p === who || (p !== leaderOf(s) && homeOf(p, s) === homeOf(who, s))) || names(f, w);
+    const theirs = [...d.cast, ...(d.named ?? []), ...f.who].some((p) => p === who || (p && p !== leaderOf(s) && homeOf(p, s) === homeOf(who, s))) || names(f, w);
     return [{ h, f, d, weight: (theirs ? 4 : 0) + (minds.has(f.id) ? 4 : 0) + (isHeavy(d.shows) ? 3 : 0) - 2 * had.filter((p) => p.shows === d.shows && f.at - p.at < AGAIN).length }];
   }).sort((a, b) => b.weight - a.weight || a.f.at - b.f.at || byId(a.f.id, b.f.id));
 }
@@ -57,6 +57,8 @@ export function theirCloth(words: Captions, byNames: ByNames): TheirCloth {
     },
     midwinter(c) {
       const { s } = c, mine = c.mine as Mine, leader = leaderOf(s), ears = mine.ears ?? {};
+      // As long as nobody has their place, the year waits for whoever will.
+      if (mine.theirs && !keeper(mine.theirs, s)) return;
       mine.ears = {};
       if (!mine.theirs) {
         // The one who has heard most of the leader begins one.
@@ -65,8 +67,7 @@ export function theirCloth(words: Captions, byNames: ByNames): TheirCloth {
         if (!best) return;
         mine.theirs = { of: best.of, power: best.power, pictures: [] };
       }
-      const t = mine.theirs, who = keeper(t, s);
-      if (!who) return;
+      const t = mine.theirs, who = keeper(t, s)!;
       // Whoever has just taken the place has the old one's year as well.
       const year = [...(ears[t.of] ?? []), ...(who === t.of ? [] : ears[who] ?? [])], all = events(weigh(who, t.power, year.filter((h, i) => year.findIndex((x) => x.fact === h.fact) === i), t.pictures, s));
       t.of = who;
@@ -74,7 +75,7 @@ export function theirCloth(words: Captions, byNames: ByNames): TheirCloth {
       const sewer = house[0] ?? who, on = { pictures: t.pictures, sewer, leader: byNames.among(people[who]!.people, leader, s) }, tone = toneOf(who, leader, s);
       for (const { f, d } of all.filter((x, i) => x.weight >= (i === 0 ? 0 : WEIGHTY) && i < MOST).sort((a, b) => a.f.at - b.f.at)) {
         // In this house it is they who are "you".
-        const marks = [...d.marks.filter((m) => m !== 'you' && m !== 'yours'), ...(d.cast[0] === who ? ['you'] : d.cast[1] === who ? ['yours'] : [])];
+        const marks = [...d.marks.filter((m) => m !== 'you' && m !== 'yours'), ...((d.cast[0] ?? d.named?.[0]) === who ? ['you'] : (d.cast[1] ?? d.named?.[1]) === who ? ['yours'] : [])];
         const said = words.choose({ ...d, marks }, d.cast[0] === leader ? tone : 'flat', f, c, on);
         t.pictures.push({
           at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'their scrap', f.id), cast: d.cast, sizes: d.cast.map((p) => (p === leader ? { fond: 9, flat: 8, sour: 6 }[tone] : 10)),

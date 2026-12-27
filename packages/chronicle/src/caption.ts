@@ -2,10 +2,14 @@
 import type { Dice, Fact, Int, LineKey, PersonId, Ref, Said, VoiceLine } from '@holds/contracts';
 import { leaderOf, type C, type S, type Sewn, type Tone } from './look.ts';
 import { isHeavy, type Deed } from './deeds.ts';
+import type { Mine } from './theirs.ts';
 
 const LONG = 54, WIDE = 18, MANY = 3;
-/** `plain`: what was done, by whom and where, as flat as a tally. Without some of those nobody knows after three years what the hens and the soup were about. */
-interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone | 'plain'; mark: string | undefined }
+/**
+ * `plain`: what was done, by whom and where, as flat as a tally. Without some of those nobody knows after three years what the hens and the soup were about.
+ * `marks`: what must be true besides. `afar`: it holds as well of somebody who was not there.
+ */
+interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone | 'plain'; marks: string[]; afar: boolean }
 /** On whose cloth. Left out: the leader's own. `leader`: what the leader is called in that house, null for their name. */
 export interface Cloth { pictures: readonly Sewn[]; sewer: PersonId; leader: string | null }
 export interface Captions {
@@ -49,7 +53,7 @@ export function captions(lines: readonly VoiceLine[]): Captions {
   for (const line of lines) {
     const [family, shows, tone, mark] = line.key.split('.');
     if (family !== 'caption' || !shows || !tone) continue;
-    const x: Caption = { id: `${line.key}#${hash(line.text).toString(36)}`, line, shows, tone: tone as Caption['tone'], mark };
+    const marks = mark?.split('+') ?? [], x: Caption = { id: `${line.key}#${hash(line.text).toString(36)}`, line, shows, tone: tone as Caption['tone'], marks: marks.filter((m) => m !== 'afar'), afar: tone === 'plain' || marks.includes('afar') };
     one.set(x.id, x);
     byShows.set(shows, [...(byShows.get(shows) ?? []), x]);
   }
@@ -61,34 +65,52 @@ export function captions(lines: readonly VoiceLine[]): Captions {
     return key ? called(key) : null;
   }
 
-  function slotsOf(d: Deed, f: Fact, s: S, on: Cloth | undefined): Record<string, string> {
-    const person = (who: PersonId | undefined): string | null => (!who ? null : who !== leaderOf(s) ? name(who, s) : on ? on.leader ?? name(who, s) : words.get('caption.leader') ?? null);
+  function slotsOf(d: Pick<Deed, 'n' | 'm'>, [a, b, c]: readonly (PersonId | null | undefined)[], f: Fact, s: S, on: Cloth | undefined): Record<string, string> {
+    const person = (who: PersonId | null | undefined): string | null => (!who ? null : who !== leaderOf(s) ? name(who, s) : on ? on.leader ?? name(who, s) : words.get('caption.leader') ?? null);
     const month = Math.floor((((f.at % 518400) + 518400) % 518400) / 43200) + 1, all: Record<string, string | null | undefined> = {
-      a: person(d.cast[0]), b: person(d.cast[1]), c: person(d.cast[2]), place: f.where ? name(f.where.split('/')[0] as Ref, s) : null,
+      a: person(a), b: person(b), c: person(c), place: f.where ? name(f.where.split('/')[0] as Ref, s) : null,
       n: d.n !== undefined && d.n > 1 ? spelled(d.n) : null, m: d.m !== undefined && d.m > 1 ? spelled(d.m) : null, month: words.get(`month.${month}`),
     };
     return Object.fromEntries(Object.entries(all).filter((x): x is [string, string] => !!x[1]));
   }
 
-  /** The first of the heaviest deeds is said plainly. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others, and after that those come first that were said longest ago. */
+  /** The first of the heaviest deeds is said plainly, and every third one after it, and so is the leader's own death. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others, and after that those come first that were said longest ago. */
   function choose(d: Deed, tone: Tone, f: Fact, c: C, on?: Cloth): Said {
-    const { pictures, sewer } = on ?? c.mine, slots = slotsOf(d, f, c.s, on), used = new Set(pictures.map((p) => p.said?.key)), last = pictures.at(-1)?.said, dice: Dice = c.dice;
+    const { pictures, sewer } = on ?? c.mine, dice: Dice = c.dice, leader = leaderOf(c.s);
+    // A plain line names whom it is about, any other those who stand in the picture, and only what holds from afar speaks of somebody who does not.
+    const stand = d.cast, about = d.named ?? stand, either = about.map((p, i) => stand[i] ?? p);
+    const by = (x: Caption): typeof about => (x.tone === 'plain' ? about : x.afar ? either : stand), slots = new Map([about, either, stand].map((all) => [all, slotsOf(d, all, f, c.s, on)] as const)), wordsFor = (x: Caption): Record<string, string> => slots.get(by(x))!;
+    /** The two cloths lie side by side at the end, and no caption is on both. */
+    const used = new Set([...c.mine.pictures, ...((c.mine as Mine).theirs?.pictures ?? [])].map((p) => p.said?.key));
     const did: (string | undefined)[] = [f.kind, f.act?.verb];
-    // A by-name is half a sentence, and nothing belongs to half a sentence.
-    const theirs = on?.leader ? 'abc'[d.cast.indexOf(leaderOf(c.s))] : undefined;
-    const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && (!x.mark || d.marks.includes(x.mark))
-      && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)) && !(theirs && x.line.text.includes(`{${theirs}}'S`)));
+    // A by-name is half a sentence. It can stand at the head of one and nowhere else, and nothing belongs to it.
+    const awry = (x: Caption): boolean => { const it = on?.leader ? 'abc'[by(x).indexOf(leader)] : undefined; return !!it && x.line.text.search(new RegExp(`(?!^)\\{${it}\\}|\\{${it}\\}'S`)) >= 0; };
+    const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && x.marks.every((m) => d.marks.includes(m))
+      && x.line.slots.every((slot) => slot in wordsFor(x)) && fits(fill(x.line.text, wordsFor(x))) && !awry(x) && !(on && ABOUT_THEM.test(x.line.text)));
     const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Caption['tone']): Caption[] => can.filter((x) => x.tone === t);
-    const short = (all: Caption[]): Caption[] => { const one = isTwo(text(last)) ? all.filter((x) => !isTwo(x.line.text)) : all; return one.length > 0 ? one : all; };
+    /** A dog at the door is moving once on a hem. */
+    const varied = (all: Caption[]): Caption[] => HABITS.reduce((left, [habit, far]) => {
+      const now = pictures.slice(-far).some((p) => habit.test(one.get(p.said?.key ?? '')?.line.text ?? '')), others = now ? left.filter((x) => !habit.test(x.line.text)) : left;
+      return others.length > 0 ? others : left;
+    }, all);
     /** Of those that have all been said before, the half that has rested longest. */
     const rested = (all: Caption[]): Caption[] => { const said = (x: Caption): Int => pictures.findLastIndex((p) => p.said?.key === x.id); return [...all].sort((a, b) => said(a) - said(b)).slice(0, Math.ceil(all.length / 2)); };
     const plain = fresh(of('plain')), first = fresh(of(tone)), hers = first.length > 0 ? first : fresh(of('flat')), said = [...hers, ...plain];
-    const from = isHeavy(d.shows) && plain.length > 0 && !pictures.some((p) => p.shows === d.shows) ? plain : short(said.length > 0 ? said : rested(can.filter((x) => x.tone === tone || x.tone === 'flat' || x.tone === 'plain')));
-    const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + (y.mark ? 2 : 0) + y.line.slots.length).fill(y)), 'caption', f.id) : null;
+    const ends = d.cast[0] === leader && ['burial', 'the-dead'].includes(d.shows), again = plain.length > 0 ? plain : rested(of('plain'));
+    const plainly = ends || (isHeavy(d.shows) && (!pictures.some((p) => p.shows === d.shows) || dice.chance(333, 'plainly', f.id)));
+    const from = plainly && again.length > 0 ? again : varied(said.length > 0 ? said : rested(can.filter((x) => x.tone === tone || x.tone === 'flat' || x.tone === 'plain')));
+    const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + 2 * y.marks.length + y.line.slots.length).fill(y)), 'caption', f.id) : null;
     const { now } = c.s.slices.time;
-    return { at: now, who: sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };
+    return { at: now, who: sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, wordsFor(x!)[slot]!])), fact: f.id, because: null };
   }
   const text: Captions['text'] = (said) => { const x = said && one.get(said.key); return x ? fill(x.line.text, said.slots) : said?.slots['words'] ?? ''; };
   return { choose, text, name };
 }
-const isTwo = (text: string): boolean => /[.?] \S/.test(text);
+/** Said of the leader by their title, which nobody uses in another house. */
+const ABOUT_THEM = /\bTHE WARDEN\b/;
+/** What is fine once and a manner the second time, and for how many pictures it rests: two short sentences, an animal, and somebody whom nobody knows. */
+const HABITS: [RegExp, Int][] = [
+  [/[.?] \S/, 1],
+  [/\b(?:BEES?|CATS?|COWS?|CROWS|DOGS?|EELS?|EWES|FISH|FLIES|GEESE|GOATS?|GOOSE|HENS?|HORSES?|LAMBS|MICE|MOTH|MOUSE|MULE|OX|OXEN|PIGS?|SHEEP|SPARROWS|SWALLOWS)\b/, 5],
+  [/^(?:NO|SOME)(?:BODY|\sONE)\b/, 5],
+];
