@@ -57,8 +57,14 @@ Nothing in a picture may tell the judges which release it is from. The build num
 
 Direction and Taste give at most five verdicts between them for each release. One verdict is one thing, one owner, and one sentence that says how to tell that it is repaired. They go to the owner's thread, and stay here until they are done.
 
+The first two releases showed the plain page, so 0.1.3 is the first sheet, and there is nothing yet to compare it with.
+
 | | What | Not good enough because | Owner | Repaired when |
 |---|---|---|---|---|
-| | *none yet* | | | |
+| 0.1.3, 1 | `night-door` | the first thing anybody sees is a slogan centred on black. It could be any game | Screens, with Cloth | somebody who sees it for two seconds says that it is dark and somebody stands behind a door |
+| 0.1.3, 2 | the table on every screen, most of all `supper` | heads float above their names like a list of contacts, and nobody eats | Screens | somebody says, without the text, that these people sit together at one table |
+| 0.1.3, 3 | notes and news on the map | they cover the town they are about, and half of the cloth | Screens | no note or list lies on a town, a river, a name or a thread, in any of the twelve |
+| 0.1.3, 4 | the crowd at `dawn` and in the cellar | forty people are one grey cloud | Screens, with Faces | somebody says roughly how many stand on each side, and that they are people |
+| 0.1.3, 5 | the men in `muster` and `battle-breath-four` | yellow boxes and rows of squares | War, with Cloth | in a silent picture somebody says which part gives way, and that one lord has not come |
 
 A refusal is different: it is about something that must not land or must come out. Taste refuses rarely, says which line of [words.md](words.md) or [things.md](things.md) it rests on, and names what would pass.
