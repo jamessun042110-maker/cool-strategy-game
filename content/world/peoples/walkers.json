@@ -1,0 +1,19 @@
+{
+  "id": "n:walkers",
+  "moves": "herds",
+  "full": "{name} of {parent}",
+  "wears": ["many-collars", "blanket-roll", "felt-boots"],
+  "funny": ["funny.walkers"],
+  "rude": ["rude.walkers"],
+  "names": [
+    "Abrost", "Blune", "Bralth", "Bresk", "Brift", "Brold", "Caldrow", "Clerve", "Clisk", "Cloft", "Corth", "Cranth",
+    "Crove", "Dalse", "Dasp", "Drelk", "Drode", "Druft", "Drusk", "Durl", "Dwelm", "Dwembe", "Eskorn", "Fenth",
+    "Fosk", "Frave", "Glenk", "Glenth", "Glolm", "Grelt", "Gurbe", "Hanth", "Hausk", "Hirbe", "Jourse", "Kalst",
+    "Kestrow", "Knarsk", "Knerst", "Kvenk", "Kvift", "Kvulve", "Larbe", "Lirth", "Lolse", "Lunse", "Lurge", "Mive",
+    "Murne", "Nelsk", "Nend", "Nulse", "Ollast", "Pald", "Plorm", "Pralt", "Prambe", "Prealse", "Prenth", "Prosk",
+    "Quelse", "Quond", "Quorve", "Ralve", "Rulst", "Rusp", "Skarch", "Skelsk", "Skenn", "Skolve", "Skost", "Skurbe",
+    "Skurn", "Slenst", "Slerm", "Stault", "Sterse", "Stide", "Strerth", "Strice", "Stroult", "Sunth", "Surke", "Tave",
+    "Tholm", "Thraft", "Threld", "Thusk", "Tinst", "Tramst", "Tredge", "Trersk", "Trisk", "Tronst", "Tulve", "Twalsk",
+    "Ullond", "Vaist", "Vathe", "Velse", "Veskern", "Volst", "Vrelch", "Vune", "Wennolt", "Wilth", "Wrask", "Yilt"
+  ]
+}
