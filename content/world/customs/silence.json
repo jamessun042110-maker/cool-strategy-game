@@ -1,0 +1,6 @@
+[
+  {"id": "guest-stool", "hook": "silence", "rule": "guest-stool", "told": ["custom.guest-stool.told"], "broken": ["custom.guest-stool.broken"]},
+  {"id": "eaten-here", "hook": "silence", "rule": "eaten-here", "told": ["custom.eaten-here.told"], "broken": ["custom.eaten-here.broken"]},
+  {"id": "wash-stones", "hook": "silence", "rule": "wash-stones", "told": ["custom.wash-stones.told"], "broken": ["custom.wash-stones.broken"]},
+  {"id": "bearers-bowl", "hook": "silence", "rule": "bearers-bowl", "told": ["custom.bearers-bowl.told"], "broken": ["custom.bearers-bowl.broken"]}
+]

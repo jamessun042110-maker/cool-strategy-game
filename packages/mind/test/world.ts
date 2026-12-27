@@ -33,7 +33,9 @@ export class World {
   s: State;
   readonly kit: Kit;
   private n = 0;
-  constructor(readonly tuning: Record<string, Int> = {}) {
+  readonly tuning: Record<string, Int>;
+  constructor(tuning: Record<string, Int> = {}) {
+    this.tuning = tuning;
     this.s = {
       v: 1, seed: 1, facts: {}, about: {}, ext: {},
       slices: {
