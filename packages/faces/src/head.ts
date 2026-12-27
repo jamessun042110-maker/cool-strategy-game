@@ -124,11 +124,12 @@ export function head(d: HeadDesign, mood: Mood): Head {
     const open = (u: number): number => line(u) - (e.up - low) * sq * curve(u, -0.12);
     const bottom = (u: number): number => mix(line(u) + e.down * sq * curve(u, 0.18), open(u) + 1, 0.8 * smile);
     const top = (u: number): number => Math.min(mix(open(u), bottom(u) + 0.4, shut), bottom(u) + 0.4);
-    const r = (e.up + e.down) * 0.66;
+    // The far eye of a turned head turns less, or the dark of it would lie on the edge of the face.
+    const r = (e.up + e.down) * 0.66, look = mood.gaze[0] * (side * mood.gaze[0] > 0 ? 0.6 : 1);
     return {
       x, y: e.y, wide: e.wide, at: (u) => x + side * u * e.wide, top, bottom,
       crease: (u) => line(u) - (e.up + e.fold * (1 - 0.55 * shut) + low * 0.4) * curve(u, -0.05) - 0.5,
-      iris: { x: x + mood.gaze[0] * (e.wide - r * 0.72), y: e.y + (e.down - e.up) * 0.32 + mood.gaze[1] * 5, r },
+      iris: { x: x + look * (e.wide - r * 0.72), y: e.y + (e.down - e.up) * 0.32 + mood.gaze[1] * 5, r },
     };
   };
   const eyes = { left: eye(-1), right: eye(1) };

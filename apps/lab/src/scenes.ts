@@ -56,7 +56,7 @@ export const SCENES: readonly Scene[] = [
     id: 'asked', where: 'hall', title: 'A straight question',
     stands: 'The third day. You have hardly met. The council sits, and four people listen.',
     you: 'You ask them, before everybody: "What do you want from me?"',
-    made: { fn: 'R', mode: 'asked', act: 'asked_frankly' },
+    made: { fn: 'R', mode: 'asked' },
     set: (code) => ({
       s: town(code, { near: [] }, { now: day(3) }),
       act: act('ask', { to: WHO, before: COUNCIL, about: WHO, want: [goal('learns', YOU, WHO)] }),
@@ -113,7 +113,7 @@ export const SCENES: readonly Scene[] = [
     id: 'open', where: 'letter', title: 'An order full of gaps',
     stands: 'Their riders lie at the ford, two days from you. Low Ferry has eaten its last grain.',
     you: 'Your rider brings one sentence: "Bring grain to Low Ferry." Not when, not how much, not from where, not what to do if the road is shut.',
-    made: { fn: 'P', mode: 'asked', act: 'order_open' },
+    made: { fn: 'I', mode: 'gave', act: 'order_open' },
     set: (code) => ({
       s: town(code, { at: FORD }),
       act: act('order', { to: WHO, venue: 'letter', about: 's:grain', say: sentence('bring', { about: 's:grain', at: FERRY, left: GAPS }) }),
@@ -135,7 +135,7 @@ export const SCENES: readonly Scene[] = [
     id: 'bargain', where: 'letter', title: 'What they want, for what they fear',
     stands: 'Their riders lie at the ford. In spring you will march on the hills, where their uncle keeps his herds.',
     you: 'You write: "Ride with me in spring, you and your brother and all thirty. Then Low Ferry is yours."',
-    made: { fn: 'F', mode: 'gave' },
+    made: { fn: 'F', mode: 'asked' },
     set: (code) => ({
       s: town(code, { at: FORD }),
       act: act('offer', { to: WHO, venue: 'letter', about: FERRY, give: [goal('holds', WHO, FERRY)], want: [goal('comes', RIDERS, TOWN), goal('comes', BROTHER, 'w:hills')] }),
