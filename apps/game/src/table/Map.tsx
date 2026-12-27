@@ -117,7 +117,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
     const p = w ? { x: w[0], y: w[1] } : at ? { x: at.x, y: at.y } : { x: camera.x, y: camera.y };
     return toScreen(p.x, p.y);
   });
-  const names = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.name.x, s.name.y); const w = p.name.length * 8 + 8; return { x: at.x - (s.name.align === 'center' ? w / 2 : s.name.align === 'right' ? w : 0), y: at.y - 12, w, h: 24 }; });
+  const names = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.name.x, s.name.y); const old = agedOf(v, p), w = Math.max(p.name.length * 8, (old?.length ?? 0) * 7) + 8; return { x: at.x - (s.name.align === 'center' ? w / 2 : s.name.align === 'right' ? w : 0), y: at.y - 12, w, h: old ? 42 : 24 }; });
   const patches = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.x, s.y), r = Math.max(34, s.r * camera.zoom); return { x: at.x - r, y: at.y - r, w: r * 2, h: r * 2 }; });
   const big = 1 + settings.text * 0.12;
   const sizes = marks.map((m) => (first ? { w: Math.round(286 * big), h: Math.round((52 + Math.ceil(m.line.text.length / 29) * 24) * big) } : tagSize(nameOf(v, m.about), big)));
@@ -163,17 +163,19 @@ function pieces(line: readonly { x: number; y: number }[]): Box[] {
   for (const p of line) if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= side) { out.push({ x: p.x - side / 2, y: p.y - side / 2, w: side, h: side }); last = p; }
   return out;
 }
+/** Word that is old carries its day, on a line of its own beneath the name. */
+const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? when(v.now, p.whose.asOf) : null);
 function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean }) {
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);
-  const old = v.now - p.whose.asOf > OLD_NEWS ? when(v.now, p.whose.asOf) : null;
+  const old = agedOf(v, p);
   const line = `${whose(v, p.whose)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
   return (
     <li>
       <button type="button" className="place" disabled={hidden} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
         <span className="tag" aria-hidden="true">{line}</span>
       </button>
-      {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em> {old}</em> : null}</span>}
+      {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em>{old}</em> : null}</span>}
     </li>
   );
 }

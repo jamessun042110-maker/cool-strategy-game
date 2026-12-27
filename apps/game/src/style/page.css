@@ -130,7 +130,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .peg.late > span:first-child { margin-left: auto; }
 .peg.late { padding: 0 0.45rem 0.55rem 0.3rem; border-left: 0; border-right: 4px solid var(--birch); text-align: right; } .peg.late .tag { left: auto; right: 0; }
 .strip .day { position: absolute; right: 0.5rem; align-self: center; }
-.hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; border-top: 2px dashed var(--bone-quiet); }
+.hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; }
 .hem > .ground { position: absolute; left: 0; top: 0; } .hem > :not(.ground) { position: relative; }
 .hem:hover, .hem:focus-within { overflow: visible; }
 .hem .bynames { flex: none; min-width: 7rem; max-width: 16rem; margin-right: 1rem; font: italic 400 1.0625rem/1.25 var(--said); }
@@ -155,7 +155,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .map .place .tag { left: 50%; top: 100%; }
 .map .name { position: absolute; font: 500 1rem/1.0625rem var(--plain); color: var(--bone); white-space: nowrap; pointer-events: none; transform: translateY(-50%); }
 .map .name.center { transform: translate(-50%, -50%); } .map .name.right { transform: translate(-100%, -50%); }
-.map .name em { font-size: 0.9375rem; }
+.map .name em { display: block; font-size: 0.9375rem; } .map .name:has(em) { transform: translateY(-0.55rem); } .map .name.center:has(em) { transform: translate(-50%, -0.55rem); text-align: center; } .map .name.right:has(em) { transform: translate(-100%, -0.55rem); text-align: right; }
 .mark { position: absolute; display: block; padding: 0.3rem 0.6rem 0.35rem; background: var(--birch); color: var(--ink); font-size: 1.0625rem; line-height: 1.28; --focus: var(--saffron); }
 .mark b { display: block; font-weight: 700; }
 /* A piece of bark, and no two are cut alike. */

@@ -33,13 +33,13 @@ const SILENT = new Set<Act['verb']>(['go', 'wait', 'see', 'seat', 'name', 'stand
 export function spoken(v: View, a: Act): string | null {
   if (SILENT.has(a.verb)) return null;
   if (a.verb === 'promise' && a.give.length === 0 && a.want.length === 0) return REPLY.yes(names(v, a.to));
-  // To a question about it "no" is enough.
-  const known = a.verb === 'refuse' && lastOf(v)?.fact === a.about ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : plain(a);
+  // To a question about it "no" is enough, and so is what they wanted to know.
+  const known = (a.verb === 'refuse' || (a.verb === 'tell' && a.claims)) && lastOf(v, a.to)?.fact === a.about ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : plain(a);
   return speech(v, known).map((x) => x.text).join('') + (a.verb === 'judge' && a.want.length === 0 ? ` ${goesFree(v, a)}.` : '');
 }
 const goesFree = (v: View, a: Act): string => REPLY.free(a.about && a.to.includes(a.about as PersonId) ? null : nameOf(v, a.about));
-/** The last thing anybody else said to you. */
-const lastOf = (v: View): Line | undefined => [...(v.scene.kind === 'meeting' ? v.scene.said : v.meanwhile), ...(v.woken ? [v.woken.news] : [])].filter((l) => l.who !== null && l.who !== v.me.id).at(-1);
+/** The last thing one of them said to you. */
+const lastOf = (v: View, of: readonly PersonId[]): Line | undefined => [...(v.scene.kind === 'meeting' ? v.scene.said : v.meanwhile), ...(v.woken ? [v.woken.news] : [])].filter((l) => l.who !== null && of.includes(l.who)).at(-1);
 /** What somebody was told to do, as it was said to them. */
 export const toldTo = (v: View, to: PersonId | null, s: Sentence): string =>
   speech(v, { by: v.me.id, verb: 'order', to: to ? [to] : [], at: 'l:nowhere', venue: 'hall', before: [], about: s.about, say: s, give: [], want: [], until: null }).map((x) => x.text).join('');

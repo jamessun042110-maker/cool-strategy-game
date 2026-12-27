@@ -183,7 +183,7 @@ function answers(n: Night, l: Line, more: Partial<View>, minutes: Minute): Night
   return { ...n, lines: [...n.lines, said], view: { ...v, scene, meanwhile: v.scene.kind === 'map' ? [...v.meanwhile, said] : v.meanwhile } };
 }
 const vow = (id: `v:${string}`, a: Act, text: string): View['vows'][number] =>
-  ({ vow: { id, kind: 'promise', by: 'p:you', to: a.to, words: a, heard: a.before, due: null, state: 'open' }, state: moment(DAWN).saw('open' as const), text });
+  ({ vow: { id, kind: 'promise', by: 'p:you', to: a.to, words: a, heard: a.before, due: null }, state: moment(DAWN).saw('open' as const), text });
 const verdictOf = (a: Act): Verdict => { const g = a.want[0] ?? a.give[0]; return g?.that === 'dies' || g?.that === 'pays' || g?.that === 'is-away' ? g.that : 'free'; };
 /** Whoever is judged can also go free: then nothing is taken. */
 const judging = (at: Form['at'], costs: Minute, seenBy: PersonId[]): Form => form('judge', at, 'hall', [caught.id], costs, { about: [caught.id], goals: { want: [hangs, pays, sentAway] }, seenBy });
