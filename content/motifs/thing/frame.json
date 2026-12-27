@@ -1,0 +1,8 @@
+{
+  "id": "thing.frame",
+  "strokes": [
+    {"path": "M160 920L160 450M840 920L840 450M90 470L500 120M910 470L500 120M120 450L880 450M500 130L500 920M170 700L490 460M830 700L510 460", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M185 920L185 470M865 920L865 470M100 495L500 150M900 495L500 150M120 475L880 475", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1200, 1000]}
+}

@@ -104,11 +104,22 @@ export function punch(g: Canvas2D, holes: readonly Point[], ground: string): voi
 
 /** Dyed felt: a flat shape under the stitches. */
 export function felt(g: Canvas2D, area: Shape, hex: string): void {
+  trace(g, area);
+  g.fillStyle = hex;
+  g.fill('evenodd');
+}
+/** Paints only inside a shape. */
+export function within(g: Canvas2D, area: Shape, paint: () => void): void {
+  g.save();
+  trace(g, area);
+  g.clip('evenodd');
+  paint();
+  g.restore();
+}
+function trace(g: Canvas2D, area: Shape): void {
   g.beginPath();
   for (const { points } of cut(area, true)) {
     points.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
     g.closePath();
   }
-  g.fillStyle = hex;
-  g.fill('evenodd');
 }

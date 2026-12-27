@@ -1,0 +1,10 @@
+{
+  "id": "thing.stool",
+  "strokes": [
+    {"path": "M180 300L820 300L850 390L150 390Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M180 300L820 300L850 390L150 390Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M260 400L200 910M740 400L800 910M235 640L765 640", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M285 400L225 910M765 400L825 910", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [330, 1000]}
+}
