@@ -45,16 +45,33 @@ export const inField = (who: PersonId, s: S): boolean => s.slices.war.field?.sta
 /** Why, "do not" and "if" have to be explained. That takes longer than a line said in passing. */
 export const isBriefing = (a: Act): boolean => a.say !== null && (a.say.why !== null || a.say.doNot !== null || a.say.ifThen !== null);
 
-/** Whether it answers something that waits, or keeps a word that has a date. Then it never costs a week. */
-export function presses(to: readonly PersonId[], about: readonly Ref[], at: PlaceId, verb: Act['verb'], s: S): boolean {
-  if (openDemands(s).some((d) => (d.at === at && at.includes('/')) || about.includes(d.id) || about.includes(d.about) || (d.who !== null && to.includes(d.who)))) return true;
-  if (verb === 'see' || verb === 'go') return false;
-  const { vows } = s.slices.court, me = leaderOf(s);
-  for (const id in vows) {
-    const v = vows[id as keyof typeof vows]!;
-    if (v.state !== 'open' || v.due === null || v.by !== me) continue;
-    if ((v.words.about !== null && about.includes(v.words.about)) || v.to.some((x) => to.includes(x))) return true;
-  }
-  return false;
+/** Whatever waits for the leader or has a date by their own word. An act about one of these never costs a week. */
+export interface Pressing { about: Set<Ref>; people: Set<PersonId>; spots: Set<PlaceId>; promised: Set<Ref>; toWhom: Set<PersonId> }
+/** Worked out once for a whole View, and only if somebody asks. */
+export function pressing(s: S): () => Pressing {
+  let found: Pressing | null = null;
+  return () => {
+    if (found) return found;
+    found = { about: new Set(), people: new Set(), spots: new Set(), promised: new Set(), toWhom: new Set() };
+    for (const d of openDemands(s)) {
+      found.about.add(d.id).add(d.about);
+      if (d.who !== null) found.people.add(d.who);
+      if (d.at !== null && d.at.includes('/')) found.spots.add(d.at);
+    }
+    const { vows } = s.slices.court, me = leaderOf(s);
+    for (const id in vows) {
+      const v = vows[id as keyof typeof vows]!;
+      if (v.state !== 'open' || v.due === null || v.by !== me) continue;
+      if (v.words.about !== null) found.promised.add(v.words.about);
+      for (const p of v.to) found.toWhom.add(p);
+    }
+    return found;
+  };
+}
+/** Whether it answers something that waits, or keeps a word that has a date. */
+export function presses(to: readonly PersonId[], about: readonly Ref[], at: PlaceId, verb: Act['verb'], now: Pressing): boolean {
+  if (now.spots.has(at) || about.some((x) => now.about.has(x)) || to.some((x) => now.people.has(x))) return true;
+  // A visit or a ride alone keeps no word.
+  return verb !== 'see' && verb !== 'go' && (about.some((x) => now.promised.has(x)) || to.some((x) => now.toWhom.has(x)));
 }
 export const isToday = (at: Minute, now: Minute): boolean => Math.floor(at / DAY) === Math.floor(now / DAY);

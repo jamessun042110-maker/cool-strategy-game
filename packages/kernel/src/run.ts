@@ -382,7 +382,8 @@ export function machine(r: Rules, s: State) {
       settle();
       if (!ok) return over(act);
     }
-    t.gear = gearNow(s);
+    let dates = datesOf(s);
+    t.gear = gearNow(s, dates);
 
     for (;;) {
       const doing = body.doing, end = doing && (doing.act.verb === 'wait' || doing.act.verb === 'see') ? doing.ends : null;
@@ -392,9 +393,11 @@ export function machine(r: Rules, s: State) {
         woke = false;
         pass(next);
       }
-      t.gear = gearNow(s);
+      t.gear = gearNow(s, dates);
+      const quiet = t.queue.every((q, n) => q.at > t.now || (n === 0 && 'due' in q.what && q.what.due.what === 'sky.watch'));
       thisVeryMinute();
-      t.gear = gearNow(s);
+      if (!quiet) dates = datesOf(s);
+      t.gear = gearNow(s, dates);
 
       const meeting = meetingOf(who, s);
       visit ||= meeting?.opened === true;
@@ -447,23 +450,27 @@ function namesIn(f: Fact): Set<Ref> {
   return found;
 }
 
-/** How fast time may go. It follows from the state alone, so nobody has to remember it. */
-export function gearNow(s: State): State['slices']['time']['gear'] {
-  const { now, bodies } = s.slices.time, me = leaderOf(s), power = headOf(me, s)?.id ?? null, body = bodies[me];
+/** Dates that others have set: what closes a demand, and what somebody outside the household gave their word for. */
+function datesOf(s: State): Minute[] {
+  const me = leaderOf(s), { people, vows } = s.slices.court, home = people[me]?.home, dates = openDemands(s).map((d) => d.closes);
+  for (const id in vows) {
+    const v = vows[id as keyof typeof vows]!;
+    if (v.state === 'open' && v.due !== null && v.by !== me && v.to.includes(me) && people[v.by]?.home !== home) dates.push(v.due);
+  }
+  return dates.sort((a, b) => a - b);
+}
+/** How fast time may go. It follows from the state alone, so nobody has to remember it. `dates` saves work if they are known already. */
+export function gearNow(s: State, dates = datesOf(s)): State['slices']['time']['gear'] {
+  const { now, bodies } = s.slices.time, me = leaderOf(s), body = bodies[me];
   if (s.slices.affairs.meeting || s.slices.war.field?.standards.some((x) => x.who === me)) return 'breath';
-  if (now < FIRST_DAY_OVER) return 'watch';
-  const open = openDemands(s);
-  if (open.some((d) => d.opens > now - WATCH) || s.slices.affairs.waiting.length > 0) return 'watch';
+  if (now < FIRST_DAY_OVER || s.slices.affairs.waiting.length > 0) return 'watch';
+  if (openDemands(s).some((d) => d.opens > now - WATCH)) return 'watch';
   if (body && typeof body.at !== 'string' && (body.doing?.act.say?.means.bands.length ?? 0) > 0) return 'watch';
-  // Dates that others have set: what closes a demand, and what somebody outside the household gave their word for.
-  const home = s.slices.court.people[me]?.home, dates = open.map((d) => d.closes);
-  for (const v of Object.values(s.slices.court.vows))
-    if (v.state === 'open' && v.due !== null && v.by !== me && v.to.includes(me) && s.slices.court.people[v.by]?.home !== home) dates.push(v.due);
-  const near = dates.filter((x) => x >= now).sort((a, b) => a - b);
-  if (near[0] !== undefined && near[1] !== undefined && near[0] <= now + 3 * DAY && near[1] - near[0] <= 3 * DAY) return 'watch';
-  for (const h of s.slices.court.heard[me] ?? []) {
-    if (h.at <= now - 10 * DAY) continue;
-    const f = s.facts[h.fact];
+  const i = dates.findIndex((x) => x >= now), first = dates[i], second = dates[i + 1];
+  if (i >= 0 && first !== undefined && second !== undefined && first <= now + 3 * DAY && second - first <= 3 * DAY) return 'watch';
+  const heard = s.slices.court.heard[me] ?? [], power = headOf(me, s)?.id ?? null;
+  for (let n = heard.length - 1; n >= 0 && heard[n]!.at > now - 10 * DAY; n--) {
+    const f = s.facts[heard[n]!.fact];
     if (f?.kind === 'place.left' && f.data.from !== null && f.data.from === power) return 'watch';
   }
   return 'run';
