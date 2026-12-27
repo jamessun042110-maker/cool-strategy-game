@@ -24,12 +24,16 @@ const NEAR: ReadonlySet<FactKind> = new Set<FactKind>([
 const OPENLY: ReadonlySet<Aim> = new Set<Aim>(['take', 'collect', 'bring', 'govern', 'hold', 'open', 'burn', 'raid']);
 const isDeed = (f: Fact, s: S): boolean => (f.kind === 'order.done' || f.kind === 'order.bent') && OPENLY.has(f.data.aim) && !f.cause.some((x) => s.facts[x]?.kind === 'order.given');
 /** What the ruler of a place wants to know the day it happens there. */
-const URGENT: ReadonlySet<FactKind> = new Set<FactKind>(['raid.done', 'gate.opened', 'place.burned', 'enemy-in-sight', 'starved', 'fire', 'place.split', 'siege.set']);
-/** Whoever holds a place or speaks for it sends word to the ruler it answers to, unless they gain by saying nothing. */
+const URGENT: ReadonlySet<FactKind> = new Set<FactKind>(['raid.done', 'gate.opened', 'place.burned', 'enemy-in-sight', 'starved', 'fire', 'place.split', 'siege.set', 'store.short', 'person.taken', 'field.lost']);
+/** What somebody may come for without having been sent by that ruler. */
+const UNASKED: ReadonlySet<string> = new Set<Aim>([...OPENLY, 'chase', 'cross', 'win-over', 'find-out']);
+/** Whoever holds a place, speaks for it or counts for something there sends word to the ruler it answers to, unless they gain by saying nothing. */
 export function writesHome(f: Fact, c: C, n: Numbers): Out {
-  const s = c.s, at = f.where && s.slices.land.places[base(f.where)], power = at && at.answersTo ? s.slices.rivals.powers[at.answersTo] : undefined, ruler = power?.head;
-  if (!at || !power || !ruler || f.seenBy.includes(ruler) || (!URGENT.has(f.kind) && !isDeed(f, s)) || (f.by !== null && powerOf(f.by, s) === power.id)) return nothing(c);
-  const by = [at.holder, at.voice].find((x): x is PersonId => x !== null && x !== ruler && f.seenBy.includes(x) && placeOf(x, s) === base(f.where!) && !gains(x, f, ruler, s));
+  const s = c.s, at = f.where && base(f.where), p = at ? s.slices.land.places[at] : undefined, ruler = p?.answersTo ? s.slices.rivals.powers[p.answersTo]?.head : null;
+  if (!p || !ruler || f.by === ruler || f.seenBy.includes(ruler)) return nothing(c);
+  const does = f.kind === 'order.done' || f.kind === 'order.bent' || f.kind === 'came';
+  if (does ? !UNASKED.has(f.act?.say?.aim ?? '') || f.cause.some((x) => { const o = s.facts[x]; return o?.kind === 'order.given' && o.by === ruler; }) : !URGENT.has(f.kind)) return nothing(c);
+  const by = once([p.holder, p.voice, ...present(p.id, s).filter((x) => ofWeight(x, s))]).find((x): x is PersonId => x !== null && x !== f.by && x !== ruler && placeOf(x, s) === p.id && lastHeard(x, f.id, s) !== null && !gains(x, f, ruler, s));
   return by ? reports(c, n, by, ruler, [f.id]) : nothing(c);
 }
 
