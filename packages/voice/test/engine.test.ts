@@ -26,9 +26,14 @@ describe('from a fact to a line', () => {
   it('joins an answer and its reason, and says what the oath was', () => {
     const lines = [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', '{deed}. Where are they?')];
     const { text, said, why } = when([oath, refusal()], lines);
-    expect(text).toEqual(['Not the gate. You gave me your word that Cold Kitchen gets forty sacks. Where are they?']);
+    expect(text).toEqual(['Not the gate. You gave me your word that Cold Kitchen would get forty sacks. Where are they?']);
     expect(said[0]!.key).toMatch(/^answer\.refuses\.open#\w+\+because\.owed\.R3#\w+$/);
     expect(why).toEqual([undefined]);
+  });
+  it('lets one line hold both the answer and its reason', () => {
+    const lines = [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You swore.'), line('answer.refuses', 'You said that {word}. So no.', { reason: 'owed' })];
+    expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
+    expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
   it('gives no reason to somebody it is kept from', () => {
     const s = world(oath, refusal()), k = kit([...WORDS, line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You swore.')]), voice = make(k);
@@ -37,7 +42,7 @@ describe('from a fact to a line', () => {
     expect(voice.api.text(s.slices.voice.said[0]!, s)).toBe('Not the gate.');
   });
   it('makes a yes that means little sound like any other', () => {
-    const yes = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], [line(`answer.${does}.open`, 'It will be open.'), line('because.owed.R3', 'You swore.')]);
+    const yes = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], [line('answer.as-you-would.open', 'It will be open.'), line('because.owed.R3', 'You swore.')]);
     for (const does of ['as-you-would', 'says-yes-does-little']) {
       const { see, said } = yes(does);
       expect([see[0]!.text, see[0]!.because, said[0]!.because, Object.keys(said[0]!.slots)]).toEqual(['It will be open.', undefined, null, []]);
