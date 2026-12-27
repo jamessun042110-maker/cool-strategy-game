@@ -1,7 +1,7 @@
 [
   {"key":"caption.loan.flat","text":"THE TALLY WAS CUT WITH THE BREAD KNIFE.","when":{},"slots":[]},
   {"key":"caption.loan.flat","text":"{a} GAVE THE PROMISE AND WAS GIVEN BEER.","when":{},"slots":["a"]},
-  {"key":"caption.loan.flat","text":"{n}, AND {a} SAID IT TWICE.","when":{},"slots":["n","a"]},
+  {"key":"caption.loan.flat","text":"{a} SAID {n} SACKS, TWICE.","when":{},"slots":["n","a"]},
   {"key":"caption.loan.flat.winter","text":"{a} PROMISED IT WITH BOTH MITTENS ON.","when":{},"slots":["a"]},
   {"key":"caption.loan.flat.yours","text":"{b} PUT THE STICK WITH THE OTHER STICKS.","when":{},"slots":["b"]},
   {"key":"caption.loan.flat.again","text":"ONE MORE STICK WITH {a}'S MARK ON IT.","when":{},"slots":["a"]},
@@ -11,5 +11,5 @@
   {"key":"caption.loan.sour","text":"FOR NOW {b} HAS A STICK.","when":{},"slots":["b"]},
   {"key":"caption.loan.sour","text":"{a} DID NOT LOOK IN THE PIT FIRST.","when":{},"slots":["a"]},
   {"key":"caption.loan.sour","text":"{a} DID NOT TELL THE ONES WHO WILL CARRY IT.","when":{},"slots":["a"]},
-  {"key":"caption.loan.sour","text":"{a} SAID {n} AND NOT HOW LARGE.","when":{},"slots":["a","n"]}
+  {"key":"caption.loan.sour","text":"{a} SAID {n} SACKS. WHAT SIZE?","when":{},"slots":["a","n"]}
 ]

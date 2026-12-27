@@ -1,7 +1,7 @@
 [
   {"key":"caption.return.flat","text":"THE TALLY STICK WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.return.flat","text":"TWO WOMEN HAD BET AGAINST {a}.","when":{},"slots":["a"]},
-  {"key":"caption.return.flat","text":"{n} OWED AND {n} BROUGHT.","when":{},"slots":["n"]},
+  {"key":"caption.return.flat","text":"{n} SACKS OWED, {n} BROUGHT.","when":{},"slots":["n"]},
   {"key":"caption.return.flat","text":"{a} PAID THE WHOLE OF IT IN {month}.","when":{},"slots":["a","month"]},
   {"key":"caption.return.flat.harvest","text":"IT CAME WHILE EVERYBODY WAS IN THE FIELDS.","when":{},"slots":[]},
   {"key":"caption.return.flat.again","text":"{a} CAME WITH THE WHOLE OF IT, AS BEFORE.","when":{},"slots":["a"]},
