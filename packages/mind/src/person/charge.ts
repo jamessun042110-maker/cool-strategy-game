@@ -210,7 +210,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     case 'see': case 'go': {
       const look = !!say && (say.aim === 'find-out' || say.aim === 'count') || act.about === 's:grain' || act.about === 's:silver' || (isPlace(act.about) && /\/(?:store|work|book)/.test(act.about));
-      if (to[0]) put(['R', 1], 1, 'gave', [to[0]]);
+      if (to[0] && (act.by !== leaderOf(s) || s.slices.time.evening <= s.slices.time.now)) put(['R', 1], 1, 'gave', [to[0]]);
       if (look) put(['L', 1], 1, 'pressed', answers(say?.about ?? act.about ?? act.at, s).filter((who) => who !== act.by), ready('inspected'));
       if (verb === 'see' && act.venue === 'table') put(['S', -1], 1, 'gave', to);
       break;
