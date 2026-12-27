@@ -17,9 +17,9 @@
     [97, 12, 46, 6, 2],
     [99, 3, 26, 2, 2]
   ],
-  "eye": {"x": 41, "wide": 16.5, "up": 9, "down": 5.5, "tilt": 1.2, "socket": 6},
-  "brow": {"y": -20, "arch": 6, "thick": 5.5, "ridge": 2, "from": 20, "to": 60},
-  "nose": {"top": -3, "dip": 2, "tip": 30, "base": 39, "out": 18, "bridge": 12, "wide": 13, "wings": 17, "ball": 2},
+  "eye": {"x": 38, "wide": 16.5, "up": 9, "down": 5.5, "tilt": 1.2, "socket": 6},
+  "brow": {"y": -20, "arch": 6, "thick": 5.5, "ridge": 2, "from": 18, "to": 57},
+  "nose": {"top": -5, "dip": 4, "tip": 30, "base": 39, "out": 22, "bridge": 9.5, "wide": 13, "wings": 17, "ball": 2},
   "mouth": {"wide": 27, "upper": 6, "lower": 7.5},
   "cheek": {"x": 52, "out": 3, "hollow": 1},
   "ear": {"off": 22}

@@ -6,14 +6,14 @@ The country is invented and about two thousand years old: iron, oxen, oars, wool
 
 **The test:** would a stranger who hears the line, or sees the picture, stop at it? This page is not an examination in history. Where the truth would make a stranger stop, the truth is left out, and the table further down says so.
 
-To try a line on the list that the gate reads: `node /mnt/project-files/build/taste/try.mjs "your line"`.
+To try a line on the list that the gate reads: `npm run taste -- "your line"`.
 
 ## The list
 
 | | Exists | Does not exist |
 |---|---|---|
 | **Work** | iron tools, nails, locks and padlocks, a key that is an iron bar with a hook or a T at its end; shears of one bent piece; scythes, sickles, a plough with one handle behind two oxen; a hand mill in every house; the water mill, new, few, and talked about; spindles, upright looms; beam scales, barrels, jars, baskets, sacks | clocks and anything that is wound up, scissors with a pivot, spinning wheels, windmills, pumps, wheelbarrows, machines |
-| **Houses** | timber, clay, some stone; long and low, thatched, people at one end and beasts at the other; a hearth in the middle of the floor, and the smoke goes out through the thatch or an opening under the gable (a tent has a hole); shutters; oil and tallow lamps, torches, pine splinters; benches, stools, chests, one good seat; a cellar, a pit or a store on posts; a well with a bucket on a rope | castles, chimneys, stoves, fireplaces, glass in a window, shops with a counter, streets named after guilds |
+| **Houses** | timber, clay, some stone; long and low, thatched, people at one end and beasts at the other; a hearth in the middle of the floor, and the smoke goes out through the thatch or an opening under the gable (a tent has a hole); shutters; oil lamps, tallow candles, torches, pine splinters; benches, stools, chests, one good seat; a cellar, a pit or a store on posts; a well with a bucket on a rope | castles, chimneys, stoves, fireplaces, glass in a window, shops with a counter, streets named after guilds |
 | **Strangers** | are guests of a house and sleep on its bench. Whoever sells beer sells it at the market or from her door | inns, taverns, innkeepers |
 | **Clothes** | felt, wool, linen, leather, fur; tunics, cloaks, belted coats, mantles, trousers for riders, aprons, belts, sprung pins and toggles, boots, bare feet; hoods, round or folded over at the crown, dyed, grey or brown, with the face free; dyes from madder, woad, weld and walnut | buttons, shirts, jackets, caps, hats, pockets, spectacles, anything knitted, lace, velvet. Silk and cotton are rumours from far away |
 | **Food** | barley, wheat, millet, rye and oats on thin soil, broad beans, peas, lentils, cabbage, turnips, onions, apples, pears, plums, nuts, berries, honey, bread, milk, butter, cheese, eggs, cattle, sheep, goats, pigs, hens, geese, hares, fish fresh and salt, eels, sour beer, mead, wine from far away | potatoes, maize, tomatoes, pumpkins, peppers, beans that climb up poles, sugar, tea, coffee, chocolate, tobacco, spirits, hops in the beer, lemons, rice, rabbits, turkeys |

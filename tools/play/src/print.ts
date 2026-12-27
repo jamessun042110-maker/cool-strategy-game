@@ -4,9 +4,12 @@ import type { Control, Region, Row, Survey } from './survey.ts';
 const WIDE = 110;
 const LONG = 1500;
 
+/** What somebody at the screen would call it. */
+export const called = (c: Control): string => c.shows ?? c.name;
+/** The same at the end of a sentence. */
+export const full = (c: Control): string => (/[.!?…]$/.test(called(c)) ? called(c) : `${called(c)}.`);
 export function said(c: Control): string {
-  let text = `[${c.n}] ${c.name}`;
-  if (c.shows) text += ` (it says "${c.shows}")`;
+  let text = `[${c.n}] ${called(c)}`;
   if (c.kind === 'field') text += c.value ? `: "${c.value}"` : ': empty field';
   if (c.kind === 'choice') text += `: ${c.value || 'nothing chosen'} (of ${c.options.join(' / ')})`;
   if (c.kind === 'file') text += ': takes a file';
@@ -53,9 +56,9 @@ export function page(s: Survey, only?: string): string {
   const wanted = only?.trim().toLowerCase();
   let regions = s.regions;
   if (wanted) {
-    const called = (f: (name: string) => boolean) => s.regions.filter((r) => [...r.within, r.name].some((n) => n !== '' && f(n.toLowerCase())));
-    regions = called((n) => n === wanted);
-    if (regions.length === 0) regions = called((n) => n.includes(wanted));
+    const under = (f: (name: string) => boolean) => s.regions.filter((r) => [...r.within, r.name].some((n) => n !== '' && f(n.toLowerCase())));
+    regions = under((n) => n === wanted);
+    if (regions.length === 0) regions = under((n) => n.includes(wanted));
     if (regions.length === 0) {
       const names = [...new Set(s.regions.map((r) => r.name).filter(Boolean))];
       return `Nothing here is called "${only}". ${names.length > 0 ? `There is: ${names.join(', ')}.` : 'No part of the page has a name.'}`;
@@ -78,7 +81,7 @@ function block(name: string, rows: Row[]): string {
 const place = (g: Region) => [...g.within, g.name].join('/');
 /** The same line, whatever number a control has, and wherever somebody has scrolled to. */
 const key = (g: Region, r: Row) => `${place(g)}|${r.heading ? '#' : ''}${r.parts.map((p) => (typeof p === 'string' ? p
-  : `<${[p.name, p.shows ?? '', p.value ?? '', p.options.join('/'), p.is.filter((x) => !/^(?:further|to the side)/.test(x)).join()].join('|')}>`)).join('')}`;
+  : `<${[called(p), p.value ?? '', p.options.join('/'), p.is.filter((x) => !/^(?:further|to the side)/.test(x)).join()].join('|')}>`)).join('')}`;
 
 export interface Change {
   came: Region[];
@@ -133,7 +136,7 @@ export function changed(c: Change): string {
   show('In another order now:', c.order, MOST);
   if (c.drawn) out.push(out.length > 0 ? 'The drawing changed too.' : 'No words changed, but the drawing did. ./play look shows it.');
   if (out.length === 0) out.push('Nothing on the page changed.');
-  if (c.numbers.length > 0) out.push(`Other numbers now: ${c.numbers.slice(0, 20).map((x) => `[${x.c.n}] ${x.c.name} (was ${x.was})`).join('   ')}${c.numbers.length > 20 ? '   and more, ./play read shows them' : ''}`);
+  if (c.numbers.length > 0) out.push(`Other numbers now: ${c.numbers.slice(0, 20).map((x) => `[${x.c.n}] ${called(x.c)} (was ${x.was})`).join('   ')}${c.numbers.length > 20 ? '   and more, ./play read shows them' : ''}`);
   return out.join('\n');
 }
 export function focus(s: Survey): string {
