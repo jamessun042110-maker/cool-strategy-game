@@ -10,7 +10,7 @@
  *
  * What it found stands in the shared folder, in main/state.json. It ends with 0 if main is green, 3 if it is red, 2 if it could not look.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { git, options, run as anywhere, shared } from './lib.mjs';
@@ -26,6 +26,7 @@ if (!existsSync(copy) && anywhere('git', ['clone', '--quiet', git('remote', 'get
 let state = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { green: null, looked: null, red: null };
 if (typeof o.since === 'string') state = { ...state, looked: o.since, green: o.since };
 let misses = 0;
+const BROKE_OFF = 'the gate broke off';
 
 for (;;) {
   if (here('fetch', '--quiet', 'origin', 'main') === null) {
@@ -58,6 +59,14 @@ function look(main) {
   }
   at(main);
   const r = run('node', ['tools/gate.mjs', '--team=harbour', '--base=origin/main']);
+  // A test that fails once and not a second time is no reason to undo somebody's work, but it is written down, because it will cost somebody else a round.
+  const shaky = r.code === 0 ? [] : refused(r.out), broken = r.out;
+  if (shaky.length > 0 && shaky[0] !== BROKE_OFF) Object.assign(r, run('node', ['tools/gate.mjs', '--team=harbour', '--base=origin/main', `--only=${shaky.join(',')}`]));
+  if (r.code === 0 && shaky.length > 0) {
+    const say = `${new Date().toISOString().slice(0, 16)}Z ${main.slice(0, 9)} ${shaky.join(', ')}: refused once, fine the second time\n${trouble(broken)}\n`;
+    appendFileSync(path.join(shared, 'main/shaky.txt'), say);
+    console.log(`SHAKY ${say}`);
+  }
   const seconds = Math.round((Date.now() - from) / 1000);
   if (r.code !== 0) red.push({ ...culprit(merges, refused(r.out)), checks: refused(r.out), out: r.out + r.err });
   const now = new Date().toISOString();
@@ -67,7 +76,11 @@ function look(main) {
   mkdirSync(path.dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(state, null, 2)}\n`);
   if (red.length === 0) console.log(`${now.slice(11, 16)} green ${main.slice(0, 9)}, ${merges.length} new, ${seconds} s: ${merges.map((m) => here('log', '-1', '--format=%s', m)).join(' | ')}`);
-  for (const w of red) console.log(`RED ${w.merge.slice(0, 9)} ${w.says}\n  refused: ${w.checks.join(', ')}\n${w.out.split('\n').filter((l) => !/^ok /.test(l)).slice(0, 40).map((l) => `    ${l}`).join('\n')}`);
+  for (const w of red) console.log(`RED ${w.merge.slice(0, 9)} ${w.says}\n  refused: ${w.checks.join(', ')}\n${trouble(w.out)}`);
+}
+/** What the refused checks say. The list of tests that ran is not part of it. */
+function trouble(out) {
+  return out.split('\n').filter((l) => l.trim() && !/^ok |^\s*\[\d+\/\d+\]/.test(l)).slice(0, 40).map((l) => `    ${l}`).join('\n');
 }
 /** The first merge after the last green one at which the same thing is refused. */
 function culprit(merges, checks) {
@@ -88,7 +101,7 @@ function at(commit) {
 }
 function refused(out) {
   const found = [...out.matchAll(/^REFUSED\s+(.+?)\s+[\d.]+ s$/gm)].map((m) => m[1]);
-  return found.length > 0 ? found : ['the gate broke off'];
+  return found.length > 0 ? found : [BROKE_OFF];
 }
 function stop(why) {
   console.error(`watch: ${why}`);

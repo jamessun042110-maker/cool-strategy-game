@@ -16,7 +16,7 @@ Regions never move. One with nothing in it yet is bare oak without a frame.
 | Region | 1440 x 900 (x, y, width, height) | 1280 x 720 | Reads from `View` |
 |---|---|---|---|
 | **Table**, seven seats | 64, 0, 1256, 248. Seat 170 wide | 56, 0, 1120, 196. Seat 152 | `table`. `null` is an empty stool |
-| **Lamp** | 1320, 0, 120, 248 | 1176, 0, 104, 196 | `now`, `gear`: four levels by day, a low flame with two levels at night, a small steady one in a quiet week |
+| **Lamp** | 1320, 0, 120, 248 | 1176, 0, 104, 196 | `now`, `gear`, `evening` (when the next free evening begins, null if it is free now; Keel adds it to `View`): four levels by day, a low flame with two levels at night, a small steady one in a quiet week |
 | **Tallies**, three sticks | 0, 248, 64, 440 | 0, 196, 56, 356 | `stocks` |
 | **Map** | 64, 248, 1256, 440 | 56, 196, 1120, 356 | `places`, `roads`, `bands`, `matters`, and `at` for your own mark |
 | **Leaf**, over the map's right side | 900, 248, 420, 440 | 796, 196, 380, 356 | whatever was opened |
@@ -49,7 +49,7 @@ Regions never move. One with nothing in it yet is bare oak without a frame.
 | `close` | meeting, venue `table` | table row, hem and tallies gone. One face, 420 px (360 at 720), bareheaded, other clothes. At a supper the others sit beside it at 170. Somebody who hardly knows you begins as in the hall, and you see the change |
 | `road` | meeting, venue `road` | as `close`, outdoors. The weather stands in words |
 | `letter` | meeting, venue `letter` | the words, who wrote them, the day written and the day it came. No face. *Answer, Put it down* |
-| `run` | *Let time run*, a journey, or an act that takes a quiet week | the map alone moves, six days a second, and one day a second for two days after a line that nobody speaks is sewn under *Meanwhile*. *Stop* has the focus |
+| `run` | *Let time run*, a journey, or an act that takes a quiet week | the map alone moves, six days a second, and one day a second for two days after a line that nobody speaks is sewn under *Meanwhile*. After *Let time run*, *Stop* has the focus. A journey and a quiet week show no *Stop* |
 | `woken` | `view.woken` is set | `hall` with the doorkeeper, the news, the day it came, *Let me sleep* |
 | `midwinter` | `view.pause` is set | accounts read by whoever counted, open promises, who came and who went. *Go on*, or *Put out the lamp*, which returns to `title` |
 | `muster` | `scene.kind` is `muster` | standards in a row, men as claims, a gap and a name for each who is missing |
@@ -170,7 +170,7 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 
 - *Leave it* sends no act. It folds the mark and says "The cook is nearest. Nobody has told her anything." Sending word why is an act, offered there and for three days after.
 - *Go* on a mark in your own town is a `see` at that spot: "This will take half the night." The matter does not close while you are in that meeting.
-- **A life is told by a person.** A line under *Meanwhile* that is about somebody's life (`person.died`, `starved`, or somebody wounded, taken or born) does not stand at the edge. Whoever brings it stands at the door and says it, one sentence, and the map waits for the next click. The line stays under *Meanwhile* afterwards. One in a night and one in a day at most: if there are more, the nearest to you is told, and the others are lines. What is about a thing stays a line. This holds for the whole reign.
+- **A life is told by a person.** A line under *Meanwhile* that is about somebody's life (`person.died`, `starved`, or somebody wounded, taken or born) does not stand at the edge. Whoever brings it stands at the door and says it, one sentence, and the map waits for the next click. This alone ends no run: after the click it goes on from the same day. The line stays under *Meanwhile* afterwards. One in a night and one in a day at most: if there are more, the nearest to you is told, and the others are lines. What is about a thing stays a line. This holds for the whole reign.
 - A player who goes nowhere meets steps 6 and 7 at dawn. While Nessit is away her lines stop, and a peg says when she is expected.
 - Step 16 is certain only in the first reign played in this browser (`Setup.first`). The browser also keeps `Setup.lastNight`, so no demand comes twice running.
 
@@ -206,7 +206,7 @@ An element appears in its final place when its View field first holds something,
 | Entered by (plan) | What appears |
 |---|---|
 | First night | map, marks, lamp, strip, sentence with few parts |
-| First weeks | door, *Let time run*, the quiet week's one evening, *People*. Seats, each once you have met whoever holds it: five belong to the old household, and Nessit's is the first. *What was said*, with the first vow. Bridles, with the first letter sent |
+| First weeks | door, *Let time run*, the week's one evening, *People*. Seats, each once you have met whoever holds it: five belong to the old household, and Nessit's is the first. *What was said*, with the first vow. Bridles, with the first letter sent |
 | First season | tallies as they are counted, moving seats, *Show this to the table*, guess, *What you began*. Notebook, once two others have described somebody. A nearby town changes its ruler, and somebody who was there says why |
 | First year | muster, eve, field. *If* and bands among the parts, with the first eve. Lifting a corner, with the first midwinter |
 | Years 2 to 4 | a second place's holder |

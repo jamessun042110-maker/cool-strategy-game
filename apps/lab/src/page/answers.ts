@@ -1,13 +1,16 @@
 /** What the reader of the Lab thinks of what they saw. It stays in their browser until they copy it. */
 import type { Code } from '@holds/contracts';
 import type { Met, Scene } from '../scenes.ts';
-import { answer, posture, taken } from '../words.ts';
+import { shown } from '../words.ts';
 
 export interface Answer { code: Code; scene: string; rings: 'true' | 'false' | null; remark: string; seen: string }
 export type Answers = Record<string, Answer>;
 export const keyOf = (code: Code, scene: Scene): string => `${code} ${scene.id}`;
 /** What stood on the page when they judged it, because the rules will have changed when somebody reads it. */
-export const seen = (m: Met): string => [posture(m.bearing), taken(m.reading), m.decision && answer(m.decision), m.says && `"${m.says}"`].filter(Boolean).join(' ');
+export function seen(m: Met): string {
+  const { holds, does, says } = shown(m);
+  return [holds, does, says].filter(Boolean).join(' ');
+}
 
 const SHELF = 'holds-lab-answers';
 export function kept(): Answers {
