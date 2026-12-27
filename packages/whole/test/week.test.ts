@@ -20,21 +20,21 @@ describe('the evening', () => {
     expect(r.form('see', (f) => f.venue === 'table').evening).toBe(true);
     const one = someone(r), two = someone(r, [one]);
     r.do('see', { to: [one, two], venue: 'table' });
-    expect([met(r).data.evening, met(r).who[0]]).toEqual([true, one]);
+    expect([met(r).data!.evening, met(r).who[0]]).toEqual([true, one]);
     expect(r.view.evening).toBe(from + WEEK);
     r.wait();
     // Another visit is allowed, but it is business.
     const again = r.form('see', (f) => f.venue === 'table');
     expect([again.evening, again.blocked]).toEqual([undefined, undefined]);
     r.do('see', { to: [two], venue: 'table' });
-    expect(met(r).data.evening).toBe(false);
+    expect(met(r).data!.evening).toBe(false);
     expect(r.view.evening).toBe(from + WEEK);
   });
   it('is not spent on somebody who waits', () => {
     const r = new Reign(k), who = r.view.door[0]!.who.id;
     expect(r.form('see', (f) => f.to.includes(who)).evening).toBeUndefined();
     r.do('see', { to: [who] });
-    expect(met(r).data.evening).toBe(false);
+    expect(met(r).data!.evening).toBe(false);
     expect(r.view.evening).toBeLessThanOrEqual(r.now);
   });
 });
@@ -44,7 +44,7 @@ describe('the week', () => {
     const r = quiet(), from = r.now;
     expect(r.form('share').costs).toBe(WEEK);
     r.do('see', { to: [someone(r)], venue: 'table' });
-    expect(met(r).data.evening).toBe(true);
+    expect(met(r).data!.evening).toBe(true);
     r.wait(r.now + DAY);
     if (r.view.gear === 'run' && r.now < from + WEEK) expect(r.form('share').blocked?.key).toBe('blocked.evening');
     r.until(from + WEEK);

@@ -389,7 +389,7 @@ export interface FactData {
   /** `word` is what you let them know in time, `toldWhy` the same if it gave a reason. Null: nothing came. */
   'unattended': { demand: FactId; waited: Int; sent: PersonId | null; word: FactId | null; toldWhy: FactId | null };
   /** `evening`: the one evening in seven days that is the leader's own. It belongs to the first in `who`. */
-  'met': { evening: boolean };
+  'met': { evening: boolean } | null;
   'held': { news: FactId };
   'told-late': { news: FactId; heldFor: Minute };
   'place.left': { from: PowerId | null; to: PowerId | null };
