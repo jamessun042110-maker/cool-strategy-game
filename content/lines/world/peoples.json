@@ -19,7 +19,7 @@
   {"key":"funny.river","text":"My cousin gave a coast man a cheese. He thanked her and hung it on a beam scale in front of everybody.","when":{"people":"n:river"},"slots":[]},
   {"key":"funny.river","text":"There's a trader at the landing who says thank you with two stones and a balance.","when":{"people":"n:river"},"slots":[]},
   {"key":"funny.river","text":"She gave him an apple. He told her how many it was short of a dozen.","when":{"people":"n:river"},"slots":[]},
-  {"key":"argue.river.yes","text":"You fed him on the eighth, so it was your oven he burned the barn from, so it's your oven that pays for the roof.","when":{"people":"n:river"},"slots":[]},
+  {"key":"argue.river.yes","text":"You fed him on the eighth, so it was your oven he burned the barn from, and it's your oven that pays for the roof.","when":{"people":"n:river"},"slots":[]},
   {"key":"argue.river.no","text":"If we answer for everybody we've given soup to, we'd better stop cooking. Then see who comes in out of the snow.","when":{"people":"n:river"},"slots":[]},
   {"key":"swear.river","text":"by the crust","when":{"people":"n:river"},"slots":[]},
   {"key":"swear.river","text":"on the last loaf in the house","when":{"people":"n:river"},"slots":[]},

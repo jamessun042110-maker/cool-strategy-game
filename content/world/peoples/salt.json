@@ -7,7 +7,7 @@
     "Comb", "Pitcher", "Shell", "Shuttle", "Candle", "Mallet", "Trough", "Sieve", "Whetstone", "Yoke", "Thimble", "Cradle",
     "Wheel", "Broom", "Tongs", "Razor", "Spindle", "Horn"
   ],
-  "wears": ["high-collar", "knotted-cord"],
+  "wears": ["high-collar-coat", "knotted-cord"],
   "funny": ["funny.salt"],
   "rude": ["rude.salt"],
   "names": [
