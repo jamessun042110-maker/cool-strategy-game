@@ -26,6 +26,8 @@ export interface TakeHow {
   heavy?: boolean;
   /** What an order asks within their own post has been paid for by the post, and so has being told without a reason. */
   usual?: boolean;
+  /** They have heard a threat from the same person within thirty days, and words wear out. */
+  worn?: boolean;
   /** Under sixteen the second letter is silent, and under thirteen the type is. */
   age?: Int;
 }
@@ -51,7 +53,7 @@ export function take(who: PersonId, code: Psyche, charges: readonly Charge[], ve
     let { step, load } = r, next = r.next;
     const again = !fresh(charge.fn), paid = how.usual && on && (charge.mode === 'asked' || charge.act === 'order_bare');
     if (again && step > 0) step = 0;
-    if (paid || (load < 0 && (again || how.heavy))) { load = 0; next = { ...next, load: was.load, eased: was.eased }; }
+    if (paid || (how.worn && load > 0 && charge.act === 'threatened') || (load < 0 && (again || how.heavy))) { load = 0; next = { ...next, load: was.load, eased: was.eased }; }
     return { step, load, next };
   };
 
