@@ -64,6 +64,8 @@ You put it together from parts that you pick, and it reads as one sentence in yo
 
 The other things you can do are sentences too: see, ask, tell, offer, promise, swear, threaten, refuse, appoint, dismiss, seat, judge, share out, say what a thing means, call the men, yield. You may say what is not true.
 
+**They ask you too.** Whoever wants something of you waits for an answer, and yes and no are always there to be said. A yes is your word, and a no may have a reason. If you let them go without either, that is kept like anything else you left alone.
+
 **Undertakings** are the things you start: a bridge, a peace, a town that is not yours yet. Say the wish before somebody and name who is in charge. It moves at most one step a season, and only while somebody carries it and somebody gives for it. You can have three at once.
 
 ## 5. People
@@ -88,7 +90,7 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 
 > force · comfort and food · open feeling · bonds between people · openings and choices · timing and foreboding · work and gain · rule and measure
 
-**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. A no with a reason stings and injures nobody. Whoever sees what they wanted go to somebody else is injured, unless you told them first, alone and why. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
+**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? The answer shows most where it hurts: after a death, when somebody else gets what they wanted, when you give without asking. Whoever brings a mourner the thing that wakes or feeds them is not forgotten. Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. A no with a reason stings and injures nobody. Whoever sees what they wanted go to somebody else is injured, unless you told them first, alone and why. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
 
 **How somebody answers.** Reasons for and against are added up, and each person's code makes one of each count double.
 
