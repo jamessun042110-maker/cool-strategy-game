@@ -137,7 +137,7 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 
 | | Row | Fits when | What it leaves |
 |---|---|---|---|
-| no picture of you yet | `trap` | you ask them to reveal something | one rung down |
+| no picture of you yet | `trap` | you ask them to reveal something, and the question weighs on them (load, or a bad step). Otherwise `sign-of-you`, good | one rung down |
 | | `permission` | you pass over a fault | sentence |
 | better, on them | `weakness` | you gave way to their demand or threat, and they have an `elsewhere` | sentence; their next demand is larger |
 | | `kindness` | visible cost, nothing wanted in the act or in the 30 days before it | `owes`, as large as the largest charge, if that is 2 or 3 |
@@ -163,9 +163,11 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 **The big moments** are where a code has to show. Fresh readers found two people alike just where it hurts: after a death, when somebody else got what they had wanted, when a year's silver was put in their hands. So these moments have rules of their own.
 
 - *What they do.* When somebody they are kin to or `caresFor` has died, when what they `want` is refused or goes to somebody else, and when they get it, `own` (section 8) is called for them once, within three days, and may not return null. After a death, F goes after whoever had a part in it, or stands guard over who is left. S cooks for the whole house. E weeps before everybody and wants them there. R sits with those who are left and speaks to nobody else. I wants to be gone, or to begin something else. T had known it, and says who is next. P works until they drop. L orders the things, the burial, what is owed.
-- *What helps after a death.* Whoever comes within ten days and does or says something in the function of their starter (section 9, the way back) or their hunger takes 3 load off them and leaves `owes` 2 and a good sentence. In the function of their brake it leaves a bad one: well meant. Anything else takes off 1 and leaves `owes` 1, because you came. If they live under your roof, and you were at home and did nothing for ten days, that is `sign-of-you`, with a bad sentence.
+- *Come in their worst days.* A `see` within ten days of a death near them, or while they are ill or at load 7, counts +2 once for that time with the nine types on whom a word alone works (`repair()`): `kindness`, and they move closer. The other seven would rather be busy. With them the same +2 goes to whoever brings something in the function of their starter (section 9, the way back) or their hunger. Something on the brake leaves a bad sentence with anybody: well meant. If they live under your roof, and you were at home and did nothing for ten days, that is `sign-of-you`, with a bad sentence.
 - *What they ask for instead.* Somebody you told first and alone that they will not get it names on the spot what they would settle for. If the card has nothing, their hunger names it: F men or a post, S rest, E a word before everybody, R your promise, I leave to go, T a day, L a rule that holds for all, P silver. If you give it, the good news and the bad cancel out.
-- *A gift is never nothing.* One of size 2 or 3 at your visible cost, with nothing asked, leaves `owes` 1 with anybody. If it touches starter or hunger it is `kindness` as in the table. If it touches brake or eye it is `debt`, and they try to be rid of it.
+- *A gift is the mirror of harm.* One of size 2 or 3 at your visible cost, with nothing asked, is always *better*. How it is taken is their nature (`repair()`): `kindness` with the six types on whom gifts work, `price` with the nine on whom they do nothing, `debt` with ESI.
+- *A true rebuke before others* is an `insult` only where it lands badly. If they know that it is true and the code part is 0 or more, it is `sign-of-you`. About half can take a public word.
+- *Asking somebody to war* brings `fear` for those they dread to lose, if you ask for them too. If the march goes against people who would take them in, `door` is one point Against.
 
 *Mark:* of the 384 codes of the Lab, no more than a third may give the same answer in one of these scenes, taking together the row, the act, what they ask for and the family of the first words.
 
@@ -199,6 +201,7 @@ Section 11 answers an `ask` for a fact they are silent about. The rest goes in t
 | `hurts-loved` | it hurts somebody they care for. The sum cannot exceed 1, or 0 with `fear` | R, S |
 | `others-punished` | they saw somebody punished for the same | T, S |
 | `sentence-bad` | their sentence about you is bad | F, E, L |
+| `door` | it goes against people who would take them in | nothing |
 
 **`presence`** is one more point, never doubled, when two sides face each other in a hall, a yard or at a gate: For if yours has half as many more hands in sight, Against if theirs has. Ten or more whom somebody has brought stay within call, so they count when you take that person aside as well. If somebody this person cares for, trusts or watches stands behind you, that also counts as `trusted-agrees`.
 
