@@ -127,6 +127,8 @@ Vary skin, hair, weight and spacing. Left and right differ by at least 3 per cen
 | `looking-at` | pupils 4 px, head 6° towards `at` | `looking-at-door` | head 14° right, pupils at the edge |
 | `amused` | one mouth corner up 3 px | | |
 
+**Three glances and no more.** Strangers saw a glance at themselves in 28 of 28 cases, at a neighbour in 63 of 64, and past a neighbour in 16 of 76. So a row shows a glance at the leader, one at a neighbour, or one that most of them share, with the one who does not join in. Any other that matters is said in words under the face, "looks at Ulpet", and the sewn line only stands beside such words.
+
 **Six private ones,** for the table and the road: `slumped`, `laughing`, `face-in-hands`, `turned-away`, `moved-closer`, `hands-busy`. [people.md](people.md), section 17, says when each pose is chosen. `looking-at-door` has one meaning, that one breath of patience is left. Each step of `tired` lowers lids 1 px and shoulders 3.
 
 **How a code becomes a body.** Mind chooses through `bearing` and `manner`. Faces draws.
@@ -142,7 +144,7 @@ Vary skin, hair, weight and spacing. Left and right differ by at least 3 per cen
 
 On the road `state` and `tired` outweigh both letters. In state `bare` neither holds: pin undone, public posture gone. Accentuation shows in the hands everywhere: F closes on things, S feels the cloth, E paints the air, R finds a neighbour's sleeve, I turns objects over, T goes still while the eyes find the window, P taps out sums, L lines up crumbs. Draw at least four gestures for each, so none becomes a label.
 
-**Clothes remember** (`Face.wears`): a cloak you gave, the keys of a post, a mourning thread. One day they come without your cloak, and nothing points it out. You are never shown at the table. In the hem you wear saffron and are seen from behind.
+**Clothes remember** (`Face.wears`): a cloak you gave, the keys of a post, a mourning thread. Yellow cuffs mean a post from your own hand, because that is what you know. They go with the post, and never tell who is loyal. One day they come without your cloak, and nothing points it out. You are never shown at the table. In the hem you wear saffron and are seen from behind.
 
 ## 7. The hem
 
