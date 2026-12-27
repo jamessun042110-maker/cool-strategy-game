@@ -55,7 +55,8 @@ export const present = (v: View): PersonId[] => (v.scene.kind !== 'meeting' || v
   && v.people.some((p) => p.who.id === id && p.at?.value === v.at && p.at.how === 'saw' && v.now - p.at.asOf < WATCH) && v.can.some((f) => f.to.includes(id) && f.venue !== 'letter' && f.at === v.at)));
 export function labelOf(v: View, f: Form): string {
   const about = f.about.length === 1 ? nameOf(v, f.about[0]) : null;
-  const who = names(v, f.to, (f.upTo ?? 1) >= f.to.length ? 'and' : 'or');
+  // More than two names are a list, and a list is no title.
+  const who = f.to.length > 2 ? ((f.upTo ?? 1) >= f.to.length ? WHOM.them : WHOM.any) : names(v, f.to, (f.upTo ?? 1) >= f.to.length ? 'and' : 'or');
   if (v.woken?.by === null && f.verb === 'see') return DARK.open;
   if (v.woken?.by === null && f.verb === 'ask') return DARK.ask;
   if (f.verb === 'wait') {

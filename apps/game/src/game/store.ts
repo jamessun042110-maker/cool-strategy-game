@@ -1,6 +1,6 @@
 /** The page as one object, and everything that can change it. Components read it with `usePage` and call the functions below. */
 import { useSyncExternalStore } from 'react';
-import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
+import type { Act, Line, Minute, PersonId, Ref, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
 import { baseOf, broughtBy, isKey, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
@@ -213,7 +213,7 @@ function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
   set({
     phase: 'playing', kind, view: t.view, last, ledger: t.ledger, hash: t.hash, base, read, doing: page.doing, elsewhere: false,
     broken: empty && kind === 'rules' ? 'empty' : null,
-    leaf: base === page.base && page.phase === 'playing' && !onlyReport(base) ? then : null,
+    leaf: (base === page.base || (base === 'map' && then?.kind === 'person')) && page.phase === 'playing' && !onlyReport(base) ? then : null,
     sent: page.sent.filter((s) => s.startsWith(`${t.view.now}|`)),
     news: last ? fresh(last, t.view) : [],
   });
@@ -251,8 +251,12 @@ function enter(v: View): void {
 // ------------------------------------------------------------------ leaves
 
 let opener: HTMLElement | null = null;
+/** An open sentence takes what is pointed at, and says whether it had a place for it. */
+let pointing: ((r: Ref) => boolean) | null = null;
+export function takesPointing(take: (r: Ref) => boolean): () => void { pointing = take; return () => { if (pointing === take) pointing = null; }; }
 export function openLeaf(leaf: Leaf): void {
   if (onlyReport(page.base) && leaf.kind !== 'report') return;
+  if ((leaf.kind === 'person' || leaf.kind === 'place' || leaf.kind === 'matter') && pointing?.(leaf.id)) return;
   if (!page.leaf) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   set({ leaf });
 }

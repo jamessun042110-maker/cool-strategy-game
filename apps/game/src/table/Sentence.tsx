@@ -4,7 +4,7 @@ import type { Aim, Form, Goal, PersonId, PhrasePart, Phrased, PlaceId, Ref, Stoc
 import {
   PIECES, TELL_ME, begin, byWhens, clear, explained, findForm, isOpen, keyOf, lacks, mayStayOpen, mend, notsFor, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, type Piece,
 } from '../game/draft.ts';
-import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, useDesk, usePage, useView } from '../game/store.ts';
+import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, takesPointing, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
 import { aimOf, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
@@ -50,6 +50,13 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     setOpen(must && must !== p ? must : null);
     back(p);
   };
+  // A face, a place or a notice that is pressed while the sentence is open goes into it.
+  useEffect(() => takesPointing((r) => {
+    const at = open && takes(form, open, r) ? open : (['to', 'about', 'at'] as const).find((p) => takes(form, p, r));
+    if (!at) return false;
+    pick(at, at === 'to' ? { ...d, to: [r as PersonId] } : at === 'at' ? { ...d, parts: { ...d.parts, at: r as PlaceId } } : { ...d, about: r });
+    return true;
+  }));
   useEffect(() => {
     if (!focusList.current || !list.current) return;
     focusList.current = false;
@@ -73,9 +80,9 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   const deed = form.venue === 'letter' ? SEND_IT : COMMITS[form.verb](form.seenBy.length);
 
   return (
-    <LeafSheet heading={labelOf(v, form)} wide={!broad ? undefined : open ? 'two' : 'one'} close={null} footer={(
+    <LeafSheet heading={labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} wide={!broad ? undefined : open ? 'two' : 'one'} close={null} footer={(
       <>
-        <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || must !== null || !!form.blocked} onClick={() => void commit(act(), leaf.draft, after(v, form))}>{deed}</button>
+        <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || must !== null || !!form.blocked} onClick={() => { const a = act(); void commit(a, leaf.draft, after(v, a)); }}>{deed}</button>
         <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(missing ? missing.charAt(0).toLowerCase() + missing.slice(1) : pieceOf(form.verb, must).open)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
         <div className="aside">
           {show && form.verb !== 'show' && !d.shown && must === null && (
@@ -121,6 +128,9 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   );
 }
 const STOPS = /^[.,:!?]/;
+/** Whether something you can point at has a place in this piece. */
+const takes = (f: Form, p: Piece, r: Ref): boolean =>
+  !isFixed(f, p) && offers(f, p) && (p === 'to' ? (f.to as Ref[]).includes(r) : p === 'about' ? f.about.includes(r) : p === 'at' && r.startsWith('l:'));
 
 /** Arrows move in the list, a letter jumps, Escape goes back to the piece. */
 function walk(e: KeyboardEvent<HTMLDivElement>, leave: () => void): void {

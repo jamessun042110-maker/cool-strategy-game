@@ -61,7 +61,7 @@ export function Replies({ v, line }: { v: View; line: Line | undefined }) {
     <div className={`replies${list.length > 3 ? ' many' : ''}`} role="group" aria-label={REPLY.heading}>
       <ul>{list.map((r) => (
         <li key={r.says + r.act.verb}>
-          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.form))}><q>{typeset(r.says)}</q></button>
+          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.act))}><q>{typeset(r.says)}</q></button>
           {/* A no is heard better with a reason, and the reasons open at once. */}
           {r.act.verb === 'refuse' && r.form.parts.includes('why') && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, r.form, { about: r.act.about!, to: r.act.to })}>{REPLY.why}</button>}
         </li>
@@ -86,13 +86,14 @@ export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}):
   if (f.verb === 'wait' && (f.untils?.length ?? 0) > 1) { openLeaf({ kind: 'wait' }); return; }
   // Whoever comes from a matter goes there about that matter, and has nothing left to say first.
   const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && (f.about.length === 0 || !isOpen(d, 'about')));
-  if (settled) { void commit(toAct(v, f, d), undefined, after(v, f)); return; }
+  if (settled) { const act = toAct(v, f, d); void commit(act, undefined, after(v, act)); return; }
   const who = known.to?.[0];
   openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
 }
-/** On the map, whoever was asked something stays open, because the answer stands there. */
-export const after = (v: View, f: Form): Leaf | undefined =>
-  v.scene.kind === 'map' && (f.verb === 'ask' || f.verb === 'tell') && f.venue !== 'letter' && f.to.length === 1 ? { kind: 'person', id: f.to[0]! } : undefined;
+/** On the map, whoever you speak to stays before you, because the talk goes on there. */
+export const after = (v: View, a: Act): Leaf | undefined =>
+  v.scene.kind === 'map' && !SILENT.has(a.verb) && a.venue !== 'letter' && a.to.length === 1 ? { kind: 'person', id: a.to[0]! } : undefined;
+const SILENT = new Set<Act['verb']>(['go', 'see', 'wait', 'call']);
 
 /** What can be done, as a list. With `to` it stands in a talk with these people, and the words are shorter. */
 export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {

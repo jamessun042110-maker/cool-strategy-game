@@ -207,7 +207,7 @@ export const COMPANY = {
   supper: (day: string) => `Supper, ${day}`, table: (day: string) => `At the table, ${day}`, all: 'All of them', more: 'Something else', less: 'Less',
   turn: (name: string) => `Turn to ${name}`, know: (name: string) => `What you know of ${name}`,
 };
-export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them' } as const;
+export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them', any: 'somebody' } as const;
 
 // ------------------------------------------------------------------ regions, headings and what can be pressed
 
