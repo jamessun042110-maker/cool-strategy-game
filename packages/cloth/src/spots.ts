@@ -17,7 +17,7 @@ const LETTER = 8, LINE = 17;
 const over = (a: Box, b: Box): number => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /** What a name must not lie on. */
-const THINGS = /^(field|hill|tree|band|standard|mark|me|matter|weir|bridge|ford)\b/;
+const THINGS = /^(field|hill|tree|band|standard|mark|me|matter|weir|bridge|ford|worn)\b/;
 
 export function names(v: MapView, l: Lay, zoom: number, things: readonly Item[]): Spot[] {
   const taken: Box[] = [], wide = LETTER / zoom, high = LINE / zoom;
