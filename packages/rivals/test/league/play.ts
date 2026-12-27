@@ -7,7 +7,7 @@ import { convene } from '../../src/league/convene.ts';
 import { row, type Rows } from '../../src/league/words.ts';
 import { plan } from '../../src/plan/index.ts';
 import { DAY, withRulers, World } from '../play.ts';
-import { country } from './country.ts';
+import { country, war } from './country.ts';
 import { court } from './court.ts';
 
 export type Answers = (who: PersonId, asked: Act, s: Readonly<State>) => Decision['does'] | Partial<Decision> | null;
@@ -34,7 +34,7 @@ export class Country extends World {
   private asks: { f: (c: C) => unknown; got: unknown }[] = [];
   constructor(answers: Answers = () => null, seed = 1, more: Partial<ReturnType<Make<'mind'>>['api']> = {}, land: Make<'land'> = country) {
     const asks: { f: (c: C) => unknown; got: unknown }[] = [];
-    super(withRulers({ instead: { land, court, mind: mindful(answers, more) } }, { plan: { ...still, due: (d, c) => { if (d.what !== 'test.asks') return still.due!(d, c); for (const x of asks) x.got = x.f(c); return nothing(c); } }, league }), seed);
+    super(withRulers({ instead: { land, court, war, mind: mindful(answers, more) } }, { plan: { ...still, due: (d, c) => { if (d.what !== 'test.asks') return still.due!(d, c); for (const x of asks) x.got = x.f(c); return nothing(c); } }, league }), seed);
     this.asks = asks;
   }
   /** Asks something inside the rules, a minute from now, as a ruler's own turn would. */
