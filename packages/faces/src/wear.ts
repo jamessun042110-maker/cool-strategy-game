@@ -132,7 +132,7 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
     tunic(12, kind === 'cape' ? two : one);
     if (kind === 'layers') {
       const v = (y: number): number => 12 + 26 * step(200, 118, y);
-      worn.parts.push({ form: shell(at, { from: 102, to: 268, off: 6, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, y) => Math.abs(u) > v(y) }), cloth: woven([two], { w: 1.5, gap: 1.35 }) });
+      worn.parts.push({ form: shell(at, { from: 102, to: 268, off: 7.5, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, y) => Math.abs(u) > v(y) }), cloth: woven([two], { w: 1.5, gap: 1.35 }) });
       for (const s of [-1, 1]) for (const o of [2, 7]) worn.seams.push({ points: Array.from({ length: 28 }, (_, i) => { const y = mix(110, 262, i / 27); return onShell(at, s * (v(y) + o), y, 8); }), w: o > 3 ? 1.1 : 2, thread: o > 3 ? shade(one, 30) : shade(three, -10) });
     }
     else {

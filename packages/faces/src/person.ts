@@ -188,7 +188,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), dyed = pick(DYED, 'dye'), wool = pick(WOOL, 'wool');
   const given = f.wears.find((w) => w.what === 'cloak');
   // Three widths of shoulder, two necks, and one back that has carried too much. The outline is what one knows from across a hall.
-  const broad = weighed([{ w: 0.74, he: 1, she: 4 }, { w: 0.88, he: 3, she: 3 }, { w: 1.06, he: 3, she: 1 }], (b) => (she ? b.she : b.he), 'shoulders').w, wide = broad * between(0.97, 1.03, 'shoulders-too') * (1 - 0.24 * child);
+  const broad = weighed([{ w: 0.82, he: 1, she: 4 }, { w: 0.95, he: 3, she: 3 }, { w: 1.1, he: 3, she: 1 }], (b) => (she ? b.she : b.he), 'shoulders').w, wide = broad * between(0.97, 1.03, 'shoulders-too') * (1 - 0.24 * child);
   const long = of('neck') < 0.45, bent = age > 30 && of('stoop') < 0.1 + 0.22 * step(45, 75, age);
   d.neck.wide *= long ? 0.88 : 1.08;
   return {
