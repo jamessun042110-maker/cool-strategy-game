@@ -2,7 +2,7 @@
 
 For Tempo, which lets one appear, and for Court, where the person lives. **One is dealt per campaign.** A nuisance is a person with a card like anybody else: a code, an age, a face. What they want is harmless, they take your time for it, and they are right about one thing. Nothing schedules when that matters, and nobody ever tells you that they were worth hearing.
 
-The table at the end holds one row each. `shows` are the appearances in order. What they say stands in [`content/lines/world/nuisances.json`](../lines/world/nuisances.json).
+[`nuisances/nuisances.json`](nuisances/nuisances.json) holds one row each. `shows` are the appearances in order. What they say stands in [`content/lines/world/nuisances.json`](../lines/world/nuisances.json).
 
 **How one appears.** Each appearance waits for its occasion, below, and at least 40 days after the last one. If the occasion does not come, it is skipped after a year. An appearance costs a breath, never a stop of the clock. The leader may answer with any verb, or go on with what they were doing.
 
@@ -27,18 +27,3 @@ The table at the end holds one row each. `shows` are the appearances in order. W
 **The mill can be built.** Whoever gives her 60 hands for a month at a place on a river has a mill there in the spring. One hand in twenty of that place is then free for other work. Land may leave this out, and then the wheel turns for one night and no more.
 
 **What must not happen.** Nobody laughs at the widow, in any line. The boy is never beaten in a scene. The other Warden never turns out to be mad.
-
-## The rows
-
-The contracts have no `Nuisance` yet, so the rows stand here. Once Keel has given them a type and a folder in `tools/content.mjs`, this block becomes `nuisances/nuisances.json` as it is.
-
-```json
-[
-  {"id": "other-warden", "they": "he", "age": [40, 60], "shows": ["1", "2", "witness", "3", "4", "5", "6"]},
-  {"id": "collector", "they": "she", "age": [60, 75], "shows": ["1", "2", "3", "4", "5", "6", "7"]},
-  {"id": "gate-widow", "they": "she", "age": [30, 60], "shows": ["1", "2", "3", "4", "5", "6", "7"]},
-  {"id": "horse-seller", "they": "he", "age": [30, 60], "shows": ["1", "2", "3", "4", "5", "6", "7"]},
-  {"id": "mill-builder", "they": "she", "age": [20, 40], "shows": ["1", "2", "3", "4", "5", "6", "7"]},
-  {"id": "says-it-back", "they": "he", "age": [12, 15], "shows": ["1", "2", "3", "4", "5", "done", "broken"]}
-]
-```
