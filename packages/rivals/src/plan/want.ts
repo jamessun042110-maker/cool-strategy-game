@@ -11,8 +11,8 @@ export function wishes(k: Known, c: C): Wish[] {
   return [{ goal: card.want, points: c.tune('rivals.want') }, { goal: card.settlesFor, points: c.tune('rivals.settles') }, { goal: card.fear, points: -c.tune('rivals.fear') }];
 }
 
-/** A world as somebody imagines it: who has which place, and what else has come about. */
-export interface Dream { whose(at: PlaceId): PowerId | null; made: readonly Goal[] }
+/** A world as somebody imagines it: who has which place, what else has come about, and whether nobody comes out against them. */
+export interface Dream { whose(at: PlaceId): PowerId | null; made: readonly Goal[]; peace: boolean }
 const HAS = new Set<Goal['that']>(['holds', 'gets', 'stays', 'returns', 'comes']), HAS_NOT = new Set<Goal['that']>(['loses', 'is-away', 'moves']);
 const alike = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && (a.what === b.what || b.what === null) && !a.not === !b.not;
 
@@ -25,7 +25,7 @@ export function so(g: Goal, d: Dream, k: Known, c: C): boolean {
     const side = g.who.startsWith('w:') ? (g.who as PowerId) : g.who === k.head ? k.power.id : [...k.heads].find(([, p]) => p === g.who)?.[0] ?? null;
     says = (side !== null ? d.whose(at) === side : k.of(at)?.holder === g.who) === HAS.has(g.that);
   } else if (HAS.has(g.that) && g.who.startsWith('w:') && g.what === k.head) says = d.whose(k.seats.get(g.who as PowerId) ?? 'l:') === k.power.id;
-  else if (HAS.has(g.that) && g.who.startsWith('l:') && g.what === null) says = d.whose(base(g.who as PlaceId)) === k.power.id;
+  else if (HAS.has(g.that) && g.who.startsWith('l:') && g.what === null) says = d.whose(base(g.who as PlaceId)) === k.power.id && d.peace;
   else if (HAS.has(g.that) && g.what === k.power.id) says = k.power.heir === g.who; else if (g.that === 'pays' && g.who.startsWith('l:')) says = d.whose(base(g.who as PlaceId)) === k.power.id;
   return says !== null && says !== (g.not === true);
 }

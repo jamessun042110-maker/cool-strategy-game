@@ -13,6 +13,8 @@ export interface Between extends Omit<Fight, 'field'>, Ground {
   /** Everybody who came, in the order of the sides, and the hands of the place itself. */
   bands: [BandId[], BandId[]];
   hands: [Int, Int];
+  /** Which side had somebody standing behind the line in the morning. */
+  behind: [boolean, boolean];
   /** Men lost so far, in hundredths, by band. The hands of the place stand under "hands". */
   fell: [Partial<Record<string, Int>>, Partial<Record<string, Int>>];
   /** The last word from each part out of sight, and which of them came in this breath. */

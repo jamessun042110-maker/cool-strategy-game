@@ -29,6 +29,10 @@ export interface Custom {
   owed?(who: PersonId, whom: PersonId, debt: FactId, s: S): boolean;
   /** The fact as they take it, if they take it otherwise than it was meant. */
   takes?(k: Kit, who: PersonId, f: Fact, s: S): Fact | null;
+  /** Where a silence of theirs begins. */
+  begins?(who: PersonId, x: Silence, s: S): Silence;
+  /** They were about to bring somebody news. What happens in its place, if the custom has it otherwise. */
+  brings?(act: Act, s: S): Does | null;
   /** Something has reached them. */
   news?(k: Kit, who: PersonId, f: Fact, s: S, dice: Dice): Does | null;
   /** They have answered. */
@@ -67,9 +71,9 @@ export function came(id: string, how: 'told' | 'broken', s: S, since: Int = 0): 
 const wouldSay = (who: PersonId, s: S): boolean =>
   who !== leaderOf(s) && alive(who, s) && codeOf(who, s) !== null && together(who, leaderOf(s), s) && !(s.slices.mind.silences[who] ?? []).some((x) => x.about === leaderOf(s) && x.rung > 2);
 /** The first time it comes up in a campaign, somebody who has it says so in passing. `first`: whom it is about, if they are there. */
-export function tells(id: string, first: PersonId | null, cause: FactId[], s: S): Sign[] {
+export function tells(id: string, first: PersonId | null, cause: FactId[], s: S, now: boolean = came(id, 'told', s) === null): Sign[] {
   const you = leaderOf(s), here = whereIs(you, s);
-  if (!here || came(id, 'told', s)) return [];
+  if (!here || !now) return [];
   const who = first && wouldSay(first, s) ? first : inPlace(here, s).find((x) => keeps(x, id, s) && wouldSay(x, s));
   return who ? [{ kind: 'sign', at: s.slices.time.now, where: here, by: null, who: [who, you], act: null, data: { line: line(id, 'told') }, charges: [], cause, seenBy: [who, you] }] : [];
 }
@@ -88,6 +92,12 @@ export const broken = (id: string, weight: Int, fact: FactId | null): Reason => 
 export const hurtBy = (id: string, who: PersonId, cause: FactId, s: S): boolean => (s.about[who] ?? []).some((x) => { const f = s.facts[x]; return f?.kind === 'sign' && f.data.line === line(id, 'broken') && f.cause.includes(cause); });
 
 // ------------------------------------------------------------------ asking
+
+/** A plain question about something. */
+export const isQuestion = (a: Act): boolean => a.verb === 'ask' && a.say === null && a.want.length === 0 && a.about !== null;
+/** Nobody else hears it, and it is not written. */
+export const alone = (a: Act, who: PersonId): boolean => a.venue !== 'letter' && a.to.length === 1 && a.before.every((x) => x === a.by || x === who);
+export const knows = (who: PersonId, fact: FactId, s: S): boolean => !!s.facts[fact]?.seenBy.includes(who) || !!s.slices.court.heard[who]?.some((h) => h.fact === fact);
 
 const YES = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual']);
 export const saysYes = (does: Decision['does']): boolean => YES.has(does);
