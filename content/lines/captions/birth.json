@@ -1,14 +1,14 @@
 [
   {"key": "caption.birth.flat", "text": "IT HAD HAIR ALREADY.", "when": {}, "slots": []},
   {"key": "caption.birth.flat", "text": "THE MIDWIFE WENT HOME WITH A JAR OF HONEY.", "when": {}, "slots": []},
-  {"key": "caption.birth.flat", "text": "{a} WAS IN THE MIDDLE OF SHELLING BEANS.", "when": {}, "slots": ["a"]},
-  {"key": "caption.birth.flat", "text": "THEY CALLED IT {b}. THE CAT WAS PUT OUT.", "when": {}, "slots": ["b"]},
+  {"key": "caption.birth.flat", "text": "{a} HAD ONLY GONE TO LOOK FOR EGGS.", "when": {}, "slots": ["a"]},
+  {"key": "caption.birth.flat", "text": "THEY CALLED IT {b}. THE HENS WERE PUT OUT.", "when": {}, "slots": ["b"]},
   {"key": "caption.birth.flat", "text": "BORN IN {month}, AND AS LONG AS A LOAF.", "when": {}, "slots": ["month"]},
   {"key": "caption.birth.flat.again", "text": "{a} KNEW WHERE THE CRADLE WAS KEPT.", "when": {}, "slots": ["a"]},
   {"key": "caption.birth.flat.harvest", "text": "WHOEVER COULD HELP WAS OUT CUTTING OATS.", "when": {}, "slots": []},
   {"key": "caption.birth.fond", "text": "{a} HELD IT AND LET THE BREAD BURN.", "when": {}, "slots": ["a"]},
   {"key": "caption.birth.fond", "text": "{a} CUT UP THE GOOD CLOAK FOR IT.", "when": {}, "slots": ["a"]},
-  {"key": "caption.birth.fond.winter", "text": "{a} GAVE UP THE PLACE BY THE FIRE.", "when": {}, "slots": ["a"]},
+  {"key": "caption.birth.fond.winter", "text": "{a} STOOD THE CRADLE BETWEEN TWO EWES.", "when": {}, "slots": ["a"]},
   {"key": "caption.birth.sour", "text": "IT CRIED UNTIL {a} HAD FINISHED TALKING.", "when": {}, "slots": ["a"]},
   {"key": "caption.birth.sour", "text": "{a} FORGOT WHO HAD HEATED THE WATER.", "when": {}, "slots": ["a"]},
   {"key": "caption.birth.sour.you", "text": "{a} HAD A TABLET IN THE OTHER HAND.", "when": {}, "slots": ["a"]}

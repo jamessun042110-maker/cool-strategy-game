@@ -5,10 +5,10 @@
   ],
   "anchors": {
     "person": [570, 0],
-    "crowd-2.kneels": [115, 902],
-    "crowd-1.kneels": [312, 914],
-    "cast-1.kneels": [522, 928],
-    "put-1.key": [693, 706],
-    "cast-2.stands.left": [915, 928]
+    "crowd-2.kneels": [150, 902],
+    "crowd-1.kneels": [342, 914],
+    "cast-1.kneels": [546, 928],
+    "put-1.key": [717, 706],
+    "cast-2.stands.left": [928, 928]
   }
 }
