@@ -1,18 +1,18 @@
 /* The oak table and the regions on it. Regions never move. Sizes: docs/plan/screens.md, section 2. */
 :root {
   --said: 'Vollkorn'; --plain: 'Alegreya Sans';
-  --side: 56px; --lamp: 104px; --seat: 152px; --sheet: 380px; --hem: 104px; --strip: 2.25rem; --foot: 1.75rem; --table: calc(152px + 2.75rem); --read: 1.125rem;
+  --side: 56px; --lamp: 104px; --seat: 152px; --sheet: 380px; --news: 300px; --hem: 124px; --strip: 2.25rem; --foot: 1.75rem; --table: 164px; --edge: 1.7rem; --read: 1.125rem;
   --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak-near);
 }
 @media (min-width: 1440px) and (min-height: 900px) {
-  :root { --side: 64px; --lamp: 120px; --seat: 170px; --sheet: 420px; --hem: 140px; --strip: 2.5rem; --foot: 2rem; --table: calc(202px + 2.875rem); --read: 1.25rem; }
+  :root { --side: 64px; --lamp: 120px; --seat: 170px; --sheet: 420px; --news: 340px; --hem: 168px; --strip: 2.5rem; --foot: 2rem; --table: 212px; --read: 1.25rem; }
 }
 html { font-size: 100%; background: var(--oak); }
 html[data-text='1'] { font-size: 112.5%; }
 html[data-text='2'] { font-size: 125%; }
 /* `font:` puts figures back to the old ones, in which a 1 looks like an I. */
 *, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
-body { margin: 0; min-width: 1280px; height: max(100vh, 45rem); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 1280px; height: calc(100vh / var(--grown, 1)); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
 #root { height: 100%; display: flex; flex-direction: column; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -59,6 +59,7 @@ button:disabled { cursor: default; }
 .said.sign q { quotes: none; font-style: italic; }
 .because { margin: 0.35rem 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--line); }
 .because .said { margin: 0; }
+.own-words { margin: 0 0 0.6rem; color: var(--quiet); } .own-words b { display: block; font: 700 1rem/1.2 var(--plain); } .said p, .own-words q { font-size: var(--read); line-height: 1.4; }
 .guessed { padding: 0.35rem 0.6rem; margin-bottom: 0.35rem; border-left: 2px dashed var(--line); }
 .keep { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
 .figure { margin-bottom: 0.3rem; }
@@ -69,14 +70,26 @@ button:disabled { cursor: default; }
   display: grid; grid-template-columns: var(--side) minmax(0, 1fr) var(--lamp); grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) var(--hem);
   grid-template-areas: 'table table lamp' 'tallies map door' 'strip strip strip' 'hem hem hem';
 }
-.table { grid-area: table; padding-left: var(--side); overflow: hidden; }
-.table ol { height: 100%; display: flex; justify-content: space-between; align-items: end; }
-.table li { flex: none; height: 100%; }
+/* Nothing is sewn on the hem yet, so the cloth has its room. */
+.hem.bare { display: none; }
+.page.whole:has(.hem.bare) { grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) 0; }
+/* Everybody has gone out into the yard, and the yard takes the room of the table. */
+.page.whole:has(.hall.out) { --table: 4.6rem; } .page.whole:has(.hall.out) .lamp { grid-row: 1 / 3; height: 164px; }
+/* A field reaches to the front edge of the table. */
+.page.whole:is(.at-field, .at-muster) { grid-template-rows: var(--table) minmax(320px, 1fr) var(--strip) 0; } :is(.at-field, .at-muster) > .hem { display: none; }
+/* People sit right behind the cloth, with their hands on it. Their names stand on its edge. */
+.table { grid-area: table; padding-left: var(--side); position: relative; z-index: 2; }
+.table ol { height: 100%; display: flex; align-items: end; padding-left: 28px; }
+/* They sit elbow to elbow, every second one a little in front, and whoever speaks before both. */
+.table li, .sitting li { flex: none; position: relative; } .table li { height: 100%; }
+.table li:nth-child(odd), .sitting li:nth-child(odd) { z-index: 1; } .table li:has(.speaks), .sitting li:has(.speaks) { z-index: 2; }
+.table .seat .portrait, .sitting .seat .portrait { margin: 0 -28px; } .sitting .seat.speaks .portrait { margin: 0 calc(-28px - var(--lean, 0px)); }
 .seat { position: relative; display: block; width: 100%; height: 100%; text-align: center; color: var(--bone); }
-.seat b, .seat em { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 0.2rem; }
-.seat b { font-size: 1.0625rem; line-height: 1.25; }
-.seat em { font: italic 400 0.9375rem/1.3 var(--said); color: var(--bone-quiet); }
+.seat b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 0.2rem; font-size: 1.0625rem; line-height: 1.25; }
+.table .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 0.2rem); }
+.table .seat .tag { left: 50%; top: calc(100% + var(--edge)); transform: translateX(-50%); }
 .seat .portrait, .seat .grey-face, .seat .grey-stool { margin: 0 auto; }
+.seat.seen b { color: var(--saffron); }
 button.seat:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
 button.seat:focus-visible { outline-offset: -3px; }
 .lamp { grid-area: lamp; display: flex; flex-direction: column; align-items: center; justify-content: end; padding: 0 0.4rem 0.4rem; text-align: center; }
@@ -88,16 +101,16 @@ button.seat:focus-visible { outline-offset: -3px; }
 .tally .stick i { height: 2px; background: var(--oak); }
 .tally .tag { left: calc(100% + 4px); top: 0; }
 .door { grid-area: door; position: relative; padding: 0.4rem 0.3rem; text-align: center; font-size: 0.9375rem; line-height: 1.2; overflow: hidden; }
+.door > canvas { margin: 0 auto 0.3rem; }
 .door:hover, .door:focus-within { overflow: visible; }
 .bridles { position: relative; display: flex; justify-content: center; gap: 7px; padding: 4px 0 8px; }
 .bridles i { width: 12px; height: 20px; border: 2px solid var(--clay); border-top-width: 5px; }
 .bridles i.out { border-style: dashed; border-color: var(--oak-line); }
 .bridles .tag { right: 0; top: 100%; }
 .waiting { width: 100%; text-align: center; padding-bottom: 0.3rem; }
-.waiting .portrait, .waiting .grey-face { margin: 0 auto; }
 .waiting:hover span:last-child { text-decoration: underline; }
 .strip { grid-area: strip; position: relative; display: flex; align-items: stretch; background: var(--oak-seam); }
-.strip .where { flex: none; width: 18rem; padding: 0 0.6rem 0 1rem; align-self: center; font: 500 1rem/1.15 var(--plain); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.strip .where { flex: none; width: 20rem; padding: 0 0.6rem 0 1rem; align-self: center; font: 500 1rem/1.15 var(--plain); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .strip .where b { font: 600 1.125rem/1.15 var(--said); margin-right: 0.4rem; }
 .strip .days { position: relative; flex: 1; border-bottom: 2px solid var(--oak-line); }
 .strip .run { flex: none; align-self: center; margin: 0 0.6rem 0 1rem; }
@@ -106,20 +119,22 @@ button.seat:focus-visible { outline-offset: -3px; }
 .tick { display: flex; align-items: end; height: 100%; }
 .tick::before { content: ''; }
 .tick.month { border-left-color: var(--bone); }
-.peg { position: absolute; top: 0; height: 100%; padding: 0 0.5rem 0.55rem 0.45rem; border-left: 4px solid var(--birch); font-size: 1rem; line-height: 1.1; }
-.peg > span:first-child { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.peg { position: absolute; top: 0; height: 100%; min-width: 1.5rem; padding: 0 0.3rem 0.55rem 0.45rem; border-left: 4px solid var(--birch); font-size: 1rem; line-height: 1.1; }
+.peg > span:first-child { display: block; width: max-content; white-space: nowrap; background: var(--oak-seam); padding-right: 0.3rem; } .peg { z-index: 1; }
 .peg:hover > span:first-child { text-decoration: underline; }
 .peg .tag { bottom: 100%; left: 0; }
-.peg.late { padding: 0 0.45rem 0.55rem 0.5rem; border-left: 0; border-right: 4px solid var(--birch); text-align: right; } .peg.late .tag { left: auto; right: 0; }
+.peg.late > span:first-child { margin-left: auto; }
+.peg.late { padding: 0 0.45rem 0.55rem 0.3rem; border-left: 0; border-right: 4px solid var(--birch); text-align: right; } .peg.late .tag { left: auto; right: 0; }
 .strip .day { position: absolute; right: 0.5rem; align-self: center; }
-.hem { grid-area: hem; display: flex; align-items: start; gap: 0.6rem; padding: 0.4rem 1rem; border-top: 3px dashed var(--oak-line); overflow: hidden; }
+.hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; }
+.hem > .ground { position: absolute; left: 0; top: 0; } .hem > :not(.ground) { position: relative; }
 .hem:hover, .hem:focus-within { overflow: visible; }
-.hem .bynames { flex: none; width: 16rem; font: italic 400 1.0625rem/1.25 var(--said); }
+.hem .bynames { flex: none; min-width: 7rem; max-width: 16rem; margin-right: 1rem; font: italic 400 1.0625rem/1.25 var(--said); }
 .hem ol, .cloth { display: flex; align-items: start; gap: 26px; }
 .hem li { position: relative; display: flex; }
 .scrap { position: relative; display: block; }
-.scrap .tag { bottom: 100%; left: 0; }
-.seam { width: 10px; margin-right: 14px; align-self: stretch; border-left: 3px dotted var(--bone-quiet); }
+.scrap .tag { bottom: 100%; left: 0; } .tag.held { padding: 0.7rem 0.8rem; max-width: none; width: calc(250px + 1.6rem); } .tag.held canvas { margin-bottom: 0.4rem; }
+.seam { position: relative; flex: none; width: 26px; margin-right: 12px; } html[data-plain] .seam { border-left: 3px dotted var(--bone-quiet); min-height: 3rem; }
 .foot { height: var(--foot); flex: none; display: flex; align-items: center; padding: 0 0.5rem; background: var(--soot); }
 .foot .word { font-size: 1rem; }
 .foot .build { margin-left: auto; padding-right: 0.5rem; font-size: 0.875rem; color: var(--bone-quiet); }
@@ -127,7 +142,11 @@ button.seat:focus-visible { outline-offset: -3px; }
 /* The map. The canvas lies behind, and everything that can be read or pressed lies over it as text. */
 .map { grid-area: map; position: relative; overflow: hidden; background: var(--ground-ox-red); touch-action: none; }
 .map.ground-woad { background: var(--ground-woad); } .map.ground-alder { background: var(--ground-alder); } .map.ground-plum { background: var(--ground-plum); }
-.map > canvas { position: absolute; inset: 0; }
+.map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The hem along the upper edge, on which hands rest and names stand. */
+.map > .edge { position: absolute; left: 0; right: 0; top: 0; height: 28px; pointer-events: none; }
+.map > .edge::before, .map > .edge::after { content: ''; position: absolute; inset: 0; background: var(--soot); opacity: 0.52; }
+.map > .edge::after { background: none; border-bottom: 2px dashed var(--bone); opacity: 0.26; }
 .map .place { position: absolute; }
 .map .place:hover, .map .place:focus-visible { outline: 2px dashed var(--bone); outline-offset: 2px; }
 .map .place:focus-visible { outline: 3px solid var(--saffron); }
@@ -137,15 +156,20 @@ button.seat:focus-visible { outline-offset: -3px; }
 .map .name em { font-size: 0.9375rem; }
 .mark { position: absolute; display: block; padding: 0.3rem 0.6rem 0.35rem; background: var(--birch); color: var(--ink); font-size: 1.0625rem; line-height: 1.28; --focus: var(--saffron); }
 .mark b { display: block; font-weight: 700; }
-.mark:not(.full) b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mark:hover, .mark[aria-expanded='true'] { background: var(--cream); }
+/* A piece of bark, and no two are cut alike. */
+.mark.full { padding: 0.85rem 1.5rem 0.9rem; background: none; }
+.mark.full::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--birch); clip-path: polygon(0 4px, 31% 0, 68% 3px, 100% 1px, calc(100% - 3px) 48%, 100% 100%, 57% calc(100% - 3px), 22% 100%, 2px calc(100% - 2px), 3px 55%); }
+li:nth-child(2n) > .mark.full::before { clip-path: polygon(3px 0, 44% 3px, 100% 0, calc(100% - 2px) 37%, 100% calc(100% - 4px), 71% 100%, 38% calc(100% - 2px), 0 100%, 3px 70%, 0 24%); }
+li:nth-child(3n) > .mark.full::before { clip-path: polygon(0 1px, 19% 4px, 60% 0, calc(100% - 2px) 4px, 100% 61%, calc(100% - 4px) 100%, 40% calc(100% - 4px), 0 100%, 4px 41%); }
+.mark.full:hover::before, .mark.full[aria-expanded='true']::before { background: var(--cream); } .mark.full { z-index: 1; }
+.mark:not(.full):hover, .mark:not(.full)[aria-expanded='true'] { background: var(--cream); }
 .thread { position: absolute; height: 0; border-top: 2px solid var(--birch); transform-origin: 0 0; pointer-events: none; }
-.map .more { position: absolute; left: 0.6rem; top: 0.4rem; }
-.map .zoom { position: absolute; left: 0.3rem; top: 0.3rem; background: var(--oak); }
-.map .more + .zoom { top: 2.2rem; }
-.meanwhile { position: absolute; left: 0; bottom: 0; width: min(820px, calc(100% - var(--sheet) - 16px)); max-height: 60%; overflow: auto; padding: 0.5rem 0.9rem 0.4rem; background: var(--oak); }
-.meanwhile .lines .said { margin-bottom: 0.25rem; max-width: 46rem; }
-.meanwhile .who { display: inline; margin-right: 0.5rem; } .meanwhile .said p { display: inline; } .meanwhile .because p { display: inline; }
+.map .more { position: absolute; left: 0.8rem; top: calc(var(--edge) + 0.3rem); }
+.map .zoom { position: absolute; left: 0.4rem; top: calc(var(--edge) + 0.2rem); }
+.map .more + .zoom { top: calc(var(--edge) + 1.8rem); }
+.page.whole > .meanwhile { grid-area: map; align-self: end; justify-self: end; width: var(--news); max-height: calc(100% - var(--edge)); overflow: auto; z-index: 3; padding: 0.7rem 1.2rem 0.6rem; }
+.meanwhile .lines .said { margin-bottom: 0.6rem; } .page.whole > .meanwhile .said p { font-size: 1.0625rem; line-height: 1.35; }
+.above .meanwhile .who { display: inline; margin-right: 0.5rem; } .above .meanwhile .said p, .above .meanwhile .because p { display: inline; } .above .meanwhile .lines .said { margin-bottom: 0.25rem; max-width: 46rem; }
 .meanwhile > .word { padding-left: 0; }
 .map.quiet .places .name { opacity: 0.6; }
 
