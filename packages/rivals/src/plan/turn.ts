@@ -8,7 +8,7 @@ import { daysTo, look, table, type Known } from './know.ts';
 import { ABROAD, KINDS, plans, same, type Kind, type Plan } from './make.ts';
 import { best, search } from './search.ts';
 
-const APART = 20 * DAY, MOST = 8, KEEP = 6, CARRIED = 120 * DAY, PATIENCE = 60 * DAY, SHY = 180 * DAY;
+const APART = 20 * DAY, MOST = 8, KEEP = 6, CARRIED = 120 * DAY, PATIENCE = 60 * DAY, SHY = 180 * DAY, LATE = 25;
 /** What can be noticed, how many days before the blow, and where: at the seat, on the way, or at the place it is about. With an aim, only for that one. */
 const SIGNS: Record<Kind, [line: LineKey, before: Int, where: 'seat' | 'way' | 'there', aim?: Aim][]> = {
   take: [['sign.rival.take.hay', 13, 'way'], ['sign.rival.take.smith', 11, 'seat']],
@@ -56,8 +56,8 @@ const far = (w: Power, c: C): boolean => {
 export function onDue(d: Due, c: C): Out {
   const { now } = c.s.slices.time, x = d.data as string | { who: string; since?: Minute; agreed?: Minute; line?: LineKey; where?: PlaceId }, id = (typeof x === 'string' ? x : x.who) as PowerId, w = c.mine.powers[id];
   const again = d.what === 'turn' ? [due('turn', now + (w && far(w, c) ? 2 : 1) * SEASON, id)] : [];
-  // Whoever has lost everything is a power no more. An heir of nothing does not think about places.
-  if (!w || !w.head || w.head === c.s.slices.court.leader) return { ...nothing(c), dues: w ? again : [] };
+  // Between a funeral and the next ruler nobody plans, and neither does whoever has a claim and no land.
+  if (!w || !w.head || w.head === c.s.slices.court.leader || !Object.values(c.s.slices.land.places).some((p) => p.answersTo === w.id)) return { ...nothing(c), dues: w ? again : [] };
   const m = moodOf(w, c), last = m.turns.at(-1) ?? -YEAR;
   if (d.what === 'turn' || d.what === 'turn.now') {
     const since = typeof x === 'string' ? now : (x.since ?? now), lately = m.turns.filter((t) => t > now - YEAR).length;
@@ -165,7 +165,7 @@ function blow(w: Power, m: Mood, c: C): Out {
     const call = legal(k.v, callOf(p, k, c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who)));
     if (!call) return wait();
     b.kind += CALLED;
-    return { ...later(11), acts: [call] };
+    return { ...later(LATE), acts: [call] };
   }
   if (kind === 'league') { const out = convene(c, w, p.say); if (out.acts.length === 0) return wait(); forget(w, m, c); return out; }
   if (kind === 'peace' || (kind === 'open' && !asked)) {

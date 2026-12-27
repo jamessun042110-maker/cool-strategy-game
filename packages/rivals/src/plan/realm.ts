@@ -59,7 +59,7 @@ export function see(who: PersonId, c: C): { powers: KnownPower[] } {
   const you = c.s.slices.court.leader, now = c.s.slices.time.now, all = Object.values(c.mine.powers);
   const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
   return {
-    powers: all.sort((a, b) => Number(b.head === you) - Number(a.head === you) || byId(a, b)).map((w) => ({
+    powers: all.filter((w) => w.head !== null || Object.values(c.s.slices.land.places).some((p) => p.answersTo === w.id)).sort((a, b) => Number(b.head === you) - Number(a.head === you) || byId(a, b)).map((w) => ({
       id: w.id, name: text(w.name), head: headAsHeard(w, who, c), thread: w.sewn?.thread ?? 1, mark: MARKS[w.sewn?.mark ?? 0]!,
     })),
   };

@@ -28,7 +28,7 @@ const words = (w: World): string[] => said(w).map((a) => `${a.verb} ${a.say?.aim
 const signs = (w: World): string[] => w.made('sign').map((f) => f.data.line).filter((x) => x.startsWith('sign.rival'));
 const gets = (what: Goal['what'], n?: number): Goal => ({ that: 'gets', who: me, what, ...(n ? { n } : {}) });
 
-const pair = (w: World, a: PersonId, b: PersonId): void => { const { people } = w.s.slices.court; Object.assign(people[a]!, { sex: 'f', born: -25 * 360 * DAY }); Object.assign(people[b]!, { sex: 'm', born: -27 * 360 * DAY }); };
+const pair = (w: World, a: PersonId, b: PersonId): void => { const { people } = w.s.slices.court; for (const p of [a, b]) people[p]!.kin = people[p]!.kin.filter((x) => x.as !== 'spouse'); Object.assign(people[a]!, { sex: 'f', born: -25 * 360 * DAY }); Object.assign(people[b]!, { sex: 'm', born: -27 * 360 * DAY }); };
 /** Something that everybody has heard of before the game begins. */
 function heard<K extends FactKind>(w: World, kind: K, where: PlaceId, by: PersonId | null, data: Extract<Fact, { kind: K }>['data'], at = -DAY): FactId {
   const id: FactId = `f:old-${Object.keys(w.s.facts).length}`;
