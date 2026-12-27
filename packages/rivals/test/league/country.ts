@@ -24,9 +24,27 @@ const ROADS: [string, string, Int][] = [
 ];
 export const headOf = (w: string): PersonId => (w === 'you' ? 'p:you' : `p:head-${w}`);
 
+/** A stand-in of Land in which whoever heads a power can send something from their store to another head, wherever they are. The real Land has it. */
+export const sending = (land: Make<'land'>): Make<'land'> => (kit) => {
+  const { api, system } = land(kit);
+  return {
+    api,
+    system: {
+      ...system,
+      can(who, c) {
+        const { powers } = c.s.slices.rivals, me = Object.values(powers).find((w) => w.head === who), at = c.s.slices.time.bodies[who]?.at, store = me && c.mine.places[me.seat]?.stock;
+        const to = Object.values(powers).flatMap((w) => (w.head && w.head !== who ? [w] : []));
+        if (!me || !store || at !== me.seat || to.length === 0) return system.can?.(who, c) ?? [];
+        const give = to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['grain', 'silver'] as const).filter((g) => store[g] > 0).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: store[g] }))));
+        return [...(system.can?.(who, c) ?? []), { verb: 'share', at: me.seat, venue: 'letter', to: to.map((w) => w.head!), about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give } } satisfies Form];
+      },
+    },
+  };
+};
+
 /** The stand-in of Land with this country in it. A test may let a place change its ruler: `turns` is the due for that. */
 export const country: Make<'land'> = (kit) => {
-  const { api, system } = stubs.land(kit);
+  const { api, system } = sending(stubs.land)(kit);
   return {
     api,
     system: {
@@ -46,14 +64,6 @@ export const country: Make<'land'> = (kit) => {
         // One people of the ten has no place and wants none. They stop where there is water.
         asks.push({ id: headOf('low-boats'), as: 'head', at: 'l:black-spring', people: 'n:boats', of: 'w:low-boats' });
         return { ...out, cast: asks };
-      },
-      /** Whoever heads a power can send something from their store to another head, wherever they are. */
-      can(who, c) {
-        const { powers } = c.s.slices.rivals, me = Object.values(powers).find((w) => w.head === who), at = c.s.slices.time.bodies[who]?.at, store = me && c.mine.places[me.seat]?.stock;
-        const to = Object.values(powers).flatMap((w) => (w.head && w.head !== who ? [w] : []));
-        if (!me || !store || at !== me.seat || to.length === 0) return system.can?.(who, c) ?? [];
-        const give = to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['grain', 'silver'] as const).filter((g) => store[g] > 0).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: store[g] }))));
-        return [...(system.can?.(who, c) ?? []), { verb: 'share', at: me.seat, venue: 'letter', to: to.map((w) => w.head!), about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give } } satisfies Form];
       },
       /** Whoever is named holds the seat, as every ruler does. */
       hear(f, c) {
