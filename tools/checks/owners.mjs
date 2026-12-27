@@ -18,7 +18,8 @@ export function ownership(changed, team, owners) {
   const wrong = [];
   for (const file of changed) {
     const owner = ownerOf(file, owners);
-    if (owner === team || owner === 'anybody') continue;
+    // The first worker of a team has the last word in it, for example an editor over the lines of a writer.
+    if (owner === team || owner === 'anybody' || (team === teamOf(team) && teamOf(owner) === team)) continue;
     wrong.push({ file, says: isTeam(owner, owners) ? `belongs to ${owner}` : `"${owner}" is no team` });
   }
   return wrong;

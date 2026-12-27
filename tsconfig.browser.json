@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vite/client"]
+  },
+  "include": [
+    "apps/game/src",
+    "apps/lab/src",
+    "packages/cloth/src",
+    "packages/faces/src",
+    "packages/sound/src"
+  ]
+}
