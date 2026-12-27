@@ -16,7 +16,7 @@ export interface Speaks {
 }
 export interface Memory { used: ReadonlySet<string>; opens: readonly string[] }
 
-const WORTH = { reason: 8, fn: 5, state: 4, letter: 3, venue: 2, people: 1, type: 5, did: 5, length: -4, asks: 2 } as const;
+const WORTH = { reason: 8, fn: 5, state: 4, letter: 3, venue: 2, people: 1, type: 5, did: 5, length: -4, asks: 2, step: -3 } as const;
 /** Null: a condition of the line does not hold, or it needs a word that this speaker does not have. */
 function score(m: Member, x: Speaks, asks: boolean): Int | null {
   const { when } = m.line, { manner } = x;
@@ -47,20 +47,17 @@ function score(m: Member, x: Speaks, asks: boolean): Int | null {
 const length = (m: Member, slots: Slots): Int => fill(m.line.text, slots).split(/\s+/).length;
 
 /**
- * The best member of the first family that has one. A family without a member that fits is widened: first the place goes, then the function.
+ * The best member of a family, or of a wider one: first the place goes, then the function. Every step wider costs a line something, so that one
+ * made for this person still beats one that anybody could say about this very thing.
  * `most`: how many words are left. Lines that were used in this reign, or begin like one of the last three, are passed over.
  */
 export function choose(lines: Lines, family: LineKey, x: Speaks, memory: Memory, dice: Dice, key: string[], most = 30): Member | null {
   const asks = x.manner ? dice.chance(x.manner.speaks.asks * 100, 'asks', ...key) : false;
-  for (const wide of wider(family)) {
-    const fits = lines.of(wide).flatMap((m) => {
-      if (memory.used.has(m.id) || memory.opens.includes(m.opens) || length(m, x.slots) > most) return [];
-      const worth = score(m, x, asks);
-      return worth === null ? [] : [{ m, worth }];
-    });
-    const top = Math.max(...fits.map((f) => f.worth));
-    const best = fits.filter((f) => f.worth === top);
-    if (best.length > 0) return dice.pick(best, 'line', wide, ...key).m;
-  }
-  return null;
+  const fits = wider(family).flatMap((wide, step) => lines.of(wide).flatMap((m) => {
+    if (memory.used.has(m.id) || memory.opens.includes(m.opens) || length(m, x.slots) > most) return [];
+    const worth = score(m, x, asks);
+    return worth === null ? [] : [{ m, worth: worth + step * WORTH.step }];
+  }));
+  const top = Math.max(...fits.map((f) => f.worth)), best = fits.filter((f) => f.worth === top);
+  return best.length > 0 ? dice.pick(best, 'line', family, ...key).m : null;
 }
