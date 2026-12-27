@@ -1,0 +1,10 @@
+import { content } from '@holds/contracts/content';
+import { stubs } from '@holds/stubs';
+import { PARTS, whole } from '@holds/whole';
+const seen: unknown[] = [];
+const k = whole(content, PARTS, { instead: { court: (kit) => { const x = stubs.court(kit); return { ...x, system: { ...x.system, begin(setup, c, cast) { seen.push(...cast); return x.system.begin(setup, c, cast); } } }; } } });
+const s = k.begin(1, { first: true, lastNight: [], rivals: 0 });
+console.log(seen.length, seen.map((x) => JSON.stringify(x)).slice(0, 30).join('\n'));
+console.log(Object.values(s.slices.rivals.powers).map((x) => JSON.stringify(x)).join('\n'));
+console.log(Object.values(s.slices.war.bands).map((x) => JSON.stringify(x)).slice(0, 5).join('\n'));
+console.log(Object.values(s.slices.land.places).map((x) => JSON.stringify(x)).slice(0, 5).join('\n'));
