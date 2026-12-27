@@ -32,7 +32,7 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **A standard** is a pole with the house mark in leather, two strips of unequal length and one real thing, a jawbone or a bunch of rushes. A flag with two points belongs to a knight.
 - **An army** is smaller than the town it stands beside, and points somewhere.
 - **Red and gold may be strong, and nothing else.** On the old cloths blue, green and purple are dull and look strong beside them. Yours is the strongest thread on the map.
-- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy.
+- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy. **Never an empty hole:** a hole says that a place has left, and the cloth is evidence.
 - **Loose means weak, and nothing else may be loose.** The thread says how firmly a place is held, and twelve strangers of twelve read it unasked. So nothing hangs, lifts, frays or thins for beauty at a town that is held. A folded corner or a paler track to it counts against it.
 - **What was lost can still be read.** Dents, stubs of the old thread and four or five stitches of the outline stay. Holes alone are not seen.
 - **No stitch is cut by an edge.** It stops short or it sticks out.
@@ -76,7 +76,9 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## The page
 
-- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character.
+- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character, and equal heads in equal boxes with names underneath are a video call.
+- **The page is one picture, and it grows with the window.** Half of all players have 1920 by 1080 and a fifth 2560 by 1440 ([Steam's survey](https://store.steampowered.com/hwsurvey)). From 1440 by 900 upwards everything grows by one number, up to three times its size, and nothing stands small in a corner of a dark screen. Look at every screen at 1280 by 720, 1440 by 900 with a device ratio of 1.5, and 1920 by 1080.
+- **The first night is not empty.** With three places known the camera stands near. Six empty stools and a bare cloth look like a page that is still loading.
 - **The light says who matters.** It is the only soft thing here: warm on the table, strongest on whoever speaks, nearly gone at the ends.
 - **The flame stands still while nothing passes.** It leans and burns only while time does. A candle that burns while one is still looking says *hurry*, and nobody has to.
 - **A note never lies on what it is about,** nor on a town, a river, a name or a thread. A person's sentence never ends in three dots.
