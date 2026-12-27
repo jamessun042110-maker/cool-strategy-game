@@ -37,10 +37,12 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
   const crown = h.d.levels[0]![0], widest = h.level(-20);
   const line = (a: number): number => {
     const d = Math.abs(a) * deg, [mid, corner, temple] = st.line;
-    if (d < 32) return mix(mid, corner, step(0, 32, d)) + st.peak * bell(d / 9);
-    if (d < 62) return mix(corner, temple, step(32, 62, d));
+    // Nobody's hair begins in one clean line.
+    const rough = 1.5 * Math.sin(a * 31 + phase) + 1.1 * Math.sin(a * 53 + phase2);
+    if (d < 32) return mix(mid, corner, step(0, 32, d)) + st.peak * bell(d / 9) + rough;
+    if (d < 62) return mix(corner, temple, step(32, 62, d)) + rough;
     if (d < 84) return mix(temple, st.fall > 20 ? st.fall : 14, step(66, 80, d));
-    if (st.fall > 20 && d >= st.open) return st.fall + 5 * Math.sin(a * 9 + phase);
+    if (st.fall > 20 && d >= st.open) return st.fall + 5 * Math.sin(a * 9 + phase) + 4 * Math.sin(a * 23 + phase2);
     // Round the ear, then down to the nape.
     return d < 112 ? -8 : mix(-8, st.nape, step(112, 136, d)) + 2 * Math.sin(a * 11 + phase);
   };
@@ -48,7 +50,10 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
     const d = Math.abs(a) * deg, up = step(-30, -85, y), edge = Math.min(1, Math.max(0, (line(a) - y) / 13));
     const t = mix(mix(st.side, st.back, step(70, 150, d)), st.top, up) * (0.25 + 0.75 * Math.sqrt(edge));
     const wave = st.curl * (Math.sin(a * 7 + phase + y * 0.09) * 0.6 + Math.sin(y * 0.19 + a * 13 + phase2) * 0.55 + Math.sin(y * 0.33 - a * 5) * 0.35) * edge;
-    return Math.max(1.4, t + wave + (typeof st.part === 'number' ? -2.4 * bell((a * deg - st.part) / 5) * up : 0));
+    // Long hair hangs in locks. A bare crown has a thin edge.
+    const locks = st.fall > 20 ? 2.6 * Math.sin(a * 21 + phase + y * 0.02) * step(-30, 40, y) : 0;
+    if (st.bare !== undefined) return Math.max(1.2, (t + wave) * step(st.bare - 4, st.bare + 26, y));
+    return Math.max(1.4, t + wave + locks + (typeof st.part === 'number' ? -2.4 * bell((a * deg - st.part) / 5) * up : 0));
   };
   const shell = form(cols, rows, true, STUFF.hair, 3, (i, j) => {
     const a = ((i / cols) * 2 - 1) * Math.PI, t = j / (rows - 1), y = mix(crown, low + 8, (1 - Math.cos(Math.min(1, t * 1.15) * Math.PI * 0.5)) * 0.35 + t * 0.65), l = h.level(Math.min(y, 100));
@@ -114,7 +119,7 @@ export interface BeardStyle {
 }
 
 export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
-  const { mouth, nose, chin } = h.d, end = 101 + st.long, phase = roll() * 6, cols = 60, rows = 44, from = Math.min(st.cheek, nose.base) - 6;
+  const { mouth, nose, chin } = h.d, end = 101 + st.long, phase = roll() * 6, cols = 60, rows = 50, from = Math.min(st.cheek, nose.base, st.only > 0 ? 99 : 0) - 8;
   const jaw = h.level(90);
   const keep = (x: number, y: number): boolean => {
     const ax = Math.abs(x);
@@ -129,19 +134,21 @@ export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
     if (st.only > 0 && ax > st.only * (1.1 - 0.35 * step(mouth.y, chin.y, y))) return false;
     const l = h.level(Math.min(y, 99));
     // Down the cheek in a curve: high at the ear, low towards the mouth.
-    const line = mix(mouth.y - 3, st.cheek, step(mouth.wide * 0.9, l[1] * 0.98, ax));
+    const low = mix(mouth.y - 3, st.cheek, step(mouth.wide * 0.9, l[1] * 0.98, ax)), line = st.only > 0 ? low : mix(low, -8, step(l[1] * 0.84, l[1] * 0.985, ax));
     const under = h.lips(Math.max(-1, Math.min(1, x / mouth.wide)));
     if (ax < mouth.wide + 3 && y > under.top - 1.6 && y < under.bottom + 3.2 + 2 * bell(x / 9)) return false;
     if (ax < mouth.wide + 4 && y < under.bottom + 2) return st.lip && st.only === 0 && ax > mouth.wide - 1 && y > mouth.y - 4;
-    return y > line + 1.6 * Math.sin(ax * 0.7 + phase);
+    // It thins out: single hairs stand higher than the rest.
+    return y > line + 1.6 * Math.sin(ax * 0.7 + phase) + 2.6 * Math.sin(ax * 2.3 + phase * 3);
   };
   const shell = form(cols, rows, false, STUFF.beard, 7, (i, j) => {
     const a = ((i / (cols - 1)) * 2 - 1) * 1.45, y = mix(from, end, j / (rows - 1)), below = step(84, end + 1, y), l = h.level(Math.min(y, 90));
     const hang = Math.pow(Math.max(0, 1 - below ** (st.point > 0.5 ? 1.25 : 3.2)), st.point > 0.5 ? 0.9 : 0.55);
-    const edge = 0.35 + 0.65 * step(st.cheek - 4, st.cheek + 22, y), wave = st.curl * (Math.sin(a * 9 + y * 0.12 + phase) + 0.6 * Math.sin(y * 0.3 - a * 6));
+    const edge = 0.3 + 0.7 * step(st.cheek - 4, st.cheek + 24, y), wave = st.curl * (Math.sin(a * 9 + y * 0.12 + phase) + 0.6 * Math.sin(y * 0.3 - a * 6));
     const k = Math.max(1.2, st.thick * edge + wave), wide = y < 84 ? l[1] : Math.max(1, mix(Math.max(jaw[1], chin.wide + 14), l[1], 0.2) * hang);
     const x = (wide + k * (y < 84 ? 1 : hang)) * Math.sin(a);
-    const z = y < 84 ? h.z(Math.max(-l[1], Math.min(l[1], wide * Math.sin(a))), y) + k * Math.max(0.35, Math.cos(a)) : (jaw[2] + 4 + k - 8 * below) * Math.cos(a) * (0.6 + 0.4 * hang) + 6;
+    // It lies on whatever cheek is under it, a high one too.
+    const z = y < 84 ? Math.max(h.z(wide * Math.sin(a), y), h.z(Math.max(-l[1], Math.min(l[1], x)), y)) + k * Math.max(0.5, Math.cos(a)) : (jaw[2] + 4 + k - 8 * below) * Math.cos(a) * (0.6 + 0.4 * hang) + 6;
     return { p: [x, y, z], along: [0, 1], u: x, v: y };
   }, keep);
   return [combed(shell, (p, k) => {

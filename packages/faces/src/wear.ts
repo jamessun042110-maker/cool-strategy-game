@@ -80,11 +80,23 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
   const worn: Worn = { parts: [], seams: [] }, ph = roll() * 6, [one, two, three] = [dyes[0]!, dyes[1] ?? dyes[0]!, dyes[2] ?? palette.bone];
   // Round a broad neck cloth begins higher up.
   const collar = at(100)[1] > 54 ? 90 : 100;
-  const soft = (a: number, y: number): number => 1.5 * Math.sin(a * 11 + ph + y * 0.02) * step(125, 190, y);
+  // Cloth hangs from the shoulders in a few long folds, not in many small ones.
+  const soft = (a: number, y: number): number => (1.2 * Math.sin(a * 11 + ph + y * 0.02) + 2.6 * Math.sin(a * 4.5 - ph + y * 0.035) ** 3) * step(125, 190, y);
   const tunic = (neck: number, dye: string, layer = 8): void => {
     const hem = (x: number): number => 113 + neck * Math.sqrt(Math.max(0, 1 - (x / 47) ** 2));
     worn.parts.push({ form: shell(at, { from: collar, to: 268, off: 2, stuff: STUFF.cloth, layer, folds: soft, keep: (u, v) => Math.abs(u) > 300 || Math.abs(u) > 47 || v > hem(u) }), cloth: woven([dye]) });
     for (const o of [0, 3.2]) worn.seams.push({ points: Array.from({ length: 31 }, (_, i) => { const x = -46 + (92 * i) / 30, y = hem(x) + 1.5 + o; return onShell(at, x, y, 3); }), w: 1, thread: o ? shade(two, -20) : shade(two, 40) });
+    if (layer !== 8 || kind === 'coat' || kind === 'layers') return;
+    // Two lengths of cloth, joined on the shoulder and pulled into folds under the arms, and a slit at the neck that a cord closes.
+    const dark = shade(dye, -80), slit = hem(0) + (ph > 3 && kind === 'tunic' ? 30 : 0);
+    for (const s of [-1, 1]) {
+      worn.seams.push({ points: Array.from({ length: 14 }, (_, i) => { const x = s * mix(48, at(125)[1] - 6, i / 13); return onShell(at, x, mix(108, 122, (i / 13) ** 1.4), 3); }), w: 0.9, thread: dark });
+      for (const [x0, y0, x1, y1] of [[70, 158, 40, 186], [76, 174, 52, 214]] as const) worn.seams.push({ points: Array.from({ length: 14 }, (_, i) => { const t = i / 13; return onShell(at, s * mix(x0, x1, t) * Math.min(1, at(160)[1] / 104), mix(y0, y1, t) + 5 * Math.sin(t * Math.PI), 4); }), w: 0.9, thread: dark });
+    }
+    if (slit > hem(0)) {
+      for (const s of [-1, 1]) worn.seams.push({ points: Array.from({ length: 12 }, (_, i) => onShell(at, s * 2.4 * (1 - i / 11), mix(hem(0) + 2, slit, i / 11), 3.6)), w: 1.3, thread: s < 0 ? shade(two, 30) : dark });
+      for (const s of [-1, 1]) worn.seams.push({ points: Array.from({ length: 12 }, (_, i) => { const t = i / 11; return onShell(at, s * (2 + 6 * t) + 1.5 * Math.sin(t * 5), hem(0) + 5 + 24 * t, 5.5); }), w: 1.2, thread: shade(two, 40) });
+    }
   };
   if (kind === 'tunic' || kind === 'apron') {
     tunic(14, one);
