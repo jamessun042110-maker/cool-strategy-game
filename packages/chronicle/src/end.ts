@@ -4,12 +4,13 @@
  */
 import type { Code, Due, EndScene, Fact, Form, Int, Kit, Line, Minute, Outcome, PersonId, Picture, PlaceId, Said, Stance } from '@holds/contracts';
 import { fits, type Captions } from './caption.ts';
-import { questions } from './whatfor.ts';
+import { questions, wouldCome, type Again } from './whatfor.ts';
 import { alive, byId, homeOf, leaderOf, nothing, stanceOf, uniq, YEAR, type C, type S } from './look.ts';
 
 /** Between two visitors, and the time for finding the last words. */
 const WATCH = 240, YEARS = 30, EVERY = 4;
-type End = NonNullable<C['mine']['end']>;
+/** `again` is asked for, and not yet in the contract. */
+type End = NonNullable<C['mine']['end']> & { again?: Again[] };
 type Did = EndScene['did'][number];
 
 /** What the end needs from the rest of the package. `sew`: the most talked-of deed that waits, also if it is midwinter. */
@@ -87,6 +88,7 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
       return { ...nothing(c), dues: [due('end.next', now + WATCH)] };
     }
     end.stage = 'years-after';
+    (end as End).again = wouldCome([...end.visitors, ...c.s.slices.court.seats.flatMap((p) => p ?? [])], c.s);
     hands.handOver(c);
     return { ...nothing(c), dues: [due('end.years', now + YEARS * YEAR), ...Array.from({ length: YEARS - 1 }, (_, i) => due(i % EVERY === EVERY - 2 ? 'end.picture' : 'end.year', now + (i + 1) * YEAR))] };
   }
@@ -124,7 +126,7 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
       const end = s.slices.chronicle.end!, leader = leaderOf(s), who = end.stage === 'they-come' ? end.visitors[end.gone] : undefined, over = end.stage === 'the-back';
       const shown = over ? uniq([...s.slices.chronicle.pictures.flatMap((p) => [...p.cast, p.sewnBy]), ...s.slices.court.seats, ...end.visitors, s.slices.chronicle.sewer, s.slices.chronicle.child]).filter((p): p is PersonId => !!p && p !== leader).sort(byId) : [];
       return {
-        kind: 'end', stage: end.stage, who: who ? [kit.ask.court.face(who, leader, 'hall', s)] : [], said: who ? saying(who, s) : over ? questions(uniq([...end.visitors, ...s.slices.court.seats.flatMap((p) => p ?? [])]), s, kit.ask.voice) : [], did: end.did ?? [],
+        kind: 'end', stage: end.stage, who: who ? [kit.ask.court.face(who, leader, 'hall', s)] : [], said: who ? saying(who, s) : over ? questions((end as End).again ?? [], s, kit.ask.voice) : [], did: end.did ?? [],
         codes: Object.fromEntries(shown.flatMap((p): [PersonId, Code][] => { const code = s.slices.court.people[p]?.code; return code ? [[p, code]] : []; })),
         nearest: over ? kit.ask.mind.nearestCode(end.visitors.flatMap((p) => stanceOf(p, leader, s)?.picture ?? [])) : null,
       };
