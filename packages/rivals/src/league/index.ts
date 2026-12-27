@@ -3,7 +3,7 @@ import type { Json } from '@holds/contracts';
 import { join, nothing, type Half } from '../half.ts';
 import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoClaims } from './claims.ts';
 import { onDue, onFact, onNews } from './course.ts';
-import { begin, bounds, died, funeral, grown, heard, keeps, remembered, spoken, walks, year } from './heirs.ts';
+import { begin, bounds, died, funeral, grown, heard, keeps, orphaned, remembered, spoken, walks, year } from './heirs.ts';
 
 export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
@@ -33,7 +33,7 @@ export const league: Half = {
       case 'person.died': return join(c, [first, died(f, c)]);
       case 'said': return join(c, [first, said(f, c)]);
       case 'named': return join(c, [first, spoken(f, c)]);
-      case 'place.left': case 'place.joined': return join(c, [first, beaten(f, c)]);
+      case 'place.left': case 'place.joined': return join(c, [first, beaten(f, c), orphaned(f, c)]);
       case 'ruler.named': return join(c, [first, keeps(f, c)]);
       case 'came': return join(c, [first, atTheGate(f, c)]);
       case 'answered': case 'vow.made': return join(c, [first, takenIn(f, c)]);
