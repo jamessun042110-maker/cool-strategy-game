@@ -20,3 +20,4 @@
 .room.board { background: radial-gradient(ellipse 26% 40% at var(--at) 30%, color-mix(in oklab, var(--clay) 22%, var(--soot)), transparent), var(--soot); }
 .wood { background: repeating-linear-gradient(to bottom, transparent 0 74px, color-mix(in oklab, var(--soot) 62%, transparent) 74px 77px), radial-gradient(ellipse 30% 78% at var(--at) 0%, color-mix(in oklab, var(--clay) 62%, var(--oak)), transparent), radial-gradient(ellipse 52% 120% at 50% 0%, color-mix(in oklab, var(--clay) 40%, var(--oak)), var(--soot)); }
 .near > .wood { --at: 50%; mask-image: radial-gradient(ellipse 50% 100% at 50% 0%, var(--soot) 45%, transparent); }
+.room.brought { background: radial-gradient(ellipse 34% 80% at 74% 82%, color-mix(in oklab, var(--clay) 40%, var(--soot)), var(--soot)); }

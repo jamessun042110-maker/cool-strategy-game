@@ -18,6 +18,8 @@ export const PICTURES = 8;
 export const STRIP_DAYS = 10;
 export const STRIP_DAYS_RUN = 40;
 export const BEGUN_AT_MOST = 3;
+/** In a talk so many things to do stand there at once. Two more are no reason to hide them. */
+export const VERBS_AT_REST = 8;
 /** On each side of an offer. */
 export const GOALS_AT_MOST = 3;
 
@@ -37,3 +39,5 @@ export const TOO_LONG_MS = 10_000;
 export const RUN_STEP_STILL = 10;
 
 export const CLICKS_KEPT = 200;
+/** Of what you said yourself this much is kept word for word. */
+export const MINE_KEPT = 24;

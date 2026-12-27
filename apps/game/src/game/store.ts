@@ -1,8 +1,9 @@
 /** The page as one object, and everything that can change it. Components read it with `usePage` and call the functions below. */
+import { spoken } from '../read.ts';
 import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
-import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
-import { baseOf, namingForm, onlyReport } from './base.ts';
+import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS, MINE_KEPT } from '../numbers.ts';
+import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -22,6 +23,8 @@ export interface Page {
   base: Base;
   /** The midwinter whose accounts have been put aside. */
   read: Minute | null;
+  /** Whoever came with news and has been heard out. */
+  met: string | null;
   leaf: Leaf | null;
   doing: 'act' | 'run' | null;
   /** The world has been moving for a while, and then for too long. */
@@ -43,7 +46,7 @@ export interface Page {
 }
 
 let page: Page = {
-  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, leaf: null, doing: null, moving: false, slow: false,
+  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, doing: null, moving: false, slow: false,
   broken: null, desk: emptyDesk(), head: null, keeps: true, elsewhere: false, sent: [], news: [], opened: [],
 };
 const listeners = new Set<() => void>();
@@ -160,12 +163,14 @@ export async function commit(act: Act, draft?: string, then?: Leaf): Promise<voi
   stopping = false;
   set({ doing: 'act', news: [] });
   const timers = watch();
+  const said = act.venue === 'letter' ? null : spoken(page.view, act), mine = said === null ? null : { at: page.view.now, to: act.to, text: said };
   const letter = act.venue === 'letter' ? `${page.view.now}|${act.at}` : null;
   try {
     tried = act;
     const turn = await player.act(act, eachDay);
     tried = null;
     if (draft) dropDraft(draft);
+    if (mine) set({ desk: { ...page.desk, mine: [...page.desk.mine, mine].slice(-MINE_KEPT) } });
     if (letter) set({ sent: [...page.sent, letter] });
     take(turn, page.kind!, then ?? null);
   } catch (e) { fail(e); } finally { timers(); set({ doing: null, moving: false, slow: false }); letGo('act'); }
@@ -195,7 +200,7 @@ export const keepWaiting = (): void => { set({ slow: false }); setTimeout(() => 
 function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
   const last = page.phase === 'playing' ? page.view : null;
   const read = page.read === t.view.now ? page.read : null;
-  const base = baseOf(t.view, read);
+  const base = baseOf(t.view, read, page.met);
   if (save) {
     if (t.act) save.acts.push(t.act); else save.acts.length = Math.min(save.acts.length, t.acts);
     save.hash = t.hash;
@@ -255,7 +260,9 @@ export function closeLeaf(): void {
   opener = null;
   requestAnimationFrame(() => { if (back?.isConnected) back.focus(); else document.querySelector<HTMLElement>('h1')?.focus(); });
 }
-export const readAccounts = (): void => { const read = page.view!.now; set({ read, base: baseOf(page.view!, read) }); };
+export const readAccounts = (): void => { const read = page.view!.now; set({ read, base: baseOf(page.view!, read, page.met) }); };
+/** Whoever came with news goes again, and the map is there. */
+export const heardOut = (): void => { const met = broughtBy(page.view!); set({ met, base: baseOf(page.view!, page.read, met) }); };
 
 // ------------------------------------------------------------------ the desk
 

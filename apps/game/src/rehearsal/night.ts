@@ -3,7 +3,7 @@
  * It stands in until packages/whole can begin a reign, and stays at `?rehearsal` for looking at screens. Nobody here decides anything:
  * a handful of lines answer, and the night goes the same three ways every time.
  */
-import type { Act, Form, Line, PlaceId, Minute, PersonId, Ref, View } from '@holds/contracts';
+import type { Act, Face, Form, Line, MeetingScene, PlaceId, Minute, PersonId, Ref, View } from '@holds/contracts';
 import { as, form, moment, on, pose } from '@holds/contracts/canned/parts/say';
 import { DAWN, TWO, dorrem, harket, nessit, ulpet } from '@holds/contracts/canned/parts/eel-weir';
 import { view as door } from '@holds/contracts/canned/night-door';
@@ -19,7 +19,7 @@ import { view as afternoon } from '@holds/contracts/canned/afternoon';
 import { view as woken } from '@holds/contracts/canned/woken';
 import { ledgerOf, type EachDay, type Player, type Turn } from '../game/player.ts';
 
-type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'gate' | 'gate-close' | 'two' | 'dawn' | 'asked' | 'afternoon' | 'woken' | 'after';
+type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'gate' | 'gate-close' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'woken' | 'after';
 interface Night {
   step: Step;
   view: View;
@@ -79,7 +79,11 @@ async function go(n: Night, a: Act, day: EachDay): Promise<Night> {
     case 'two': {
       const who = a.to[0];
       if (a.verb === 'ask' || a.verb === 'order' || a.verb === 'tell') return answer(say('p:nessit', a.verb === 'ask' ? 'Drusk is no fool. He asked twice who is warden now.' : 'I will see to it.'));
-      return atDawn({ ...n, people: who === 'p:ulpet' ? 'ulpet' : who === 'p:harket' ? 'harket' : null });
+      return who && LATE[who] ? late(n, who, a) : atDawn(n);
+    }
+    case 'late': {
+      const who = (n.view.scene as MeetingScene).who[0]!, known = LATE[who]!;
+      return a.verb === 'wait' ? atDawn({ ...n, people: who === 'p:ulpet' ? 'ulpet' : who === 'p:harket' ? 'harket' : null }) : answer(say(who, (a.about && known.about[a.about]) ?? known.other));
     }
     case 'dawn':
       if (a.verb === 'offer' || a.verb === 'promise' || a.verb === 'yield' || n.heardNo > 1) return { ...n, step: 'asked', view: { ...asked, scene: { ...asked.scene, behind: behindYou(n).filter((b) => !asked.scene.who.some((p) => p === b.who)) } } };
@@ -148,6 +152,10 @@ function onTheMap(n: Night, a: Act, answer: (l: Line, more?: Partial<View>, minu
   return a.verb === 'wait' ? atTwo(n) : answer(say('p:nessit', 'If you say so.'), {}, 0);
 }
 
+/** Two people who come in with news, and who have no canned face. */
+const second: Face = { ...dorrem, id: 'p:second', name: "Dorrem's second", seed: 9133, age: 31, bearing: pose('looking-down', { tired: 2 }), wears: [] };
+const cook: Face = { ...ulpet, id: 'p:cook', name: 'the cook', seed: 2718, age: 48, bearing: pose('looking-down', { tired: 2 }), wears: [] };
+
 /** The gate has no canned view of its own. It borrows the cellar's, with Dorrem and his order. */
 function gate(n: Night, venue: 'hall' | 'table', said: Line[]): View {
   const now = venue === 'hall' ? 1325 : n.view.now + 5, m = moment(now);
@@ -178,12 +186,43 @@ function atTwo(n: Night): Night {
     : n.went === 'gate' ? [line('p:dorrem', 'Sixty-one. One was born on the road.', 'rehearsal')]
     : [line('p:second', 'They are still out there. All but two.', 'rehearsal', { because: line('p:second', 'It froze. Dorrem had no order.', 'rehearsal') })];
   const heard = n.view.vows.some((v) => v.vow.id === 'v:hearing');
-  const meanwhile = [...gateLine, ...(other ? [other] : [])];
+  // Two people are dead, or one is. Somebody comes in and says so. The rest are lines.
+  const worst = !opened && n.went !== 'gate' ? gateLine[0]! : other?.who === 'p:cook' ? other : null, came = worst?.who === 'p:second' ? second : cook;
+  const meanwhile = [...gateLine, ...(other ? [other] : [])].filter((l) => l !== worst);
   return {
     ...n, step: 'two', heardNo: 0, lines: [...n.lines, ...meanwhile],
     view: {
-      ...two, meanwhile, vows: two.vows.filter((v) => (v.vow.id === 'v:barn' ? opened : heard)), strip: two.strip.filter((p) => heard || p.label.fact !== 'f:hearing'),
+      ...two, meanwhile, woken: worst ? { by: worst.who, news: worst, came: TWO } : null,
+      people: worst ? [...two.people.filter((p) => p.who.id !== came.id), { who: came, at: moment(TWO).saw('l:eel-weir' as PlaceId), post: null, heard: [] }] : two.people, vows: two.vows.filter((v) => (v.vow.id === 'v:barn' ? opened : heard)), strip: two.strip.filter((p) => heard || p.label.fact !== 'f:hearing'),
       can: two.can.map((f) => ({ ...f, about: f.about.filter((r) => opened || (r !== 'v:barn' && r !== 'f:gate-open')) })),
+    },
+  };
+}
+/** The one talk there is time for before it gets light. */
+const LATE: Partial<Record<PersonId, { first: string; about: Record<string, string>; other: string }>> = {
+  'p:ulpet': {
+    first: "You want people behind you at first light. I'll stand there, and thirty with me. What else?",
+    about: { [FAR]: 'They came for grass in my mother\u2019s time too. She let them have the low meadow, and nobody died of it.', 'f:far-bank': 'They came for grass in my mother\u2019s time too. She let them have the low meadow, and nobody died of it.', 'v:barn': 'My beans last sixty people nine days. After that they are your beans.' },
+    other: 'Say it to them in the morning, and say it so that my people hear it too.',
+  },
+  'p:ferryman': {
+    first: "I've sold Drusk rope for ten years. He counts it, and he pays. What do you want to know?",
+    about: { 'f:far-bank': "Their grass is finished. He won't say that first, because it shames him. Ask him about it and he will talk." },
+    other: 'I only know the river.',
+  },
+  'p:harket': {
+    first: 'I can bring ten men into the yard. They are old, but nobody sees that from the far bank.',
+    about: { 'f:far-bank': 'I stood beside the old warden when they came six years ago. He gave them one day to graze, and they took one day.' },
+    other: 'Ten men, at first light. I said it, so they will be there.',
+  },
+};
+function late(n: Night, who: PersonId, a: Act): Night {
+  const now = TWO + 10, m = moment(now), f = two.can.find((x) => x.verb === 'see' && x.to.some((p) => p === who))!;
+  return {
+    ...n, step: 'late',
+    view: {
+      ...n.view, now, at: a.at, woken: null, meanwhile: n.view.meanwhile, scene: { kind: 'meeting', venue: 'hall', who: [who], leaving: false, said: [m.line(who, LATE[who]!.first, 'rehearsal', { at: now })] },
+      can: [form('ask', a.at, 'hall', [who], 5, { about: f.about.filter((r) => LATE[who]!.about[r]), parts: ['about'] }), form('wait', a.at, 'hall', [], DAWN - now, { untils: [DAWN] })],
     },
   };
 }

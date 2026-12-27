@@ -117,7 +117,8 @@ export const PRICE = {
 
 // ------------------------------------------------------------------ the sentence
 
-export const LEFT_OPEN = 'Leave it open';
+/** Below a list from which something was picked. */
+export const PRESS_AGAIN = 'Press it again to leave this open.';
 /** The question at the head of the list, what stands beside an open part, and what the part is called. */
 export const PIECE: Record<Piece, { ask: string; open: string; name: string }> = {
   to: { ask: 'Who?', open: 'who', name: 'Who' },
@@ -277,6 +278,7 @@ export const MATTER = {
   takeUp: 'Take it up again', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
 };
 export const TALK = {
+  you: 'You',
   aside: (who: string) => `Take ${who} aside`,
   door: (who: string) => `${who} is looking at the door.`,
   go: (who: string) => `Let ${who} go`, leave: 'Leave', leaveTable: 'Leave the table', nobodyBehind: 'Nobody stands behind you.',
@@ -296,7 +298,7 @@ export const DARK = { open: 'Open the door', ask: 'Ask who it is', outside: 'Som
 /** The one line the game says about itself. PLAN.md, 2.12. */
 export const FIRST_LINE = 'The world moves when you do.';
 export const NAMING = { label: 'What they call you', plain: 'the Warden', say: 'Tell her', saysTo: (who: string) => `Tell ${who}` };
-export const WOKEN = { sleep: 'Let me sleep', up: 'Get up', came: (day: string) => `It came ${day}.` };
+export const WOKEN = { goOn: 'Go on', sleep: 'Let me sleep', up: 'Get up', came: (day: string) => `It came ${day}.` };
 export const MIDWINTER = {
   heading: 'Midwinter', counted: 'What was counted', promises: 'Promises still open', noPromises: 'No promise is open.', people: 'At your table', goOn: 'Go on', lamp: 'Put out the lamp',
 };

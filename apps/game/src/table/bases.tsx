@@ -1,13 +1,13 @@
 /** What fills the page, one for each thing the View can ask for. The regions round the map stay where they are. */
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { PersonId } from '@holds/contracts';
-import { namingForm } from '../game/base.ts';
+import { broughtBy, namingForm } from '../game/base.ts';
 import { toAct } from '../game/draft.ts';
-import { commit, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
+import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
 import { face, fullName, nameOf, onDay, pose, source } from '../say.ts';
-import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
+import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
 import { Portrait } from './Face.tsx';
@@ -34,7 +34,23 @@ export function MapBase({ leaf }: { leaf: ReactNode }) {
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */
 export function WokenBase({ leaf }: { leaf: ReactNode }) {
   const v = useView();
-  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion />}>{leaf ?? <Talk v={v} />}</Whole>;
+  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : broughtBy(v) ? <BroughtBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion />}>{leaf ?? <Talk v={v} />}</Whole>;
+}
+/** What has happened to somebody is not a line at the edge of the page. A person comes in and says it, and until then there is nothing else. */
+function BroughtBase({ leaf }: { leaf: ReactNode }) {
+  const v = useView(), large = useLarge(), px = large ? 400 : 330, by = v.woken!.by!;
+  return (
+    <div className="room brought">
+      {leaf ?? (
+        <section className="telling" aria-labelledby="who">
+          <h1 id="who" tabIndex={-1}>{cap(fullName(v, by))}</h1>
+          <Said v={v} line={v.woken!.news} alone keep={false} />
+          <div className="deeds"><button type="button" className="verb" onClick={heardOut}>{WOKEN.goOn}</button></div>
+        </section>
+      )}
+      <Portrait face={face(v, by)} w={px} h={px} venue="hall" />
+    </div>
+  );
 }
 
 /** The days go by. One thing can be done, and it has the focus. */

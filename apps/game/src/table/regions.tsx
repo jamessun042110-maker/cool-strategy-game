@@ -25,6 +25,7 @@ export function Table() {
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
   const [pointed, setPointed] = useState<PersonId | null>(null), seen = v.table.find((f) => f?.id === pointed)?.bearing.at ?? null;
   const speaker = v.scene.kind === 'meeting' ? v.scene.who[0] ?? null : null;
+  const standing = v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : [];
   const talking = usePage((p) => p.leaf !== null) || v.scene.kind === 'meeting' || v.woken !== null;
   const [w, h] = large ? [178, 212] : [156, 164];
   return (
@@ -32,6 +33,8 @@ export function Table() {
       <ol>
         {v.table.map((f, i) => {
           if (!f && !entered.includes(`seat-${i}`)) return null;
+          // Whoever stands in the hall is not at the table as well.
+          if (f && standing.includes(f.id)) return <li key={i} style={{ width: w }} />;
           return (
             <li key={i} style={{ width: w }}>
               {f ? (

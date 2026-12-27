@@ -8,47 +8,13 @@ import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, useDesk, us
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
 import { aimOf, labelOf, nameOf, names, phrase, placeOf, source } from '../say.ts';
-import { COMMITS, GUESS, LEFT_OPEN, PRICE, READS, READS_JUDGE, READS_REQUEST, READS_WISH, SAY, SEND_IT, and, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
+import { COMMITS, GUESS, PRESS_AGAIN, PRICE, READS, READS_JUDGE, READS_REQUEST, READS_WISH, SAY, SEND_IT, and, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
+import { SENTENCES, isPiece, tokens, wordsFor } from '../read.ts';
 import { Said, after, sayer, stockWords } from './bits.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
 const GUESSED = new Set(['promise', 'swear', 'threaten', 'refuse', 'judge', 'appoint', 'dismiss', 'share', 'yield']);
-const SENTENCES: readonly Piece[] = ['doNot', 'ifThen', 'tellMe', 'why'];
 const BRIEFING: readonly Piece[] = ['doNot', 'ifThen', 'why'];
-
-/** What a filled piece says. */
-function wordsFor(v: View, d: Draft, p: Piece): string {
-  const say = (part: Parameters<typeof phrase>[1], x: Phrased) => phrase(v, part, x);
-  switch (p) {
-    case 'to': return names(v, d.to ?? []);
-    case 'aim': return aimOf(v, d.aim!, !!d.about);
-    case 'about': return say('about', d.about!);
-    case 'claim': return say('claim', d.claims!);
-    case 'give': case 'want': return and((d[p] ?? []).map((g) => say(p, g)));
-    case 'until': return say('until', d.until!);
-    default: return say(p, d.parts[p] as Phrased);
-  }
-}
-
-type Token = string | Piece;
-/** The running text as words and pieces. */
-function tokens(f: Form): Token[] {
-  const wish = f.verb === 'order' && offers(f, 'want');
-  const text = wish ? READS_WISH : f.verb === 'judge' && !offers(f, 'want') ? READS_JUDGE : f.verb === 'ask' && offers(f, 'aim') ? READS_REQUEST : READS[f.verb];
-  const out: Token[] = [];
-  const has = (p: string) => offers(f, p as Piece) || (p === 'aim' && f.aims.length === 1);
-  for (const group of text.split(/(\[[^\]]*\])/)) {
-    const optional = group.startsWith('['), inner = optional ? group.slice(1, -1) : group;
-    const inside = [...inner.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
-    if (optional && !inside.some(has)) continue;
-    for (const t of inner.split(/(\{\w+\})/)) if (t) out.push(/^\{\w+\}$/.test(t) && (PIECES as readonly string[]).includes(t.slice(1, -1)) ? (t.slice(1, -1) as Piece) : t);
-  }
-  const named = new Set(out);
-  for (const p of PIECES) if (!named.has(p) && !SENTENCES.includes(p) && p !== 'until' && p !== 'about' && offers(f, p)) out.push(' ', p);
-  out.push('. ');
-  for (const p of SENTENCES) if (offers(f, p)) out.push(p, ' ');
-  return out;
-}
 
 export function SentenceLeaf({ leaf }: { leaf: Extract<Leaf, { kind: 'sentence' }> }) {
   const v = useView(), form = findForm(v, leaf.form);
@@ -141,12 +107,12 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
           <h3>{pieceOf(form.verb, open).ask}</h3>
           {BRIEFING.includes(open) && !full && form.full !== null && form.full > form.costs && <p className="note">{makesDearer(v, form.full)}</p>}
           <Values v={v} form={form} d={d} p={open} pick={pick} />
+          {mayStayOpen(form, open) && !isOpen(d, open) && <p className="note">{PRESS_AGAIN}</p>}
         </div>
       )}
     </LeafSheet>
   );
 }
-const isPiece = (t: Token): t is Piece => (PIECES as readonly string[]).includes(t);
 /** One value and no way to leave it out: it is part of the sentence and nothing to press. */
 const isFixed = (f: Form, p: Piece): boolean =>
   (p === 'aim' && f.aims.length === 1 && !f.parts.includes('aim')) || (p === 'to' && (f.to.length === 1 || (f.upTo ?? 1) >= f.to.length)) || (p === 'about' && f.about.length <= 1 && !f.parts.includes('about'));
@@ -167,19 +133,19 @@ function walk(e: KeyboardEvent<HTMLDivElement>, leave: () => void): void {
 type Pick = (p: Piece, next: Draft, stay?: boolean) => void;
 function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: Piece; pick: Pick }) {
   const part = (more: Partial<Draft['parts']>): Draft => ({ ...d, parts: { ...d.parts, ...more } });
-  const leave = mayStayOpen(f, p) && <Option on={isOpen(d, p)} say={LEFT_OPEN} onPick={() => pick(p, clear(d, p))} />;
+  /** What was picked is pressed a second time to leave the piece open again. */
+  const again = (on: boolean, next: Draft) => (on && mayStayOpen(f, p) ? pick(p, clear(d, p), true) : pick(p, next));
   switch (p) {
     case 'to': {
       const most = f.upTo ?? 1, chosen = d.to ?? [];
       const toggle = (id: PersonId) => (most === 1 ? pick(p, { ...d, to: [id] }) : pick(p, { ...d, to: chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-most) }, true));
       return <>{f.to.map((id) => <Option key={id} on={chosen.includes(id)} say={nameOf(v, id)} beside={f.arrives?.[id] ? `${cap(PRICE.thereOn(when(v.now, f.arrives[id]!.value)))}. ${source(v, f.arrives[id]!)}` : undefined} onPick={() => toggle(id)} />)}</>;
     }
-    case 'aim': return <>{leave}{f.aims.map((a: Aim) => <Option key={a} on={d.aim === a} say={aimOf(v, a, false)} onPick={() => pick(p, { ...d, aim: a })} />)}</>;
-    case 'about': return <>{leave}{f.about.map((r: Ref) => <Option key={r} on={d.about === r} say={phrase(v, 'about', r)} onPick={() => pick(p, { ...d, about: r })} />)}</>;
+    case 'aim': return <>{f.aims.map((a: Aim) => <Option key={a} on={d.aim === a} say={aimOf(v, a, false)} onPick={() => again(d.aim === a, { ...d, aim: a })} />)}</>;
+    case 'about': return <>{f.about.map((r: Ref) => <Option key={r} on={d.about === r} say={phrase(v, 'about', r)} onPick={() => again(d.about === r, { ...d, about: r })} />)}</>;
     case 'claim': return <>{f.goals!.claim!.map((g) => <Option key={JSON.stringify(g)} on={same(d.claims, g)} say={phrase(v, 'claim', g)} beside={toldOf(v, g)} onPick={() => pick(p, { ...d, claims: g })} />)}</>;
     case 'give': case 'want': return (
       <>
-        {leave}
         {f.goals![p]!.map((g) => {
           const mine = d[p]?.find((x) => sameGoal(x, g));
           return (
@@ -191,24 +157,24 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
         {(d[p]?.length ?? 0) >= 3 && <p className="note">{SAY.pickedAll}</p>}
       </>
     );
-    case 'at': return <>{leave}{[...v.places].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((x) => <Option key={x.id} on={d.parts.at === x.id} say={phrase(v, 'at', x.id as PlaceId)} onPick={() => pick(p, part({ at: x.id }))} />)}</>;
-    case 'by': return <>{leave}{byWhens(v).map((m) => <Option key={m} on={d.parts.by === m} say={phrase(v, 'by', m)} beside={v.strip.find((s) => s.at === m)?.label.text} onPick={() => pick(p, part({ by: m }))} />)}</>;
-    case 'means': return <>{leave}<Means v={v} f={f} d={d} set={(means) => pick(p, part({ means }), true)} /></>;
-    case 'doNot': return <>{leave}{f.nots!.map((n) => <Option key={JSON.stringify(n)} on={same(d.parts.doNot, n)} say={phrase(v, 'doNot', n)} onPick={() => pick(p, part({ doNot: n }))} />)}</>;
+    case 'at': return <>{[...v.places].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((x) => <Option key={x.id} on={d.parts.at === x.id} say={phrase(v, 'at', x.id as PlaceId)} onPick={() => again(d.parts.at === x.id, part({ at: x.id }))} />)}</>;
+    case 'by': return <>{byWhens(v).map((m) => <Option key={m} on={d.parts.by === m} say={phrase(v, 'by', m)} beside={v.strip.find((s) => s.at === m)?.label.text} onPick={() => again(d.parts.by === m, part({ by: m }))} />)}</>;
+    case 'means': return <><Means v={v} f={f} d={d} set={(means) => pick(p, part({ means }), true)} /></>;
+    case 'doNot': return <>{f.nots!.map((n) => <Option key={JSON.stringify(n)} on={same(d.parts.doNot, n)} say={phrase(v, 'doNot', n)} onPick={() => again(same(d.parts.doNot, n), part({ doNot: n }))} />)}</>;
     case 'ifThen': {
       const signs = f.goals!.sign!, first = d.parts.ifThen;
       const choose = (sign: Goal, then: Aim, stay: boolean) => pick(p, part({ ifThen: { sign, then } }), stay);
       return (
         <>
-          {leave}
-          {signs.map((s) => <Option key={JSON.stringify(s)} on={same(first?.sign, s)} say={`If ${phrase(v, 'claim', s)}`} onPick={() => choose(s, first?.then ?? f.aims[0]!, true)} />)}
+          
+          {signs.map((s) => <Option key={JSON.stringify(s)} on={same(first?.sign, s)} say={`If ${phrase(v, 'claim', s)}`} onPick={() => (same(first?.sign, s) ? pick(p, clear(d, p), true) : choose(s, first?.then ?? f.aims[0]!, true))} />)}
           {first && <><h4>{SAY.thenDo}</h4>{f.aims.map((a) => <Option key={a} on={first.then === a} say={`${SAY.thenDo.toLowerCase()} ${aimOf(v, a, false)}`} onPick={() => choose(first.sign, a, false)} />)}</>}
         </>
       );
     }
-    case 'tellMe': return <>{leave}{TELL_ME.map((t) => <Option key={t} on={d.parts.tellMe === t} say={phrase(v, 'tellMe', t)} onPick={() => pick(p, part({ tellMe: t }))} />)}</>;
-    case 'why': return <>{leave}{f.goals!.why!.map((w) => <Option key={JSON.stringify(w)} on={same(d.parts.why, w)} say={phrase(v, 'why', w)} onPick={() => pick(p, part({ why: w }))} />)}</>;
-    case 'until': return <>{leave}{f.untils!.map((u) => <Option key={JSON.stringify(u)} on={same(d.until, u)} say={phrase(v, 'until', u)} onPick={() => pick(p, { ...d, until: u })} />)}</>;
+    case 'tellMe': return <>{TELL_ME.map((t) => <Option key={t} on={d.parts.tellMe === t} say={phrase(v, 'tellMe', t)} onPick={() => again(d.parts.tellMe === t, part({ tellMe: t }))} />)}</>;
+    case 'why': return <>{f.goals!.why!.map((w) => <Option key={JSON.stringify(w)} on={same(d.parts.why, w)} say={phrase(v, 'why', w)} onPick={() => again(same(d.parts.why, w), part({ why: w }))} />)}</>;
+    case 'until': return <>{f.untils!.map((u) => <Option key={JSON.stringify(u)} on={same(d.until, u)} say={phrase(v, 'until', u)} onPick={() => again(same(d.until, u), { ...d, until: u })} />)}</>;
   }
 }
 function Option({ on, say, beside, onPick, children }: { on: boolean; say: string; beside?: string | undefined; onPick: () => void; children?: ReactNode }) {

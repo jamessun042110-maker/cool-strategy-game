@@ -1,8 +1,10 @@
 /** A talk: who stands there, what was said, and what you can do. The same panel on birch in the hall and on bare oak alone. */
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
 import { face, fullName, nameOf, names, onDay, pose, postOf, source } from '../say.ts';
-import { TALK, WOKEN, and, cap } from '../words.ts';
+import { VERBS_AT_REST } from '../numbers.ts';
+import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
+import { useDesk } from '../game/store.ts';
 import { Doables, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 
@@ -24,13 +26,16 @@ export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Li
     const t = setTimeout(() => { for (const l of lines) heard.add(l); }, 400);
     return () => clearTimeout(t);
   }, [lines]);
-  const answered = new Set<number>();
+  const answered = new Set<number>(), { mine } = useDesk();
+  // What you said yourself stands where you said it, above the answer.
+  const from = Math.min(...lines.map((l) => l.at ?? Infinity)), here = lines.length === 0 ? [] : mine.filter((x) => x.at >= from && x.at <= v.now && (x.to.length === 0 || x.to.some((p) => meeting(v).who.includes(p))));
+  const before = (i: number) => here.filter((x) => (lines[i]?.at ?? Infinity) > x.at && !((lines[i - 1]?.at ?? -1) > x.at));
   return (
     <div className="lines" ref={box} role="group" aria-label={TALK.words}>
       {lines.map((l, i) => {
         const answers = l.act !== undefined && !answered.has(l.act);
         if (l.act !== undefined) answered.add(l.act);
-        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}><Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
+        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}>{before(i).map((x) => <p key={x.at + x.text} className="mine"><b>{TALK.you}</b> <q>{x.text}</q></p>)}<Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
       })}
     </div>
   );
@@ -43,9 +48,12 @@ export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
   const first = main.filter((f) => !WAY_OUT.has(f.verb)), out = main.filter((f) => WAY_OUT.has(f.verb)).sort((a, b) => order(a) - order(b));
+  // A long list is a list again. What is left out is one press away.
+  const [more, setMore] = useState(false), many = first.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
   return (
     <div className="can" role="group" aria-label={TALK.verbs}>
-      <Doables v={v} forms={[...first, ...out]} to={who} />
+      <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} to={who} />
+      {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
       {rest.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={rest} /></>}
     </div>
   );

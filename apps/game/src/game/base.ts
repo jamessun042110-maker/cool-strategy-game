@@ -2,9 +2,15 @@
 import type { View } from '@holds/contracts';
 import type { Base } from './types.ts';
 
-/** `read`: the midwinter whose accounts the player has put aside. The View goes on naming it until something is done. */
-export function baseOf(v: View, read: number | null = null): Base {
-  if (v.woken) return v.woken.by === null ? 'dark' : 'woken';
+/** Somebody has come with news while nobody else is there. They are heard out first, and then the map is there again. */
+export const broughtBy = (v: View): string | null => (v.woken && v.woken.by !== null && v.scene.kind === 'map' ? `${v.woken.came}|${v.woken.news.text}` : null);
+
+/**
+ * `read`: the midwinter whose accounts the player has put aside, and `met`: whoever has been heard out. The View goes on naming both until
+ * something is done.
+ */
+export function baseOf(v: View, read: number | null = null, met: string | null = null): Base {
+  if (v.woken && (met === null || met !== broughtBy(v))) return v.woken.by === null ? 'dark' : 'woken';
   if (v.pause === 'midwinter' && read !== v.now) return 'midwinter';
   const { scene } = v;
   switch (scene.kind) {

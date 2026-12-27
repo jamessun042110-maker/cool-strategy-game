@@ -7,7 +7,7 @@ import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
 import { goes } from './find.ts';
 import { doables, nameOf, names, onDay, shortOf, source, typeset } from '../say.ts';
-import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, price } from '../words.ts';
+import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -23,7 +23,7 @@ export function Said({ v, line, alone = false, day = false, keep = true, answers
     <div className={`said${spoken ? '' : ' sign'}`}>
       {guess && <p className="guessed"><small>{GUESS.yours}</small> <q>{guess.text}</q></p>}
       {(spoken && !alone || day) && (
-        <span className="who">{spoken && !alone ? nameOf(v, line.who) : ''}{day && line.at !== undefined ? <em>{spoken && !alone ? ', ' : ''}{onDay(v, line.at)}</em> : null}</span>
+        <span className="who">{spoken && !alone ? cap(nameOf(v, line.who)) : ''}{day && line.at !== undefined ? <em>{spoken && !alone ? ', ' : ''}{onDay(v, line.at)}</em> : null}<i className="unseen">: </i></span>
       )}
       <p><q>{typeset(line.text)}</q>
         {can && <button type="button" className="why" aria-expanded={open} aria-label={`${WHY} ${brief(line.text)}`} onClick={() => setOpen(!open)}>{WHY}</button>}

@@ -11,6 +11,10 @@
 
 /* Whoever comes to the cloth afterwards stands small beside the place they came for. */
 .caller { position: absolute; transform: translate(-50%, -100%); pointer-events: none; }
+/* Somebody in the door, one sentence, and nothing else. */
+.page.whole > .room.brought { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 42%; align-items: center; gap: 2rem; padding: 2rem 3rem 0 9%; }
+.room.brought > .portrait, .room.brought > .grey-face { align-self: end; justify-self: start; }
+.telling h1 { font: 700 1.125rem/1.2 var(--plain); color: var(--quiet); } .telling .said p { font: 400 1.75rem/1.36 var(--said); } .telling .said { margin: 0.4rem 0 1.6rem; } .telling .because .said p { font-size: 1.25rem; } .telling .verb { font-size: 1.1875rem; padding: 0.4rem 1.6rem 0.4rem 0; }
 /* Several at one table. You sit on this side of it. */
 .close-room .room.board { display: grid; grid-template: auto 5.6rem minmax(0, 1fr) / minmax(0, 1fr); gap: 0; align-items: stretch; padding: 1rem var(--lamp) 0; position: relative; }
 .sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 1; } .sitting li { flex: none; }

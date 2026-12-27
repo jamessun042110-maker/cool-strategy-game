@@ -12,7 +12,7 @@ html[data-text='1'] { font-size: 112.5%; }
 html[data-text='2'] { font-size: 125%; }
 /* `font:` puts figures back to the old ones, in which a 1 looks like an I. */
 *, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
-body { margin: 0; min-width: 1280px; height: max(100vh, 45rem); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 1280px; height: 100vh; min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
 #root { height: 100%; display: flex; flex-direction: column; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -59,6 +59,7 @@ button:disabled { cursor: default; }
 .said.sign q { quotes: none; font-style: italic; }
 .because { margin: 0.35rem 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--line); }
 .because .said { margin: 0; }
+.mine { margin: 0 0 0.6rem; color: var(--quiet); } .mine b { display: block; font: 700 1rem/1.2 var(--plain); } .said p, .mine q { font-size: var(--read); line-height: 1.4; }
 .guessed { padding: 0.35rem 0.6rem; margin-bottom: 0.35rem; border-left: 2px dashed var(--line); }
 .keep { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
 .figure { margin-bottom: 0.3rem; }
@@ -111,9 +112,10 @@ button.seat:focus-visible { outline-offset: -3px; }
 .tick::before { content: ''; }
 .tick.month { border-left-color: var(--bone); }
 .peg { position: absolute; top: 0; height: 100%; min-width: 1.5rem; padding: 0 0.3rem 0.55rem 0.45rem; border-left: 4px solid var(--birch); font-size: 1rem; line-height: 1.1; }
-.peg > span:first-child { display: block; white-space: nowrap; }
+.peg > span:first-child { display: block; width: max-content; white-space: nowrap; background: var(--oak-seam); padding-right: 0.3rem; } .peg { z-index: 1; }
 .peg:hover > span:first-child { text-decoration: underline; }
 .peg .tag { bottom: 100%; left: 0; }
+.peg.late > span:first-child { margin-left: auto; }
 .peg.late { padding: 0 0.45rem 0.55rem 0.3rem; border-left: 0; border-right: 4px solid var(--birch); text-align: right; } .peg.late .tag { left: auto; right: 0; }
 .strip .day { position: absolute; right: 0.5rem; align-self: center; }
 .hem { grid-area: hem; position: relative; display: flex; align-items: start; gap: 0.6rem; padding: 0.5rem 1rem; overflow: hidden; }
