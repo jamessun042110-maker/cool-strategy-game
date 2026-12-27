@@ -1,0 +1,11 @@
+{
+  "id": "map.hut",
+  "strokes": [
+    {"path": "M240 900V620H760V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M500 130C420 330 260 520 110 660C330 730 670 730 890 660C740 520 580 330 500 130Z", "stitch": "satin", "thread": "cloth-a", "angle": 90},
+    {"path": "M430 900V740H570V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M500 130C420 330 260 520 110 660C330 730 670 730 890 660C740 520 580 330 500 130Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M240 720V900H760V720", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

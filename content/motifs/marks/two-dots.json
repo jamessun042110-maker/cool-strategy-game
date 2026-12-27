@@ -1,0 +1,7 @@
+{
+  "id": "mark.two-dots",
+  "strokes": [
+    {"path": "M280 380A120 120 0 1 1 279 380ZM720 380A120 120 0 1 1 719 380Z", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {}
+}

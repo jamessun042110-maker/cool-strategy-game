@@ -18,7 +18,7 @@ export interface Landed {
 export type Roll = (n: Int, key: string) => Int;
 export type Eye = Stance['picture'];
 
-const clamp = (x: Int, a: Int, b: Int): Int => Math.max(a, Math.min(b, x));
+const clamp = (x: Int, low: Int, high: Int): Int => (x < low ? low : x > high ? high : x);
 const step3 = (x: Int): -1 | 0 | 1 => (x > 0 ? 1 : x < 0 ? -1 : 0);
 /** Division, rounded, and a half goes up. */
 const round = (n: Int, by: Int): Int => Math.floor((2 * n + by) / (2 * by));

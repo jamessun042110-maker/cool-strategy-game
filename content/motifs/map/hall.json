@@ -1,0 +1,13 @@
+{
+  "id": "map.hall",
+  "strokes": [
+    {"path": "M120 900V520H880V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
+    {"path": "M20 560L170 200H830L980 560Z", "stitch": "satin", "thread": "cloth-a", "angle": 70},
+    {"path": "M430 900V620H570V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M230 660V780M330 660V780M670 660V780M770 660V780", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M20 560L170 200H830L980 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M120 580V900H880V580", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M260 200V130H400V200", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

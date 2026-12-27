@@ -1,0 +1,1 @@
+{"id": "watch_captain", "needs": {"F": 3, "L": 1}, "skill": "command", "venue": "hall", "aims": ["guard", "hold", "open", "chase", "escort"]}
