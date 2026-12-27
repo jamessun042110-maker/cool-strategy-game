@@ -15,5 +15,6 @@
   {"id": "rivals.odds.loose", "value": 40, "min": 10, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects a yes from somebody who hangs loose."},
   {"id": "rivals.odds.firm", "value": 15, "min": 0, "max": 40, "unit": "in a hundred", "why": "The same from somebody who does not."},
   {"id": "rivals.odds.gift", "value": 25, "min": 0, "max": 50, "unit": "in a hundred", "why": "What a present adds to it."},
-  {"id": "rivals.odds.treaty", "value": 50, "min": 20, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects others to agree to a league, a peace or a marriage."}
+  {"id": "rivals.odds.treaty", "value": 50, "min": 20, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects others to agree to a league, a peace or a marriage."},
+  {"id": "rivals.word", "value": 3, "min": 0, "max": 6, "unit": "points", "why": "What it is worth to a ruler to do what they have given a league their word on."}
 ]

@@ -6,7 +6,7 @@ import type { Goal, Int, PlaceId, PowerId } from '@holds/contracts';
 import { byId, goal, type C } from '../half.ts';
 import { daysTo, grip, might, type Idea, type Known } from './know.ts';
 import { onWall, toRaid, toStorm, type Kind, type Plan } from './make.ts';
-import { price } from './search.ts';
+import { keeps, price } from './search.ts';
 import { so, type Wish } from './want.ts';
 
 const RUNS = 8, SEASONS = 4;
@@ -50,7 +50,7 @@ const odds = (p: Plan, r: Run): boolean => r.roll(0, 99, 'odds', p.kind, p.at) <
 const loosen = (p: Plan, r: Run): void => { for (const y of r.board) if (p.hits.includes(y.i.id) && y.whose !== r.me) { y.grip--; anger(r, y.whose); } };
 /** What each plan does to the year if it comes off. True: it has. */
 const DEEDS: Record<Kind, (p: Plan, x: Spot, r: Run) => boolean> = {
-  take(p, x, r) { const need = p.say.by === null ? toStorm(r.c, { ...x.i, wall: x.wall }, x.men) : onWall(r.c, x.i, x.men) + 1; if (!fight(x, r, p.men, need) || !odds(p, r)) return false; comesOver(x, r, 2); return true; },
+  take(p, x, r) { const need = p.say.by === null ? toStorm(r.c, { ...x.i, wall: x.wall }, x.men) : onWall(r.c, x.i, x.men) + 1; if (!fight(x, r, p.men + p.others, need) || !odds(p, r)) return false; comesOver(x, r, 2); return true; },
   league(p, x, r) { if (!odds(p, r)) return false; if (p.say.at === null) { r.calm.add(p.say.about as PowerId); return true; } if (fight(x, r, p.men, toStorm(r.c, { ...x.i, wall: x.wall }, x.men))) comesOver(x, r, 2); return true; },
   raid(p, x, r) { if (!fight(x, r, p.men, toRaid(r.c, { ...x.i, wall: x.wall }, x.men))) return false; x.grip--; if (p.say.aim === 'burn') { x.whose = null; x.men = 0; r.angry = new Set(r.strong.keys()); } return true; },
   shut(p, _, r) { loosen(p, r); return true; },
@@ -101,5 +101,5 @@ export function tryOut(p: Plan, wants: readonly Wish[], k: Known, c: C, apart: R
     sum += board.filter((x) => x.whose === me).length - before + wants.reduce((n, w) => n + (so(w.goal, dream, k, c) ? w.points : 0), 0);
     if (now.get(k.power.seat) !== me) sum -= c.tune('rivals.seat');
   }
-  return sum - price(p);
+  return sum + keeps(p, k, c) - price(p);
 }

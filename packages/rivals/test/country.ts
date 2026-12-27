@@ -1,6 +1,7 @@
 /** A country as large as the real one, for the stand-in of Land: 48 places, two great powers, seven small ones and the player. Which place hangs loose is dealt too. */
-import type { Casting, Int, Make, Place, PlaceId, PowerId, Road, Tie } from '@holds/contracts';
+import type { Casting, Form, Int, Make, PersonId, Place, PlaceId, PowerId, Road, Tie } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
+import { court } from './league/court.ts';
 
 const PLACES = 48, SIZES = [1, 11, 11, 4, 3, 3, 2, 2, 1, 1];
 const id = (i: Int): PlaceId => `l:t${String(i).padStart(2, '0')}`;
@@ -65,9 +66,12 @@ export const country: Make<'land'> = (kit) => {
   };
 };
 
-/** Councils sit in their posts. Court makes them from `Casting.job`, and its stand-in does not yet. */
+/**
+ * Councils sit in their posts. Court makes them from `Casting.job`, and its stand-in does not yet. It also has every word a ruler needs and Court has been
+ * asked for: treaties, an envoy who asks for somebody's hand, and letters to somebody inside a town and to their own people wherever they are.
+ */
 export const posts: Make<'court'> = (kit) => {
-  const p = stubs.court(kit);
+  const p = court(kit);
   return {
     ...p,
     system: {
@@ -77,12 +81,13 @@ export const posts: Make<'court'> = (kit) => {
         for (const x of cast) if (x.job && x.of) c.mine.posts[`j:${x.job}@${x.at}`] = { id: `j:${x.job}@${x.at}`, of: x.of, at: [x.at], job: x.job, who: x.id, since: 0, givenBy: null, handedOver: 0, unpaid: 0 };
         return out;
       },
-      // A ruler can write to their own people wherever they are, and not only to those who hold a place.
       can(who, c) {
         const own = Object.values(c.s.slices.rivals.powers).find((w) => w.head === who), list = p.system.can!(who, c);
         if (!own || who === c.mine.leader) return list;
-        const out = [...own.council, ...Object.values(c.s.slices.war.bands).filter((b) => b.of === own.id && b.from === null).map((b) => b.captain)].filter((x) => c.mine.people[x]?.dead === null && c.s.slices.time.bodies[x]?.at !== own.seat);
-        return list.map((f) => (f.verb === 'order' && f.venue === 'letter' ? { ...f, to: [...new Set([...f.to, ...out])] } : f));
+        const away = [...own.council, ...Object.values(c.s.slices.war.bands).filter((b) => b.of === own.id && b.from === null).map((b) => b.captain)].filter((x) => c.mine.people[x]?.dead === null && c.s.slices.time.bodies[x]?.at !== own.seat);
+        const { places } = c.s.slices.land, voices = Object.values(places).flatMap((x) => (x.answersTo !== own.id ? [x.voice, x.holder] : [])).filter((x): x is PersonId => x !== null && x !== who && c.mine.people[x]?.dead === null), inside = [...new Set(voices)];
+        const letter: Form = { verb: 'offer', venue: 'letter', at: own.seat, to: inside, about: Object.keys(places) as PlaceId[], aims: ['open'], parts: ['about'], costs: 0, full: null, seenBy: [], goals: { give: inside.map((x) => ({ that: 'gets', who: x, what: 's:silver', n: 30 })), want: [] } };
+        return [...list.map((f) => (f.verb !== 'order' ? f : f.venue === 'letter' ? { ...f, to: [...new Set([...f.to, ...away])] } : { ...f, aims: [...f.aims, 'marry' as const] })), letter];
       },
     },
   };

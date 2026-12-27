@@ -16,6 +16,8 @@ export interface Plan {
   /** Men it is done with. With `call` they first have to be called. */
   men: Int;
   call: boolean;
+  /** Men whom others have promised to bring. */
+  others: Int;
   /** What it costs beside: silver, and hands that will be missing at the cut. */
   silver: Int;
   hands: Int;
@@ -67,20 +69,20 @@ const about = (aim: Sentence['aim'], i: Idea, what: Ref = i.id, means: Partial<S
   sentence({ aim, about: what, at: i.id, means: { stock: {}, bands: [], people: [], ...means }, tellMe: 'when-done' });
 
 const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
-  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. */
+  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too. */
   take({ i, k, c, mine, guard }) {
     if (mine || k.friends.has(i.whose)) return [];
-    const need = toStorm(c, i, i.men), least = onWall(c, i, i.men) + 1, say = about('take', i, i.id, { bands: guard.bands }), notice = c.tune('rivals.notice');
+    const need = toStorm(c, i, i.men), least = onWall(c, i, i.men) + 1, others = k.word.find((x) => x.at === i.id)?.men ?? 0, say = about('take', i, i.id, { bands: guard.bands }), notice = c.tune('rivals.notice');
     if (guard.men >= need) return [{ say, men: guard.men }];
-    const men = guard.men + c.ask.war.wouldCome(k.power.id, say, c.s).reduce((n, x) => n + x.men, 0), called = { men, call: true, ready: notice + 10 };
+    const more = k.called ? 0 : c.ask.war.wouldCome(k.power.id, say, c.s).reduce((n, x) => n + x.men, 0), men = guard.men + more, called = { men, others, call: more > 0, ready: notice + (more > 0 ? 10 : 0) };
     if (men >= need) return [{ ...called, say, hands: atTheCut(k.now, i.days! + 40) ? men - guard.men : 0 }];
-    return men >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (notice + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: atTheCut(k.now, i.days! + 100) ? men - guard.men : 0 }] : [];
+    return men + others >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (notice + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: atTheCut(k.now, i.days! + 100) ? men - guard.men : 0 }] : [];
   },
   /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */
   raid({ i, k, c, mine, guard }) {
     if (mine || i.whose === null || k.friends.has(i.whose) || i.days! > 4 || guard.men < toRaid(c, i, i.men) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
-    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), x = { men: guard.men, brings: loot(k, guard.men) };
-    return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
+    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], x = { men: guard.men, brings: [...pays, ...loot(k, guard.men)] };
+    return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
   shut({ i, k, mine }) {
     const hits = mine && !tried(k, 'hold', i.id, 360) ? k.through(i.id) : [];
@@ -126,6 +128,7 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
     const foe = k.at(i.id);
     if (!foe || foe === k.power.id || k.friends.has(foe) || k.leagued || tried(k, 'bring', foe, 240)) return [];
     const wish = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g?.what?.startsWith('l:') ? [base(g.what as PlaceId)] : [])).find((at) => k.of(at)?.whose === foe) ?? null, prize = wish ? k.of(wish)! : null, fear = k.fears.get(foe);
+    if (!fear && !prize) return [];
     const mine = guard.men + c.ask.war.wouldCome(k.power.id, about('take', i), c.s).reduce((n, x) => n + x.men, 0), others = k.others(foe), men = mine + Math.floor(others.men / 2);
     if (others.of.length === 0 || (!fear && (!prize || mine >= toStorm(c, prize, prize.men)))) return [];
     return [{ say: sentence({ aim: 'bring', about: foe, at: wish, by: k.now + 240 * DAY, tellMe: 'when-done' }), at: wish ?? i.id, men, odds: c.tune('rivals.odds.treaty'), rests: [...(fear ?? []), ...(prize?.rests ?? [])].slice(0, 4), silver: 20 }];
@@ -140,10 +143,11 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
     const seat = i.id === k.power.seat, wall: PlaceId = `${i.id}/${i.wall === 0 ? 'bank' : 'wall'}`, named = [k.card?.want, k.card?.settlesFor].some((g) => g?.what === `${i.id}/wall`);
     // Every place brings what custom says by itself. More is asked for only if the chest is empty or somebody has set their heart on it.
     const short = has('grain') < Math.floor(k.of(k.power.seat)!.households / 2) || [k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'gets' && !g.not && (g.what === 's:grain' || g.what === 's:silver') && [k.head, k.power.seat].includes(g.who as never));
+    const lately = [...k.tried].some(([x, at]) => x.startsWith('collect ') && at > k.now - 180 * DAY);
     const away = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g && (g.that === 'returns' || g.that === 'comes') && g.who.startsWith('p:') ? [g] : [])).find((g) => homeOf(g.who as PersonId, c) === i.id && base((g.what ?? k.power.seat) as PlaceId) !== i.id);
     return [
       mine && i.wall < 2 && (seat || named) && !tried(k, 'build', wall, 360) && (i.wall === 0 || has('silver') > 500) ? { say: about('build', i, wall), ready: 2, days: i.days! + 60, silver: i.wall === 0 ? 0 : 400, brings: [goal('gets', k.head, `${i.id}/wall`)] } : null,
-      mine && !seat && short && !tried(k, 'collect', i.id, 360) ? { say: about('collect', i, i.id, { stock: { grain: Math.floor(i.households / 2) } }), ready: 2, brings: loot(k, 200) } : null,
+      mine && !seat && short && !lately && !tried(k, 'collect', i.id, 360) ? { say: about('collect', i, i.id, { stock: { grain: Math.floor(i.households / 2) } }), ready: 2, brings: loot(k, 200) } : null,
       away && !tried(k, 'bring', away.who, 360) ? { say: about('bring', i, away.who), ready: 2, brings: [away] } : null,
     ];
   },
@@ -159,7 +163,7 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
 const loot = (k: Known, n: Int): Goal[] => [goal('gets', k.power.seat, 's:grain'), goal('gets', k.head, 's:grain'), goal('gets', k.head, 's:silver')].map((g) => ({ ...g, n }));
 
 /** What begins with a letter to somebody who has to say yes. */
-const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', league: 'guard', peace: 'guard' };
+export const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', league: 'guard', peace: 'guard' };
 
 /** All plans of one kind about one place, as far as somebody at home could carry them. */
 export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {
@@ -167,7 +171,7 @@ export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {
   const mine = i.whose === k.power.id, loose = grip(k, i, c), x: At = { i, k, c, mine, loose, yes: c.tune(loose <= 0 ? 'rivals.odds.loose' : 'rivals.odds.firm'), hungry: i.short !== null && i.short > k.now - 8 * MONTH, guard: atHome(k), has: (s) => k.v.stocks[s]?.value ?? 0 };
   return MAKE[kind](x).flatMap((d) => {
     const carrier = d && (d.carrier ?? carrierOf(d.say, k, c));
-    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [{ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier }] : [];
+    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [{ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier }] : [];
   });
 }
 /** Those plans are about a whole power, so they are looked for at its seat. */

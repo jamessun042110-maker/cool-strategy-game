@@ -5,7 +5,7 @@
 import type { Aim, BandId, Belief, Card, Fact, FactData, FactId, Goal, Heard, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref, Tie, View } from '@holds/contracts';
 import { base, byId, DAY, headed, YEAR, type C } from '../half.ts';
 import { whom } from '../league/convene.ts';
-import { allies, everybody, leagues } from '../league/pacts.ts';
+import { allies, bound, everybody, leagues } from '../league/pacts.ts';
 import { threats } from '../league/threat.ts';
 import { lately } from '../league/words.ts';
 
@@ -60,8 +60,12 @@ export interface Known {
   wrongs: Map<PowerId, { rests: FactId[] }>;
   fears: Map<PowerId, FactId[]>;
   friends: Set<PowerId | null>;
+  /** They have called their men, and whoever was going to come is there. */
+  called: boolean;
   /** They sit in a league already. */
   leagued: boolean;
+  /** What they have given others their word to take, until when, and how many men they count on from those others: half of what each could bring. */
+  word: { at: PlaceId; by: Minute; men: Int }[];
   /** Places that somebody has lost who is alive and rules nowhere now. */
   lost: Map<PlaceId, { who: PersonId; home: PlaceId; fact: FactId }>;
   /** Whose seat a place is. */
@@ -246,11 +250,12 @@ export function look(c: C, power: Power): Known | null {
     const who = c.mine.powers[x.of]?.head ?? c.mine.moods?.[x.of]?.head ?? null, p = who ? people[who] : undefined;
     if (p && p.dead === null && who !== head && places.every((i) => i.whose !== x.of) && ideas.get(at)?.whose !== null) lost.set(at, { who: p.id, home: base(p.home), fact: x.fact });
   }
+  const beside = leagues(c).filter((l) => l.aim === 'take' && everybody(l).includes(head)).flatMap(everybody).flatMap((p) => (p === head ? [] : headed(c.mine.powers, p)?.id ?? [])), help = [...new Set(beside)].reduce((n, w) => n + Math.floor(might(w, places, c) / 2), 0);
   const whoseSeat = new Map([...seats].map(([w, at]) => [at, w]));
   return {
     power, head, now, v, places, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to),
     says: (verb, aim) => v.can.some((f) => f.verb === verb && (f.venue === 'letter') === (verb === 'offer') && f.aims.includes(aim)),
-    card, tried, refused, wrongs, lost, fears: new Map(threats(c, power, v).map((t) => [t.of, t.rests])), friends: new Set(allies(c, power)), leagued: leagues(c).some((l) => everybody(l).includes(head)),
+    card, tried, called: false, refused, wrongs, lost, fears: new Map(threats(c, power, v).map((t) => [t.of, t.rests])), friends: new Set(allies(c, power)), leagued: leagues(c).some((l) => everybody(l).includes(head)), word: bound(c, power).map((b) => ({ at: b.at, by: b.by, men: help })),
     at: (id) => whoseSeat.get(id) ?? null, through: passing(c, places, near, power.id, now),
     others(foe) { const of = whom(c, power, foe, v).slice(0, 4).map((w) => w.id); return { of, men: of.reduce((n, w) => n + might(w, places, c), 0) }; },
   };

@@ -2,7 +2,7 @@
 import type { Act, Because, Decision, Form, Goal, Int, PersonId, PowerId, View } from '@holds/contracts';
 import { base, goal, sentence, YEAR, type C } from '../half.ts';
 import type { Known } from './know.ts';
-import type { Plan } from './make.ts';
+import { LETTER, type Plan } from './make.ts';
 
 const act = (a: Pick<Act, 'by' | 'verb' | 'to' | 'at'> & Partial<Act>): Act => ({ venue: 'table', before: [], about: null, say: null, give: [], want: [], until: null, ...a });
 export const orderOf = (p: Plan, k: Known): Act =>
@@ -33,9 +33,10 @@ const grants = (d: Decision): boolean => d.asksFor !== null && (CHEAP.has(d.asks
  * and whoever only asks for time or for something else has not said no.
  */
 export function consent(p: Plan, k: Known, c: C): { carrier: Decision; carries: boolean; no: Decision[]; yes: boolean } {
-  const alive = k.power.council.filter((x) => x !== p.carrier && c.s.slices.court.people[x]?.dead === null);
+  // A letter is written by whoever rules. Then nobody has to carry it, and all of them only have a voice.
+  const alive = k.power.council.filter((x) => (LETTER[p.kind] || x !== p.carrier) && c.s.slices.court.people[x]?.dead === null);
   const carrier = c.ask.mind.decide(p.carrier, orderOf(p, k), c.s), no = alive.map((x) => c.ask.mind.decide(x, showOf(p, k, [x]), c.s)).filter((d) => d.does === 'refuses' || d.does === 'leaves');
-  const carries = carrier.does !== 'refuses' && carrier.does !== 'leaves' && carrier.does !== 'stalls' && (carrier.does !== 'asks-for' || grants(carrier));
+  const carries = !!LETTER[p.kind] || (carrier.does !== 'refuses' && carrier.does !== 'leaves' && carrier.does !== 'stalls' && (carrier.does !== 'asks-for' || grants(carrier)));
   return { carrier, carries, no, yes: carries && (alive.length === 0 || 2 * no.length < alive.length) };
 }
 

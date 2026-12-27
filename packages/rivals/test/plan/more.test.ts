@@ -84,6 +84,11 @@ it('calls others together if what they want is too strong for them alone', () =>
   for (const a of letters) expect(a).toMatchObject({ about: GREY, say: { aim: 'take', about: 'l:grey-stairs' } });
   expect(signs(w)).toContain('sign.rival.league.envoys');
 });
+it('marches on what the league was called for, once the others have said yes', () => {
+  const w = stone(world(gets('l:grey-stairs'))).until(200 * DAY), made = w.made('league.made')[0]!, marched = w.made('order.given').find((f) => f.by === me && f.act?.say?.aim === 'take');
+  expect(marched?.act).toMatchObject({ say: { about: 'l:grey-stairs' } });
+  expect(marched!.at).toBeGreaterThan(made.at);
+});
 it('offers peace to somebody who has hurt them, if peace is what they want', () => {
   const w = stone(world({ that: 'holds', who: SEAT, what: null }, not('take')));
   heard(w, 'raid.done', 'l:ash-hill', grey, { of: GREY, took: { grain: 50 } });
