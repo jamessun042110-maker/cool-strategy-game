@@ -73,6 +73,8 @@ export interface Desk {
   folded: FactId[];
   /** Where thread was pulled out of the map. The cloth keeps the holes, and the reign keeps them for the cloth. */
   holes: Partial<Record<PlaceId, string[]>>;
+  /** This reign is the rehearsal of the first night, which the rules could not play again. */
+  rehearsed?: true;
 }
 export const emptyDesk = (): Desk => ({
   drafts: {}, notes: {}, guesses: [], settings: { text: 0, motion: 'system', music: 2, sounds: 2, plain: false }, entered: [], folded: [], holes: {},

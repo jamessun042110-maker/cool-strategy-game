@@ -11,7 +11,7 @@ export class Safe extends Component<{ children: ReactNode; leaf?: ReactNode }, {
   override render(): ReactNode {
     if (!this.state.broken) return this.props.children;
     return (
-      <div className="room" role="alert"><p>{BROKEN.page}</p>
+      <div className="room broken" role="alert"><p>{BROKEN.page}</p>
         <button type="button" className="verb" onClick={() => this.setState({ broken: false })}>{BROKEN.again}</button>
         <button type="button" className="verb" onClick={() => openLeaf({ kind: 'report' })}>{BROKEN.report}</button>
         {this.props.leaf}

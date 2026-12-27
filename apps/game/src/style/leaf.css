@@ -1,7 +1,7 @@
 /* Birch: the sheet over the right side of the map, and the words of a talk in the hall. */
 .leaf, .page.whole .talk, .letter {
   --fg: var(--ink); --quiet: var(--ink-quiet); --line: var(--birch-line); --focus: var(--deep-woad); --press: var(--birch-worn);
-  color: var(--ink); background: var(--birch); position: relative; z-index: 3;
+  color: var(--ink); background: var(--birch); position: relative; z-index: 3; font-weight: 400;
   clip-path: polygon(0 5px, 22% 1px, 61% 4px, 100% 0, 100% 100%, 74% calc(100% - 3px), 31% 100%, 2px calc(100% - 4px), 4px 60%, 1px 28%);
 }
 .leaf, .page.whole .talk { grid-area: map; justify-self: end; width: var(--sheet); height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -15,7 +15,6 @@
 .leaf footer .put { margin-left: auto; font-size: 1.0625rem; font-weight: 500; padding: 0.2rem 0.3rem; border-bottom: 1px dashed var(--line); }
 .leaf footer .put:hover { background: var(--press); }
 .leaf .verb, .talk .verb { font-size: 1.0625rem; }
-.leaf .said p, .talk .said p { font-size: 1.125rem; }
 .verbs li { margin-bottom: 0.1rem; }
 .verbs small { display: block; padding: 0.1rem 0.4rem 0.3rem; line-height: 1.25; }
 .verbs button small { display: inline; padding: 0; }

@@ -83,13 +83,20 @@ async function openCanned(name: string): Promise<void> {
   save = { build: BUILD, seed: 0, setup: { first: true, lastNight: [], rivals: 0 }, acts: [], hash: '' };
   take(await player.begin(0, save.setup), 'canned');
 }
-const wantsRehearsal = () => new URLSearchParams(location.search).has('rehearsal');
-async function firstPlayer(open: (p: Player) => Promise<Turn>): Promise<Turn> {
+const asksFor = (what: 'rehearsal' | 'rules') => new URLSearchParams(location.search).has(what);
+/** A world whose lines are still bare keys has nobody in it who speaks. */
+const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => /^\([\w.@:/-]+\)$/.test(n));
+async function firstPlayer(open: (p: Player) => Promise<Turn>, rehearsed = asksFor('rehearsal')): Promise<Turn> {
   player?.close();
-  if (!wantsRehearsal()) {
+  // Until the world can speak, the rehearsal of the first night stands in for it. `?rules` shows the rules as they are.
+  if (!rehearsed) {
     player = rules();
-    try { return await open(player); } catch (e) {
-      // Until the kernel is there, the rehearsal of the first night stands in. A kernel that breaks on its own is a fault like any other.
+    try {
+      const turn = await open(player);
+      if (asksFor('rules') || !unspoken(turn.view)) return turn;
+      player.close();
+    } catch (e) {
+      // A kernel that breaks on its own is a fault like any other.
       if (!(e instanceof Error) || !/not built yet/i.test(e.message)) throw e;
       player.close();
     }
@@ -104,7 +111,7 @@ export async function newReign(rivals: Setup['rivals']): Promise<void> {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]! >>> 1;
     const turn = await firstPlayer((p) => p.begin(seed, setup));
     save = { build: BUILD, seed, setup, acts: [], hash: turn.hash };
-    set({ desk: { ...emptyDesk(), settings: page.desk.settings }, opened: [], read: null });
+    set({ desk: { ...emptyDesk(), settings: page.desk.settings, ...(player!.kind === 'rehearsal' ? { rehearsed: true as const } : {}) }, opened: [], read: null });
     take(turn, player!.kind);
     if (player!.kind === 'rules') void saves.keepBefore({ reigns: before.reigns + 1, lastNight: turn.view.matters.map((m) => m.line.key) });
   });
@@ -122,10 +129,10 @@ export const openCopy = (copy: Save): Promise<void> => opening(async () => {
   if (older && page.view) { set({ opened: [...(running.opened ?? []), page.view.now] }); save!.opened = page.opened; keep(); }
 });
 async function openSave(kept: Save): Promise<void> {
-  const turn = await firstPlayer((p) => p.open(kept));
+  const desk = saves.deskOf(kept.desk), turn = await firstPlayer((p) => p.open(kept), desk.rehearsed ?? false);
   save = { ...kept, build: BUILD, hash: turn.hash };
   delete save.desk;
-  set({ desk: saves.deskOf(kept.desk), opened: kept.opened ?? [], read: null, last: null });
+  set({ desk, opened: kept.opened ?? [], read: null, last: null });
   take(turn, player!.kind);
 }
 async function opening(work: () => Promise<void>): Promise<void> {

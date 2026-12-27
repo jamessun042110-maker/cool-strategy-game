@@ -1,17 +1,18 @@
 /* The oak table and the regions on it. Regions never move. Sizes: docs/plan/screens.md, section 2. */
 :root {
   --said: 'Vollkorn'; --plain: 'Alegreya Sans';
-  --side: 56px; --lamp: 104px; --seat: 152px; --sheet: 380px; --hem: 104px; --strip: 2.25rem; --foot: 1.75rem; --table: calc(152px + 2.75rem);
+  --side: 56px; --lamp: 104px; --seat: 152px; --sheet: 380px; --hem: 104px; --strip: 2.25rem; --foot: 1.75rem; --table: calc(152px + 2.75rem); --read: 1.125rem;
   --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak-near);
 }
 @media (min-width: 1440px) and (min-height: 900px) {
-  :root { --side: 64px; --lamp: 120px; --seat: 170px; --sheet: 420px; --hem: 140px; --strip: 2.5rem; --foot: 2rem; --table: calc(202px + 2.875rem); }
+  :root { --side: 64px; --lamp: 120px; --seat: 170px; --sheet: 420px; --hem: 140px; --strip: 2.5rem; --foot: 2rem; --table: calc(202px + 2.875rem); --read: 1.25rem; }
 }
 html { font-size: 100%; background: var(--oak); }
 html[data-text='1'] { font-size: 112.5%; }
 html[data-text='2'] { font-size: 125%; }
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; min-width: 1280px; height: max(100vh, 45rem); min-height: 720px; color: var(--fg); background: var(--oak); font: 400 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
+/* `font:` puts figures back to the old ones, in which a 1 looks like an I. */
+*, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
+body { margin: 0; min-width: 1280px; height: max(100vh, 45rem); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
 #root { height: 100%; display: flex; flex-direction: column; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -19,8 +20,9 @@ h1, h2 { font: 600 1.5rem/1.15 var(--said); }
 h3 { font: 700 1rem/1.3 var(--plain); color: var(--quiet); margin-top: 0.9rem; }
 h4 { font: 700 1rem/1.3 var(--plain); margin-top: 0.5rem; }
 h1:focus, h2:focus { outline: none; }
-q { font-family: var(--said); quotes: '\201C' '\201D' '\2018' '\2019'; }
-small { font-size: 0.9375rem; color: var(--quiet); }
+p, q, li { text-wrap: pretty; }
+q { font-family: var(--said); font-weight: 400; quotes: '\201C' '\201D' '\2018' '\2019'; }
+small { font-size: 1rem; color: var(--quiet); }
 em { font-style: italic; }
 canvas { display: block; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -53,7 +55,7 @@ button:disabled { cursor: default; }
 .said { margin: 0 0 0.6rem; }
 .said .who { display: block; font: 700 1rem/1.2 var(--plain); color: var(--quiet); }
 .said .who em { font-weight: 400; font-style: normal; }
-.said p { font-size: 1.125rem; line-height: 1.36; }
+.said p { font-size: var(--read); line-height: 1.4; }
 .said.sign q { quotes: none; font-style: italic; }
 .because { margin: 0.35rem 0 0 0.75rem; padding-left: 0.75rem; border-left: 2px solid var(--line); }
 .because .said { margin: 0; }
@@ -78,7 +80,7 @@ button:disabled { cursor: default; }
 button.seat:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
 button.seat:focus-visible { outline-offset: -3px; }
 .lamp { grid-area: lamp; display: flex; flex-direction: column; align-items: center; justify-content: end; padding: 0 0.4rem 0.4rem; text-align: center; }
-.lamp p { font-size: 0.9375rem; line-height: 1.22; }
+.lamp p { font-size: 1rem; line-height: 1.2; }
 .tallies { grid-area: tallies; display: flex; flex-direction: column; justify-content: center; gap: 0.6rem; padding: 0.5rem 0; }
 .tally { position: relative; text-align: center; font-size: 0.9375rem; line-height: 1.2; }
 .tally b { display: block; font-weight: 500; color: var(--bone-quiet); }
@@ -95,7 +97,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .waiting .portrait, .waiting .grey-face { margin: 0 auto; }
 .waiting:hover span:last-child { text-decoration: underline; }
 .strip { grid-area: strip; position: relative; display: flex; align-items: stretch; background: var(--oak-seam); }
-.strip .where { flex: none; width: 18rem; padding: 0 0.6rem 0 1rem; align-self: center; font: 400 1rem/1.15 var(--plain); white-space: nowrap; }
+.strip .where { flex: none; width: 18rem; padding: 0 0.6rem 0 1rem; align-self: center; font: 500 1rem/1.15 var(--plain); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .strip .where b { font: 600 1.125rem/1.15 var(--said); margin-right: 0.4rem; }
 .strip .days { position: relative; flex: 1; border-bottom: 2px solid var(--oak-line); }
 .strip .run { flex: none; align-self: center; margin: 0 0.6rem 0 1rem; }
@@ -142,7 +144,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .map .zoom { position: absolute; left: 0.3rem; top: 0.3rem; background: var(--oak); }
 .map .more + .zoom { top: 2.2rem; }
 .meanwhile { position: absolute; left: 0; bottom: 0; width: min(820px, calc(100% - var(--sheet) - 16px)); max-height: 60%; overflow: auto; padding: 0.5rem 0.9rem 0.4rem; background: var(--oak); }
-.meanwhile .lines .said { margin-bottom: 0.25rem; }
+.meanwhile .lines .said { margin-bottom: 0.25rem; max-width: 46rem; }
 .meanwhile .who { display: inline; margin-right: 0.5rem; } .meanwhile .said p { display: inline; } .meanwhile .because p { display: inline; }
 .meanwhile > .word { padding-left: 0; }
 .map.quiet .places .name { opacity: 0.6; }

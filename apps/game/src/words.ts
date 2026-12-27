@@ -67,10 +67,8 @@ export const YEAR = (n: number): string => `year ${n}`;
 export function lamp(v: View, evening: 'free' | 'spent', spentWord?: string): string {
   if (v.gear === 'run') return evening === 'free' ? 'A quiet week. One evening is free.' : `A quiet week. ${spentWord ?? 'Its evening is spent.'}`;
   const part = partOfDay(v.now);
-  if (part === 'night') return v.now - (watchEnd(v.now) - WATCH) < 60 ? 'Night. All of it is left.' : 'Night. Most of it is left.';
-  if (part === 'late') return 'Night. Half of it is left.';
-  const rest = (['midday', 'the afternoon', 'the evening'] as const).slice({ morning: 0, midday: 1, afternoon: 2, evening: 3 }[part]);
-  return rest.length === 0 ? 'Evening. Only the night is left.' : `${cap(PART[part])}. ${cap(and(rest))} ${rest.length === 1 ? 'is' : 'are'} left.`;
+  if (part === 'night' && v.now - (watchEnd(v.now) - WATCH) >= 60) return 'Night. Most of it left.';
+  return { morning: 'Morning. A whole day left.', midday: 'Midday. Half the day left.', afternoon: 'Afternoon. The evening is left.', evening: 'Evening. Only the night left.', night: 'Night. All of it left.', late: 'Night. Half of it left.' }[part];
 }
 
 // ------------------------------------------------------------------ what an act costs
@@ -203,7 +201,7 @@ export const REGION = {
   table: 'Table', lamp: 'Lamp', tallies: 'Tallies', map: 'Map', meanwhile: 'Meanwhile', door: 'Door', strip: 'Days ahead', hem: 'Hem', foot: 'More', talk: 'Talk', leaf: 'Leaf',
 };
 export const FOOT = {
-  places: 'Places', people: 'People', said: 'What was said', begun: 'What you began', notebook: 'Notebook', settings: 'Settings', keys: 'Keys', report: 'Report',
+  places: 'Places', people: 'People', said: 'What was said', begun: 'What you began', notebook: 'Your tablet', settings: 'Settings', keys: 'Keys', report: 'Report',
 };
 export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
   grain: { name: 'Grain', of: (n) => `${n} ${n === 1 ? 'sack' : 'sacks'}` },
@@ -342,7 +340,7 @@ export const TITLE = {
   name: 'What Holds', goOn: 'Go on', start: 'New reign', kept: 'It is kept in this browser as you go. There is nothing you have to save.', open: 'Open a copy', copyIs: 'A reign that somebody sent you, or one of your own that you put away.', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'Another reign is running. A new one ends it.', startOver: 'End it and begin anew',
   advised: 'How well are your neighbours advised?', advice: ['As in your first reign', 'Better', 'Very well'], begin: 'Begin', noStore: 'This browser will not keep your reign. Keep a copy of it.', where: (place: string, day: string, name: string) => `${place}, ${day}. ${name}.`,
   elsewhere: 'This reign goes on in another window.', bring: 'Bring it back here',
-  rehearsal: 'The rules are not in this build yet. The first night is a rehearsal.',
+  rehearsal: 'The world cannot speak in this build yet. This first night is a rehearsal.',
 };
 export const BROKEN = {
   rules: 'Something broke in the game. It was not the story.', back: 'Take back the last thing', midwinter: 'Go back to midwinter', picture: 'The picture could not be drawn. The words are all here.',
@@ -350,7 +348,7 @@ export const BROKEN = {
 };
 export const KEYS = {
   heading: 'Keys', list: [
-    ['1 to 7', 'whoever sits there'], ['M', 'places'], ['D', 'the door'], ['T', 'let time run'], ['N', 'notebook'], ['L', 'what was said'], ['B', 'what you began'], ['F6', 'the next part of the table'], ['Esc', 'put a leaf away'],
+    ['1 to 7', 'whoever sits there'], ['M', 'places'], ['D', 'the door'], ['T', 'let time run'], ['N', 'your tablet'], ['L', 'what was said'], ['B', 'what you began'], ['F6', 'the next part of the table'], ['Esc', 'put a leaf away'],
   ] as const, note: 'No key does a deed. That always takes a press on its own words.',
 };
 export const CLOSE = 'Put it away';

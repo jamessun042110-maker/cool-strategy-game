@@ -6,7 +6,7 @@ import { toAct } from '../game/draft.ts';
 import { commit, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { face, nameOf, onDay, source } from '../say.ts';
-import { DARK, FIRST_LINE, LEDGER, LETTER, MIDWINTER, NAMING, RUN, STOCK, TALK, TITLE, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
+import { DARK, FIRST_LINE, LEDGER, LETTER, MIDWINTER, NAMING, REGION, RUN, STOCK, TALK, TITLE, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Said, stockWords } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
@@ -25,6 +25,12 @@ export function Whole({ heading, middle, children }: { heading: boolean; middle:
 }
 export const MapBase = ({ leaf }: { leaf: ReactNode }) => <Whole heading middle={<MapRegion><Meanwhile /></MapRegion>}>{leaf}</Whole>;
 
+/** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */
+export function WokenBase({ leaf }: { leaf: ReactNode }) {
+  const v = useView();
+  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion><Meanwhile /></MapRegion>}>{leaf ?? <Talk v={v} />}</Whole>;
+}
+
 /** The days go by. One thing can be done, and it has the focus. */
 export function RunBase() {
   const v = useView();
@@ -41,7 +47,8 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
   const h = large ? 330 : 270, w = Math.round(h * 0.86);
   return (
     <Whole heading={false} middle={(
-      <MapRegion quiet>
+      // The hall lies over the map, so the cloth beneath it is not sewn.
+      <section className={`map ground-${v.look.ground}`} aria-label={REGION.map}>
         {/* The visitor is drawn first, and the people behind after that. */}
         <div className="hall" role="group" aria-label={TALK.stage}>
           <div className="visitors">{m.who.slice(0, 3).map((p) => <Portrait key={p} face={face(v, p)} w={m.who.length > 1 ? Math.round(w * 0.8) : w} h={m.who.length > 1 ? Math.round(h * 0.8) : h} venue="hall" />)}</div>
@@ -56,7 +63,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
             </section>
           )}
         </div>
-      </MapRegion>
+      </section>
     )}>
       {leaf ?? <Talk v={v} />}
     </Whole>

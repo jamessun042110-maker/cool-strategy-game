@@ -9,7 +9,7 @@ import { Safe } from './Safe.tsx';
 import { nameOf } from './say.ts';
 import { AfterBase, EveBase, FieldBase, MusterBase, TentBase } from './field/Field.tsx';
 import { BackBase, LastWordsBase, TheyComeBase, YearsAfterBase } from './ends/Ends.tsx';
-import { CloseBase, DarkBase, HallBase, LetterBase, MapBase, MidwinterBase, NameBase, RunBase, TitleBase } from './table/bases.tsx';
+import { CloseBase, DarkBase, HallBase, LetterBase, MapBase, MidwinterBase, NameBase, RunBase, TitleBase, WokenBase } from './table/bases.tsx';
 import { LeafOf } from './table/leaves.tsx';
 import { Foot } from './table/regions.tsx';
 import { BROKEN, FOOT, STRIP, TITLE } from './words.ts';
@@ -20,7 +20,8 @@ function draw(base: Base, leaf: ReactNode): ReactNode {
     case 'dark': return <DarkBase />;
     case 'name': return <NameBase />;
     case 'map': return <MapBase leaf={leaf} />;
-    case 'hall': case 'woken': return <HallBase leaf={leaf} />;
+    case 'hall': return <HallBase leaf={leaf} />;
+    case 'woken': return <WokenBase leaf={leaf} />;
     case 'close': return <CloseBase leaf={leaf} road={false} />;
     case 'road': return <CloseBase leaf={leaf} road />;
     case 'letter': return <LetterBase leaf={leaf} />;
