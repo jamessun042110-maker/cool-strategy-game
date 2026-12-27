@@ -17,15 +17,11 @@
     [94, 12, 44, 6, 2],
     [96, 3, 26, 2, 2]
   ],
-  "nose": {"tip": 26, "base": 34, "out": 20, "wings": 12, "wide": 9, "top": -6},
-  "mouth": {"y": 63, "wide": 26, "upper": 2.6, "lower": 5.5, "out": 7, "bow": 0.6, "corner": -1},
-  "chin": {"y": 83, "out": 1, "wide": 12},
+  "nose": {"tip": 28, "base": 36, "out": 25, "wings": 11.5, "wide": 8.5, "bridge": 6.5, "dip": 6, "top": -8},
+  "mouth": {"y": 64, "wide": 22, "upper": 2.8, "lower": 5.5, "out": 4.5, "bow": 0.8, "corner": -0.5},
+  "chin": {"y": 85, "out": 5, "wide": 11},
   "eye": {"x": 27, "wide": 15, "up": 8, "down": 5},
-  "brow": {"y": -21, "arch": 7, "thick": 4.5, "ridge": 3},
+  "brow": {"y": -21, "arch": 5.5, "thick": 4.5, "ridge": 2.5},
   "cheek": {"x": 43, "y": 18, "out": 2, "hollow": 1, "full": 1},
-  "fold": 2.5,
-  "lines": [
-    {"at": [[-3.5, 40], [-4, 50], [-5, 56]], "w": 0.45},
-    {"at": [[3.5, 40], [4, 50], [5, 56]], "w": 0.45}
-  ]
+  "fold": 2.5
 }
