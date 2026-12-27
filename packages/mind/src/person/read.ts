@@ -3,6 +3,7 @@ import type { Charge, Fact, FactId, Goal, Int, Kit, PersonId, Reading, Reads, Re
 import { land, observe, placeOf, type Psyche, repair } from '../shs/rules.ts';
 import { type Repair, T } from '../shs/table.ts';
 import { between, bandsOf, cardOf, codeOf, DAY, distance, eveningOf, holds, homeOf, innerOf, isKin, leaderOf, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
+import { threats } from '../past.ts';
 import { late, sizeOf } from './charge.ts';
 import { flip, keptBack, nearer, outcome } from './goals.ts';
 import { because, reason, sentence } from './reasons.ts';
@@ -26,7 +27,8 @@ export const ageOf = (who: PersonId, s: S): Int => Math.floor((s.slices.time.now
 export function impact(k: Kit, who: PersonId, code: Psyche, fact: Fact, stance: Stance | undefined, s: S, loudestOnly: boolean = false): Taken {
   const venue = venueOf(who, fact.by, fact, s), say = fact.act?.say;
   const bare = !!say && !say.why && (fact.act!.verb === 'order' || fact.act!.verb === 'send-rider' || fact.act!.verb === 'call');
-  const how = { now: fact.at, stance, heavy: venue === 'letter' || bare, usual: isTheirWork(k, who, fact, s), age: ageOf(who, s) };
+  const worn = fact.act?.verb === 'threaten' && !!fact.by && threats(who, fact.by, s, fact).fresh;
+  const how = { now: fact.at, stance, worn, heavy: venue === 'letter' || bare, usual: isTheirWork(k, who, fact, s), age: ageOf(who, s) };
   const all = take(who, code, fact.charges, venue, innerOf(who, s), how), loud = all.noticed[0];
   return loudestOnly && loud ? take(who, code, [loud.charge], venue, innerOf(who, s), how) : all;
 }
