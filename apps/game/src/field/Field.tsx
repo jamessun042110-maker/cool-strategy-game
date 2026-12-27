@@ -1,13 +1,14 @@
 /** War, as far as somebody who stands in it can see. The ground takes the place of the map. */
 import type { FieldScene, KnownPerson, Part, PersonId, PlaceId, Scene, Sentence, View } from '@holds/contracts';
 import { openLeaf, useView } from '../game/store.ts';
-import { aimOf, fullName, nameOf, onDay, phrase, source, here, pose } from '../say.ts';
-import { FIELD, MATTER, MUSTER, PARTS_OF_FIELD, PIECE, STANCE, TENT, and, cap, stop } from '../words.ts';
+import { fullName, nameOf, onDay, source, here, pose } from '../say.ts';
+import { FIELD, MATTER, MUSTER, PARTS_OF_FIELD, PIECE, STANCE, TENT, and, cap } from '../words.ts';
 import type { ReactNode } from 'react';
 import { Doables, Said } from '../table/bits.tsx';
 import { Portrait } from '../table/Face.tsx';
 import { LeafSheet } from '../table/Leaf.tsx';
 import { MapRegion } from '../table/Map.tsx';
+import { toldTo } from '../read.ts';
 import { Meanwhile, Strip, Lamp, useLarge } from '../table/regions.tsx';
 import { Whole } from '../table/bases.tsx';
 
@@ -25,11 +26,9 @@ function stateOf(v: View, s: Seen | undefined, part: Part): string {
   return `${FIELD.unseen(PARTS_OF_FIELD[part])} ${v.now - s.asOf <= 40 ? FIELD.before(stance) : FIELD.earlier(stance)}`;
 }
 /** A sentence as it was given, with what was left open. */
-export function sentenceOf(v: View, s: Sentence): string {
-  const out = [cap(`${aimOf(v, s.aim, !!s.about)}${s.about ? ` ${phrase(v, 'about', s.about)}` : ''}${s.at ? ` ${phrase(v, 'at', s.at)}` : ''}${s.by !== null ? ` ${phrase(v, 'by', s.by)}` : ''}`)];
-  for (const p of ['doNot', 'ifThen', 'tellMe', 'why'] as const) if (s[p]) out.push(cap(phrase(v, p, s[p])));
+export function sentenceOf(v: View, to: PersonId | null, s: Sentence): string {
   const left = s.left.filter((g) => g !== 'about').map((g) => PIECE[g].open);
-  return `${out.map(stop).join(' ')}${left.length ? ` ${FIELD.leftOpen(and(left))}` : ''}`;
+  return `${toldTo(v, to, s)}${left.length ? ` ${FIELD.leftOpen(and(left))}` : ''}`;
 }
 
 /** Men as short dashes in rows. How they stand is the whole picture. */
@@ -82,7 +81,7 @@ export function PartLeaf({ part, side }: { part: Part; side: 'ours' | 'theirs' }
       <p>{stateOf(v, s, part)}</p>
       {side === 'ours' && <><h3>{FIELD.told}</h3>
         {told?.captain && <p>{FIELD.captain(nameOf(v, told.captain))}.</p>}
-        <p>{told?.say ? sentenceOf(v, told.say) : FIELD.nothingTold}</p></>}
+        <p>{told?.say ? sentenceOf(v, told.captain ?? null, told.say) : FIELD.nothingTold}</p></>}
       <Doables v={v} forms={forms} known={{ about: ref, ...(side === 'ours' && told?.captain ? { to: [told.captain] } : {}) }} />
     </LeafSheet>
   );
@@ -116,7 +115,7 @@ export function EveBase({ leaf }: { leaf: ReactNode }) {
           <div className="lines">
             {f.heard && <Said v={v} line={f.heard} />}
             <h2>{FIELD.plan}</h2>
-            <ul className="plain">{f.told.map((t) => <li key={t.part}><b>{named(t.part, 'ours')}</b>{t.captain ? `, ${nameOf(v, t.captain)}` : ''}. {t.say ? sentenceOf(v, t.say) : FIELD.nothingTold}</li>)}</ul>
+            <ul className="plain">{f.told.map((t) => <li key={t.part}><b>{named(t.part, 'ours')}</b>{t.captain ? `, ${nameOf(v, t.captain)}` : ''}. {t.say ? sentenceOf(v, t.captain ?? null, t.say) : FIELD.nothingTold}</li>)}</ul>
           </div>
           <div className="can"><Doables v={v} forms={v.can} /></div>
         </Panel>
@@ -141,6 +140,11 @@ export function AfterBase({ leaf }: { leaf: ReactNode }) {
   );
 }
 
+/** Everybody who came, one dash for ten. */
+function Host({ men, w }: { men: number; w: number }) {
+  const n = Math.min(120, Math.max(1, Math.round(men / 10))), wide = Math.max(1, Math.floor((w - 24) / 12));
+  return <span className="host" aria-hidden="true" style={{ width: wide * 12, height: Math.ceil(n / wide) * 13 }}>{Array.from({ length: n }, (_, i) => <i key={i} style={{ left: (i % wide) * 12 + ((i * 7) % 3), top: Math.floor(i / wide) * 13 + ((i * 5) % 3) }} />)}</span>;
+}
 /** Standards in a row, and a gap with a name for each who has not come. */
 export function MusterBase({ leaf }: { leaf: ReactNode }) {
   const v = useView(), m = v.scene as Extract<Scene, { kind: 'muster' }>, large = useLarge();
@@ -156,7 +160,7 @@ export function MusterBase({ leaf }: { leaf: ReactNode }) {
                 <Portrait face={person(c.standard)?.who ?? null} w={w} h={Math.round(w * 1.1)} venue="road" />
                 <b>{nameOf(v, c.standard)}</b><span>{MUSTER.men(c.men.value)}</span><small>{source(v, c.men)}</small>
               </button>
-              <i className="host" aria-hidden="true" style={{ height: `${Math.min(90, 12 + Math.sqrt(c.men.value) * 4)}px` }} />
+              <Host men={c.men.value} w={w} />
             </li>
           ))}
           {m.missing.map((p) => (
