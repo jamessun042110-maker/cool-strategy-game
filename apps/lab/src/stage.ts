@@ -293,7 +293,7 @@ export interface Somebody {
   home?: PlaceId;
   /** Where they are now. */
   at?: Whereabouts;
-  /** What the other one is to them: { 'p:morl': 'child' } on Radda says that Morl is her child. The other side is written for you. */
+  /** What the other one is to them: { 'p:brold': 'child' } on Radda says that Brold is her child. The other side is written for you. */
   kin?: Partial<Record<PersonId, Kin>>;
   skill?: Person['skill'];
   honesty?: Int;
@@ -499,14 +499,20 @@ export function happen(s: State, a: Act, more: Partial<FactBase> = {}, m: Mind =
   if (a.verb === 'go') data = { from: typeof here === 'string' ? here : a.at };
   if (a.verb === 'appoint') data = { post: about, faceToFace: a.venue !== 'letter' };
   if (a.verb === 'dismiss') data = { post: about, judged: null };
-  const sworn = SWORN[a.verb];
+  // A word about what will happen is a forecast that somebody can hold against them (people.md 4).
+  const sworn = SWORN[a.verb] ?? (a.verb === 'tell' && a.claims ? 'forecast' : undefined);
   if (sworn) {
     const vow: VowId = `v:${s.slices.time.seq++}`;
-    const due = a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
+    const date = a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
+    const due = sworn !== 'forecast' ? date : date === null ? (more.at ?? s.slices.time.now) + 30 * DAY : date + 10 * DAY;
     s.slices.court.vows[vow] = { id: vow, kind: sworn, by: a.by, to: a.to, words: a, heard: seenBy, due, state: 'open' };
-    data = { vow };
+    if (sworn !== 'forecast') data = { vow };
   }
-  return fact(s, KIND[a.verb], { where: a.at, by: a.by, who: a.to, act: a, cause: a.cause ?? [], seenBy, ...more, charges, data } as FactMore<FactKind>) as Fact;
+  const f = fact(s, KIND[a.verb], { where: a.at, by: a.by, who: a.to, act: a, cause: a.cause ?? [], seenBy, ...more, charges, data } as FactMore<FactKind>) as Fact;
+  // Whoever hears it told has the news from the teller. A denial (`claims`) is no news.
+  const news = a.verb === 'tell' && !a.claims && a.about?.startsWith('f:') ? s.facts[a.about as Fact['id']] : undefined;
+  if (news) for (const p of f.seenBy) if (p !== a.by && !court.knows(p, news.id, s)) hear(s, p, news, { from: a.by });
+  return f;
 }
 
 /** Somebody who has heard of it reads it, as they heard it. The new stance, inner state and landing go into the State, as `System.news` would put them. */
@@ -586,14 +592,15 @@ export function live(s: State, days: Int, m: Mind = mind()): { facts: Fact[]; ac
  * What can be seen of the total, the load and the loudest function (people.md 22).
  * The load stands in `inner`. A Reading does not carry the total, only what follows from it. `because` holds the three heaviest rows of the sum, so
  * their weights together are the total, but for a fourth, light row and the limit of 3. `as` changes where the total crosses 2 or -2 and, for a
- * bystander, 0. `step` is that of the loudest charge. The loudest function is the first one that `because` names.
+ * bystander, 0. `step` is that of the loudest charge. The loudest function is that of the reason `manner`
+ * (people.md 6): a `habit` of weight 0, or a `fear`, names a function of the person and not of the act.
  * Left out is what may differ while those three are the same: the rest of `inner`, `Reason.line` and `sentence.line` (they name the place, which is
  * another for every type), and the picture, which counts all that was noticed. A Decision takes only `step` from the reading, so it adds nothing.
  * UNCLEAR: nobody says that the weights in `because` of a Reading are those of the sum; here they are.
  */
 export interface Trace { total: Int; as: Reads; step: Int; load: Int; loudest: Fn | null }
 export const trace = (r: Reading): Trace => ({
-  total: r.because.reduce((n, x) => n + x.weight, 0), as: r.as, step: r.step, load: r.inner.load, loudest: r.because.find((x) => x.fn)?.fn ?? null,
+  total: r.because.reduce((n, x) => n + x.weight, 0), as: r.as, step: r.step, load: r.inner.load, loudest: r.because.find((x) => x.kind === 'manner')?.fn ?? null,
 });
 const same = (a: Json, b: Json): boolean => JSON.stringify(a) === JSON.stringify(b);
 /** Two reactions to one act, by readers with the same load before it. Begin at load 3: at 0 nobody can be relieved, and at 10 nobody burdened. */

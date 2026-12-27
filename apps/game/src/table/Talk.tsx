@@ -1,10 +1,10 @@
 /** A talk: who stands there, what was said, and what you can do. The same panel on birch in the hall and on bare oak alone. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
-import { face, fullName, nameOf, names, onDay, pose, postOf, source } from '../say.ts';
+import { face, fullName, nameOf, names, onDay, pose, postOf, present, source } from '../say.ts';
 import { VERBS_AT_REST } from '../numbers.ts';
 import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
-import { Doables, Said } from './bits.tsx';
+import { Doables, Replies, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 
 /** Lines that have been in sight. */
@@ -37,12 +37,16 @@ export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Li
   );
 }
 
+/** The line you could answer now: the last one that somebody else has said. */
+export const lastSaid = (v: View, lines: readonly Line[]): Line | undefined => [...lines].reverse().find((l) => l.who !== null && l.who !== v.me.id);
+
 const WAY_OUT = new Set(['see', 'go', 'wait']);
 /** First what is said, then where you could go, and last how it ends. Forms for whoever else is here stand apart under their full names. */
 export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
   const forms = v.can;
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
+  const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!));
   const first = main.filter((f) => !WAY_OUT.has(f.verb)), out = main.filter((f) => WAY_OUT.has(f.verb)).sort((a, b) => order(a) - order(b));
   // A long list is a list again. What is left out is one press away.
   const [more, setMore] = useState(false), many = first.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
@@ -50,7 +54,8 @@ export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
     <div className="can" role="group" aria-label={TALK.verbs}>
       <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} to={who} />
       {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
-      {rest.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={rest} /></>}
+      {[...present(v)].map((p) => { const of = rest.filter((f) => f.to.length === 1 && f.to[0] === p); return of.length > 0 && <div key={p}><h3>{cap(nameOf(v, p))}</h3><Doables v={v} forms={of} to={[p]} /></div>; })}
+      {others.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={others} /></>}
     </div>
   );
 }
@@ -69,6 +74,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}
       <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said} alone={one} />
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
+      <Replies v={v} line={lastSaid(v, v.woken ? [v.woken.news] : m.said)} />
       <TalkVerbs v={v} who={m.who} />
     </section>
   );

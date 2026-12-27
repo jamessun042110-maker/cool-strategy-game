@@ -1,4 +1,5 @@
 [
+  {"key":"caption.fostering.plain","text":"{a} WENT TO GROW UP WITH {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.fostering.flat","text":"THERE WAS A DOG IN THE BED ALREADY.","when":{},"slots":[]},
   {"key":"caption.fostering.flat","text":"{a} COUNTED THE DOORS.","when":{},"slots":["a"]},
   {"key":"caption.fostering.flat","text":"THE OX WENT BACK THE NEXT MORNING.","when":{},"slots":[]},

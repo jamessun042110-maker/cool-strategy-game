@@ -1,4 +1,5 @@
 [
+  {"key":"caption.letter.plain","text":"{a} WROTE FOR MEN.","when":{"did":"war.called"},"slots":["a"]},
   {"key":"caption.letter.flat","text":"IT WAS READ ALOUD TWICE, THE SECOND TIME SLOWER.","when":{},"slots":[]},
   {"key":"caption.letter.flat","text":"WHOEVER BROUGHT IT WAS GIVEN SOUP IN THE YARD.","when":{},"slots":[]},
   {"key":"caption.letter.flat","text":"IT NAMED A GRANDMOTHER NOBODY HAD HEARD OF.","when":{"did":"claim.made"},"slots":[]},

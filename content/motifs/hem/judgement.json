@@ -1,16 +1,13 @@
 {
   "id": "hem.judgement",
   "strokes": [
-    {"path": "M620 910L620 830L700 830L700 750L1010 750L1010 910Z", "stitch": "satin", "thread": "birch", "angle": 0},
-    {"path": "M620 910L620 830L700 830L700 750L1010 750L1010 910Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M0 918C150 928 380 908 620 912M455 912L455 120", "stitch": "stem", "thread": "clay", "angle": -1},
-    {"path": "M255 215L655 145M255 215L195 375L315 375L255 215M655 145L595 305L715 305L655 145", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M180 375L330 375C320 425 290 440 255 440C220 440 190 425 180 375Z", "stitch": "satin", "thread": "grey", "angle": 0},
-    {"path": "M580 305L730 305C720 355 690 370 655 370C620 370 590 355 580 305Z", "stitch": "satin", "thread": "grey", "angle": 0}
+    {"path": "M20 914C240 906 470 924 690 910C800 904 900 916 985 908", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M300 128L1030 104L1030 168L352 190L352 905L300 905Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M300 128L1030 104L1030 168L352 190L352 905L300 905Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M735 905L735 770L1010 770L1010 905Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M735 905L735 770L1010 770L1010 905Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M20 905L20 838L290 838L290 905Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M20 905L20 838L290 838L290 905Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {
-    "person": [540, 0],
-    "cast-1.sits.left": [870, 750],
-    "cast-2.bows": [150, 928]
-  }
+  "anchors": {"person": [560, 0], "cast-1.sits.left": [868, 772], "cast-2.sits.left": [160, 842], "crowd-1.raises": [520, 914]}
 }

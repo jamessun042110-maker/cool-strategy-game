@@ -1,4 +1,5 @@
 [
+  {"key":"caption.at-the-door.plain","text":"{a} TOLD {b} TOO LATE.","when":{},"slots":["a","b"]},
   {"key":"caption.at-the-door.flat","text":"SOMEBODY COUGHED AND THE TALK WENT ON.","when":{},"slots":[]},
   {"key":"caption.at-the-door.flat","text":"IN THE KITCHEN THEY KNEW IT ALREADY.","when":{},"slots":[]},
   {"key":"caption.at-the-door.flat","text":"{b} HEARD {n} DAYS AFTER {a}.","when":{"did":"told-late"},"slots":["b","n","a"]},
