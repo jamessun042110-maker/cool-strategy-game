@@ -57,13 +57,17 @@ run('node', ['tools/play/freeze.ts', `--out=${frozen}`, `--build=${number}`], { 
 cpSync(path.join(frozen, 'game'), page, { recursive: true });
 const about = 'A single-player strategy game that runs in the browser. You are the warden of a small river town in an invented country about two thousand years ago. You give people one sentence and they fill the gaps, and a place stays yours only while somebody there has a reason to stay. This is a working copy of a game that is still being built.';
 const index = readFileSync(path.join(page, 'index.html'), 'utf8');
-if (!index.includes('claude:search')) writeFileSync(path.join(page, 'index.html'), index.replace('</title>', `</title>\n    <meta name="claude:search" content="${about}" />`));
+// The address of a private page takes no question mark, only a name behind a #, so #rules and #plain open what ?rules and ?plain open.
+const doors = "const door = location.hash.slice(1); if (/^(?:rules|plain)$/.test(door)) history.replaceState(null, '', `?${door}&${location.search.slice(1)}#${door}`); addEventListener('hashchange', () => location.reload());";
+writeFileSync(path.join(page, 'index.html'), index.replace('</title>', `</title>\n    <meta name="claude:search" content="${about}" />\n    <script>${doors}</script>`));
 
 // ------------------------------------------------------------------ the comparison sheet
 
 // Always with the tool of now, so that two sheets differ only in the game.
 const pictures = run('node', [path.join(root, 'tools/sheet.mjs'), `--game=${path.join(frozen, 'game')}`, `--out=${sheet}`, `--title=${number}`, ...(last ? [`--last=${last.number}`] : [])]);
 console.log(pictures);
+// Voice's page of dialogue: always the same facts and people, so that only the writing differs.
+if (existsSync(path.join(copy, 'packages/voice/lab/page.ts'))) run('node', ['packages/voice/lab/page.ts', `${sheet}/`]);
 
 if (o.try) {
   console.log(`\nOnly tried. Look at ${sheet} and play ${frozen}/play open`);
