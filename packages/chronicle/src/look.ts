@@ -1,5 +1,5 @@
 /** Looking things up in the world, always from what the kernel keeps for a name and never over all facts. */
-import type { Ctx, Fact, FactId, FactKind, Int, Minute, Outcome, PersonId, PlaceId, PowerId, Slices, Stance, State, Talk } from '@holds/contracts';
+import type { Ctx, Fact, FactId, FactKind, Int, Minute, Outcome, PersonId, PlaceId, PowerId, Slices, Stance, State } from '@holds/contracts';
 
 export const DAY = 1440, MONTH = 43200, YEAR = 518400;
 /** The minute of a year in which a picture is finished and its corner can be turned. */
@@ -7,8 +7,6 @@ export const MIDWINTER = 315 * DAY + 360;
 export type S = Readonly<State>;
 export type C = Ctx<'chronicle'>;
 export type Sewn = Slices['chronicle']['pictures'][number];
-/** `open` and `objects` are asked for and not yet in the contract. */
-export type Told = Talk & { open?: true };
 
 export const nothing = (c: C): Outcome<'chronicle'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
 export const base = (at: PlaceId): PlaceId => at.split('/')[0] as PlaceId;
