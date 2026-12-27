@@ -4,7 +4,6 @@ import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/cont
 import { face, fullName, nameOf, names, onDay, pose, postOf, source } from '../say.ts';
 import { VERBS_AT_REST } from '../numbers.ts';
 import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
-import { useDesk } from '../game/store.ts';
 import { Doables, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 
@@ -26,16 +25,13 @@ export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Li
     const t = setTimeout(() => { for (const l of lines) heard.add(l); }, 400);
     return () => clearTimeout(t);
   }, [lines]);
-  const answered = new Set<number>(), { mine } = useDesk();
-  // What you said yourself stands where you said it, above the answer.
-  const from = Math.min(...lines.map((l) => l.at ?? Infinity)), here = lines.length === 0 ? [] : mine.filter((x) => x.at >= from && x.at <= v.now && (x.to.length === 0 || x.to.some((p) => meeting(v).who.includes(p))));
-  const before = (i: number) => here.filter((x) => (lines[i]?.at ?? Infinity) > x.at && !((lines[i - 1]?.at ?? -1) > x.at));
+  const answered = new Set<number>();
   return (
     <div className="lines" ref={box} role="group" aria-label={TALK.words}>
       {lines.map((l, i) => {
         const answers = l.act !== undefined && !answered.has(l.act);
         if (l.act !== undefined) answered.add(l.act);
-        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}>{before(i).map((x) => <p key={x.at + x.text} className="own-words"><b>{TALK.you}</b> <q>{x.text}</q></p>)}<Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
+        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}><Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
       })}
     </div>
   );

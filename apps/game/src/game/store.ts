@@ -1,8 +1,7 @@
 /** The page as one object, and everything that can change it. Components read it with `usePage` and call the functions below. */
-import { spoken } from '../read.ts';
 import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
-import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS, MINE_KEPT } from '../numbers.ts';
+import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
 import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
@@ -163,14 +162,12 @@ export async function commit(act: Act, draft?: string, then?: Leaf): Promise<voi
   stopping = false;
   set({ doing: 'act', news: [] });
   const timers = watch();
-  const said = act.venue === 'letter' ? null : spoken(page.view, act), mine = said === null ? null : { at: page.view.now, to: act.to, text: said };
   const letter = act.venue === 'letter' ? `${page.view.now}|${act.at}` : null;
   try {
     tried = act;
     const turn = await player.act(act, eachDay);
     tried = null;
     if (draft) dropDraft(draft);
-    if (mine) set({ desk: { ...page.desk, mine: [...page.desk.mine, mine].slice(-MINE_KEPT) } });
     if (letter) set({ sent: [...page.sent, letter] });
     take(turn, page.kind!, then ?? null);
   } catch (e) { fail(e); } finally { timers(); set({ doing: null, moving: false, slow: false }); letGo('act'); }

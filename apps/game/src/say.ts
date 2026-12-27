@@ -5,7 +5,8 @@ import { phraser } from '@holds/voice';
 import { dayOf } from './game/time.ts';
 import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, some, theDay, when } from './words.ts';
 
-export const phrase: (v: View, part: PhrasePart, value: Phrased) => string = phraser(content.lines);
+/** `to`: whoever hears it. They are "you" in it. */
+export const phrase: (v: View, part: PhrasePart, value: Phrased, to?: readonly PersonId[]) => string = phraser(content.lines);
 
 /** Lines are written with straight signs, and read with curved ones. */
 export const typeset = (s: string): string => s.replace(/(^|[\s(])'/g, '$1\u2018').replace(/'/g, '\u2019').replace(/(^|[\s(])"/g, '$1\u201C').replace(/"/g, '\u201D');

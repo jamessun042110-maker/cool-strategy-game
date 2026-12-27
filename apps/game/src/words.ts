@@ -149,7 +149,7 @@ const PIECE_WITH: Partial<Record<Verb, Partial<typeof PIECE>>> = {
 export const pieceOf = (verb: Verb, p: Piece): (typeof PIECE)[Piece] => PIECE_WITH[verb]?.[p] ?? PIECE[p];
 export const leftOpen = (verb: Verb, p: Piece): string => `${pieceOf(verb, p).name}, left open`;
 export const SAY = {
-  mustChoose: (verb: Verb, p: Piece) => `First choose: ${pieceOf(verb, p).open}.`,
+  mustChoose: (what: string) => `First choose: ${what}.`,
   thenDo: 'Then',
   amount: (what: string, most: number) => `${what}, at most ${most}`,
   bands: 'Who goes along',
@@ -163,24 +163,6 @@ export const SAY = {
   pickedAll: 'Three are enough.',
   gone: 'It can no longer be said', goneWhy: 'What it was about has changed since you began.',
 };
-
-/**
- * How a sentence reads, by its verb. A piece in braces is filled by the player or stands fixed. Whatever is in square brackets falls away
- * if the form has none of its pieces. Pieces that are not named here follow in the order of draft.ts.
- */
-export const READS: Record<Verb, string> = {
-  go: 'I go[ to {about}]', wait: 'I wait[ {until}]', see: 'I see {to}[ about {about}]', ask: '{to}, tell me[ about {about}]', tell: '{to}, I tell you this: {claim}[, about {about}]',
-  show: 'I show this[ to {to}]', order: '{to}, {aim}[ {about}][ {at}][ {by}][ {means}]', offer: '{to}, I give this: {give}[. I want this: {want}][ {by}]', promise: '[{to}, ]I promise this: {give}[ {by}]',
-  swear: '[{to}, ]I swear this: {give}[. I want this: {want}][ {by}]', threaten: '{to}, I want this: {want}[. Otherwise {give}]', refuse: '{to}, I refuse you[ {about}]',
-  appoint: '{to}, from today you have {about}', dismiss: '{to}, you no longer have {about}', seat: '{to}, take {about}', judge: '[{to}, ]I judge {about}[. This is taken: {want}][. The wronged get this: {give}]',
-  share: 'I share this out: {give}[, among {to}]', name: 'I say what this means: {about}[. {claim}]', call: 'I call {to}[: {aim}][ {about}][ {at}][ {by}][ {until}]', yield: '{to}, I yield[. {give}]',
-  stand: 'I stand here', ride: 'I ride[ to {about}]', 'send-rider': 'I send a rider[ to {to}][: {aim}][ {about}]', loose: 'I loose the reserve[ to {about}]', shout: '{to}, {aim}[ {about}]', 'break-off': 'We break off',
-};
-/** Where a judgement has one list, it is all there is to it. */
-export const READS_JUDGE = '[{to}, ]I judge {about}[: {give}]';
-/** An `ask` with an aim is a request and not a question. An order that begins with a wish starts something of your own. */
-export const READS_REQUEST = '{to}, I ask you to {aim}[ {about}][ {at}][ {by}][ {means}]';
-export const READS_WISH = '{to}, see to this for me: {want}[. {aim}][ {about}][ {at}][ {by}][ {means}]';
 
 /** What stands on the thing you press to open a sentence. The dots say that there is something to choose. */
 export const OPENS: Record<Verb, (who: string, about: string | null) => string> = {

@@ -7,7 +7,7 @@ import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
 import { goes } from './find.ts';
 import { doables, nameOf, names, onDay, shortOf, source, typeset } from '../say.ts';
-import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, cap, price } from '../words.ts';
+import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -19,6 +19,7 @@ export function Said({ v, line, alone = false, day = false, keep = true, answers
   const could = line.couldSay?.length ? WHY_NAMES(names(v, line.couldSay, 'or'), line.who ? nameOf(v, line.who) : null) : null;
   const can = line.because ?? could;
   const spoken = line.who !== null;
+  if (line.who === v.me.id) return <p className="own-words"><b>{TALK.you}</b><i className="unseen">: </i><q>{typeset(line.text)}</q></p>;
   return (
     <div className={`said${spoken ? '' : ' sign'}`}>
       {guess && <p className="guessed"><small>{GUESS.yours}</small> <q>{guess.text}</q></p>}

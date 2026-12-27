@@ -1,19 +1,21 @@
 /** The sentence builder. It draws itself from one form and gives one act. No verb has code of its own. */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { Aim, Form, Goal, PersonId, Phrased, PlaceId, Ref, Stock, View } from '@holds/contracts';
+import type { Aim, Form, Goal, PersonId, PhrasePart, Phrased, PlaceId, Ref, Stock, View } from '@holds/contracts';
 import {
   PIECES, TELL_ME, begin, byWhens, clear, explained, findForm, isOpen, keyOf, lacks, mayStayOpen, mend, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, type Piece,
 } from '../game/draft.ts';
 import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
-import { aimOf, labelOf, nameOf, names, phrase, placeOf, source } from '../say.ts';
-import { COMMITS, GUESS, PRESS_AGAIN, PRICE, READS, READS_JUDGE, READS_REQUEST, READS_WISH, SAY, SEND_IT, and, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
-import { SENTENCES, isPiece, tokens, wordsFor } from '../read.ts';
+import { aimOf, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
+import { COMMITS, GUESS, PRESS_AGAIN, PRICE, SAY, SEND_IT, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
+import { isFixed, reads } from '../read.ts';
 import { Said, after, sayer, stockWords } from './bits.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
 const GUESSED = new Set(['promise', 'swear', 'threaten', 'refuse', 'judge', 'appoint', 'dismiss', 'share', 'yield']);
+/** These are sentences of their own and follow the first. */
+const SENTENCES: readonly Piece[] = ['doNot', 'ifThen', 'tellMe', 'why'];
 const BRIEFING: readonly Piece[] = ['doNot', 'ifThen', 'why'];
 
 export function SentenceLeaf({ leaf }: { leaf: Extract<Leaf, { kind: 'sentence' }> }) {
@@ -63,13 +65,14 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   // A letter is answered with their letter in sight, and a word with the last word.
   const said = v.scene.kind === 'meeting' ? v.scene.said.filter((l) => form.venue !== 'letter' || (l.who !== null && form.to.includes(l.who))) : [], last = said[said.length - 1];
   const who = form.to.length === 1 ? nameOf(v, form.to[0]) : d.to?.length ? names(v, d.to) : null;
+  const parts = reads(v, form, d), missing = parts.find((x) => x.piece === must)?.text.trim().replace(/[.!?]$/, '');
   const deed = form.venue === 'letter' ? SEND_IT : COMMITS[form.verb](form.seenBy.length);
 
   return (
     <LeafSheet heading={labelOf(v, form)} wide={!broad ? undefined : open ? 'two' : 'one'} close={null} footer={(
       <>
         <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || must !== null || !!form.blocked} onClick={() => void commit(act(), leaf.draft, after(v, form))}>{deed}</button>
-        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(form.verb, must)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
+        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(missing ? missing.charAt(0).toLowerCase() + missing.slice(1) : pieceOf(form.verb, must).open)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
         <div className="aside">
           {show && form.verb !== 'show' && !d.shown && must === null && (
             <button type="button" className="verb" disabled={doing} onClick={() => { putDraft(leaf.draft, { ...d, shown: true }); void commit({ ...toAct(v, show, { parts: {}, to: show.to }), to: show.to, about: d.to?.[0] ?? null, say: act().say, give: act().give, want: act().want }, undefined, leaf); }}>{SAY.show}</button>
@@ -84,18 +87,18 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
       {went.map((p) => <p key={p} className="note">{PRICE.went(pieceOf(form.verb, p).open)}</p>)}
       {d.shown && <p className="note">{PRICE.seen}</p>}
       <div className="sentence" ref={text}>
-        {tokens(form).map((t, i, all) => {
+        {parts.map((x, i) => {
+          const p = x.piece, next = parts[i + 1];
           // A stop or a comma belongs to the piece before it, so that no line begins with one.
-          if (!isPiece(t)) return <span key={i}>{i > 0 && isPiece(all[i - 1]!) && !isFixed(form, all[i - 1] as Piece) ? t.replace(/^[.,:]/, '') : t}</span>;
-          const p = t;
-          if (isFixed(form, p)) return <span key={p}>{isOpen(d, p) ? '' : i === 0 ? cap(wordsFor(v, d, p)) : wordsFor(v, d, p)}</span>;
-          const empty = isOpen(d, p), sign = /^[.,:]/.exec(all[i + 1] ?? '')?.[0];
+          if (p === null) { const before = parts[i - 1]; return <span key={i}>{typeset(before?.piece && !isFixed(form, before.piece) ? x.text.replace(STOPS, '') : x.text)}</span>; }
+          if (isFixed(form, p)) return <span key={p}>{typeset(x.text)}</span>;
+          const sign = next?.piece === null ? STOPS.exec(next.text)?.[0] : undefined;
           return (
-            <button key={p} type="button" data-piece={p} className={`piece${empty ? ' open' : ''}${open === p ? ' now' : ''}`} aria-expanded={open === p}
-              aria-label={empty ? leftOpen(form.verb, p) : `${pieceOf(form.verb, p).name}: ${wordsFor(v, d, p)}`}
+            <button key={p} type="button" data-piece={p} className={`piece${x.open ? ' open' : ''}${open === p ? ' now' : ''}`} aria-expanded={open === p}
+              aria-label={x.open ? leftOpen(form.verb, p) : `${pieceOf(form.verb, p).name}: ${x.text}`}
               onClick={(e) => { focusList.current = e.detail === 0; setOpen(open === p ? null : p); }}
               onKeyDown={(e) => { if (e.key === 'Backspace' && mayStayOpen(form, p)) { e.preventDefault(); change(clear(d, p)); } }}>
-              <span className="words">{empty ? pieceOf(form.verb, p).open : wordsFor(v, d, p)}</span>{sign && <span aria-hidden="true">{sign}</span>}
+              <span className="words">{typeset(x.text)}</span>{sign && <span aria-hidden="true">{sign}</span>}
             </button>
           );
         })}
@@ -113,9 +116,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     </LeafSheet>
   );
 }
-/** One value and no way to leave it out: it is part of the sentence and nothing to press. */
-const isFixed = (f: Form, p: Piece): boolean =>
-  (p === 'aim' && f.aims.length === 1 && !f.parts.includes('aim')) || (p === 'to' && (f.to.length === 1 || (f.upTo ?? 1) >= f.to.length)) || (p === 'about' && f.about.length <= 1 && !f.parts.includes('about'));
+const STOPS = /^[.,:!?]/;
 
 /** Arrows move in the list, a letter jumps, Escape goes back to the piece. */
 function walk(e: KeyboardEvent<HTMLDivElement>, leave: () => void): void {
@@ -132,6 +133,8 @@ function walk(e: KeyboardEvent<HTMLDivElement>, leave: () => void): void {
 
 type Pick = (p: Piece, next: Draft, stay?: boolean) => void;
 function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: Piece; pick: Pick }) {
+  // Whoever hears it is "you" in the lists as well.
+  const phrase = (w: View, part: PhrasePart, value: Phrased): string => phraseTo(w, part, value, d.to);
   const part = (more: Partial<Draft['parts']>): Draft => ({ ...d, parts: { ...d.parts, ...more } });
   /** What was picked is pressed a second time to leave the piece open again. */
   const again = (on: boolean, next: Draft) => (on && mayStayOpen(f, p) ? pick(p, clear(d, p), true) : pick(p, next));
@@ -166,7 +169,6 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
       const choose = (sign: Goal, then: Aim, stay: boolean) => pick(p, part({ ifThen: { sign, then } }), stay);
       return (
         <>
-          
           {signs.map((s) => <Option key={JSON.stringify(s)} on={same(first?.sign, s)} say={`If ${phrase(v, 'claim', s)}`} onPick={() => (same(first?.sign, s) ? pick(p, clear(d, p), true) : choose(s, first?.then ?? f.aims[0]!, true))} />)}
           {first && <><h4>{SAY.thenDo}</h4>{f.aims.map((a) => <Option key={a} on={first.then === a} say={`${SAY.thenDo.toLowerCase()} ${aimOf(v, a, false)}`} onPick={() => choose(first.sign, a, false)} />)}</>}
         </>

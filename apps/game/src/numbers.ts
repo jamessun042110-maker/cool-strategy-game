@@ -39,5 +39,3 @@ export const TOO_LONG_MS = 10_000;
 export const RUN_STEP_STILL = 10;
 
 export const CLICKS_KEPT = 200;
-/** Of what you said yourself this much is kept word for word. */
-export const MINE_KEPT = 24;

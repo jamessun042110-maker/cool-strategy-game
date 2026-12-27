@@ -17,6 +17,7 @@ import { view as dawn } from '@holds/contracts/canned/dawn';
 import { view as asked } from '@holds/contracts/canned/dawn-asked';
 import { view as afternoon } from '@holds/contracts/canned/afternoon';
 import { view as woken } from '@holds/contracts/canned/woken';
+import { spoken } from '../read.ts';
 import { ledgerOf, type EachDay, type Player, type Turn } from '../game/player.ts';
 
 type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'gate' | 'gate-close' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'woken' | 'after';
@@ -57,7 +58,9 @@ function named({ view, you, step }: Night): View {
 
 async function go(n: Night, a: Act, day: EachDay): Promise<Night> {
   const say = (who: PersonId | null, text: string, more: Partial<Line> = {}) => moment(n.view.now).line(who, text, 'rehearsal', more);
-  const answer = (l: Line, more: Partial<View> = {}, minutes = 5): Night => answers(n, l, more, minutes);
+  // What you said yourself is a line of the talk like any other.
+  const own = spoken(n.view, a), said = own === null || n.step === 'door' ? n : withLine(n, moment(n.view.now).line(n.view.me.id, own, 'rehearsal', { at: n.view.now }));
+  const answer = (l: Line, more: Partial<View> = {}, minutes = 5): Night => answers(said, l, more, minutes);
   switch (n.step) {
     case 'door':
       return a.verb === 'ask' ? answer(say('p:nessit', 'Nessit. I keep this door. There is no other warden to wake.')) : { ...n, step: 'name', view: naming };
@@ -107,6 +110,10 @@ type Say = (who: PersonId | null, text: string, more?: Partial<Line>) => Line;
 function oddoc(a: Act, say: Say): Line {
   if (a.verb === 'ask') return a.about === 'p:caught' ? say('p:oddoc', 'He will not say where he is from. He is wet to the neck.') : say('p:oddoc', 'Ask the men who carried him.', { couldSay: ['p:caught'] });
   return a.verb === 'refuse' ? say('p:oddoc', 'Then you come up with me and tell them that.') : say('p:oddoc', 'They heard you. It does not dry their clothes.', { because: say('p:oddoc', 'They stand behind me, and they have not been asked anything.') });
+}
+function withLine(n: Night, l: Line): Night {
+  const { scene } = n.view;
+  return { ...n, lines: [...n.lines, l], view: scene.kind === 'meeting' ? { ...n.view, scene: { ...scene, said: [...scene.said, l] } } : n.view };
 }
 /** One more line, a breath later. */
 function answers(n: Night, l: Line, more: Partial<View>, minutes: Minute): Night {
