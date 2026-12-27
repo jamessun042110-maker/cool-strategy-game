@@ -2,12 +2,10 @@ import type { Make, Phrased } from '@holds/contracts';
 import { nothing } from './common.ts';
 
 const LAST = 60;
-/** "place.two-ovens" is called Two Ovens. */
-const title = (key: string): string => key.slice(key.indexOf('.') + 1).split('-').map((w) => w.slice(0, 1).toUpperCase() + w.slice(1)).join(' ');
-/** Every line prints its key. Only people and places have names one can read. */
+/** Every line prints its key. People and places have their names from World, or from the stand-in that made them. */
 export const voice: Make<'voice'> = () => ({
   api: {
-    text: (said) => (/^(?:name|place|power)\./.test(said.key) ? title(said.key) : said.key),
+    text: (said) => said.key,
     phrase: (v, _part, value) => word(value, v.names),
   },
   system: {
@@ -26,7 +24,7 @@ export const voice: Make<'voice'> = () => ({
     },
     see(who, c) {
       if (who !== c.s.slices.court.leader) return {};
-      return { meanwhile: c.mine.said.slice(-12).map((x) => ({ who: x.who, text: c.ask.voice.text(x, c.s), key: x.key, fact: x.fact, at: x.at })) };
+      return { meanwhile: c.mine.said.slice(-12).map((x) => ({ who: x.who, text: c.ask.voice.text(x, c.s), key: x.key, fact: x.fact, at: x.at, ...(x.because ? { because: { who: x.who, text: x.because.line, key: x.because.line, fact: x.because.fact } } : {}) })) };
     },
   },
 });

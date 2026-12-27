@@ -42,3 +42,8 @@ Before any of the code existed, one dealt year was worked through with six peopl
 28. **Two numbers of battle changed:** fresh men steady a front only if it has lost nerve that day, and a blow from the side frightens by two once the enemy's reserve is spent. With the old ones a weaker side that threw in its reserve early won six fields of ten, always in the same way. Now three of ten, and waiting wins four.
 29. **A life is reckoned at about twenty hours, a little over one for each year.** The plan said nine. Tempo measures it on the first build. If it is longer, reigns become shorter, not years thinner.
 30. **Nothing is lost without a sign that was there to be read.** Players of other games love and hate the same disaster for one reason: whether they could have seen it coming (Taste, 5,473 reviews). So even a fire is announced by dry thatch, and afterwards the sign can be found again.
+
+## Since then
+
+31. **The look is the embroidered cloth.** The owner saw the sewn map on 27 December and wrote "i like the embroidery look". The two rivals are not drawn. Strangers still have to be able to read it.
+32. **Two codes sound like two people.** Fresh readers who knew only the descriptions placed 64 refusals: the first letter right in 59 of 64, by chance it would be 16, and the type in 50 and 51, by chance 4. The readers are of the same make as the writer, so this is the upper end. Whether two codes also decide differently is still open.
