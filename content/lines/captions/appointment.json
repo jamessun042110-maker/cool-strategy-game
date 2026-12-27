@@ -1,0 +1,15 @@
+[
+  {"key":"caption.appointment.flat","text":"THE CLOAK HAD BEEN CUT FOR SOMEBODY TALLER.","when":{},"slots":[]},
+  {"key":"caption.appointment.flat","text":"{b} ASKED WHETHER A STOOL CAME WITH IT.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.flat.judge","text":"THE FIRST MATTER WAS A GOAT.","when":{},"slots":[]},
+  {"key":"caption.appointment.flat.healer","text":"PEOPLE BEGAN SHOWING {b} THEIR KNEES.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.flat.envoy","text":"{b} BORROWED A BETTER PAIR OF BOOTS.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.flat.listener","text":"NOBODY WOULD SAY WHAT {b}'S WORK IS.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.flat.horse_master","text":"THE HORSES SNIFFED AT {b} AND ATE ON.","when":{},"slots":["b"]},
+  {"key":"caption.appointment.fond","text":"IT WAS THE CLOAK OFF {a}'S OWN PEG.","when":{},"slots":["a"]},
+  {"key":"caption.appointment.fond","text":"{a} WAITED UNTIL {b} HAD SAID YES.","when":{},"slots":["a","b"]},
+  {"key":"caption.appointment.fond.works","text":"{a} HANDED OVER THE GOOD MEASURING ROPE.","when":{},"slots":["a"]},
+  {"key":"caption.appointment.sour","text":"SOMEBODY ELSE HAD ALREADY WASHED FOR IT.","when":{},"slots":[]},
+  {"key":"caption.appointment.sour","text":"{a} DID NOT SAY HOW MUCH WORK IT WAS.","when":{},"slots":["a"]},
+  {"key":"caption.appointment.sour.bodyguard","text":"{a} HAS THE SOUP TASTED NOW.","when":{},"slots":["a"]}
+]

@@ -1,0 +1,14 @@
+[
+  {"key": "caption.petition.flat", "text": "THERE WAS A GOOSE WITH THEM.", "when": {}, "slots": []},
+  {"key": "caption.petition.flat", "text": "{a} HAD IT BY HEART AND LOST THE MIDDLE.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.flat.yours", "text": "{b} CAME OUT CHEWING.", "when": {}, "slots": ["b"]},
+  {"key": "caption.petition.flat.you", "text": "{a} STOOD IN LINE LIKE ANYBODY.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.flat.again", "text": "{a} HAD STOOD AT A DOOR LIKE THIS BEFORE.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.flat.harvest", "text": "THEY CAME FROM THE FIELD WITH THE SICKLES.", "when": {}, "slots": []},
+  {"key": "caption.petition.fond", "text": "{a} SPOKE FOR THE ONES WHO COULD NOT COME.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.fond", "text": "THE STOOL WAS FOR {a}, WHO GAVE IT AWAY.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.fond", "text": "{a} SAID IT LOUD ENOUGH FOR THE BACK.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.sour", "text": "THE ONES BEHIND {a} NEVER GOT TO SPEAK.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.sour", "text": "{a} LEFT A PIECE OUT. SOMEBODY COUGHED.", "when": {}, "slots": ["a"]},
+  {"key": "caption.petition.sour", "text": "{a}'S OWN MATTER CAME FIRST.", "when": {}, "slots": ["a"]}
+]

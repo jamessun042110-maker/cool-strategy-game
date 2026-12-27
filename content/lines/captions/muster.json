@@ -1,0 +1,15 @@
+[
+  {"key":"caption.muster.flat","text":"THE GOOSE BOY WAS COUNTED TOO.","when":{},"slots":[]},
+  {"key":"caption.muster.flat","text":"ONE OF THEM HAD BROUGHT A HAY FORK.","when":{},"slots":[]},
+  {"key":"caption.muster.flat.summer","text":"THE WATER JAR WENT DOWN THE LINE TWICE.","when":{},"slots":[]},
+  {"key":"caption.muster.flat.harvest","text":"MOST OF THEM STILL HAD CHAFF ON THEM.","when":{},"slots":[]},
+  {"key":"caption.muster.flat.winter","text":"THEY WERE COUNTED STAMPING THEIR FEET.","when":{},"slots":[]},
+  {"key":"caption.muster.flat.again","text":"{a} CALLED AGAIN. SOME HAD NEW SPEAR SHAFTS.","when":{},"slots":["a"]},
+  {"key":"caption.muster.fond","text":"{a} KNEW WHOSE SONS THEY WERE.","when":{},"slots":["a"]},
+  {"key":"caption.muster.fond","text":"{a} SENT THE YOUNGEST HOME WITH THE DOGS.","when":{},"slots":["a"]},
+  {"key":"caption.muster.fond.you","text":"{a} WENT DOWN THE WHOLE LINE ON FOOT.","when":{},"slots":["a"]},
+  {"key":"caption.muster.sour","text":"THE MEADOW AT {place} WAS NO USE AFTER.","when":{},"slots":["place"]},
+  {"key":"caption.muster.sour","text":"{a} ASKED WHERE THE OTHERS WERE.","when":{},"slots":["a"]},
+  {"key":"caption.muster.sour","text":"THEY HAD STOOD A WHILE BEFORE {a} CAME.","when":{},"slots":["a"]},
+  {"key":"caption.muster.sour.yours","text":"{b}'S MEN HAD BROUGHT THEIR OWN BREAD.","when":{},"slots":["b"]}
+]

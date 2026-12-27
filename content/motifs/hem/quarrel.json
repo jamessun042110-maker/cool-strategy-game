@@ -1,0 +1,9 @@
+{
+  "id": "hem.quarrel",
+  "strokes": [
+    {"path": "M330 901L325 856L687 811L692 856ZM349 853L293 603L336 598L397 847ZM614 820L613 564L656 558L662 815Z", "stitch": "satin", "thread": "clay", "angle": 10},
+    {"path": "M330 901L325 856L687 811L692 856ZM349 853L293 603L336 598L397 847ZM614 820L613 564L656 558L662 815Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M30 905C260 893 480 916 700 902C800 897 900 910 970 904", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"person": [660, 0], "cast-1.holds.left": [165, 915], "cast-2.holds": [845, 912], "put-1.bowl": [575, 940]}
+}
