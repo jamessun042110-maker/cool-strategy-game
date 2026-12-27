@@ -116,13 +116,14 @@ export function head(d: HeadDesign, mood: Mood): Head {
 
   const eye = (side: -1 | 1): Eye => {
     const e = d.eye, n = side < 0 ? 0 : 1, shut = Math.min(1, mood.lids[n]!), low = e.low[n]!;
-    const x = side * e.x, tilt = e.tilt, sq = 1 - 0.35 * mood.squint;
+    // A smile pushes the lower lid up, a start opens both.
+    const x = side * e.x, tilt = e.tilt, smile = Math.max(0, mood.squint), sq = 1 - 0.35 * Math.min(0, mood.squint);
     // -1 is the corner at the nose. The upper lid is highest a little inside of the middle, the lower one lowest outside of it.
     const curve = (u: number, peak: number): number => { const t = u < peak ? (u - peak) / (1 + peak) : (u - peak) / (1 - peak); return pow(1 - t * t, 0.72); };
     const line = (u: number): number => e.y - tilt * u;
-    const bottom = (u: number): number => line(u) + e.down * sq * curve(u, 0.18);
     const open = (u: number): number => line(u) - (e.up - low) * sq * curve(u, -0.12);
-    const top = (u: number): number => mix(open(u), bottom(u) + 0.4, shut);
+    const bottom = (u: number): number => mix(line(u) + e.down * sq * curve(u, 0.18), open(u) + 1, 0.8 * smile);
+    const top = (u: number): number => Math.min(mix(open(u), bottom(u) + 0.4, shut), bottom(u) + 0.4);
     const r = (e.up + e.down) * 0.66;
     return {
       x, y: e.y, wide: e.wide, at: (u) => x + side * u * e.wide, top, bottom,
