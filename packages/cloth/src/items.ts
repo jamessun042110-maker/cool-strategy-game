@@ -4,7 +4,7 @@
  */
 import type { FactId, KnownBand, KnownPlace, KnownPower, Minute, Motif, PlaceId, PowerId, View } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
-import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch, type Water } from './lay.ts';
+import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch } from './lay.ts';
 import { markOf, motif } from './motifs.ts';
 import { figure } from './people.ts';
 import { far, type Point } from './path.ts';
@@ -112,7 +112,7 @@ function selvedge(ground: string): Item {
 function water(l: Lay): Item[] {
   const done: Item[] = [];
   l.rivers.forEach(({ line, wide }, i) => {
-    const key = `river ${i} ${Math.round(line[0]![0])} ${Math.round(line[0]![1])} ${Math.round(line[line.length - 1]![0])}`;
+    const key = `river ${i} ${Math.round(line[0]![0])} ${Math.round(line[0]![1])} ${Math.round(line[line.length - 1]![0])} ${line.length}`;
     done.push({
       id: key, sig: key, layer: 'land', z: 1, box: about2(line, 12),
       make: () => {
@@ -120,11 +120,11 @@ function water(l: Lay): Item[] {
         for (let k = 0; k < n; k++) {
           const across = (k / (n - 1)) * 2 - 1;
           const strand = line.map((p, j): Point => {
-            const a = line[Math.max(0, j - 1)]!, b = line[Math.min(line.length - 1, j + 1)]!, d = far(a, b) || 1, t = j / (line.length - 1);
-            const off = across * ((wide[0] + (wide[1] - wide[0]) * t) / 2) * 0.86;
+            const a = line[Math.max(0, j - 1)]!, b = line[Math.min(line.length - 1, j + 1)]!, d = far(a, b) || 1;
+            const off = across * (wide[j]! / 2) * 0.86;
             return [p[0] - ((b[1] - a[1]) / d) * off, p[1] + ((b[0] - a[0]) / d) * off];
           });
-          const w = (Math.max(wide[0], wide[1]) / n) * 1.12;
+          const w = (Math.max(...wide) / n) * 1.12;
           stitches.push(...stem(strand, w, colours[k]!, `${key}/${k}`, 1.35));
         }
         return { stitches: stitches.filter((s) => towns.every((p) => !inside([s.x1, s.y1], p.edge))) };
@@ -220,25 +220,10 @@ function fields(p: KnownPlace, l: Lay): Item[] {
   return [];
 }
 
-/** The lengths of water joined into whole rivers, so that what stands at a town may stand above or below it. */
-function courses(l: Lay): Water[] {
-  const same = (a: Point, b: Point): boolean => far(a, b) < 0.5, end = (w: Water): Point => w.line[w.line.length - 1]!, left = [...l.rivers], done: Water[] = [];
-  for (let whole = left.pop(); whole; whole = left.pop()) {
-    let { line, wide } = whole;
-    for (;;) {
-      const i = left.findIndex((o) => same(end(o), line[0]!) || same(o.line[0]!, line[line.length - 1]!)), o = left[i];
-      if (!o) break;
-      left.splice(i, 1);
-      [line, wide] = same(end(o), line[0]!) ? [[...o.line.slice(0, -1), ...line], [o.wide[0], wide[1]]] : [[...line, ...o.line.slice(1)], [wide[0], o.wide[1]]];
-    }
-    done.push({ line, wide });
-  }
-  return done;
-}
 /** What the river has at a town: the weir or the ford it is named after, and the bridge or the bank that somebody had built. */
 function crossing(p: KnownPlace, l: Lay): Item[] {
   const patch = l.patches.get(p.id)!, works = p.works?.value ?? [], done: Item[] = [];
-  const river = courses(l).map((r) => ({ ...r, d: away(patch.at, r.line) })).sort((a, b) => a.d - b.d)[0];
+  const river = l.rivers.map((r) => ({ ...r, d: away(patch.at, r.line) })).sort((a, b) => a.d - b.d)[0];
   if (!river || river.d > patch.radius + 24) return done;
   const near = river.line.reduce((best, q, i) => (far(q, patch.at) < far(river.line[best]!, patch.at) ? i : best), 0);
   /** A point of the river so many steps from the town, moved across it, and which way it runs there. */
@@ -250,7 +235,7 @@ function crossing(p: KnownPlace, l: Lay): Item[] {
   const wet = l.ways.filter((w) => w.road.a === p.id || w.road.b === p.id).flatMap((w) => w.line.filter((q) => far(q, patch.at) < patch.radius * 2.6))
     .map((q) => ({ q, d: away(q, river.line) })).filter((q) => q.d < 4).sort((a, b) => far(a.q, patch.at) - far(b.q, patch.at))[0];
   const over = wet ? river.line.reduce((best, q, i) => (far(q, wet.q) < far(river.line[best]!, wet.q) ? i : best), 0) - near : -10;
-  const half = river.wide[1] / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
+  const half = river.wide[near]! / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
     const box = about2([on(-steps, -half), on(-steps, half), on(steps, -half), on(steps, half), on(0, -half), on(0, half)], 12);
     done.push({ id: `${what} ${p.id}`, sig: `${box.left.toFixed(1)} ${box.top.toFixed(1)} ${box.right.toFixed(1)}`, layer: 'land', z: 2.2, box, make: () => ({ stitches: make() }) });
   };

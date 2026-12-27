@@ -12,7 +12,8 @@ export const CLOTH: Box = { left: -60, top: -60, right: 1160, bottom: 960 };
 
 export interface Patch { id: Place['id']; at: Point; radius: number; edge: Point[] }
 export interface Way { id: RoadId; road: Road; line: Point[] }
-export interface Water { line: Point[]; wide: [number, number] }
+/** A whole river, downstream, and how wide it is at each point. */
+export interface Water { line: Point[]; wide: number[] }
 export interface Lay { patches: Map<Place['id'], Patch>; ways: Way[]; rivers: Water[]; coast: Point[] | null }
 
 const plus = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
@@ -41,7 +42,7 @@ function wander(line: Point[], key: string, by: number): Point[] {
   return line.map((p, i) => {
     const before = line[i - 1] ?? p, next = line[i + 1] ?? p;
     gone += far(before, p);
-    const t = size === 0 ? 0 : gone / size, still = Math.min(1, 4 * t, 4 * (1 - t));
+    const t = size === 0 ? 0 : gone / size, near = Math.min(1, 4 * t, 4 * (1 - t)), still = near * near * (3 - 2 * near);
     return plus(p, side(unit(minus(next, before))), still * waves.reduce((sum, [k, from, size]) => sum + Math.sin(k * t + from) * size, 0));
   });
 }
@@ -62,18 +63,19 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
     banks.set(id, { at: plus(at(id), off, sign * (radius(known.get(id)!) * 0.92 + 12)), way });
   }
   const wide = (p: Point) => 9 + 7 * Math.min(1, Math.max(0, p[1] / 900));
-  const rivers: Water[] = flow.map((r) => {
+  const lengths: Water[] = flow.map((r) => {
     const a = banks.get(r.a)!, b = banks.get(r.b)!, size = far(a.at, b.at) * 0.9;
     const line = wander(bow(a.at, b.at, plus([0, 0], a.way, size), plus([0, 0], b.way, size)), r.id, 9);
-    return { line, wide: [wide(a.at), wide(b.at)] };
+    return { line, wide: line.map(wide) };
   });
   // Where nobody has said how it goes on, it runs a little further and is lost.
   for (const [id, bank] of banks) for (const [open, sign] of [[!before.has(id), -1], [!next.has(id), 1]] as const) if (open) {
     const end = plus(plus(bank.at, bank.way, sign * 88), side(bank.way), about(hand(`${id}${sign}`), 40));
     const line = bow(bank.at, end, plus([0, 0], bank.way, sign * 80), plus([0, 0], bank.way, sign * 60));
-    // Every line of water runs downstream, so that its strands go on into the next.
-    rivers.push(sign < 0 ? { line: line.reverse(), wide: [3, wide(bank.at)] } : { line, wide: [wide(bank.at), wide(end) * 0.7] });
+    const less = line.map((p, i) => wide(p) * (1 - (0.6 * i) / (line.length - 1)));
+    lengths.push(sign < 0 ? { line: line.reverse(), wide: less.reverse() } : { line, wide: less });
   }
+  const rivers = whole(lengths);
 
   const ways: Way[] = roads.filter((r) => r.kind !== 'river' && r.kind !== 'coast').map((road) => {
     const a = at(road.a), b = at(road.b), d = minus(b, a);
@@ -82,6 +84,23 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
 
   const patches = new Map(v.places.map((p) => [p.id, { id: p.id, at: [p.x, p.y] as Point, radius: radius(p), edge: edge(p, v.places) }]));
   return { patches, ways, rivers, coast: shore(roads, known) };
+}
+
+/** One thread runs down the whole river, so its lengths are joined from town to town. */
+function whole(lengths: readonly Water[]): Water[] {
+  const same = (a: Point, b: Point): boolean => far(a, b) < 0.5, first = (w: Water): Point => w.line[0]!, last = (w: Water): Point => w.line[w.line.length - 1]!;
+  const left = [...lengths], done: Water[] = [];
+  for (let r = left.shift(); r; r = left.shift()) {
+    for (;;) {
+      const i = left.findIndex((o) => same(last(o), first(r!)) || same(first(o), last(r!))), o = left[i];
+      if (!o) break;
+      left.splice(i, 1);
+      const [a, b]: [Water, Water] = same(last(o), first(r)) ? [o, r] : [r, o];
+      r = { line: [...a.line, ...b.line.slice(1)], wide: [...a.wide, ...b.wide.slice(1)] };
+    }
+    done.push(r);
+  }
+  return done;
 }
 
 /** An uneven round, a little wider than high, that stops halfway to every neighbour. */
