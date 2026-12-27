@@ -1,10 +1,12 @@
 import type { Card, FactId, Goal, Int, PersonId, Tie, Vow } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
-import { lives, recent, years, type Asking } from './asking.ts';
+import { forAll, lives, recent, stormed, years, type Asking } from './asking.ts';
 
 const AGAINST: Partial<Record<Goal['that'], Goal['that'][]>> = { loses: ['holds', 'gets'], dies: ['stays', 'holds'], 'is-away': ['stays', 'returns'], breaks: ['holds'], comes: ['holds'] };
 const GOOD: ReadonlySet<Goal['that']> = new Set<Goal['that']>(['holds', 'gets', 'returns', 'stays', 'marries', 'is-asked', 'comes']);
 const same = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && a.what === b.what && !a.not === !b.not;
+/** Something is given or done. That all stays as it is can be sworn to anybody, and it holds nobody firmly. */
+const done = (g: Goal): boolean => !g.not && g.that !== 'holds' && g.that !== 'stays';
 /** Does this do something about what they want, fear or protect? An oath about nothing that matters to them holds nobody. */
 export function serves(g: Goal, card: Card | undefined): boolean {
   if (!card) return true;
@@ -30,27 +32,30 @@ export function word(x: Asking): Tie | null {
   };
 
   // The one who gave the word may be dead, and this person has not heard it yet.
-  const speaksFor = (p: PersonId): boolean => p === head || (court.people[p]?.dead !== null && court.people[p]?.home === x.power?.seat && lives(x, p));
-  const made = new Map(recent(x.s, x.who, -40 * YEAR, 'vow.made').map((f) => [f.data.vow, f]));
-  for (const id in court.vows) {
-    const v = court.vows[id as Vow['id']]!;
+  const speaksFor = (p: PersonId): boolean => (p === head || (court.people[p]?.dead !== null && court.people[p]?.home === x.power?.seat)) && lives(x, p);
+  const vows = recent(x.s, x.who, -40 * YEAR, 'vow.made').flatMap((fact) => { const v = court.vows[fact.data.vow]; return v ? [{ fact, v }] : []; });
+  const had = vows.flatMap(({ v }) => (v.state === 'kept' ? owedBy(v, x.who) : []));
+  for (const { fact, v } of vows) {
     if (v.kind !== 'oath' && v.kind !== 'promise') continue;
     const ruler = v.by === x.who ? v.to.find(speaksFor) : v.to.includes(x.who) && speaksFor(v.by) ? v.by : undefined;
     if (!ruler || v.state === 'released') continue;
-    const fact = made.get(v.id);
     if (v.state === 'broken' && recent(x.s, x.who, years(x, 3), 'vow.broken').some((f) => f.data.vow === v.id && x.knows(f))) continue;
     // What is older than the game was given for a good reason.
-    if (!((fact && fact.at < 0) || owedBy(v, x.who).some((g) => serves(g, card)))) continue;
+    if (!(fact.at < 0 || owedBy(v, x.who).some((g) => serves(g, card)))) continue;
     if (v.kind === 'promise') {
       const kept = v.state === 'kept' && recent(x.s, x.who, years(x, x.n.oathYears), 'vow.kept').find((f) => f.data.vow === v.id);
       if (kept) found(1, ruler, [kept.id]);
       continue;
     }
-    const fresh = fact && fact.at > years(x, x.n.oathYears) && v.words.venue !== 'letter';
-    const owes = v.state === 'open' && v.due !== null && v.due > x.now && fact && v.due <= fact.at + x.n.owedYears * YEAR;
-    found(fresh && owes ? 2 : 1, ruler, fact ? [fact.id] : [], old(ruler));
+    const fresh = fact.at > years(x, x.n.oathYears) && v.words.venue !== 'letter';
+    // What they have been given once is no longer something to wait for.
+    const owes = v.state === 'open' && v.due !== null && v.due > x.now && v.due <= fact.at + x.n.owedYears * YEAR && owedBy(v, x.who).some((g) => done(g) && !had.some((h) => same(g, h)));
+    found(fresh && owes ? 2 : 1, ruler, [fact.id], old(ruler));
   }
   if (!head || !x.person) return best;
+  // They have just come in, and whoever took them in has not had time to do anything yet.
+  const joined = recent(x.s, x.at.id, x.now - x.n.joinedDays * DAY, 'place.left', 'place.joined').find((f) => f.where === x.at.id);
+  if (joined?.data.to === x.to && !stormed(x.s, joined)) found(1, head, [joined.id]);
 
   const house = (who: PersonId): Set<PersonId> =>
     new Set([who, ...(court.people[who]?.kin ?? []).filter((k) => k.as === 'child' || k.as === 'sibling' || k.as === 'parent').map((k) => k.who)]);
@@ -105,27 +110,28 @@ export function deeds(x: Asking, by: PersonId): FactId[] {
   const { people } = x.s.slices.court, { places } = x.s.slices.land, { powers } = x.s.slices.rivals, since = years(x, x.n.deedYears);
   const ours = x.person?.people, home = (p: PersonId): boolean => p !== by && people[p]?.home === x.at.id;
   const foreign = (id: keyof typeof powers | null | undefined): boolean => { const h = id && powers[id]?.head; return !!h && people[h]?.people !== ours; };
-  const sameKind = people[by]?.people === ours;
   // Once no stranger rules over any of them, nobody is thanked for driving strangers out.
-  const strangers = sameKind && Object.values(places).some((p) => p.people === ours && foreign(p.answersTo));
-  const beaten = recent(x.s, by, since, 'field.lost').find((f) => x.knows(f))?.at ?? since;
+  const strangers = (): boolean => people[by]?.people === ours && Object.values(places).some((p) => p.people === ours && foreign(p.answersTo));
   const got: FactId[] = [];
-  for (const f of recent(x.s, by, Math.max(since, beaten), 'field.won', 'shared', 'work.done')) {
+  for (const f of recent(x.s, by, since, 'field.won', 'field.lost', 'shared', 'work.done')) {
     if (!x.knows(f)) continue;
+    // Whoever has lost begins again.
+    if (f.kind === 'field.lost') break;
     if (f.kind === 'field.won') {
       const [own, foe] = f.data.men ?? [1, 1];
       if (foe * 100 < own * x.n.deedOdds) continue;
       const cause = f.cause.map((id) => x.s.facts[id]).find((c) => c?.kind === 'war.called')?.act?.say?.about;
-      if (f.who.some(home) || (cause && (cause === ours || cause === x.at.id)) || (strangers && foreign(f.data.over))) got.push(f.id);
-    } else if (sameKind && f.where && f.where !== x.power?.seat && places[f.where]?.people === ours) {
+      if (f.who.some(home) || (cause && (cause === ours || cause === x.at.id)) || (foreign(f.data.over) && strangers())) got.push(f.id);
+    } else if (f.where && f.where !== x.power?.seat && places[f.where]?.people === ours && (f.where === x.at.id || f.seenBy.includes(x.who))) {
+      // Whoever gives to their people, stranger or not, but only if they saw it.
       const silver = (f.act?.give ?? []).reduce((sum, g) => sum + (g.what === 's:silver' ? g.n ?? 0 : g.what === 's:grain' ? Math.floor((g.n ?? 0) / x.n.sacksPerSilver) : 0), 0);
-      if (f.kind === 'work.done' || silver >= x.n.deedSilver) got.push(f.id);
+      if (f.kind === 'work.done' || (forAll(f) && silver >= x.n.deedSilver)) got.push(f.id);
     }
   }
   return got;
 }
 export function name(x: Asking): Tie | null {
-  if (!x.head || x.head === x.who) return null;
+  if (!x.head || x.head === x.who || !lives(x, x.head)) return null;
   const done = deeds(x, x.head);
   if (done.length === 0) return null;
   const { powers } = x.s.slices.rivals, { people } = x.s.slices.court;
