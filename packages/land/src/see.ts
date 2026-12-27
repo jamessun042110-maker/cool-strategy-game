@@ -5,7 +5,7 @@
 import type {
   BandId, Claim, Ctx, Decision, Fact, FactData, FactId, FactKind, Heard, Int, KnownPlace, Minute, PersonId, Place, PlaceId, PowerId, State, View,
 } from '@holds/contracts';
-import { DAY, YEAR } from './calendar.ts';
+import { DAY, YEAR, yearOf } from './calendar.ts';
 import { numbers } from './numbers.ts';
 import { townOf } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
@@ -70,7 +70,10 @@ function eyesOf(who: PersonId, c: Ctx<'land'>): Eyes {
     for (const v of Object.values(h.as ?? {})) if (typeof v === 'string' && v.startsWith('l:')) x.named.add(townOf(v as PlaceId));
     if (f && h.how !== 'guessed' && !(old && sure(old) && !sure(h))) x.heard.set(h.fact, h);
   }
-  const add = (key: PlaceId | PersonId, piece: Piece): void => { x.from.set(key, [...newsOf(x, key), piece]); };
+  const add = (key: PlaceId | PersonId, piece: Piece): void => {
+    const list = x.from.get(key);
+    if (list) list.push(piece); else x.from.set(key, [piece]);
+  };
   for (const h of x.heard.values()) {
     const f = s.facts[h.fact]!, piece: Piece = { f, h }, where = f.where && townOf(f.where);
     if (where) add(where, piece);
@@ -107,6 +110,22 @@ function* after(x: Eyes, at: PlaceId, when: Minute): Generator<Fact> {
     if (f) yield f;
   }
 }
+/** How many lived there at some minute and what the store held, as far as facts tell: whatever has come or gone since is taken back. */
+function backTo(x: Eyes, p: Place, when: Minute): Pick<Place, 'households' | 'stock'> {
+  const was = { households: p.households, stock: { ...p.stock } };
+  for (const f of after(x, p.id, when)) {
+    if (f.kind === 'stock.drawn') {
+      if (f.data.from === p.id) was.stock[f.data.stock] += f.data.n;
+      if (f.data.to === p.id) was.stock[f.data.stock] -= f.data.n;
+    } else if (f.kind === 'moved-house' || f.kind === 'starved' || f.kind === 'place.burned') {
+      // A hand goes with every household.
+      const n = f.data.households, gone = f.kind === 'place.burned' ? n - was.households : f.where === p.id ? n : -n;
+      was.households += gone;
+      was.stock.hands += gone;
+    }
+  }
+  return was;
+}
 
 /**
  * The slice keeps only what is so now. So this goes back from there over every change they have not heard of, until one they know.
@@ -115,20 +134,20 @@ function* after(x: Eyes, at: PlaceId, when: Minute): Generator<Fact> {
 function knownOf(x: Eyes, at: PlaceId): Known {
   const old = x.known.get(at);
   if (old) return old;
-  const { places, kept } = x.s.slices.land, p = places[at], list = kept[at] ?? [], stood = x.stood.get(at) ?? -1;
-  const k: Known = { whose: p?.answersTo ?? null, holder: p?.holder ?? null, voice: p?.voice ?? null, since: null, word: stood < 0 ? told(0) : seen(stood) };
+  const { places, kept } = x.s.slices.land, p = places[at], list = kept[at] ?? [], stood = x.stood.get(at) ?? null;
+  const k: Known = { whose: p?.answersTo ?? null, holder: p?.holder ?? null, voice: p?.voice ?? null, since: null, word: stood === null ? told(0) : seen(stood) };
   const common = Math.max(0, x.now - x.n.commonNewsDays * DAY);
   let whose = true, seats = true;
   for (let i = list.length - 1; i >= 0 && (whose || seats); i--) {
     const f = x.s.facts[list[i]!];
     if (!f) continue;
-    const h = x.heard.get(f.id), saw = f.seenBy.includes(x.who), knows = f.at <= stood || h !== undefined || saw || f.at < common;
+    const h = x.heard.get(f.id), saw = f.seenBy.includes(x.who), there = stood !== null && f.at <= stood, knows = there || h !== undefined || saw || f.at < common;
     if (f.kind === 'place.left' || f.kind === 'place.joined') {
       if (!whose) continue;
       if (!knows) { k.whose = f.data.from; continue; }
       whose = false;
       k.since = f.at;
-      if (f.at <= stood) continue;
+      if (there) continue;
       if (h) k.whose = (h.as as FactData['place.left']).to;
       k.word = h ? wordOf({ f, h }) : (saw ? seen : told)(Math.max(0, f.at));
     } else if (knows) seats = false;
@@ -158,18 +177,15 @@ const realmOf = (x: Eyes, who: PersonId | null): PowerId | null => {
   const home = who && x.s.slices.court.people[who]?.home;
   return who === x.who ? x.own : home ? knownOf(x, home).whose : null;
 };
-/** The news says whose band it is. Where the band stands now is never asked. */
-const ofBand = (x: Eyes, as: Fact['data']): PowerId | null => {
-  const { band, of } = as as FactData['band.arrived'];
-  return of ?? x.s.slices.war.bands[band]?.of ?? null;
-};
+/** The news says whose band it is. The band itself is never asked: by now it may be somewhere else, or no more. */
+const ofBand = (as: Fact['data']): PowerId | null => (as as FactData['band.arrived']).of ?? null;
 
 /** What a place has done for this ruler, by all they have heard: it paid, let men in, took a judgement, or its holder came when called. */
 function deeds(x: Eyes, at: PlaceId, { whose, holder, since }: Known): Piece[] {
   if (whose === null) return [];
   const here = newsOf(x, at).filter(({ f, h }) => {
     if (f.kind === 'tenth.paid') { const as = h.as as FactData['tenth.paid']; return as.to === whose && as.sacks > 0; }
-    return f.kind === 'band.arrived' ? ofBand(x, h.as) === whose : f.kind === 'judged' && realmOf(x, f.by) === whose;
+    return f.kind === 'band.arrived' ? ofBand(h.as) === whose : f.kind === 'judged' && realmOf(x, f.by) === whose;
   });
   const came = newsOf(x, holder).filter(({ f }) => realmOf(x, f.kind === 'answered' ? f.act!.by : f.by) === whose);
   // The men who took a place were not let in.
@@ -181,30 +197,16 @@ function garrison(x: Eyes, at: PlaceId, ruler: PowerId | null): Word | null {
   if (ruler === null) return null;
   const stood = x.stood.get(at) ?? null, { bands } = x.s.slices.war;
   const word = newest(x.bands.values(), ({ f, h }) =>
-    f.kind === 'band.arrived' && f.where !== null && townOf(f.where) === at && (stood === null || f.at > stood) && ofBand(x, h.as) === ruler);
+    f.kind === 'band.arrived' && f.where !== null && townOf(f.where) === at && (stood === null || f.at > stood) && ofBand(h.as) === ruler);
   if (word || stood === null) return word && wordOf(word);
   // Whose men they left there: those who are there now, less whoever has come since, and whoever has gone since.
-  const there = new Map<BandId, PowerId | null>();
-  for (const id in bands) { const b = bands[id as BandId]!; if (typeof b.at === 'string' && townOf(b.at) === at) there.set(b.id, b.of); }
+  const there = new Map<BandId, PowerId | null>(Object.values(bands).filter((b) => typeof b.at === 'string' && townOf(b.at) === at).map((b) => [b.id, b.of]));
   for (const f of after(x, at, stood)) {
     if (f.kind === 'band.arrived') there.delete(f.data.band);
-    if (f.kind === 'band.left') there.set(f.data.band, ofBand(x, f.data));
+    if (f.kind === 'band.left') there.set(f.data.band, ofBand(f.data));
   }
   for (const [id, of] of there) if (of === ruler && (x.bands.get(id)?.f.at ?? stood) <= stood) return seen(stood);
   return null;
-}
-
-/** Accounts are read on day 315 of the year. */
-const MIDWINTER = 314 * DAY;
-/** Everybody under a ruler is told once a year how many live at the seat. Whoever has come or gone since is left out. */
-function atAccounts(x: Eyes, p: Place): Claim<Int> {
-  const asOf = Math.max(0, Math.floor((x.now - MIDWINTER) / YEAR) * YEAR + MIDWINTER);
-  let n = p.households;
-  for (const f of after(x, p.id, asOf)) {
-    if (f.kind === 'place.burned') n = f.data.households;
-    if (f.kind === 'moved-house' || f.kind === 'starved') n += f.where === p.id ? f.data.households : -f.data.households;
-  }
-  return claim(nearest(n, x.n.toldHouseholds), told(asOf));
 }
 
 const WALLS: Partial<Record<string, 1 | 2>> = { bank: 1, 'stone-wall': 2 };
@@ -219,7 +221,9 @@ function placeAs(x: Eyes, p: Place): KnownPlace {
     return who && (met || always) ? claim(who, here ?? (met ? wordOf(met) : word)) : null;
   };
 
-  const burned = last(from, 'place.burned'), empty = burned && wordOf(burned), read = p.id === x.seat ? atAccounts(x, p) : null;
+  const burned = last(from, 'place.burned'), empty = burned && wordOf(burned);
+  // Everybody counts when the year ends, and all who live under a ruler are told how many there are at the seat.
+  const newYear = Math.max(0, yearOf(x.now) * YEAR), read = p.id === x.seat ? claim(nearest(backTo(x, p, newYear).households, x.n.toldHouseholds), told(newYear)) : null;
   const built = from.filter(({ f }) => f.kind === 'work.done'), what = ({ h }: Piece): string => (h.as as FactData['work.done']).what;
   const works = built.filter(({ f }) => !burned || f.at > burned.f.at), done = newest(works), wall = newest(built, (w) => what(w) in WALLS);
   return {
@@ -239,12 +243,7 @@ function placeAs(x: Eyes, p: Place): KnownPlace {
 function stocksOf(x: Eyes): View['stocks'] {
   const p = x.heads && x.seat && x.s.slices.land.places[x.seat];
   if (!p) return { grain: null, silver: null, hands: null };
-  const from = newsOf(x, p.id), asOf = Math.max(0, x.stood.get(p.id) ?? 0, newest(from)?.f.at ?? 0), stock = { ...p.stock };
-  // What has been carried in or out since they last had word from there.
-  for (const f of after(x, p.id, asOf)) if (f.kind === 'stock.drawn') {
-    if (f.data.from === p.id) stock[f.data.stock] += f.data.n;
-    if (f.data.to === p.id) stock[f.data.stock] -= f.data.n;
-  }
+  const from = newsOf(x, p.id), asOf = Math.max(0, x.stood.get(p.id) ?? 0, newest(from)?.f.at ?? 0), { stock } = backTo(x, p, asOf);
   const counted = newest(from, ({ f, h }) => f.kind === 'order.done' && (h.as as FactData['order.done']).aim === 'count' && f.at >= x.now - x.n.countDays * DAY);
   const steward = Object.values(x.s.slices.court.posts).filter((o) => o.of === x.own && o.job === 'steward' && o.who)
     .sort((a, b) => Number(b.at.includes(p.id)) - Number(a.at.includes(p.id)) || (a.id < b.id ? -1 : 1))[0];

@@ -1,9 +1,10 @@
 /** What happens when the larders do not feed everybody: families leave, and in the end people starve. */
-import type { FactId, FactOf, Int, Minute, Outcome, PersonId, Place, PowerId } from '@holds/contracts';
+import type { FactId, Int, Minute, Outcome, PersonId, Place, PowerId } from '@holds/contracts';
 import { DAY, isWinter, MONTH, monthOf, YEAR } from '../calendar.ts';
 import { recent } from '../ties/asking.ts';
+import { townOf } from '../travel.ts';
 import { daysBetween, ways } from '../ways.ts';
-import { besieged, both, living, monthOn, move, outcome, plain, present, pressed, rations, settle, type C, type Month, type MonthNumbers } from './common.ts';
+import { besieged, both, headOf, living, monthOn, move, outcome, plain, present, pressed, rations, settle, type C, type Month, type MonthNumbers } from './common.ts';
 
 export interface Hungry { p: Place; sacks: Int }
 /** Below this only a few tables are bare, and neighbours see to them. */
@@ -23,18 +24,26 @@ export function refuge(c: C, from: Place, households: Int, at: Minute, n: Pick<M
   return best;
 }
 
-/** What had emptied the larders and the store within a year: whatever took the most bread, grain or hands called away from the cut, a fire, a bad cut, a siege. */
-function emptiedBy({ c, at, n }: Month, p: Place): FactId[] {
-  const since = at - YEAR, took = ({ data }: FactOf<'stock.drawn'>): Int => (data.from !== p.id || data.stock === 'silver' ? 0 : data.n * (data.stock === 'hands' ? n.awayAtCut : 1));
-  const most = recent(c.s, p.id, since, 'stock.drawn').filter((f) => took(f) > 0).sort((a, b) => took(b) - took(a))[0];
-  const cut = both(p).flatMap((who) => recent(c.s, who, since, 'sky.bad-harvest'))[0];
-  const siege = besieged(c.s, p.id) ? recent(c.s, p.id, since, 'siege.set')[0] : undefined;
-  return [most, recent(c.s, p.id, since, 'fire')[0], cut, siege].flatMap((f) => (f ? [f.id] : []));
+/** What had emptied the larders and the store: whatever took the most bread within a year, a fire, a bad cut, a siege. */
+function emptiedBy({ c: { s }, at, n }: Month, p: Place): FactId[] {
+  // In month 7 they still eat last year's cut, because the new one comes in on the evening of the last day.
+  const since = at - YEAR - DAY, took: { id: FactId; sacks: Int }[] = [];
+  for (const { id, data } of recent(s, p.id, since, 'stock.drawn')) {
+    if (data.from === p.id && data.stock !== 'silver') took.push({ id, sacks: data.n * (data.stock === 'hands' ? n.awayAtCut : 1) });
+  }
+  // What was shared out to another place is listed under whoever gave it.
+  for (const f of [...both(p), ...headOf(s, p)].flatMap((who) => recent(s, who, since, 'shared'))) {
+    if (f.act?.at === p.id && f.where !== p.id) took.push({ id: f.id, sacks: f.act.give.reduce((sum, g) => sum + (g.what === 's:grain' ? g.n ?? 0 : 0), 0) });
+  }
+  const most = took.filter((x) => x.sacks > 0).sort((a, b) => b.sacks - a.sacks)[0];
+  const cut = [s.slices.court.leader, ...both(p)].flatMap((who) => recent(s, who, since, 'sky.bad-harvest')).find((f) => f.at < at - DAY);
+  const siege = besieged(s, p.id) ? recent(s, p.id, since, 'siege.set')[0] : undefined;
+  return [most, recent(s, p.id, since, 'fire')[0], cut, siege].flatMap((f) => (f ? [f.id] : []));
 }
 /** Two grown people with a name who were at home, if there are any. Court buries them. */
 function dead({ c, at }: Month, p: Place): PersonId[] {
   const { people, leader } = c.s.slices.court, got: PersonId[] = [];
-  const grown = Object.values(people).filter((x) => x.home === p.id && x.dead === null && x.born <= at - 16 * YEAR).map((x) => x.id);
+  const grown = Object.values(people).filter((x) => townOf(x.home) === p.id && x.dead === null && x.born <= at - 16 * YEAR).map((x) => x.id);
   const here = present(c.s, p, grown).filter((x) => x !== leader && x !== p.holder && x !== p.voice).sort((a, b) => (a < b ? -1 : 1));
   while (got.length < 2 && here.length > 0) got.push(...here.splice(c.dice.int(0, here.length - 1, 'starved', p.id, String(at), String(got.length)), 1));
   return got;

@@ -9,6 +9,8 @@ type Mode = 'foot' | 'rider' | 'cart' | 'boat';
 const MODES: readonly Mode[] = ['foot', 'rider', 'cart', 'boat'];
 const SUMMER = 4 * MONTH, WINTER = 10 * MONTH;
 
+/** A river from north to south, and what lies west and east of it. Whatever is not named here stands in the middle. */
+const SPOTS: Partial<Record<string, [Int, Int]>> = { up: [0, 0], ford: [0, 100], down: [60, 200], a: [-100, 90], b: [100, 110], c: [90, 60], d: [30, 190], mill: [-50, -300] };
 /** "a road 2 3 b": a link from a to b, two days in summer and three in winter. An x is shut. */
 function land(...links: string[]): State {
   const s = emptyState(1);
@@ -17,8 +19,9 @@ function land(...links: string[]): State {
     return { id: `r:${a}--${b}`, a: `l:${a}`, b: `l:${b}`, kind, days: { summer: Number(summer), winter: winter === 'x' ? null : Number(winter) } };
   });
   for (const id of new Set(s.slices.land.roads.flatMap((r) => [r.a, r.b]))) {
+    const [x, y] = SPOTS[id.slice(2)] ?? [0, 0];
     s.slices.land.places[id] = {
-      id, name: 'place.x', people: 'n:river', x: 0, y: 0, kind: 'town', households: 100, larder: 0, stock: { grain: 0, silver: 0, hands: 100 }, wall: 0, gift: null,
+      id, name: 'place.x', people: 'n:river', x, y, kind: 'town', households: 100, larder: 0, stock: { grain: 0, silver: 0, hands: 100 }, wall: 0, gift: null,
       holder: null, voice: null, answersTo: null, works: [],
     } satisfies Place;
   }
@@ -81,24 +84,31 @@ describe('a flood', () => {
   const cross = ['a road 1 1 ford', 'ford road 1 1 b', 'up river 1 1 ford', 'ford river 1 1 down'];
   /** The whole river rises at once. */
   const rises = (s: State, at: Int): void => { for (const id of ['l:up', 'l:ford', 'l:down'] as const) flood(s, id, at); };
+  const days = (s: State, from: PlaceId, to: PlaceId, how: Mode = 'foot', at: Int = 0): Int | undefined => { const way = go(s, from, to, how, at); return way ? way.minutes / DAY : undefined; };
   it('stops whoever would cross, for ten days', () => {
     const s = land(...cross), rose = 20 * DAY;
     rises(s, rose);
-    expect(go(s, 'l:a', 'l:b', 'foot', rose)).toBeNull();
-    expect(go(s, 'l:a', 'l:b', 'foot', rose + 10 * DAY - 1)).toBeNull();
-    expect(go(s, 'l:a', 'l:b', 'foot', rose + 10 * DAY)?.minutes).toBe(2880);
+    for (const how of ['foot', 'rider', 'cart'] as const) expect([go(s, 'l:a', 'l:b', how, rose), go(s, 'l:b', 'l:a', how, rose + 10 * DAY - 1)]).toEqual([null, null]);
+    expect(days(s, 'l:a', 'l:b', 'foot', rose + 10 * DAY)).toBe(2);
   });
-  it('stops nobody who arrives, sets out there or keeps to the river', () => {
+  it('also stops whoever asks at the crossing itself, and a town stands on the bank where most of its roads lead', () => {
+    const s = land(...cross), t = land(...cross, 'c road 1 1 ford'), u = land(...cross, 'c road 1 1 ford', 'd road 1 1 ford'), all = ['l:a', 'l:b'] as const;
+    for (const world of [s, t, u]) rises(world, 0);
+    expect(all.map((id) => [days(s, 'l:ford', id), days(s, id, 'l:ford')])).toEqual([[1, 1], [undefined, undefined]]);
+    expect(all.map((id) => [days(t, 'l:ford', id), days(t, id, 'l:ford')])).toEqual([[undefined, undefined], [1, 1]]);
+    expect(days(t, 'l:b', 'l:c')).toBe(2);
+    // The river has bent to the east where d lies, so with d it is two against two.
+    expect([days(u, 'l:ford', 'l:d'), days(u, 'l:ford', 'l:c')]).toEqual([1, undefined]);
+  });
+  it('stops nobody who keeps to their bank, and no boat', () => {
     const s = land(...cross);
     rises(s, 0);
-    expect([go(s, 'l:a', 'l:ford', 'foot', 0), go(s, 'l:ford', 'l:b', 'foot', 0), go(s, 'l:up', 'l:down', 'foot', 0), go(s, 'l:a', 'l:down', 'rider', 0)].map((w) => w?.minutes))
-      .toEqual([1440, 1440, 2880, 960]);
-    expect(go(s, 'l:up', 'l:down', 'boat', 0)?.minutes).toBe(960);
+    expect([days(s, 'l:up', 'l:down'), days(s, 'l:a', 'l:down'), days(s, 'l:up', 'l:down', 'boat')]).toEqual([2, 2, 2 / 3]);
   });
   it('is not got round along the river, unless there is a bridge', () => {
     const s = land(...cross, 'down road 1 1 b');
     rises(s, 0);
-    expect(go(s, 'l:a', 'l:b', 'foot', 0)).toBeNull();
+    expect([days(s, 'l:a', 'l:b'), days(s, 'l:ford', 'l:down'), days(s, 'l:ford', 'l:down', 'boat')]).toEqual([undefined, undefined, 1 / 3]);
     s.slices.land.places['l:down']!.works.push({ what: 'bridge', since: 0, left: 0, inCharge: null });
     expect(go(s, 'l:a', 'l:b', 'foot', 0)).toEqual({ minutes: 3 * DAY, via: ['l:ford', 'l:down', 'l:b'] });
   });
@@ -109,10 +119,37 @@ describe('a flood', () => {
     expect(go(s, 'l:a', 'l:b', 'foot', DAY)).toEqual({ minutes: 5760, via: ['l:mill', 'l:b'] });
     const bridge = { what: 'bridge' as const, since: 0, left: 1, inCharge: null };
     s.slices.land.places['l:ford']!.works.push(bridge);
-    expect(go(s, 'l:a', 'l:b', 'foot', DAY)?.minutes).toBe(5760);
+    expect(days(s, 'l:a', 'l:b', 'foot', DAY)).toBe(4);
     bridge.left = 0;
-    expect(go(s, 'l:a', 'l:b', 'foot', DAY)?.minutes).toBe(2880);
+    expect(days(s, 'l:a', 'l:b', 'foot', DAY)).toBe(2);
   });
+  it('lets whoever is on a link already come to its end', () => {
+    const s = land(...cross), half = { road: ['l:b', 'l:ford'] as [PlaceId, PlaceId], left: 0, due: DAY };
+    rises(s, DAY / 2);
+    expect(go(s, half, 'l:a', 'foot', DAY / 2)).toEqual({ minutes: DAY + DAY / 2, via: ['l:ford', 'l:a'] });
+    expect(go(s, half, 'l:b', 'foot', DAY / 2)).toEqual({ minutes: DAY / 2, via: ['l:b'] });
+  });
+});
+
+/** Passes and the coast are shut in winter, so then a flood cuts the country in two. */
+it('a flood in winter leaves two halves of every country, and nobody gets from one to the other', () => {
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = countryState(seed), { places, roads } = s.slices.land, ids = (Object.keys(places) as PlaceId[]).sort();
+    const reached = (from: PlaceId): PlaceId[] => ids.filter((id) => go(s, from, id, 'foot', WINTER));
+    // The river keeps away from both edges, and nobody comes down from the hills in winter.
+    const low = ids.filter((id) => places[id]!.y > 320).sort((a, b) => places[a]!.x - places[b]!.x), [first, last] = [low[0]!, low.at(-1)!];
+    const before = reached(first);
+    expect(before).toContain(last);
+    for (const id of new Set(roads.filter((r) => r.kind === 'river').flatMap((r) => [r.a, r.b]))) flood(s, id, WINTER - 3 * DAY);
+    const west = reached(first), east = reached(last);
+    expect(west.filter((id) => east.includes(id))).toEqual([]);
+    // A town whose only roads lead over a pass or to the other bank waits until the water falls.
+    expect(before.filter((id) => !west.includes(id) && !east.includes(id)).length).toBeLessThan(2);
+    // The same as in a country without the links between the two halves.
+    const dry = countryState(seed), half = (id: PlaceId): Int => (west.includes(id) ? 1 : east.includes(id) ? 2 : 0);
+    dry.slices.land.roads = roads.filter((r) => half(r.a) === half(r.b));
+    for (const from of west) for (const to of west) expect(go(s, from, to, 'cart', WINTER)).toEqual(go(dry, from, to, 'cart', WINTER));
+  }
 });
 
 describe('on the road', () => {
@@ -123,6 +160,11 @@ describe('on the road', () => {
     expect(go(s, walking, 'l:c', 'foot', oneDay)).toEqual({ minutes: 3 * DAY, via: ['l:b', 'l:c'] });
     expect(go(s, walking, 'l:a', 'foot', oneDay)).toEqual({ minutes: DAY, via: ['l:a'] });
     expect(go(s, walking, 'l:z', 'foot', oneDay)).toEqual({ minutes: 2 * DAY, via: ['l:a', 'l:z'] });
+    expect(go(s, walking, 'l:b', 'foot', SUMMER + 4 * DAY)).toEqual({ minutes: 0, via: ['l:b'] });
+  });
+  it('and halfway between two equally long ways everybody chooses the same', () => {
+    const t = land('a road 2 2 b', 'a road 1 1 m', 'b road 1 1 m'), half = { road: ['l:a', 'l:b'] as [PlaceId, PlaceId], left: 0, due: 2 * DAY };
+    expect(go(t, half, 'l:m', 'foot', DAY)).toEqual({ minutes: 2 * DAY, via: ['l:a', 'l:m'] });
   });
   it('the part of the way counts, whatever the pace', () => {
     expect(go(s, walking, 'l:b', 'rider', oneDay)?.minutes).toBe(960);
@@ -145,8 +187,10 @@ describe('everybody finds the same way', () => {
     for (const order of [links, [...links].reverse()]) expect(go(land(...order), 'l:a', 'l:b')?.via).toEqual(['l:w', 'l:b']);
   });
   it('and nobody changes their mind at the next place', () => {
-    for (const seed of [3, 11]) for (const how of MODES) for (const at of [SUMMER, WINTER]) {
+    for (const seed of [3, 11]) for (const how of MODES) for (const at of [SUMMER, WINTER, 0]) {
       const s = countryState(seed), ids = Object.keys(s.slices.land.places) as PlaceId[];
+      // At minute 0 the river is high.
+      for (const r of s.slices.land.roads) if (r.kind === 'river') for (const id of [r.a, r.b]) flood(s, id, 0);
       for (const from of ids.slice(0, 12)) for (const to of ids) {
         const way = go(s, from, to, how, at), next = way?.via[0];
         if (!way || !next) continue;
@@ -165,36 +209,4 @@ describe('everybody finds the same way', () => {
       }
     }
   });
-});
-
-it('a flood on a real river: the way found crosses nowhere, and no shorter one does so', () => {
-  const s = countryState(4), { roads } = s.slices.land, wet = new Set(roads.filter((r) => r.kind === 'river').flatMap((r) => [r.a, r.b]));
-  for (const id of wet) flood(s, id, SUMMER);
-  // Every way of a few links, the slow and simple way: a list of the best time for each place and each way of coming there.
-  const slow = (from: PlaceId): Map<string, Int> => {
-    const best = new Map<string, Int>([[`${from} river`, 0]]);
-    for (let more = true; more;) {
-      more = false;
-      for (const [key, sum] of [...best]) for (const r of roads) {
-        const [here, came] = key.split(' '), to = r.a === here ? r.b : r.b === here ? r.a : null, held = came === 'dry' && wet.has(here as PlaceId);
-        if (!to || (held && r.kind !== 'river')) continue;
-        const by = r.kind === 'river' && !held ? 'river' : 'dry';
-        const all = sum + r.days.summer * DAY;
-        if (all < (best.get(`${to} ${by}`) ?? Infinity)) { best.set(`${to} ${by}`, all); more = true; }
-      }
-    }
-    return best;
-  };
-  const ids = Object.keys(s.slices.land.places) as PlaceId[];
-  let longer = 0;
-  for (const from of ids.slice(0, 16)) {
-    const best = slow(from);
-    for (const to of ids) {
-      if (to === from) continue;
-      const least = Math.min(best.get(`${to} river`) ?? Infinity, best.get(`${to} dry`) ?? Infinity), way = go(s, from, to);
-      expect(way?.minutes ?? Infinity).toBe(least);
-      if (least > daysBetween(ways(s.slices.land), from, to) * DAY) longer++;
-    }
-  }
-  expect(longer).toBeGreaterThan(0);
 });

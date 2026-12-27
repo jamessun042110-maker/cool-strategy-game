@@ -8,7 +8,7 @@ import { goesShort, hunger, type Hungry } from './hunger.ts';
 import { finished, works } from './works.ts';
 
 export { refuge, siegeStep } from './hunger.ts';
-export { harvestAt, skyAhead, skyCame, type Weather } from './sky.ts';
+export { harvestAt, skyAhead, skyCame } from './sky.ts';
 export { finished, priceOf } from './works.ts';
 
 export interface Leanings {
@@ -55,7 +55,7 @@ export function monthStep(c: Ctx<'land'>, at: Minute, lean: Leanings): Outcome<'
 
 /**
  * On day 20 every holder looks into the larders, and shares out of the store what will be missing by the end of the month. If the holder is away the voice
- * does it, because an act at home would call the holder back from wherever they are. The leader decides alone.
+ * does it, because nobody sees into a larder from afar. The leader decides alone.
  */
 export function lookIn(c: Ctx<'land'>, at: Minute): Act[] {
   const n = monthNumbers(c.tune), { leader } = c.s.slices.court, acts: Act[] = [];

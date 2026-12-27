@@ -8,7 +8,7 @@ import { finished } from './works.ts';
 const NAMES = ['harvestBad', 'harvestGood', 'harvestFirst', 'floodSpring', 'floodElse', 'frostSpring', 'frostElse', 'floodSignDays'] as const;
 
 const SEASON = 3 * MONTH, DAWN = 360;
-export type Weather = 'flood' | 'frost' | 'bad-harvest' | 'good-harvest';
+type Weather = 'flood' | 'frost' | 'bad-harvest' | 'good-harvest';
 type Sky = Slices['land']['sky'][number];
 
 /** What the fields give this year, in per cent of an ordinary cut. */

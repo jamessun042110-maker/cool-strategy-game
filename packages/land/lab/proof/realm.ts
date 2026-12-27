@@ -11,18 +11,21 @@ import { countryState, personOf, store } from '../state.ts';
 export const DAY = 1440, MONTH = 43200, YEAR = 518400;
 export const YOU: PowerId = 'w:you', LEADER: PersonId = 'p:you';
 
+const KNOWN = ['wantNothing', 'costsAnother', 'mattersAYear', 'absentHurts', 'hurtsAtHome', 'diesOneIn', 'raidsMost', 'cutEveryYears', 'claimedOfTen', 'fieldsWon', 'healed', 'wantSilver', 'fieldSilver', 'eveningDays', 'homeGuard'] as const;
 /** What the proof takes for granted. Tempo, Mind and Rivals confirm these or give others. */
-export const GIVEN = {
-  /** Of every ten people so many want nothing this ruler could give. */
+export const GIVEN: Record<string, Int> & Record<(typeof KNOWN)[number], Int> = {
+  /** Of every ten people so many want nothing this ruler could give, and in some countries two more or two fewer. */
   wantNothing: 3,
   /** One want in so many costs somebody else in the realm. */
   costsAnother: 4,
   /** Matters at home in a year. One in `absentHurts` of those that fall into an absence injures somebody. */
   mattersAYear: 27, absentHurts: 3,
+  /** One of so many of those is the voice of the ruler's own town. */
+  hurtsAtHome: 4,
   /** One holder, voice or holder of a post in so many dies each year. */
   diesOneIn: 40,
-  /** Raids on the realm in a year, for sixteen places. */
-  raidsAYear: 2,
+  /** Raids in a year on sixteen places: from none to so many, as the world has it. */
+  raidsMost: 4,
   /** A rival cuts the commonest tie once in so many years. */
   cutEveryYears: 2,
   /** After so many of ten deaths of a ruler somebody claims the power. */
@@ -35,7 +38,14 @@ export const GIVEN = {
   wantSilver: 15,
   /** What a field brings in. */
   fieldSilver: 300,
-} as const;
+  /**
+   * An evening costs the week it ends, as in time-and-trouble.md, section 3, "Quiet weeks". There is one for each person to swear to or to make peace with,
+   * and one to put posts into people's hands. What is only given is sent.
+   */
+  eveningDays: 7,
+  /** The guard at the ruler's own door, in men, paid before anything else. The seat gives all of its dues for it. */
+  homeGuard: 60,
+};
 
 export interface Realm {
   s: State;
@@ -51,10 +61,12 @@ export const goal = (that: Goal['that'], who: Goal['who'], what: Goal['what'] = 
 
 /** A want this ruler can meet, or one that they cannot. */
 export function cardOf(who: PersonId, at: PlaceId, dice: Dice): Card {
-  const no = goal('dies', who), can = dice.int(1, 10, 'want', who) > GIVEN.wantNothing;
+  const no = goal('dies', who), can = dice.int(1, 10, 'want', who) > GIVEN.wantNothing + dice.int(-2, 2, 'want nothing here');
   const some = [goal('gets', at, 's:grain', 200), goal('gets', who, 's:silver', 15), goal('holds', who, at), goal('is-asked', who), goal('returns', who)];
   const want = can ? dice.pick(some, 'which', who) : goal('dies', LEADER);
-  return { want, settlesFor: want, fear: no, line: no, protects: null } as unknown as Card;
+  // Half of the others fear for their seat, and that is something a ruler can swear to as well.
+  const fear = can && dice.int(0, 1, 'fear', who) === 1 && want.that !== 'holds' ? goal('loses', who, at) : no;
+  return { want, settlesFor: want, fear, line: no, protects: null } as unknown as Card;
 }
 /** Somebody new: a mind, a card and a place in the list of people. */
 export function newPerson(r: { s: State; dice: Dice; minds: Realm['minds'] }, who: PersonId, at: PlaceId, table: readonly Weights[]): PersonId {
@@ -66,8 +78,11 @@ export function newPerson(r: { s: State; dice: Dice; minds: Realm['minds'] }, wh
   return who;
 }
 
+/** What a realm was gathered with. Of every ten: people with an old oath, places with posts, places whose men were in the two fields, places raided last year and helped. */
+export interface Gathered { oaths: Int; posts: Int; men: Int; helped: Int; /** Everybody is of the ruler's people. */ kin?: true; /** Nobody near would take a place in. */ noDoors?: true; /** The seat is a crossing. */ gate?: true; }
+export const MIXED: Gathered = { oaths: 3, posts: 3, men: 6, helped: 0 };
 /** The ruler holds the places nearest to the start, and has done so for one to ten years. */
-export function realm(seed: Int, size: Int, table: readonly Weights[]): Realm {
+export function realm(seed: Int, size: Int, table: readonly Weights[], how: Gathered = MIXED): Realm {
   const s = countryState(seed), dice = diceOf(seed ^ 0x51ed), minds: Realm['minds'] = {}, r = { s, dice, minds };
   const { places } = s.slices.land, { powers } = s.slices.rivals, w = ways(s.slices.land), start = powers[YOU]!.seat;
   const great = new Set(Object.values(powers).filter((p) => p.id !== YOU && Object.values(places).filter((q) => q.answersTo === p.id).length >= 8).map((p) => p.seat));
@@ -77,7 +92,10 @@ export function realm(seed: Int, size: Int, table: readonly Weights[]): Realm {
 
   for (const who of Object.keys(s.slices.court.people) as PersonId[]) { minds[who] = dice.pick(table, 'mind', who); s.slices.mind.cards[who] = cardOf(who, s.slices.court.people[who]!.home, dice); }
   // Two fields won on the way, with the men of six places in ten. Then the ways in which each place came.
-  const came = had.filter((id) => id !== start), men = came.filter((id) => dice.int(1, 10, 'men', id) <= 6);
+  const came = had.filter((id) => id !== start), men = came.filter((id) => dice.int(1, 10, 'men', id) <= how.men);
+  if (how.kin) for (const id of had) for (const who of [id, start]) places[who]!.people = places[start]!.people;
+  if (how.kin) for (const who of Object.keys(s.slices.court.people) as PersonId[]) { const p = s.slices.court.people[who]!; if (had.includes(p.home)) p.people = places[start]!.people; }
+  if (how.gate) places[start]!.gift = 'crossing';
   for (const n of [25, 14]) past(n, { kind: 'field.won', where: start, by: LEADER, who: men.flatMap((id) => both(places[id]!)), data: { of: YOU, over: null, men: [400, 400], lost: 30 }, seenBy: [LEADER] });
   for (const id of came) {
     const p = places[id]!, from = p.answersTo, lord = from && powers[from], since = dice.int(10, 90, 'since', id);
@@ -89,15 +107,20 @@ export function realm(seed: Int, size: Int, table: readonly Weights[]): Realm {
     p.answersTo = YOU;
     past(since, { kind: from ? 'place.left' : 'place.joined', where: id, by: p.holder, who: both(p), data: { from, to: YOU }, seenBy: both(p) });
     for (const who of both(p)) {
-      if (dice.int(1, 10, 'oath', who) > 3) continue;
+      if (dice.int(1, 10, 'oath', who) > how.oaths) continue;
       const v = `v:old-${who.slice(2)}` as const, words = { by: LEADER, verb: 'swear', to: [who], venue: 'table', at: id, before: [], about: null, say: null, give: [s.slices.mind.cards[who]!.want], want: [], until: null } as const;
       s.slices.court.vows[v] = { id: v, kind: 'oath', by: LEADER, to: [who], words: structuredClone(words) as never, heard: [], due: null, state: 'kept' };
       past(since, { kind: 'vow.made', where: id, by: LEADER, who: [who], data: { vow: v }, seenBy: [who, LEADER] });
     }
-    if (dice.int(1, 10, 'posts', id) <= 3) for (const n of [1, 2]) clerk(r, id, n, -dice.int(5, 60, 'post', id) * (YEAR / 10), table, true);
+    if (dice.int(1, 10, 'helped', id) <= how.helped) {
+      const ago = dice.int(1, 9, 'raid', id);
+      past(ago, { kind: 'raid.done', where: id, data: { of: null, took: {} }, seenBy: both(p) });
+      past(ago - 0.2, { kind: 'band.arrived', where: id, by: LEADER, data: { band: 'b:old', of: YOU, men: 0 }, seenBy: both(p) });
+    }
+    if (dice.int(1, 10, 'posts', id) <= how.posts) for (const n of [1, 2]) clerk(r, id, n, -dice.int(5, 60, 'post', id) * (YEAR / 10), table, true);
   }
   // Three powers in four around have taken a place in, and everybody knows it.
-  for (const id in powers) if (id !== YOU && dice.int(1, 4, 'door', id) < 4) {
+  for (const id in powers) if (id !== YOU && !how.noDoors && dice.int(1, 4, 'door', id) < 4) {
     const seat = powers[id as PowerId]!.seat;
     if (places[seat]?.answersTo === id) past(dice.int(20, 60, 'took', id), { kind: 'place.left', where: seat, data: { from: null, to: id }, seenBy: [] });
   }

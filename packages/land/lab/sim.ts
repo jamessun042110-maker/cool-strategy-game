@@ -3,7 +3,7 @@
  * News goes at foot pace and rests a day, so it needs the days of the way and one more.
  * All that happens later is a line in a list and never a function, so a world can be copied in the middle of a year and run twice.
  */
-import type { Fact, FactId, FactKind, Heard, Kit, MindApi, Minute, NewFact, Outcome, PersonId, PlaceId, Services, State } from '@holds/contracts';
+import type { Due, Fact, FactId, FactKind, Heard, Kit, MindApi, Minute, NewFact, Outcome, PersonId, PlaceId, Services, State } from '@holds/contracts';
 import { ctxOf, kitWith, store } from './state.ts';
 import { answers } from '../src/ties/index.ts';
 import { wave, type Wave } from '../src/wave.ts';
@@ -56,13 +56,14 @@ export function simOf(data: Data, hold: MindApi['hold'], { changed = {}, on = {}
     for (const f of o.facts) emit(f as NewFact);
     for (const d of o.dues) later(d.at, 'due', d);
   };
+  const hears = (who: PersonId): boolean => { const { places } = s.slices.land; for (const id in places) { const p = places[id as PlaceId]!; if ((p.holder === who || p.voice === who) && listens!(p.id, s)) return true; } return false; };
   const learn = (who: PersonId, f: Fact, how: Heard['how']): void => {
     let mine = heard.get(who);
     if (!mine) heard.set(who, (mine = new Map()));
     if (mine.has(f.id)) return;
     const h: Heard = { fact: f.id, as: f.data, from: null, at: s.slices.time.now, how };
     mine.set(f.id, h);
-    keep(land.news(who, h, c));
+    if (!listens || hears(who)) keep(land.news(who, h, c));
   };
   function emit(f: NewFact): FactId {
     const id = store(s, f), fact = s.facts[id]!;
@@ -78,7 +79,7 @@ export function simOf(data: Data, hold: MindApi['hold'], { changed = {}, on = {}
     return id;
   }
   const own: Record<string, (d: never) => void> = {
-    due: (d) => keep(land.due(d, c)),
+    due: (d: Due) => { if (!listens || listens((d.data as { at: PlaceId }).at, s)) keep(land.due(d, c)); },
     accounts: () => {
       const places = Object.fromEntries(Object.entries(s.slices.land.places).filter(([id]) => !listens || listens(id as PlaceId, s)));
       const { dues } = land.accounts({ ...c, mine: { ...c.mine, places } }, s.slices.time.now);

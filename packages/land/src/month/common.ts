@@ -17,6 +17,11 @@ export const outcome = (m: Month): Outcome<'land'> => ({ mine: m.c.mine, facts: 
 
 export const living = (c: C): Place[] => Object.values(c.mine.places).filter((p) => p.households > 0).sort((a, b) => (a.id < b.id ? -1 : 1));
 export const both = (p: Place): PersonId[] => [...new Set([p.holder, p.voice])].filter((x): x is PersonId => x !== null);
+/** Whoever heads the power a place answers to. */
+export const headOf = (s: Readonly<State>, p: Place): PersonId[] => {
+  const head = p.answersTo && s.slices.rivals.powers[p.answersTo]?.head;
+  return head ? [head] : [];
+};
 export const alive = (s: Readonly<State>, who: PersonId | null): who is PersonId => who !== null && s.slices.court.people[who]?.dead === null;
 export const besieged = (s: Readonly<State>, at: PlaceId): boolean => s.slices.war.sieges.some((x) => x.at === at);
 

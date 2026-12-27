@@ -11,7 +11,10 @@ Written from card 7 and [time-and-trouble.md](../../../docs/plan/time-and-troubl
 3. `notBefore` of a step that keeps its `next` changes only through `shape()`. We count every such change as a move.
 4. A peg for a step of an affair has the id of the affair in `what`.
 5. `wake` names in `cause` the fact it stops for, and the `set-out` of the rider in section 8 names it too.
-6. A true sign names the `held` fact or the news in `cause`. An innocent one uses no line of a way in `content/affairs` or of a stone.
+6. A true sign names the `held` fact or the news in `cause`. An innocent one names another cause, never none, because the signs of the sky have none. It uses no line of a way in `content/affairs` or of a stone. `signs.md` there plans the same key for both, and then we cannot tell it from the sign of a step.
+7. `tried` of an undertaking holds the fact of every step it took, and `order.done` names the `order.given` in `cause`.
+
+From Keel: `came` names the traveller in `by`, and the stub of Chronicle shows the scene `end` after the leader's death.
 
 ## Questions to Tempo: how we read what is left open
 
@@ -19,12 +22,14 @@ Written from card 7 and [time-and-trouble.md](../../../docs/plan/time-and-troubl
 2. **Your undertakings** are "on top": their demands do not make a knot and are in no row, except that they end a dull stretch.
 3. **Done and not only asked.** Everything counts as done except `ask`, `offer`, `see`, `show` and `tell` said to the leader. An `ask` between two others that harms you is done. A call to arms is done.
 4. **Card and table.** The card wants two to three knots a year with four to seven demands. The table would let one in five be of another size. We ask both.
-5. **All eight ways of playing** count together in every row, and percentages are of all knots or demands, not an average of campaigns. Day 1 begins at minute 1,440, so the first night is in no row for the first 60 days.
+5. **All eight ways of playing** count together in every row, and percentages are of all knots or demands, not an average of campaigns. The commonest kind is looked for among demands that come from an affair. Day 1 begins at minute 1,440, so the first night is in no row for the first 60 days.
 6. **Stops in Run** are waits that end before their minute, and acts that a `wake` cut short. Midwinter is none. **Watches played** are watches in which the player had to choose something in watch gear.
 7. **Lead** and **keep up** are measured in households of the places that answer to the leader, as the leader knows them at the end.
 8. **On the stubs.** Forty-five affairs need more than the five people of the stub, so Land is real and all others are stubs. Is that what section 11 means?
 9. **A second place** is a wish with `gets` or `holds`, the leader or the leader's power in `who`, and a place that does not answer to them in `what`.
 10. **Under your roof** is what `CourtApi.under` says of the leader's home. `office` counts if the leader stands in `who`, `enemy-in-sight` if `where` is the leader's place or home.
-11. **Protection 4.** A word to wake you must work in every world where the form offers it. For an open watch and another doorkeeper it is enough that some world changes. Does it, while Mind's stub makes everybody the same mild person? If not, this part has to wait for the real Mind. In the first reign of a browser the first letter is always held, so we use that.
+11. **Protection 4.** A word to wake you must work in every world where the form offers it. For an open watch and another doorkeeper it is enough that some world changes. Does it, while Mind's stub makes everybody the same mild person? If not, this part has to wait for the real Mind. In the first reign of a browser the first letter is always held, so we use that. Being held by somebody else for the same time is no change.
+12. **Who tells.** `by` of a telling may be whoever took over the door, and need not be who held it first.
+13. **Four kinds.** Somebody who arrives with the news knows it beside you from that minute. If you come to a place that knows it, your coming was the stop.
 
 Not tested, because no form can bring it about: two calls to one person, a death in a meeting, a bearer who dies, being taken.

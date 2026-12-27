@@ -1,6 +1,6 @@
 /** What happens to every ruler of the proof alike: raids, short larders, deaths, a rival who cuts the commonest tie, and in the end their own death. */
 import type { Int, PersonId, PlaceId, PowerId, TieKind } from '@holds/contracts';
-import { breakWord, foot, giveGrain, lose, mine, now, pay, place, seat, station, type Lab } from './acts.ts';
+import { breakWord, foot, giveGrain, lose, mine, monthly, now, pay, place, seat, station, type Lab } from './acts.ts';
 import { both, DAY, fact, GIVEN, goal, injure, LEADER, MONTH, newPerson, YEAR, YOU } from './realm.ts';
 
 const KINDS: readonly TieKind[] = ['force', 'need', 'word', 'office', 'name'];
@@ -15,14 +15,15 @@ const nextRival = (l: Lab, at: PlaceId): PowerId | null =>
 
 /** Silver for half the dues, posts and guards paid, and what falls into an absence. */
 export function month(l: Lab, m: Int): void {
-  const { s } = l.sim, { dice } = l.r, has = mine(l), t = now(l);
-  const income = has.reduce((sum, p) => sum + p.households / (p.kind === 'harbour' || p.gift === 'crossing' || p.households >= 600 ? 24 : 96), 0);
+  const { s } = l.sim, t = now(l);
+  const income = monthly(l);
   const kinds = l.reader ? (['all'] as const) : l.kinds;
   for (const k of kinds) l.own.purse[k] = (l.own.purse[k] ?? 0) + income / kinds.length;
   for (const j of Object.values(s.slices.court.posts)) {
     if (j.of !== YOU || !j.who) continue;
     if (place(l, j.at[0]!).answersTo !== YOU) delete s.slices.court.posts[j.id];
-    else if (pay(l, 'office', 2)) j.unpaid = 0;
+    // Posts in the ruler's own town cost nothing.
+    else if (j.at[0] === seat(l) || pay(l, 'office', 2)) j.unpaid = 0;
     else j.unpaid++;
   }
   for (const b of Object.values(s.slices.war.bands)) if (b.of === YOU) {
@@ -33,12 +34,12 @@ export function month(l: Lab, m: Int): void {
 }
 /** A matter at home in their absence. `days` is how long they were away. */
 export function missed(l: Lab, days: Int): void {
-  const all = mine(l).flatMap(both).filter((x) => x !== LEADER);
+  const all = mine(l).flatMap(both).filter((x) => x !== LEADER), home = place(l, seat(l)).voice;
   for (let d = 0; d < days && all.length > 0; d++) {
     const key = `${now(l)}`;
     if (l.r.dice.int(1, 360 * GIVEN.absentHurts, 'missed', key, String(d)) > GIVEN.mattersAYear) continue;
     const f = l.sim.emit(fact({ kind: 'unattended', at: now(l), where: seat(l), who: [LEADER], seenBy: [] }));
-    injure(l.sim.s, l.r.dice.pick(all, 'missed whom', key, String(d)), LEADER, f);
+    injure(l.sim.s, home && l.r.dice.int(1, GIVEN.hurtsAtHome, 'missed at home', key, String(d)) === 1 ? home : l.r.dice.pick(all, 'missed whom', key, String(d)), LEADER, f);
   }
 }
 /** Throws what this year brings, and puts it on the calendar. */
@@ -46,7 +47,8 @@ export function year(l: Lab, y: Int): void {
   const { dice } = l.r, t = now(l), key = String(y), day = (what: string): Int => t + dice.int(1, 355, what, key) * DAY;
   l.sim.later(t + YEAR, 'year', y + 1);
   l.sim.later(t + 330 * DAY, 'accounts');
-  for (let n = 0; n < Math.ceil((GIVEN.raidsAYear * l.own.had.length) / 16); n++) l.sim.later(day(`raid${n}`), 'raid', { y, n });
+  const raids = dice.int(0, GIVEN.raidsMost, 'raids in this world');
+  for (let n = 0; n < Math.round((raids * l.own.had.length) / 16); n++) l.sim.later(day(`raid${n}`), 'raid', { y, n });
   if (y % GIVEN.cutEveryYears === 1) l.sim.later(day('cut'), 'cut', { y });
   if (dice.int(1, 4, 'harvest', key) === 1) for (const p of mine(l)) if (dice.int(0, 1, 'short', key, p.id) === 1) l.sim.later(t + dice.int(270, 350, 'when', key, p.id) * DAY, 'short', p.id);
   const alive = mine(l).flatMap((p) => [...both(p), ...Object.values(l.sim.s.slices.court.posts).filter((j) => j.at[0] === p.id && j.who).map((j) => j.who!)]).filter((x) => x !== LEADER);
@@ -72,7 +74,7 @@ export function raid(l: Lab, d: { y: Int; n: Int }): void {
   if (p.answersTo !== YOU || at === seat(l)) return;
   l.sim.emit(fact({ kind: 'raid.done', at: now(l), where: at, data: { of: null, took: {} }, seenBy: both(p) }));
   const near = Object.values(l.sim.s.slices.war.bands).filter((b) => b.of === YOU && typeof b.at === 'string').map((b) => foot(l, b.at as PlaceId, at)).sort((a, b) => a - b)[0] ?? 99;
-  const days = l.reader || l.kinds.includes('need') ? Math.min(near, foot(l, seat(l), at)) : near <= 5 ? near : 99;
+  const days = l.own.ruling && (l.reader || l.kinds.includes('need')) ? Math.min(near, foot(l, seat(l), at)) : near <= 5 ? near : 99;
   if (days + foot(l, seat(l), at) <= 18 || near <= 5) l.sim.later(now(l) + (near <= 5 ? near + 2 : days * 2 + 2) * DAY, 'help', at);
 }
 export function help(l: Lab, at: PlaceId): void {
@@ -122,6 +124,19 @@ export function cut(l: Lab, d: { y: Int }): void {
     s.slices.court.vows[v] = { id: v, kind: 'promise', by: head, to: [who], words, heard: [], due: null, state: 'open' };
     l.sim.emit(fact({ kind: 'vow.made', at: t, where: id, by: head, who: [who], act: words, data: { vow: v }, seenBy: [who] }));
   }
+}
+/** The voice of their own town moves against the ruler. Somebody who is at home can talk it over. Whoever is away has lost the town and the chest. */
+export function coup(l: Lab): void {
+  const home = place(l, seat(l));
+  if (!l.own.ruling) return;
+  if (l.own.at === home.id) { if (home.voice) for (const o of l.sim.s.slices.mind.stances[home.voice] ?? []) for (const i of o.injuries) if (o.about === LEADER) i.repairedBy ??= i.fact; return; }
+  const next = mine(l).filter((p) => p.id !== home.id).sort((a, b) => b.households - a.households || (a.id < b.id ? -1 : 1))[0];
+  home.answersTo = null;
+  home.holder = home.voice;
+  if (next) { l.sim.s.slices.rivals.powers[YOU]!.seat = next.id; next.holder = LEADER; }
+  l.own.purse = {};
+  l.own.bad.push({ day: now(l) / DAY, root: now(l) });
+  l.sim.emit(fact({ kind: 'place.left', at: now(l), where: home.id, by: home.voice, who: both(home), data: { from: YOU, to: null }, seenBy: both(home) }));
 }
 /** The ruler dies. Ten days later custom names an heir, and in six cases of ten somebody else claims the power. */
 export function end(l: Lab): void {

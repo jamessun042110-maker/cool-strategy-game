@@ -70,18 +70,19 @@ export function dullRunning(opens: readonly Minute[], end: Minute): Int {
   return most;
 }
 
-export interface Move { affair: AffairId; at: Minute; by: Minute; times: Int; onStrip: boolean }
-/** Section 6, shaping: a step has moved if the same `next` after as many tries has another `notBefore`. A peg has moved if one voice dropped a date to come and has another. */
+export interface Move { affair: AffairId; at: Minute; by: Minute; times: Int; fixed: boolean }
+/** Section 6: a step has moved if the same `next` after as many tries has another `notBefore`. It was `fixed` if it was on the strip or had shown its sign. */
+/** A peg has moved if one voice dropped a date to come and has another. */
 export function watchDates() {
-  const steps = new Map<AffairId, { step: string; on: Minute; times: Int }>(), moves: Move[] = [], pegsMoved: Peg[] = [];
+  const steps = new Map<AffairId, { step: string; on: Minute; times: Int; signed: boolean }>(), moves: Move[] = [], pegsMoved: Peg[] = [];
   let before: Peg[] = [];
   const has = (pegs: readonly Peg[], p: Peg) => pegs.some((q) => q.what === p.what && q.saidBy === p.saidBy && q.at === p.at);
   const look = (now: Minute, open: Record<AffairId, Affair>, pegs: readonly Peg[]): void => {
     for (const a of Object.values(open)) {
       const n = a.next, step = `${a.tried.length} ${n?.verb} ${n?.to.join()} ${n?.at} ${n?.say?.aim}`, was = steps.get(a.id);
       const same = n !== null && was?.step === step, times = same ? was.times + (was.on === a.notBefore ? 0 : 1) : 0;
-      if (same && was.on !== a.notBefore) moves.push({ affair: a.id, at: now, by: a.notBefore - was.on, times, onStrip: before.some((p) => p.what === a.id) });
-      steps.set(a.id, { step, on: a.notBefore, times });
+      if (same && was.on !== a.notBefore) moves.push({ affair: a.id, at: now, by: a.notBefore - was.on, times, fixed: was.signed || before.some((p) => p.what === a.id) });
+      steps.set(a.id, { step, on: a.notBefore, times, signed: a.signed === true });
     }
     for (const p of before) if (p.at > now && !has(pegs, p) && pegs.some((q) => q.what === p.what && q.saidBy === p.saidBy && !has(before, q))) pegsMoved.push(p);
     before = pegs.map((p) => ({ ...p }));
@@ -95,6 +96,8 @@ export interface Small { name: string; choose(v: View): Act }
 export const open = (v: View, ...verbs: Verb[]): Form[] => verbs.flatMap((verb) => v.can.filter((f) => f.verb === verb && !f.blocked));
 /** Section 6: an undertaking begins as an `order` with the wish in `want` and somebody who hears it. */
 export const begins = (f: Form): boolean => f.verb === 'order' && (f.goals?.want?.length ?? 0) > 0 && f.seenBy.length > 0;
+/** The aims of an order that send somebody to do something. The others are words to the doorkeeper, a recall, or left to them. */
+export const errands = (f: Form): Aim[] => f.aims.filter((a) => !['wake-me', 'keep-from-me', 'decide-yourself', 'leave', 'come-back'].includes(a));
 export const nextMorning = (now: Minute): Minute => (Math.floor((now - MORNING) / DAY) + 1) * DAY + MORNING;
 
 /** The act a form stands for, with its first choice wherever `more` names none. */
@@ -141,11 +144,12 @@ function sends(): Small {
   const talk = talking(), sent = new Set<FactId>();
   return { name: 'sends', choose(v) {
     for (const m of v.scene.kind === 'map' ? byDate(v).filter((x) => !sent.has(x.about)) : []) {
-      const forms = open(v, 'order').filter((x) => !begins(x) && x.to.length > 0), f = forms.find((x) => m.nearest && x.to.includes(m.nearest)) ?? forms[0];
+      const aim = (x: Form) => (x.aims.includes('decide-yourself') ? 'decide-yourself' : errands(x)[0]);
+      const forms = open(v, 'order').filter((x) => !begins(x) && x.to.length > 0 && aim(x)), f = forms.find((x) => m.nearest && x.to.includes(m.nearest)) ?? forms[0];
       if (!f) continue;
       sent.add(m.about);
       const about = [m.about, m.at].find((r) => r && f.about.includes(r)), to = m.nearest && f.to.includes(m.nearest) ? [m.nearest] : f.to.slice(0, 1);
-      return actOf(v, f, about ? { to, about } : { to }, f.aims.includes('decide-yourself') ? 'decide-yourself' : undefined, m.at);
+      return actOf(v, f, about ? { to, about } : { to }, aim(f), m.at);
     }
     return talk(v) ?? wait(v);
   } };
@@ -156,8 +160,7 @@ function fills(): Small {
   return { name: 'fills', choose(v) {
     const act = first.choose(v), hour = v.now % DAY;
     if (act.verb !== 'wait' || v.scene.kind !== 'map') return act;
-    const seen = (p: PersonId) => last.get(p) ?? -YEAR;
-    const [whom] = open(v, 'see').flatMap((f) => f.to.map((p) => ({ f, p }))).sort((a, b) => seen(a.p) - seen(b.p));
+    const seen = (p: PersonId) => last.get(p) ?? -YEAR, [whom] = open(v, 'see').flatMap((f) => f.to.map((p) => ({ f, p }))).sort((a, b) => seen(a.p) - seen(b.p));
     if (!whom || hour < MORNING || hour >= 1320) return wait(v, nextMorning(v.now));
     last.set(whom.p, v.now);
     return actOf(v, whom.f, { to: [whom.p] });
@@ -192,7 +195,7 @@ export const SETUP: Setup = { first: false, lastNight: [], rivals: 0 };
 
 export interface Stop { from: Minute; at: Minute; gear: View['gear']; verb: Verb; cut: boolean }
 export interface Campaign {
-  seed: Int; by: string; starts: boolean; end: Minute; ended: boolean; demands: Seen[]; stops: Stop[]; moves: Move[]; pegsMoved: Peg[]; acts: Act[];
+  seed: Int; by: string; starts: boolean; end: Minute; ended: boolean; demands: Seen[]; stops: Stop[]; moves: Move[]; pegsMoved: Peg[];
   /** `missed`: demands that a fact `unattended` names and nobody saw in the slice. `households`: in places that answer to the leader, as the leader knows. */
   missed: FactId[]; households: Int;
 }
@@ -201,7 +204,7 @@ export type See = (s: State, v: View, fresh: Fact[]) => void;
 const householdsOf = (v: View): Int =>
   v.places.filter((p) => v.powers.some((w) => w.head === v.me.id && w.id === p.whose.value)).reduce((n, p) => n + (p.households?.value ?? 0), 0);
 export function campaign(k: Kernel, seed: Int, who: Small, o: { until?: Minute; setup?: Setup; starts?: boolean; see?: See } = {}): Campaign {
-  const until = o.until ?? YEARS * YEAR, demands = new Map<FactId, Seen>(), facts = new Set<string>(), dates = watchDates(), stops: Stop[] = [], acts: Act[] = [], missed: FactId[] = [];
+  const until = o.until ?? YEARS * YEAR, demands = new Map<FactId, Seen>(), facts = new Set<string>(), dates = watchDates(), stops: Stop[] = [], missed: FactId[] = [];
   let s = k.begin(seed, o.setup ?? SETUP), idle = 0;
   const me = s.slices.court.leader;
   const look = (v: View): Fact[] => {
@@ -231,12 +234,11 @@ export function campaign(k: Kernel, seed: Int, who: Small, o: { until?: Minute; 
     news.push(...look(after));
     const short = act.verb === 'wait' && (typeof act.until !== 'number' || after.now < act.until);
     stops.push({ from: v.now, at: after.now, gear: v.gear, verb: act.verb, cut: after.now < until && after.pause !== 'midwinter' && (short || news.some((f) => f.kind === 'wake')) });
-    acts.push(day.value.act);
     idle = after.now > v.now ? 0 : idle + 1;
     v = after;
   }
   const { moves, pegsMoved } = dates, ended = v.scene.kind === 'end', end = Math.min(v.now, until);
-  return { seed, by: who.name, starts: o.starts ?? false, end, ended, demands: [...demands.values()], stops, moves, pegsMoved, acts, missed, households: householdsOf(v) };
+  return { seed, by: who.name, starts: o.starts ?? false, end, ended, demands: [...demands.values()], stops, moves, pegsMoved, missed, households: householdsOf(v) };
 }
 /** Every author in every world, without undertakings and with them. One at a time, because two hundred worlds do not fit into memory with their facts. */
 export function* campaigns(see: (c: { seed: Int; by: string }) => See = () => () => {}, k = kernelWith()): Generator<Campaign> {

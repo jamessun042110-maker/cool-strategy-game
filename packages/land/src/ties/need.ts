@@ -1,7 +1,7 @@
 import type { FactId, Fact, Int, Place, PlaceId, PowerId, State, Tie } from '@holds/contracts';
 import { DAY, monthOf, YEAR } from '../calendar.ts';
 import { daysBetween, FAR, fromOne, ways } from '../ways.ts';
-import { leastSilver, months, recent, type Asking } from './asking.ts';
+import { forAll, leastSilver, months, recent, type Asking } from './asking.ts';
 
 type Found = Pick<Tie, 'firm' | 'carrier' | 'rests' | 'ending'>;
 
@@ -66,7 +66,7 @@ const given = (f: Fact, what: 's:grain' | 's:silver', at: PlaceId): Int =>
 function gifts(x: Asking, since: Int): { f: Fact; silver: Int }[] {
   return recent(x.s, x.at.id, since, 'shared').flatMap((f) => {
     const from = source(f) ?? x.power?.seat;
-    if (!from || from === x.at.id || x.s.slices.land.places[from]?.answersTo !== x.to || !x.knows(f)) return [];
+    if (!from || from === x.at.id || forAll(f) || x.s.slices.land.places[from]?.answersTo !== x.to || !x.knows(f)) return [];
     return [{ f, silver: given(f, 's:silver', x.at.id) + Math.floor(given(f, 's:grain', x.at.id) / x.n.sacksPerSilver) }];
   });
 }

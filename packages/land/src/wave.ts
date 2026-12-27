@@ -30,7 +30,7 @@ export interface Wave {
 
 export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>): Wave {
   const t: TieNumbers = tieNumbers(kit);
-  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'newsReachDays', 'patientMinutes'], kit.tune);
+  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'settleDays', 'newsReachDays', 'patientMinutes'], kit.tune);
   const { ask } = kit;
 
   const headOf = (s: Readonly<State>, w: PowerId): PersonId | null => s.slices.rivals.powers[w]?.head ?? null;
@@ -101,6 +101,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
   /** This person has waited long enough. What the place does now hangs on both. */
   function act(c: C, who: PersonId, p: Place, hold: Hold, news: FactId | null): Outcome<'land'> {
     const { s } = c, from = p.answersTo!, head = headOf(s, from), second = other(p, who);
+    // Whoever has just turned waits to see what the new ruler does for them.
+    if (recent(s, p.id, s.slices.time.now - n.settleDays * DAY, 'place.left', 'place.joined').length > 0) return nothing(c);
     // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves.
     if (second === head && head !== null) {
       if (recent(s, p.id, s.slices.time.now - 90 * DAY, 'office').length > 0) return nothing(c);

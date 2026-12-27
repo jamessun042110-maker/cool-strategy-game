@@ -40,10 +40,9 @@
   {"id": "land.seatEmptyDays", "value": 30, "min": 10, "max": 60, "unit": "days", "why": "So long a place waits for the ruler to name somebody before it helps itself."},
   {"id": "land.newsReachDays", "value": 8, "min": 4, "max": 20, "unit": "days", "why": "News of a place farther away than this makes nobody reckon."},
   {"id": "land.patientMinutes", "value": 5760, "min": 1440, "max": 14400, "unit": "minutes", "why": "Whoever waits exactly this long stops waiting once two watched places have gone."},
-  {"id": "land.cartLoss", "value": 10, "min": 0, "max": 25, "unit": "per cent", "why": "What carts lose on each such stretch."},
+  {"id": "land.cartLoss", "value": 10, "min": 0, "max": 25, "unit": "per cent", "why": "What a cart loses of its load in cartDays, and on a shorter way so much less."},
   {"id": "land.eats", "value": 4, "min": 3, "max": 5, "unit": "sacks", "why": "What a household takes from the larder each month."},
   {"id": "land.eatsMidwinter", "value": 6, "min": 4, "max": 8, "unit": "sacks", "why": "What a household takes in month 11, when it is coldest and there are feasts."},
-  {"id": "land.buyUsual", "value": 4, "min": 2, "max": 6, "unit": "sacks", "why": "What one silver buys after an ordinary cut."},
   {"id": "land.buyBad", "value": 2, "min": 1, "max": 4, "unit": "sacks", "why": "What one silver buys after a bad cut."},
   {"id": "land.buyGood", "value": 6, "min": 4, "max": 10, "unit": "sacks", "why": "What one silver buys after a good cut."},
   {"id": "land.cutBad", "value": 80, "min": 50, "max": 95, "unit": "per cent", "why": "Grain is dear if the last cut was below this."},
@@ -66,7 +65,7 @@
   {"id": "land.awayAtCut", "value": 40, "min": 20, "max": 60, "unit": "sacks", "why": "What is lost for each hand who is away at the cut."},
   {"id": "land.awayAtSowing", "value": 15, "min": 5, "max": 30, "unit": "sacks", "why": "What is lost for each hand who was away at sowing."},
   {"id": "land.drawn", "value": 50, "min": 0, "max": 100, "unit": "per cent", "why": "The part of the tenth and of the dues that goes to the ruler's seat by custom."},
-  {"id": "land.cartDays", "value": 5, "min": 2, "max": 10, "unit": "days", "why": "After each stretch of so many days on foot carts have lost a part of their load."},
+  {"id": "land.cartDays", "value": 5, "min": 2, "max": 10, "unit": "days", "why": "In so many days on the way a cart loses the part of its load that cartLoss names."},
   {"id": "land.shortFrom", "value": 10, "min": 5, "max": 30, "unit": "per cent", "why": "When this much of the bread is missing, a place goes short."},
   {"id": "land.leave", "value": 2, "min": 1, "max": 10, "unit": "per cent", "why": "So many households leave a place in a month in which it goes short."},
   {"id": "land.leaveDays", "value": 6, "min": 3, "max": 10, "unit": "days", "why": "Hungry families walk no farther than this."},
@@ -84,7 +83,6 @@
   {"id": "land.harvestFirst", "value": 80, "min": 60, "max": 100, "unit": "per cent", "why": "What a bad cut gives in the first year, when nobody could prepare."},
   {"id": "land.floodSpring", "value": 200, "min": 0, "max": 500, "unit": "per thousand", "why": "The odds of a flood in spring."},
   {"id": "land.floodElse", "value": 30, "min": 0, "max": 200, "unit": "per thousand", "why": "The odds of a flood in any other season."},
-  {"id": "land.floodDays", "value": 10, "min": 3, "max": 20, "unit": "days", "why": "So long a flood shuts a crossing without a bridge."},
   {"id": "land.floodSignDays", "value": 6, "min": 2, "max": 15, "unit": "days", "why": "So long before a flood somebody can see it coming."},
   {"id": "land.frostSpring", "value": 150, "min": 0, "max": 500, "unit": "per thousand", "why": "The odds of a hard frost in spring."},
   {"id": "land.frostElse", "value": 20, "min": 0, "max": 200, "unit": "per thousand", "why": "The odds of a hard frost out of season later in the year."},
@@ -94,5 +92,6 @@
   {"id": "land.toldGrain", "value": 50, "min": 10, "max": 200, "unit": "sacks", "why": "The steward names grain to the nearest so many sacks."},
   {"id": "land.toldSilver", "value": 10, "min": 1, "max": 50, "unit": "silver", "why": "The steward names silver to the nearest so many pieces."},
   {"id": "land.toldHands", "value": 10, "min": 1, "max": 50, "unit": "hands", "why": "The steward names hands to the nearest so many."},
-  {"id": "land.toldHouseholds", "value": 10, "min": 1, "max": 50, "unit": "households", "why": "At the accounts the households of the seat are named to the nearest so many."}
+  {"id": "land.toldHouseholds", "value": 10, "min": 1, "max": 50, "unit": "households", "why": "When the year ends the households of the seat are named to the nearest so many."},
+  {"id": "land.settleDays", "value": 180, "min": 60, "max": 360, "unit": "days", "why": "A place that has just changed its ruler does not turn again before this time is over."}
 ]

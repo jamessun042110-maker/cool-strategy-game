@@ -58,11 +58,19 @@ describe('whose a place is', () => {
     const { s, second, they } = begin(), third = Object.values(s.slices.rivals.powers).find((w) => w.id !== YOURS && w.id !== they)!.id;
     const first = turn(s, second, they, 150 * DAY);
     turn(s, second, third, 170 * DAY);
-    turn(s, second, null, 190 * DAY);
+    const free = turn(s, second, null, 190 * DAY);
     expect(at(s, second.id).whose.value).toBe(YOURS);
     hear(s, YOU, first);
     expect(at(s, second.id).whose).toMatchObject({ value: they, asOf: 150 * DAY });
     expect(at(s, second.id, second.holder!).whose).toEqual({ value: null, saidBy: null, asOf: 200 * DAY, how: 'saw' });
+    hear(s, YOU, free);
+    s.slices.court.heard[YOU]!.shift();
+    expect(at(s, second.id).whose).toMatchObject({ value: null, asOf: 190 * DAY });
+  });
+  it('is known to whoever saw it, long after they have forgotten the day', () => {
+    const { s, second, they } = begin(), left = turn(s, second, they, 190 * DAY);
+    s.facts[left]!.seenBy = [YOU];
+    expect(at(s, second.id).whose).toEqual({ value: they, saidBy: null, asOf: 190 * DAY, how: 'saw' });
   });
   it('is what they were told, also if it is a lie', () => {
     const { s, second, they } = begin();
@@ -78,17 +86,24 @@ describe('whose a place is', () => {
     expect(at(s, second.id).whose.value).toBe(they);
   });
   it('is common knowledge if it happened before the game, or if the whole country has long talked about it', () => {
-    const { s, second, they } = begin();
-    turn(s, second, they, -30 * DAY);
+    const { s, second, they } = begin(), old = turn(s, second, they, -30 * DAY);
+    s.slices.time.now = 10 * DAY;
     expect(at(s, second.id).whose).toEqual({ value: they, saidBy: null, asOf: 0, how: 'told' });
+    hear(s, YOU, old);
+    expect(at(s, second.id).whose).toEqual({ value: they, saidBy: 'p:rider', asOf: 0, how: 'told' });
+    s.slices.time.now = 200 * DAY;
     turn(s, second, YOURS, 20 * DAY);
     expect(at(s, second.id).whose).toEqual({ value: YOURS, saidBy: null, asOf: 20 * DAY, how: 'told' });
   });
   it('follows whoever is paid there', () => {
-    const { s, second, they } = begin();
+    const { s, second, they } = begin(), pays = (to: PowerId, when: Minute): FactId => store(s, fact({ kind: 'tenth.paid', at: when, where: second.id, by: second.holder, data: { to, sacks: 90, due: 100 } }));
+    // Their men came first, and that was no welcome.
+    tell(s, YOU, store(s, fact({ kind: 'band.arrived', at: 100 * DAY, where: second.id, by: 'p:captain', data: { band: 'b:one', of: they, men: 90 } })), 'saw');
     turn(s, second, they, 100 * DAY);
-    hear(s, YOU, store(s, fact({ kind: 'tenth.paid', at: 180 * DAY, where: second.id, by: second.holder, data: { to: they, sacks: 90, due: 100 } })));
+    hear(s, YOU, pays(they, 180 * DAY));
     expect(at(s, second.id)).toMatchObject({ whose: { value: they, saidBy: 'p:rider', asOf: 180 * DAY }, proven: false });
+    hear(s, YOU, turn(s, second, YOURS, 190 * DAY));
+    expect(at(s, second.id).whose).toMatchObject({ value: YOURS, asOf: 190 * DAY });
   });
 });
 
@@ -124,6 +139,11 @@ describe('what they have seen themselves', () => {
     s.facts[turn(s, placeOf(s, seat), they, 196 * DAY)]!.seenBy = [];
     expect(JSON.stringify(look(s))).toBe(before);
   });
+  it('is only what they saw, and not what somebody else did', () => {
+    const { s, second } = begin(), other = second.voice!;
+    hear(s, YOU, store(s, fact({ kind: 'came', at: 190 * DAY, where: second.id, by: other, data: { from: second.id } })));
+    expect(at(s, second.id).whose).toMatchObject({ asOf: 0, how: 'told' });
+  });
   it('is not talked away', () => {
     const { s, second, they } = begin(), left = turn(s, second, they, 190 * DAY);
     hear(s, YOU, left, { how: 'saw', from: null });
@@ -139,11 +159,18 @@ describe('a place is proven', () => {
     hear(s, YOU, id);
     expect(at(s, second.id).proven).toBe(false);
     hear(s, YOU, id, { how: 'counted' });
-    expect(at(s, second.id).proven).toBe(true);
+    expect(at(s, second.id)).toMatchObject({ proven: true, whose: { value: YOURS, asOf: 200 * DAY, how: 'counted' } });
     s.slices.time.now = 560 * DAY;
     expect(at(s, second.id).proven).toBe(true);
     s.slices.time.now = 560 * DAY + 1;
     expect(at(s, second.id).proven).toBe(false);
+  });
+  it('not by paying nothing, and not by what it paid to others', () => {
+    const { s, second, they } = begin(), nothing = paid(s, second, YOURS, 190 * DAY);
+    Object.assign(s.facts[nothing]!.data!, { sacks: 0 });
+    tell(s, YOU, paid(s, second, they, 150 * DAY), 'saw');
+    tell(s, YOU, nothing, 'saw');
+    expect(at(s, second.id)).toMatchObject({ whose: { value: YOURS }, proven: false });
   });
   it('by its holder at your muster, by a judgement of yours, by your men let in, and by nothing done for others', () => {
     const { s, seat, second, they } = begin(), head = s.slices.rivals.powers[they]!.head!, when = 190 * DAY;
@@ -154,10 +181,10 @@ describe('a place is proven', () => {
     };
     const came = (by: PersonId) => fact({ kind: 'mustered', at: when, where: seat, by, who: [second.holder!] });
     expect([proves(came(YOU)), proves(came(head))]).toEqual([true, false]);
-    const answer = (does: 'usual' | 'refuses') => fact({ kind: 'answered', at: when, where: second.id, by: second.holder, act: callOf(YOU, seat), data: { does, asksFor: null } });
-    expect([proves(answer('usual')), proves(answer('refuses'))]).toEqual([true, false]);
+    const answer = (does: 'usual' | 'refuses', to: PersonId) => fact({ kind: 'answered', at: when, where: second.id, by: second.holder, act: callOf(to, seat), data: { does, asksFor: null } });
+    expect([proves(answer('usual', YOU)), proves(answer('refuses', YOU)), proves(answer('usual', head))]).toEqual([true, false, false]);
     const judged = (by: PersonId) => fact({ kind: 'judged', at: when, where: second.id, by });
-    expect([proves(judged(YOU)), proves(judged(head))]).toEqual([true, false]);
+    expect([proves(judged(YOU)), at(s, second.id).whose, proves(judged(head))]).toEqual([true, { value: YOURS, saidBy: null, asOf: when, how: 'saw' }, false]);
     const arrived = (of: PowerId) => fact({ kind: 'band.arrived', at: when, where: second.id, by: 'p:captain', data: { band: 'b:one', of, men: 40 } });
     expect([proves(arrived(YOURS)), proves(arrived(they))]).toEqual([true, false]);
   });
@@ -170,20 +197,32 @@ describe('a place is proven', () => {
   });
 });
 
-it('a garrison stands where they last heard of it', () => {
-  const { s, second } = begin(), arrive = (when: Minute, kind: 'band.arrived' | 'band.left') =>
-    store(s, fact({ kind, at: when, where: second.id, by: 'p:captain', data: { band: 'b:one', of: YOURS, men: 60 } }));
-  hear(s, YOU, arrive(150 * DAY, 'band.arrived'));
-  expect(at(s, second.id).garrisoned).toEqual({ value: true, saidBy: 'p:rider', asOf: 150 * DAY, how: 'told' });
-  const left = arrive(170 * DAY, 'band.left');
-  expect(at(s, second.id).garrisoned.value).toBe(true);
-  hear(s, YOU, left);
-  expect(at(s, second.id).garrisoned).toEqual({ value: false, saidBy: 'p:rider', asOf: 170 * DAY, how: 'told' });
-  // They come back to an old report, and see an empty yard.
-  hear(s, YOU, arrive(175 * DAY, 'band.arrived'));
-  arrive(180 * DAY, 'band.left');
-  rideOff(s, YOU, second.id, 185 * DAY);
-  expect(at(s, second.id).garrisoned).toEqual({ value: false, saidBy: null, asOf: 185 * DAY, how: 'saw' });
+describe('a garrison', () => {
+  const men = (s: State, kind: 'band.arrived' | 'band.left', where: PlaceId, when: Minute, id: BandId = 'b:one', of: PowerId = YOURS): FactId =>
+    store(s, fact({ kind, at: when, where, by: 'p:captain', data: { band: id, of, men: 60 } }));
+  it('stands where they last heard of it, whatever came to their ears first', () => {
+    const { s, second, they } = begin(), came = men(s, 'band.arrived', second.id, 150 * DAY), left = men(s, 'band.left', second.id, 170 * DAY);
+    hear(s, YOU, came);
+    expect(at(s, second.id).garrisoned).toEqual({ value: true, saidBy: 'p:rider', asOf: 150 * DAY, how: 'told' });
+    s.slices.court.heard[YOU] = [];
+    hear(s, YOU, left);
+    hear(s, YOU, came);
+    expect(at(s, second.id).garrisoned).toEqual({ value: false, saidBy: 'p:rider', asOf: 170 * DAY, how: 'told' });
+    hear(s, YOU, men(s, 'band.arrived', second.id, 175 * DAY, 'b:theirs', they));
+    expect(at(s, second.id).garrisoned.value).toBe(false);
+  });
+  it('is what they saw when they left, until they hear where it went', () => {
+    const { s, seat, second, they } = begin();
+    hear(s, YOU, men(s, 'band.arrived', second.id, 175 * DAY));
+    men(s, 'band.left', second.id, 180 * DAY);
+    band(s, 'b:theirs', they, second.id);
+    rideOff(s, YOU, second.id, 185 * DAY);
+    expect(at(s, second.id).garrisoned).toEqual({ value: false, saidBy: null, asOf: 185 * DAY, how: 'saw' });
+    band(s, 'b:two', YOURS, second.id);
+    expect(at(s, second.id).garrisoned).toEqual({ value: true, saidBy: null, asOf: 185 * DAY, how: 'saw' });
+    hear(s, YOU, men(s, 'band.arrived', seat, 190 * DAY, 'b:two'));
+    expect(at(s, second.id).garrisoned.value).toBe(false);
+  });
 });
 
 describe('holder and voice', () => {
@@ -198,7 +237,7 @@ describe('holder and voice', () => {
     expect(at(s, far.id).voice?.value).toBe(far.voice);
   });
   it('stay the old ones until the news comes, if Land keeps the facts by which they went', () => {
-    const { s, second } = begin(), before = JSON.stringify(look(s)), old = second.holder!, kept = (s.slices.land.kept[second.id] ??= []);
+    const { s, seat, second } = begin(), before = JSON.stringify(look(s)), old = second.holder!, they = second.voice, kept = (s.slices.land.kept[second.id] ??= []);
     const died = store(s, fact({ kind: 'person.died', at: 180 * DAY, where: second.id, who: [old], data: { of: 'illness' } }));
     kept.push(died);
     second.holder = null;
@@ -206,34 +245,58 @@ describe('holder and voice', () => {
     second.holder = second.voice;
     expect(JSON.stringify(look(s))).toBe(before);
     second.holder = 'p:named';
-    kept.push(store(s, fact({ kind: 'post.given', at: 190 * DAY, where: second.id, by: YOU, who: ['p:named'], data: { post: `j:governor@${second.id}` as PostId, faceToFace: true } })));
+    kept.push(store(s, fact({ kind: 'post.given', at: 190 * DAY, where: seat, by: they, who: ['p:named'], data: { post: `j:governor@${second.id}` as PostId, faceToFace: true } })));
     expect(JSON.stringify(look(s))).toBe(before);
     hear(s, YOU, kept[1]!);
     expect(at(s, second.id).holder).toEqual({ value: 'p:named', saidBy: 'p:rider', asOf: 190 * DAY, how: 'told' });
+  });
+  it('are still one person who has died, if both were one', () => {
+    const { s, second } = begin(), old = second.holder!;
+    second.voice = old;
+    hear(s, YOU, store(s, fact({ kind: 'said', at: 170 * DAY, where: second.id, by: old, data: { claims: null } })));
+    const before = JSON.stringify(look(s));
+    expect(at(s, second.id).voice?.value).toBe(old);
+    (s.slices.land.kept[second.id] ??= []).push(store(s, fact({ kind: 'person.died', at: 180 * DAY, where: second.id, who: [old], data: { of: 'age' } })));
+    second.holder = second.voice = null;
+    expect(JSON.stringify(look(s))).toBe(before);
   });
 });
 
 describe('the tallies', () => {
   it('are the steward\'s round word, and exact for a month after a count', () => {
-    const { s, seat } = begin(), p = placeOf(s, seat);
+    const { s, seat, second, they } = begin(), p = placeOf(s, seat);
     Object.assign(p.stock, { grain: 1374, silver: 187, hands: 402 });
     expect(look(s).stocks.grain).toEqual({ value: 1350, saidBy: null, asOf: 200 * DAY, how: 'told' });
-    s.slices.court.posts['j:steward@seat'] = { id: 'j:steward@seat', of: YOURS, at: [seat], job: 'steward', who: 'p:steward', since: 0, givenBy: YOU, handedOver: 0, unpaid: 0 };
+    const post = (id: string, of: PowerId, where: PlaceId, job: string, who: PersonId | null): void => {
+      s.slices.court.posts[`j:${id}`] = { id: `j:${id}`, of, at: [where], job, who, since: 0, givenBy: YOU, handedOver: 0, unpaid: 0 };
+    };
+    post('a', they, seat, 'steward', 'p:foreign');
+    post('b', YOURS, seat, 'judge', 'p:judge');
+    post('c', YOURS, seat, 'steward', null);
+    post('d', YOURS, second.id, 'steward', 'p:elsewhere');
+    post('e', YOURS, seat, 'steward', 'p:steward');
     const word = { saidBy: 'p:steward', asOf: 200 * DAY, how: 'told' };
     expect(look(s).stocks).toEqual({ grain: { value: 1350, ...word }, silver: { value: 190, ...word }, hands: { value: 400, ...word } });
-    hear(s, YOU, store(s, fact({ kind: 'order.done', at: 171 * DAY, where: seat, by: 'p:clerk', data: { aim: 'count' } })));
+    const did = (aim: 'count' | 'feed', by: PersonId, when: Minute) => hear(s, YOU, store(s, fact({ kind: 'order.done', at: when, where: seat, by, data: { aim } })));
+    did('feed', 'p:clerk', 170 * DAY);
+    expect(look(s).stocks.grain!.how).toBe('told');
+    did('count', YOU, 170 * DAY);
+    expect(look(s).stocks.grain).toEqual({ value: 1374, saidBy: null, asOf: 170 * DAY, how: 'counted' });
+    did('count', 'p:clerk', 171 * DAY);
     expect(look(s).stocks.grain).toEqual({ value: 1374, saidBy: 'p:clerk', asOf: 171 * DAY, how: 'counted' });
     s.slices.time.now = 202 * DAY;
     expect(look(s).stocks.grain).toMatchObject({ value: 1350, how: 'told' });
   });
   it('stop at the last word from the seat while they are away', () => {
     const { s, seat, second } = begin(), p = placeOf(s, seat);
-    Object.assign(p.stock, { grain: 1374, silver: 20 });
+    Object.assign(p.stock, { grain: 1374, silver: 20, hands: 400 });
     rideOff(s, YOU, seat, 190 * DAY);
     const before = JSON.stringify(look(s));
     const raid = store(s, fact({ kind: 'stock.drawn', at: 195 * DAY, where: seat, data: { from: seat, stock: 'grain', n: 500, to: null } }));
     store(s, fact({ kind: 'stock.drawn', at: 196 * DAY, where: second.id, data: { from: second.id, stock: 'silver', n: 40, to: seat } }));
-    Object.assign(p.stock, { grain: 874, silver: 60 });
+    store(s, fact({ kind: 'starved', at: 197 * DAY, where: seat, data: { households: 30 } }));
+    p.households -= 30;
+    Object.assign(p.stock, { grain: 874, silver: 60, hands: 370 });
     expect(JSON.stringify(look(s))).toBe(before);
     hear(s, YOU, raid);
     expect(look(s).stocks).toMatchObject({ grain: { value: 850, saidBy: null, asOf: 195 * DAY, how: 'told' }, silver: { value: 20 } });
@@ -253,33 +316,47 @@ it('shows the country within twelve days, what they have heard of beyond, and th
   expect(map.places!.map((p) => p.id)).toEqual(w.ids.filter((id) => daysBetween(w, seat, id) <= 3));
   const ids = new Set(map.places!.map((p) => p.id));
   expect(map.roads).toEqual(s.slices.land.roads.filter((r) => ids.has(r.a) && ids.has(r.b)));
-  hear(s, YOU, store(s, fact({ kind: 'moved-house', at: 190 * DAY, where: seat, data: { to: far, households: 4 } })), { how: 'guessed' });
-  expect(see(YOU, ctxOf(s, short)).places!.some((p) => p.id === far)).toBe(true);
+  const shows = (): boolean => see(YOU, ctxOf(s, short)).places!.some((p) => p.id === far);
+  for (const [where, to] of [[seat, far], [far, seat]] as const) {
+    s.slices.court.heard[YOU] = [];
+    expect(shows()).toBe(false);
+    hear(s, YOU, store(s, fact({ kind: 'moved-house', at: 190 * DAY, where, data: { to, households: 4 } })), { how: 'guessed' });
+    expect(shows()).toBe(true);
+  }
+  s.slices.court.heard[YOU] = [];
+  // Whoever rules knows the country round the seat, wherever their home is.
+  s.slices.court.people[YOU]!.home = far;
+  s.slices.time.bodies[YOU] = { at: seat, doing: null, paused: null, then: [] };
+  expect(see(YOU, ctxOf(s, short)).places).toHaveLength(ids.size);
+  s.slices.time.bodies[YOU]!.at = `${far}/market`;
+  expect(shows()).toBe(true);
   expect(see('p:nobody', ctxOf(s, kit)).places).toEqual([]);
 });
 
 describe('households, wall and works', () => {
   const built = (s: State, p: Place, what: 'bank' | 'bridge' | 'stone-wall', when: Minute): FactId => store(s, fact({ kind: 'work.done', at: when, where: p.id, data: { what } }));
-  it('of the seat: how many live there is read out every midwinter, and the rest has to be seen', () => {
-    const { s, seat, second } = begin(), p = placeOf(s, seat), vassal = second.holder!;
+  it('of the seat: how many live there is told when the year ends, and the rest has to be seen', () => {
+    const { s, seat, second } = begin(), p = placeOf(s, seat), vassal = second.holder!, told = { saidBy: null, how: 'told' };
     p.households = 453;
     store(s, fact({ kind: 'moved-house', at: 195 * DAY, where: second.id, data: { to: seat, households: 40 } }));
     store(s, fact({ kind: 'moved-house', at: 196 * DAY, where: seat, data: { to: second.id, households: 10 } }));
     store(s, fact({ kind: 'starved', at: 197 * DAY, where: seat, data: { households: 5 } }));
-    expect(at(s, seat, vassal)).toMatchObject({ households: { value: 430, saidBy: null, asOf: 0, how: 'told' }, wall: null, works: null });
+    expect(at(s, seat, vassal)).toMatchObject({ households: { value: 430, asOf: 0, ...told }, wall: null, works: null });
     expect(at(s, seat).households).toEqual({ value: 453, saidBy: null, asOf: 200 * DAY, how: 'saw' });
-    s.slices.time.now = 314 * DAY;
-    expect(at(s, seat, vassal).households).toMatchObject({ value: 450, asOf: 314 * DAY });
+    // Children are born on the last day of the year, and no fact says so.
+    s.slices.time.now = YEAR;
+    p.households = 463;
+    expect(at(s, seat, vassal).households).toEqual({ value: 460, asOf: YEAR, ...told });
     s.slices.time.now = 1033 * DAY;
-    expect(at(s, seat, vassal).households!.asOf).toBe(674 * DAY);
-    const fire = store(s, fact({ kind: 'place.burned', at: 1000 * DAY, where: seat, data: { households: 453 } }));
+    const fire = store(s, fact({ kind: 'place.burned', at: 1000 * DAY, where: seat, data: { households: 463 } }));
+    store(s, fact({ kind: 'moved-house', at: 1000 * DAY, where: seat, data: { to: second.id, households: 417 } }));
     p.households = 0;
-    expect(at(s, seat, vassal).households).toMatchObject({ value: 450, asOf: 674 * DAY });
+    expect(at(s, seat, vassal).households).toMatchObject({ value: 460, asOf: 2 * YEAR });
     hear(s, vassal, fire);
     expect(at(s, seat, vassal).households).toMatchObject({ value: 0, asOf: 1000 * DAY });
-    s.slices.time.now = 1034 * DAY;
+    s.slices.time.now = 3 * YEAR;
     p.households = 60;
-    expect(at(s, seat, vassal).households).toMatchObject({ value: 60, asOf: 1034 * DAY });
+    expect(at(s, seat, vassal).households).toMatchObject({ value: 60, asOf: 3 * YEAR });
   });
   it('elsewhere are what somebody told of a finished work or a fire', () => {
     const { s, second } = begin(), word = { saidBy: 'p:rider', how: 'told' };
@@ -331,8 +408,12 @@ it.each([['stand at home', false], ['are on the road', true]])('never changes fo
         () => { s.facts[turn(s, p, dice.chance(300, 'free', key) ? null : dice.pick(Object.keys(powers) as PowerId[], 'to', key), when)]!.seenBy = []; },
         () => { p.larder = n; p.wall = 2; p.works.push({ what: 'bridge', since: when, left: 0, inCharge: null }); happens({ kind: 'work.done', data: { what: 'bridge' } }); },
         () => { if (!seats.has(p.id)) { p.households = n; p.stock = { grain: n, silver: n, hands: n }; } },
-        () => { p.households -= n; q.households += n; happens({ kind: 'moved-house', data: { to: q.id, households: n } }); },
-        () => { happens({ kind: 'place.burned', data: { households: p.households } }); p.households = 0; p.works = []; },
+        () => {
+          if (p === q) return;
+          for (const [to, by] of [[p, -n], [q, n]] as const) { to.households += by; to.stock.hands += by; }
+          happens({ kind: 'moved-house', data: { to: q.id, households: n } });
+        },
+        () => { happens({ kind: 'place.burned', data: { households: p.households } }); p.stock.hands -= p.households; p.households = 0; p.works = []; },
         () => { p.stock.grain -= n; q.stock.grain += n; happens({ kind: 'stock.drawn', data: { from: p.id, stock: 'grain', n, to: q.id } }); },
         () => {
           happens({ kind: 'band.left', by: 'p:captain', data: { band: b.id, of: b.of, men: 60 } }, b.at as PlaceId);

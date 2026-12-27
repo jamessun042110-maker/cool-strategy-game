@@ -1,6 +1,6 @@
 /** What a ruler can do about their ties, at the prices of docs/plan/time-and-trouble.md, section 3. Each deed changes the world as the game would. */
-import type { Act, FactId, Int, PersonId, Place, PlaceId, TieKind } from '@holds/contracts';
-import { serves } from '../../src/ties/bonds.ts';
+import type { Act, FactId, Goal, Int, PersonId, Place, PlaceId, TieKind } from '@holds/contracts';
+import { isMarket } from '../../src/ties/need.ts';
 import { daysBetween, ways } from '../../src/ways.ts';
 import type { Weights } from '../mind.ts';
 import type { Sim } from '../sim.ts';
@@ -13,13 +13,13 @@ export interface Own {
   purse: Partial<Record<Purse, number>>;
   at: PlaceId; busy: boolean; road: Int; raidsStop: Int; quietUntil: Int; ruling: boolean; turn: Int; lastField: Int;
   /** The newest oath to somebody, and when a place last saw something done for its people. */
-  oaths: Record<PersonId, `v:${string}`>; deeds: Record<PlaceId, Int[]>;
+  oaths: Record<PersonId, `v:${string}`>; sworn: Record<PersonId, Goal[]>; deeds: Record<PlaceId, Int[]>;
   lost: { at: PlaceId; day: Int; households: Int; root: Int }[];
   bad: { day: Int; root: Int }[];
   /** One ride somebody asked for from outside, to see what it would have saved. */
   ride: { to: PlaceId; day: Int } | null;
 }
-export interface Lab { own: Own; sim: Sim; r: Realm; table: readonly Weights[]; kinds: readonly TieKind[]; reader: boolean }
+export interface Lab { own: Own; sim: Sim; r: Realm; table: readonly Weights[]; kinds: readonly TieKind[]; reader: boolean; market: Int }
 
 export const now = (l: Lab): Int => l.sim.s.slices.time.now;
 export const place = (l: Lab, at: PlaceId): Place => l.sim.s.slices.land.places[at]!;
@@ -35,21 +35,30 @@ export const pay = (l: Lab, kind: TieKind, silver: number): boolean => {
   return true;
 };
 export const purse = (l: Lab, kind: TieKind): number => l.own.purse[l.reader ? 'all' : kind] ?? 0;
-const act = (verb: Act['verb'], to: PersonId[], at: PlaceId, give: Act['give'], venue: Act['venue'] = 'table'): Act =>
-  ({ by: LEADER, verb, to, venue, at, before: [], about: null, say: null, give, want: [], until: null });
+const act = (verb: Act['verb'], to: PersonId[], at: PlaceId, give: Act['give'], venue: Act['venue'] = 'table', about: Act['about'] = null): Act =>
+  ({ by: LEADER, verb, to, venue, at, before: [], about, say: null, give, want: [], until: null });
 
+/** The day of what is owed lies as far off as an oath allows, so that they need not come back sooner. */
+const OWED = 700 * DAY;
 /** An oath with something of their own in it, or the same words for everybody. */
 export function swear(l: Lab, p: Place, who: PersonId, venue: 'table' | 'letter', same = false): void {
-  const { s } = l.sim, card = s.slices.mind.cards[who]!, t = now(l), n = Object.keys(s.slices.court.vows).length;
-  const id = `v:${n}` as const, words = act('swear', [who], p.id, [same ? goal('holds', who, p.id) : card.want], venue);
+  const { s } = l.sim, t = now(l), n = Object.keys(s.slices.court.vows).length;
+  const id = `v:${n}` as const, words = act('swear', [who], p.id, [same ? goal('holds', who, p.id) : nextWord(l, who) ?? goal('stays', LEADER, seat(l))], venue);
   const before = l.own.oaths[who];
   if (before && s.slices.court.vows[before]?.state === 'open') s.slices.court.vows[before]!.state = 'released';
-  s.slices.court.vows[id] = { id, kind: 'oath', by: LEADER, to: [who], words, heard: [], due: t + 500 * DAY, state: 'open' };
+  s.slices.court.vows[id] = { id, kind: 'oath', by: LEADER, to: [who], words, heard: [], due: t + OWED, state: 'open' };
   l.own.oaths[who] = id;
+  (l.own.sworn[who] ??= []).push(...words.give);
   l.sim.emit(fact({ kind: 'vow.made', at: t, where: p.id, by: LEADER, who: [who], act: words, data: { vow: id }, seenBy: [who, LEADER] }));
-  l.sim.later(t + 500 * DAY, 'owed', { vow: id, who, at: p.id });
+  l.sim.later(t + OWED, 'owed', { vow: id, who, at: p.id });
 }
-export const canServe = (l: Lab, who: PersonId): boolean => serves(l.sim.s.slices.mind.cards[who]!.want, l.sim.s.slices.mind.cards[who]) && l.sim.s.slices.mind.cards[who]!.want.that !== 'dies';
+/** Something they want or fear for that this ruler has not sworn to them yet. */
+export function nextWord(l: Lab, who: PersonId): Goal | null {
+  const card = l.sim.s.slices.mind.cards[who]!, done = l.own.sworn[who] ?? [];
+  const all = [card.want, ...(card.fear.that === 'loses' ? [goal('holds', who, card.fear.what)] : [])];
+  return all.find((g) => g.that !== 'dies' && !done.some((d) => d.that === g.that && d.who === g.who && d.what === g.what)) ?? null;
+}
+export const canServe = (l: Lab, who: PersonId): boolean => nextWord(l, who) !== null;
 export const hasOath = (l: Lab, who: PersonId): boolean => { const v = l.own.oaths[who]; return !!v && l.sim.s.slices.court.vows[v]?.state === 'open' && l.sim.s.slices.court.vows[v]!.due! > now(l); };
 /** The day has come on which something was promised. */
 export function owed(l: Lab, d: { vow: `v:${string}`; who: PersonId; at: PlaceId }): void {
@@ -82,7 +91,7 @@ export function fillPosts(l: Lab, p: Place, face: boolean): void {
 /** Something for their people, before their eyes. */
 export function gift(l: Lab, p: Place): void {
   (l.own.deeds[p.id] ??= []).push(now(l));
-  l.sim.emit(fact({ kind: 'shared', at: now(l), where: p.id, by: LEADER, who: both(p), act: act('share', both(p), seat(l), [goal('gets', p.id, 's:silver', 80)]), seenBy: both(p) }));
+  l.sim.emit(fact({ kind: 'shared', at: now(l), where: p.id, by: LEADER, who: both(p), act: act('share', both(p), seat(l), [goal('gets', p.id, 's:silver', 80)], 'table', p.people), seenBy: both(p) }));
 }
 export const giveGrain = (l: Lab, p: Place): FactId =>
   l.sim.emit(fact({ kind: 'shared', at: now(l), where: p.id, by: LEADER, who: both(p), act: act('share', both(p), seat(l), [goal('gets', p.id, 's:grain', Math.ceil(p.households / 8) * 4)]), seenBy: both(p) }));
@@ -117,3 +126,5 @@ export function lose(l: Lab, by: PersonId, where: PlaceId, to: `w:${string}` | n
   l.sim.emit(fact({ kind: 'field.lost', at: now(l), where, by, who: [by], data: { of: YOU, to, men: [400, 500], lost: 60 }, seenBy: [LEADER] }));
 }
 export const since = (l: Lab, minute: Int): number => (now(l) - minute) / YEAR;
+/** Half the dues of every place that answers, and all of them at the seat, less the guard at the door. */
+export const monthly = (l: Lab): number => Math.max(0, mine(l).reduce((sum, p) => sum + (p.households / (isMarket(p, l.market) ? 24 : 96)) * (p.id === seat(l) ? 2 : 1), -GIVEN.homeGuard));

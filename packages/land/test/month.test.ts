@@ -126,7 +126,7 @@ describe('one town, month by month', () => {
       t.p.larder = 100000;
       draw(t.s, t.c, DAY, TOWN, 'hands', sowing);
       step(t.s, t.c, endOf(1));
-      draw(t.s, t.c, endOf(4), TOWN, 'hands', summer);
+      draw(t.s, t.c, endOf(1) + DAY, TOWN, 'hands', summer);
       for (let m = 2; m <= 6; m++) step(t.s, t.c, endOf(m));
       // They come home from the camp where they stood.
       draw(t.s, t.c, endOf(6) + DAY, 'l:camp-1', 'hands', home, TOWN);
@@ -174,6 +174,12 @@ describe('when the larders are empty', () => {
     expect(refuge(summer.c, summer.p, 8, endOf(2), { leaveDays: 6, eats: 4 })?.id).toBe('l:next');
     expect(refuge(winter.c, winter.p, 8, endOf(12), { leaveDays: 6, eats: 4 })).toBeNull();
     expect(refuge(summer.c, summer.p, 8, endOf(2), { leaveDays: 6, eats: 4 }, 'w:other')?.id).toBe('l:next');
+    // They need bread for a month for everybody, the newcomers too.
+    const goal = (larder: Int): PlaceId | undefined => { placeOf(summer.s, 'l:next').larder = larder; return refuge(summer.c, summer.p, 8, endOf(2), { leaveDays: 6, eats: 4 })?.id; };
+    expect([goal(431), goal(432)]).toEqual([undefined, 'l:next']);
+    summer.s.slices.war.sieges.push({ at: 'l:next', by: 'w:other', since: 0, halfRations: false, offer: null });
+    expect(goal(9999)).toBeUndefined();
+    summer.s.slices.war.sieges = [];
     placeOf(summer.s, 'l:next').answersTo = 'w:other';
     expect(refuge(summer.c, summer.p, 8, endOf(2), { leaveDays: 6, eats: 4 }, 'w:other')).toBeNull();
   });
@@ -188,39 +194,69 @@ describe('when the larders are empty', () => {
     t.s.slices.court.leader = 'p:h-weir';
     add('p:a', {});
     expect(of(step(t.s, t.c, endOf(2)), 'starved').find((f) => f.where === TOWN)!.who).toEqual(['p:a']);
-    add('p:b', {});
+    add('p:b', { home: 'l:weir/mill' });
     add('p:c', {});
     const { who } = of(step(t.s, t.c, endOf(3)), 'starved').find((f) => f.where === TOWN)!;
     expect(who).toHaveLength(2);
     expect(who.every((x) => ['p:a', 'p:b', 'p:c'].includes(x)) && who[0] !== who[1]).toBe(true);
+    delete people['p:a'];
+    delete people['p:c'];
+    expect(of(step(t.s, t.c, endOf(4)), 'starved').find((f) => f.where === TOWN)!.who).toEqual(['p:b']);
   });
-  it('knows what had emptied the store: the largest draw of a year, a fire, and a bad cut the holder has heard of', () => {
-    const t = hungry(3, 9999), base = { by: null, who: [], act: null, charges: [], cause: [], seenBy: [] };
+  it('knows what had emptied the store: the largest draw or share of a year, a fire, and last year\'s bad cut', () => {
+    const t = hungry(3, 99999), base = { by: null, who: [], act: null, charges: [], cause: [], seenBy: [] };
+    const cutOn = (year: Int, who: PersonId[]): FactId => store(t.s, { ...base, kind: 'sky.bad-harvest', at: endOf(7, year) - DAY + 361, where: null, who, data: null });
+    const shares = (at: Int, by: PersonId, where: PlaceId, n: Int): FactId => store(t.s, {
+      ...base, kind: 'shared', at, where, by, data: null,
+      act: { by, verb: 'share', to: [], venue: 'hall', at: TOWN, before: [], about: null, say: null, give: [{ that: 'gets', who: where, what: 's:grain', n }], want: [], until: null },
+    });
     t.p.stock.grain = 900;
     draw(t.s, t.c, endOf(1), TOWN, 'grain', 50);
     draw(t.s, t.c, endOf(2), TOWN, 'grain', 700);
     draw(t.s, t.c, endOf(3), TOWN, 'grain', 60);
-    const fire = store(t.s, { ...base, kind: 'fire', at: endOf(3), where: TOWN, data: null });
-    const cut = store(t.s, { ...base, kind: 'sky.bad-harvest', at: endOf(3), where: null, data: null });
-    const why = (at: Int): Fact[] => of(step(t.s, t.c, at), 'store.short')[0]!.cause.map((id) => t.s.facts[id]!);
-    expect(why(endOf(4)).map((f) => f.kind === 'stock.drawn' ? f.data.n : f.id)).toEqual([700, fire]);
-    t.s.slices.court.heard['p:h-weir'] = [{ fact: cut, as: null, from: null, at: endOf(3), how: 'saw' }];
-    expect(why(endOf(5)).map((f) => f.id)).toContain(cut);
-    expect(why(endOf(5, 2))).toEqual([]);
+    draw(t.s, t.c, endOf(3), 'l:next', 'grain', 5000, TOWN);
+    const most = t.s.about[TOWN]![1]!, fire = store(t.s, { ...base, kind: 'fire', at: endOf(3), where: TOWN, data: null });
+    const why = (at: Int): FactId[] => { t.p.larder = 0; t.p.stock.grain = 0; return of(step(t.s, t.c, at), 'store.short').find((f) => f.where === TOWN)!.cause; };
+    // Bread for their own houses emptied nothing.
+    shares(endOf(3), 'p:h-weir', TOWN, 9000);
+    expect(why(endOf(4))).toEqual([most, fire]);
+    t.s.slices.rivals.powers['w:you']!.head = 'p:you';
+    const lent = shares(endOf(4), 'p:h-weir', 'l:next', 800);
+    expect(why(endOf(5))).toEqual([lent, fire]);
+    // Whoever heads the power gives out of it too, and thirty hands would have cut 1,200 sacks.
+    const given = shares(endOf(5), 'p:you', 'l:next', 1100);
+    expect(why(endOf(6) - DAY)).toEqual([given, fire]);
+    draw(t.s, t.c, endOf(6), TOWN, 'hands', 30);
+    const men = t.s.about[TOWN]!.at(-1)!;
+    // The holder of today came after that cut, so only the leader is named in it.
+    const first = cutOn(1, ['p:you']);
+    expect(why(endOf(7))).toEqual([men, fire]);
+    expect(why(endOf(8))).toEqual([men, fire, first]);
+    const second = cutOn(2, ['p:h-weir']);
+    expect([why(endOf(7, 2)), why(endOf(8, 2))]).toEqual([[first], [second]]);
+    expect(why(endOf(7, 4))).toEqual([]);
   });
   it('inside a siege nobody gets out, and one household in fifty is lost every five days', () => {
     const t = hungry(1, 99999);
     // A month's bread is 1,680, so 1,000 sacks last seventeen days.
     t.p.larder = 1000;
     t.s.slices.war.sieges.push({ at: TOWN, by: 'w:other', since: 0, halfRations: false, offer: null });
+    const set = store(t.s, { kind: 'siege.set', at: 0, where: TOWN, by: null, who: [], act: null, data: null, charges: [], cause: [], seenBy: [] });
     const lost = [5, 10, 15, 20, 25].map((day) => {
       const facts = hear(t.s, t.c, siegeStep(t.c, day * DAY - 1));
+      for (const f of of(facts, 'store.short')) expect(f.cause).toEqual([set]);
       expect(of(facts, 'moved-house')).toEqual([]);
       return of(facts, 'starved').map((f) => f.data.households);
     });
     expect(lost).toEqual([[], [], [], [8], [8]]);
     expect([t.p.larder, t.p.households]).toEqual([1000, 404]);
     expect(of(step(t.s, t.c, endOf(1)), 'starved')).toHaveLength(1);
+    // At half rations the same sacks last all month.
+    Object.assign(t.p, { larder: 1000, households: 420, stock: { grain: 0, silver: 0, hands: 420 } });
+    t.s.slices.war.sieges[0]!.halfRations = true;
+    for (const day of [5, 10, 15, 20, 25]) expect(siegeStep(t.c, MONTH + day * DAY - 1).facts).toEqual([]);
+    step(t.s, t.c, endOf(2));
+    expect(t.p.larder).toBe(160 - 2);
   });
   it('an empty place does nothing', () => {
     const t = town({ 'land.fire': 1000 }, 0);
@@ -239,16 +275,70 @@ describe('what goes to the seat', () => {
     weather(s, 100, 100, 100);
     return { s, c: ctxOf(s, kitWith({}, { ...still, ...changed })), p, seat, lean: { tenths: () => tenths } };
   }
-  it('half of the tenth after the cut, and carts lose a tenth of it for every five days', () => {
-    for (const [days, tenths, sacks, lost] of [[3, 10, 1650, 0], [5, 10, 1650, 165], [11, 10, 1650, 330], [5, 8, 1320, 132], [2, 6, 990, 0]] as const) {
-      const t = realm(days, tenths);
-      for (let m = 1; m <= 7; m++) step(t.s, t.c, endOf(m), t.lean);
-      const store = t.p.stock.grain - Math.floor((t.p.stock.grain * 15) / 1000), theirs = t.seat.stock.grain - Math.floor((t.seat.stock.grain * 15) / 1000);
-      const facts = step(t.s, t.c, endOf(8), t.lean), [paid] = of(facts, 'tenth.paid');
+  /** One year up to the evening of the cut, and the stores as they stand when month 8 has spoiled them. */
+  const cut = (t: ReturnType<typeof realm>): [Int, Int] => {
+    for (let m = 1; m <= 7; m++) step(t.s, t.c, endOf(m), t.lean);
+    return [t.p, t.seat].map((p) => p.stock.grain - Math.floor((p.stock.grain * 15) / 1000)) as [Int, Int];
+  };
+  it('half of the tenth after the cut, and carts at half pace lose a tenth of it in five days', () => {
+    for (const [days, tenths, sacks, lost] of [[3, 10, 1650, 198], [5, 10, 1650, 330], [11, 10, 1650, 726], [5, 8, 1320, 264], [2, 6, 990, 79], [30, 10, 1650, 1650]] as const) {
+      const t = realm(days, tenths), [ours, theirs] = cut(t);
+      const facts = step(t.s, t.c, endOf(8), t.lean), [paid] = of(facts, 'tenth.paid'), drawn = of(facts, 'stock.drawn');
       expect(paid).toMatchObject({ where: 'l:vale', by: 'p:h-vale', data: { to: 'w:you', sacks, due: 1650 }, charges: [], because: [{ kind: tenths < 10 ? 'burden' : 'habit' }] });
-      expect(of(facts, 'stock.drawn').every((f) => f.cause[0] === paid!.id)).toBe(true);
-      expect([store - t.p.stock.grain, t.seat.stock.grain - theirs]).toEqual([sacks, sacks - lost]);
+      expect(drawn.map((f) => [f.data.n, f.data.to, f.cause])).toEqual([[sacks - lost, 'l:seat', [paid!.id]], [lost, null, [paid!.id]]].filter(([n]) => n !== 0));
+      expect([ours - t.p.stock.grain, t.seat.stock.grain - theirs]).toEqual([sacks, sacks - lost]);
     }
+  });
+  it('only what is still owed after what was fetched since the cut, and no more than there is', () => {
+    const paid = (tenths: Int, fetched: Int, about: 's:silver' | null = null, there?: Int, at = endOf(7) + DAY) => {
+      const t = realm(5, tenths);
+      cut(t);
+      store(t.s, {
+        kind: 'tenth.paid', at, where: 'l:vale', by: 'p:h-seat', who: [], data: { to: 'w:you', sacks: fetched, due: 1650 }, charges: [], cause: [], seenBy: [],
+        act: { by: 'p:h-seat', verb: 'go', to: [], venue: 'hall', at: 'l:vale', before: [], about, say: { aim: 'collect', about, at: 'l:vale', by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] }, give: [], want: [], until: null },
+      });
+      if (there !== undefined) t.p.stock.grain = there;
+      return of(step(t.s, t.c, endOf(8), t.lean), 'tenth.paid').map((f) => [f.data.sacks, f.data.due, f.because![0].line]);
+    };
+    expect(paid(10, 1000)).toEqual([[650, 650, 'because.tenth-full']]);
+    expect(paid(8, 1000)).toEqual([[320, 650, 'because.tenth-short']]);
+    expect(paid(8, 1320)).toEqual([]);
+    expect(paid(10, 2000)).toEqual([]);
+    expect(paid(10, 90, 's:silver')).toEqual([[1650, 1650, 'because.tenth-full']]);
+    // What was fetched before the cut was last year's.
+    expect(paid(10, 1000, null, undefined, endOf(6))).toEqual([[1650, 1650, 'because.tenth-full']]);
+    // The mice have had one of the hundred.
+    expect(paid(10, 1000, null, 100)).toEqual([[99, 650, 'because.store-empty']]);
+    expect(paid(10, 1000, null, 0)).toEqual([[0, 650, 'because.store-empty']]);
+  });
+  it('nothing where no cart gets through, but silver goes all the same', () => {
+    const t = realm(3);
+    t.c.mine.roads = [road('l:seat', 'l:vale', 3, null, 'pass')];
+    cut(t);
+    t.p.stock.silver = 100;
+    expect(step(t.s, t.c, endOf(8)).map((f) => f.kind)).toEqual([]);
+    expect(of(step(t.s, t.c, endOf(11)), 'stock.drawn').map((f) => f.data.stock)).toEqual(['silver']);
+  });
+  it('before the eyes of whoever runs the seat and whoever heads the power, if they are there', () => {
+    const t = realm(3), sees = (month: Int): PersonId[] => step(t.s, t.c, endOf(month)).find((f) => f.kind === 'tenth.paid' || f.kind === 'stock.drawn')!.seenBy;
+    t.s.slices.rivals.powers['w:you']!.head = 'p:you';
+    t.s.slices.court.people['p:you'] = personOf({ id: 'p:you', as: 'head', at: 'l:seat', people: 'n:river' }, 0);
+    cut(t);
+    t.p.stock.silver = 100;
+    expect(sees(8)).toEqual(['p:h-vale', 'p:v-vale', 'p:h-seat', 'p:v-seat', 'p:you']);
+    for (const [who, at] of [['p:you', 'l:elsewhere'], ['p:h-seat', 'l:vale'], ['p:h-vale', 'l:elsewhere']] as const) t.s.slices.time.bodies[who] = { at, doing: null, paused: null, then: [] };
+    expect(sees(11)).toEqual(['p:v-vale', 'p:v-seat']);
+  });
+  it('because it has always gone there, or because the place came in', () => {
+    const t = realm(3), came = (to: 'w:you' | null): FactId => store(t.s, { kind: 'place.joined', at: -DAY, where: 'l:vale', by: null, who: [], act: null, data: { from: null, to }, charges: [], cause: [], seenBy: [] });
+    const joined = came('w:you');
+    // A new voice is kept there too, and is no reason to pay anybody.
+    t.c.mine.kept['l:vale'] = [joined, came(null), store(t.s, { kind: 'person.died', at: 0, where: 'l:vale', by: null, who: [], act: null, data: { of: 'age' }, charges: [], cause: [], seenBy: [] })];
+    cut(t);
+    const [paid] = of(step(t.s, t.c, endOf(8)), 'tenth.paid');
+    expect(paid!.cause).toEqual([joined]);
+    for (let m = 9; m <= 19; m++) step(t.s, t.c, m * MONTH - 1);
+    expect(of(step(t.s, t.c, endOf(8, 2)), 'tenth.paid')[0]!.cause).toEqual([paid!.id]);
   });
   it('the same tenth even if people have come and gone and hands were called since the cut', () => {
     const t = realm(3);
@@ -275,15 +365,19 @@ describe('what goes to the seat', () => {
     expect(drawn.map((f) => f.data)).toEqual([{ from: 'l:vale', stock: 'silver', n: 62, to: 'l:seat' }]);
     expect(t.s.facts[drawn[0]!.cause[0]!]!.kind).toBe('tenth.paid');
     expect(of(facts, 'tenth.paid')).toEqual([]);
-    step(poor.s, poor.c, endOf(11));
-    expect(poor.p.stock.silver).toBe(0);
+    const [little] = step(poor.s, poor.c, endOf(11));
+    expect([poor.p.stock.silver, little!.because![0].line]).toEqual([0, 'because.chest-empty']);
+    // Next year again, less what was fetched in summer.
+    draw(t.s, t.c, endOf(5, 2), 'l:vale', 'silver', 20, 'l:seat');
+    expect(of(step(t.s, t.c, endOf(11, 2)), 'stock.drawn').map((f) => f.data.n)).toEqual([42]);
   });
   it('nothing from a seat, from a place that stands alone, or into or out of a siege', () => {
-    const t = realm(3), shut = realm(3), alone = realm(3);
+    const t = realm(3), shut = realm(3), alone = realm(3), burned = realm(3);
     alone.p.answersTo = null;
+    burned.seat.households = 0;
     t.s.slices.war.sieges.push({ at: 'l:vale', by: 'w:other', since: endOf(7) + DAY, halfRations: false, offer: null });
     shut.s.slices.war.sieges.push({ at: 'l:seat', by: 'w:other', since: endOf(7) + DAY, halfRations: false, offer: null });
-    for (const x of [t, shut, alone]) for (const m of [8, 11]) expect(of(step(x.s, x.c, endOf(m)), 'stock.drawn')).toEqual([]);
+    for (const x of [t, shut, alone, burned]) for (const m of [8, 11]) expect(of(step(x.s, x.c, endOf(m)), 'stock.drawn')).toEqual([]);
   });
   it('and the young families, if it answers in full, is near and the seat was never short', () => {
     const end = (days: Int, tenths: Int, before: (t: ReturnType<typeof realm>) => void = () => {}): Int[] => {
@@ -292,14 +386,17 @@ describe('what goes to the seat', () => {
       step(t.s, t.c, endOf(12), t.lean);
       return [t.p.households, t.seat.households];
     };
-    const short = (at: PlaceId) => (t: ReturnType<typeof realm>): void => {
-      store(t.s, { kind: 'store.short', at: endOf(5), where: at, by: null, who: [], act: null, data: { sacks: 9 }, charges: [], cause: [], seenBy: [] });
+    const short = (at: PlaceId, year = 1) => (t: ReturnType<typeof realm>): void => {
+      store(t.s, { kind: 'store.short', at: endOf(5, year), where: at, by: null, who: [], act: null, data: { sacks: 9 }, charges: [], cause: [], seenBy: [] });
     };
     expect(end(5, 10)).toEqual([500, 438]);
     expect(end(6, 10)).toEqual([510, 428]);
     expect(end(5, 8)).toEqual([510, 428]);
     expect(end(5, 10, short('l:seat'))).toEqual([510, 420]);
     expect(end(5, 10, short('l:vale'))).toEqual([500, 428]);
+    expect(end(5, 10, short('l:vale', 0))).toEqual([500, 438]);
+    // Ten hungry families leave on the last day of the year, and nobody grows.
+    expect(end(5, 10, ({ p }) => { p.larder = 0; p.stock.grain = 0; })).toEqual([490, 439]);
   });
   it('so the seat grows with the realm', () => {
     const after = (years: Int, places: (year: Int) => Int): Int => {
@@ -350,16 +447,28 @@ describe('works', () => {
     expect(of(step(t.s, t.c, endOf(3)), 'work.stopped')).toEqual([]);
     expect([t.p.works[0]!.left, t.p.wall]).toEqual([100, 0]);
     t.p.works[0]!.inCharge = 'p:h-weir';
+    store(t.s, { kind: 'order.done', at: endOf(3), where: TOWN, by: 'p:h-weir', who: [], act: null, data: { aim: 'build' }, charges: [], cause: [], seenBy: [] });
     const [done] = of(step(t.s, t.c, endOf(4)), 'work.done');
     expect(done).toMatchObject({ by: 'p:h-weir', data: { what: 'bank' } });
-    expect(t.s.facts[done!.cause[0]!]!.kind).toBe('order.done');
+    expect(t.s.facts[done!.cause[0]!]).toMatchObject({ kind: 'order.done', at: DAY });
     expect([t.p.works[0]!.left, t.p.wall, finished(t.p, 'bank')]).toEqual([0, 1, true]);
+  });
+  it('a bank adds nothing to a wall of stone', () => {
+    const t = build('bank', 'p:master', 1);
+    t.p.wall = 2;
+    step(t.s, t.c, endOf(2));
+    expect([finished(t.p, 'bank'), t.p.wall]).toEqual([true, 2]);
   });
   it('one after the other, in the order of the list', () => {
     const t = build('bank', 'p:master', 150);
     t.p.works.push({ what: 'granary', since: DAY, left: 100, inCharge: 'p:master' });
     const seen = [2, 3, 4].map((m) => { step(t.s, t.c, endOf(m)); return t.p.works.map((w) => w.left); });
     expect(seen).toEqual([[10, 100], [0, 100], [0, 0]]);
+    // One that nobody looks after does not hold up the next.
+    const idle = build('bank', null);
+    idle.p.works.push({ what: 'granary', since: DAY, left: 200, inCharge: 'p:master' });
+    step(idle.s, idle.c, endOf(2));
+    expect(idle.p.works.map((w) => w.left)).toEqual([100, 60]);
   });
   it('a granary keeps the mice from two thirds of what they took', () => {
     const t = build('granary', null, 0);
@@ -380,6 +489,36 @@ describe('works', () => {
     expect(users()).toEqual({ [TOWN]: 3 });
     other.works.push({ what: 'bridge', since: 0, left: 0, inCharge: null });
     expect(users()).toEqual({ [TOWN]: 2, 'l:ford': 1 });
+  });
+});
+
+describe('who pays at a crossing, who sees what, and what never goes below nothing', () => {
+  it('a place pays at the market nearest to it, the first by id of two, and a harbour takes no toll', () => {
+    const t = town({}, 4);
+    place(t.s, 'l:ford', { gift: 'crossing' });
+    place(t.s, 'l:bay', { kind: 'harbour' });
+    t.c.mine.roads = [road(TOWN, 'l:camp-0', 2), road(TOWN, 'l:camp-1', 2), road('l:camp-1', 'l:ford', 2), road(TOWN, 'l:camp-2', 3), road('l:camp-2', 'l:bay', 1)];
+    expect(tolls(monthOn(t.c, endOf(2)), living(t.c))).toEqual({ [TOWN]: 1, 'l:ford': 1 });
+  });
+  it('whoever is on a journey hears of it later, and whoever stands at the gate is in the town', () => {
+    const t = town({ 'land.fire': 1000 }, 0), seen = (at: Int): PersonId[] => of(step(t.s, t.c, at), 'fire')[0]!.seenBy;
+    t.s.slices.time.bodies['p:v-weir'] = { at: 'l:weir/gate', doing: null, paused: null, then: [] };
+    expect(seen(endOf(1))).toEqual(['p:h-weir', 'p:v-weir']);
+    t.s.slices.time.bodies['p:h-weir'] = { at: 'l:weirfield', doing: null, paused: null, then: [] };
+    expect(seen(endOf(2))).toEqual(['p:v-weir']);
+  });
+  it('more is asked for than there is, or more families go than have hands at home', () => {
+    const t = town({}, 1), base = { by: null, who: [], act: null, charges: [], cause: [], seenBy: [] };
+    heard({ ...base, id: 'f:9', kind: 'stock.drawn', at: 0, where: TOWN, data: { from: TOWN, stock: 'grain', n: 9999, to: null } }, t.c);
+    expect(t.p.stock.grain).toBe(0);
+    Object.assign(t.p, { larder: 0, stock: { grain: 0, silver: 0, hands: 3 } });
+    step(t.s, t.c, endOf(1));
+    expect([t.p.households, t.p.stock.hands]).toEqual([412, 0]);
+  });
+  it('and a place does not burn in the same months every year', () => {
+    const t = town({ 'land.fire': 500 }, 0);
+    const [first, second] = [1, 2].map((y) => [1, 2, 3, 4, 5, 6, 7, 8].map((m) => of(step(t.s, t.c, endOf(m, y)), 'fire').length));
+    expect(first).not.toEqual(second);
   });
 });
 
@@ -441,7 +580,12 @@ describe('a year in a whole country', () => {
     ]);
     // In month 11 they eat half as much again.
     expect(lookIn(t.c, 10 * MONTH + at).find((a) => a.at === TOWN)!.give[0]!.n).toBe(1400);
+    // Nobody sees into a larder from afar, so the voice does it while the holder is away.
+    const by = (): (PersonId | undefined)[] => ['l:camp-3', TOWN].map((id) => lookIn(t.c, at).find((a) => a.at === id)?.by);
+    t.s.slices.time.bodies['p:h-camp-3'] = { at: { road: ['l:camp-3', TOWN], left: 0, due: DAY }, doing: null, paused: null, then: [] };
+    expect(by()).toEqual(['p:v-camp-3', 'p:h-weir']);
     t.s.slices.court.leader = 'p:h-weir';
+    expect(by()).toEqual(['p:v-camp-3', undefined]);
     t.s.slices.court.people['p:h-camp-3']!.dead = 0;
     expect(lookIn(t.c, at)).toEqual([]);
   });

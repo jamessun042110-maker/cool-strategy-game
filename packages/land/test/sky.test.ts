@@ -39,6 +39,9 @@ describe('the sky', () => {
     expect([c.mine.sky[0]!.until, c.mine.sky.at(-1)!.until]).toEqual([8 * SEASON - 1, 13 * SEASON - 1]);
     expect(harvestAt(c.mine, 11 * SEASON)).toBe(c.mine.sky.find((e) => e.until === 12 * SEASON - 1)!.harvest);
   });
+  it('puts nothing on the calendar that is over', () => {
+    for (let seed = 0; seed < 40; seed++) expect(skyAhead(bare(seed, { 'land.floodSpring': 1000 }).c, 80 * DAY).dues.filter((d) => d.at < 80 * DAY)).toEqual([]);
+  });
   it('does not care what anybody did, or when it was asked', () => {
     const { s, c } = bare(9), late = bare(9);
     s.slices.time.now = 77;
@@ -116,6 +119,13 @@ describe('what comes out of it', () => {
       expect(facts[0]!.where).toBeNull();
       expect(new Set(facts[0]!.seenBy)).toEqual(everybody);
     }
+    // The thing itself names everybody, so that it can be found later. The leader sees it too, and nobody who is dead.
+    s.slices.court.leader = 'p:new';
+    s.slices.court.people['p:new'] = { ...s.slices.court.people[places[0]!.holder!]!, id: 'p:new' };
+    s.slices.court.people[places[0]!.holder!]!.dead = 5;
+    const [later] = come(c, 'sky.bad-harvest');
+    expect(later!.who).toEqual(later!.seenBy);
+    expect([later!.who.includes('p:new'), later!.who.includes(places[0]!.holder!), sign[0]!.who]).toEqual([true, false, []]);
     expect(good[0]!.charges).toMatchObject([{ fn: 'S', size: 2, sign: 1, mode: 'gave' }]);
     expect([bad[0]!.charges, frost[0]!.charges, sign[0]!.charges]).toEqual([[], [], []]);
     expect((sign[0] as Fact).data).toEqual({ line: 'sign.sky.bad-harvest' });

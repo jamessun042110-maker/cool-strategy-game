@@ -36,16 +36,20 @@ function judge(r: Row, value: number): string {
   return `${lost ? 'FAIL' : 'BETWEEN'}: ${r.of} is ${Math.round(value * 100) / 100}. Pass is ${say(from, 'from', to, 'to')}. Fail is ${say(under, 'under', over, 'over')}.`;
 }
 
-let kept: { c: Campaign; knots: Knot[] }[] | undefined;
-const all = () => (kept ??= [...campaigns()].map((c) => ({ c, knots: knots(c.demands) })));
+let kept: { c: Omit<Campaign, 'stops'>; knots: Knot[]; stops: Int; watches: Int }[] | undefined;
+/** Every campaign once, without its stops. An author who fills every watch for twelve years makes too many to keep. */
+const all = () => (kept ??= Array.from(campaigns(), ({ stops, ...c }) => {
+  const ks = knots(c.demands);
+  return { c, knots: ks, stops: outside(stops, ks), watches: watchesPlayed(stops) };
+}));
 const allKnots = () => all().flatMap((x) => x.knots);
-const real = (c: Campaign): Seen[] => c.demands.filter((d) => !d.own);
-const yearsOf = (cs: readonly Campaign[]): number => cs.reduce((n, c) => n + c.end, 0) / YEAR;
-const aYear = (count: number): number => count / yearsOf(all().map((x) => x.c));
-const households = (which: (c: Campaign) => boolean): number => all().filter((x) => which(x.c)).reduce((n, x) => n + x.c.households, 0);
+const real = (c: Pick<Campaign, 'demands'>): Seen[] => c.demands.filter((d) => !d.own);
+const sum = (ns: readonly number[]): number => ns.reduce((a, b) => a + b, 0);
+const aYear = (count: number): number => (count * YEAR) / sum(all().map((x) => x.c.end));
+const households = (which: (c: Omit<Campaign, 'stops'>) => boolean): number => sum(all().filter((x) => which(x.c)).map((x) => x.c.households));
 const fits = (k: Knot): boolean => k.has.length >= 4 && k.has.length <= 7;
-const outside = (c: Campaign, ks: readonly Knot[]): number => c.stops.filter((s) => s.gear === 'run' && s.cut && !ks.some((k) => s.at >= k.from && s.at < k.to)).length;
-const watchesPlayed = (c: Campaign): number => new Set(c.stops.filter((s) => s.gear === 'watch').map((s) => Math.floor((s.from - 120) / 240))).size;
+const outside = (stops: Campaign['stops'], ks: readonly Knot[]): Int => stops.filter((s) => s.gear === 'run' && s.cut && !ks.some((k) => s.at >= k.from && s.at < k.to)).length;
+const watchesPlayed = (stops: Campaign['stops']): Int => new Set(stops.filter((s) => s.gear === 'watch').map((s) => Math.floor((s.from - 120) / 240))).size;
 /** Per cent of the largest among them. */
 function commonest(kinds: readonly string[]): number {
   const count = new Map<string, Int>();
@@ -53,16 +57,19 @@ function commonest(kinds: readonly string[]): number {
   return (100 * Math.max(...count.values())) / kinds.length;
 }
 const VALUES: Record<keyof typeof TABLE, () => number> = {
-  opening: () => all().reduce((n, x) => n + real(x.c).filter((d) => d.opens >= DAY && d.opens < 61 * DAY).length, 0) / all().length,
+  opening: () => sum(all().map((x) => real(x.c).filter((d) => d.opens >= DAY && d.opens < 61 * DAY).length)) / all().length,
   knots: () => aYear(allKnots().length),
-  unshaped: () => { const cs = [...campaigns(undefined, kernelWith({ 'shape.moves': 0 }))]; return cs.flatMap((c) => knots(c.demands)).length / yearsOf(cs); },
+  unshaped: () => {
+    const cs = Array.from(campaigns(undefined, kernelWith({ 'shape.moves': 0 })), (c) => ({ end: c.end, knots: knots(c.demands).length }));
+    return (sum(cs.map((c) => c.knots)) * YEAR) / sum(cs.map((c) => c.end));
+  },
   size: () => share(allKnots(), fits),
   breadth: () => share(allKnots(), (k) => new Set(k.has.map((d) => d.hurts)).size === 3),
   done: () => share(all().flatMap((x) => real(x.c)), (d) => d.done),
   dull: () => share(all(), (x) => dullRunning(x.c.demands.map((d) => d.opens), x.c.end) > 2),
   lasting: () => share(allKnots(), (k) => k.to - k.from > 6 * DAY),
-  stops: () => aYear(all().reduce((n, x) => n + outside(x.c, x.knots), 0)),
-  watches: () => aYear(all().reduce((n, x) => n + watchesPlayed(x.c), 0)),
+  stops: () => aYear(sum(all().map((x) => x.stops))),
+  watches: () => aYear(sum(all().map((x) => x.watches))),
   kind: () => commonest(all().flatMap((x) => real(x.c).flatMap((d) => d.kind ?? []))),
   lead: () => (100 * households((c) => c.by === 'fills')) / households((c) => c.by === 'goes') - 100,
   idle: () => (households((c) => !c.starts) >= households((c) => c.starts) ? 1 : 0),
@@ -82,14 +89,14 @@ describe('card 7', () => {
 
 /** What a campaign did that section 6 forbids `shape()` to do. */
 function badMoves(moves: readonly Move[]): string[] {
-  const bad = moves.filter((m) => Math.abs(m.by) > 10 * DAY || m.times > 1 || m.onStrip).map((m) => `${m.affair} by ${m.by} at ${m.at}, time ${m.times}${m.onStrip ? ', on the strip' : ''}`);
+  const bad = moves.filter((m) => Math.abs(m.by) > 10 * DAY || m.times > 1 || m.fixed).map((m) => `${m.affair} by ${m.by} at ${m.at}, time ${m.times}${m.fixed ? ', on the strip or after its sign' : ''}`);
   const crowd = (length: Minute, most: Int, name: string) => [...new Set(moves.map((m) => Math.floor(m.at / length)))]
     .map((n) => ({ n, many: moves.filter((m) => Math.floor(m.at / length) === n).length })).filter((x) => x.many > most).map((x) => `${x.many} in ${name} ${x.n}`);
   return [...bad, ...crowd(YEAR, 8, 'year'), ...crowd(DAY, 1, 'day')];
 }
 describe('shaping, section 6', () => {
   played('moves a step once, by ten days at most, one a morning and eight a year', () => expect(all().flatMap((x) => badMoves(x.c.moves))).toEqual([]), TIMEOUT);
-  played('never moves anything on the strip', () => expect(all().flatMap((x) => x.c.pegsMoved)).toEqual([]), TIMEOUT);
+  played('changes no date that somebody has said', () => expect(all().flatMap((x) => x.c.pegsMoved)).toEqual([]), TIMEOUT);
 });
 
 /** Waits until that minute, however often somebody interrupts. */
@@ -108,7 +115,7 @@ describe('waiting', () => {
       expect(after(10, 30), `world ${seed}, from day ${from}`).toBe(after(30));
     }
   }, TIMEOUT);
-  // Section 12: the player only ever waits. A leader dies in year 24 at the latest, and then come the visitors and thirty years.
+  // Section 12: the player only ever waits. A leader dies in year 24 at the latest. What the scene `end` shows after that is Chronicle's.
   long('and nothing else still brings a reign to its end', () => {
     const k = kernelWith();
     for (const seed of SEEDS.slice(0, 10)) expect(campaign(k, seed, AUTHORS.waits(), { until: 25 * YEAR }).ended, `world ${seed}`).toBe(true);
@@ -128,6 +135,7 @@ describe('a knot', () => {
     expect(days(FOUR.slice(1))).toEqual([]);
     expect(days([...FOUR.slice(1), demand(null, 13)])).toEqual([]);
     expect(days([...FOUR.slice(1), demand(12, 13, { own: true })])).toEqual([]);
+    expect(days([demand(10, 10.4), demand(11, 13), demand(12, 14), demand(14.5, 16)])).toEqual([]);
   });
   it('needs two that close inside', () => expect(days([demand(10, 12), demand(11, 18), demand(12, 19), demand(13, 20)])).toEqual([]));
   it('counts what came long before, if it is still open', () => expect(days([demand(1, 13), ...FOUR.slice(1)]).map((k) => k[2])).toEqual([4]));
@@ -154,11 +162,17 @@ it('tells a deed from a request', () => {
 });
 
 it('says which side a number fell on', () => {
-  expect(judge(TABLE.knots, 2.4)).toBe('pass');
+  expect([2, 2.4, 3].map((n) => judge(TABLE.knots, n))).toEqual(['pass', 'pass', 'pass']);
   expect(judge(TABLE.knots, 1.7)).toBe('BETWEEN: Knots a year is 1.7. Pass is from 2, to 3. Fail is under 1.5, over 4.');
   expect(judge(TABLE.knots, 4.2)).toMatch(/^FAIL: .* 4\.2\./);
   expect(judge(TABLE.size, share([], () => true))).toMatch(/^FAIL/);
   expect([judge(TABLE.idle, 0), judge(TABLE.idle, 1).slice(0, 4), commonest(['a', 'b', 'a', 'c'])]).toEqual(['pass', 'FAIL', 50]);
+});
+
+it('counts the stops of a run outside knots, and the watches in which something was chosen', () => {
+  const stop = (gear: 'run' | 'watch', day: number, cut = true): Campaign['stops'][number] => ({ from: day * DAY + 360, at: day * DAY + 400, gear, verb: 'wait', cut });
+  const stops = [stop('run', 1), stop('run', 2, false), stop('run', 9), stop('watch', 3), stop('watch', 3.01), stop('watch', 3.5)];
+  expect([outside(stops, [{ from: 8 * DAY, to: 12 * DAY, has: [] }]), watchesPlayed(stops)]).toEqual([1, 2]);
 });
 
 it('sees a step or a peg that was moved, and none that was not', () => {
@@ -169,12 +183,16 @@ it('sees a step or a peg that was moved, and none that was not', () => {
   w.look(2 * DAY, affair(50), [peg(20), peg(22, 'p:two')]);
   w.look(3 * DAY, affair(58), [peg(20), peg(22, 'p:two'), peg(58, null, 'a:1')]);
   expect([w.pegsMoved, badMoves(w.moves)]).toEqual([[], []]);
-  w.look(4 * DAY, affair(45), [peg(25), peg(22, 'p:two')]);
+  w.look(4 * DAY, affair(45), [peg(25)]);
   expect(w.pegsMoved).toEqual([peg(20)]);
-  expect(badMoves(w.moves)).toEqual([`a:1 by ${-13 * DAY} at ${4 * DAY}, time 2, on the strip`]);
-  w.look(5 * DAY, affair(90, { tried: ['f:1'] }), []);
+  expect(badMoves(w.moves)).toEqual([`a:1 by ${-13 * DAY} at ${4 * DAY}, time 2, on the strip or after its sign`]);
+  w.look(5 * DAY, affair(90, { tried: ['f:1'], signed: true }), [peg(25)]);
   expect(w.moves).toHaveLength(2);
-  const many = (n: Int, apart: Minute) => Array.from({ length: n }, (_, i): Move => ({ affair: `a:${i}`, at: i * apart, by: DAY, times: 1, onStrip: false }));
+  w.look(26 * DAY, affair(91, { tried: ['f:1'], signed: true }), [peg(40)]);
+  expect(w.pegsMoved).toHaveLength(1);
+  expect(badMoves(w.moves.slice(2))).toEqual([`a:1 by ${DAY} at ${26 * DAY}, time 1, on the strip or after its sign`]);
+  const many = (n: Int, apart: Minute, more: Partial<Move> = {}) => Array.from({ length: n }, (_, i): Move => ({ affair: `a:${i}`, at: i * apart, by: 10 * DAY, times: 1, fixed: false, ...more }));
+  expect([many(1, 0, { by: -10 * DAY - 1 }), many(1, 0, { times: 2 })].map((moves) => badMoves(moves).length)).toEqual([1, 1]);
   expect([badMoves(many(8, DAY)), badMoves(many(9, DAY)), badMoves(many(2, 0))]).toEqual([[], ['9 in year 0'], ['2 in day 0']]);
 });
 
@@ -184,11 +202,11 @@ it('sets a knob for an experiment, and names one that does not exist', () => {
   expect(() => withKnobs(c, { 'a.c': 0 })).toThrow('no knob "a.c"');
 });
 
-/** A world in which a raid wakes you every twenty days, from day 10 on, and closes two days later. */
+/** A world in which a raid wakes you every twenty days, from day 10 on. It would close after two days and then takes a third. Day 45 is midwinter. */
 const toy = {
   begin: () => ({ facts: {}, slices: { time: { now: 1320 }, court: { leader: 'p:you' }, affairs: { open: {}, pegs: [], demands: [] } } }) as unknown as State,
   view: ({ slices: { time: { now }, affairs } }: State): View => ({
-    ...empty(now, { id: 'p:you' } as unknown as View['me'], 'l:home'), gear: 'run',
+    ...empty(now, { id: 'p:you' } as unknown as View['me'], 'l:home'), gear: 'run', pause: Math.floor(now / DAY) === 45 ? 'midwinter' : null,
     matters: affairs.demands.filter((d) => d.closes > now).map((d) => ({ about: d.id, at: d.at, line: {} as View['matters'][number]['line'], due: null, nearest: null })),
     can: [form('wait', 'l:home', 'hall', [], 0), form('order', 'l:home', 'table', ['p:one'], 0, { seenBy: ['p:two'], goals: { want: [{ that: 'gets', who: 'p:you', what: 'l:mill' }] } })],
   }),
@@ -196,6 +214,8 @@ const toy = {
     for (const done = { state: s, happened: [], act }; ;) {
       if (act.verb !== 'wait') return done;
       const now = (s.slices.time.now = nextMorning(s.slices.time.now)), day = Math.floor(now / DAY), id: FactId = `f:${day}`;
+      if (day % 20 === 11) for (const d of s.slices.affairs.demands) d.closes += DAY;
+      if (day === 45) return done;
       if (day % 20 === 10) {
         s.facts[id] = { id, kind: day === 50 ? 'unattended' : 'raid.done', act: null, data: { demand: 'f:never' } } as unknown as Fact;
         s.slices.affairs.demands = [{ id, from: null, who: null, at: 'l:mill', about: 'l:mill', hurts: 'place', opens: now, closes: now + 2 * DAY, nearest: null, state: 'open' }];
@@ -207,9 +227,9 @@ const toy = {
 } as unknown as Kernel;
 it('plays a campaign and remembers what it saw', () => {
   const c = campaign(toy, 1, AUTHORS.waits(), { until: 85 * DAY });
-  expect(c.demands.map((d) => [d.known! / DAY - 0.25, d.done])).toEqual([[10, true], [30, true], [50, true], [70, true]]);
-  expect(c.stops.map((s) => s.cut)).toEqual([true, true, true, true, false]);
+  expect(c.demands.map((d) => [d.known! / DAY - 0.25, (d.closes - d.opens) / DAY, d.done])).toEqual([[10, 3, true], [30, 3, true], [50, 3, true], [70, 3, true]]);
+  expect(c.stops.map((s) => s.cut)).toEqual([true, true, false, true, true, false]);
   expect([c.missed, c.end]).toEqual([['f:never'], 85 * DAY]);
-  expect(outside(c, [])).toBe(4);
-  expect(campaign(toy, 1, starting(AUTHORS.goes()), { until: 85 * DAY }).acts.map((a) => a.verb)).toEqual(['order', 'wait', 'wait', 'wait', 'wait', 'wait']);
+  expect(outside(c.stops, [])).toBe(4);
+  expect(campaign(toy, 1, starting(AUTHORS.goes()), { until: 85 * DAY }).stops.map((a) => a.verb)).toEqual(['order', 'wait', 'wait', 'wait', 'wait', 'wait', 'wait']);
 });

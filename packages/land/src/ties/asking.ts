@@ -33,14 +33,15 @@ const COMMON: ReadonlySet<FactKind> = new Set<FactKind>([
 ]);
 
 export function placeOf(s: Readonly<State>, who: PersonId): Place | null {
-  const { places } = s.slices.land;
+  const { places } = s.slices.land, home = places[s.slices.court.people[who]?.home ?? 'l:nowhere'];
+  if (home?.holder === who) return home;
   let speaks: Place | null = null;
   for (const id in places) {
     const p = places[id as Place['id']]!;
     if (p.holder === who) return p;
     if (p.voice === who) speaks = p;
   }
-  return speaks ?? places[s.slices.court.people[who]?.home ?? 'l:nowhere'] ?? null;
+  return speaks ?? home ?? null;
 }
 
 export function asking(kit: Kit, n: TieNumbers, who: PersonId, to: PowerId, s: Readonly<State>, knower: PersonId): Asking | null {
@@ -73,6 +74,8 @@ export const years = (x: Asking, n: Int): Minute => x.now - n * YEAR;
 export const months = (x: Asking, n: Int): Minute => x.now - n * 30 * DAY;
 /** Worth in silver: what one silver for every eight households buys is the least that counts. */
 export const leastSilver = (x: Asking): Int => Math.ceil(x.at.households / x.n.housesPerSilver);
+/** Given for their people or their shrine, and not into their hands. It is talked about, and nobody lives on it. */
+export const forAll = (f: { act: { about: Ref | null } | null }): boolean => !!f.act?.about && (f.act.about.startsWith('n:') || f.act.about.includes('/'));
 export const isHeadOfOther = (s: Readonly<State>, who: PersonId, not: PowerId | null): PowerId | null => {
   for (const id in s.slices.rivals.powers) if (id !== not && s.slices.rivals.powers[id as PowerId]!.head === who) return id as PowerId;
   return null;
