@@ -1,6 +1,6 @@
 /** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
-import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Json, PersonId, PlaceId } from '@holds/contracts';
-import { act, base, type C, charge, DAY, due, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, say, seatOf, standsAt } from './world.ts';
+import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Form, Json, PersonId, PlaceId } from '@holds/contracts';
+import { act, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt } from './world.ts';
 
 /** What nobody lets come near without a word at the gate. */
 const HARMS: readonly Aim[] = ['take', 'raid', 'burn', 'cross', 'chase'];
@@ -58,6 +58,14 @@ function seen(x: Sight, c: C): Out {
 export function sight(d: Json, c: C): Out {
   const x = d as unknown as Sight & { by: PersonId; left: number }, body = c.s.slices.time.bodies[x.by]?.at;
   return body && typeof body !== 'string' && body.left === x.left && base(body.road[1]) === x.at ? seen(x, c) : nothing(c);
+}
+/** A ruler who is not the player leads his men himself, if he wants to. */
+export function leads(who: PersonId, c: C): Form[] {
+  const own = powerOf(who, c.s), at = placeOf(who, c.s);
+  if (!own || !at || who === leaderOf(c.s)) return [];
+  const bands = bandsOf(c, (b) => (b.captain === who || b.of === own.id) && standsAt(b) === at).map((b) => b.id);
+  return bands.length === 0 ? [] : Object.values(c.s.slices.land.places).filter((p) => p.id !== at).sort(byId)
+    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'come-back'], parts: ['aim', 'about', 'means'], means: { stock: {}, bands, people: [] } }));
 }
 /** Where a band belongs: where its men come from, or else the seat, or else the nearest place that is still theirs. */
 export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | null {
