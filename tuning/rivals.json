@@ -11,5 +11,9 @@
   {"id": "rivals.fear", "value": 6, "min": 3, "max": 9, "unit": "points", "why": "What it costs if their fear has come true."},
   {"id": "rivals.seat", "value": 8, "min": 4, "max": 12, "unit": "points", "why": "What it costs to lose the seat."},
   {"id": "rivals.better", "value": 3, "min": 1, "max": 6, "unit": "points", "why": "Another plan must be better by this before a ruler drops the one agreed on."},
-  {"id": "rivals.notice", "value": 10, "min": 10, "max": 30, "unit": "days", "why": "Signs can be seen for at least so long before the blow."}
+  {"id": "rivals.notice", "value": 10, "min": 10, "max": 30, "unit": "days", "why": "Signs can be seen for at least so long before the blow."},
+  {"id": "rivals.odds.loose", "value": 40, "min": 10, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects a yes from somebody who hangs loose."},
+  {"id": "rivals.odds.firm", "value": 15, "min": 0, "max": 40, "unit": "in a hundred", "why": "The same from somebody who does not."},
+  {"id": "rivals.odds.gift", "value": 25, "min": 0, "max": 50, "unit": "in a hundred", "why": "What a present adds to it."},
+  {"id": "rivals.odds.treaty", "value": 50, "min": 20, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects others to agree to a league, a peace or a marriage."}
 ]

@@ -2,8 +2,12 @@
  * What a ruler makes of what they have heard. It is built from their View and their own list of news and from nothing else, so it can be wrong,
  * old or somebody's lie. Whoever plans, plans on this.
  */
-import type { Aim, BandId, Belief, Fact, FactData, FactId, Goal, Heard, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref, Tie, View } from '@holds/contracts';
+import type { Aim, BandId, Belief, Card, Fact, FactData, FactId, Goal, Heard, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref, Tie, View } from '@holds/contracts';
 import { base, byId, DAY, headed, YEAR, type C } from '../half.ts';
+import { whom } from '../league/convene.ts';
+import { allies, everybody, leagues } from '../league/pacts.ts';
+import { threats } from '../league/threat.ts';
+import { lately } from '../league/words.ts';
 
 /** One place, as this ruler sees it. */
 export interface Idea {
@@ -24,8 +28,6 @@ export interface Idea {
   /** When they last went hungry, and when they were last raided and by whom. */
   short: Minute | null;
   raided: { at: Minute; of: PowerId | null } | null;
-  /** When this ruler last had something done about it, by aim. */
-  tried: Partial<Record<Aim, Minute>>;
   asOf: Minute;
   from: PersonId | null;
   /** The news this rests on, the newest first. */
@@ -48,6 +50,26 @@ export interface Known {
   near: Idea[];
   /** Their own people who are with them now and can be told something. */
   here: PersonId[];
+  /** Whether there are words for it now: an order at home, or an offer by letter. */
+  says(verb: 'order' | 'offer', aim: Aim): boolean;
+  card: Card | undefined;
+  /** What they have had done in the last year, by aim and about what, and how often somebody has said no to them. */
+  tried: Map<string, Minute>;
+  refused: Map<PersonId, Int>;
+  /** Who has hurt them in a year, whom they fear, and whom they have sworn not to touch, with the news it rests on. */
+  wrongs: Map<PowerId, { rests: FactId[] }>;
+  fears: Map<PowerId, FactId[]>;
+  friends: Set<PowerId | null>;
+  /** They sit in a league already. */
+  leagued: boolean;
+  /** Places that somebody has lost who is alive and rules nowhere now. */
+  lost: Map<PlaceId, { who: PersonId; home: PlaceId; fact: FactId }>;
+  /** Whose seat a place is. */
+  at(id: PlaceId): PowerId | null;
+  /** The places of others whose people go to market through this one. */
+  through(id: PlaceId): PlaceId[];
+  /** Who would be asked into a league against somebody, and the men they could bring. */
+  others(foe: PowerId): { of: PowerId[]; men: Int };
 }
 
 /** Whether somebody belongs to the same house as another. Where people live is no secret. */
@@ -83,7 +105,7 @@ const OTHER: Partial<Record<Goal['that'], Goal['that']>> = { 'is-away': 'stays',
 const REACH = 8, NEAREST = 16;
 /** The map as this ruler has it in mind. A seat has its paid guard, whether anybody has counted it or not. */
 export function look(c: C, power: Power): Known | null {
-  const { head } = power;
+  const { head } = power, { people } = c.s.slices.court;
   if (!head) return null;
   const v = c.view(head), now = v.now, guess = c.tune('rivals.guardGuess'), garrison = c.tune('rivals.garrisonGuess'), card = c.s.slices.mind.cards[head];
   const own = (w: PowerId | null): PowerId | null => (w?.startsWith('w:own:') ? null : w);
@@ -91,7 +113,7 @@ export function look(c: C, power: Power): Known | null {
   const ideas = new Map<PlaceId, Idea>();
   for (const p of v.places) ideas.set(p.id, {
     id: p.id, days: daysTo(c, power.seat, p.id, now), whose: own(p.whose.value), holder: p.holder?.value ?? null, voice: p.voice?.value ?? null, households: p.households?.value ?? 200, wall: p.wall?.value ?? 0,
-    men: 0, ties: [], burdens: 0, short: null, raided: null, tried: {}, asOf: p.whose.asOf, from: p.whose.saidBy, rests: [],
+    men: 0, ties: [], burdens: 0, short: null, raided: null, asOf: p.whose.asOf, from: p.whose.saidBy, rests: [],
   });
   const troops = new Map<string, Troop>(v.bands.map((b) => [b.id, { id: b.id, whose: b.whose, men: b.men.value, at: base(b.at.value), asOf: b.at.asOf }]));
   /** Places about whose men somebody has said something, so nobody has to guess. */
@@ -108,7 +130,10 @@ export function look(c: C, power: Power): Known | null {
     i.rests = [f.id, ...i.rests.filter((x) => x !== f.id)].slice(0, 4);
     if (f.at >= i.asOf) { i.asOf = f.at; i.from = h.from ?? (f.kind === 'said' ? f.by : null); }
   };
-  const dead = new Set<PersonId>();
+  const dead = new Set<PersonId>(), refused: Known['refused'] = new Map(), wrongs: Known['wrongs'] = new Map(), gone = new Map<PlaceId, { of: PowerId; fact: FactId }>();
+  const wrong = (of: PowerId | null | undefined, f: Fact): void => {
+    if (of && of !== power.id && f.at > now - YEAR) wrongs.set(of, { rests: [f.id, ...(wrongs.get(of)?.rests ?? [])].slice(0, 4) });
+  };
 
   /** Somebody has told this ruler that something is so, or they have had it in their head since before anybody asked. */
   function claim(g: Goal, when: Minute, noted: (i: Idea) => void): void {
@@ -150,8 +175,15 @@ export function look(c: C, power: Power): Known | null {
     const i = f.where ? ideas.get(base(f.where)) : undefined, as = h.as as never;
     switch (f.kind) {
       case 'said': { const g = (as as FactData['said'] | null)?.claims; if (g) claim(g, f.at, (x) => note(x, f, h)); break; }
-      case 'place.left': case 'place.joined': if (i && f.at >= i.asOf) i.whose = own((as as FactData['place.left']).to); note(i, f, h); break;
-      case 'place.burned': if (i) { i.households = 0; i.men = 0; } note(i, f, h); break;
+      case 'place.left': case 'place.joined': {
+        const d = as as FactData['place.left'];
+        if (i && f.at >= i.asOf) i.whose = own(d.to);
+        if (i && d.from && !d.from.startsWith('w:own:') && f.kind === 'place.left') gone.set(i.id, { of: d.from, fact: f.id });
+        if (d.from === power.id) wrong(own(d.to), f);
+        note(i, f, h);
+        break;
+      }
+      case 'place.burned': if (i?.whose === power.id) wrong(f.by && headed(c.mine.powers, f.by)?.id, f); if (i) { i.households = 0; i.men = 0; } note(i, f, h); break;
       case 'band.arrived': case 'band.left': {
         const d = as as FactData['band.arrived'];
         if (i) { troop(d.band, d.of ?? null, f.kind === 'band.arrived' ? i.id : null, f.at, d.men); if ((told.get(i.id) ?? f.at) <= f.at) told.set(i.id, f.at); }
@@ -167,17 +199,14 @@ export function look(c: C, power: Power): Known | null {
           for (const t of troops.values()) if (t.at === i.id && t.whose === i.whose && t.asOf <= f.at) t.at = null;
           troop(`stood ${i.id}`, i.whose, i.id, f.at, Math.max(0, left - Math.floor((i.households * c.tune('rivals.onWall')) / 100)));
         }
+        if (i?.whose === power.id && i.whose !== d.of) wrong(d.of, f); else if (d.of === power.id) wrong(other, f);
         note(i, f, h);
         break;
       }
-      case 'raid.done': if (i) i.raided = { at: f.at, of: (as as FactData['raid.done']).of }; note(i, f, h); break;
+      case 'raid.done': { const { of } = as as FactData['raid.done']; if (i) i.raided = { at: f.at, of }; if (i?.whose === power.id) wrong(of, f); note(i, f, h); break; }
+      case 'answered': if (f.by && f.who.includes(head) && (as as FactData['answered']).does === 'refuses') refused.set(f.by, (refused.get(f.by) ?? 0) + 1); break;
       case 'store.short': case 'starved': if (i) i.short = f.at; note(i, f, h); break;
       case 'tenth.paid': { const d = as as FactData['tenth.paid']; if (i && d.sacks > d.due && f.at > now - YEAR) i.burdens += d.sacks > 2 * d.due ? 2 : 1; break; }
-      case 'order.done': case 'order.bent': {
-        const about = f.act?.say?.about, on = about?.startsWith('l:') ? ideas.get(base(about as PlaceId)) : undefined;
-        if (on && f.act?.by !== head && f.act?.cause?.some((id) => c.s.facts[id]?.by === head)) on.tried[(as as FactData['order.done']).aim] = f.at;
-        break;
-      }
       case 'person.died': for (const p of f.who) dead.add(p); break;
       default:
     }
@@ -195,14 +224,56 @@ export function look(c: C, power: Power): Known | null {
     const here = [...troops.values()].filter((t) => t.at === i.id && t.whose === i.whose);
     i.men = here.length > 0 || told.has(i.id) || i.whose === power.id || i.whose === null ? here.reduce((n, t) => n + t.men, 0) : isSeat.has(i.id) ? guess : standing.get(i.id) ? garrison : 0;
   }
-  const named = [card?.want, card?.settlesFor, card?.fear].flatMap((g) => (g ? [g.who, g.what] : [])).flatMap((r) => (r?.startsWith('l:') ? [base(r as PlaceId)] : []));
+  // Where somebody lives is no secret, so a goal about a person names a place too.
+  const named = [card?.want, card?.settlesFor, card?.fear].flatMap((g) => (g ? [g.who, g.what] : [])).flatMap((r) => { const at = r?.startsWith('l:') ? r : r?.startsWith('p:') && r !== head ? people[r as PersonId]?.home : null; return at ? [base(at as PlaceId)] : []; });
   const far = (i: Idea): Int => (i.whose === power.id ? -2 : named.includes(i.id) ? -1 : (i.days ?? 99));
   const near = places.filter((i) => far(i) <= REACH).sort((a, b) => far(a) - far(b) || byId(a, b)).slice(0, NEAREST);
   for (const i of near) {
     const who = i.holder ?? i.voice;
     if (who && i.whose && heads.get(i.whose) !== who) i.ties = c.ask.land.ties(who, i.whose, c.s, head);
   }
-  return { power, head, now, v, places, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to) };
+  // What they have done themselves they need not hear from anybody.
+  const tried: Known['tried'] = new Map();
+  for (const f of lately(c, head, now - YEAR)) {
+    const a = f.by === head ? f.act : null;
+    if (!a?.say || (f.kind !== 'order.given' && f.kind !== 'asked')) continue;
+    // A letter about a power is an offer of peace to its own head, and a call against it to anybody else.
+    const key = a.verb === 'offer' && a.about?.startsWith('w:') ? `${a.to[0] === heads.get(a.about as PowerId) ? 'send-word' : 'bring'} ${a.about}` : `${a.say.aim} ${a.say.about}`;
+    if (!tried.has(key)) tried.set(key, f.at);
+  }
+  const lost: Known['lost'] = new Map();
+  for (const [at, x] of gone) {
+    const who = c.mine.powers[x.of]?.head ?? c.mine.moods?.[x.of]?.head ?? null, p = who ? people[who] : undefined;
+    if (p && p.dead === null && who !== head && places.every((i) => i.whose !== x.of) && ideas.get(at)?.whose !== null) lost.set(at, { who: p.id, home: base(p.home), fact: x.fact });
+  }
+  const whoseSeat = new Map([...seats].map(([w, at]) => [at, w]));
+  return {
+    power, head, now, v, places, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to),
+    says: (verb, aim) => v.can.some((f) => f.verb === verb && (f.venue === 'letter') === (verb === 'offer') && f.aims.includes(aim)),
+    card, tried, refused, wrongs, lost, fears: new Map(threats(c, power, v).map((t) => [t.of, t.rests])), friends: new Set(allies(c, power)), leagued: leagues(c).some((l) => everybody(l).includes(head)),
+    at: (id) => whoseSeat.get(id) ?? null, through: passing(c, places, near, power.id, now),
+    others(foe) { const of = whom(c, power, foe, v).slice(0, 4).map((w) => w.id); return { of, men: of.reduce((n, w) => n + might(w, places, c), 0) }; },
+  };
+}
+/** Men a ruler could bring against somebody, as this one supposes: the guard, and a part of those they could call. */
+export const might = (w: PowerId, places: readonly Idea[], c: C): Int =>
+  places.reduce((n, i) => n + (i.whose === w ? i.men + Math.floor((i.households * c.tune('rivals.levy')) / 100) : 0), 0);
+
+/** Which of the near places of others lie behind one of theirs on the way to market. Worked out once, and only if somebody asks. */
+function passing(c: C, places: readonly Idea[], near: readonly Idea[], me: PowerId, now: Minute): Known['through'] {
+  let ways: Map<PlaceId, PlaceId[]> | null = null;
+  return (id) => {
+    if (!ways) {
+      ways = new Map();
+      const { places: map } = c.s.slices.land, markets = places.filter((i) => i.households >= 600 || map[i.id]?.kind === 'harbour');
+      const far = (a: PlaceId, b: PlaceId): Int => (map[a]!.x - map[b]!.x) ** 2 + (map[a]!.y - map[b]!.y) ** 2;
+      for (const i of near) {
+        const market = i.whose === me ? undefined : markets.filter((m) => m !== i).sort((a, b) => far(i.id, a.id) - far(i.id, b.id) || byId(a, b))[0];
+        for (const x of (market && c.ask.land.travel(i.id, market.id, 'cart', now, c.s)?.via) ?? []) ways.set(x, [...(ways.get(x) ?? []), i.id]);
+      }
+    }
+    return ways.get(id) ?? [];
+  };
 }
 /** Days on foot, a part of a day counted as a whole one. */
 export function daysTo(c: C, from: PlaceId, to: PlaceId, at: Minute): Int | null {
@@ -215,7 +286,9 @@ export function grip(k: Known, i: Idea, c: C): Int {
   if (i.whose === null) return 0;
   if (k.heads.get(i.whose) === i.holder && i.holder !== null) return 6;
   const old = (t: Tie): boolean => t.rests.length > 0 && t.rests.every((id) => (c.s.facts[id]?.at ?? -YEAR) < k.now - YEAR);
-  return i.ties.reduce((n, t) => n + (t.firm === 2 && !old(t) ? 2 : 1), 0) - i.burdens;
+  // A holder who has said no twice to this ruler says it a third time too.
+  const sulks = i.whose === k.power.id && i.holder !== null && (k.refused.get(i.holder) ?? 0) >= 2 ? 2 : 0;
+  return i.ties.reduce((n, t) => n + (t.firm === 2 && !old(t) ? 2 : 1), 0) - i.burdens - sulks;
 }
 
 /** The table that goes into the slice, for everybody who asks later what this ruler thought. */
