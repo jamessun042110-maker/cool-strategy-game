@@ -5,7 +5,7 @@ import type { Bearing, Face } from '@holds/contracts';
 const sewn: { seed: number; shut?: boolean }[] = [];
 let broken = 0;
 vi.mock('../src/portrait.ts', () => ({ portrait: (f: Face, o: { shut?: boolean }) => { if (f.seed === broken) throw new Error('no canvas left'); sewn.push({ seed: f.seed, ...o }); return { felt: [], stitches: [] }; } }));
-class Sheet { constructor(public width: number, public height: number) {} getContext(): object { return new Proxy({}, { get: () => () => {}, set: () => true }); } }
+class Sheet { constructor(public width: number, public height: number) {} getContext(): object { return new Proxy({}, { get: (_, name) => () => (name === 'getTransform' ? { a: 1 } : undefined), set: () => true }); } }
 let openFace: typeof import('../src/canvas.ts').openFace;
 
 const face = (seed: number, more: Partial<Bearing> = {}): Face => ({ id: `p:${seed}`, name: 'Somebody', they: 'he', seed, age: 34, people: 'n:river', bearing: { pose: 'still', at: null, tired: 0, hands: null, ...more }, wears: [] });

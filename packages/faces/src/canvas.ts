@@ -22,7 +22,7 @@ export interface How {
   quiet?: boolean;
   /** Called when this picture is on the canvas, at once if it is there already. */
   done?: () => void;
-  /** Called instead when it cannot be sewn. Everybody after it is sewn all the same. */
+  /** Called instead when it cannot be sewn. Without it the page hears of it as of any error. Everybody after it is sewn all the same. */
   failed?: (error: unknown) => void;
 }
 export interface FaceCanvas {
@@ -109,7 +109,7 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
       const arrive = (s: Sheet): void => { if (!current() || !wanted) return; wanted = null; put(s); alive(s); done?.(); };
       wanted = () => arrive(sheet(first, make));
       const old = kept.get(first);
-      if (old) arrive(sheet(first, () => old)); else later({ key: first, make, done: arrive, soon: true, needed: current, failed: (e) => { if (!current()) return; wanted = null; now = ''; failed?.(e); } });
+      if (old) arrive(sheet(first, () => old)); else later({ key: first, make, done: arrive, soon: true, needed: current, failed: (e) => { if (!current()) return; wanted = null; now = ''; (failed ?? globalThis.reportError)?.(e); } });
     },
     finish() { wanted?.(); },
     close() { open = false; wanted = null; rest(); },
