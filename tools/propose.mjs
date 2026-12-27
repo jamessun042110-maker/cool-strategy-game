@@ -5,7 +5,7 @@
  *   npm run propose                 again, after more commits: keeps title and text, and puts in the new gate line
  *
  * --text names a file with the text of the pull request, outside the repository or in a place git ignores. It must begin with the two
- * lines about who asked for the work that your instructions give you. --keep leaves the text on GitHub as it is, apart from the gate line.
+ * lines about who asked for the work that your instructions give you.
  * --heavy is added by itself when a shared path of OWNERS.json changed.
  */
 import { existsSync, readFileSync } from 'node:fs';
@@ -15,11 +15,13 @@ import { privateText, readLists } from './checks/private.mjs';
 import { isTeam } from './checks/owners.mjs';
 
 const GATE_LINE = /gate ok \S+ [0-9a-f]{7,40} on main [0-9a-f]{7,40}(?: [a-z-]+)*/;
-const o = options(process.argv.slice(2), ['title', 'text']);
+let o;
+try { o = options(process.argv.slice(2), ['title', 'text']); } catch (e) { stop(e.message); }
 const owners = json('OWNERS.json');
 const branch = git('branch', '--show-current');
 if (!branch || branch === 'main') stop('You are on no branch of your own.');
 if (git('status', '--porcelain')) stop(`Not everything is committed:\n${git('status', '--short')}`);
+if (git('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')) stop('A merge is half finished here. End it with git merge --abort. A commit now would throw away what main holds.');
 
 const open = api(`repos/${slug()}/pulls?state=open&head=${slug().split('/')[0]}:${encodeURIComponent(branch)}&base=main`)[0];
 const title = typeof o.title === 'string' ? o.title : open?.title;
@@ -40,13 +42,15 @@ if (wrong.length > 0) stop(wrong.map((w) => `${w.file}, line ${w.line}: ${w.says
 git('fetch', '--quiet', 'origin', 'main');
 if (Number(git('rev-list', '--count', 'HEAD..origin/main')) > 0) {
   say('main has moved, so it is merged into your branch first');
-  if (run('git', ['merge', '--no-edit', 'origin/main']).code !== 0) {
+  const merged = run('git', ['merge', '--no-edit', 'origin/main']);
+  if (merged.code !== 0) {
     const both = git('diff', '--name-only', '--diff-filter=U');
     git('merge', '--abort');
+    if (!both) stop(`Git could not merge: ${(merged.err || merged.out).trim()}\nLook at git status, and start again.`);
     stop(`Main and your branch do not fit together. Merge by hand (git merge origin/main), commit, and start again:\n${both}`);
   }
 }
-const files = (git('diff', '--name-only', '--no-renames', 'origin/main...HEAD') ?? '').split('\n').filter(Boolean);
+const files = (git('diff', '--name-only', '--no-renames', '-z', 'origin/main...HEAD') ?? '').split('\0').filter(Boolean);
 if (files.length === 0) stop('Your branch changes nothing that is not on main already.');
 const heavy = files.some((f) => matches(f, owners.shared));
 say(`the whole gate for ${team}${heavy ? ', with --heavy because a shared path changed' : ''}`);
