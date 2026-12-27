@@ -2,8 +2,10 @@
 import type { View } from '@holds/contracts';
 import type { Base } from './types.ts';
 
+/** A line nobody has written yet stands there as its key. */
+export const isKey = (text: string): boolean => /^\([\w.@:/-]+\)$/.test(text);
 /** Somebody has come with news while nobody else is there. They are heard out first, and then the map is there again. */
-export const broughtBy = (v: View): string | null => (v.woken && v.woken.by !== null && v.scene.kind === 'map' ? `${v.woken.came}|${v.woken.news.text}` : null);
+export const broughtBy = (v: View): string | null => (v.woken && v.woken.by !== null && v.scene.kind === 'map' && !isKey(v.woken.news.text) ? `${v.woken.came}|${v.woken.news.text}` : null);
 
 /**
  * `read`: the midwinter whose accounts the player has put aside, and `met`: whoever has been heard out. The View goes on naming both until

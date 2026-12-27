@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
-import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
+import { baseOf, broughtBy, isKey, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -87,7 +87,7 @@ async function openCanned(name: string): Promise<void> {
 }
 const asksFor = (what: 'rehearsal' | 'rules') => new URLSearchParams(location.search).has(what);
 /** A world whose lines are still bare keys has nobody in it who speaks. */
-const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => /^\([\w.@:/-]+\)$/.test(n));
+const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => isKey(n));
 async function firstPlayer(open: (p: Player) => Promise<Turn>, rehearsed = asksFor('rehearsal')): Promise<Turn> {
   player?.close();
   // Until the world can speak, the rehearsal of the first night stands in for it. `?rules` shows the rules as they are.
