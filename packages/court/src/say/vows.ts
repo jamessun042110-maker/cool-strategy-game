@@ -20,7 +20,8 @@ function write(c: C, v: Omit<Vow, 'id' | 'state'>): Vow {
 function made(v: Vow, common: Common, asked: FactId | null): Out['facts'][number] {
   return { ...common, by: v.by, who: v.to, act: v.words, cause: once([...(asked ? [asked] : []), ...common.cause]), kind: 'vow.made', data: { vow: v.id } };
 }
-const dated = (v: Vow): Out['dues'] => (v.due === null || v.kind === 'treaty' ? [] : [due('vow.due', Math.max(v.due, v.kind === 'forecast' ? 0 : v.due), v.id)]);
+/** Rivals look after the day on which a treaty ends. */
+const dated = (v: Vow): Out['dues'] => (v.due === null || v.kind === 'treaty' ? [] : [due('vow.due', v.due, v.id)]);
 export const dateIn = (a: Act): Minute | null => a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
 
 /** An offer between two who each head a power, about a power: a league against it, or peace with it. */
@@ -31,7 +32,7 @@ export function binds(a: Act, to: PersonId[], common: Common, c: C): Out {
   const out = nothing(c), offer = isFact(a.about) ? c.s.facts[a.about] : undefined;
   // This is how the leader says yes: a promise about the fact of the offer.
   if (a.verb === 'promise' && offer?.kind === 'asked' && offer.act && offer.by && to.includes(offer.by)) {
-    const both = bindsBoth(offer.act, a.by, offer.id, c, { ...common, charges: common.charges }, a);
+    const both = bindsBoth(offer.act, a.by, offer.id, c, common, a);
     if (both.facts.length > 0) return both;
   }
   const kind = a.verb === 'swear' ? 'oath' : a.verb === 'threaten' ? 'threat' : 'promise';
@@ -57,23 +58,25 @@ export function bindsBoth(a: Act, who: PersonId, asked: FactId | null, c: C, com
   if (a.give.some((g) => isSo(g, now(c.s), c.s) !== true)) put({ kind: 'promise', by: a.by, to: [who], words: a, due: date }, { charges: [] });
   return out;
 }
-/** Whoever says that something is so will be held to it, true or not. */
-export function forecast(a: Act, to: PersonId[], common: Common, c: C): Out {
-  const out = nothing(c), date = dateIn(a);
-  if (!a.claims || to.length === 0) return out;
+/** Whoever says that something is so will be held to it, true or not. The fact is what was said, so there is no other. */
+export function foretells(a: Act, to: PersonId[], c: C, out: Out): void {
+  const date = dateIn(a);
+  if (!a.claims || to.length === 0) return;
   const v = write(c, { kind: 'forecast', by: a.by, to, words: { ...a, give: [a.claims] }, heard: a.before.filter((x) => x !== a.by), due: date === null ? now(c.s) + SOMEDAY : date + WAITS });
-  out.facts.push(made(v, { ...common, charges: [] }, null));
   out.dues.push(...dated(v));
-  return out;
 }
 
 // ------------------------------------------------------------------ keeping and breaking
 
-export function madeBy(v: Vow, s: S): Extract<Fact, { kind: 'vow.made' }> | null {
+/** When it was made. The deal's vows carry other names. */
+const minuteOf = (v: Vow): Minute | null => { const at = /^v:(\d+)-\d+$/.exec(v.id); return at ? Number(at[1]) : null; };
+/** The fact in which somebody gave their word, or said that something is so. */
+export function madeBy(v: Vow, s: S): Fact | null {
+  const at = minuteOf(v);
   let looked = 0;
   for (const f of about(v.by, s)) {
-    if (f.kind === 'vow.made' && f.data.vow === v.id) return f;
-    if (++looked > 4000) break;
+    if (f.kind === 'vow.made' ? f.data.vow === v.id : v.kind === 'forecast' && f.kind === 'said' && f.at === at && f.data.claims !== null) return f;
+    if ((at !== null && f.at < at) || ++looked > 4000) break;
   }
   return null;
 }

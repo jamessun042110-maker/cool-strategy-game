@@ -5,5 +5,6 @@
   {"id": "court.talkTries", "value": 6, "min": 1, "max": 12, "unit": "times", "why": "How often a place that only guesses listens for a second voice."},
   {"id": "court.ridersOfHead", "value": 4, "min": 2, "max": 8, "unit": "riders", "why": "Free letters were the best way to hold a realm in every trial, so letters need riders."},
   {"id": "court.reportMost", "value": 6, "min": 2, "max": 12, "unit": "facts", "why": "What one rider can be told to say."},
-  {"id": "court.keepHeard", "value": 60, "min": 40, "max": 120, "unit": "facts", "why": "What somebody still has in mind. At twice as many the oldest go."}
+  {"id": "court.keepHeard", "value": 60, "min": 40, "max": 120, "unit": "facts", "why": "What somebody still has in mind. At twice as many the oldest go."},
+  {"id": "court.birthsPerMille", "value": 220, "min": 80, "max": 350, "unit": "per thousand couples a year", "why": "About seven children a year are born in the houses that matter, so there is somebody to follow in twenty years."}
 ]
