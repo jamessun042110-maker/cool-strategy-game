@@ -51,11 +51,11 @@ All colours live in `packages/cloth/palette.json`. Contrast uses the WCAG formul
 | Sky | `#8DB9C9` | 6.45 | 5.54 | 6.06 | 6.66 | 8.38 | **text**, rivers |
 | Saffron | `#E0A62E` | 6.29 | 5.40 | 5.91 | 6.49 | 8.17 | **text**, you |
 | Shell | `#F0C4AE` | 8.60 | 7.38 | 8.08 | 8.87 | 11.17 | ruler |
-| Willow | `#C6DB86` | 9.03 | 7.75 | 8.49 | 9.32 | 11.73 | ruler |
-| Mallow | `#AE88C8` | 4.66 | 4.00 | 4.38 | 4.80 | 6.05 | ruler |
+| Willow | `#B5B37F` | 6.32 | 5.43 | 5.94 | 6.52 | 8.22 | ruler |
+| Mallow | `#A78DB0` | 4.61 | 3.95 | 4.33 | 4.75 | 5.99 | ruler |
 | Verdigris | `#549788` | 4.01 | 3.44 | 3.77 | 4.13 | 5.21 | ruler |
 | Clay | `#A98268` | 3.96 | 3.39 | 3.72 | 4.08 | 5.14 | ruler |
-| Leaf | `#8FA956` | 5.19 | 4.45 | 4.88 | 5.36 | 6.74 | fields, woods |
+| Leaf | `#8B9664` | 4.32 | 3.71 | 4.06 | 4.46 | 5.62 | fields, woods |
 | Rose | `#D9795D` | 4.45 | 3.82 | 4.18 | 4.59 | 5.79 | roofs, blood |
 | Deep woad | `#2C5872` | 1.79 | 1.53 | 1.68 | 1.84 | 2.32 | filling for sea |
 
@@ -63,7 +63,7 @@ All colours live in `packages/cloth/palette.json`. Contrast uses the WCAG formul
 - **Text on cloth or oak is bone, sky or saffron.** Shell and willow pass but belong to rulers. The other six fail 4.5 on at least one ground.
 - **A name lies on bare cloth,** or in bone on the sea (5.78). Bone on saffron is only 1.64. Anything sewn on a patch is outlined in ink (7.89 on saffron).
 - **Reading matter** is birch `#D8D5CC` with ink `#211A17` (11.68), ox-red (9.31), deep woad (5.21) or grey `#5E5650` (4.90).
-- The ruler threads and saffron stay at least 13.7 apart in normal, red-blind and green-blind sight (CIE 1976, computed). Leaf and rose fall to 3.0, so roofs and fields must differ in shape.
+- The ruler threads and saffron stay at least 13.7 apart in normal, red-blind and green-blind sight (CIE 1976, computed). Leaf and rose fall to 4.4, and sky and mallow to 9.1, so roofs, fields, rivers and a mallow holding must differ in shape as well.
 - **Colour never works alone.** Every ruler has a house mark in bone at the edge of each holding: bar, ring, fork, two dots, ladder, hook, cross-stitch, comb, arrowhead, split ring.
 - Skin: `#F0CDB4 #DDAE8C #C98F66 #B47A52 #A0694A #8C5A40 #7D4E38`. The darkest reaches 2.55 on oak, so faces are outlined in their own light shade (4.97 for the darkest). Hair: `#2A211E #5A3A28 #9A4F2C #CFA765 #A9A59B #E4DED2`, dark hair rimmed with `#756860` (3.30).
 - Two functions may compute a colour. `shade()` mixes in 35 per cent soot `#120E0D` for a dark stroke or 30 per cent cream `#FFF6E2` for a light one. `fade()` mixes in the ground.
@@ -268,14 +268,7 @@ The letter is the one the line was written for. By the ear in people.md, section
 
 **Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of. If two give the same answer, the row is rewritten.
 
-| People | Names | Manners and dress | Funny; rude | They argue whether |
-|---|---|---|---|---|
-| **River Towns**, settled | two beats, *-et -ke -oc*: Teske, Bannet | feed you, then ask. In place of a complaint they leave an unmarked loaf on your step. *Somebody* is you, *nobody* is me. Felt hood, belted coat, apron even on judges | weighing a gift; refusing bread | whoever feeds a stranger answers for what the stranger does |
-| **Salt Houses**, settled coast | three beats, *z* and *l*: Luzeme. The house comes first: Anchor Luzeme | the house speaks, and *I* is for grief. The boat is the roof in winter. Coat of old sails, mended in any colour, a knot in the cord for every voyage | inland people talking about weather; asking who has not come back | the orders of a captain who is not back still stand |
-| **Immery**, settled hills | doubled consonants, *-er -ar -el*: Ossimer, Ennavar | the case first, then who they are. Whoever did wrong builds a wall, and the hills are all walls. Mantle, a stripe for each wall | a town wall that nobody will say whose fault it was; taking a stone out of a wall | the dead can still lose a case, because then somebody else carries the stones |
-| **Walkers**, herds | one hard beat, then the parent's: Drusk of Tave, Skenn of Semma. Their *camps* have sentence names: Nearly There, Asks Twice | talk walking, sitting is serious. On their own backs they carry something for somebody farther on. Layers, back-cloth, felt boots | people who cannot tell their own beasts apart; walking behind somebody without speaking | a well belongs to whoever dug it |
-| **Low Boats**, marsh and river mouths | one beat and the boat: Woth of the Borrowed Oar | shout the cargo, then greet. Whoever has the pole has the say, and it passes at each high water. Oiled cape, bare feet | somebody who has the say for years; stepping over a net | a boat can be sold with its name |
-| **Twice-Housed**, summer pasture and winter valley | two open beats: Kemmu, Ilvu | other laws in each house. Whoever has the say carries the one door up and down. Coat reversed with the season, a peg of the door at the throat | the same neighbours all year; winter business uphill | the dead belong uphill |
+River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
 
 **Customs** are `Usage` files. `Usage.rule` names a function in the `usages/` folder of the package that owns the hook: `tie` and `burden` are Land's, `call` War's, `vow` Court's, `decide` and `silence` Mind's. The first fifteen of forty follow, and [customs.md](../../content/world/customs.md) has them all. The five that also stand in [land-and-rivals.md](land-and-rivals.md), section 16, follow the effect given there. A people has at most one of the first three, and each party judges a vow by its own.
 

@@ -42,9 +42,9 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 
 **Dense and quiet.** When two dates that others have set lie within the next three days, when somebody has just come to your door, when an enemy is in sight or you march with men, and for three days after a loss, you decide watch by watch. A watch in which you want nothing passes. Otherwise you let time run, until something you named or until somebody interrupts.
 
-**One evening a week is your own,** in dense weeks and quiet ones: a supper, a visit or a lesson. You name the one person it is for when you ask them, and only an evening brings anybody nearer to you. Everybody else at the table is company. You can see people in any other watch as well, but then it is business. Seven days after an evening you have the next one, and evenings cannot be saved up. In quiet weeks the ordinary work of your post fills the days, so one visit uses up the week and is its evening. Going where something waits for you, or where you promised to be, costs a watch and no week. About fifteen people would like an evening every two months. They will not all get it.
+**One evening a week is your own,** in dense weeks and quiet ones: a supper, a visit or a lesson. You name the one person it is for when you ask them, and only an evening brings anybody nearer to you. Everybody else at the table is company. You can see people in any other watch as well, but then it is business. Seven days after an evening you have the next one, and evenings cannot be saved up. In quiet weeks the ordinary work of your post fills the days, so whatever takes a watch at home uses up the week, and a visit is its evening. Going where something waits for you, or keeping a promise somebody asked you for, costs a watch and no week. A visit that was all you promised is still a visit. About fifteen people would like an evening every two months. They will not all get it.
 
-**Nights.** A night has two watches. Work the second, and you sleep through the next morning. Work two nights running, and you fall asleep, and others decide what happens.
+**Nights.** A night has two watches. Work the second, and you sleep through the first part of the next day in which nothing is forced on you. Work two nights running, and you fall asleep, and others decide what happens.
 
 **The strip** shows dates, each with the name of whoever told you. Some people are bad with dates.
 
@@ -80,15 +80,15 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 | **H** | keeps the peace, feels early what is coming | when people there are ready. Borrows. Shames nobody. Tells you alone |
 
 - The **first** letter shows in public, in council, and with strangers. It is what everybody says about them.
-- The **second** shows at your table and on the road, once they are near to you: kin, people you have given two evenings, people you went through something hard with, people who have lived a season under your roof. So the same order comes back done in two ways, depending on whether you gave it in the hall or at supper.
+- The **second** shows at your table and on the road, once they are near to you: kin, people you have given two evenings, people you went through something hard with, people who have lived a season under your roof. With others it comes out once you are alone, from the second thing said. So the same order can come back done in two ways, depending on whether you gave it in the hall or at supper.
 - The **third** breaks out once or twice a year when something they want is in reach.
-- The **fourth** is what stays undone every time in a post they hold. D: nobody was named to finish it. C: they turned back at the first obstacle. N: nobody wrote it down. H: nobody told you who was hurt.
+- The **fourth** is what stays undone every time in any post they hold, unless their type makes up for it. D: nobody was named to finish it. C: they turned back at the first obstacle. N: nobody wrote it down. H: nobody told you who was hurt.
 
 **The three letters before the dash** are the type. It stands bare when somebody is worn out, and otherwise it shows over the years, in four lines. These are the four empty lines of your notebook, and they are all you need of it: **what wakes them, what feeds them, what wears them out, what they cannot bear.** Each is one of eight things:
 
 > force · comfort and food · open feeling · bonds between people · openings and choices · timing and foreboding · work and gain · rule and measure
 
-**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
+**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. A no with a reason stings and injures nobody. Whoever sees what they wanted go to somebody else is injured, unless you told them first, alone and why. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
 
 **How somebody answers.** Reasons for and against are added up, and each person's code makes one of each count double.
 
@@ -100,8 +100,9 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 | somebody they trust agrees | it hurts somebody they love |
 | others they watch will go along | they saw somebody punished for this |
 | they think well of you | they think ill of you |
+| | it puts what they want out of reach |
 
-When two sides face each other, whoever has half as many more people behind them gets a point. Two or more: they do it as you would. One: they do it their own way. Nought: they do what their post usually does, and if it is no part of their post they name what they would settle for. Below nought they refuse to your face if they have somewhere else to go or are brave, and otherwise they say yes and do little. **The strongest reason is always one that somebody can say aloud.** Ask why.
+When two sides face each other, whoever has half as many more people behind them gets a point. Two or more: they do it as you would. One: they do it their own way. Nought: they do it if it is everyday work of their post or a short errand, they answer if it is only a question, and otherwise they name what they would settle for. Below nought they refuse to your face if they have somewhere else to go or are brave, and otherwise they say yes and do little. **The strongest reason is always one that somebody can say aloud.** Ask why.
 
 **What wears people out.** Posts that do not suit them, bad neighbours at table, and hard deeds add up to *load*, 0 to 10. To 3 nothing shows. From 4 they flare, and are often brilliant for a month. From 7 the manners are gone, and you have the bare type, whom you did not hire. At 10 they stop. So the ablest person in every post for ever is a losing plan.
 
@@ -125,7 +126,7 @@ When two sides face each other, whoever has half as many more people behind them
 | **Office** | its people hold posts from your own hand, and are paid | the pay stops, or the post goes to a stranger. Takes seven years to grow strong |
 | **Name** | you did two great things for their people, god or cause within three years | you lose a field, or somebody carries the name better |
 
-A strong tie counts two. One that is only half there is *thin* and counts one: soldiers five days off, help that is more than a year old, an oath under which you owe nothing new, a post held for three years, one great deed. Each person's code makes one kind count double. **Burdens** take off one each: you took more than custom allows, an injury was never mended, their old lord is alive and free, your men stayed too long. Holder and voice each do this sum.
+A strong tie counts two. One that is only half there is *thin* and counts one: soldiers five days off, help that is more than a year old, an oath under which you owe nothing new, a post held for three years, one great deed. Each person's code makes one kind count double. **Burdens** take off one each: you took more than custom allows, their old lord is alive and free, your men stayed too long. An injury that was never mended takes off two. Holder and voice each do this sum.
 
 - Both at least 1: the place answers in full.
 - One or both at 0: it sends less and comes short when you call.
@@ -144,7 +145,7 @@ Past about seven places you will rarely be where you are needed. Then you need d
 
 Everybody of weight is trying to bring something about. That is an **affair**: a wish, the ways they might try, the earliest day. It shows a small sign a few days before each step. Nobody writes what happens next. Affairs collide because people wait until you are busy, and because harvest, tolls, marriages and wars share the same few months.
 
-When a step needs you, it is a **demand**. It opens when the news reaches you, and whoever brings it says until when. If somebody only asks, that is one to six days. If somebody has begun to act, it is over four to eight hours after you could have been there. You were in time if you had begun to talk with them, or to look at the thing, before it closed. Two or three times a year, four to seven of them fall into the same few days, on top of your own plans. A good crowd of this kind threatens a place, a person and a promise, and you can save two.
+When a step needs you, it is a **demand**. It opens when the news reaches you, and whoever brings it says until when. If somebody only asks, that is one to six days, and longer if it came by letter. If somebody has begun to act, it is over four to eight hours after you could have been there. You were in time if you had begun to talk with them, or to look at the thing, before it closed. Two or three times a year, four to seven of them fall into the same few days, on top of your own plans. A good crowd of this kind threatens a place, a person and a promise, and you can save two.
 
 **What you left alone** is kept. Somebody waited for you. A word with a reason softens it. A second silence in the same year is an injury.
 
@@ -220,4 +221,4 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 | The cut, end of month 7, after everybody has eaten | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away the whole of that month, and 15 for each away the whole of month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver in month 8 if you still stand under Ennavar |
 | Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in ten of those leaves. A second month running, one in twenty of those dies out as well, and two of the dead have names |
 
-One silver buys four sacks, when there is somebody to sell them. A third of your 420 hands are free for work, except in months 1 and 7. A gate that locks takes 30 of them for a month and 20 silver, a granary 400 and 40, a bank round the town 1,000 and none. Up to 40 hands you may send with an order. For more you call: a third of the hands come, half if the town would do it as you would.
+One silver buys four sacks, when there is somebody to sell them. A third of your 420 hands are free for work, except in months 1 and 7. A gate that locks takes 30 of them for a month and 20 silver, a granary 400 and 40, a bank round the town 1,000 and none. Up to 40 hands you may send with an order. For more you call: a third of a place's hands come, half if it would do it as you would, a sixth if it comes short.

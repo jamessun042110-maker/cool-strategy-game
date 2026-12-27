@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { openFace, portrait, someone } from '../src/index.ts';
+import { BROW, CROWN, glance, openFace, portrait, someone } from '../src/index.ts';
 import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
@@ -26,7 +26,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
   let ms = 0, n = 0;
   cells.forEach((cell, i) => {
-    const t = performance.now(), work = portrait(cell.face, { w, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }) });
+    const t = performance.now(), work = portrait(cell.face, { w, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(ask.has('thick') && { sewn: 'thick' }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
     if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, w / 2, h + 18); }
@@ -36,6 +36,9 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
     g.restore();
     ms += performance.now() - t; n += work.stitches.length;
   });
+  // `glance=6-5`: as if the player pointed at the sixth, who looks at the fifth.
+  const [who, whom] = (ask.get('glance') ?? '').split('-').map(Number);
+  if (who && whom) draw(g, glance([(who - 1 + BROW[0]) * w, h * BROW[1]], [(whom - 1 + CROWN[0]) * w, h * CROWN[1]], 'bench'));
   document.title = `${cells.length} faces, ${Math.round(ms / cells.length)} ms and ${Math.round(n / cells.length)} stitches each`;
 }
 
@@ -43,6 +46,7 @@ const POSES: Bearing['pose'][] = ['still', 'leaning-in', 'eyes-shut', 'looking-a
 const HABITS: NonNullable<Bearing['habit']>[] = ['square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'];
 const row = (at: (i: number) => { look: number | null; bearing: Bearing }): Cell[] => Array.from({ length: 7 }, (_, i) => { const { look, bearing } = at(i); return { face: face(from + i * 5 + 3, { bearing }), look }; });
 
+if (page === 'idle') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from * 14 + i), note: `${i}` })), 7);
 if (page === 'folk') sheet(Array.from({ length: 24 }, (_, i) => ({ face: face(from + i) })), 8);
 if (page === 'heads') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from + i, { age: 30, they: ask.get('they') === 'she' ? 'she' : 'he' }) })), 7);
 // Every head in the skins one asks for. Nobody may look like a mockery of anybody.

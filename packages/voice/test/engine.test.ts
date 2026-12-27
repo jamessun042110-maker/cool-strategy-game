@@ -3,7 +3,7 @@ import { content } from '@holds/contracts/content';
 import { make } from '@holds/voice';
 import type { Fact, Said, VoiceLine } from '@holds/contracts';
 import { relations, wider } from '../src/lines.ts';
-import { DAY, NOW, act, ctx, fact, heard, kit, line, reason, world } from './cast.ts';
+import { DAY, NOW, act, ctx, fact, heard, kit, line, people, reason, world } from './cast.ts';
 
 /** The words for deeds and days are real, the lines are made up here. */
 const WORDS = content.lines.filter((l) => /^(?:phrase|deed|thing|kin|work)\./.test(l.key));
@@ -95,6 +95,26 @@ describe('from a fact to a line', () => {
   });
 });
 
+describe('what is said besides', () => {
+  it('keeps the words of the leader, whole, and not what somebody tells of them', () => {
+    const order = fact('f:order', 'order.given', 'p:you', { act: act('p:you', 'order', { to: ['p:teske'], say: { aim: 'open', about: 'l:eel-weir/gate', at: null, by: null, means: { stock: {}, bands: [], people: [] } } as never }) });
+    const mine = (more = {}) => when([order], content.lines.filter((l) => l.key.startsWith('phrase.')), more);
+    expect(mine().see).toEqual([{ who: 'p:you', text: 'Teske, open the gate.', key: 'own', fact: 'f:order', at: NOW }]);
+    expect(mine({ from: 'p:hesk' }).said.filter((x) => x.who === 'p:you')).toEqual([]);
+    expect(when([{ ...order, act: { ...order.act!, verb: 'go' } } as Fact], []).said).toEqual([]);
+  });
+  it('lets somebody in the council notice once how it is with them', () => {
+    const council = (n: number) => {
+      const s = world(refusal(), refusal({ id: 'f:again' })), k = kit([...WORDS, line('answer.refuses', 'No.'), line('answer.refuses', 'Not me.'), line('room.closure.high', 'That is settled, then.')]), voice = make(k);
+      (s.slices.affairs as { meeting: unknown }).meeting = { venue: 'hall', who: ['p:you', ...people.slice(0, n)] };
+      for (const f of ['f:no', 'f:again'] as const) voice.system.news!('p:you', heard(f), ctx(k, s));
+      return s.slices.voice.said.map((x) => [x.who === 'p:teske', x.key.split('#')[0]]);
+    };
+    expect(council(6)).toEqual([[true, 'answer.refuses'], [false, 'room.closure.high'], [true, 'answer.refuses']]);
+    expect(council(4)).toEqual([[true, 'answer.refuses'], [true, 'answer.refuses']]);
+  });
+});
+
 describe('which line', () => {
   const say = (lines: VoiceLine[], load = 0) => when([oath, refusal()], lines, { load }).text[0];
   it('prefers what fits this person, and never a line whose condition does not hold', () => {
@@ -151,6 +171,7 @@ describe('where a line is looked for when nobody has written one for this', () =
     expect(wider('because.owed.R4')).toEqual(['because.owed.R4', 'because.owed.R', 'because.owed']);
     expect(wider('sentence.F5.bad')).toEqual(['sentence.F5.bad', 'sentence.F.bad', 'sentence.bad']);
     expect(wider('answer.refuses.open')).toEqual(['answer.refuses.open', 'answer.refuses']);
+    expect(wider('answer.as-you-would.ask')).toEqual(['answer.as-you-would.ask']);
   });
   it('ends at a line for any news, because news has to be told', () => {
     expect(wider('tell.vow.broken')).toEqual(['tell.vow.broken', 'tell.vow', 'tell.any']);
