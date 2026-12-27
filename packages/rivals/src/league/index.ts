@@ -3,7 +3,7 @@ import type { Json } from '@holds/contracts';
 import { join, nothing, type Half } from '../half.ts';
 import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoClaims } from './claims.ts';
 import { onDue, onFact, onNews } from './course.ts';
-import { begin, bounds, died, funeral, grown, heard, keeps, remembered, spoken, year } from './heirs.ts';
+import { begin, bounds, died, funeral, grown, heard, keeps, remembered, spoken, walks, year } from './heirs.ts';
 
 export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
@@ -19,6 +19,7 @@ export const league: Half = {
       case 'heir.funeral': return funeral(as(d.data), c);
       case 'heir.grown': return grown(as(d.data), c);
       case 'heir.bounds': return bounds(as<{ of: `w:${string}` }>(d.data).of, c);
+      case 'heir.walk': return walks(as(d.data), c);
       case 'claim.think': return whoClaims(as(d.data), c);
       case 'claim.say': return arrives(as(d.data), c);
       case 'claim.settle': return settle(as(d.data), c);

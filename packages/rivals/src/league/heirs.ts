@@ -6,7 +6,7 @@ import { besideTheHeir } from '../../usages/year-of-two.ts';
 import { base, DAY, due, join, MONTH, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
 import { divided, flight, ride } from './claims.ts';
 import { could, CUSTOMS, customOf, eldest, follows, keyOf, type Custom, type Follows } from './customs.ts';
-import { age, byAge, children, chosen, council, GROWN, has, house, isFree, isGrown, lastNamed, partner, realm, unwalked, waits, wanders, wardOf, type Ward } from './house.ts';
+import { age, byAge, children, chosen, council, GROWN, has, house, isFree, isGrown, lastNamed, partner, realm, unseen, unwalked, waits, wanders, wardOf, type Ward } from './house.ts';
 import { alive, because, days, made, may, present } from './words.ts';
 
 export const FUNERAL = 10;
@@ -144,7 +144,7 @@ export function funeral(x: Grave, c: C): Out {
   const carry = bier ? bearers(here, found.heir, house(c, x.after), Object.values(c.mine.powers).flatMap((p) => (p.head && p.id !== w.id ? [{ who: p.head, days: days(c, p.seat, w.seat) }] : []))) : [];
   const beside = has(c, w, 'year-of-two') ? besideTheHeir(partner(c, x.after), byAge(c, c.ask.court.under(w.seat, c.s)).filter((p) => isGrown(c, p)), found.heir) : null;
   const out = named(c, w, x.after, found.heir, found.child, [...(beside ? [beside] : []), ...carry], found.rests ?? x.news);
-  const bounds = has(c, w, 'walks-bounds') ? [due('heir.bounds', c.s.slices.time.now + BOUNDS * DAY, { of: w.id })] : [];
+  const bounds = has(c, w, 'walks-bounds') ? [due('heir.bounds', c.s.slices.time.now + BOUNDS * DAY, { of: w.id }), due('heir.walk', c.s.slices.time.now + 15 * DAY, { of: w.id, head: found.heir })] : [];
   const think = due('claim.think', c.s.slices.time.now + 2 * DAY, json({ of: w.id, after: x.after, also: [] }));
   return join(c, [{ ...out, dues: [...out.dues, ...bounds, think] }, found.parts.length > 0 ? divided(c, w, found.parts, x.news) : undefined]);
 }
@@ -179,6 +179,16 @@ export function grown(x: Ward, c: C): Out {
   const { does } = c.ask.mind.decide(x.guard, { by: x.child, verb: 'ask', to: [x.guard], venue: 'hall', at: w.seat, before: [], about: w.id, say: null, give: [], want: [{ that: 'holds', who: x.child, what: w.id }], until: null, cause: [x.fact] }, c.s);
   if (does !== 'refuses' && does !== 'leaves') { w.council.push(x.guard); return named(c, w, x.guard, x.child, null, [x.guard], x.fact); }
   return { ...nothing(c), dues: [due('claim.think', now + DAY, json({ of: w.id, after: null, also: [x.child] })), due('heir.grown', now + YEAR, json(x))] };
+}
+/** Where it is the custom, a new ruler goes round and shows their face, the nearest place first. The player goes by themselves, or does not. */
+export function walks(x: { of: PowerId; head: PersonId }, c: C): Out {
+  const w = c.mine.powers[x.of], last = w && lastNamed(c, w), { now, bodies } = c.s.slices.time, body = bodies[x.head];
+  if (!w || w.head !== x.head || x.head === c.s.slices.court.leader || !last || now >= last.at + BOUNDS * DAY) return nothing(c);
+  const again = { ...nothing(c), dues: [due('heir.walk', now + 5 * DAY, { ...x })] };
+  if (!body || !alive(c, x.head) || body.doing || typeof body.at !== 'string') return again;
+  const here = base(body.at), left = unseen(c, w, last).map((at) => ({ at, n: days(c, here, at) })).sort((a, b) => a.n - b.n || (a.at < b.at ? -1 : 1))[0]?.at;
+  if (left) return { ...again, acts: [ride(x.head, left, last.id)] };
+  return here === w.seat ? nothing(c) : { ...nothing(c), acts: [ride(x.head, w.seat, last.id)] };
 }
 /** A year after the naming. */
 export function bounds(of: PowerId, c: C): Out {
