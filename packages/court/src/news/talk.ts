@@ -55,7 +55,8 @@ export function arrives(l: Leg, c: C, n: Numbers): Out {
   // Nothing gets through a ring of tents. It waits outside until they have gone.
   if (c.s.slices.war.sieges.some((x) => base(x.at) === l.at)) return { ...out, dues: [due('arrive.talk', now(c.s) + n.talkAgain * DAY, leg(l))] };
   // If nobody with a name was at the last stop, the one before that still counts, and in the end whoever was there when it happened.
-  const from = teller(l.from, f.id, c.s) ?? (f.where ? teller(base(f.where), f.id, c.s) : null) ?? f.by ?? f.seenBy[0] ?? null;
+  const wasThere = [f.by, ...f.seenBy].find((x): x is PersonId => { const h = x && lastHeard(x, f.id, c.s); return !!h && h.at <= f.at; });
+  const from = teller(l.from, f.id, c.s) ?? (f.where ? teller(base(f.where), f.id, c.s) : null) ?? wasThere ?? null;
   if (!from) return out;
   const there = present(l.at, c.s).filter((x) => ofWeight(x, c.s) || f.who.includes(x)), first = ears(c, [p.voice, p.holder, ...there].filter((x): x is PersonId => x !== null && there.includes(x)), l.at)[0];
   if (!first) return out;

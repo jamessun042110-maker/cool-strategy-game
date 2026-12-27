@@ -40,13 +40,13 @@ export function makes(w: Wanted, c: C): Person {
   for (const k of w.kin ?? []) related(w.id, k.who, k.as, c);
   return p;
 }
-/** Nobody alive has it. If a people has run out of names, the living share. */
+/** Nobody alive has it. If a people has run out of names, it is one that only children and in-laws elsewhere have. */
 function nameFor(id: PersonId, of: PeopleId, c: C): string {
-  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>();
+  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>(), known = new Set<string>();
   if (names.length === 0) return id.slice(2);
-  for (const x in c.mine.people) { const p = c.mine.people[x as PersonId]!; if (p.dead === null) taken.add(p.name); }
-  const free = names.filter((x) => !taken.has(x));
-  return c.dice.pick(free.length > 0 ? free : names, 'name', id);
+  for (const x in c.mine.people) { const p = c.mine.people[x as PersonId]!; if (p.dead !== null) continue; taken.add(p.name); if (!/^p:(child|mate|born)-/.test(x)) known.add(p.name); }
+  const free = names.filter((x) => !taken.has(x)), shared = names.filter((x) => !known.has(x));
+  return c.dice.pick(free.length > 0 ? free : shared.length > 0 ? shared : names, 'name', id);
 }
 
 /** Where somebody's nature was made, by what they do and where. */

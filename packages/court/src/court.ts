@@ -1,6 +1,6 @@
 /** Court: people, posts, what is said and promised, and the news of all that as it goes from one to the next. */
 import type { Act, CourtApi, Fact, FactId, Kit, PersonId, PlaceId, Post, System, Vow, VowId } from '@holds/contracts';
-import { add, alive, base, type C, DAY, due, isPerson, leaderOf, nothing, now, once, type Out, ownPower, placeOf, postsOf, powerOf, seatOf, YEAR } from './look.ts';
+import { add, alive, base, type C, DAY, due, isPerson, leaderOf, nothing, now, once, type Out, ownPower, placeOf, postsOf, powerOf, seatOf } from './look.ts';
 import { numbers } from './numbers.ts';
 import { lastHeard } from './news/heard.ts';
 import { again, arrives, legOf, setsOff } from './news/talk.ts';
@@ -13,7 +13,7 @@ import { brings, comesBack, fetches, governs, learns, over, sendsWord, speaksFor
 import { asked, families, household, surety } from './deal/people.ts';
 import { posts } from './deal/posts.ts';
 import { begins, step } from './deal/candidates.ts';
-import { childBorn, dies, fallsIll, fosters, takesTheSeat, turns, weds, yearBegins } from './life/house.ts';
+import { asksInMarriage, childBorn, dies, fallsIll, fosters, takesTheSeat, turns, weds, yearBegins } from './life/house.ts';
 import { related } from './life/person.ts';
 import { face } from './show/face.ts';
 import { see } from './show/see.ts';
@@ -74,6 +74,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
         case 'body.ill': return fallsIll(d.data as PersonId, c);
         case 'body.turn': return turns((d.data as { who: PersonId }).who, c);
         case 'body.child': { const { mother, father } = d.data as { mother: PersonId; father: PersonId }; return childBorn(mother, father, c); }
+        case 'life.asks': return asksInMarriage(d.data as PersonId, c);
         default: return d.what.startsWith('candidates.') ? step(d.what, d.data, c) : nothing(c);
       }
     },
@@ -153,4 +154,3 @@ function records(f: Fact, c: C, out: Out): void {
     default:
   }
 }
-export { YEAR };

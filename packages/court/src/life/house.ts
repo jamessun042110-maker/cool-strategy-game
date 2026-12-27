@@ -103,11 +103,32 @@ export function yearBegins(c: C, n: Numbers): Out {
     if (p.dead !== null || p.id === leaderOf(c.s)) continue;
     if (c.dice.chance(ILL.find(([upTo]) => age < upTo)![1], 'ill', id, key)) out.dues.push(due('body.ill', t + c.dice.int(1, 359, 'ill-day', id, key) * DAY + 8 * 60, p.id));
     const mate = p.sex === 'f' && age >= 18 && age < 42 ? spouseOf(p, c) : null;
-    if (!mate || (!ofWeight(p.id, c.s) && !ofWeight(mate, c.s)) || c.mine.people[mate]!.home !== p.home || p.kin.filter((k) => k.as === 'child' && alive(k.who, c.s)).length >= CHILDREN) continue;
+    if (!mate || c.mine.people[mate]!.home !== p.home || p.kin.filter((k) => k.as === 'child' && alive(k.who, c.s)).length >= CHILDREN) continue;
     if (c.dice.chance(n.birthsPerMille, 'child', id, key)) out.dues.push(due('body.child', t + c.dice.int(1, 359, 'child-day', id, key) * DAY + 5 * 60, { mother: p.id, father: mate }));
   }
+  for (const id in c.mine.people) { const day = seeks(c.mine.people[id as PersonId]!, String(year), c); if (day !== null) out.dues.push(due('life.asks', t + day * DAY + 17 * 60, id)); }
   prune(c);
   out.dues.push(due('year.begins', (year + 1) * YEAR));
+  return out;
+}
+/** Whoever is grown and alone may look for somebody. Rulers and their children have others who think about that. */
+function seeks(p: Person, year: string, c: C): Int | null {
+  const age = ageOf(p, now(c.s));
+  if (p.dead !== null || p.id === leaderOf(c.s) || age < 18 || age >= 45 || spouseOf(p, c) !== null || headOf(p.id, c.s) || p.kin.some((k) => k.as === 'parent' && headOf(k.who, c.s))) return null;
+  return c.dice.chance(250, 'seeks', p.id, year) ? c.dice.int(1, 359, 'seeks-day', p.id, year) : null;
+}
+/** They ask somebody of their own place, or of one next to it, who is alone too. That person can say no. */
+export function asksInMarriage(who: PersonId, c: C): Out {
+  const out = nothing(c), p = c.mine.people[who], at = placeOf(who, c.s);
+  if (!p || at === null || p.dead !== null) return out;
+  const near = new Set([at, ...c.s.slices.land.roads.flatMap((r) => (r.a === at ? [r.b] : r.b === at ? [r.a] : []))]), found: PersonId[] = [];
+  for (const id in c.mine.people) {
+    const x = c.mine.people[id as PersonId]!, there = placeOf(x.id, c.s);
+    if (x.sex !== p.sex && there !== null && near.has(there) && x.id !== leaderOf(c.s) && !headOf(x.id, c.s) && Math.abs(x.born - p.born) <= 12 * YEAR && mayMarry(who, x.id, c)) found.push(x.id);
+  }
+  if (found.length === 0) return out;
+  const to = c.dice.pick(found.sort(), 'asks', who, String(now(c.s))), here = placeOf(to, c.s) === at;
+  out.acts.push({ by: who, verb: 'offer', to: [to], venue: here ? 'table' : 'letter', at, before: [], about: null, say: null, give: [{ that: 'marries', who, what: to }], want: [{ that: 'marries', who: to, what: who }], until: null, cause: [] });
   return out;
 }
 /** What was said three years ago and is settled, nobody points to any more. */

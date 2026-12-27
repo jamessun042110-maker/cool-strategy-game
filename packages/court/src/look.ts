@@ -98,6 +98,15 @@ export function ofWeight(who: PersonId, s: S): boolean {
   for (const id in rivals.powers) { const w = rivals.powers[id as PowerId]!; if (w.head === who || w.heir === who || w.council.includes(who)) return true; }
   return false;
 }
+/** Everybody of weight at once, for whoever asks about many. */
+export function weighty(s: S): Set<PersonId> {
+  const { court, rivals, land, war } = s.slices, all: (PersonId | null)[] = [court.leader, court.doorkeeper, ...court.seats];
+  for (const id in court.posts) all.push(court.posts[id as Post['id']]!.who);
+  for (const id in land.places) { const p = land.places[id as PlaceId]!; all.push(p.holder, p.voice); }
+  for (const id in war.bands) all.push(war.bands[id as `b:${string}`]!.captain);
+  for (const id in rivals.powers) { const w = rivals.powers[id as PowerId]!; all.push(w.head, w.heir, ...w.council); }
+  return new Set(all.filter(some));
+}
 /** Whoever serves somebody says what that person would like to hear said. */
 export function serves(who: PersonId, whom: PersonId, s: S): boolean {
   if (who === whom) return true;

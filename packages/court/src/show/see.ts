@@ -1,6 +1,6 @@
 /** What one person can see of all this: themselves, who sits round the map, whom they know and where they think these people are, what was sworn, and names. */
-import type { Claim, Content, KnownPerson, Minute, PersonId, PlaceId, Ref, View, Vow } from '@holds/contracts';
-import { about, alive, base, byId, type C, headOf, isPlace, leaderOf, now, ofWeight, placeOf, postsOf, type S, seatOf, YEAR } from '../look.ts';
+import type { Claim, KnownPerson, Minute, PersonId, PlaceId, Ref, View, Vow } from '@holds/contracts';
+import { about, base, byId, type C, isPlace, leaderOf, now, placeOf, type S, seatOf, weighty, YEAR } from '../look.ts';
 import { lastHeard } from '../news/heard.ts';
 import { outNow, ridersOf } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
@@ -32,6 +32,7 @@ function whereabouts(who: PersonId, other: PersonId, s: S): Claim<PlaceId> {
 }
 /** What this person knows of a vow. Nobody is told by the screen that a word was broken. */
 function claimed(v: Vow, who: PersonId, s: S): Claim<Vow['state']> {
+  if (v.state === 'open') return { value: 'open', saidBy: null, asOf: now(s), how: 'saw' };
   let looked = 0;
   for (const f of about(v.by, s)) {
     if (++looked > 300) break;
@@ -46,22 +47,24 @@ function claimed(v: Vow, who: PersonId, s: S): Claim<Vow['state']> {
 export function see(who: PersonId, c: C, n: Numbers): Partial<Pick<View, 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders'>> {
   const s = c.s, t = now(s), me = who === leaderOf(s), here = placeOf(who, s), roof = seatOf(who, s), seen = (x: PersonId): KnownPerson['who'] => face(x, who, 'hall', s, c.ask, c.content);
   const text = (key: string, at: Minute = t): string => c.ask.voice.text({ at, who: null, key, slots: {}, fact: null, because: null }, s);
-  const { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {};
+  const weight = weighty(s), { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>(), said = new Map<string, string>();
+  for (const id in posts) { const p = posts[id as `j:${string}`]!; if (p.who && !job.has(p.who)) job.set(p.who, p.job); }
+  /** The same words for the same key, so they are looked up once. */
+  const words = (key: string): string => { let x = said.get(key); if (x === undefined) said.set(key, x = text(key)); return x; };
   for (const id in people) {
     const p = people[id as PersonId]!;
     names[p.id] = p.name;
-    if (p.dead !== null || p.id === who || !(base(p.home) === roof || placeOf(p.id, s) === here || ofWeight(p.id, s))) continue;
-    const post = postsOf(p.id, s)[0];
-    known.push({ who: seen(p.id), at: whereabouts(who, p.id, s), post: post ? text(`post.${post.job}`) : null, heard: [] });
+    if (p.dead !== null || p.id === who || !(base(p.home) === roof || placeOf(p.id, s) === here || weight.has(p.id))) continue;
+    known.push({ who: seen(p.id), at: whereabouts(who, p.id, s), post: job.has(p.id) ? words(`post.${job.get(p.id)!}`) : null, heard: [] });
   }
   const { places } = s.slices.land, { powers } = s.slices.rivals, { bands } = s.slices.war;
   for (const id in places) names[id as PlaceId] = places[id as PlaceId]!.name;
   for (const id in powers) names[id as `w:${string}`] = powers[id as `w:${string}`]!.name;
   for (const id in bands) names[id as `b:${string}`] = people[bands[id as `b:${string}`]!.captain]?.name ?? id;
   for (const id in s.slices.affairs.spots) if (id.includes('/')) names[id as PlaceId] = text(`phrase.spot-name.${id.slice(id.indexOf('/') + 1)}`);
-  for (const id in posts) names[id as `j:${string}`] = text(`post.${posts[id as `j:${string}`]!.job}`);
+  for (const id in posts) names[id as `j:${string}`] = words(`post.${posts[id as `j:${string}`]!.job}`);
   for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = text(`post.seat-${i}`);
-  for (const h of c.mine.heard[who] ?? []) names[h.fact] = text(`tell.${s.facts[h.fact]?.kind ?? 'old'}`);
+  for (const h of c.mine.heard[who] ?? []) names[h.fact] = words(`tell.${s.facts[h.fact]?.kind ?? 'old'}`);
   for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = text(`phrase.name.${stock}`);
   const back = outNow(who, s);
   return {
@@ -69,8 +72,6 @@ export function see(who: PersonId, c: C, n: Numbers): Partial<Pick<View, 'me' | 
     table: me ? c.mine.seats.map((x) => (x && placeOf(x, s) === here && here !== null && (t >= YEAR || hasMet(who, x, s)) ? seen(x) : null)) : [null, null, null, null, null, null, null],
     people: known, names, riders: { free: Math.max(0, ridersOf(who, s, n) - back.length), back },
     vows: Object.values(c.mine.vows).filter((v) => (v.by === who || v.to.includes(who) || v.heard.includes(who)) && (v.state === 'open' || t - (v.due ?? madeBy(v, s)?.at ?? 0) < YEAR)).sort(byId)
-      .map((v) => ({ vow: { ...v, state: claimed(v, who, s).value }, state: claimed(v, who, s), text: text(`vow.${v.kind}`) })),
+      .map((v) => { const state = claimed(v, who, s); return { vow: { ...v, state: state.value }, state, text: text(`vow.${v.kind}`) }; }),
   };
 }
-export type { Content };
-export { alive, headOf };
