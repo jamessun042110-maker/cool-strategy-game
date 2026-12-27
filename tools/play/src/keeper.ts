@@ -439,7 +439,9 @@ export class Table {
     const same = nothing(c);
     // Pressing something gives it the focus, and that alone is no answer.
     const stays = now.focus?.n === before.focus?.n || now.focus?.n === pressed;
-    if (same && pressed !== undefined && stays && this.chooser === null && this.news.files.length + this.news.dialogs.length === 0) this.fault('dead-click', did);
+    // What is chosen already may stay as it is.
+    const chosen = this.controls(before).find((x) => x.n === pressed)?.is.some((x) => x === 'pressed' || x === 'open' || x === 'on');
+    if (same && pressed !== undefined && !chosen && stays && this.chooser === null && this.news.files.length + this.news.dialogs.length === 0) this.fault('dead-click', did);
     this.last = now;
     return [did, calm ? '' : 'The page is still moving after 30 seconds.', changed(c), same && now.focus ? focus(now) : ''].filter(Boolean).join('\n');
   }
