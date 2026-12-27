@@ -8,7 +8,7 @@ type C = Ctx<'court'>;
 type Made = NewFact<Emits['court']>;
 /** Four people keep your house, and the captain of the guard lives there too. */
 const HOUSE: [id: PersonId, job: string][] = [['p:doorkeeper', 'doorkeeper'], ['p:steward', 'steward'], ['p:boatmaster', 'factor'], ['p:priest', 'priest']];
-const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Harl', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Keth', 'Sunnet', 'Yessa'];
+const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Tibbroc', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Kolmet', 'Sunnet', 'Yessa'];
 const RIDERS = 4, KEPT = 60;
 /** What people talk about, wherever it comes from. Everything else is known to those who were there. */
 const TALK: readonly FactKind[] = [

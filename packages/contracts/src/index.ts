@@ -106,7 +106,7 @@ export interface Person {
   born: Minute;
   dead: Minute | null;
   home: PlaceId;
-  /** What the other one is to them: `{ who: 'p:morl', as: 'child' }` on Radda says that Morl is Radda's child. Both sides are written. For 'foster' the elder raises the younger. */
+  /** What the other one is to them: `{ who: 'p:tovik', as: 'child' }` on Radda says that Tovik is Radda's child. Both sides are written. For 'foster' the elder raises the younger. */
   kin: { who: PersonId; as: Kin }[];
   /** Dealt at birth from its own dice key. Never on a screen during a reign. Null only for the player's leader. */
   code: Code | null;
@@ -418,6 +418,7 @@ export interface FactData {
   'yielded': { to: PowerId; place: PlaceId | null };
   'league.made': { against: PowerId; vows: VowId[]; leads: PersonId; until: Minute };
   'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
+  /** `who` names whoever carried the dead one, where a custom asks for it. */
   'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
   'claim.made': { of: PowerId; as: PowerId };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
@@ -833,6 +834,7 @@ export interface Slices {
     standing: Standing[];
     meeting: Meeting | null;
     waiting: { who: PersonId; since: Minute; about: Ref }[];
+    /** Besides `/gate` and `/granary`, a custom may need one of its own: `/jar`, `/stones`, `/door`. Whoever builds the custom asks for it. */
     spots: Record<PlaceId, Spot>;
     /** What ended within the last year. Nobody begins the same kind twice in that time. */
     ended?: { kind: string; of: PersonId; at: Minute }[];
@@ -958,6 +960,8 @@ export interface CourtApi {
   post(who: PersonId, s: Readonly<State>): Post[];
   /** Somebody as `by` sees them there and now. */
   face(who: PersonId, by: PersonId, venue: Venue, s: Readonly<State>): Face;
+  /** Whether that word binds this person, who may be somebody's heir: customs differ. Missing until Court has it. Then ask `vow.by === who`. */
+  binds?(vow: VowId, who: PersonId, s: Readonly<State>): boolean;
 }
 /** What a screen may ask Voice to put into words. */
 export type PhrasePart = 'to' | 'aim' | Gap | 'give' | 'want' | 'claim' | 'until' | 'pose' | 'day';
@@ -1326,6 +1330,8 @@ export interface Content {
   placeNames: PlaceName[];
   stones: Stone[];
   knobs: Knob[];
+  omens?: Omen[];
+  nuisances?: Nuisance[];
 }
 
 export type Season = 'spring' | 'summer' | 'harvest' | 'winter';
@@ -1335,7 +1341,8 @@ export interface Way { verb: Verb; aim: Aim | null; to?: PersonId; about?: Ref }
 export interface AffairKind {
   id: string;
   who: Goal[];
-  wish: Goal;
+  /** Null: whatever they themselves want, their `want`. */
+  wish: Goal | null;
   ways: (Way & { needs: Goal[]; sign: LineKey })[];
   season: Season[] | null;
   weight: Int;
@@ -1417,6 +1424,10 @@ export interface PlaceName {
   /** Somebody smiles at it. At most one on a map, or one pair. */
   funny?: true;
 }
+/** Something odd that people argue about, and that means nothing by itself. `months`: 1 to 12. Null: at any time. Its lines stand under `omen.<id>`. */
+export interface Omen { id: string; where: 'place' | 'seat' | 'road' | 'river' | 'sky'; months: Int[] | null }
+/** Somebody who comes again and again and wants nothing the realm needs. `age`: from and to. `shows`: the endings of its line keys, in the order in which they come. */
+export interface Nuisance { id: string; they: 'he' | 'she'; age: [Int, Int]; shows: string[] }
 /** A rare event that conditions set loose, never a date. Tempo looks once a month whether `when` holds. */
 export interface Stone {
   id: string;
