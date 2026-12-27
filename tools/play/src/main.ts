@@ -19,6 +19,8 @@ const HELP = `./play open [--as name] [--size 1440x900] [--save file] [--still] 
 ./play click <number or "name">
                           clicks, and prints what changed. ./play click 400,300 clicks at a point of the picture
 ./play type "text"        types where the focus is
+./play type <number> "text"
+                          presses it first, and puts your words in place of what stood there
 ./play key <key> [times]  presses a key: Tab, Enter, Escape, ArrowDown, a, Shift+Tab
 ./play point <number or 400,300>
                           holds the mouse there without clicking

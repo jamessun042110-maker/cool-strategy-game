@@ -1,5 +1,5 @@
 {
-  "about": "Taste owns this file. Harbour's script reads words, patterns, paths and counts. People read looks, and the first twelve come first on purpose. 'result' is 'fail' (the gate refuses) or 'look' (the editor decides). Words match whole words in any case, with an s or without, also in ids and file names. Patterns are JavaScript regular expressions. 'share': the result applies only when more than that share of the lines matches. Before you argue with an entry, try your line: node /mnt/project-files/build/taste/try.mjs \"your line\". An entry that refuses a good line is a mistake of Taste's: say so. The test behind all of it: would a stranger who hears the line stop at the word?",
+  "about": "Taste owns this file. Harbour's script reads words, patterns, paths and counts. People read looks, and the first twelve come first on purpose. 'result' is 'fail' (the gate refuses) or 'look' (the editor decides). Words match whole words in any case, with an s or without, also in ids and file names. Patterns are JavaScript regular expressions. 'share': the result applies only when more than that share of the lines matches. Before you argue with an entry, try your line: npm run taste -- \"your line\". An entry that refuses a good line is a mistake of Taste's: say so. The test behind all of it: would a stranger who hears the line stop at the word?",
   "version": 2,
   "words": [
     { "id": "stock-phrase", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Costume drama and machine prose. Nobody in particular says this.",
@@ -41,9 +41,9 @@
       ] },
     { "id": "later-road", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later than this world. Say the steering oar, bare hooves, oxen, a day on foot, the house that feeds strangers, the fire on the point.",
       "list": [
-        "stirrup", "horseshoe", "farrier", "horse collar", "plough horse", "heavy horse", "coach", "coaches", "coachman", "coachmen", "stagecoach", "porthole",
-        "galleon", "canoe", "kayak", "compass", "compasses", "milestone", "inn", "innkeeper", "tavern", "pub", "barkeep", "barmaid", "alehouse", "hostel",
-        "landlord", "landlady", "landladies"
+        "stirrup", "horseshoe", "rudder", "farrier", "horse collar", "plough horse", "heavy horse", "coach", "coaches", "coachman", "coachmen", "stagecoach",
+        "porthole", "galleon", "canoe", "kayak", "compass", "compasses", "milestone", "inn", "innkeeper", "tavern", "pub", "barkeep", "barmaid", "alehouse",
+        "hostel", "landlord", "landlady", "landladies"
       ] },
     { "id": "later-writing", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "There is no paper and no bound book. Say tablet, birch sheet, tally, a list, the reed pen, whoever keeps the tablets, she learned it from her aunt.",
       "list": [
@@ -70,7 +70,7 @@
       ] },
     { "id": "later-measure", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Say a day on foot, half a day with carts, a bowshot, paces, spear lengths, a sack, a jar, an armful, a hand, a finger wide.",
       "list": [
-        "kilometre", "kilometer", "furlong", "metre", "pint", "gallon", "bushel", "ounce", "inches"
+        "mile", "kilometre", "kilometer", "furlong", "metre", "pint", "gallon", "bushel", "ounce", "inches"
       ] },
     { "id": "later-play", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "No cards, no chess, no ball games. Say the last throw, neither can move, say what you hold.",
       "list": [
@@ -194,10 +194,6 @@
         "strategic", "agenda", "priority", "resource", "population", "morale", "unit", "stats", "level", "mission", "objective", "submit", "confirm",
         "invalid", "error", "success", "loading", "notebook", "inbox", "message", "notification", "victory", "defeat", "game"
       ] },
-    { "id": "until-repaired", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "look", "why": "Stands on main, and becomes a refusal as soon as its owner has changed it. A mile is 'as far out as the gulls go' or 'half a morning', a rudder is a steering oar.",
-      "list": [
-        "mile", "rudder"
-      ] },
     { "id": "motif", "in": [ "content/motifs/**" ], "result": "fail", "why": "The furniture of every old-time game, or a sign that belongs to somebody. See the drawing rules in look.md.",
       "list": [
         "scroll", "parchment", "wax seal", "wax-seal", "laurel", "compass-rose", "crossed swords", "crossed-swords", "skull", "throne", "crown", "sceptre",
@@ -209,7 +205,7 @@
     { "id": "motif-look", "in": [ "content/motifs/**" ], "result": "look", "why": "Fits in one drawing and is wrong in most. Taste looks at it before it lands.",
       "list": [
         "wreath", "halo", "whirl", "eagle", "crescent", "star", "dove", "cross", "cross-stitch", "meander", "wave", "interlace", "yurt", "ger", "heart",
-        "goblet", "chalice", "bell", "candle", "signpost"
+        "goblet", "chalice", "bell", "signpost"
       ] },
     { "id": "margin-animal", "in": [ "content/motifs/margin/**" ], "result": "fail", "why": "Small animals that comment from the margin belong to the Bayeux embroidery. The child sews people as objects. A fish-hook or a goat-bell is called 'hook' or 'bell' here.",
       "list": [
@@ -245,7 +241,7 @@
     { "id": "street-name", "pattern": "\\b[A-Z][a-z]+ (?:Street|Avenue|Terrace|Crescent|Square)\\b", "flags": "", "in": [ "content/**" ], "result": "look", "why": "A street with a name sounds like an English town. It needs a reason somebody would tell, as Boat Street has.", "except": [ "content/world/*.md" ] },
     { "id": "calendar", "pattern": "\\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\\b|\\b(?:January|February|April|June|July|August|September|October|November|December)s?\\b|\\b(?:Christmas|Easter|Michaelmas|Halloween|Yule|Yuletide|Sabbath)\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "People say 'the ninth' or 'after the hay'. May and March are left out because they are also other words.", "except": [ "content/world/*.md" ] },
     { "id": "calendar-may", "pattern": "\\b(?:[Ii]n|[Ll]ast|[Nn]ext|[Ss]ince|[Uu]ntil|[Tt]ill|[Ee]arly|[Ll]ate|[Ee]very|[Bb]y|[Oo]f) (?:May|March)\\b|\\b(?:May|March) (?:the )?(?:\\d|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)", "flags": "", "in": [ "content/**" ], "result": "fail", "why": "The two months the rule 'calendar' leaves out. 'You may' and 'the march' pass.", "except": [ "content/world/*.md" ] },
-    { "id": "clock-time", "pattern": "\\b(?:(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|half an|an|a few|few|several|many|quarter of an|couple of) hours?|for hours|(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|a few|few|several|any|last|a|just a) minutes?|(?:a few|two|three|ten|in|for|within) seconds|(?:wait|just|give (?:me|us|him|her)|half) a second(?=\\s*(?:[.,;:?!\"]|$))|seconds (?:later|ago|before|left)|(?:at|by|till|until|before|after) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty) (?:in the (?:morning|afternoon|evening)|at night))\\b(?! before (?:dawn|dusk|light))", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/lines/world/bynames.json", "content/world/*.md" ], "result": "fail", "why": "Nobody counts hours or minutes. Say before the bread is done, half the night, when the shadows reach the well, wait." },
+    { "id": "clock-time", "pattern": "\\b(?:(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|half an|an|a few|few|several|many|quarter of an|couple of) hours?|for hours|(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|a few|few|several|any|last|a|just a) minutes?|(?:a few|two|three|ten|in|for|within) seconds|(?:wait|just|give (?:me|us|him|her)|half) a second(?=\\s*(?:[.,;:?!\"]|$))|seconds (?:later|ago|before|left)|(?:at|by|till|until|before|after) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty) (?:in the (?:morning|afternoon|evening)|at night))\\b(?! before (?:dawn|dusk|light))", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Nobody counts hours or minutes. Say before the bread is done, half the night, when the shadows reach the well, wait.", "except": [ "content/world/*.md" ] },
     { "id": "distance", "pattern": "\\b(?:\\d+|a few|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred) (?:leagues (?:to|from|away|off|up|down|past|north|south|east|west)|yards (?:away|long|wide|off|deep|of (?:cloth|linen|wool|rope)))\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "English measures. Say a day on foot, half a day with carts, as far as a horn carries, forty paces.", "except": [ "content/world/*.md" ] },
     { "id": "stove", "pattern": "\\b(?:an?|the|his|her|my|your|our|their|this|that|every|hot|cold|iron|clay|tiled|kitchen|wood) stove\\b|\\bstoves\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "There are no stoves. 'The boat was stove in' is innocent.", "except": [ "content/world/*.md" ] },
     { "id": "shod", "pattern": "\\b(?:shoe|shod|shoeing|shoed) (?:a |the |his |her |my |your |their |every )?(?:horse|mule|mare|pony|ponies|ox|oxen)s?\\b|\\bcast a shoe\\b|\\b(?:horse|mule|mare|gelding|stallion|pony|ox)s?(?: has| had)? (?:lost|loses|threw|throws|thrown|dropped) (?:a|his|her|its) shoe\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Hooves are bare here. The horse went lame on the stones.", "except": [ "content/world/*.md" ] },
