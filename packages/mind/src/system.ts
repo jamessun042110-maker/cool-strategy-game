@@ -6,7 +6,7 @@ import {
 } from './who.ts';
 import { behind, company, fades, lately, present, quarrels, seasonOf, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
-import { makeCard } from './person/card.ts';
+import { makeCard, renew } from './person/card.ts';
 import { decide } from './person/decide.ts';
 import { own } from './person/own.ts';
 import { read } from './person/read.ts';
@@ -174,6 +174,7 @@ export function system(k: Kit): System<'mind'> {
       const near = first.includes(who), was = innerOf(who, c.s).load;
       for (const x of company(k, who, c.s, near ? 3 : 1)) meet(who, x, c.s.slices.time.now, c);
       settle(c, who, seasonOf(k, who, c.s, near ? 3 : 1));
+      c.mine.cards[who] = renew(c.mine.cards[who]!, c.s.slices.court.people[who]!, c.s, c.dice, Math.floor(c.s.slices.time.now / QUARTER));
       if (was < 10 && innerOf(who, c.s).load >= 10) out.facts.push(breaks(who, c));
     }
     return { ...out, dues: [next('season', c.s.slices.time.now + QUARTER)] };

@@ -1,16 +1,23 @@
 /** A ruler calls others together against somebody: whom they ask, what they offer each, who shall command. It leaves as letters, one for each. */
 import type { Act, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
-import { allies } from './pacts.ts';
+import { allies, leagues, shareOf } from './pacts.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
-import { days, lately, may, NUMBERS, knows } from './words.ts';
+import { asKnown, days, lately, may, NUMBERS, powerOf } from './words.ts';
 
 /** `say` is what the ruler has decided: `bring` about the enemy, `at` the place they want for themselves, `by` the last day, all but the enemy open. */
 export function convene(c: C, me: Power, say: Sentence): Out {
   const out = nothing(c), who = me.head, { now } = c.s.slices.time;
   if (!who || !say.about?.startsWith('w:')) return out;
   const foe = say.about as PowerId, v = c.view(who), friends = allies(c, me);
-  const asked = whom(c, me, foe, v).filter((w) => !friends.includes(w.id)).slice(0, NUMBERS.asked), terms = plan(c, me, foe, say, asked, v);
+  if (friends.includes(foe)) return out;
+  // A second call against the same enemy fills up the league there is, on the terms the first ones came for.
+  const old = leagues(c).find((l) => l.convener === who && l.against === foe), places = NUMBERS.asked - (old?.members.length ?? 0);
+  const asked = whom(c, me, foe, v).filter((w) => !friends.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);
+  if (old) {
+    Object.assign(terms, { aim: old.aim, place: old.place, by: old.until, leads: old.leads });
+    for (const m of old.members) { const at = shareOf(m), of = powerOf(c, m.with)?.id; if (at && of) terms.shares.set(of, at); }
+  }
   for (const x of asked) {
     const act = letter(c, me, x, foe, terms, v);
     if (act) out.acts.push(act);
@@ -39,29 +46,38 @@ export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   const theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), rows: { w: Power; id: PowerId; sum: Int }[] = [];
   const fear = new Map(rated(c, me, v).map((t) => [t.of, t.size])), worst = fear.get(foe) ?? 0;
   for (const w of Object.values(powers).sort(byId)) {
-    const known = v.powers.find((p) => p.id === w.id);
-    if (w.id === me.id || w.id === foe || !w.head || known?.head !== w.head || w.under === foe || v.places.every((p) => p.whose.value !== w.id)) continue;
+    const known = v.powers.find((p) => p.id === w.id)?.head;
+    if (w.id === me.id || w.id === foe || !known || w.under === foe || powers[foe]?.under === w.id || v.places.every((p) => p.whose.value !== w.id)) continue;
     // Nobody calls in somebody whom they fear as much.
-    if ((head && bondKnown(c, who, w.head, head)) || (worst > 0 && fear.get(w.id)! >= worst)) continue;
+    if ((head && bondKnown(c, who, known, head)) || (worst > 0 && fear.get(w.id)! >= worst)) continue;
     const beside = theirs.reduce((n, at) => Math.min(n, days(c, w.seat, at)), 999);
     if (beside > NUMBERS.askedDays) continue;
-    let hurt = 0, mine = false;
-    for (const f of lately(c, w.id, since)) {
-      if (!['place.left', 'raid.done', 'field.won', 'field.lost', 'place.burned'].includes(f.kind) || !knows(c, who, f)) continue;
-      const named = Object.values(f.data ?? {}) as unknown[];
-      if (named.includes(foe)) hurt++;
-      if (named.includes(me.id) && f.at > c.s.slices.time.now - YEAR) mine = true;
-    }
-    if (mine) continue;
+    if (struck(c, who, w.id, me.id, v, c.s.slices.time.now - YEAR) > 0) continue;
+    const hurt = struck(c, who, foe, w.id, v, since);
     const sum = (beside <= 4 ? 3 : beside <= NUMBERS.reachDays ? 2 : 0) + Math.min(3, hurt) + Math.min(3, Math.floor(menOf(c, w.id, v, () => true) / 200));
     rows.push({ w, id: w.id, sum });
   }
   return rows.sort((a, b) => b.sum - a.sum || byId(a, b)).map((x) => x.w);
 }
 
+/** How often one power has gone against another, as somebody has heard. */
+function struck(c: C, who: PersonId, by: PowerId, owner: PowerId, v: View, since: Minute): Int {
+  let n = 0;
+  for (const f of lately(c, owner, since)) {
+    const x = f.kind === 'place.left' || f.kind === 'field.won' ? asKnown(c, who, f) : null;
+    if ((x?.kind === 'place.left' && x.data.from === owner && x.data.to === by) || (x?.kind === 'field.won' && x.data.of === by && x.data.over === owner)) n++;
+  }
+  for (const p of v.places) if (p.whose.value === owner) for (const f of lately(c, p.id, since)) {
+    const x = f.kind === 'raid.done' || f.kind === 'place.burned' ? asKnown(c, who, f) : null;
+    if (x && ((x.kind === 'raid.done' && x.data.of !== null ? x.data.of : x.by && powerOf(c, x.by)?.id) === by)) n++;
+  }
+  return n;
+}
+
 /** What each is offered: the enemy's place nearest to them that nobody else has been promised. If there is none, or if the league is only for defence, my own men. */
 function letter(c: C, me: Power, to: Power, foe: PowerId, t: Terms, v: View): Act | null {
-  const who = me.head!, other = to.head!;
+  const who = me.head!, other = v.powers.find((p) => p.id === to.id)?.head;
+  if (!other) return null;
   const f = may(v, 'offer', 'letter', other, foe, (x) => x.aims.includes(t.aim));
   if (!f) return null;
   const gives = f.goals?.give ?? [], has = (g: Goal): boolean => gives.some((x) => x.that === g.that && x.who === g.who && x.what === g.what);

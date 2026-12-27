@@ -1,0 +1,14 @@
+[
+  {"key":"caption.drought.flat","text":"THE SIEVE WAS SHAKEN A SECOND TIME, AND A THIRD.","when":{},"slots":[]},
+  {"key":"caption.drought.flat","text":"THERE WERE ACORNS IN THE BREAD.","when":{},"slots":[]},
+  {"key":"caption.drought.flat","text":"THE THRESHING FLOOR WAS SWEPT BY NOON.","when":{},"slots":[]},
+  {"key":"caption.drought.flat","text":"TURNIP TOPS WERE COOKED, AND THE WATER DRUNK.","when":{},"slots":[]},
+  {"key":"caption.drought.flat","text":"AT {place} THEY COUNTED THE BEANS.","when":{},"slots":["place"]},
+  {"key":"caption.drought.flat.harvest","text":"THE GLEANERS CAME HOME WITH FLAT APRONS.","when":{},"slots":[]},
+  {"key":"caption.drought.fond","text":"THE OLD ONES SAID THEY HAD EATEN ALREADY.","when":{},"slots":[]},
+  {"key":"caption.drought.fond","text":"A JAR OF PEAS WAS LEFT ON A STEP IN THE LANE.","when":{},"slots":[]},
+  {"key":"caption.drought.fond","text":"{a} ATE AFTER THE CHILDREN.","when":{},"slots":["a"]},
+  {"key":"caption.drought.sour","text":"IN THE STORE THE SACKS WERE STOOD FURTHER APART.","when":{},"slots":[]},
+  {"key":"caption.drought.sour","text":"{a}'S DOG WAS STILL FAT.","when":{},"slots":["a"]},
+  {"key":"caption.drought.sour.harvest","text":"THE THIN SHEAVES WERE PUT AT THE BOTTOM.","when":{},"slots":[]}
+]

@@ -1,0 +1,14 @@
+[
+  {"key":"caption.dismissal.flat","text":"THE MARK OF THE KEYS WAS STILL ON THE BELT.","when":{},"slots":[]},
+  {"key":"caption.dismissal.flat","text":"IT WAS DONE BEFORE THE BREAD WAS OUT.","when":{},"slots":[]},
+  {"key":"caption.dismissal.flat","text":"{b} ASKED WHOM TO GIVE THE LAMP TO.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.flat.winter","text":"{b} WENT BACK IN FOR A CLOAK.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.flat.harvest","text":"THE BARLEY CARTS WENT ON PASSING THE DOOR.","when":{},"slots":[]},
+  {"key":"caption.dismissal.fond","text":"{a} SENT EVERYBODY ELSE OUT FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.dismissal.fond","text":"{a} LET {b} KEEP THE BELT.","when":{},"slots":["a","b"]},
+  {"key":"caption.dismissal.fond.you","text":"{a} HAD WALKED ROUND THE YARD TWICE BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.dismissal.sour","text":"THE COOK HAD KNOWN SINCE THE DAY BEFORE.","when":{},"slots":[]},
+  {"key":"caption.dismissal.sour","text":"{b} HAD JUST LEARNED WHICH KEY WAS WHICH.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.sour","text":"{b} HAD TO COUNT THE KEYS OUT LOUD.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.sour.again","text":"{a} HAD THE WORDS READY FROM LAST TIME.","when":{},"slots":["a"]}
+]
