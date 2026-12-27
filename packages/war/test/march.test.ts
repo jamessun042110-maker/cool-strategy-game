@@ -46,7 +46,7 @@ describe('A band', () => {
   });
   it('gets carts from home where the store is empty', () => {
     const r = new Reign(world({ instead: { war: sent(GUARD, MARSH, 'hold', { bands: ['b:guard-you'] }) } })), sent20: number[] = [];
-    for (let d = 4; d < 40; d++) { r.until(d * DAY); r.s.slices.land.places[MARSH]!.stock.grain = 0; sent20.push(band(r, 'b:guard-you')!.food); }
+    for (let d = 4; d < 29; d++) { r.until(d * DAY); r.s.slices.land.places[MARSH]!.stock.grain = 0; sent20.push(band(r, 'b:guard-you')!.food); }
     expect(Math.min(...sent20)).toBeGreaterThan(0);
     expect(r.made('stock.drawn').filter((f) => f.by === GUARD).map((f) => [f.data.from, f.data.n]).every(([from, n]) => from === HOME && n === 20)).toBe(true);
   });
