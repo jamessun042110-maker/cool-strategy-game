@@ -69,7 +69,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const turn = (p: P3): P3 => (uneven ? bent([p[0] * (1 + uneven.side * Math.sign(p[0])) + uneven.lean * p[1], p[1] + uneven.lean * p[0] * 1.4, p[2]]) : bent(p));
   const trunk = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
 
-  const skin = skinDyes(who.skin), flesh: Cloth = { dyes: [skin], rim: skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
+  const skin = skinDyes(who.skin), /** On a pale face a rim as light as the light itself looks cut out. */ flesh: Cloth = { dyes: [skin], rim: who.skin < 3 ? fade(skin[4]!, skin[3]!, 35) : skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
   const handy: Cloth = { ...flesh, dyes: [skin, skin.map((c, i) => shade(c, i < 2 ? 0 : 8 + 7 * who.skin))], pick: (u) => (u > 0.5 ? 1 : 0) };
   const locks = hairDyes(who.hair), seenHair = (who.grey ?? 0) > 0.5 ? hairDyes((who.white ?? 0) > 0.5 ? 5 : 4) : locks;
