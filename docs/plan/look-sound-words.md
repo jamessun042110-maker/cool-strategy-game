@@ -210,6 +210,9 @@ THE KING'S ENVOY WAITED FROM NOON TO DARK.
 
 - At most one line in four may end on a short sentence that turns the one before it. The others say the thing and stop, run on, or break off.
 - At least a third of what people say concerns something that can kill, ruin or shame them, and those lines are not funny.
+- **Nobody says the same sentence twice in one talk.** Asked about the same thing again, they say once, in their own manner, that they have said it (`again.<letter>`). After that the question is not offered in this talk.
+- **A dodge sounds like a dodge.** At rung 3 somebody answers with a true thing beside the point, and never with a general remark. Whoever does not know says so and names somebody who might, with who that is: "Ulpet might, the barns are hers." Three strangers heard one sentence three times and could not tell a secret from an empty drawer.
+- **A real question to the leader has a yes and a no,** written with it ([people.md](people.md), section 6). The family `ask.<key>` comes in threes: `ask`, `yes`, `no`.
 
 **From fact to text**
 
@@ -266,7 +269,7 @@ The letter is the one the line was written for. By the ear in people.md, section
 
 ## 11. The world kit
 
-**Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of. If two give the same answer, the row is rewritten.
+**Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of, and how strongly, from 0 to 3 (3: that people under another name). If two give the same answer at 2 or more, or one says 3, the people is rewritten. At 1 the detail they name goes, if that costs nothing. A people that falls a third time is cut.
 
 River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
 
