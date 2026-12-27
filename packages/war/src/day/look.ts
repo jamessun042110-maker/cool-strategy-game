@@ -30,7 +30,7 @@ export function scene(who: PersonId, c: C): FieldScene | null {
     if (was(mine[part])) saw(part, side, look(mine[part], field.breath));
     const foe = facing(field, side, part), behind = field.parts[other(side)].reserve;
     if (was(foe)) saw(FACES[part], other(side), look(foe, field.breath));
-    if (isSmall(field)) saw('reserve', other(side), inLine(behind) ? 'straight' : 'gone');
+    if (isSmall(field) && b.behind[other(side)]) saw('reserve', other(side), inLine(behind) ? 'straight' : 'gone');
   } else if (part) for (const p of PARTS) if (was(mine[p])) saw(p, side, p === 'reserve' || inLine(mine[p]) ? 'straight' : look(mine[p], field.breath));
   if (!eve && side !== null && who === leaderOf(c.s)) for (const w of b.words) if (!see.some((x) => x.side === 'ours' && x.part === w.part)) see.push({ part: w.part, side: 'ours', stance: w.gone ? 'gone' : stanceOf(w), how: 'told', asOf: w.at });
   const told = PARTS.filter((p) => was(mine[p])).map((p) => ({ part: p, captain: mine[p].captain, say: mine[p].told }));

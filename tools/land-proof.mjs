@@ -5,7 +5,7 @@
  *   --only=<word>   only the cases whose name holds this word
  *   --keep          leave the copies where they are
  */
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { options, root, run } from './lib.mjs';
@@ -233,6 +233,16 @@ const CASES = [
     land(n);
     const commit = run('git', ['rev-parse', 'main'], { cwd: place('origin.git') }).out.trim(), r = undo(commit, '--go', { GATE: '1' });
     return r.code === 1 && onMain('docs/still.md') !== '' || r.out;
+  }],
+  ['somebody came first', () => {
+    const n = open({ 'docs/queue.md': 'x\n' }), turns = path.join(shared, 'main/turns'), since = Date.now();
+    mkdirSync(turns, { recursive: true });
+    writeFileSync(path.join(turns, '7-1.json'), JSON.stringify({ who: '[war] 7', came: since - 9000, until: since + 5000 }));
+    writeFileSync(path.join(turns, '8-1.json'), JSON.stringify({ who: '[land] 8', came: since - 9000, until: since - 1 }));
+    writeFileSync(path.join(turns, '9-1.json'), '{ "who": "[fac');
+    const r = land(n), took = Date.now() - since, left = existsSync(turns) ? readdirSync(turns).filter((f) => f.startsWith('41-')) : [];
+    rmSync(turns, { recursive: true });
+    return r.code === 0 && took > 4900 && /wait for \[war\] 7/.test(r.out) && !/\[land\] 8/.test(r.out) && left.length === 0 && onMain('docs/queue.md') !== '' || `${took} ms, ${left}\n${r.out}`;
   }],
   ['words it does not know', () => {
     const n = open({ 'docs/words.md': 'x\n' });

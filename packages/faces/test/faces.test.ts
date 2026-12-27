@@ -129,9 +129,11 @@ describe('faces', () => {
     expect(new Set(ways).size).toBeGreaterThanOrEqual(8);
   });
   it('lays a thread from the one who looks to the one looked at, and not far above the heads', () => {
-    const t = glance([935, 32], [765, 18], 'x');
-    expect(Math.max(...t.map((s) => s.x1))).toBeLessThan(935);
-    expect(Math.min(...t.map((s) => s.x2))).toBeLessThan(775);
-    expect(Math.min(...t.flatMap((s) => [s.y1, s.y2]))).toBeGreaterThan(-10);
+    const t = glance(935, 425, 248, 'x'), high = t.flatMap((s) => [s.y1, s.y2]);
+    expect(Math.max(...t.map((s) => s.x1))).toBeLessThan(880);
+    expect(Math.min(...t.map((s) => s.x2))).toBeLessThan(435);
+    // It stays in the picture, or a row could not show it.
+    expect(Math.min(...high)).toBeGreaterThan(1);
+    expect(Math.max(...high)).toBeLessThan(95);
   });
 });

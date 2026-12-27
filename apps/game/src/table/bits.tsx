@@ -6,8 +6,9 @@ import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
 import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
 import { goes } from './find.ts';
-import { doables, nameOf, names, onDay, shortOf, source, typeset } from '../say.ts';
-import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
+import { repliesTo } from './reply.ts';
+import { doables, nameOf, names, onDay, postOf, shortOf, source, typeset } from '../say.ts';
+import { EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -16,7 +17,7 @@ export function Said({ v, line, alone = false, day = false, keep = true, answers
   const [open, setOpen] = useState(false);
   const { entered, guesses } = useDesk();
   const known = entered.includes('notebook'), guess = answers && line.act !== undefined ? guesses.find((g) => g.act === line.act) : undefined;
-  const could = line.couldSay?.length ? WHY_NAMES(names(v, line.couldSay, 'or'), line.who ? nameOf(v, line.who) : null) : null;
+  const could = line.couldSay?.length ? WHY_NAMES(line.couldSay.map((p) => { const post = postOf(v, p); return nameOf(v, p) + (post ? ` (${post})` : ''); }), line.who ? nameOf(v, line.who) : null) : null;
   const can = line.because ?? could;
   const spoken = line.who !== null;
   if (line.who === v.me.id) return <p className="own-words"><b>{TALK.you}</b><i className="unseen">: </i><q>{typeset(line.text)}</q></p>;
@@ -50,6 +51,26 @@ function Keep({ v, line, who }: { v: View; line: Line; who: PersonId }) {
   );
 }
 
+/** What you can answer to what was just said, each as the whole sentence. One press says it. */
+export function Replies({ v, line }: { v: View; line: Line | undefined }) {
+  const doing = usePage((p) => p.doing !== null), list = repliesTo(v, line), id = useId();
+  if (list.length === 0) return null;
+  const f = list[0]!.form, hearers = f.seenBy.filter((p) => !list[0]!.act.to.includes(p)), letter = f.venue === 'letter';
+  const notes = [...(letter ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [])];
+  return (
+    <div className="replies" role="group" aria-label={REPLY.heading}>
+      <ul>{list.map((r) => (
+        <li key={r.says + r.act.verb}>
+          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.form))}><q>{typeset(r.says)}</q></button>
+          {/* A no is heard better with a reason, and the reasons open at once. */}
+          {r.act.verb === 'refuse' && r.form.parts.includes('why') && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, r.form, { about: r.act.about!, to: r.act.to })}>{REPLY.why}</button>}
+        </li>
+      ))}</ul>
+      {notes.length > 0 && <p className="note" id={id}>{notes.join(' ')}</p>}
+    </div>
+  );
+}
+
 /** A figure is never without its source. */
 export function Figure<T>({ v, claim, children }: { v: View; claim: Claim<T>; children: ReactNode }) {
   return <p className="figure"><span>{children}</span> <small>{source(v, claim)}</small></p>;
@@ -67,7 +88,7 @@ export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}):
   const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && !isOpen(d, 'about'));
   if (settled) { void commit(toAct(v, f, d), undefined, after(v, f)); return; }
   const who = known.to?.[0];
-  openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who), with: known });
+  openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
 }
 /** On the map, whoever was asked something stays open, because the answer stands there. */
 export const after = (v: View, f: Form): Leaf | undefined =>
