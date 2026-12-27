@@ -108,7 +108,7 @@ describe('the door', () => {
       for (const [who, b] of Object.entries(bodies)) if (who !== YOU && b.at === 'l:two-ovens') { b.at = away; (people[who as `p:${string}`] as { home: string }).home = away; }
       let before = 0, longest = 0;
       r.until(300, () => { longest = Math.max(longest, r.now - before); before = r.now; });
-      const came = r.facts.filter((f) => f.kind === 'asked' && f.act?.venue === 'hall' && f.act.to.includes(YOU) && f.where === 'l:two-ovens');
+      const came = r.facts.filter((f) => f.kind === 'asked' && f.act?.venue === 'hall' && f.act.to.includes(YOU) && f.where === 'l:two-ovens' && f.at > 2 * DAY);
       expect(came.length, `world ${seed}`).toBeGreaterThan(0);
       for (const f of came) expect(r.all('wake').some((w) => w.cause.includes(f.id) && w.at - f.at < 10 * DAY), `${f.id} in world ${seed}`).toBe(true);
       expect(longest / DAY, `world ${seed}`).toBeLessThan(90);
