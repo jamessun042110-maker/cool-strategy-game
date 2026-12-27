@@ -4,8 +4,9 @@
  */
 import type { FactId, KnownBand, KnownPlace, KnownPower, Minute, Motif, PlaceId, PowerId, View } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
-import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch } from './lay.ts';
+import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch, type Water } from './lay.ts';
 import { markOf, motif } from './motifs.ts';
+import { figure } from './people.ts';
 import { far, type Point } from './path.ts';
 import { fade, palette, isGround, rulers, shade } from './palette.ts';
 import { basting, chain, place, rows, sew, stem, type Roles, type Shape, type Stitch } from './sew.ts';
@@ -157,9 +158,13 @@ function roads(l: Lay, v: MapView, ground: string, ploughed: readonly Box[]): It
   return l.ways.flatMap((w): Item[] => {
     const { kind, days } = w.road, shut = winter && days.winter === null, key = `${w.id} ${Math.round(w.line[0]![0])} ${Math.round(w.line[0]![1])}`;
     const ends = [l.patches.get(w.road.a)!, l.patches.get(w.road.b)!];
+    // Where it goes through water, one stitch in three is left: stones to step on.
+    let stones = 0;
     const dry = (all: Stitch[]) => all.filter((s) => {
       const m: Point = [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2];
-      return ends.every((e) => !inside(m, e.edge)) && l.rivers.every((r) => away(m, r.line) > Math.max(...r.wide) / 2 + 1);
+      if (ends.some((e) => inside(m, e.edge))) return false;
+      const deep = l.rivers.some((r) => away(m, r.line) <= Math.max(...r.wide) / 2 + 1);
+      return !deep || (stones = (stones + 1) % 3) === 1;
     });
     const road: Item = {
       id: w.id, sig: `${key} ${shut}`, layer: 'land', z: 2, box: about2(w.line, 6),
@@ -215,10 +220,25 @@ function fields(p: KnownPlace, l: Lay): Item[] {
   return [];
 }
 
+/** The lengths of water joined into whole rivers, so that what stands at a town may stand above or below it. */
+function courses(l: Lay): Water[] {
+  const same = (a: Point, b: Point): boolean => far(a, b) < 0.5, end = (w: Water): Point => w.line[w.line.length - 1]!, left = [...l.rivers], done: Water[] = [];
+  for (let whole = left.pop(); whole; whole = left.pop()) {
+    let { line, wide } = whole;
+    for (;;) {
+      const i = left.findIndex((o) => same(end(o), line[0]!) || same(o.line[0]!, line[line.length - 1]!)), o = left[i];
+      if (!o) break;
+      left.splice(i, 1);
+      [line, wide] = same(end(o), line[0]!) ? [[...o.line.slice(0, -1), ...line], [o.wide[0], wide[1]]] : [[...line, ...o.line.slice(1)], [wide[0], o.wide[1]]];
+    }
+    done.push({ line, wide });
+  }
+  return done;
+}
 /** What the river has at a town: the weir or the ford it is named after, and the bridge or the bank that somebody had built. */
 function crossing(p: KnownPlace, l: Lay): Item[] {
   const patch = l.patches.get(p.id)!, works = p.works?.value ?? [], done: Item[] = [];
-  const river = l.rivers.map((r) => ({ ...r, d: away(patch.at, r.line) })).sort((a, b) => a.d - b.d)[0];
+  const river = courses(l).map((r) => ({ ...r, d: away(patch.at, r.line) })).sort((a, b) => a.d - b.d)[0];
   if (!river || river.d > patch.radius + 24) return done;
   const near = river.line.reduce((best, q, i) => (far(q, patch.at) < far(river.line[best]!, patch.at) ? i : best), 0);
   /** A point of the river so many steps from the town, moved across it, and which way it runs there. */
@@ -226,6 +246,10 @@ function crossing(p: KnownPlace, l: Lay): Item[] {
     const i = Math.min(river.line.length - 2, Math.max(0, near + step)), a = river.line[i]!, b = river.line[i + 1]!, d = far(a, b) || 1;
     return [a[0] - ((b[1] - a[1]) / d) * across, a[1] + ((b[0] - a[0]) / d) * across];
   };
+  // A bridge carries the road that meets the water nearest to the town. Without a road it stands a little upstream.
+  const wet = l.ways.filter((w) => w.road.a === p.id || w.road.b === p.id).flatMap((w) => w.line.filter((q) => far(q, patch.at) < patch.radius * 2.6))
+    .map((q) => ({ q, d: away(q, river.line) })).filter((q) => q.d < 4).sort((a, b) => far(a.q, patch.at) - far(b.q, patch.at))[0];
+  const over = wet ? river.line.reduce((best, q, i) => (far(q, wet.q) < far(river.line[best]!, wet.q) ? i : best), 0) - near : -10;
   const half = river.wide[1] / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
     const box = about2([on(-steps, -half), on(-steps, half), on(steps, -half), on(steps, half), on(0, -half), on(0, half)], 12);
     done.push({ id: `${what} ${p.id}`, sig: `${box.left.toFixed(1)} ${box.top.toFixed(1)} ${box.right.toFixed(1)}`, layer: 'land', z: 2.2, box, make: () => ({ stitches: make() }) });
@@ -238,9 +262,9 @@ function crossing(p: KnownPlace, l: Lay): Item[] {
     ...[1, 4.5].flatMap((y, i) => stem(spread(11).map((t) => funnel(t, y)), 1.4, palette.bone, `weir ${p.id} r${i}`, 0.8)),
   ]);
   if (/ford/i.test(p.name)) add('ford', 3, () => spread(5).flatMap((t, i) => { const [x, y] = on(i % 2, t * half * 0.8); return stem([[x - 2, y], [x + 2, y]], 3.2, shade(palette.birch, -30), `ford ${p.id} ${i}`, 0.7); }));
-  if (works.includes('bridge')) add('bridge', 14, () => [
-    ...spread(9).flatMap((t, i) => stem([on(-12, t * half * 1.25), on(-9, t * half * 1.25)], 3, palette.bone, `bridge ${p.id} ${i}`, 0.9)),
-    ...[-12, -9].flatMap((s) => stem([on(s, -half * 1.4), on(s, half * 1.4)], 1.8, palette.clay, `bridge ${p.id} s${s}`, 0.9)),
+  if (works.includes('bridge')) add('bridge', Math.abs(over) + 4, () => [
+    ...spread(9).flatMap((t, i) => stem([on(over - 2, t * half * 1.25), on(over + 1, t * half * 1.25)], 3, palette.bone, `bridge ${p.id} ${i}`, 0.9)),
+    ...[-2, 1].flatMap((s) => stem([on(over + s, -half * 1.4), on(over + s, half * 1.4)], 1.8, palette.clay, `bridge ${p.id} s${s}`, 0.9)),
   ]);
   if (works.includes('bank')) add('bank', 12, () => {
     const side = Math.sign((patch.at[0] - on(0, 0)[0]) * (on(0, 1)[0] - on(0, 0)[0]) + (patch.at[1] - on(0, 0)[1]) * (on(0, 1)[1] - on(0, 0)[1])) || 1;
@@ -435,7 +459,7 @@ function me(v: MapView, l: Lay, taken: readonly Taken[]): Item {
     at = line[Math.min(line.length - 1, Math.round(t * (line.length - 1)))]!;
   }
   return {
-    id: 'me', sig: `${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 9, box: round(at, 14, 28),
-    make: () => ({ stitches: stand(motif('map.me'), at, 25, { hair: palette.clay }, 'me', { yarn: 0.66 }) }),
+    id: 'me', sig: `${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 9, box: round(at, 18, 36),
+    make: () => ({ stitches: figure('stands', at, 31, { head: 'back', 'cloth-a': 'saffron', 'cloth-b': 'clay', skin: palette.skin[2]!, hair: palette.clay }, 'me', { yarn: 0.42 }) }),
   };
 }
