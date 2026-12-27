@@ -18,11 +18,12 @@ interface Turned { pictures: number; finished: number; lines: number; hiddenThen
 /** Everything that is wrong with the backs as they lie before the leader now. */
 function turn(s: State, sum: Turned): void {
   const me = leaderOf(s), over = s.slices.chronicle.end?.stage === 'the-back', hem = k.view(s, me).hem;
+  const cloth = [...s.slices.chronicle.pictures].sort((a, b) => a.at - b.at);
   const wrong = (p: Picture, what: string): void => { sum.faults.push(`day ${Math.floor(s.slices.time.now / DAY)}, ${p.shows} of day ${Math.floor(p.at / DAY)}: ${what}`); };
   const hidden = new Set(Object.values(s.slices.mind.silences).flat().map((x) => x.fact));
   sum.pictures += hem.length;
   for (const [i, p] of hem.entries()) {
-    const kept = s.slices.chronicle.pictures[i];
+    const kept = cloth[i];
     if (!same(p.behind, kept?.behind ?? null)) wrong(p, 'the view and the cloth do not hold the same picture');
     // An empty scrap for a quiet year is sewn at midwinter itself. It has nothing behind it, so it can betray nothing.
     const quiet = p.behind.length === 0 && p.back.length === 0;
