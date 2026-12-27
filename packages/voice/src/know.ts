@@ -24,6 +24,8 @@ export interface Telling {
 export interface Knows {
   w: Words;
   slots(t: Telling, s: Readonly<State>): Slots;
+  /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
+  named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
   /** What did it: the act, or the kind of fact. */
   did(f: Fact | null): string[];
 }
@@ -121,6 +123,15 @@ export function knows(lines: Lines, ask: () => Services): Knows {
 
   return {
     w,
+    named(given, speaker, s) {
+      const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
+      for (const [slot, word] of Object.entries(given)) {
+        if (!/^[a-z]:/.test(word)) out[slot] = word;
+        else if (slot === 'who') Object.assign(out, w.subject(word as PersonId, e).slots);
+        else out[slot] = slot === 'at' ? w.at(word as PlaceId, e) : w.name(word as Ref, e);
+      }
+      return out;
+    },
     did: (f) => (f ? [f.kind, ...(f.act ? [f.act.verb] : [])] : []),
     slots(t, s) {
       const e = eyes(t.who, t.to, s), out: Slots = { you: w.say('thing.you') };

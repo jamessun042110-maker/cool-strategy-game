@@ -111,7 +111,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null;
     const x = speaks({ who: said.who, to: s.slices.court.leader, venue: 'hall', fact, asked: null, asksFor: null, reason: said.because }, s);
     const letter = (said.who && s.slices.court.people[said.who]?.code?.slice(4, 5)) as Letter | null;
-    const always = { ...x, slots: { ...x.slots, ...own }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
+    const always = { ...x, slots: { ...x.slots, ...know.named(own, said.who, s) }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
     const m = choose(lines, family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
     // Whoever plays before the words are written sees what is missing.
     return m ? polish(fill(m.line.text, always.slots)) : `(${family})`;

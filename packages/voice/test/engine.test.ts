@@ -112,6 +112,14 @@ describe('text for others', () => {
   });
 });
 
+describe('a caller that knows only ids', () => {
+  it('hands them over, and Voice makes names, he and his of them', () => {
+    const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));
+    expect(api.text({ at: NOW, who: null, key: 'door.debt-due', slots: { who: 'p:harl', at: 'l:cold-kitchen' }, fact: null, because: null }, s))
+      .toBe('He owes somebody at Cold Kitchen, and Harl has his cloak shut.');
+  });
+});
+
 describe('where a line is looked for when nobody has written one for this', () => {
   it('goes from the place to the function to the kind, and keeps good and bad', () => {
     expect(wider('because.owed.R4')).toEqual(['because.owed.R4', 'because.owed.R', 'because.owed']);
