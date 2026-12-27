@@ -11,8 +11,8 @@ const STOCKS: Stock[] = ['grain', 'silver', 'hands'];
 
 /** The same form after the View has been made anew. Nobody names forms, so this is worked out from what does not change with the clock. */
 export const keyOf = (f: Form): string => [f.verb, f.venue, f.at, [...f.to].sort().join('+'), [...f.about].sort().join('+'), f.aims.join('+')].join('|');
-/** Where the draft of a sentence is kept: one for each verb and person. */
-export const draftKey = (f: Form, who: PersonId | undefined): string => `${f.verb}|${who ?? [...f.to].sort().join('+')}|${f.to.length || who ? '' : f.at}`;
+/** Where the draft of a sentence is kept: one for each verb, person and matter, so that a ban for the cellar is not in the order for the gate. */
+export const draftKey = (f: Form, who: PersonId | undefined, about?: Ref): string => `${f.verb}|${who ?? [...f.to].sort().join('+')}|${f.to.length || who ? '' : f.at}|${about ?? (f.about.length === 1 ? f.about[0] : '')}`;
 
 export const findForm = (v: View, key: string): Form | undefined => v.can.find((f) => keyOf(f) === key);
 export const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -47,9 +47,9 @@ export function begin(f: Form, known: Partial<Draft> = {}): Draft {
   if (d.about !== undefined && !f.about.includes(d.about)) delete d.about;
   if (d.to?.some((p) => !f.to.includes(p))) delete d.to;
   if (!d.to && f.to.length > 0 && (f.to.length === 1 || (f.upTo ?? 1) >= f.to.length)) d.to = f.to.length === 1 ? [...f.to] : f.to.slice(0, f.upTo ?? 1);
-  if (d.about === undefined && f.about.length === 1 && !f.parts.includes('about')) d.about = f.about[0]!;
+  if (d.about === undefined && f.about.length === 1 && (!f.parts.includes('about') || isBare(f))) d.about = f.about[0]!;
   // With one aim and no 'aim' among the parts, the sentence has that aim and nobody is asked for it.
-  if (d.aim === undefined && f.aims.length === 1 && !f.parts.includes('aim')) d.aim = f.aims[0]!;
+  if (d.aim === undefined && f.aims.length === 1 && (!f.parts.includes('aim') || isBare(f))) d.aim = f.aims[0]!;
   if (d.until === undefined && f.verb === 'wait' && f.untils?.length === 1) d.until = f.untils[0]!;
   return d;
 }
@@ -67,7 +67,7 @@ export function mend(v: View, f: Form, d: Draft): { draft: Draft; went: Piece[] 
     const all = f.goals?.[side] ?? [];
     if (out[side]?.some((g) => !all.some((a) => sameGoal(a, g)))) drop(side, () => { out[side] = out[side]!.filter((g) => all.some((a) => sameGoal(a, g))); });
   }
-  if (out.parts.doNot && !f.nots?.some((n) => same(n, out.parts.doNot))) drop('doNot', () => { delete out.parts.doNot; });
+  if (out.parts.doNot && !notsFor(f, out).some((n) => same(n, out.parts.doNot))) drop('doNot', () => { delete out.parts.doNot; });
   if (out.parts.ifThen && !(f.goals?.sign?.some((s) => same(s, out.parts.ifThen!.sign)) && f.aims.includes(out.parts.ifThen.then))) drop('ifThen', () => { delete out.parts.ifThen; });
   if (out.parts.why && !f.goals?.why?.some((w) => same(w, out.parts.why))) drop('why', () => { delete out.parts.why; });
   if (out.parts.by && out.parts.by <= v.now) drop('by', () => { delete out.parts.by; });
@@ -99,11 +99,13 @@ export function isOpen(d: Draft, p: Piece): boolean {
 export function lacks(f: Form, d: Draft): Piece | null {
   for (const p of PIECES) if (offers(f, p) && !mayStayOpen(f, p) && isOpen(d, p)) return p;
   const goals = (['give', 'want'] as const).filter((p) => offers(f, p));
-  // Whoever takes nothing from somebody they judge has spared them.
-  if (f.verb === 'judge' && goals.includes('want')) return null;
+  // To take nothing from somebody is a judgement too, and it has to be said: an empty list was chosen, a missing one was not.
+  if (f.verb === 'judge' && goals.includes('want')) return d.want === undefined ? 'want' : null;
   if (goals.length > 0 && goals.every((p) => isOpen(d, p))) return goals.includes('want') && f.verb === 'order' ? 'want' : goals[0]!;
   return null;
 }
+/** What can be forbidden along with this aim. "Open the gate. Do not open the gate." is no order. */
+export const notsFor = (f: Form, d: Draft): NonNullable<Form['nots']> => (f.nots ?? []).filter((n) => !(n.aim === d.aim && (n.about === null || n.about === (d.about ?? null))));
 export const clear = (d: Draft, p: Piece): Draft => {
   const out: Draft = { ...d, parts: { ...d.parts } };
   if (p === 'to' || p === 'aim' || p === 'about' || p === 'give' || p === 'want' || p === 'until') delete out[p];
@@ -131,10 +133,10 @@ export function toAct(v: View, f: Form, d: Draft, more: Partial<Act> = {}): Act 
     ...(d.claims ? { claims: d.claims } : {}), ...more,
   };
 }
-/** Nothing is left to choose: one press does it. */
+/** One value, one press: nothing is left to choose, so the verb says it at once. What could only be added counts as a choice. */
 export function isBare(f: Form): boolean {
-  return f.to.length <= Math.max(1, f.upTo ?? 1) && f.about.length <= 1 && !f.parts.includes('about') && f.aims.length <= 1
-    && !(['claim', 'give', 'want', 'until'] as const).some((p) => offers(f, p) && !(p === 'until' && f.verb === 'wait' && f.untils!.length === 1)) && f.parts.length === 0;
+  return f.to.length <= Math.max(1, f.upTo ?? 1) && f.about.length <= 1 && f.aims.length <= 1 && f.parts.every((p) => (p === 'about' || p === 'aim' ? true : !offers(f, p)))
+    && !(['claim', 'give', 'want', 'until'] as const).some((p) => offers(f, p) && !(p === 'until' && f.verb === 'wait' && f.untils!.length === 1));
 }
 
 /** Dates somebody could mean by *by when*: what stands on the strip, then a few round lengths of time. */

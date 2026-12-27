@@ -7,6 +7,10 @@ const holds = (b: Box, p: At, gap = 0) => p.x > b.x - gap && p.x < b.x + b.w + g
 /** Where the thread leaves the tag: the nearest point of its edge. */
 export const knot = (b: Box, to: At): At => ({ x: Math.max(b.x, Math.min(b.x + b.w, to.x)), y: Math.max(b.y, Math.min(b.y + b.h, to.y)) });
 
+/** Where a tag lay, and how much it covered there. */
+export interface Lay extends At { covers: number }
+export const covering = (box: Box, anchor: At, taken: readonly Box[]): number => { const from = knot(box, anchor); return taken.reduce((n, t) => n + covers(box, t) * 2 + (through(from, anchor, t) ? 60 : 0), 0) + (holds(box, anchor, 6) ? 4000 : 0); };
+
 /** Whether a thread runs through a box in which it does not begin or end. */
 function through(a: At, b: At, t: Box): boolean {
   if (holds(t, a) || holds(t, b)) return false;
@@ -19,12 +23,19 @@ const meet = (a: At, b: At, c: At, d: At) => side(a, b, c) !== side(a, b, d) && 
 /**
  * `taken` is what a tag must not cover: places, names, rivers. If there is no bare cloth nearby the tag lies further off and its thread is
  * longer. Threads do not cross, and none runs under another tag. `lines` are roads and rivers in short pieces: a thread may cross them, a tag
- * does better to leave them free.
+ * does better to leave them free. `before` says where each tag lay the last time: it stays there while there is room,
+ * because a hand that reaches for a tag should not find another one in its place.
  */
-export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[], lines: readonly Box[] = []): Box[] {
+export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[], lines: readonly Box[] = [], before: readonly (Lay | undefined)[] = []): Box[] {
   interface Try { box: Box; from: At; cost: number }
   const tries = anchors.map((a, i): Try[] => {
-    const { w, h } = sizes[i]!, out: Try[] = [], seen = new Set<string>();
+    const { w, h } = sizes[i]!, out: Try[] = [], seen = new Set<string>(), was = before[i];
+    const under = (box: Box) => covering(box, a, taken);
+    if (was) {
+      const box = { x: Math.max(within.x, Math.min(within.x + within.w - w, was.x)), y: Math.max(within.y, Math.min(within.y + within.h - h, was.y)), w, h };
+      // What it covered before is no reason to move. What it would cover now is.
+      out.push({ box, from: knot(box, a), cost: Math.max(0, under(box) - was.covers - 200) - 400 });
+    }
     for (let ring = 0; ring < 10; ring++) for (let k = 0; k < 16; k++) {
       const turn = (k / 16) * Math.PI * 2, far = 44 + ring * 36;
       const x = Math.round(Math.max(within.x, Math.min(within.x + within.w - w, a.x + Math.cos(turn) * (far + w / 2) - w / 2)));
@@ -32,7 +43,7 @@ export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: n
       if (seen.has(`${x} ${y}`)) continue;
       seen.add(`${x} ${y}`);
       const box = { x, y, w, h }, from = knot(box, a);
-      out.push({ box, from, cost: Math.hypot(from.x - a.x, from.y - a.y) + taken.reduce((n, t) => n + covers(box, t) * 2 + (through(from, a, t) ? 60 : 0), 0) + lines.reduce((n, t) => n + covers(box, t), 0) * 0.6 + (holds(box, a, 6) ? 4000 : 0) });
+      out.push({ box, from, cost: Math.hypot(from.x - a.x, from.y - a.y) + under(box) + lines.reduce((n, t) => n + covers(box, t), 0) * 0.6 });
     }
     return out.sort((p, q) => p.cost - q.cost);
   });

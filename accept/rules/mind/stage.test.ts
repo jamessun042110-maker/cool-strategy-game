@@ -204,8 +204,19 @@ describe('what is done', () => {
     const told = happen(s, act('tell', { to: 'p:radda', claims: goal('comes', 'p:drusk') }), {}, toy());
     expect(told).toMatchObject({ kind: 'said', data: { claims: { that: 'comes' } } });
     const sworn = happen(s, act('swear', { to: 'p:radda', until: day(500) }), {}, toy());
-    expect(Object.values(s.slices.court.vows)).toMatchObject([{ kind: 'oath', due: day(500), heard: [YOU, 'p:radda'], state: 'open' }]);
-    expect(sworn.data).toEqual({ vow: Object.keys(s.slices.court.vows)[0] });
+    // What is said to be coming is a word they can hold against you, for 30 days, or ten days longer than its date.
+    expect(Object.values(s.slices.court.vows)).toMatchObject([
+      { kind: 'forecast', due: s.slices.time.now + 30 * DAY, state: 'open' }, { kind: 'oath', due: day(500), heard: [YOU, 'p:radda'], state: 'open' },
+    ]);
+    expect(sworn.data).toEqual({ vow: Object.keys(s.slices.court.vows)[1] });
+  });
+
+  it('brings the news to whoever is told it, with the teller as the one who brought it', () => {
+    const s = cast(), gift = happen(s, act('share', { by: 'p:bredo', to: 'p:widow' }), { seenBy: ['p:bredo', 'p:widow'] }, toy());
+    happen(s, act('tell', { by: 'p:bredo', to: 'p:radda', about: gift.id, claims: goal('stays', 'p:widow') }), {}, toy());
+    expect(s.slices.court.heard['p:radda']?.some((h) => h.fact === gift.id) ?? false).toBe(false);
+    happen(s, act('tell', { by: 'p:bredo', to: 'p:radda', about: gift.id }), {}, toy());
+    expect(s.slices.court.heard['p:radda']?.filter((h) => h.fact === gift.id)).toMatchObject([{ from: 'p:bredo' }]);
   });
 
   it('is read first and decided on afterwards', () => {
