@@ -10,5 +10,14 @@
   {"key":"caption.rout.fond","text":"{a} CALLED AND CALLED FOR {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.rout.sour","text":"{a} DID NOT LOOK ROUND.","when":{},"slots":["a"]},
   {"key":"caption.rout.sour","text":"THE MEN IN FRONT WERE THE LAST TO HEAR.","when":{},"slots":[]},
-  {"key":"caption.rout.sour.you","text":"{a} DID NOT KNOW THE NAMES.","when":{},"slots":["a"]}
+  {"key":"caption.rout.sour.you","text":"{a} DID NOT KNOW THE NAMES.","when":{},"slots":["a"]},
+  {"key":"caption.rout.flat","text":"SOMEBODY CARRIED THE POT HOME ANYWAY.","when":{},"slots":[]},
+  {"key":"caption.rout.flat","text":"THE COOK HAD MADE ENOUGH FOR ALL OF THEM.","when":{},"slots":[]},
+  {"key":"caption.rout.flat","text":"THEY CAME HOME BY THREE DIFFERENT ROADS.","when":{},"slots":[]},
+  {"key":"caption.rout.flat","text":"NOBODY SANG ON THE WAY BACK FROM {place}.","when":{},"slots":["place"]},
+  {"key":"caption.rout.flat","text":"A MULE CAME HOME A WEEK LATER BY ITSELF.","when":{},"slots":[]},
+  {"key":"caption.rout.flat","text":"THE SHIELDS WERE LEFT IN THE DITCH.","when":{},"slots":[]},
+  {"key":"caption.rout.flat.winter","text":"THE SNOW SHOWED WHICH WAY THEY WENT.","when":{},"slots":[]},
+  {"key":"caption.rout.fond","text":"{a} CAME BACK LAST.","when":{},"slots":["a"]},
+  {"key":"caption.rout.sour","text":"{a} WAS THE ONLY ONE WHO STILL HAD A SHIELD.","when":{},"slots":["a"]}
 ]
