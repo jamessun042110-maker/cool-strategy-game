@@ -117,7 +117,7 @@ function goingOn(was: Act, now: Act | null, rest: readonly Begun[]): readonly Be
 }
 
 /** Another act that could have been played instead, or undefined if there is none of that sort. */
-function other(k: Kernel, s: State, was: Act, change: Change, dice: Dice, key: string): Act | null | undefined {
+export function other(k: Kernel, s: State, was: Act, change: Change, dice: Dice, key: string): Act | null | undefined {
   if (change === 'left out') return null;
   const v = k.view(s, leaderOf(s)), open = v.can.filter((f) => !f.blocked && f.verb !== 'wait');
   for (let n = 0; n < 12; n++) {
@@ -136,6 +136,12 @@ function other(k: Kernel, s: State, was: Act, change: Change, dice: Dice, key: s
 export function follow(k: Kernel, reign: Reign, each: (f: Fact, s: State) => void): State {
   const b = new Branch(k, k.begin(reign.world.seed, reign.world.setup), null, each);
   b.follow(begunIn(reign), reign.s.slices.time.now);
+  return b.s;
+}
+/** The world so many days after an act, if its leader then only waits. The world given is left as it is. */
+export function later(k: Kernel, from: State, act: Act, days: Int): State {
+  const b = new Branch(k, from, act);
+  b.wait(from.slices.time.now + days * DAY);
   return b.s;
 }
 const begunIn = ({ acts, at }: Reign): Begun[] => acts.map((act, i) => ({ act, at: at[i]! }));

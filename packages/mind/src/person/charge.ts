@@ -12,10 +12,10 @@
  *   appoint, dismiss   `about` is the post.
  *   see, go  `about` a store, a book or a work, or the aims `find-out` and `count`: a look at somebody's work.
  */
-import type { Act, Aim, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
-import { cardOf, codeOf, DAY, holds, isFact, isPerson, isPlace, leaderOf, placeAt, placeIn, type S, some, within } from '../who.ts';
+import type { Act, Aim, Body, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
+import { cardOf, codeOf, DAY, holds, isFact, isPerson, isKin, isPlace, leaderOf, placeAt, placeIn, postsOf, type S, serves, some, within } from '../who.ts';
 import { threats } from '../past.ts';
-import { isWrong, nearerSeat, ownerOf, refused, toward } from './goals.ts';
+import { isOwn, isWrong, nearerSeat, ownerOf, refused, toward } from './goals.ts';
 
 type Thing = [Fn, 1 | 0 | -1];
 type Size = 1 | 2 | 3;
@@ -71,10 +71,12 @@ function households(who: Ref, s: S): Int {
   const heads = Object.values(s.slices.rivals.powers).some((p) => p.head === who) || Object.values(s.slices.war.bands).some((b) => b.captain === who);
   return heads || holds(who, s).length > 0 ? 10 : 1;
 }
+/** In tenths of a silver: four sacks count as one. */
+const worth = (g: Goal): Int => (g.what === 's:grain' ? Math.floor(((g.n ?? 0) * 10) / 4) : (g.n ?? 0) * 10);
 /** Grain and silver by what the receiver uses: under a month is 1, up to a season 2, above it 3. A household uses 13 tenths of a silver a month. */
 export function sizeOf(g: Goal, s: S, monthly: Int = 13): Size {
   if (g.n === undefined || (g.what !== 's:grain' && g.what !== 's:silver')) return 2;
-  const tenths = g.what === 's:silver' ? g.n * 10 : Math.floor((g.n * 10) / 4), month = households(g.who, s) * monthly;
+  const tenths = worth(g), month = households(g.who, s) * monthly;
   return tenths < month ? 1 : tenths <= 3 * month ? 2 : 3;
 }
 
@@ -129,7 +131,8 @@ const spoken = (act: Act, about: Fact | undefined, s: S): boolean => !!about && 
 export function late(act: Act, who: PersonId, s: S): boolean {
   const f = isFact(act.about) ? s.facts[act.about] : undefined;
   if (!f || act.verb !== 'tell' || f.by === who) return false;
-  const known = s.slices.court.heard[act.by]?.find((h) => h.fact === f.id)?.at, mine = f.who.includes(who) || (!!f.where && holds(who, s).some((p) => within(f.where!, p.id)));
+  const known = s.slices.court.heard[act.by]?.find((h) => h.fact === f.id)?.at, mine = f.who.includes(who) || (!!f.where && holds(who, s).some((p) => within(f.where!, p.id)))
+    || (f.kind === 'person.died' && f.who.some((x) => isKin(who, x, s))) || postsOf(who, s).some((p) => p.id === (f.data as { post?: Ref } | null)?.post);
   // Whoever was there, or has it from somebody else, was not kept waiting for it.
   const before = s.slices.court.heard[who]?.some((h) => h.fact === f.id && h.at < s.slices.time.now && h.how !== 'guessed');
   return mine && !before && known !== undefined && s.slices.time.now - known > 3 * DAY;
@@ -142,6 +145,11 @@ function solemn(act: Act, s: S): boolean {
   return (s.about[act.about] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return !!f && now - f.at < DAY && (f.kind === 'mustered' || f.kind === 'ruler.named'); });
 }
 
+/** Whether this visit is the one evening of the week. While it lasts the kernel says so, and before it the calendar does. */
+function isEvening(act: Act, s: S): boolean {
+  const body = s.slices.time.bodies[act.by], now = [body?.doing, body?.paused as Body['doing']].find((x) => x?.act.verb === 'see' && x.act.to[0] === act.to[0] && x.act.venue === act.venue);
+  return now ? now.evening === true : s.slices.time.evening <= s.slices.time.now;
+}
 export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
   const out: Charge[] = [], { to, say, verb } = act, others = act.before.filter((x) => x !== act.by && !to.includes(x));
   const alone = to.length === 1 && others.length === 0, big = solemn(act, s);
@@ -150,7 +158,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
   };
   const why = say?.why ? (isFact(say.why) ? subject(s.facts[say.why]) : ofGoal(say.why, s)) : null;
   const about = isFact(act.about) ? s.facts[act.about] : undefined, paid = !!say && Object.values(say.means.stock).some((n) => (n ?? 0) > 0);
-  let wounds = false, cost = false, due = 0;
+  let wounds = false, cost = false, due = 0, hurt = 0;
   const ready = (id: ReadyAct): Partial<Charge> => ({ act: id });
 
   switch (verb) {
@@ -193,13 +201,15 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     }
     case 'share': {
-      const parts = act.give.map((g) => ({ g, on: those(g.who, s), each: Math.floor(((g.n ?? 0) * 100) / households(g.who, s)) }));
+      const parts = act.give.map((g) => ({ g, on: those(g.who, s) }));
       const asked = to.some((who) => cause(act, who, s));
       for (const size of [3, 2, 1]) for (const what of ['s:grain', 's:silver', 's:hands']) {
         const on = parts.filter((p) => p.g.what === what && sizeOf(p.g, s, monthly) === size).flatMap((p) => p.on);
         if (on.length > 0) put(thing(what as Ref, s), size, 'gave', on, { good: true, ...(asked || what === 's:hands' ? {} : ready('gift')) });
       }
-      const short = parts.filter((p) => { const rest = parts.filter((q) => q !== p); return rest.length > 0 && 2 * p.each * rest.length < rest.reduce((n, q) => n + q.each, 0); }).flatMap((p) => p.on);
+      // Who got how much, all goods together: whoever is given grain and silver has not been given too little of either.
+      const each = [...new Set(act.give.map((g) => g.who))].map((who) => ({ on: those(who, s), n: Math.floor((act.give.reduce((n, g) => n + (g.who === who ? worth(g) : 0), 0) * 100) / households(who, s)) }));
+      const all = each.reduce((n, x) => n + x.n, 0), short = each.length < 2 ? [] : each.filter((x) => 2 * x.n * (each.length - 1) < all - x.n).flatMap((x) => x.on);
       if (short.length > 0) { put(['P', -1], 2, 'pressed', short, { harm: true }); wounds = true; }
       cost = parts.some((p) => (p.g.n ?? 0) > 0);
       break;
@@ -218,14 +228,14 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     case 'see': case 'go': {
       const look = !!say && (say.aim === 'find-out' || say.aim === 'count') || act.about === 's:grain' || act.about === 's:silver' || (isPlace(act.about) && /\/(?:store|work|book)/.test(act.about));
-      if (to[0] && (act.by !== leaderOf(s) || s.slices.time.evening <= s.slices.time.now)) put(['R', 1], 1, 'gave', [to[0]]);
+      if (to[0] && (act.by !== leaderOf(s) || isEvening(act, s))) put(['R', 1], 1, 'gave', [to[0]]);
       if (look) put(['L', 1], 1, 'pressed', answers(say?.about ?? act.about ?? act.at, s).filter((who) => who !== act.by), ready('inspected'));
       if (verb === 'see' && act.venue === 'table') put(['S', -1], 1, 'gave', to);
       break;
     }
     case 'appoint':
       put(['L', 1], 2, 'gave', to);
-      if (act.about) put(['F', -1], 1, 'pressed', hopeful(act.about, [act.by, ...to], s), { harm: true, ...ready('passed_over') });
+      { const past = act.about ? hopeful(act.about, [act.by, ...to], s) : []; if (past.length > 0) put(['F', -1], 1, 'pressed', past, { harm: true, ...ready('passed_over') }); }
       break;
     case 'dismiss': {
       const wished = to.some((who) => cause(act, who, s));
@@ -252,10 +262,11 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
         put(['L', 1], hard, 'pressed', both, hard > due ? { harm: true } : {});
         for (const g of act.want) {
           if (g.that === 'dies') continue;
-          const band = !!g.what && /^[bj]:/.test(g.what);
-          put(band ? ['F', -1] : ['P', -1], band && others.length > 0 ? 3 : 2, 'pressed', band ? both : to, { harm: true });
+          const band = !!g.what && /^[bj]:/.test(g.what), seen = others.some((x) => to.some((who) => isOwn(x, who, s) || townOf(x, s) === townOf(who, s)));
+          put(band ? ['F', -1] : ['P', -1], band && seen ? 3 : 2, 'pressed', band ? both : to, { harm: true });
         }
         wounds = true;
+        hurt = hard;
         if (back.length === 0 && wronged.length > 0) put(['L', 1], 2, 'gave', wronged);
       }
       cost = paid;
@@ -282,10 +293,13 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
     case 'wait': break;
   }
   if (why && verb !== 'wait') put(why, 1, 'gave', to);
-  if (say?.means.bands.length && ['ask', 'tell', 'offer', 'threaten'].includes(verb)) put(['F', -1], 1, 'pressed', to);
+  const named = !!say?.means.bands.length && ['ask', 'tell', 'offer', 'threaten'].includes(verb);
+  if (act.venue !== 'letter' && verb !== 'wait' && verb !== 'go') put(['F', -1], 1, 'pressed', to.filter((who) => named || armed(act.at, who, s)));
+  else if (named) put(['F', -1], 1, 'pressed', to);
   if (wounds) {
     const carers = caring(to, s);
-    const worst = Math.max(1, ...out.filter((c) => c.harm).map((c) => c.size));
+    // A death is no larger than the deed it answers, and still it is a death to whoever loved them.
+    const worst = Math.max(1, hurt, ...out.filter((c) => c.harm).map((c) => c.size));
     if (carers.length > 0) put(['R', -1], worst > 1 ? 2 : 1, 'pressed', carers, { harm: true, ...ready('friend_harmed') });
   }
   if (others.length >= 3 && act.venue !== 'letter' && verb !== 'wait' && verb !== 'go') {
@@ -296,6 +310,10 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
   if (cost) out.push({ fn: 'P', size: 1, sign: -1, mode: 'gave', on: [] });
   return tidy(out.filter((c) => c.on.length > 0 || c.mode === 'gave' || c.harm));
 }
+const townOf = (who: PersonId, s: S): PlaceId | undefined => { const home = s.slices.court.people[who]?.home; return home && placeIn(home); };
+/** Whether armed men that are not their own stand on this very spot. */
+const armed = (at: PlaceId, who: PersonId, s: S): boolean =>
+  at.includes('/') && Object.values(s.slices.war.bands).some((b) => b.at === at && b.men > 0 && b.captain !== who && !serves(b.captain, who, s));
 /** An oath: that they stay with somebody, or stand by a word. */
 const isOath = (g: Goal): boolean => g.that === 'stays' || (!!g.what && (g.what.startsWith('v:') || g.what.startsWith('w:')));
 

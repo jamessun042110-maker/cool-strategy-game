@@ -2,9 +2,10 @@
 export type { Player, Robot } from './player.ts';
 export * from './campaign.ts';
 export * from './score.ts';
-export { apart, CHANGES, follow, twins, type Change, type Twin } from './twins.ts';
+export { apart, CHANGES, follow, later, other, twins, type Change, type Twin } from './twins.ts';
 export { isStub, RULES, TEAM, teamIn, teamOf, Watch, type Broken, type Rule } from './watch.ts';
 export { canPlay, FIXED, playerCalled, players, WAYS } from './roster.ts';
 export { stepOf, type Step } from './copy.ts';
 export { Look, Memory } from './look.ts';
 export { byRules, child, inWords, random, type Rule as BredRule } from './rules.ts';
+export { rewinds } from './rewind.ts';

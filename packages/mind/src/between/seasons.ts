@@ -14,12 +14,37 @@ export function beside(who: PersonId, s: S): PersonId[] {
   const { seats } = s.slices.court, i = seats.indexOf(who);
   return i < 0 ? [] : [seats[i - 1], seats[i + 1]].filter((x): x is PersonId => aliveNow(x, s));
 }
-/** Whether somebody has sat where they sit for most of the season. */
-const settled = (who: PersonId, s: S): boolean => {
-  const mine = s.about[who] ?? [], since = s.slices.time.now - QUARTER / 2;
-  for (let i = mine.length - 1; i >= 0; i--) { const f = s.facts[mine[i]!]; if (!f || f.at < since || f.at <= 0) return true; if (f.kind === 'seat.moved' && f.who.includes(who)) return false; }
-  return true;
-};
+const stool = (f: Fact): Int => (f.act?.about?.startsWith('j:seat-') ? Number(f.act.about.slice(7)) - 1 : -1);
+/** Where they sat before this move, if an earlier move says so. Otherwise they are taken to have sat where they went. */
+function seatBefore(who: PersonId, move: Fact, s: S): Int {
+  const list = s.about[who] ?? [];
+  for (let i = list.length - 1; i >= 0; i--) { const f = s.facts[list[i]!]; if (f && f.kind === 'seat.moved' && f.at < move.at && f.who.includes(who)) return stool(f); }
+  return stool(move);
+}
+/** Who has sat beside them on most days of the season, worked out backwards from how they sit now. Whoever changes stools near its end has been where they were. */
+function neighbours(who: PersonId, s: S): PersonId[] {
+  const now = s.slices.time.now, since = now - QUARTER, days = new Map<PersonId, Int>(), moves: { at: Int; who: PersonId; from: Int }[] = [];
+  for (const id of new Set(s.slices.court.seats.filter((x): x is PersonId => x !== null).flatMap((x) => (s.about[x] ?? []).slice(-60)))) {
+    const f = s.facts[id];
+    if (!f || f.kind !== 'seat.moved' || f.at < since || f.at <= 0) continue;
+    for (const x of f.who) moves.push({ at: f.at, who: x, from: seatBefore(x, f, s) });
+  }
+  const seats = [...s.slices.court.seats];
+  let end = now;
+  const count = (from: Int): void => {
+    const i = seats.indexOf(who);
+    if (i >= 0) for (const x of [seats[i - 1], seats[i + 1]]) if (x) days.set(x, (days.get(x) ?? 0) + end - from);
+    end = from;
+  };
+  for (const m of moves.sort((a, b) => b.at - a.at)) {
+    count(m.at);
+    const i = seats.indexOf(m.who);
+    if (i >= 0) seats[i] = null;
+    if (m.from >= 0 && seats[m.from] === null) seats[m.from] = m.who;
+  }
+  count(since);
+  return [...days].filter(([x, n]) => 2 * n > QUARTER && aliveNow(x, s)).map(([x]) => x);
+}
 /** Whoever works in the same place, day after day. */
 export function colleagues(who: PersonId, s: S): PersonId[] {
   const { posts } = s.slices.court, home = homeOf(who, s), mine = postsOf(who, s), out = new Set<PersonId>();
@@ -33,19 +58,19 @@ export function colleagues(who: PersonId, s: S): PersonId[] {
 /** Whose nature tells on them: at the table their neighbours and whoever they are married to, and for everybody else those they work with. Three at most, the strongest first. */
 export function company(k: Kit, who: PersonId, s: S, most: Int = 3): PersonId[] {
   const seated = s.slices.court.seats.includes(who), wed = s.slices.court.people[who]?.kin.find((x) => x.as === 'spouse')?.who;
-  const out = new Set(seated ? [...(settled(who, s) ? beside(who, s).filter((x) => settled(x, s)) : []), ...(aliveNow(wed, s) ? [wed] : [])] : colleagues(who, s));
+  const out = new Set(seated ? [...neighbours(who, s), ...(aliveNow(wed, s) ? [wed] : [])] : colleagues(who, s));
   const strength = (x: PersonId): Int => Math.abs(contact(k, who, x, s));
   return [...out].sort((a, b) => strength(b) - strength(a) || (a < b ? -1 : 1)).slice(0, most);
 }
-/** They could not go on, less than a season ago. */
-const spent = (who: PersonId, s: S): boolean => {
-  const mine = s.about[who] ?? [], since = s.slices.time.now - QUARTER;
-  for (let i = mine.length - 1; i >= 0; i--) { const f = s.facts[mine[i]!]; if (!f || f.at < since) return false; if (f.kind === 'broke-down' && f.by === who) return true; }
+/** They could not go on, less than so long ago. */
+export const spent = (who: PersonId, s: S, ago: Int = QUARTER): boolean => {
+  const mine = s.about[who] ?? [], since = s.slices.time.now - ago;
+  for (let i = mine.length - 1; i >= 0; i--) { const f = s.facts[mine[i]!]; if (!f || f.at <= since) return false; if (f.kind === 'broke-down' && f.by === who) return true; }
   return false;
 };
 /** What they do all day, as the study calls it. To hold a place or a band is work too. Whoever has broken down does nothing for a season. */
 export function works(who: PersonId, s: S): string[] {
-  if (spent(who, s)) return [];
+  if (spent(who, s) || s.slices.war.taken[who]) return [];
   const out = postsOf(who, s).map((p) => p.job);
   if (holds(who, s).length > 0) out.push('governor');
   if (bandsOf(who, s).length > 0 && !out.some((x) => x === 'side_captain' || x === 'watch_captain')) out.push('side_captain');
@@ -55,15 +80,15 @@ export function works(who: PersonId, s: S): string[] {
 /** A week of ordinary life. */
 export function weekOf(who: PersonId, s: S): ReturnType<typeof rest> {
   const c = codeOf(who, s)!, now = s.slices.time.now, at = innerOf(who, s), jobs = works(who, s), away = whereIs(who, s) === null || !!s.slices.time.bodies[who]?.doing?.act.say;
-  const cost = jobs[0] ? fit(c, jobOf(jobs[0])).loadPerSeason : 0;
+  const cost = Math.max(0, ...jobs.map((x) => fit(c, jobOf(x)).loadPerSeason));
   const after = rest(c, at, 1, { atWork: jobs.length > 0 || away, causeGone: cost < 2, from: Math.floor(now / WEEK) });
   // After a week without an answer to anybody they come back, and there is not much left of them.
-  return at.load >= 10 ? { ...after, load: 7 } : after;
+  return at.load >= 10 ? { ...after, load: spent(who, s, WEEK) ? 10 : 7 } : after;
 }
 /** What a season has cost somebody who was here for all of it. */
 export function seasonOf(k: Kit, who: PersonId, s: S, most: Int): ReturnType<typeof season> {
-  const c = codeOf(who, s)!, now = s.slices.time.now, [first, second] = works(who, s), stances = s.slices.mind.stances[who] ?? [];
-  let extra = second ? fit(c, jobOf(second)).loadPerSeason + 1 : 0;
+  const c = codeOf(who, s)!, now = s.slices.time.now, [first, ...more] = works(who, s), stances = s.slices.mind.stances[who] ?? [];
+  let extra = more.reduce((n, job) => n + fit(c, jobOf(job)).loadPerSeason + 1, 0);
   for (const x of company(k, who, s, most)) extra += wear(k, who, x, s);
   if (stances.some((x) => openInjury(x) !== null)) extra += 1;
   if (troubleAtHome(who, s)) extra += 1;
