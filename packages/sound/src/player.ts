@@ -29,13 +29,14 @@ export interface Sound {
 
 /** Seconds. How far ahead notes are asked for: long enough to make the longest, and short enough that an empty stool is heard at once. */
 const AHEAD = 1.4, TICK = 200;
-/** A thing later than this is left out, because by then the person stands there. A note later than this would be a wrong one. */
-const LATE = { things: 0.35, music: 0.06 } as const;
+/** A thing later than this is left out, because by then the person stands there. A note later than this would be a wrong one. The drone swells so slowly that nobody hears it come late, and without it a minute would be empty. */
+const LATE = { things: 0.35, music: 0.06, drone: 4 } as const;
 
 /** Left and right for a place between -1 and 1, so that nothing gets louder on its way across. */
 export const sides = (pan: number): [number, number] => [Math.cos(((pan + 1) * Math.PI) / 4), Math.sin(((pan + 1) * Math.PI) / 4)];
 
-export function openSound(): Sound {
+/** `fails`: is told once what went wrong, before the sound closes itself. */
+export function openSound(fails: (e: unknown) => void = () => undefined): Sound {
   let ears = listener();
   const steps = { music: 2 as Step, things: 2 as Step };
   let desk: Desk | null = null, workshop: Workshop | null = null, playing: Piece | null = null, key = '', begins: number | null = null, mood: Mood = { seats: [], how: 'still' }, closed = false;
@@ -44,14 +45,15 @@ export function openSound(): Sound {
   /** A browser lets no page make a sound before somebody has touched it. */
   const touched = (): void => {
     if (closed || (steps.music === 0 && steps.things === 0)) return;
-    try { desk ??= openDesk(steps); workshop ??= openWorkshop(); if (!document.hidden) desk.wake(); } catch { close(); }
+    try { desk ??= openDesk(steps); workshop ??= openWorkshop(); if (!document.hidden) desk.wake(); } catch (e) { broke(e); }
   };
+  const broke = (e: unknown): void => { close(); fails(e); };
   const seen = (): void => { if (document.hidden) desk?.sleep(); else desk?.wake(); };
   if (can) {
     for (const what of TOUCHES) addEventListener(what, touched, { capture: true, passive: true });
     document.addEventListener('visibilitychange', seen);
   }
-  const timer = can ? setInterval(() => { try { tick(); } catch { close(); } }, TICK) : null;
+  const timer = can ? setInterval(() => { try { tick(); } catch (e) { broke(e); } }, TICK) : null;
 
   function tick(): void {
     if (!desk?.awake() || !playing) return;
@@ -59,12 +61,12 @@ export function openSound(): Sound {
     begins ??= now;
     // The piece goes on by itself while the music is switched off, so that it is not at its beginning again afterwards.
     const notes = playing.until((now + AHEAD - begins) / BEAT, mood);
-    if (steps.music > 0) for (const n of notes) if (begins + n.at > now - LATE.music) play(n, begins + n.at, 'music');
+    if (steps.music > 0) for (const n of notes) { const late = n.seat === 'drone' ? LATE.drone : LATE.music; if (begins + n.at > now - late) play(n, begins + n.at, 'music', late); }
   }
-  function play(s: Sounding, at: number, bus: Bus): void {
+  function play(s: Sounding, at: number, bus: Bus, late: number = LATE[bus]): void {
     const to = desk!;
     workshop ??= openWorkshop();
-    void workshop.make(s.make).then((samples) => { if (samples && !closed && desk === to) to.set(samples, at, s, bus); });
+    void workshop.make(s.make).then((samples) => { if (samples && !closed && desk === to) to.set(samples, at, s, bus, late); });
   }
 
   function hear(view: View | null, running = false): Record<PersonId, number> {
@@ -91,7 +93,7 @@ export function openSound(): Sound {
     desk?.close();
     desk = workshop = null;
   }
-  return { hear: (v, r) => { try { return hear(v, r); } catch { close(); return {}; } }, levels, open, kept: () => ears.kept(), close };
+  return { hear: (v, r) => { try { return hear(v, r); } catch (e) { broke(e); return {}; } }, levels, open, kept: () => ears.kept(), close };
 }
 const TOUCHES = ['pointerdown', 'pointerup', 'keydown', 'click'] as const;
 
@@ -128,7 +130,7 @@ interface Desk {
   awake(): boolean;
   wake(): void;
   sleep(): void;
-  set(samples: Samples, at: number, s: Sounding, bus: Bus): void;
+  set(samples: Samples, at: number, s: Sounding, bus: Bus, late: number): void;
   levels(steps: Record<Bus, Step>): void;
   /** All music that is under way dies down in so many seconds. */
   hush(seconds: number): void;
@@ -166,9 +168,8 @@ function openDesk(steps: Record<Bus, Step>): Desk {
     wake: () => { if (off !== null) clearTimeout(off); off = null; if (c.state !== 'running') c.resume().catch(() => undefined); if (!on) { on = true; fade(1, 0.5); } },
     // Nobody wants to hear a game that they have put aside.
     sleep: () => { on = false; fade(0, 0.3); if (off !== null) clearTimeout(off); off = setTimeout(() => void c.suspend().catch(() => undefined), 400); },
-    set: (samples, at, s, b) => {
-      const late = c.currentTime - at;
-      if (samples.length === 0 || late > LATE[b]) return;
+    set: (samples, at, s, b, late) => {
+      if (samples.length === 0 || c.currentTime - at > late) return;
       const buffer = c.createBuffer(1, samples.length, RATE), from = c.createBufferSource(), gain = c.createGain(), send = c.createGain(), ear = c.createChannelMerger(2);
       buffer.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
       from.buffer = buffer;
