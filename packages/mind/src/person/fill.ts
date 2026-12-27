@@ -5,7 +5,7 @@ import type {
 import { fit, fnAt, leans, pictureLetters, type Psyche, relate } from '../shs/rules.ts';
 import { T, type Question } from '../shs/table.ts';
 import {
-  bandsOf, between, cardOf, codeOf, DAY, isFact, isPlace, isPrivate, leaderOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, whereIs, within, YEAR,
+  bandsOf, between, cardOf, codeOf, DAY, distance, isFact, isPlace, isPrivate, leaderOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, whereIs, within, YEAR,
 } from '../who.ts';
 import { jobOf as workOf } from '../between/contact.ts';
 import { carriesOn } from '../past.ts';
@@ -22,7 +22,7 @@ const ASKS: Partial<Record<Gap, [Question, 1 | -1][]>> = {
   by: [['early', 1], ['finish', 1]], means: [['more', 1], ['open_store', 1], ['prepare', -1]],
   doNot: [['cross_limit', 1], ['pursue', 1], ['punish', 1], ['spare', -1]], ifThen: [['keep_plan', 1], ['ask_first', 1], ['hold_alone', 1]], tellMe: [['report', 1]],
 };
-/** What they lean to by nature. 0: nothing decides it, and their first letter does. */
+/** What they lean to by nature. 0: nothing decides it, and the letter they speak with does. */
 export function leaning(c: Psyche, gap: Gap): -1 | 0 | 1 {
   for (const [q, turn] of ASKS[gap] ?? []) { const v = leans(c, q) * turn; if (v !== 0) return v > 0 ? 1 : -1; }
   return 0;
@@ -41,9 +41,9 @@ const BY_LETTER: Record<Letter, Way> = {
 const ABOVE: Way = { by: 'at-once', means: 'more', doNot: 'none', ifThen: 'send-word', tellMe: 'on-the-day' };
 const BELOW: Way = { by: 'when-ready', means: 'least', doNot: 'one', ifThen: 'decide-yourself', tellMe: 'when-done' };
 /** How this person fills one gap, before anything they want or have seen comes into it. */
-export function ownWay<G extends keyof Way>(c: Psyche, gap: G): Way[G] {
+export function ownWay<G extends keyof Way>(c: Psyche, gap: G, spoken: Letter = c.order[0]): Way[G] {
   const lean = leaning(c, gap);
-  return (lean > 0 ? ABOVE : lean < 0 ? BELOW : BY_LETTER[c.order[0]])[gap];
+  return (lean > 0 ? ABOVE : lean < 0 ? BELOW : BY_LETTER[spoken])[gap];
 }
 /** What somebody would add to an order by themselves: never the thing itself, but what lies next to it. */
 const BAN: Partial<Record<Aim, Aim>> = {
@@ -111,7 +111,7 @@ function meansFor(k: Kit, who: PersonId, how: Way['means'], told: Sentence, plac
 const drags = (k: Kit, who: PersonId, aim: Aim, s: S): boolean =>
   postsOf(who, s).some((p) => k.content.posts.find((x) => x.id === p.job)?.aims.includes(aim) && fit(codeOf(who, s)!, workOf(p.job)).gap === 'D');
 /** Fill every gap from the first source that has an answer. */
-export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, does: Decision['does'], s: S, third?: { letter: Letter; gap: Gap } | null): Filled {
+export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, does: Decision['does'], s: S, spoken?: Letter, third?: { letter: Letter; gap: Gap } | null): Filled {
   const c = codeOf(who, s), say: Sentence = { ...told, left: [] }, why: Reason[] = [], card = cardOf(who, s), old = before(who, by, told, s), now = s.slices.time.now;
   if (!c) return { say, why: [reason(who, 'order', 0, null, s)], borrowed: null, added: false };
   const seen = stanceOf(who, by, s).picture, shown = T.functions.some((f) => seen.far[f] !== 0 || seen.near[f] !== 0), like = shown ? pictureLetters(seen)[0]! : null;
@@ -123,9 +123,9 @@ export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, do
     for (const from of sources) {
       if (from === 'seen' && like) { mark(from, gap); return BY_LETTER[like][gap]; }
       if (from === 'least') { mark(from, gap); return ({ ...BELOW, doNot: 'none', ifThen: 'come-back' } as Way)[gap]; }
-      if (from === 'own') { mark(from, gap); return ownWay(c, gap); }
+      if (from === 'own') { mark(from, gap); return ownWay(c, gap, spoken); }
     }
-    return ownWay(c, gap);
+    return ownWay(c, gap, spoken);
   };
   const saidBefore = (gap: Gap): Sentence | undefined => (sources.includes('said') || sources.includes('last') ? old.find((x) => !x.left.includes(gap) && isSet(x, gap)) : undefined);
   /** What was said or done last time comes first or last, by the row. */
@@ -169,7 +169,9 @@ export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decis
   if (inField) return inField;
   const by = answer?.about.by ?? leaderOf(s), plain = reason(who, 'order', 0, null, s);
   const does = carriesOn(who, by, answer?.about ?? null, s) ? 'own-way' : answer?.does ?? 'usual';
-  const { say, why, borrowed } = complete(k, who, told, by, does, s, thirdLetter(who, told, by, s));
+  // Said between two people who are near, the second letter fills what nothing in them leans to.
+  const code = codeOf(who, s), spoken = code?.order[answer && isPrivate(distance(who, by, answer.about.venue, s)) ? 1 : 0];
+  const { say, why, borrowed } = complete(k, who, told, by, does, s, spoken, thirdLetter(who, told, by, s, spoken));
   const cause = answer?.about.cause ?? [], at = say.at ?? whereIs(who, s) ?? 'l:nowhere', venue = answer && !isPrivate(answer.about.venue) ? answer.about.venue : 'hall';
   const base = { by: who, venue: venue === 'letter' ? 'hall' as const : venue, before: [], until: null, cause };
   const out: Act[] = [{ ...base, verb: 'go', to: [], at, about: say.about, say, give: [], want: [] }];
@@ -182,8 +184,8 @@ export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decis
 /** Where a letter shows itself soonest. */
 const SHOWS: Record<Letter, readonly (keyof Way)[]> = { D: ['means', 'ifThen', 'by'], C: ['ifThen', 'tellMe', 'means'], N: ['doNot', 'by', 'tellMe'], H: ['by', 'doNot', 'ifThen'] };
 /** With their want in reach, somebody fills one gap in the manner of their third letter, and not as they always do: at the first such order of every half year. */
-function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S): { letter: Letter; gap: Gap } | null {
-  const c = codeOf(who, s), card = cardOf(who, s), third = c?.order[2] ?? 'N', gap = c && SHOWS[third].find((g) => told.left.includes(g) && BY_LETTER[third][g] !== ownWay(c, g));
+function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S, spoken?: Letter): { letter: Letter; gap: Gap } | null {
+  const c = codeOf(who, s), card = cardOf(who, s), third = c?.order[2] ?? 'N', gap = c && SHOWS[third].find((g) => told.left.includes(g) && BY_LETTER[third][g] !== ownWay(c, g, spoken));
   const serves = (say: Sentence): boolean => nearer(card.want, effects({ by, verb: 'order', to: [who], venue: 'hall', at: 'l:nowhere', before: [], about: null, say, give: [], want: [], until: null }, s));
   if (!c || !gap || !serves(told)) return null;
   const half = (at: Int): Int => Math.floor((2 * at) / YEAR), now = s.slices.time.now;
