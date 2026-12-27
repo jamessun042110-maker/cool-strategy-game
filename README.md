@@ -27,6 +27,8 @@ The page shows a plain list: the first night of a campaign, without pictures. `?
 | `npm run gate:proof`, `npm run land:proof` | breaks every rule of the gate and of `land` once, in throwaway copies |
 | `npm run propose -- --title="[<team>] ..." --text=<file>` | merges main, runs the whole gate, pushes, and opens the pull request with the gate line in it. Later, without options, it brings the open one up to date |
 | `npm run land -- <number>` | says what landing a pull request would do. With `--go` it does it |
+| `npm run taste -- "a line"` | what Taste's list says of a line, before you argue with it |
+| `npm run undo -- <number> --why="..."` | Harbour only: takes a merge off main again. With `--go` it does it |
 | `npm run release` | Harbour only: a numbered copy of the last green main, with the pictures of its comparison sheet |
 
 `npm ci` also tells git to look for private text before every push, because every branch of this repository is public. If a push is refused, read what it says and do not go around it.

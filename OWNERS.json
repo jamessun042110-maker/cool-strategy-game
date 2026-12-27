@@ -5,8 +5,7 @@
     "accept: the checker of a team, never the team itself. The three checks of the first stage have folders of their own.",
     "A second worker has a name of its own (mind-2) and owns exactly what is listed here under that name. The first worker leads, and may change that too.",
     "shared: a change here goes through the gate with --heavy.",
-    "mayImport: the packages a folder may use, tests: what its test, lab, bench and build may use besides, libraries: from outside, worker: the files of the game that may import whole.",
-    "apps/game/src/worker.ts and game/player.ts belong to Screens. They are open to anybody only until the page of Screens is on main, because Keel's plain page needs them first."
+    "mayImport: the packages a folder may use, tests: what its test, lab, bench and build may use besides, libraries: from outside, worker: the files of the game that may import whole."
   ],
   "teams": [
     "direction", "taste", "keel", "harbour", "mind", "land", "tempo", "cloth", "faces", "voice", "screens", "world", "proving",
@@ -41,8 +40,6 @@
 
     "apps/game/**": "screens",
     "apps/game/src/plain/**": "keel",
-    "apps/game/src/worker.ts": "anybody",
-    "apps/game/src/game/player.ts": "anybody",
     "apps/lab/**": "proving",
     "apps/league/**": "robots",
 

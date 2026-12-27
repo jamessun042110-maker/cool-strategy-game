@@ -62,7 +62,7 @@ if (!index.includes('claude:search')) writeFileSync(path.join(page, 'index.html'
 // ------------------------------------------------------------------ the comparison sheet
 
 // Always with the tool of now, so that two sheets differ only in the game.
-const pictures = run('node', [path.join(root, 'tools/sheet.mjs'), `--game=${path.join(frozen, 'game')}`, `--out=${sheet}`, `--title=${number}`]);
+const pictures = run('node', [path.join(root, 'tools/sheet.mjs'), `--game=${path.join(frozen, 'game')}`, `--out=${sheet}`, `--title=${number}`, ...(last ? [`--last=${last.number}`] : [])]);
 console.log(pictures);
 
 if (o.try) {
