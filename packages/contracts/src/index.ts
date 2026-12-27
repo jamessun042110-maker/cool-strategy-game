@@ -99,7 +99,8 @@ export type Kin = 'parent' | 'child' | 'sibling' | 'spouse' | 'foster';
 
 export interface Person {
   id: PersonId;
-  name: LineKey;
+  /** The short name itself, such as "Ulpet", from `PeopleKind.names`. No line has to be looked up for it. */
+  name: string;
   sex: 'f' | 'm';
   people: PeopleId;
   born: Minute;
@@ -493,7 +494,8 @@ export interface Work {
 }
 export interface Place {
   id: PlaceId;
-  name: LineKey;
+  /** The name itself, such as "Two Ovens", from `PlaceName.name`. */
+  name: string;
   people: PeopleId;
   x: Int;
   y: Int;
@@ -536,7 +538,8 @@ export interface Post {
 }
 export interface Power {
   id: PowerId;
-  name: LineKey;
+  /** The name itself. It may be the name of its seat. */
+  name: string;
   head: PersonId | null;
   seat: PlaceId;
   council: PersonId[];
