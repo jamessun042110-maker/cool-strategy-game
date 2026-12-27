@@ -47,7 +47,7 @@ describe('would they stop the clock for that', () => {
   });
   it('scolded twice they stop coming, thanked twice they come', () => {
     const run = (thanked: boolean): boolean => {
-      const { w, tells } = door('ESE-DCNH', NOON - 20 * DAY);
+      const { w, tells } = door('LSI-HDCN', NOON - 20 * DAY);
       for (let i = 0; i < 2; i++) {
         const f = w.fact('wake', null, { by: 'p:door', who: [YOU] });
         if (thanked) w.does('name', ['p:door'], { about: f.id });
