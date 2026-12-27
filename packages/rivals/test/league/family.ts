@@ -9,7 +9,7 @@ const YEAR = 360 * DAY;
 const other: Record<Kin, Kin> = { child: 'parent', parent: 'child', sibling: 'sibling', spouse: 'spouse', foster: 'foster' };
 export type Likes = (from: PersonId, to: PersonId) => number;
 export class Reign extends Country {
-  constructor(likes: Likes = () => 0, answers: Answers = () => null, seed = 1) { super(answers, seed, { contact: likes } as Partial<ReturnType<Make<'mind'>>['api']>); }
+  constructor(likes: Likes = () => 0, answers: Answers = () => null, seed = 1, land?: Make<'land'>) { super(answers, seed, { contact: likes } as Partial<ReturnType<Make<'mind'>>['api']>, land); }
   power(of: PowerId) { return this.s.slices.rivals.powers[of]!; }
   /** This power goes by this custom, and nobody belongs to the ruler's house but whom the test puts there. */
   custom(of: PowerId, x: Custom): this {
