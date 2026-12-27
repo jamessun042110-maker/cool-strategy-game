@@ -27,7 +27,7 @@ Answer in the bracket, or it goes back to its owner.
 1. Does somebody bring it, with one fact about one place? (yes)
 2. Did you meet the person it is about before, on the screen? (yes)
 3. Was there a sign, and can you find it again now? (yes)
-4. Is there a figure of gain and loss, or a list of answers under it? (no)
+4. Does it say what a choice would cost or bring, or stand over a list of answers? (no. What somebody counted, they may say.)
 5. After the words, does anything follow before you move? (no)
 6. Does the one who lost do something ordinary and explain nothing? (yes)
 
@@ -90,6 +90,9 @@ Answer in the bracket, or it goes back to its owner.
 2. Does something you did at minute four come back by minute fifteen? (yes)
 3. Does one thing go right, and does a person show that they saw it? (yes)
 4. Is there a minute without an act that matters? (no)
+5. Does every name come with who that is, and could two of the first six be mixed up by their first letter or their last syllable? (yes, no)
+
+**Why people leave early.** We read the beginnings of 168 negative reviews by players with two hours or less in eleven games like ours. 36 say that a choice changed nothing or was none, 28 that it was slow, 26 that they could not tell what to do or fought the page (20 of these in our two nearest relatives), 17 that it did not run or did not fit their screen, 16 that the writing was bland and everybody sounded alike. So question 2 comes before all the others.
 
 **Stopping for the night**
 1. Is one thing closed and one thing open, and do both have names? (yes)

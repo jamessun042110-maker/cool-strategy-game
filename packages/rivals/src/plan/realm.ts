@@ -1,6 +1,6 @@
 /** Who heads what when the game begins: a `Power` for each head Land has asked for, a council that Court will make, a thread and a mark on the map. */
 import type { Casting, Int, KnownPower, PersonId, PlaceId, Power, PowerId, Setup } from '@holds/contracts';
-import { byId, headed, nothing, type C, type Mine, type Out } from '../half.ts';
+import { byId, headed, nothing, type C, type Out } from '../half.ts';
 
 /** The jobs in a council, in the order in which a ruler fills them. What somebody can carry follows from their job. */
 const JOBS = ['envoy', 'steward', 'listener', 'judge', 'horse_master', 'factor'] as const;
@@ -8,12 +8,8 @@ const MARKS = ['bar', 'ring', 'fork', 'two dots', 'ladder', 'hook', 'cross-stitc
 /** Thread 0 is the player's. The two largest and the player's neighbours get one of their own, as far as there are any. */
 const THREADS = 5;
 
-/** Fields Keel has been asked for. */
-export type Sewn = Power & { sewn?: { thread: Int; mark: Int } };
-type Job = Casting & { job?: string };
-
 export function begin(setup: Setup, c: C, cast: Casting[]): Out {
-  const mine = c.mine as Mine, asked: Job[] = [], { places } = c.s.slices.land;
+  const mine = c.mine, asked: Casting[] = [], { places } = c.s.slices.land;
   mine.level = setup.rivals;
   const you = cast.find((x) => x.as === 'head' && x.of === 'w:you')?.id ?? null;
   for (const x of cast) {
@@ -39,7 +35,7 @@ export function begin(setup: Setup, c: C, cast: Casting[]): Out {
 
 /** Gives every power that has none a thread and a mark. Neighbours never share a thread as long as there is another. */
 export function dress(c: C): void {
-  const { places, roads } = c.s.slices.land, all = Object.values(c.mine.powers).sort(byId) as Sewn[], bare = all.filter((w) => !w.sewn);
+  const { places, roads } = c.s.slices.land, all = Object.values(c.mine.powers).sort(byId), bare = all.filter((w) => !w.sewn);
   if (bare.length === 0) return;
   const you = headed(c.mine.powers, c.s.slices.court.leader)?.id ?? 'w:you', whose = (at: PlaceId): PowerId | null => places[at]?.answersTo ?? null;
   const beside = new Map<PowerId, Set<PowerId>>();
@@ -60,7 +56,7 @@ export function dress(c: C): void {
 
 /** The powers as somebody knows them. Until the news of a death has reached them, the dead still rule. */
 export function see(who: PersonId, c: C): { powers: KnownPower[] } {
-  const you = c.s.slices.court.leader, now = c.s.slices.time.now, all = Object.values(c.mine.powers) as Sewn[];
+  const you = c.s.slices.court.leader, now = c.s.slices.time.now, all = Object.values(c.mine.powers);
   const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
   return {
     powers: all.sort((a, b) => Number(b.head === you) - Number(a.head === you) || byId(a, b)).map((w) => ({
@@ -77,13 +73,13 @@ export function headAsHeard(w: Power, who: PersonId, c: C): PersonId | null {
     const told = (c.s.about[p] ?? []).filter((id) => { const f = c.s.facts[id]; return f?.kind === 'person.died' && f.who.includes(p); });
     return told.length === 0 || told.some(knows);
   };
-  let head = w.head ?? ((c.mine as Mine).moods?.[w.id]?.head ?? null);
+  let head = w.head ?? (c.mine.moods?.[w.id]?.head ?? null);
   const list = c.s.about[w.id] ?? [];
   for (let i = list.length - 1; i >= 0; i--) {
     const f = c.s.facts[list[i]!];
-    if (f?.kind !== 'ruler.named' || (f.data as unknown as { of: PowerId } | null)?.of !== w.id) continue;
+    if (f?.kind !== 'ruler.named' || f.data.of !== w.id) continue;
     if (knows(f.id)) break;
-    head = (f.data as unknown as { after: PersonId | null }).after ?? head;
+    head = f.data.after ?? head;
   }
   return head && gone(head) ? null : head;
 }
