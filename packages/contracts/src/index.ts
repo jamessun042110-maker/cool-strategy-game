@@ -651,8 +651,8 @@ export interface Field {
   standards: { who: PersonId; part: Part | null }[];
   /** What War keeps between two breaths. Nobody else reads it. `leads`: who commands each side today. */
   between?: {
-    acts: Act[]; coming: { side: 0 | 1; act: Act }[]; heart: { side: 0 | 1; part: Part; by: Int }[]; gone: [Part[], Part[]]; shaken: [Part[], Part[]];
-    leads: [PersonId | null, PersonId | null];
+    acts: Act[]; coming: { side: 0 | 1; act: Act }[]; gone: [Part[], Part[]]; heart?: { side: 0 | 1; part: Part; by: Int }[]; shaken?: [Part[], Part[]];
+    leads?: [PersonId | null, PersonId | null];
   };
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
