@@ -151,7 +151,9 @@ export class Little {
       war: {}, voice: {},
     } as unknown as Services;
     this.c = { s, mine: s.slices.affairs, ask, dice: d, content: o.content, tune: (id) => { const v = o.knobs?.[id] ?? knobs.get(id); if (v === undefined) throw new Error(`No knob "${id}".`); return v; }, view: () => { throw new Error('No view here.'); } };
-    this.keep(sys.begin({ first: false, lastNight: [], rivals: 0 }, this.c, []));
+    const begun = sys.begin({ first: false, lastNight: [], rivals: 0 }, this.c, []);
+    for (const [who, at] of Object.entries((begun as { here?: Record<string, PlaceId> }).here ?? {})) { const b = this.s.slices.time.bodies[who as PersonId]; if (b) b.at = at; }
+    this.keep(begun);
     if (o.sky !== false) this.at(DAY, 3, () => this.sky());
   }
   get now(): number { return this.s.slices.time.now; }
