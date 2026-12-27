@@ -19,6 +19,7 @@ export interface Part {
   /** Null if this system does not answer for the verb, or for the aim. */
   act(a: Act, c: Ctxs): Outcome<SliceName> | null;
   aim(a: Act, c: Ctxs): Outcome<SliceName> | null;
+  letter(a: Act, c: Ctxs): Outcome<SliceName> | null;
 }
 export interface Rules {
   sys: Systems;
@@ -83,5 +84,6 @@ function partOf<K extends SliceName>(system: System<K>, name: K): Part {
     can: (who, c) => system.can?.(who, mine(c)) ?? [],
     act: (a, c) => wide(verbs[a.verb]?.(a, mine(c))),
     aim: (a, c) => wide(a.say ? aims[a.say.aim]?.(a, mine(c)) : undefined),
+    letter: (a, c) => wide(system.letter?.(a, mine(c))),
   };
 }

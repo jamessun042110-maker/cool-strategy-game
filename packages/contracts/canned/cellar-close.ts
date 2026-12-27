@@ -28,7 +28,7 @@ export const view = {
   vows: [
     {
       vow: {
-        id: 'v:hearing', kind: 'promise', by: 'p:you', to: ['p:oddoc'], heard: [], due: HEARING, state: 'open',
+        id: 'v:hearing', kind: 'promise', by: 'p:you', to: ['p:oddoc'], heard: [], due: HEARING,
         words: {
           by: 'p:you', verb: 'offer', to: ['p:oddoc'], venue: 'table', at: 'l:eel-weir/cellar', before: [], about: 'f:cellar', say: null,
           give: [heard], want: [{ that: 'dies', who: 'p:caught', what: null, not: true }], until: null,

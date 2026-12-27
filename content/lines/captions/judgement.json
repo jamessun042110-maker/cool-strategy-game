@@ -1,4 +1,5 @@
 [
+  {"key":"caption.judgement.plain","text":"{a} JUDGED {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.judgement.flat","text":"NEW RUSHES WERE PUT DOWN, AND TRODDEN FLAT.","when":{},"slots":[]},
   {"key":"caption.judgement.flat","text":"{b} HAD BORROWED A CLEAN CLOAK FOR IT.","when":{},"slots":["b"]},
   {"key":"caption.judgement.flat","text":"{a} ASKED FOR THE SHUTTERS TO BE OPENED.","when":{},"slots":["a"]},

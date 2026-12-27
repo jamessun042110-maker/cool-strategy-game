@@ -1,0 +1,18 @@
+[
+  {"key":"caption.what-for.plain","text":"{a} TOLD {b} WHAT IT WAS ALL FOR.","when":{},"slots":["a","b"]},
+  {"key":"caption.what-for.plain","text":"{b} ASKED {a}, WHY HERE?","when":{},"slots":["a","b"]},
+  {"key":"caption.what-for.plain","text":"THIS IS WHERE {a} SAID WHAT FOR.","when":{},"slots":["a"]},
+  {"key":"caption.what-for.flat","text":"EVERYBODY STOPPED CHEWING.","when":{},"slots":[]},
+  {"key":"caption.what-for.flat","text":"THE DOG BARKED THROUGH THE FIRST HALF OF IT.","when":{},"slots":[]},
+  {"key":"caption.what-for.flat","text":"WE HEARD IT IN THE KITCHEN WITH THE DOOR OPEN.","when":{},"slots":[]},
+  {"key":"caption.what-for.flat","text":"{b} ASKED IT TWICE.","when":{},"slots":["b"]},
+  {"key":"caption.what-for.flat","text":"A HEN WALKED THROUGH THE MIDDLE OF IT.","when":{},"slots":[]},
+  {"key":"caption.what-for.flat.spring","text":"THE LAMP WAS STILL ON. NOBODY PUT IT OUT.","when":{},"slots":[]},
+  {"key":"caption.what-for.flat","text":"{c} HAD COME FOR THE BREAD AND STAYED.","when":{},"slots":["c"]},
+  {"key":"caption.what-for.fond","text":"{a} HAD NOT SLEPT AND SAID IT ANYWAY.","when":{},"slots":["a"]},
+  {"key":"caption.what-for.fond","text":"{a} SAID IT TO THE COOK TOO.","when":{},"slots":["a"]},
+  {"key":"caption.what-for.fond","text":"{a} LOOKED AT {b} AND NOT AT THE FLOOR.","when":{},"slots":["a","b"]},
+  {"key":"caption.what-for.sour","text":"{a} HAD TO THINK ABOUT IT FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.what-for.sour","text":"I ASKED {b} TO REMEMBER IT AS WELL.","when":{},"slots":["b"]},
+  {"key":"caption.what-for.sour","text":"IT WAS SAID FAST, WITH ONE BOOT ON.","when":{},"slots":[]}
+]

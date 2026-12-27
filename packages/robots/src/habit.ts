@@ -32,7 +32,7 @@ const asked = (l: Look, who: PersonId): string => `asked ${who} ${l.times('see')
 export function plays(id: string, says: string, habit: Habit, without: readonly Duty[] = []): Player {
   const duties = (Object.keys(DUTIES) as Duty[]).filter((d) => !without.includes(d));
   return {
-    id, says,
+    id, says, habit,
     make(): Robot {
       const mem = new Memory();
       return {

@@ -35,7 +35,7 @@ export const view = {
   ],
   strip: [
     { at: on(20, 18), label: line('p:marroc', 'I want the number by the twentieth.', 'letter.chief-counts.by', { fact: 'f:letter', at: on(5, 12) }), sure: 'told' },
-    { at: on(31, 6), label: line('p:ulpet', 'Then the ground is soft enough to sow.', 'strip.sowing', { at: on(12, 10) }), sure: 'guessed' },
+    { at: on(24, 6), label: line('p:ulpet', 'Then the ground is soft enough to sow.', 'strip.sowing', { at: on(12, 10) }), sure: 'guessed' },
   ],
   matters: [
     {
@@ -72,6 +72,6 @@ export const view = {
     }),
     form('refuse', 'l:eel-weir', 'letter', ['p:marroc'], 0, { about: ['f:letter'], parts: ['why'], full: 0, goals: { why: ['f:drowned'] } }),
     // "Let me sleep." In quiet weeks it runs on until somebody needs you.
-    form('wait', 'l:eel-weir', 'hall', [], 0, { untils: [on(20, 18), on(31, 6), { that: 'comes', who: 'p:marroc', what: 'l:eel-weir' }] }),
+    form('wait', 'l:eel-weir', 'hall', [], 0, { untils: [on(20, 18), on(24, 6), { that: 'comes', who: 'p:marroc', what: 'l:eel-weir' }] }),
   ],
 } satisfies View;
