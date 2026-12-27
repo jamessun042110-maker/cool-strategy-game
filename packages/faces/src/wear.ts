@@ -39,8 +39,8 @@ const SHOULDERS: Level[] = [
 const ROUND_ARMS: Level[] = [
   [98, 38, 24, 42, 2], [110, 50, 28, 48, 2], [119, 74, 33, 52, 2.1], [129, 101, 40, 56, 2.2], [144, 120, 48, 58, 2.3], [172, 128, 57, 58, 2.4], [215, 131, 62, 56, 2.4], [270, 133, 64, 54, 2.4],
 ];
-/** `drop`: how far the shoulders hang, clothes and all. */
-export interface Build { wide: number; slope: number; full: number; drop: number }
+/** `drop`: how far the shoulders hang, clothes and all. `neck`: a collar has to go round it. */
+export interface Build { wide: number; slope: number; full: number; drop: number; neck?: number }
 
 export function shoulders(b: Build, arms = false): (y: number) => Level {
   const levels = arms ? ROUND_ARMS : SHOULDERS;
@@ -50,7 +50,7 @@ export function shoulders(b: Build, arms = false): (y: number) => Level {
     while (i < n - 1 && levels[i + 1]![0] < y) i++;
     const p = levels[i]!, q = levels[i + 1]!, t = Math.min(1.2, Math.max(0, (y - p[0]) / (q[0] - p[0]))), s = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
     const l = p.map((v, k) => mix(v, q[k]!, s)) as Level, out = step(108, 134, y);
-    return [y, l[1] * mix(1, b.wide, out) - b.slope * bell((y - 126) / 11), l[2] * b.full, l[3], l[4]];
+    return [y, Math.max(l[1] * mix(1, b.wide, out) - b.slope * bell((y - 126) / 11), y < 128 ? (b.neck ?? 0) + 0.55 * Math.max(0, y - 100) : 0), l[2] * b.full, l[3], l[4]];
   };
 }
 
@@ -78,10 +78,12 @@ export function chest(at: (y: number) => Level): Form {
 
 export function dress(kind: Garment, at: (y: number) => Level, over: (y: number) => Level, dyes: string[], roll: () => number): Worn {
   const worn: Worn = { parts: [], seams: [] }, ph = roll() * 6, [one, two, three] = [dyes[0]!, dyes[1] ?? dyes[0]!, dyes[2] ?? palette.bone];
+  // Round a broad neck cloth begins higher up.
+  const collar = at(100)[1] > 54 ? 90 : 100;
   const soft = (a: number, y: number): number => 1.5 * Math.sin(a * 11 + ph + y * 0.02) * step(125, 190, y);
   const tunic = (neck: number, dye: string, layer = 8): void => {
     const hem = (x: number): number => 113 + neck * Math.sqrt(Math.max(0, 1 - (x / 47) ** 2));
-    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 2, stuff: STUFF.cloth, layer, folds: soft, keep: (u, v) => Math.abs(u) > 300 || Math.abs(u) > 47 || v > hem(u) }), cloth: woven([dye]) });
+    worn.parts.push({ form: shell(at, { from: collar, to: 268, off: 2, stuff: STUFF.cloth, layer, folds: soft, keep: (u, v) => Math.abs(u) > 300 || Math.abs(u) > 47 || v > hem(u) }), cloth: woven([dye]) });
     for (const o of [0, 3.2]) worn.seams.push({ points: Array.from({ length: 31 }, (_, i) => { const x = -46 + (92 * i) / 30, y = hem(x) + 1.5 + o; return onShell(at, x, y, 3); }), w: 1, thread: o ? shade(two, -20) : shade(two, 40) });
   };
   if (kind === 'tunic' || kind === 'apron') {
@@ -98,8 +100,8 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
     const lapel = (y: number): number => mix(-38, 30, step(112, 196, y));
     const under = (y: number): number => mix(38, -34, step(112, 190, y));
     const c = woven([one], { w: 1.35, gap: 1.25 });
-    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, v) => Math.abs(u) > 300 || (u > under(v) && u > -60) || u > 40 }), cloth: c });
-    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 8, stuff: STUFF.cloth, layer: 10, folds: soft, keep: (u, v) => u < lapel(v) && u > -300 || (u <= -300) }), cloth: c });
+    worn.parts.push({ form: shell(at, { from: collar, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, v) => Math.abs(u) > 300 || (u > under(v) && u > -60) || u > 40 }), cloth: c });
+    worn.parts.push({ form: shell(at, { from: collar, to: 268, off: 8, stuff: STUFF.cloth, layer: 10, folds: soft, keep: (u, v) => u < lapel(v) && u > -300 || (u <= -300) }), cloth: c });
     for (const o of [1.5, 5.5]) {
       worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(108, 262, i / 33); return onShell(at, lapel(y) - o, y, 9.5); }), w: 1.3, thread: o > 2 ? two : shade(three, 10) });
       worn.seams.push({ points: Array.from({ length: 20 }, (_, i) => { const y = mix(108, 160, i / 19); return onShell(at, under(y) + o, y, 6.5); }), w: 1.3, thread: o > 2 ? two : shade(three, 10) });
@@ -110,9 +112,9 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
     // Over one shoulder and across the chest.
     const edge = (y: number): number => mix(66, -128, step(104, 236, y)), fold = (x: number, y: number): number => (x - edge(y)) * 0.62;
     const f = (a: number, y: number): number => 2.6 * Math.sin((Math.sin(a) * 100 - edge(y)) * 0.13 + ph);
-    const stripes = woven([one, three], { pick: (u, v) => { const k = fold(u, v); return Math.abs(u) < 300 && ((k > 4 && k < 9) || (k > 13 && k < 15.5) || (k > 24 && k < 29)) ? 1 : 0; } });
-    worn.parts.push({ form: shell(over, { from: 100, to: 268, off: 8, stuff: STUFF.cloak, layer: 10, folds: f, along: [-0.95, 0.6], keep: (u, v) => (Math.abs(u) > 300 ? u > 0 : u > edge(v)) }), cloth: stripes });
-    worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(106, 214, i / 33); return onShell(over, edge(y) + 1, y, 11); }), w: 1.5, thread: shade(three, 20) });
+    const stripes = woven([one, three], { pick: (u, v) => { const k = fold(u, v); return Math.abs(u) < 300 && k > 7 && k < 12 ? 1 : 0; } });
+    worn.parts.push({ form: shell(over, { from: collar, to: 268, off: 8, stuff: STUFF.cloak, layer: 10, folds: f, along: [-0.95, 0.6], keep: (u, v) => (Math.abs(u) > 300 ? u > 0 : u > edge(v)) }), cloth: stripes });
+    worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(106, 214, i / 33); return onShell(over, edge(y) + 1.5, y, 14); }), w: 1.9, thread: shade(three, 20) });
   }
   if (kind === 'cape' || kind === 'layers') {
     tunic(12, kind === 'cape' ? two : one);
@@ -126,7 +128,7 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
       for (const [low, off, layer] of [[212, 7, 9], [160, 12, 10]] as const) {
         const hem = (u: number): number => low - 10 * (1 - Math.min(1, Math.abs(u) / 120)) + 3 * Math.sin(u * 0.09 + ph);
         worn.parts.push({ form: shell(over, { from: 102, to: 226, off, stuff: STUFF.cloak, layer, folds: (a, y) => 1.8 * Math.sin(a * 13 + ph) * step(118, 160, y), keep: (u, y) => y < (Math.abs(u) > 300 ? low : hem(u)) }), cloth: woven([layer === 9 ? shade(one, -25) : one], { w: 1.4, gap: 1.25 }) });
-        worn.seams.push({ points: Array.from({ length: 50 }, (_, i) => { const x = mix(-118, 118, i / 49); return onShell(over, x, hem(x) - 2, off + 2); }), w: 1.4, thread: shade(three, -20) });
+        worn.seams.push({ points: Array.from({ length: 50 }, (_, i) => { const far = over(low - 8)[1] + off - 1, x = mix(-far, far, i / 49); return onShell(over, x, hem(x) - 2, off + 2); }), w: 1.4, thread: shade(three, -20) });
       }
     }
   }
@@ -137,7 +139,8 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
 export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolean; skin: Cloth; cloth: Cloth; trim: string; layer: number; roll: () => number }): Worn {
   const [top, elbow, wrist] = line, k = o.size, ph = o.roll() * 6, worn: Worn = { parts: [], seams: [] };
   const fold = (a: number, t: number): number => (1.3 * Math.sin(a * 4 + ph + t * 9) + 1.5 * Math.sin(t * 34 + a * 2 + ph) * bell((t - 0.52) / 0.16)) * k;
-  const upper: Knot[] = [{ p: [top[0] * 0.82, top[1] - 22 * k, top[2]], r: 22 * k }, { p: [top[0] * 0.98, top[1] + 4, top[2]], r: 29 * k }, { p: mixed(top, elbow, 0.45), r: 29.5 * k }, { p: mixed(top, elbow, 0.85), r: 26 * k }];
+  // Cut straight, in one line with the shoulder. It is widest at the elbow, where cloth gathers.
+  const upper: Knot[] = [{ p: [top[0] * 0.74, top[1] - 13 * k, top[2]], r: 17 * k }, { p: [top[0] * 0.9, top[1] + 6, top[2]], r: 24 * k }, { p: mixed(top, elbow, 0.45), r: 25.5 * k }, { p: mixed(top, elbow, 0.85), r: 25.5 * k }];
   if (o.bare) {
     const end = mixed(elbow, wrist, 0.2);
     worn.parts.push({ form: tube([{ p: elbow, r: 17 * k }, { p: mixed(elbow, wrist, 0.35), r: 18.5 * k }, { p: mixed(elbow, wrist, 0.7), r: 15.5 * k }, { p: wrist, r: 13 * k }], { cols: 28, rows: 22, stuff: STUFF.hand, layer: o.layer, flat: 0.9 }), cloth: o.skin });
