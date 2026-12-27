@@ -1,7 +1,16 @@
 {
   "id": "hem.left-outside",
   "strokes": [
-    {"path": "M30 925C240 936 480 918 700 930C800 934 900 922 970 928", "stitch": "stem", "thread": "clay", "angle": -1}
+    {"path": "M-40 485L70 485L70 430L180 430L180 485L300 485L300 430L410 430L410 485L530 485L530 430L1040 430L1040 900L-40 900Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M-40 485L70 485L70 430L180 430L180 485L300 485L300 430L410 430L410 485L530 485L530 430L1040 430M420 600L1040 600M-40 600L100 600M420 750L1040 750M-40 750L100 750M640 430L640 600M900 430L900 600M560 600L560 750M770 600L770 750M960 600L960 750M660 750L660 900M870 750L870 900M20 600L20 750", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M100 575L420 575L420 900L100 900Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M76 700L444 700L444 752L76 752Z", "stitch": "satin", "thread": "oak", "angle": 0},
+    {"path": "M100 575L420 575L420 900L100 900ZM207 575L207 900M313 575L313 900", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M-40 905C240 916 480 898 700 910C800 914 900 902 1040 908", "stitch": "stem", "thread": "clay", "angle": -1}
   ],
-  "anchors": {"person": [500, 0], "cast-2.points.left": [720, 548], "put-1.gate-shut": [590, 925], "cast-1.raises": [130, 940]}
+  "anchors": {
+    "person": [375, 0],
+    "cast-2.holds": [842, 432],
+    "cast-1.raises.left": [540, 945]
+  }
 }
