@@ -32,7 +32,7 @@
   {"id":"old-quarrel","name":"Old Quarrel","because":"why.old-quarrel","kinds":["camp"],"people":"n:twice-housed","on":["hill"]},
   {"id":"first-grass","name":"First Grass","because":"why.first-grass","kinds":["camp"],"people":"n:twice-housed","on":["hill"]},
   {"id":"hen-island","name":"Hen Island","because":"why.hen-island","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"]},
-  {"id":"shady-side","name":"Shady Side","because":"why.shady-side","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"]},
+  {"id":"net-shade","name":"Net Shade","because":"why.net-shade","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"]},
   {"id":"reed-rooms","name":"Reed Rooms","because":"why.reed-rooms","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"]},
   {"id":"bent-poles","name":"Bent Poles","because":"why.bent-poles","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"]},
   {"id":"dry-feet","name":"Dry Feet","because":"why.dry-feet","kinds":["camp"],"people":"n:low-boats","on":["mouth","river"],"funny":true},

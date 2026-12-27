@@ -11,7 +11,7 @@ For Court, which makes the fact `omen`, and for War, where one may be named on t
 | `omen.<id>.seen` | whoever saw it, or the lamp-bearer | on the day. A fact without a charge |
 | `omen.<id>.go` | the person present to whom the undertaking you began last brings the most | in the same meeting, one after the other, the bolder first |
 | `omen.<id>.stay` | the person present to whom it brings the least | |
-| `omen.<id>.name.go`, `.stay`, `.plain` | the leader, with `name`, once, before everybody who is there | the three things that can be picked |
+| `omen.<id>.name.go`, `.stay`, `.plain` | whoever uses `name` on it. Anybody may, once. For the leader these are the three things that can be picked | before everybody who is there |
 
 If nothing has been begun, or everybody present wants the same, nobody reads it, and only `.seen` is said. That tells something too.
 

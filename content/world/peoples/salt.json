@@ -3,7 +3,7 @@
   "moves": null,
   "full": "{second} {name}",
   "seconds": [
-    "Anchor", "Ladle", "Rope", "Bell", "Kettle", "Hook", "Rudder", "Stair", "Basket", "Barrel", "Bucket", "Needle",
+    "Anchor", "Ladle", "Rope", "Bell", "Kettle", "Hook", "Oar", "Stair", "Basket", "Barrel", "Bucket", "Needle",
     "Comb", "Pitcher", "Shell", "Shuttle", "Candle", "Mallet", "Trough", "Sieve", "Whetstone", "Yoke", "Thimble", "Cradle",
     "Wheel", "Broom", "Tongs", "Razor", "Spindle", "Horn"
   ],

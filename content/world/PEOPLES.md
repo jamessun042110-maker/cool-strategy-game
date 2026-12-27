@@ -107,5 +107,10 @@ Lines stand in `content/lines/world/`. A key may have several members.
 | `swear.<people>` | a tail of a few words, never a whole line |
 | `of.<people>` | what the others say about them. `when.people` is the speaker's |
 | `month.<n>`, `month.why.<n>` | see above |
+| `omen.<id>.…` | [omens.md](omens.md) |
+| `nuisance.<id>.…` | [nuisances.md](nuisances.md) |
+| `custom.<id>.…` | [customs.md](customs.md) |
+| `stone.<id>.…` | [stones.md](stones.md) |
+| `byname.<deed>`, `name.<place>`, `why.<place>` | the name that a deed earns, a place and its reason |
 
-`{house}` and `{boat}` in a line are the speaker's own `second` name, for Salt Houses and Low Boats. If nobody dealt one, the line cannot be said.
+`{house}` and `{boat}` in a line are the speaker's own `second` name, for Salt Houses and Low Boats. If nobody dealt one, the line cannot be said, so every key that uses them has a member without.

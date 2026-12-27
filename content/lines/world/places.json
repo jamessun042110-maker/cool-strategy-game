@@ -32,7 +32,7 @@
   {"key":"why.old-quarrel","text":"It's the only one we ever brought uphill with us. Look at the ground, nothing's grown there since.","when":{"people":"n:twice-housed"},"slots":[]},
   {"key":"why.first-grass","text":"We buried the goats here after a bad winter, the whole herd. No other patch on the hill goes green so soon.","when":{"people":"n:twice-housed"},"slots":[]},
   {"key":"why.hen-island","text":"Hens, only hens! It's where they go when there's sickness aboard, which they've never forgiven us.","when":{"people":"n:low-boats"},"slots":[]},
-  {"key":"why.shady-side","text":"Shade, shade and no wind, so that's where the nets hang. Walk round, walk right round, please.","when":{"people":"n:low-boats"},"slots":[]},
+  {"key":"why.net-shade","text":"Shade, shade and no wind, so that's where the nets hang. Walk round, walk right round, please.","when":{"people":"n:low-boats"},"slots":[]},
   {"key":"why.reed-rooms","text":"Cut in and you're in a room, and there's another behind that. We've had soldiers go by singing.","when":{"people":"n:low-boats"},"slots":[]},
   {"key":"why.bent-poles","text":"It's the current, the current off the point. Everybody's lost a pole there and nobody'll say so.","when":{"people":"n:low-boats"},"slots":[]},
   {"key":"why.dry-feet","text":"We slept on the bank, on the bank, and we lasted a night! It doesn't move. You lie there waiting for it.","when":{"people":"n:low-boats"},"slots":[]},
