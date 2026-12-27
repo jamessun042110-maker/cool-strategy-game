@@ -18,6 +18,7 @@ export const within = (inner: Ref, outer: Ref): boolean => inner === outer || in
 
 // ------------------------------------------------------------------ one person
 
+/** Remembers what parse() gives, and nothing else. */
 const parsed = new Map<Code, Psyche>();
 export function read(code: Code): Psyche {
   let c = parsed.get(code);

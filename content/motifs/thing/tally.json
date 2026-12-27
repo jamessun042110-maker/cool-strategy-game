@@ -1,0 +1,9 @@
+{
+  "id": "thing.tally",
+  "strokes": [
+    {"path": "M330 60L620 90L600 920L310 900Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M330 60L620 90L600 920L310 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M340 240L500 250M338 330L500 340M335 420L500 430M330 570L500 580M328 660L500 670", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [260, 1000]}
+}

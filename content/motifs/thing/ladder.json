@@ -1,0 +1,9 @@
+{
+  "id": "thing.ladder",
+  "strokes": [
+    {"path": "M330 40L270 930M670 40L730 930", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M355 40L295 930M695 40L755 930", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M345 170L680 170M335 320L690 320M325 470L700 470M315 620L710 620M305 770L720 770", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1350, 1000]}
+}
