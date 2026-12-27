@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from 'node:path';
 import type { BrowserContext, Download, ElementHandle, FileChooser, Frame, JSHandle, Page } from '@playwright/test';
 import { type Build, Kept, buildIn } from './keep.ts';
-import { change, changed, focus, nothing, page as pageText } from './print.ts';
+import { called, change, changed, focus, full, nothing, page as pageText } from './print.ts';
 import { serve } from './serve.ts';
 import { type Control, type Fault, type Numbers, type Survey, numbers, survey } from './survey.ts';
 
@@ -115,7 +115,7 @@ export class Table {
       case 'look': return this.look();
       case 'read': return this.read(all || undefined);
       case 'click': return this.click(all);
-      case 'type': return this.type(all);
+      case 'type': return this.type(words);
       case 'key': return this.key(words);
       case 'wait': return this.wait(words[0]);
       case 'scroll': return this.scroll(words);
@@ -323,7 +323,7 @@ export class Table {
     const [w, h] = this.opening!.size;
     const b = c && await (await this.element(c.n)).boundingBox();
     // What is itself out of sight lies in a list whose middle is not known here. So it is brought into sight, as the wheel would do in the end.
-    if (c?.is.some((x) => /^(?:further|to the side)/.test(x))) { await (await this.element(c.n)).scrollIntoViewIfNeeded(); await this.settle(); this.last = await this.survey(); return `[${c.n}] ${c.name} is in sight now. ./play look shows it.`; }
+    if (c?.is.some((x) => /^(?:further|to the side)/.test(x))) { await (await this.element(c.n)).scrollIntoViewIfNeeded(); await this.settle(); this.last = await this.survey(); return `[${c.n}] ${called(c)} is in sight now. ./play look shows it.`; }
     await this.page.mouse.move(b ? b.x + b.width / 2 : w / 2, b ? b.y + b.height / 2 : h / 2);
     const stands = () => this.frame.evaluate(() => [scrollY, ...[...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight).map((e) => e.scrollTop)].join());
     const was = await stands();
@@ -345,15 +345,15 @@ export class Table {
     if (number) {
       const c = all.find((x) => x.n === Number(number));
       const was = this.last ? this.controls(this.last).find((x) => x.n === Number(number)) : undefined;
-      if (!c) throw new Sorry(was ? `[${number}] "${was.name}" is no longer on the page.` : `There is no [${number}] on the page. ./play read shows what there is.`);
-      if (was && was.name !== c.name) throw new Sorry(`[${number}] was "${was.name}" and is now "${c.name}". Press it again if you want that.`);
+      if (!c) throw new Sorry(was ? `[${number}] "${called(was)}" is no longer on the page.` : `There is no [${number}] on the page. ./play read shows what there is.`);
+      if (was && called(was) !== called(c)) throw new Sorry(`[${number}] was "${called(was)}" and is now "${called(c)}". Press it again if you want that.`);
       return c;
     }
     const want = what.trim().toLowerCase();
     const by = (f: (name: string) => boolean) => all.filter((c) => f(c.name.toLowerCase()) || (c.shows !== null && f(c.shows.toLowerCase())));
     const found = [by((n) => n === want), by((n) => n.startsWith(want)), by((n) => n.includes(want))].find((f) => f.length > 0) ?? [];
     if (found.length === 0) throw new Sorry(`Nothing to press is called "${what}". ./play read shows what there is.`);
-    if (found.length > 1) throw new Sorry(`${found.length} things fit "${what}". Say the number:\n${found.map((c) => `  [${c.n}] ${c.name}`).join('\n')}`);
+    if (found.length > 1) throw new Sorry(`${found.length} things fit "${what}". Say the number:\n${found.map((c) => `  [${c.n}] ${called(c)}${c.shows ? ` (${c.name})` : ''}`).join('\n')}`);
     return found[0]!;
   }
   /** `face`: what a hand would press. */
@@ -390,8 +390,8 @@ export class Table {
         return null;
       });
       if (free) await this.page.mouse.click(...free);
-      else if (edge) throw new Sorry(`You cannot press [${c.n}] ${c.name}. It is cut off.`);
-      return this.after(before, off ? `[${c.n}] ${c.name} cannot be pressed now.` : `Clicked the edge of [${c.n}] ${c.name}.`);
+      else if (edge) throw new Sorry(`You cannot press [${c.n}] ${full(c)} It is cut off.`);
+      return this.after(before, off ? `[${c.n}] ${called(c)} cannot be pressed now.` : `Clicked the edge of [${c.n}] ${full(c)}`);
     }
     try {
       await el.click({ timeout: 4000 });
@@ -399,14 +399,14 @@ export class Table {
       const why = String(e);
       if (/crashed|closed/i.test(why)) throw e;
       this.fault('covered', `pressing "${c.name}" failed: ${why.slice(0, 500)}`);
-      if (/intercepts pointer events/.test(why)) throw new Sorry(`You cannot press [${c.n}] ${c.name}. Something lies over it.`);
-      throw new Sorry(`You cannot press [${c.n}] ${c.name}. It keeps moving, or it is out of reach.`);
+      if (/intercepts pointer events/.test(why)) throw new Sorry(`You cannot press [${c.n}] ${full(c)} Something lies over it.`);
+      throw new Sorry(`You cannot press [${c.n}] ${full(c)} It keeps moving, or it is out of reach.`);
     }
     if (c.kind === 'choice') {
       await this.page.keyboard.press('Escape').catch(() => undefined);
-      return this.after(before, `[${c.n}] ${c.name} has the focus. Choose with ./play type "one of: ${c.options.join(' / ')}"`);
+      return this.after(before, `[${c.n}] ${called(c)} has the focus. Choose with ./play type "one of: ${c.options.join(' / ')}"`);
     }
-    return this.after(before, `Clicked [${c.n}] ${c.name}.`, c.kind === 'field' || c.kind === 'file' ? undefined : c.n);
+    return this.after(before, `Clicked [${c.n}] ${full(c)}`, c.kind === 'field' || c.kind === 'file' ? undefined : c.n);
   }
   /** Only holds the mouse there. Some pages say more then. */
   private async point(what: string): Promise<string> {
@@ -421,9 +421,9 @@ export class Table {
     this.last = before;
     await (await this.element(c.n, true)).hover({ timeout: 4000 }).catch((e: unknown) => {
       if (/crashed|closed/i.test(String(e))) throw e;
-      throw new Sorry(`The mouse does not get to [${c.n}] ${c.name}. Something lies over it, or it is out of reach.`);
+      throw new Sorry(`The mouse does not get to [${c.n}] ${full(c)} Something lies over it, or it is out of reach.`);
     });
-    return this.after(before, `The mouse is on [${c.n}] ${c.name}.`);
+    return this.after(before, `The mouse is on [${c.n}] ${full(c)}`);
   }
 
   /** Waits, reads the page again and says what is different. `pressed`: the control that should have done something. */
@@ -439,9 +439,19 @@ export class Table {
     return [did, calm ? '' : 'The page is still moving after 30 seconds.', changed(c), same && now.focus ? focus(now) : ''].filter(Boolean).join('\n');
   }
 
-  private async type(text: string): Promise<string> {
-    if (!text) throw new Sorry('Say what: ./play type "some words"');
-    const before = await this.survey();
+  /** `./play type 9 "words"` presses [9] first, and the words take the place of what stood in it. */
+  private async type(words: string[]): Promise<string> {
+    if (words.length === 0) throw new Sorry('Say what: ./play type "some words"');
+    const start = await this.survey();
+    const into = words.length > 1 && /^\[?\d+\]?$/.test(words[0]!) ? this.controls(start).find((c) => c.n === Number(words[0]!.replace(/\D/g, ''))) : undefined;
+    let before = start;
+    if (into) {
+      if (!['field', 'choice', 'file'].includes(into.kind)) throw new Sorry(`[${into.n}] ${called(into)} takes no text. To type a number, put everything in quotes: ./play type "${words.join(' ')}"`);
+      await this.click(String(into.n));
+      if (into.kind === 'field') await this.page.keyboard.press('ControlOrMeta+a');
+      before = await this.survey();
+    }
+    const text = (into ? words.slice(1) : words).join(' ');
     if (this.chooser) {
       const chooser = this.chooser;
       this.chooser = null;
