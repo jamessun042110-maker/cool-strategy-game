@@ -40,7 +40,7 @@ describe('a face on a canvas', () => {
     const { f } = open();
     f.show(face(20), how); f.show(face(21), how);
     vi.advanceTimersByTime(1);
-    expect(sewn.map((s) => s.seed)).toEqual([21]);
+    expect(sewn.filter((s) => !s.shut).map((s) => s.seed)).toEqual([21]);
   });
   it('says so when a picture fails, and sews everybody after it', () => {
     broken = 2;

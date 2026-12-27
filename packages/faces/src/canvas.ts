@@ -11,6 +11,8 @@ export interface How {
   h: number;
   /** How far the canvas goes on below `h`, over the table, so that hands and sleeves lie on the wood. It is `h + over` high then. */
   over?: number;
+  /** Nothing stands before them, neither a table nor the edge of a page: they end in loose threads. */
+  loose?: boolean;
   venue: Venue;
   /** Where the person of `bearing.at` is, or whoever speaks: -1 far left, 0 or null straight at the player, 1 far right. */
   look: number | null;
@@ -81,8 +83,8 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
 
   return {
     show(face, how) {
-      const ratio = globalThis.devicePixelRatio || 1, { w, h, over = 0, venue, still, unknown = false } = how, look = how.look === null ? null : Math.round(how.look * 20) / 20;
-      const { bearing: b, ...who } = face ?? { bearing: null }, key = JSON.stringify([who, b && [b.pose, b.tired, b.hands, b.habit], w, h, over, venue, look, ratio, unknown]);
+      const ratio = globalThis.devicePixelRatio || 1, { w, h, over = 0, loose = false, venue, still, unknown = false } = how, look = how.look === null ? null : Math.round(how.look * 20) / 20;
+      const { bearing: b, ...who } = face ?? { bearing: null }, key = JSON.stringify([who, b && [b.pose, b.tired, b.hands, b.habit], w, h, over, loose, venue, look, ratio, unknown]);
       quiet = still || (how.quiet ?? false);
       done = how.done;
       failed = how.failed;
@@ -91,7 +93,7 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
       now = key;
       stir = null;
       rest();
-      const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => sewn(face, { w, h, over, venue, look, ...more }, ratio, unknown)];
+      const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => sewn(face, { w, h, over, loose, venue, look, ...more }, ratio, unknown)];
       const [first, make] = picture({}), mine = beat = beat + 1, current = (): boolean => open && mine === beat;
       const alive = (s: Sheet): void => {
         if (!face || !b || unknown || b.pose === 'eyes-shut' || b.pose === 'face-in-hands') return;

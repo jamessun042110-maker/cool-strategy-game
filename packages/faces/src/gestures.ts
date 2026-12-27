@@ -18,6 +18,8 @@ export interface Reach {
   /** Counted from the eyes instead of from the table. */
   face?: boolean;
   elbow?: P3;
+  /** The hand is out of sight behind the other arm. */
+  tucked?: boolean;
 }
 export interface Hands {
   /** Null: the arm hangs, and the hand is under the table. */
@@ -54,7 +56,7 @@ const IDLE: readonly Hands[] = [
   // Chin on the back of one hand.
   { lead: { x: 10, up: 110, z: 56, face: true, to: [-0.95, -0.08, 0.3], back: [0.05, -0.86, 0.5], curl: [0.5, 0.5, 0.54, 0.58, 0.62], spread: 0, elbow: [62, 4, 78] }, other: lying(10, { up: 11, z: 100, curl: LOOSE, to: [-0.97, 0.05, 0.22] }), things: [], sits: { roll: 7, tilt: 6, down: 8, across: 6 } },
   // Arms folded.
-  { lead: held(-58, 62, { to: [-0.95, 0.02, -0.3], back: [-0.2, -0.1, 0.97], curl: [0.55, 0.34, 0.4, 0.44, 0.5], spread: 0.1, z: 66, elbow: [104, 46, 46] }), other: held(-22, 50, { to: [-0.95, -0.1, -0.2], back: [0, 0.1, 1], curl: LOOSE, spread: 0.1, z: 54, elbow: [104, 38, 24] }), things: [], sits: { tilt: -3, pitch: -3, down: -2 } },
+  { lead: held(-58, 62, { to: [-0.95, 0.02, -0.3], back: [-0.2, -0.1, 0.97], curl: [0.55, 0.34, 0.4, 0.44, 0.5], spread: 0.1, z: 66, elbow: [104, 46, 46] }), other: held(-76, 46, { to: [-0.95, -0.1, -0.2], back: [0, 0.1, 1], z: 30, elbow: [104, 36, 24], tucked: true }), things: [], sits: { tilt: -3, pitch: -3, down: -2 } },
   // Forearms crossed on the table.
   { lead: lying(-26, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-18, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [], sits: { down: 8, tilt: 3 } },
   // Elbows on the table and one hand in the other.

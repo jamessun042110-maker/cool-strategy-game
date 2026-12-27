@@ -44,7 +44,7 @@ export interface Looks {
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
 
 /** Areas of the face that thread does not cross. */
 const PATCH = { skin: 1, lid: 2, white: 3, iris: 4, pupil: 5, upper: 6, lower: 7, gap: 8, teeth: 9 } as const;
@@ -121,7 +121,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
         line = [top, elbow, h.wrist];
-        for (const f of h.forms) add(f, handy, big, EDGE * grown);
+        if (!r.tucked) for (const f of h.forms) add(f, handy, big, EDGE * grown);
       }
       const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), layer: layer + 6, roll, ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
       // An arm that hangs goes on under the table.
@@ -135,8 +135,19 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   // From here on `stuff` in the view is the number of the part, plus one.
   const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt(240_000 / (shot.w * shot.h))), tall = shot.h + (shot.over ?? 0);
   const s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), shot.w, tall, grain, shot.place, shot.h);
+  // Where nobody has sewn on: every few threads end at a height of their own.
+  let ends: Int32Array | null = null;
+  if (shot.loose) {
+    const r = chance(shot.key, 'loose'), ph = r() * 6;
+    ends = new Int32Array(s.w);
+    for (let i = 0, till = 0, y = 0; i < s.w; i++) {
+      if (i >= till) { till = i + (1.3 + 2 * r()) * W * grain; y = shot.h - 5 - 5 * Math.sin((i / grain) * 0.05 + ph) - (r() < 0.2 ? 26 : 15) * r(); }
+      ends[i] = Math.round(y * grain);
+      for (let m = ends[i]! * s.w + i; m < s.stuff.length; m += s.w) { s.stuff[m] = 0; s.layer[m] = 0; s.z[m] = 1e9; }
+    }
+  }
   /** Beyond this point something ends at the edge of the table, and not of itself. */
-  const cut = (here: number, b: number): boolean => b >= s.edge * s.w && here < s.edge * s.w;
+  const cut = (here: number, b: number): boolean => (b >= s.edge * s.w && here < s.edge * s.w) || (ends !== null && b % s.w >= 0 && Math.floor(b / s.w) >= ends[b % s.w]!);
   const work: Work = { felt: [], stitches: [] };
 
   // Lines on a surface: a point of it, its place in the picture, and whether something stands before it.

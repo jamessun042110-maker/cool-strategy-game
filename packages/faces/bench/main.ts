@@ -33,7 +33,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   let ms = 0, n = 0;
   for (const turn of [1, 0]) cells.forEach((cell, i) => {
     if ((i % cols) % 2 !== turn) return;
-    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(over && { over }) });
+    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(over && { over }), ...(ask.has('loose') && { loose: true }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
     if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, wide / 2, h + 18); }

@@ -149,6 +149,12 @@ describe('faces', () => {
     expect(low(0)).toBeGreaterThan(40);
     expect(low(2)).toBe(0);
   });
+  it('ends in loose threads where nobody has a table, and lets the hands hang there', () => {
+    const [plain, loose] = [false, true].map((l) => portrait(face(0), { ...seat, loose: l }).stitches);
+    const low = (s: typeof plain): number => s!.filter((t) => t.y1 > seat.h - 8).length;
+    expect(low(loose)).toBeLessThan(low(plain) / 2);
+    expect(low(loose)).toBeGreaterThan(5);
+  });
   it('shows on the road what somebody has from you, and to an absent friend not the player', () => {
     const f = face(4, { wears: [{ what: 'cloak', from: 'p:you' }], bearing: { ...rest, habit: 'sleeves-up' } });
     expect(portrait(f, { ...seat, venue: 'road' }).stitches.some((t) => t.thread === palette.saffron)).toBe(true);
