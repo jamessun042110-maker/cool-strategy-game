@@ -1,0 +1,5 @@
+[
+  {"id": "market-news", "hook": "delay", "rule": "market-news", "told": ["custom.market-news.told"], "broken": ["custom.market-news.broken"], "set": "news"},
+  {"id": "death-walks", "hook": "delay", "rule": "death-walks", "told": ["custom.death-walks.told"], "broken": ["custom.death-walks.broken"]},
+  {"id": "smoke-line", "hook": "delay", "rule": "smoke-line", "told": ["custom.smoke-line.told"], "broken": ["custom.smoke-line.broken"], "set": "news"}
+]

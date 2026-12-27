@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./stage": "./src/stage.ts",
+    "./scenes": "./src/scenes.ts",
+    "./life": "./src/life.ts",
+    "./words": "./src/words.ts",
+    "./fake": "./bench/fake.ts"
+  },
   "dependencies": {
     "@holds/contracts": "*",
     "@holds/whole": "*",

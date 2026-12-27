@@ -104,7 +104,7 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
 
 // ------------------------------------------------------------------ the people on it
 
-const HEADS = ['short', 'long', 'knot', 'beard', 'hood', 'band', 'bald', 'cap'];
+const HEADS = ['short', 'long', 'knot', 'beard', 'hood', 'band', 'bald', 'wrap'];
 /** Somebody of whom nothing is known but who they are. It is always the same. */
 function guessed(id: string): Looks {
   const pick = <T>(from: readonly T[], what: string): T => from[hash(`${id} ${what}`) % from.length]!;
