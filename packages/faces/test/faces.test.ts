@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, portrait, someone } from '../src/index.ts';
+import { alike, designs, gestures, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -72,6 +72,12 @@ describe('faces', () => {
   it('shows a cloak you gave, and shows that it is missing', () => {
     const wears = [{ what: 'cloak', from: 'p:you' as const }], thread = (f: Face, venue: 'hall' | 'table' = 'hall'): boolean => portrait(f, { ...seat, venue }).stitches.some((s) => s.thread === palette.saffron);
     expect([thread(face(8, { wears })), thread(face(8)), thread(face(8, { wears }), 'table')]).toEqual([true, false, false]);
+  });
+
+  it('gives the hem the same person in a few threads', () => {
+    const all = Array.from({ length: 80 }, (_, i) => threads(face(i, { age: 20 + (i % 50), they: i % 2 ? 'she' : 'he', people: i % 3 ? 'n:river' : 'n:salt' })));
+    expect(new Set(all.map((t) => t.head)).size).toBe(8);
+    expect(all.every((t) => [t.skin, t.hair, t['cloth-a'], t['cloth-b']].every((c) => /^#[0-9a-f]{6}$/i.test(c)))).toBe(true);
   });
 
   it('knows whom a stranger would mix up', () => {

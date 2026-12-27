@@ -75,7 +75,7 @@ if (page === 'names') sheet(Array.from({ length: 12 }, (_, i) => ({ face: known(
 if (page === 'again') {
   const r = chance('again', from), order = Array.from({ length: 12 }, (_, i) => i).map((i) => [r(), i] as const).sort((a, b) => a[0] - b[0]).map(([, i]) => i), poses = ['amused', 'looking-at', 'jaw-set', 'leaning-in', 'looking-down', 'laughing'] as const;
   console.log(`answers: ${order.map((i, n) => `${n + 1} ${NAMES[i]}`).join(', ')}`);
-  sheet(order.map((i, n) => ({ face: known(i, { pose: poses[n % 6]! }), venue: 'table' as const, look: poses[n % 6] === 'looking-at' ? (n % 4 < 2 ? 0.5 : -0.5) : null, note: `${n + 1}` })), 6);
+  sheet(order.map((i, n) => ({ face: { ...known(i, { pose: poses[n % 6]! }), ...(ask.has('covered') && { wears: [{ what: 'headcloth', from: null }] }) }, venue: 'table' as const, look: poses[n % 6] === 'looking-at' ? (n % 4 < 2 ? 0.5 : -0.5) : null, note: `${n + 1}` })), 6);
 }
 if (page === 'stool') { const c = document.body.appendChild(document.createElement('canvas')), o = openFace(c); c.style.cssText = `width:${size}px;height:${(size * 248) / 170}px`; o.show(null, { w: size, h: (size * 248) / 170, venue: 'hall', look: null, still: true }); o.finish(); }
 if (page === 'live') Array.from({ length: 7 }, (_, i) => {

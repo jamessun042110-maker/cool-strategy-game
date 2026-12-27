@@ -29,7 +29,7 @@ interface Toward { yaw: number; gaze: number; body: number; roll: number; across
 const SIGHT = { near: { yaw: 60, gaze: 0.95, body: 42, roll: 5, across: 12, size: 1, down: 0 }, far: { yaw: 33, gaze: 1, body: -4, roll: 0, across: 9, size: 1.07, down: 10 } };
 function towards(look: number | null, eager: number): Toward {
   if (look === null || Math.abs(look) < 0.02) return { yaw: 0, gaze: 0, body: 0, roll: 0, across: 0, size: 1, down: 0 };
-  const side = Math.sign(look), t = Math.max(0, Math.min(1, (Math.abs(look) * 6 - 1) / 2.5)), { near, far } = SIGHT, at = (k: keyof Toward): number => near[k] + (far[k] - near[k]) * t;
+  const side = Math.sign(look), t = Math.max(0, Math.min(1, (Math.abs(look) * 6 - 1) * 0.8)), { near, far } = SIGHT, at = (k: keyof Toward): number => near[k] + (far[k] - near[k]) * t;
   return { yaw: side * at('yaw') * eager, gaze: side * at('gaze'), body: side * at('body') * eager, roll: side * at('roll'), across: side * at('across'), size: at('size'), down: at('down') };
 }
 

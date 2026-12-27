@@ -170,7 +170,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   const bearded = !she && age >= 19 && of('beard') < 0.62, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
 
   const bindsWith = of('wrap-wool') < 0.3 ? pick(WOOL, 'wrap-dye') : pick(DYED, 'wrap-dye');
-  const wrapped = age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.15), how = Math.floor(of('wrap-cut') * 3);
+  const wrapped = (age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.15)) || f.wears.some((w) => /headcloth/.test(w.what)), how = Math.floor(of('wrap-cut') * 3);
   const wrap: HairStyle = { ...bob, id: 'wrap', line: how === 1 ? [-46, -44, -26] : [-56, -52, -24], peak: 0, top: [13, 17, 22][how]!, side: 13, back: 15, nape: how === 1 ? 110 : 34, fall: how === 1 ? 118 : 0, open: 78, part: how === 1 ? 'down' : null, curl: 1.6, ...(how === 2 && { bun: 'top' as const }), ...(how === 0 && { bun: 'nape' as const }) };
   if (wrapped) { hair.top = Math.min(hair.top, 4); hair.side = Math.min(hair.side, 5); hair.back = Math.min(hair.back, 6); hair.curl = Math.min(hair.curl, 1); if (hair.bun !== 'nape') delete hair.bun; if (hair.braid === 'crown') delete hair.braid; }
   const scarred = age > 15 && of('scar') < 0.1 + 0.1 * step(20, 60, age), scar = Math.floor(of('scar-where') * SCARS.length), scars = [...(scarred ? [SCARS[scar]!] : []), ...(f.wears.some((w) => /scar/.test(w.what)) ? [SCARS[(scar + 3) % SCARS.length]!] : [])];
@@ -197,6 +197,14 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
 function cloakOf(from: string): [string, string] {
   const r = chance('cloak', from), a = [shade(palette['ox-red'], 50), shade(palette.woad, 40), shade(palette.plum, 50), shade(palette.alder, 45)];
   return [a[Math.floor(r() * a.length)]!, palette.saffron];
+}
+
+/** The same person in the hem, a finger high: what is left of them is a few dyes and the outline of a head. */
+export interface Threads { skin: string; hair: string; 'cloth-a': string; 'cloth-b': string; head: 'short' | 'long' | 'knot' | 'beard' | 'hood' | 'band' | 'bald' | 'wrap' }
+export function threads(face: Parameters<typeof someone>[0]): Threads {
+  const w = someone(face), grey = w.grey ?? 0;
+  const head = w.wrap ? 'wrap' : w.hood ? 'hood' : w.beard && w.beard.long > 15 ? 'beard' : w.style?.bare !== undefined ? 'bald' : w.style?.bun ? 'knot' : w.style?.braid === 'crown' ? 'band' : (w.style?.fall ?? 0) > 60 || w.style?.braid ? 'long' : w.beard ? 'beard' : 'short';
+  return { skin: palette.skin[w.skin]!, hair: grey > 0.5 ? palette.hair[(w.white ?? 0) > 0.5 ? 5 : 4]! : palette.hair[w.hair]!, 'cloth-a': w.cloak?.[0] ?? w.dyes[0]!, 'cloth-b': w.wrap?.dyes[0] ?? w.hood?.[0] ?? w.dyes[1]!, head };
 }
 
 /**
