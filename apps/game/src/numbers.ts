@@ -28,6 +28,8 @@ export const CAPTION_LONG = 54;
 export const CAPTION_LINE = 18;
 export const GUESS_LONG = 120;
 export const NOTES_TO_A_LINE = 3;
+/** Lines on somebody's card. The rest stands under what was said. */
+export const SAID_LATELY = 6;
 
 /** Real milliseconds. A day while time runs, the day after something was sewn, the longest sewing outside a wave, and when to say that the world is still moving. */
 export const RUN_DAY_MS = 166;

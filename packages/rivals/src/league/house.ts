@@ -89,11 +89,14 @@ export function lastNamed(c: C, w: Pick<Power, 'id'>): Extract<Fact, { kind: 'ru
 }
 /** Among some peoples a place is free if the new ruler has not come to it within a year. */
 export function unwalked(c: C, w: Power): PlaceId[] {
-  const last = lastNamed(c, w), people = c.s.slices.land.places[w.seat]?.people;
+  const last = lastNamed(c, w);
   // After some years nobody remembers any more where they have been.
   if (!last || !w.head || last.at > c.s.slices.time.now - BOUNDS * DAY || last.at < c.s.slices.time.now - 2 * YEAR || !has(c, w, 'walks-bounds')) return [];
-  return walksBounds(realm(c, w).filter((p) => p.people === people), w.head, last.at, last.where ?? w.seat, lately(c, w.head, last.at));
+  return unseen(c, w, last);
 }
+/** The places of the ruler's own people to which they have not come since they were named. */
+export const unseen = (c: C, w: Power, last: Fact): PlaceId[] =>
+  walksBounds(realm(c, w).filter((p) => p.people === c.s.slices.land.places[w.seat]?.people), w.head!, last.at, last.where ?? w.seat, lately(c, w.head!, last.at));
 /** Nobody rules two powers. Whoever has land of their own can only claim another, and whoever has none leaves an empty title behind. */
 export const isFree = (c: C, who: PersonId): boolean => { const own = powerOf(c, who); return alive(c, who) && (own === null || (who !== c.s.slices.court.leader && realm(c, own).length === 0)); };
 
