@@ -72,7 +72,7 @@ export function covers(f: Form, a: Act, now: Minute): boolean {
   if (f.to.length > 0 && a.to.length === 0) return false;
   const isAbout = (x: Ref | null): boolean => x === null || f.about.includes(x);
   if (!isAbout(a.about)) return false;
-  if (a.claims ? !has(f.goals?.claim, a.claims) : a.verb === 'tell' && (f.goals?.claim ?? []).length > 0 && !a.say) return false;
+  if (a.claims ? !has(f.goals?.claim, a.claims) : a.verb === 'tell' && a.about === null && !a.say) return false;
   if (!a.give.every((g) => within(f.goals?.give, g)) || !a.want.every((g) => within(f.goals?.want, g))) return false;
   if (a.until !== null && !(a.verb === 'wait' && typeof a.until === 'number' ? a.until > now : has(f.untils, a.until))) return false;
 

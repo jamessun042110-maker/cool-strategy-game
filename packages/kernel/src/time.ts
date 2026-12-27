@@ -1,7 +1,7 @@
 /** The kernel's own system: where bodies are, going and waiting. The clock itself stands in run.ts. */
 import type { Act, Aim, Body, Ctx, Form, NewFact, Outcome, PersonId, PlaceId, Slices, System, View } from '@holds/contracts';
-import { clockOf, DAY, dateOf, isMidwinter, isWatchStart, morning, nextWatch } from './calendar.ts';
-import { base, headOf, leaderOf, LOOKS, meetingOf, openDemands, placeOf } from './look.ts';
+import { clockOf, DAY, dateOf, isMidwinter, isWatchStart, morning, nextWatch, YEAR } from './calendar.ts';
+import { base, headOf, isOver, leaderOf, LOOKS, meetingOf, openDemands, placeOf } from './look.ts';
 
 type C = Ctx<'time'>;
 const nothing = (c: C): Outcome<'time'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
@@ -79,6 +79,7 @@ const spots = (here: PlaceId, c: C): PlaceId[] => (Object.keys(c.s.slices.affair
 /** The dates somebody can wait for: the next change of watch, the next morning, what closes soon, some days, or whatever comes. */
 function untils(who: PersonId, c: C): NonNullable<Form['untils']> {
   const { now } = c.mine;
+  if (isOver(c.s)) return [now + 30 * YEAR];
   const dates = [nextWatch(now), morning(now + 1), ...(who === leaderOf(c.s) ? openDemands(c.s).map((d) => d.closes) : []), ...[3, 10, 30].map((n) => now + n * DAY)];
   return [...new Set(dates.filter((x) => x > now))].sort((a, b) => a - b);
 }

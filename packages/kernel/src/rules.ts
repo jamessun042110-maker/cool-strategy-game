@@ -32,7 +32,11 @@ export const DEALS: readonly SliceName[] = ['land', 'rivals', 'war', 'court', 'm
 
 export function rulesOf(content: Content, parts: Parts, watched: boolean): Rules {
   const knobs = new Map(content.knobs.map((k) => [k.id, k.value]));
-  const tune = (id: string): number => knobs.get(id) ?? missing(`No knob is called "${id}". Knobs stand in tuning/<team>.json.`);
+  const tune = (id: string): number => {
+    const value = knobs.get(id);
+    if (value === undefined) throw new Error(`No knob is called "${id}". Knobs stand in tuning/<team>.json.`);
+    return value;
+  };
   // The parts are made one after the other, and each may keep `kit.ask`. It is filled when all of them exist, so nobody may use it while being made.
   const ask = {} as Services;
   const kit: Kit = { ask, content, tune };
@@ -81,4 +85,3 @@ function partOf<K extends SliceName>(system: System<K>, name: K): Part {
     aim: (a, c) => wide(a.say ? aims[a.say.aim]?.(a, mine(c)) : undefined),
   };
 }
-function missing(why: string): never { throw new Error(why); }

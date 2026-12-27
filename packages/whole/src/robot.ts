@@ -26,7 +26,7 @@ export function fillIn(f: Form, me: PersonId, now: number, dice: Dice, key: stri
     const g = pick(from, what);
     return g ? [g.n !== undefined && g.n > 1 ? { ...g, n: dice.int(1, g.n, key, what, 'n') } : g] : [];
   };
-  if (f.verb === 'tell' && f.goals?.claim?.length) act.claims = pick(f.goals.claim, 'claim')!;
+  if (f.verb === 'tell' && f.goals?.claim?.length && (act.about === null || dice.chance(500, key, 'claims'))) act.claims = pick(f.goals.claim, 'claim')!;
   act.give = part(f.goals?.give, 'give');
   act.want = part(f.goals?.want, 'want');
   if (f.untils?.length) act.until = maybe(pick(f.untils, 'until'), 'some-day', 800);

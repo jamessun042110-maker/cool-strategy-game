@@ -37,7 +37,7 @@ function word(x: Phrased, names: Partial<Record<string, string>>): string {
   if (typeof x === 'number') return String(x);
   if ('that' in x) return [names[x.who] ?? x.who, x.not ? 'not' : '', x.that, x.n ?? '', x.what ? (names[x.what] ?? x.what) : ''].filter((y) => y !== '').join(' ');
   if ('pose' in x) return x.pose;
-  if ('sign' in x) return `${word(x.sign, names)}: ${x.then}`;
+  if ('sign' in x) return [word(x.sign, names), x.then].join(': ');
   if ('aim' in x) return `${x.aim} ${x.about ? (names[x.about] ?? x.about) : ''}`.trim();
   return [...Object.entries(x.stock).map(([k, n]) => `${n} ${k}`), ...x.bands, ...x.people].join(', ') || '0';
 }

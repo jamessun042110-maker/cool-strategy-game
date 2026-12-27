@@ -10,6 +10,9 @@ import { stubs } from '@holds/stubs';
 import { make as voice } from '@holds/voice';
 import { make as war } from '@holds/war';
 
+/** The names of all parts, for `--stub`, and for a kernel of nothing but stubs. */
+export const PARTS: readonly PartName[] = ['court', 'mind', 'land', 'rivals', 'war', 'affairs', 'chronicle', 'voice'];
+
 const real: { [K in PartName]: Make<K> | null } = { court, mind, land, rivals, war, affairs, chronicle, voice };
 
 /** The real part if its team has one and nobody asked for the stub, otherwise the stub. */
