@@ -1,8 +1,7 @@
 /** A real state of the whole kernel, copied, with deeds and hearsay put into it by hand. */
-import type { Act, Ctx, Dice, Fact, FactData, FactId, FactKind, Goal, Heard, Kernel, Minute, PersonId, PlaceId, State, Vow, VowId } from '@holds/contracts';
+import type { Act, Ctx, Dice, Fact, FactData, FactId, FactKind, Goal, Heard, Kernel, Minute, PersonId, PlaceId, State, Talk, Vow, VowId } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { diceOf, PARTS, whole } from '@holds/whole';
-import type { Told } from '../src/look.ts';
 
 export { content };
 export const DAY = 1440, YOU: PersonId = 'p:you', HOME: PlaceId = 'l:two-ovens';
@@ -48,7 +47,7 @@ export function bench(dice: Dice | number = first) {
     return (court.vows[v.id] = v);
   };
   const later = (days: number): Minute => (s.slices.time.now += days * DAY);
-  return { k, s, c, mine, fact, hears, vow, later, strangers, talk: (): Told[] => mine.talk ?? [] };
+  return { k, s, c, mine, fact, hears, vow, later, strangers, talk: (): Talk[] => mine.talk ?? [] };
 }
 export type Bench = ReturnType<typeof bench>;
 

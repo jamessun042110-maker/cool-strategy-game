@@ -14,5 +14,12 @@
   {"key":"caption.line.fond","text":"{a} HAD THE DEAD NAMED BEFORE ANYBODY ATE.","when":{},"slots":["a"]},
   {"key":"caption.line.sour","text":"{a} SENT THE NEWS HOME WITHOUT THE NAMES.","when":{},"slots":["a"]},
   {"key":"caption.line.sour","text":"{a} ASKED AFTER THE HORSES FIRST.","when":{},"slots":["a"]},
-  {"key":"caption.line.sour.again","text":"{a} WON AGAIN. THE SAME PEOPLE DUG.","when":{},"slots":["a"]}
+  {"key":"caption.line.sour.again","text":"{a} WON AGAIN. THE SAME PEOPLE DUG.","when":{},"slots":["a"]},
+  {"key":"caption.line.flat","text":"THEY ALL LOOKED FOR THEIR OWN SPEAR AFTER.","when":{},"slots":[]},
+  {"key":"caption.line.flat","text":"THE BREAD WAS LATE. THEY FOUGHT WITHOUT.","when":{},"slots":[]},
+  {"key":"caption.line.flat","text":"A GOOSE WALKED BETWEEN THE TWO LINES.","when":{},"slots":[]},
+  {"key":"caption.line.flat","text":"{b} HAD THE SUN IN THE EYES.","when":{},"slots":["b"]},
+  {"key":"caption.line.flat","text":"NO BARLEY GREW ON THAT STRIP NEXT YEAR.","when":{},"slots":[]},
+  {"key":"caption.line.fond","text":"{a} TIED UP TWO ARMS WITH SACKCLOTH.","when":{},"slots":["a"]},
+  {"key":"caption.line.sour","text":"{a} TOLD IT LONGER EVERY TIME.","when":{},"slots":["a"]}
 ]
