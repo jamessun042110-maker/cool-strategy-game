@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "campaigns": "node src/campaigns.ts"
+    "campaigns": "node src/campaigns.ts",
+    "night": "node src/night.ts",
+    "saves": "node src/saves.ts"
   },
   "dependencies": {
     "@holds/contracts": "*",

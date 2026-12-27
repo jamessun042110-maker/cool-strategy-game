@@ -2,7 +2,7 @@
 import type { Charge, Fn, Inner, Int, Letter, PersonId, Stance, Venue } from '@holds/contracts';
 import { activeLetter, ear, isNear, land, placeOf, type Psyche } from '../shs/rules.ts';
 import { T } from '../shs/table.ts';
-import { clamp, QUARTER } from '../who.ts';
+import { clamp, early, QUARTER } from '../who.ts';
 import { louder } from './charge.ts';
 
 /** One charge as this person met it. `times`: 1 to 3, by how loud it was. */
@@ -28,32 +28,38 @@ export interface TakeHow {
   usual?: boolean;
   /** They have heard a threat from the same person within thirty days, and words wear out. */
   worn?: boolean;
+  /** They were asked something by the same person within the month: a second plain question weighs nothing. */
+  asked?: boolean;
   /** Under sixteen the second letter is silent, and under thirteen the type is. */
   age?: Int;
 }
 const timesOf = (loud: Int): Int => (loud >= 14 ? 3 : loud >= 8 ? 2 : loud >= 4 ? 1 : 0);
 
-/** For one reader one charge per function: the larger, and what is done to them before what they only see. */
+/** For one reader one charge per function: what is done to them before what they only see, and of the same kind the larger. */
 export function facing(who: PersonId, charges: readonly Charge[]): { charge: Charge; on: boolean }[] {
   const best = new Map<Fn, { charge: Charge; on: boolean }>();
   for (const charge of charges) {
     const on = charge.on.includes(who), old = best.get(charge.fn);
-    if (!old || louder(charge, old.charge) || (on && !old.on && charge.size === old.charge.size)) best.set(charge.fn, { charge, on });
+    if (!old || (on && !old.on) || (on === old.on && louder(charge, old.charge))) best.set(charge.fn, { charge, on });
   }
   return [...best.values()];
 }
 
-export function take(who: PersonId, code: Psyche, charges: readonly Charge[], venue: Venue, inner: Inner, how: TakeHow): Taken {
-  const harmed = charges.some((c) => c.harm && c.on.includes(who)), side = isNear(venue) ? 'near' : 'far', child = how.age !== undefined && how.age < 13;
-  const at = how.age !== undefined && how.age < 16 && isNear(venue) ? 'hall' : venue;
+export function take(who: PersonId, whole: Psyche, charges: readonly Charge[], at: Venue, inner: Inner, how: TakeHow): Taken {
+  const harmed = charges.some((c) => c.harm && c.on.includes(who)), side = isNear(at) ? 'near' : 'far', child = how.age !== undefined && how.age < 13;
+  const code = how.age !== undefined && how.age < 16 ? early(whole) : whole, first = early(whole);
+  // Some acts bring the first letter out up close as well, and then it hears everything that was in them.
+  const out = isNear(at) && charges.some((c) => c.act && c.on.includes(who) && code.order[0] !== code.order[1] && activeLetter(code, at, inner.load, c.act) === code.order[0]);
   const fresh = (fn: Fn): boolean => { const last = how.stance?.pleased[fn]; return last === undefined || how.now - last >= QUARTER; };
   const one = (charge: Charge, on: boolean, was: Inner): Pick<Noticed, 'step' | 'load'> & { next: Inner } => {
-    const hit = { ...charge, mode: on ? charge.mode : 'shown' as const, ...(harmed && !(on && charge.harm) ? { flat: true as const } : {}) };
+    // That it came without a reason is one thing, and what it asks for another: only the first is what some take otherwise.
+    const { act: _bare, ...asks } = charge, plain = charge.act === 'order_bare' && charge.mode === 'asked' ? asks : charge;
+    const hit = { ...plain, mode: on ? charge.mode : 'shown' as const, ...(harmed && !(on && charge.harm) ? { flat: true as const } : {}) };
     const r = child ? asChild(code, hit, was) : land(code, hit, at, was);
     let { step, load } = r, next = r.next;
     const again = !fresh(charge.fn), paid = how.usual && on && (charge.mode === 'asked' || charge.act === 'order_bare');
     if (again && step > 0) step = 0;
-    if (paid || (how.worn && load > 0 && charge.act === 'threatened') || (load < 0 && (again || how.heavy))) { load = 0; next = { ...next, load: was.load, eased: was.eased }; }
+    if (paid || (load > 0 && ((how.worn && charge.act === 'threatened') || (how.asked && charge.mode === 'asked'))) || (load < 0 && (again || how.heavy))) { load = 0; next = { ...next, load: was.load, eased: was.eased }; }
     return { step, load, next };
   };
 
@@ -61,7 +67,7 @@ export function take(who: PersonId, code: Psyche, charges: readonly Charge[], ve
   for (const { charge: raw, on } of facing(who, charges)) {
     const seen = how.stance?.picture[side][raw.fn] ?? 0, against = raw.sign !== 0 && Math.abs(seen) >= 2 && seen > 0 !== raw.sign > 0;
     const charge: Charge = against && raw.size < 3 ? { ...raw, size: (raw.size + 1) as 2 | 3 } : raw, mode = on ? charge.mode : 'shown';
-    const loud = charge.size * (child ? childEar(code, charge.fn, inner) : ear(code, charge.fn, at, inner, mode));
+    const loud = charge.size * (child ? childEar(code, charge.fn, inner) : Math.max(ear(code, charge.fn, at, inner, mode), out ? ear(first, charge.fn, at, inner, mode) : 0));
     let times = timesOf(loud);
     if (on) times = Math.max(1, times);
     else if (raw.sign !== 0 && seen !== 0 && seen > 0 === raw.sign > 0) times -= Math.abs(seen);

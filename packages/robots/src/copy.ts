@@ -44,6 +44,8 @@ export function stepOf(l: Look, a: Act): Step | null {
 export function again(l: Look, x: Step): Act | null {
   const to = x.to.map((r) => inRole(l, r)), at = x.at ? inRole(l, x.at) : null, about = x.about ? inRole(l, x.about) : null;
   if (to.some((p) => p === null) || (x.at && !at) || (x.about && !about)) return null;
+  // Nobody goes for nothing to where they already are. In the winner's world it was a journey.
+  if (x.verb === 'go' && !x.aim && at === l.here) return null;
   return l.do(x.verb, {
     venue: x.venue, ...(to.length > 0 ? { to: to as PersonId[] } : {}), ...(at ? { at: at as PlaceId } : {}), ...(about ? { about } : {}), ...(x.aim ? { aim: x.aim } : {}), stock: x.stock, ...(x.bands ? { bands: 'all' as const } : {}),
     give: x.give,
