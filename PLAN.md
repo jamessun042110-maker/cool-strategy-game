@@ -518,7 +518,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 ### 12. World (one worker, closes when its content is finished)
 **For:** a country no history contains.
 **Needs:** `docs/taste/things.md`, and the hooks for customs in Land, War, Court, Mind and Rivals. **Gives:** `content/world/`, and in `content/lines/world/` the words that its files only name by key: the months, by-names, what is rude or funny, why a place has its name, how a custom is told. Voice's editor says which of them must go.
-**First:** 1. Six peoples: names, manners, clothes, what they find rude or funny. Names first, because Voice waits for them, and names for the twelve months. 2. Forty customs, each with a real effect. 3. 300 place names with a reason, at most one in eight of them funny. 4. Fifteen loose stones (a mine giving out, a river about to move, a hidden claimant) set loose by conditions and never by dates.
+**First:** 1. Five peoples, two that stay and three that move (it began with six, see `docs/CUTS.md`): names, manners, clothes, what they find rude or funny. Names first, because Voice waits for them, and names for the twelve months. 2. Forty customs, each with a real effect. 3. 300 place names with a reason, at most one in eight of them funny. 4. Fifteen loose stones (a mine giving out, a river about to move, a hidden claimant) set loose by conditions and never by dates.
 **Done when** names are checked against real ones, a reader can tell the peoples apart by their talk, and three readers asked which real people each one reminds them of, and how strongly from 0 to 3, do not agree on any answer at 2 or more, and none says 3.
 
 ### 13. Proving (one worker)

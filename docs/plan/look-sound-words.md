@@ -271,9 +271,9 @@ The letter is the one the line was written for. By the ear in people.md, section
 
 ## 11. The world kit
 
-**Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of, and how strongly, from 0 to 3 (3: that people under another name). If two give the same answer at 2 or more, or one says 3, the people is rewritten. At 1 the detail they name goes, if that costs nothing. A people that falls a third time is cut.
+**Five peoples,** one `PeopleKind` file each. Every campaign has the two settled ones and deals two of the three that move. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of, and how strongly, from 0 to 3 (3: that people under another name). If two give the same answer at 2 or more, or one says 3, the people is rewritten. At 1 the detail they name goes, if that costs nothing. A people that falls a third time is cut.
 
-River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
+The Long Roofs (id `n:salt`) and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
 
 **Customs** are `Usage` files. `Usage.rule` names a function in the `usages/` folder of the package that owns the hook: `tie` and `burden` are Land's, `call` War's, `vow` Court's, `decide` and `silence` Mind's. The first fifteen of forty follow, and [customs.md](../../content/world/customs.md) has them all. The five that also stand in [land-and-rivals.md](land-and-rivals.md), section 16, follow the effect given there. A people has at most one of the first three, and each party judges a vow by its own.
 
