@@ -17,7 +17,7 @@ A campaign deals two of the three that stay and two of the three that move. A pe
 | Low Boats | The boats belong to nobody. Everybody aboard shouts, except the child with the pole, who says left, and left it is |
 | Twice-Housed | Two houses, one door. The uncle who wants his four silver back in the sun house pours for you in the shade house and cannot think what you mean |
 
-**How to hear a people.** Each has a voice, which is a temper and a length of breath, and one habit, marked **†**. Use the habit in half of the lines at most. In all of them it becomes a tic, and the readers said so. Without the habit the voice must still carry. The code decides what somebody notices and what they want. The people decide only how it comes out.
+**How to hear a people.** Each has a voice, which is a temper and a length of breath, and one habit, marked **†**. Use the habit in about one line of four. Readers found it lovely the first time and a trick by the third. Do not close every line on a turn either, because that is where they hear one hand behind all six. Without the habit the voice must still carry. The code decides what somebody notices and what they want. The people decide only how it comes out.
 
 | | `n:river` River Towns | `n:salt` Salt Houses | `n:immery` Immery |
 |---|---|---|---|
