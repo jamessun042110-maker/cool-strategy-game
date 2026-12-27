@@ -14,18 +14,28 @@ await server.listen();
 const browser = await chromium.launch(), page = await browser.newPage();
 page.on('pageerror', (e) => console.error(`page: ${e.stack}`));
 page.on('console', (m) => console.log(`page: ${m.text()}`));
-// Whatever goes to the loudspeaker also goes through a node that keeps it.
+// Whatever goes to the loudspeaker also goes to a worklet that keeps it. A script processor would lose a block whenever the page is busy, and that sounds like a click.
 await page.addInitScript(() => {
   const connect = AudioNode.prototype.connect, kept = [];
   globalThis.kept = kept;
+  const code = `registerProcessor('tap', class extends AudioWorkletProcessor {
+    constructor() { super(); this.all = new Float32Array(8192); this.n = 0; }
+    process([input]) {
+      const l = input[0], r = input[1] ?? l;
+      for (let i = 0; i < 128; i++) { this.all[this.n++] = l ? l[i] : 0; this.all[this.n++] = r ? r[i] : 0; }
+      if (this.n === 8192) { this.port.postMessage(this.all); this.n = 0; }
+      return true;
+    }
+  });`;
   AudioNode.prototype.connect = function (...args) {
-    if (args[0] instanceof AudioDestinationNode && !this.isTap) {
-      const tap = this.context.createScriptProcessor(4096, 2, 2);
-      tap.isTap = true;
-      globalThis.rate = this.context.sampleRate;
-      tap.onaudioprocess = (e) => { const l = e.inputBuffer.getChannelData(0), r = e.inputBuffer.getChannelData(1), out = new Float32Array(l.length * 2); for (let i = 0; i < l.length; i++) { out[2 * i] = l[i]; out[2 * i + 1] = r[i]; } kept.push(out); };
-      connect.call(this, tap);
-      connect.call(tap, args[0]);
+    if (args[0] instanceof AudioDestinationNode) {
+      const c = this.context;
+      globalThis.rate = c.sampleRate;
+      void c.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).then(() => {
+        const tap = new AudioWorkletNode(c, 'tap', { numberOfInputs: 1, numberOfOutputs: 0 });
+        tap.port.onmessage = (e) => kept.push(e.data);
+        connect.call(this, tap);
+      });
     }
     return connect.apply(this, args);
   };
