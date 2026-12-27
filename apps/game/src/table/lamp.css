@@ -17,7 +17,8 @@ html[data-motion='less'] .lamp .burns .tongue { animation: none; transform: skew
 .map .shade { position: absolute; inset: 0; pointer-events: none; }
 .page[data-light='dusk'] .map .shade { background: radial-gradient(ellipse 120% 170% at 30% 0%, transparent 40%, color-mix(in oklab, var(--soot) 58%, transparent)); }
 .page[data-light='dark'] .map .shade { background: radial-gradient(ellipse 100% 150% at 22% 0%, transparent 38%, color-mix(in oklab, var(--soot) 40%, transparent) 62%, color-mix(in oklab, var(--soot) 84%, transparent)); }
-.page[data-light='dark'] .table { background: radial-gradient(ellipse 300px 250px at calc(var(--side) + 6rem) 74%, color-mix(in oklab, var(--saffron) 26%, transparent), transparent); }
+/* Without her there is no lamp. */
+.page[data-light='dark'] .table:has(li:first-child button) { background: radial-gradient(ellipse 300px 250px at calc(var(--side) + 6rem) 74%, color-mix(in oklab, var(--saffron) 26%, transparent), transparent); }
 .page[data-light='dark'] .table li:nth-child(n + 3) canvas { filter: brightness(0.72); }
 /* The light lies on the table and is strongest on whoever speaks. The ends of the table go dark. */
 .room.board { background: radial-gradient(ellipse 44% 46% at 50% 30%, color-mix(in oklab, var(--clay) 34%, var(--soot)), transparent), radial-gradient(ellipse 26% 40% at var(--at) 24%, color-mix(in oklab, var(--clay) 40%, var(--soot)), transparent), var(--soot); }

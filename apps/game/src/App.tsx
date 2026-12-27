@@ -14,6 +14,7 @@ import { BackBase, LastWordsBase, TheyComeBase, YearsAfterBase } from './ends/En
 import { CloseBase, DarkBase, HallBase, LetterBase, MapBase, MidwinterBase, NameBase, RunBase, TitleBase, WokenBase } from './table/bases.tsx';
 import { LeafOf } from './table/leaves.tsx';
 import { Foot } from './table/regions.tsx';
+import { useFineness } from './style/grow.ts';
 import { BROKEN, FOOT, STRIP, TITLE } from './words.ts';
 
 function draw(base: Base, leaf: ReactNode): ReactNode {
@@ -57,13 +58,14 @@ export function App() {
     if (plain) d.plain = 'true'; else delete d.plain;
   }, [phase, base, leaf, at, text, plain]);
   useEffect(() => applyMotion(motion), [motion]);
+  const fine = useFineness();
   useKeys();
   useFocus(base, view, doing !== null);
   if (phase === 'opening') return null;
   const bare = ROOMS.has(base);
   return (
     <>
-      <main className={`page ${wholeTable(base) ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`} data-light={view ? lightOf(view) : undefined}>
+      <main key={fine} className={`page ${wholeTable(base) ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`} data-light={view ? lightOf(view) : undefined}>
         {/* A leaf that breaks does not take the table with it, and a table that breaks does not take the report with it. */}
         <Safe key={base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
         {bare && base !== 'title' && base !== 'the-back' && leaf && <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf} /></Safe>}

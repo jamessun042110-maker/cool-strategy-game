@@ -77,10 +77,10 @@ export function Doorway({ who, met }: { who: Face | null; met: boolean }) {
   );
 }
 
-/** The laid table of an evening, as wide as the room. `places`: where somebody sits, in parts of the width. */
-export function Board({ places }: { places: readonly number[] }) {
-  const ref = useRef<HTMLDivElement>(null), size = useRoom(ref);
-  return <div className="laid" ref={ref}>{size && <Sewn w={size.w} h={90} k={places.map((p) => p.toFixed(3)).join()} draw={(c) => sewn.drawBoard(c, { w: size.w, h: 90 }, { places })} />}</div>;
+/** The laid table of an evening, as wide as the room. `seats`: how far from the middle somebody sits. */
+export function Board({ seats }: { seats: readonly number[] }) {
+  const ref = useRef<HTMLDivElement>(null), size = useRoom(ref), w = size?.w ?? 0;
+  return <div className="laid" ref={ref}>{w > 0 && <Sewn w={w} h={90} k={seats.join()} draw={(c) => sewn.drawBoard(c, { w, h: 90 }, { places: seats.map((x) => 0.5 + x / w) })} />}</div>;
 }
 
 /** The candle burns only while time goes by. Whoever looks at it sees that thinking costs nothing. */

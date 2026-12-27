@@ -12,7 +12,7 @@ html[data-text='1'] { font-size: 112.5%; }
 html[data-text='2'] { font-size: 125%; }
 /* `font:` puts figures back to the old ones, in which a 1 looks like an I. */
 *, *::before, *::after { box-sizing: border-box; font-variant-numeric: lining-nums !important; }
-body { margin: 0; min-width: 1280px; height: 100vh; min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 1280px; height: calc(100vh / var(--grown, 1)); min-height: 720px; color: var(--fg); background: var(--oak); font: 500 1.125rem/1.35 var(--plain); -webkit-font-smoothing: antialiased; }
 #root { height: 100%; display: flex; flex-direction: column; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -142,7 +142,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 /* The map. The canvas lies behind, and everything that can be read or pressed lies over it as text. */
 .map { grid-area: map; position: relative; overflow: hidden; background: var(--ground-ox-red); touch-action: none; }
 .map.ground-woad { background: var(--ground-woad); } .map.ground-alder { background: var(--ground-alder); } .map.ground-plum { background: var(--ground-plum); }
-.map > canvas { position: absolute; inset: 0; }
+.map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The hem along the upper edge, on which hands rest and names stand. */
 .map > .edge { position: absolute; left: 0; right: 0; top: 0; height: 28px; pointer-events: none; background: color-mix(in oklab, var(--soot) 52%, transparent); border-bottom: 2px dashed color-mix(in oklab, var(--bone) 26%, transparent); }
 .map .place { position: absolute; }

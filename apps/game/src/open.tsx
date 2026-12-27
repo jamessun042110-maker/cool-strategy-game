@@ -5,6 +5,7 @@ import { App } from './App.tsx';
 import { noteError, watchClicks } from './game/clicks.ts';
 import { hold, letGo, watchFonts } from './game/settled.ts';
 import { start } from './game/store.ts';
+import { growing } from './style/grow.ts';
 import { threads } from './style/threads.ts';
 import './style/fonts.css';
 import './style/page.css';
@@ -14,6 +15,7 @@ import './table/lamp.css';
 
 export function open(root: Root): void {
   threads();
+  growing();
   watchClicks();
   watchFonts();
   root.render(<StrictMode><App /></StrictMode>);

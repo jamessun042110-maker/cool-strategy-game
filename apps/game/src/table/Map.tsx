@@ -4,6 +4,7 @@ import type { KnownPlace, Matter, PlaceId, Ref, View } from '@holds/contracts';
 import { plainSpot, sewn, type Camera, type ClothMap, type Size, type Spot } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { still } from '../game/motion.ts';
+import { grown } from '../style/grow.ts';
 import { sewingBegins, sewingEnds } from '../game/settled.ts';
 import { keepHoles, openLeaf, useDesk, usePage, useView } from '../game/store.ts';
 import { CLOTH } from '@holds/cloth';
@@ -99,12 +100,13 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const spotOf = (p: KnownPlace) => spots?.find((s) => s.id === p.id) ?? plainSpot(p);
   const drag = useRef<{ x: number; y: number; from: { x: number; y: number } } | null>(null);
   const down = (e: PointerEvent) => { if ((e.target as Element).closest('button')) return; drag.current = { x: e.clientX, y: e.clientY, from: shift }; (e.currentTarget as Element).setPointerCapture(e.pointerId); };
-  const move = (e: PointerEvent) => { const d = drag.current; if (d) setShift({ x: d.from.x - (e.clientX - d.x) / scale, y: d.from.y - (e.clientY - d.y) / scale }); };
+  const move = (e: PointerEvent) => { const d = drag.current; if (d) setShift({ x: d.from.x - (e.clientX - d.x) / scale / grown(), y: d.from.y - (e.clientY - d.y) / scale / grown() }); };
   const up = () => { drag.current = null; };
 
   // The first to close stand first. What was folded waits without a mark.
   const waiting = [...v.matters].filter((m) => !folded.includes(m.about)).sort((a, b) => (a.due?.value ?? Infinity) - (b.due?.value ?? Infinity));
-  const marks = waiting.slice(0, MARKS);
+  // While a sentence is being put together only what it is about has a tag.
+  const marks = leaf?.kind === 'sentence' ? waiting.filter((m) => m.at !== null && m.at === concerned) : waiting.slice(0, MARKS);
   const first = few && !leaf;
   const bounds: Box = { x: 10, y: EDGE + 8, w: size.w - right - 20, h: size.h - EDGE - 18 };
   const anchors = marks.map((m) => {

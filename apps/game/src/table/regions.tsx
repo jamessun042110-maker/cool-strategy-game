@@ -11,6 +11,7 @@ import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as ye
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
 import { Said } from './bits.tsx';
+import { grown } from '../style/grow.ts';
 import { besidePegs } from './layout.ts';
 
 /** Seats and the visitor have two sizes, one for each size of window. */
@@ -228,7 +229,7 @@ export function Hem() {
     const px = large ? 124 : 96;
     const lay = () => {
       // The place of the next picture is basted already, after the last one that is there.
-      const last = el.querySelector('ol li:last-child')?.getBoundingClientRect().right, x = last === undefined ? null : last - el.getBoundingClientRect().left + 40 + px / 2;
+      const last = el.querySelector('ol li:last-child')?.getBoundingClientRect().right, x = last === undefined ? null : (last - el.getBoundingClientRect().left) / grown() + 40 + px / 2;
       try { sewn.drawHem(c, { w: el.clientWidth, h: el.clientHeight }, v.look.ground, { key: v.look.ground, ...(x !== null && back === 0 && x + px / 2 < el.clientWidth ? { next: { x, px } } : {}) }); } catch (e) { noteError(e, true); }
     };
     lay();
