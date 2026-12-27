@@ -1,0 +1,37 @@
+/** The finished hem as one picture to keep: every deed opened, with its words under it, row by row on one piece of cloth. */
+import type { Picture } from '@holds/contracts';
+import { draw } from './draw.ts';
+import { drawCloth, drawPicture, letters, pictureSize, width, type PictureHow } from './picture.ts';
+
+export interface Unrolled { w: number; h: number; px: number; columns: number; at: [x: number, y: number][] }
+/** Some browsers give up on a canvas of more than sixteen million pixels, so a long reign is sewn smaller. */
+const MOST = 16_000_000, EDGE = 48, GAP = 14, LABEL = 30;
+
+/** Where each of `many` pictures lies. `head` is the room for the title. The whole is a little wider than high, whatever the number. */
+export function unroll(many: number, head = 0): Unrolled {
+  for (let px = 420; ; px -= 20) {
+    const { h: high } = pictureSize(px), cell = [px + GAP, high + LABEL + GAP] as const;
+    let columns = 1;
+    while (columns < many && columns * cell[0] * 1.0 < 1.35 * Math.ceil(many / columns) * cell[1]) columns++;
+    const rows = Math.max(1, Math.ceil(many / columns)), w = 2 * EDGE + columns * cell[0] - GAP, h = 2 * EDGE + head + rows * cell[1] - GAP;
+    // Under 300 px a picture has no words.
+    if (w * h <= MOST || px <= 300) return { w, h, px, columns, at: Array.from({ length: many }, (_, i) => [EDGE + (i % columns) * cell[0], EDGE + head + Math.floor(i / columns) * cell[1] + LABEL]) };
+  }
+}
+
+/** `title`: one or two lines in the stitched alphabet. `year` says what stands over the first picture of a year. */
+export function drawReign(canvas: HTMLCanvasElement, hem: readonly Picture[], how: { ground: string; title?: string[]; year?: (at: number) => string; dress?: PictureHow['dress'] }): Unrolled {
+  const title = how.title ?? [], head = title.length > 0 ? 40 + title.length * 58 : 0, all = [...hem].sort((a, b) => a.at - b.at), plan = unroll(all.length, head);
+  drawCloth(canvas, plan, how.ground, 1);
+  const g = canvas.getContext('2d')!, one = document.createElement('canvas');
+  title.forEach((line, i) => { const high = i === 0 ? 44 : 24; draw(g, letters(line, [(plan.w - width(line, high)) / 2, EDGE + 44 + i * 58], high, 'bone', `title ${i}`)); });
+  let last = '';
+  all.forEach((p, i) => {
+    const [x, y] = plan.at[i]!, year = how.year?.(p.at) ?? '';
+    drawPicture(one, p, plan.px, { ratio: 1, ...(how.dress && { dress: how.dress }) });
+    g.drawImage(one, x, y);
+    if (year !== last) draw(g, letters(year, [x + 14, y - 4], 15, 'saffron', `year ${year}`));
+    last = year;
+  });
+  return plan;
+}

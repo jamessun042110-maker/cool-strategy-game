@@ -27,7 +27,7 @@ export const before = (a: Queued, b: Queued): number => a.at - b.at || a.lane - 
 
 export function machine(r: Rules, s: State) {
   const t = s.slices.time, c = r.ctxOf(s), dice = diceOf(s.seed);
-  const facts: Fact[] = [], news: { who: PersonId; news: Heard }[] = [], later: Act[] = [], freed = new Set<PersonId>();
+  const facts: Fact[] = [], news: { who: PersonId; news: Heard }[] = [], letters: Act[] = [], later: Act[] = [], freed = new Set<PersonId>();
   /** What the leader saw or was told since the commit, and whether somebody has called for them in this minute. */
   const happened: FactId[] = [];
   let woke = false, frees: Partial<Record<PersonId, number>> = {}, thisMinute = t.now, made = 0;
@@ -62,6 +62,7 @@ export function machine(r: Rules, s: State) {
     for (const d of o.dues) queueDue(d);
     add(o.facts);
     if (o.told) news.push(...o.told);
+    if (o.carried) letters.push(...o.carried);
     later.push(...o.acts);
   }
   /** Facts get their ids in the order in which they were made. A number among the causes is the place of another fact in the same answer. */
@@ -96,7 +97,8 @@ export function machine(r: Rules, s: State) {
         news.length = 0;
         i = 0;
         n = 0;
-        if (later.length > 0) for (const a of later.splice(0)) begin(a);
+        if (letters.length > 0) for (const a of letters.splice(0)) answer(a, true);
+        else if (later.length > 0) for (const a of later.splice(0)) begin(a);
         else {
           const next = [...freed].filter((who) => { const b = t.bodies[who]; return b && !b.doing && b.then.length > 0; });
           freed.clear();
@@ -235,11 +237,13 @@ export function machine(r: Rules, s: State) {
       return true;
     }
     const meeting = meetingOf(a.by, s);
-    const week = leader && costs.takesWatch && costs.minutes === WEEK;
-    if (week) t.evening = now + WEEK;
+    const { week, evening } = costs;
+    if (week || evening) t.evening = now + WEEK;
+    if (week) { /* It goes by like any other week, nights and all. */ }
     else if (leader && costs.takesWatch && !meeting) works(now + costs.minutes);
     if (a.verb === 'see' && !meeting) {
       doing(costs.minutes);
+      if (evening) body.doing!.evening = true;
       queueEnd(now, a);
       if (!leader) own(body.doing!.ends, 'body.free', a);
     } else if (leader && costs.takesWatch && meeting?.opened) {
@@ -278,9 +282,13 @@ export function machine(r: Rules, s: State) {
   }
   /** Whatever is due in this minute. */
   function thisVeryMinute(): void { while (t.queue[0] && t.queue[0].at <= t.now) handle(t.queue.shift()!); }
-  /** Exactly one system answers. A `go` with an aim is a sentence that has been carried out. */
-  function answer(a: Act): void {
-    const table = a.verb === 'go' && a.say ? 'aim' : 'act';
+  /** Exactly one system answers. A `go` with an aim is a sentence that has been carried out. A letter is Court's until it is `there`. */
+  function answer(a: Act, there = false): void {
+    const table = a.verb === 'go' && a.say ? 'aim' : 'act', court = r.each.find((p) => p.name === 'court')!;
+    if (a.venue === 'letter' && !there && !r.sys.court.act?.[a.verb as keyof NonNullable<typeof r.sys.court.act>]) {
+      const o = court.letter(a, c);
+      if (o) { keep('court', o); return; }
+    }
     for (const part of r.each) {
       const o = part[table](a, c);
       if (o) { keep(part.name, o); return; }
@@ -353,9 +361,28 @@ export function machine(r: Rules, s: State) {
     if (typeof a.until === 'number' && t.now >= a.until) return true;
     if (a.until !== null && typeof a.until !== 'number' && isSo(a.until, leaderOf(s), s)) return true;
     if (clockOf(t.now) !== 360 || t.now <= began || isOver(s)) return false;
-    if (isMidwinter(t.now) || openDemands(s).some((d) => dayOf(d.closes) === dayOf(t.now))) return true;
-    const { vows } = s.slices.court, me = leaderOf(s);
-    return Object.values(vows).some((v) => v.state === 'open' && v.by === me && v.due !== null && dayOf(v.due) === dayOf(t.now));
+    if (isMidwinter(t.now) || openDemands(s).some((d) => isLastMorning(d.told ?? d.closes, d.at))) return true;
+    const { vows, people } = s.slices.court, me = leaderOf(s);
+    for (const id in vows) {
+      const v = vows[id as keyof typeof vows]!, { about } = v.words;
+      if (v.state !== 'open' || v.by !== me || v.due === null) continue;
+      if (isLastMorning(v.due, about?.startsWith('l:') ? (about as PlaceId) : people[v.to[0] ?? me]?.home ?? null)) return true;
+    }
+    return false;
+  }
+  /** From here the leader can be there a watch before that minute, and tomorrow morning it is too late. */
+  function isLastMorning(due: Minute, where: PlaceId | null): boolean {
+    if (due < t.now + WATCH || due > t.now + YEAR) return false;
+    const at = t.bodies[leaderOf(s)]!.at, near = where === null || (typeof at === 'string' && base(at) === base(where));
+    const takes = (from: Minute): Minute | null => {
+      if (near) return WATCH;
+      const way = r.ask.land.travel(at, base(where), 'rider', from, s);
+      return way && arrival(from, from + way.minutes) - from + WATCH;
+    };
+    const today = takes(t.now), tomorrow = takes(t.now + DAY);
+    // Without a way there it ends on the day itself.
+    if (today === null || tomorrow === null) return dayOf(due) === dayOf(t.now);
+    return t.now + today <= due && t.now + DAY + tomorrow > due;
   }
 
   /** One act of the leader, and the world until it is done or somebody interrupts. */
@@ -364,9 +391,11 @@ export function machine(r: Rules, s: State) {
     if (!body) throw new Error('The leader has no body. Court makes the leader in the deal.');
     const over = (act: Act): Played => ({ state: s, happened, act });
     let act: Act = { ...wish, by: who };
-    const resumed = body.paused !== null && same(body.paused.act, act);
+    // Who hears it and what was left open are written into an act by its form. So the same words are the same act, with or without them.
+    const old = body.paused?.act, resumed = old !== undefined && same(bare(old), bare(act));
     let paid: Price | null = null;
-    if (!resumed) {
+    if (resumed) act = old;
+    else {
       const found = find(r, s, act);
       if ('why' in found) { cannot(act, found.why); settle(); return over(act); }
       act = asSaid(found.form, act);
@@ -432,6 +461,7 @@ export function machine(r: Rules, s: State) {
 
 /** Guarding, chasing, fleeing and carrying word do not wait for the morning. */
 const DAY_AND_NIGHT: readonly string[] = ['guard', 'chase', 'leave', 'send-word', 'come-back'];
+const bare = (a: Act): Act => ({ ...a, before: [], say: a.say && { ...a.say, about: a.say.about ?? a.about, left: [] } });
 const inBreath = (body: Body): boolean => !!body.doing && body.doing.ends - body.doing.began <= FIELD_BREATH;
 
 /** The places, people and powers a fact names. */
@@ -450,28 +480,30 @@ function namesIn(f: Fact): Set<Ref> {
   return found;
 }
 
-/** Dates that others have set: what closes a demand, and what somebody outside the household gave their word for. */
+/** Dates that others have set: what closes a demand, and what somebody outside the household gave their word for without being asked. */
 function datesOf(s: State): Minute[] {
-  const me = leaderOf(s), { people, vows } = s.slices.court, home = people[me]?.home, dates = openDemands(s).map((d) => d.closes);
+  const me = leaderOf(s), { people, vows } = s.slices.court, home = people[me]?.home, dates = openDemands(s).map((d) => d.told ?? d.closes);
   for (const id in vows) {
     const v = vows[id as keyof typeof vows]!;
-    if (v.state === 'open' && v.due !== null && v.by !== me && v.to.includes(me) && people[v.by]?.home !== home) dates.push(v.due);
+    if (v.state === 'open' && v.due !== null && v.by !== me && v.asked === undefined && v.to.includes(me) && people[v.by]?.home !== home) dates.push(v.due);
   }
-  return dates.sort((a, b) => a - b);
+  return dates;
 }
 /** How fast time may go. It follows from the state alone, so nobody has to remember it. `dates` saves work if they are known already. */
 export function gearNow(s: State, dates = datesOf(s)): State['slices']['time']['gear'] {
-  const { now, bodies } = s.slices.time, me = leaderOf(s), body = bodies[me];
-  if (s.slices.affairs.meeting || s.slices.war.field?.standards.some((x) => x.who === me)) return 'breath';
-  if (now < FIRST_DAY_OVER || s.slices.affairs.waiting.length > 0) return 'watch';
-  if (openDemands(s).some((d) => d.opens > now - WATCH)) return 'watch';
+  const { now, bodies } = s.slices.time, { war } = s.slices, me = leaderOf(s), body = bodies[me];
+  if (s.slices.affairs.meeting || war.field?.standards.some((x) => x.who === me)) return 'breath';
+  if (now < FIRST_DAY_OVER || s.slices.affairs.waiting.some((x) => x.since > now - WATCH)) return 'watch';
   if (body && typeof body.at !== 'string' && (body.doing?.act.say?.means.bands.length ?? 0) > 0) return 'watch';
-  const i = dates.findIndex((x) => x >= now), first = dates[i], second = dates[i + 1];
-  if (i >= 0 && first !== undefined && second !== undefined && first <= now + 3 * DAY && second - first <= 3 * DAY) return 'watch';
+  if (dates.filter((x) => x >= now && x <= now + 3 * DAY).length > 1) return 'watch';
+  const here = typeof body?.at === 'string' ? base(body.at) : null;
+  if (war.sieges.some((x) => x.at === here)) return 'watch';
   const heard = s.slices.court.heard[me] ?? [], power = headOf(me, s)?.id ?? null;
-  for (let n = heard.length - 1; n >= 0 && heard[n]!.at > now - 10 * DAY; n--) {
-    const f = s.facts[heard[n]!.fact];
+  for (let n = heard.length - 1; n >= 0 && heard[n]!.at > now - 3 * DAY; n--) {
+    const h = heard[n]!, f = s.facts[h.fact];
     if (f?.kind === 'place.left' && f.data.from !== null && f.data.from === power) return 'watch';
+    // Whoever stood in sight of this place yesterday and has not been seen since is no longer in sight.
+    if (f?.kind === 'enemy-in-sight' && f.where !== null && base(f.where) === here && h.at > now - DAY) return 'watch';
   }
   return 'run';
 }

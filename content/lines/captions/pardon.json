@@ -8,7 +8,7 @@
   {"key": "caption.pardon.fond", "text": "{a} TOLD THE OTHERS TO STAND ASIDE.", "when": {}, "slots": ["a"]},
   {"key": "caption.pardon.fond", "text": "{a} COULD HAVE ASKED FOR IT AND DID NOT.", "when": {"did": "vow.released"}, "slots": ["a"]},
   {"key": "caption.pardon.fond", "text": "WATER FIRST, SAID {a}, AND THEN THE ROAD.", "when": {"did": "after.quarter"}, "slots": ["a"]},
-  {"key": "caption.pardon.sour", "text": "{a} MADE SURE THAT PEOPLE WERE WATCHING.", "when": {}, "slots": ["a"]},
+  {"key": "caption.pardon.sour", "text": "{a} TOOK A LONG TIME TO SAY IT.", "when": {}, "slots": ["a"]},
   {"key": "caption.pardon.sour", "text": "{a} DID NOT ASK WHO ELSE WAS COUNTING ON IT.", "when": {"did": "vow.released"}, "slots": ["a"]},
   {"key": "caption.pardon.sour", "text": "{a} KEPT THE CLOAK PIN AND LET {b} GO.", "when": {"did": "after.quarter"}, "slots": ["a", "b"]}
 ]

@@ -45,6 +45,8 @@ export class Look {
   }
   /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
   again(): Act | null {
+    const kept = this.v.can.find((x) => !x.blocked && (x as { again?: Act }).again) as { again?: Act } | undefined;
+    if (kept?.again) return structuredClone(kept.again);
     const f = this.v.can.find((x) => x.parts.length === 0 && !x.goals && x.costs > 0 && !x.blocked && this.mem.begun.some((a) => meant(x, a)));
     return f ? this.mem.begun.find((a) => meant(f, a))! : null;
   }

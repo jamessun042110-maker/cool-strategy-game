@@ -11,7 +11,7 @@ export type Making =
   | { does: 'pluck'; on: StringName; f: number; loud: number; key: string }
   | { does: 'blow'; on: ReedName; notes: Blown[]; loud: number; key: string }
   | { does: 'drum' | 'rim'; at: number; loud: number; key: string }
-  | { does: 'arrival'; thing: Thing | null; who: Somebody; key: string }
+  | { does: 'arrival'; thing: Thing | null; who: Somebody; latch: boolean; key: string }
   | { does: 'stitch'; tight: boolean; key: string }
   | { does: 'unpick' | 'cut' | 'hammering'; key: string };
 /** An order with its moment in seconds, how loud it is mixed, where from left (-1) to right (1), and how far away. */
@@ -23,7 +23,7 @@ export function make(m: Making): Samples {
     case 'blow': return blow(m.on, m.notes, m.loud, m.key);
     case 'drum': return drum(m.at, m.loud, m.key);
     case 'rim': return rim(m.at, m.loud, m.key);
-    case 'arrival': return arrival(m.thing, m.who, m.key);
+    case 'arrival': return arrival(m.thing, m.who, m.key, m.latch);
     case 'stitch': return stitch(m.tight, m.key);
     case 'unpick': return unpick(m.key);
     case 'cut': return cut(m.key);
@@ -31,5 +31,5 @@ export function make(m: Making): Samples {
   }
 }
 
-/** How loud a thing is mixed, in dB. Set by ear-weighed loudness: an arrival stands about 6 above the music, a stitch hardly at all. */
-export const LOUD = { arrival: -3, stitch: -4, unpick: -2, cut: -1, hammering: -6 } as const;
+/** How loud a thing is mixed, in dB. Set by ear-weighed loudness: in the room an arrival stands 4 to 8 above the music, and a stitch hardly at all. */
+export const LOUD = { arrival: -5.5, stitch: -4, unpick: -2, cut: 2, hammering: -12.5 } as const;

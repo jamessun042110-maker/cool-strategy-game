@@ -1,9 +1,13 @@
 {
   "id": "hem.fall",
   "strokes": [
-    {"path":"M-50 505C80 495 230 512 395 500C425 560 400 640 432 720C446 790 430 860 470 915L-35 925Z","stitch":"satin","thread":"clay","angle":12},
-    {"path":"M-50 505C80 495 230 512 395 500C425 560 400 640 432 720C446 790 430 860 470 915","stitch":"stem","thread":"ink","angle":-1},
-    {"path":"M470 915C640 925 830 910 1040 922","stitch":"stem","thread":"oak","angle":-1}
+    {"path": "M1050 505C920 495 770 512 605 500C575 560 600 640 568 720C554 790 570 860 530 915L1035 925Z", "stitch": "satin", "thread": "clay", "angle": 12},
+    {"path": "M1050 505C920 495 770 512 605 500C575 560 600 640 568 720C554 790 570 860 530 915", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M530 915C360 925 170 910 -40 922", "stitch": "stem", "thread": "oak", "angle": -1}
   ],
-  "anchors": {"person":[570,0],"crowd-1.bows":[250,508],"cast-1.lies":[735,925]}
+  "anchors": {
+    "person": [570, 0],
+    "crowd-1.bows.left": [750, 508],
+    "cast-1.lies.left": [272, 925]
+  }
 }

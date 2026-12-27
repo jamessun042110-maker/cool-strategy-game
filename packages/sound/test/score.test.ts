@@ -208,3 +208,20 @@ it('hands are late and early by a few hundredths of a second, each time much as 
   const mean = ms.reduce((a, b) => a + b, 0) / ms.length;
   expect(ms.slice(1).reduce((sum, x, i) => sum + (x - mean) * (ms[i]! - mean), 0) / ms.reduce((sum, x) => sum + (x - mean) ** 2, 0)).toBeGreaterThan(0.5);
 });
+
+describe('somebody who is gone', () => {
+  const seats = ['p:a', null, 'p:c', 'p:d', null, 'p:f', null], look = { root: 120, scale: 0 };
+  it('comes back once: alone over the drone, on another instrument, before anybody else enters', () => {
+    const p = piece('return', look), first = p.until(700, { seats, how: 'table' });
+    expect(first.length).toBeGreaterThan(20);
+    p.remember('p:d');
+    const [from] = p.visit(), then = p.until(from + 160, { seats: seats.map((x) => (x === 'p:d' ? null : x)), how: 'table' }).filter((n) => n.beat >= from && typeof n.seat === 'number');
+    const theirs = then.filter((n) => n.beat < from + 14);
+    expect(theirs.length).toBeGreaterThan(0);
+    expect(new Set(theirs.map((n) => n.phrase)).size).toBe(1);
+    expect(theirs[0]!.seat).not.toBe(3);
+    expect(then.filter((n) => n.phrase !== theirs[0]!.phrase).every((n) => n.beat >= from + 20)).toBe(true);
+    const next = p.visit()[0] > from ? p.visit()[0] : p.visit()[1];
+    expect(next).toBeGreaterThan(from);
+  });
+});
