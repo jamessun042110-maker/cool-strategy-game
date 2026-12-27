@@ -12,10 +12,17 @@ export function nextTo(s: Readonly<State>, at: PlaceId): PlaceId[] {
   return i === undefined ? [at] : [at, ...w.next[i]!.map((l) => w.ids[l.to]!)];
 }
 
+/** Somebody else came to rob the place or to take it: by a raid, a siege, a storm, or a field against this power's men. */
+function attacker(f: Fact, to: PowerId): boolean {
+  const of = (f.data as { of?: PowerId | null } | null)?.of;
+  if (f.kind === 'field.won' || f.kind === 'field.lost') return of === to;
+  return f.kind === 'gate.opened' ? false : of !== to;
+}
 /** Raided here or next door, and this power came. Or raiders are near, and it has promised. */
 function safety(x: Asking): Found | null {
   const thin = months(x, x.n.safeThinMonths), firm = months(x, x.n.safeFirmMonths), near = nextTo(x.s, x.at.id);
-  const raids = near.flatMap((p) => recent(x.s, p, thin, 'raid.done')).filter((f) => f.data.of !== x.to && x.knows(f)).sort((a, b) => b.at - a.at);
+  // Whoever attacked the place has not saved it.
+  const raids = near.flatMap((p) => recent(x.s, p, thin, 'raid.done', 'siege.set', 'gate.opened', 'field.won', 'field.lost')).filter((f) => attacker(f, x.to) && x.knows(f)).sort((a, b) => b.at - a.at);
   let best: Found | null = null;
   for (const raid of raids) {
     const until = raid.at + x.n.cameWithinDays * DAY;
@@ -55,7 +62,7 @@ function passage(x: Asking): Found | null {
 }
 
 /** Where a share came from: the store it was given out of. */
-const source = (f: Fact): PlaceId | null => {
+export const source = (f: Fact): PlaceId | null => {
   const about = f.act?.say?.about;
   if (f.act?.verb === 'share') return f.act.at;
   return about?.startsWith('l:') ? (about as PlaceId) : null;

@@ -1,10 +1,12 @@
 import type { Card, FactId, Goal, Int, PersonId, Tie, Vow } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
-import { forAll, lives, recent, years, type Asking } from './asking.ts';
+import { forAll, lives, recent, stormed, years, type Asking } from './asking.ts';
 
 const AGAINST: Partial<Record<Goal['that'], Goal['that'][]>> = { loses: ['holds', 'gets'], dies: ['stays', 'holds'], 'is-away': ['stays', 'returns'], breaks: ['holds'], comes: ['holds'] };
 const GOOD: ReadonlySet<Goal['that']> = new Set<Goal['that']>(['holds', 'gets', 'returns', 'stays', 'marries', 'is-asked', 'comes']);
 const same = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && a.what === b.what && !a.not === !b.not;
+/** Something is given or done. That all stays as it is can be sworn to anybody, and it holds nobody firmly. */
+const done = (g: Goal): boolean => !g.not && g.that !== 'holds' && g.that !== 'stays';
 /** Does this do something about what they want, fear or protect? An oath about nothing that matters to them holds nobody. */
 export function serves(g: Goal, card: Card | undefined): boolean {
   if (!card) return true;
@@ -47,10 +49,13 @@ export function word(x: Asking): Tie | null {
     }
     const fresh = fact.at > years(x, x.n.oathYears) && v.words.venue !== 'letter';
     // What they have been given once is no longer something to wait for.
-    const owes = v.state === 'open' && v.due !== null && v.due > x.now && v.due <= fact.at + x.n.owedYears * YEAR && owedBy(v, x.who).some((g) => !had.some((h) => same(g, h)));
+    const owes = v.state === 'open' && v.due !== null && v.due > x.now && v.due <= fact.at + x.n.owedYears * YEAR && owedBy(v, x.who).some((g) => done(g) && !had.some((h) => same(g, h)));
     found(fresh && owes ? 2 : 1, ruler, [fact.id], old(ruler));
   }
   if (!head || !x.person) return best;
+  // They have just come in, and whoever took them in has not had time to do anything yet.
+  const joined = recent(x.s, x.at.id, x.now - x.n.joinedDays * DAY, 'place.left', 'place.joined').find((f) => f.where === x.at.id);
+  if (joined?.data.to === x.to && !stormed(x.s, joined)) found(1, head, [joined.id]);
 
   const house = (who: PersonId): Set<PersonId> =>
     new Set([who, ...(court.people[who]?.kin ?? []).filter((k) => k.as === 'child' || k.as === 'sibling' || k.as === 'parent').map((k) => k.who)]);

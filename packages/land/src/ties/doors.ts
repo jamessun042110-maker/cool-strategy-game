@@ -1,7 +1,7 @@
-import type { Int, PersonId, Place, PlaceId, PowerId, Road, State } from '@holds/contracts';
+import type { FactOf, Int, PersonId, Place, PlaceId, Power, PowerId, Road, State, Vow } from '@holds/contracts';
 import { YEAR } from '../calendar.ts';
 import { daysBetween, FAR, ways } from '../ways.ts';
-import { recent, years, type Asking } from './asking.ts';
+import { recent, stormed, years, type Asking } from './asking.ts';
 import { stands } from './force.ts';
 
 const six = new WeakMap<readonly Road[], Map<PlaceId, { id: PlaceId; days: Int }[]>>();
@@ -26,26 +26,40 @@ export function watches(s: Readonly<State>, at: PlaceId, within: Int): PlaceId[]
   return got;
 }
 
-/** Whoever has taken in a place that left its ruler, as far as the knower has heard. */
+/** Whoever has taken in a place that left its ruler of itself, as far as the knower has heard. */
 function hasTakenIn(x: Asking, power: PowerId): boolean {
   const since = years(x, x.n.doorYears), { kept } = x.s.slices.land;
-  for (const f of recent(x.s, power, since, 'place.left', 'place.joined')) if (f.data.to === power && f.data.from !== power && x.knows(f)) return true;
+  const won = (f: FactOf<'place.left' | 'place.joined'>): boolean => f.data.to === power && f.data.from !== null && f.data.from !== power && !stormed(x.s, f) && x.knows(f);
+  if (recent(x.s, power, since, 'place.left', 'place.joined').some(won)) return true;
   for (const id in kept) for (const k of kept[id as PlaceId]!) {
     const f = x.s.facts[k];
-    if (f && f.at >= since && (f.kind === 'place.left' || f.kind === 'place.joined') && f.data.to === power && x.knows(f)) return true;
+    if (f && f.at >= since && (f.kind === 'place.left' || f.kind === 'place.joined') && won(f)) return true;
   }
   return false;
 }
 /** Whoever has let it be known that they would: by an offer or a promise to this person or to somebody they watch, or by a cause that covers them. */
 function wouldTake(x: Asking, head: PersonId, eyes: PersonId[]): boolean {
-  const about = (ref: string | null | undefined): boolean => ref === x.at.id || ref === x.person?.people;
-  if (recent(x.s, head, years(x, 2), 'asked', 'vow.made').some((f) => {
-    const a = f.act;
-    if (!a || a.by !== head || !(a.verb === 'offer' || a.verb === 'promise' || a.verb === 'swear')) return false;
-    return a.to.some((p) => p === x.who || eyes.includes(p)) && x.knows(f);
-  })) return true;
-  return recent(x.s, head, years(x, 2), 'war.called', 'named').some((f) => f.by === head && (about(f.act?.about) || about(f.act?.say?.about)) && x.knows(f));
+  const about = (ref: string | null | undefined): boolean => ref === x.at.id || ref === x.person?.people, since = years(x, 2);
+  // An offer may be carried by somebody else. Then it goes back to the head's order.
+  const theirs = (f: FactOf<'asked' | 'vow.made'>): boolean => f.act?.by === head || f.cause.some((c) => { const o = x.s.facts[c]; return o?.kind === 'order.given' && o.by === head; });
+  for (const p of new Set([x.who, ...eyes])) if (recent(x.s, p, since, 'asked', 'vow.made').some((f) =>
+    (f.act?.verb === 'offer' || f.act?.verb === 'promise' || f.act?.verb === 'swear') && f.act.to.includes(p) && theirs(f) && x.knows(f))) return true;
+  return recent(x.s, head, since, 'war.called', 'named').some((f) => f.by === head && (about(f.act?.about) || about(f.act?.say?.about)) && x.knows(f));
 }
+
+/** Two heads are bound by an open treaty between them, or if both stand in open treaties with one person about one power, as the members of a league do. */
+function bound(vows: Readonly<Record<string, Vow>>, a: PersonId, b: PersonId): boolean {
+  const with_ = new Map<PersonId, Set<string>>([[a, new Set()], [b, new Set()]]);
+  for (const id in vows) {
+    const v = vows[id]!;
+    if (v.kind !== 'treaty' || v.state !== 'open') continue;
+    if ((v.by === a && v.to.includes(b)) || (v.by === b && v.to.includes(a))) return true;
+    if (v.words.about?.startsWith('w:')) for (const [who, of] of with_) if (v.to.includes(who)) of.add(`${v.by} ${v.words.about}`);
+  }
+  return [...with_.get(a)!].some((x) => with_.get(b)!.has(x));
+}
+/** Somebody claims this power for themselves. Then all of its places are open to them. */
+export const claims = (p: Power, of: PowerId | null): boolean => of !== null && (p as Power & { claims?: PowerId | null }).claims === of;
 
 /** Who would take this place in if it turned, the nearest first. `x.to` is the ruler it has now. */
 export function doors(x: Asking): PowerId[] {
@@ -63,15 +77,15 @@ export function doors(x: Asking): PowerId[] {
   for (const id in powers) {
     const power = powers[id as PowerId]!, head = power.head;
     if (power.id === x.to || !head || people[head]?.dead !== null) continue;
-    let days = closest.get(power.id);
+    const claimant = claims(power, x.to);
+    let days = closest.get(power.id) ?? (claimant ? daysBetween(w, power.seat, x.at.id) : undefined);
     if (days === undefined) {
       const band = stands({ ...x, to: power.id }).reduce((least, b) => Math.min(least, daysBetween(w, b.at, x.at.id)), FAR);
       if (band > x.n.doorDays) continue;
       days = band;
     }
-    if (!hasTakenIn(x, power.id) && !wouldTake(x, head, eyes)) continue;
-    const treaty = mine !== null && Object.values(vows).some((v) => v.kind === 'treaty' && v.state === 'open' && ((v.by === head && v.to.includes(mine)) || (v.by === mine && v.to.includes(head))));
-    if (treaty) continue;
+    if (!claimant && !hasTakenIn(x, power.id) && !wouldTake(x, head, eyes)) continue;
+    if (mine !== null && bound(vows, mine, head)) continue;
     const hurt = (x.s.slices.mind.stances[x.who] ?? []).some((o) => o.about === head && o.injuries.some((i) => !i.repairedBy));
     if (!hurt) got.push({ id: power.id, days });
   }

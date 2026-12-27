@@ -14,12 +14,14 @@ export const nothing = (c: C): Outcome<'land'> => ({ mine: c.mine, facts: [], du
 
 /** News of these can end a tie or open a door. Everything else is read by Mind and changes no margin before the accounts. */
 const TURNS: ReadonlySet<FactKind> = new Set<FactKind>([
-  'field.lost', 'place.left', 'place.joined', 'band.left', 'person.died', 'person.taken', 'vow.broken', 'vow.made', 'asked', 'post.taken', 'ruler.named', 'war.called', 'set-out',
+  'field.lost', 'place.left', 'place.joined', 'band.left', 'person.died', 'person.taken', 'vow.broken', 'vow.made', 'asked', 'post.taken', 'ruler.named', 'claim.made', 'war.called', 'set-out',
 ]);
 const CHAIN: ReadonlySet<FactKind> = new Set<FactKind>(['field.lost', 'place.left', 'person.died', 'person.taken', 'band.left', 'vow.broken', 'raid.done', 'place.burned']);
 
 export interface Wave {
   reckon(c: C, who: PersonId, p: Place, news: FactId | null): Hold | null;
+  /** Would both of them come in to this power for what it has sworn to them? `held` says what holds them now, if somebody knows better. */
+  comes(c: C, p: Place, to: PowerId, held?: (who: PersonId) => Int | null): Hold | null;
   /** News has reached somebody who holds a place or speaks for one. */
   news(who: PersonId, h: Heard, c: C): Outcome<'land'>;
   due(d: Due, c: C): Outcome<'land'>;
@@ -30,7 +32,7 @@ export interface Wave {
 
 export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>): Wave {
   const t: TieNumbers = tieNumbers(kit);
-  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'settleDays', 'newsReachDays', 'patientMinutes'], kit.tune);
+  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'goneHeld', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'joinedDays', 'freedom', 'newsReachDays', 'patientMinutes'], kit.tune);
   const { ask } = kit;
 
   const headOf = (s: Readonly<State>, w: PowerId): PersonId | null => s.slices.rivals.powers[w]?.head ?? null;
@@ -43,16 +45,18 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     ask.court.post(who, s).some((j) => j.of === w && j.job === 'governor') || Object.values(s.slices.war.bands).some((b) => b.of === w && b.captain === who);
 
   /** Which of the places they watch have left this ruler within a year, as they have heard. */
-  function gone(s: Readonly<State>, who: PersonId, p: Place, to: PowerId): { left: FactId[]; of: Int } {
+  function gone(s: Readonly<State>, who: PersonId, p: Place, to: PowerId): { left: FactId[]; only: boolean } {
     const left: FactId[] = [];
     let of = 0;
     for (const id of watches(s, p.id, t.doorDays)) {
       const now = s.slices.land.places[id]!.answersTo;
-      const went = now === to ? undefined : recent(s, id, s.slices.time.now - n.goneDays * DAY, 'place.left').find((f) => f.data.from === to && knows(s, who, f));
+      const went = now === to ? undefined : recent(s, id, s.slices.time.now - n.goneDays * DAY, 'place.left', 'place.joined').find((f) => f.data.from === to && f.data.to !== to && knows(s, who, f));
       if (went) left.push(went.id);
       if (went || now === to) of++;
     }
-    return { left, of };
+    // One who has only one neighbour to look at takes it for all of them, but only in a realm that was more than a handful.
+    const only = left.length === 1 && of === 1 && Object.values(s.slices.land.places).filter((q) => q.answersTo === to).length + 1 >= n.goneHeld;
+    return { left, only };
   }
   /** When the news set out that this piece of news goes back to. */
   function root(s: Readonly<State>, id: FactId): Minute {
@@ -83,8 +87,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
   function reckon(c: C, who: PersonId, p: Place, news: FactId | null, to: PowerId | null = p.answersTo): Hold | null {
     const { s } = c;
     if (!to || headOf(s, to) === who || s.slices.court.people[who]?.dead) return null;
-    const leans: Reason[] = [], { left, of } = gone(s, who, p, to);
-    if (left.length > 0) leans.push({ kind: 'others-gone', weight: -(left.length > 1 || of === 1 ? n.goneMore : n.goneOne), fact: left[0]!, fn: null, line: 'because.others-gone' });
+    const leans: Reason[] = [], { left, only } = gone(s, who, p, to);
+    if (left.length > 0) leans.push({ kind: 'others-gone', weight: -(left.length > 1 || only ? n.goneMore : n.goneOne), fact: left[0]!, fn: null, line: 'because.others-gone' });
     const here = news && presence(s, who, p, to, root(s, news));
     if (here) leans.push(here);
     return ask.mind.hold(who, to, api.ties(who, to, s), api.burdens(who, to, s), api.doors(who, s), leans, s);
@@ -101,8 +105,10 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
   /** This person has waited long enough. What the place does now hangs on both. */
   function act(c: C, who: PersonId, p: Place, hold: Hold, news: FactId | null): Outcome<'land'> {
     const { s } = c, from = p.answersTo!, head = headOf(s, from), second = other(p, who);
+    // From the news of a ruler's death until the funeral nobody turns, and there are some days in which to ride.
+    if (head === null || s.slices.court.people[head]?.dead) return nothing(c);
     // Whoever has just turned waits to see what the new ruler does for them.
-    if (recent(s, p.id, s.slices.time.now - n.settleDays * DAY, 'place.left', 'place.joined').length > 0) return nothing(c);
+    if (recent(s, p.id, s.slices.time.now - n.joinedDays * DAY, 'place.left', 'place.joined').length > 0) return nothing(c);
     // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves.
     if (second === head && head !== null) {
       if (recent(s, p.id, s.slices.time.now - 90 * DAY, 'office').length > 0) return nothing(c);
@@ -127,7 +133,22 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     const to = door.startsWith('w:own:') ? null : door;
     const left = fact(c, 'place.left', p, who, { from, to }, hold, news);
     p.answersTo = to;
-    return and(c, [left]);
+    return and(c, to ? [left, { ...fact(c, 'place.joined', p, who, { from, to }, hold, news), cause: [0, ...left.cause] }] : [left]);
+  }
+
+  /** They reckon as if the place answered to it already, less the freedom they give up, or less what holds them now if that is more. */
+  function comes(c: C, p: Place, to: PowerId, held = (who: PersonId): Int | null => reckon(c, who, p, null)?.margin ?? null): Hold | null {
+    const { s } = c, both = [...new Set([p.holder, p.voice])].filter((x): x is PersonId => x !== null), own = p.answersTo;
+    if (own === to || both.length === 0) return null;
+    // Whoever rules over more than this place does not give it up for an oath.
+    if (own && both.includes(headOf(s, own) ?? 'p:nobody') && Object.values(s.slices.land.places).filter((q) => q.answersTo === own).length > 1) return null;
+    const now = both.map((who) => (own ? held(who) : null));
+    if (now.every((m) => m !== null && m >= 1)) return null;
+    const would = both.map((who, i) => {
+      const freedom: Reason = { kind: 'habit', weight: -Math.max(n.freedom, now[i] ?? 0), fact: null, fn: null, line: 'because.freedom' };
+      return ask.mind.hold(who, to, api.ties(who, to, s), api.burdens(who, to, s), [], [freedom], s);
+    });
+    return would.every((h) => h.margin >= 1) ? would[0]! : null;
   }
 
   /** Has this piece of news to do with what holds this place? */
@@ -135,7 +156,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     const to = p.answersTo, head = to && headOf(s, to), near = (at: PlaceId | null): boolean => at !== null && daysBetween(ways(s.slices.land), at, p.id) <= n.newsReachDays;
     switch (f.kind) {
       case 'field.lost': return f.data.of === to;
-      case 'place.left': case 'place.joined': return f.where !== p.id && (f.data.from === to || f.data.to !== to) && near(f.where);
+      case 'place.left': return f.where !== p.id && f.data.from === to && near(f.where);
+      case 'place.joined': return f.where !== p.id && f.data.to !== to && near(f.where);
       case 'band.left': return f.data.of === to && near(f.where);
       case 'vow.made': case 'asked': return f.by !== head && f.by !== who && (f.act?.verb === 'offer' || f.act?.verb === 'swear' || f.act?.verb === 'promise');
       case 'war.called': return f.by !== head && near(f.where);
@@ -146,6 +168,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
 
   return {
     reckon,
+    comes,
     news(who, h, c) {
       const f = c.s.facts[h.fact], out = nothing(c);
       if (!f || !TURNS.has(f.kind) || h.how === 'guessed') return out;
@@ -189,6 +212,18 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
         const kept = (c.mine.kept[f.where] ??= []), old = c.s.slices.time.now - t.doorYears * YEAR;
         kept.push(f.id);
         c.mine.kept[f.where] = kept.filter((id) => (c.s.facts[id]?.at ?? old) >= old);
+      }
+      // An oath for this place has been taken by somebody who runs it or speaks for it.
+      if (f.kind === 'answered' && f.act?.verb === 'swear' && (f.data.does === 'as-you-would' || f.data.does === 'own-way')) {
+        const giver = f.act.by, to = Object.values(c.s.slices.rivals.powers).find((w) => w.head === giver)?.id;
+        for (const g of f.act.want) {
+          const p = g.that === 'gets' && !g.not && c.mine.places[g.what as PlaceId];
+          const hold = p && to && (p.holder === f.by || p.voice === f.by) ? comes(c, p, to) : null;
+          if (!p || !hold) continue;
+          const joined = fact(c, 'place.joined', p, f.by!, { from: p.answersTo, to: to! }, hold, f.id);
+          p.answersTo = to!;
+          return and(c, [joined]);
+        }
       }
       if (f.kind === 'person.died') for (const who of f.who) for (const p of placesOf(c, who)) {
         if (p.holder === who) p.holder = null;

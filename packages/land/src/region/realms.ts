@@ -33,7 +33,7 @@ function shuffled<T>(from: readonly T[], roll: Roll, key: string): T[] {
   for (let i = got.length - 1; i > 0; i--) { const j = roll(0, i, 'shuffle', key, i); [got[i], got[j]] = [got[j]!, got[i]!]; }
   return got;
 }
-const HOUSEHOLDS: Record<Place['kind'], [Int, Int]> = { camp: [60, 120], fort: [80, 200], shrine: [80, 200], town: [250, 900], harbour: [400, 1400] };
+const HOUSEHOLDS: Record<Place['kind'], [Int, Int]> = { camp: [60, 120], fort: [80, 200], shrine: [80, 200], town: [250, 880], harbour: [400, 1400] };
 const GIFTS: [Gift, Int, (s: Spot, kind: Place['kind']) => boolean][] = [
   ['shrine', 2, (_s, kind) => kind === 'shrine'],
   ['crossing', 3, (s) => s.where === 'river'],
@@ -56,11 +56,19 @@ function road(l: Link, ids: PlaceId[], kinds: Place['kind'][], roll: Roll): Road
   return { id, a, b, kind: 'track', days: { summer, winter: marsh ? Math.max(1, summer - 1) : summer + 1 } };
 }
 
+/** How many places go to this one to buy and to sell, because no other market is as near. */
+export function users(w: Ways, at: PlaceId, markets: ReadonlySet<PlaceId>): Int {
+  const near = (i: Int): PlaceId | undefined => least(w.ids.filter((id) => markets.has(id)), (id) => w.days[i]![w.at[id]!]!);
+  return w.ids.reduce((n, id, i) => n + (!markets.has(id) && near(i) === at ? 1 : 0), 0);
+}
+/** So many need your crossing at least, or the silver of the first years does not come in. */
+const USERS = 8;
+
 /** Null if this ground has no river town that could be the start, or no room for two great powers. */
 export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames' | 'peoples'>): Country | null {
   const all = g.spots.map((_, i) => i), free = new Set(all);
   const settledKinds = content.peoples.filter((p) => p.moves === null).map((p) => p.id), movingKinds = content.peoples.filter((p) => p.moves !== null);
-  const two = shuffled(settledKinds.length > 1 ? settledKinds : (['n:river', 'n:hill'] as PeopleId[]), roll, 'settled');
+  const two = shuffled(settledKinds.length > 1 ? settledKinds : (['n:river', 'n:salt'] as PeopleId[]), roll, 'settled');
   const settled: [PeopleId, PeopleId] = [two[0]!, two[1]!];
 
   // Kinds. A pass has a fort, two more stand inland, and four shrines.
@@ -94,14 +102,16 @@ export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames
   const apart = (a: Int, b: Int): Int => daysBetween(w, ids[a]!, ids[b]!);
   const near = (a: Int, days: Int): Int[] => all.filter((b) => b !== a && apart(a, b) <= days).sort((b, c) => apart(a, b) - apart(a, c) || b - c);
 
-  // The start: a river town with three links and four neighbours to share out, with two great seats far from it and from one another.
+  // The start: a river town with three links and four neighbours to share out, with two great seats far from it and from one another, and with a crossing
+  // that enough places need. Harbours and the two great seats are markets as well.
   const links = all.map((i) => g.links.filter((l) => l.a === i || l.b === i).length);
   const starts = shuffled(all.filter((i) => g.spots[i]!.where === 'river' && links[i] === 3 && near(i, 3).length >= 4), roll, 'start');
   const big = all.filter((i) => kinds[i] === 'town' || kinds[i] === 'harbour');
   let start = -1, seats: [Int, Int] | null = null;
   for (const s of starts) {
     const far = shuffled(big.filter((i) => apart(s, i) >= 4 && apart(s, i) <= 9), roll, 'seats');
-    const pairs = far.flatMap((a) => far.filter((b) => b > a && apart(a, b) >= 7 && apart(a, b) <= 10).map((b): [Int, Int] => [a, b]));
+    const pairs = far.flatMap((a) => far.filter((b) => b > a && apart(a, b) >= 7 && apart(a, b) <= 10).map((b): [Int, Int] => [a, b]))
+      .filter((pair) => users(w, ids[s]!, new Set([...all.filter((i) => kinds[i] === 'harbour'), s, ...pair].map((i) => ids[i]!))) >= USERS);
     if (pairs.length === 0) continue;
     start = s;
     seats = pairs[roll(0, pairs.length - 1, 'pair')]!;
@@ -176,8 +186,19 @@ export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames
     Object.assign(seatOf(r), { wall: 2, stock: { grain: seatOf(r).households * 5, silver: roll(900, 1500, 'treasury', k), hands: seatOf(r).households } });
   });
   for (const r of realmsOf) if (r.size === 'small') seatOf(r).stock.silver += roll(80, 240, 'treasury', r.seat);
+  seatOf(you).gift = 'crossing';
+  const markets = new Set(all.filter((i) => kinds[i] === 'harbour' || i === start || i === seats[0] || i === seats[1]).map((i) => ids[i]!));
   for (const [gift, n, fits] of GIFTS) {
-    shuffled(all.filter((i) => fits(g.spots[i]!, kinds[i]!) && !places[ids[i]!]!.gift), roll, gift).slice(0, n).forEach((i) => { places[ids[i]!]!.gift = gift; });
+    let left = n - (gift === 'crossing' ? 1 : 0);
+    for (const i of shuffled(all.filter((j) => fits(g.spots[j]!, kinds[j]!) && !places[ids[j]!]!.gift), roll, gift)) {
+      if (left === 0) break;
+      // Another crossing is another market, and it may not take away what the first one lives on.
+      if (gift === 'crossing' && users(w, ids[start]!, new Set([...markets, ids[i]!])) < USERS) continue;
+      if (gift === 'crossing') markets.add(ids[i]!);
+      places[ids[i]!]!.gift = gift;
+      left--;
+    }
+    if (gift === 'crossing' && left > 0) return null;
   }
 
   const seeds: Int[] = [];
