@@ -17,11 +17,11 @@ function somebody(code: Code, load = 0, life: Parameters<World['person']>[3] = {
 const sits = (w: World, venue: Venue): Bearing => bearing(w.kit, 'p:one', venue, w.s);
 
 describe('how somebody speaks', () => {
-  it('the first letter in the hall, the second up close, none in a letter', () => {
+  it('one letter in the hall, another up close', () => {
     const w = somebody(NEAR);
     expect((['hall', 'table', 'road', 'letter'] as const).map((v) => manner('p:one', v, w.s).letter)).toEqual(['D', 'H', 'H', null]);
   });
-  it('reaches for the strained function, and from load 7 for its own ground', () => {
+  it('reaches for one function, and another under load', () => {
     expect(manner('p:one', 'hall', somebody('ILE-CDHN').s)).toMatchObject({ fn: 'P', pull: null, state: 'steady', speaks: { reachesFor: ['I', 'P'], never: 'R' } });
     expect(manner('p:one', 'hall', somebody('ILE-CDHN-T').s)).toMatchObject({ fn: 'T', pull: 'T' });
     expect(manner('p:one', 'hall', somebody('ILE-CDHN-T', 8).s)).toMatchObject({ fn: 'L', letter: null, state: 'bare', speaks: { words: [1, 8], directness: 3 } });
@@ -30,7 +30,7 @@ describe('how somebody speaks', () => {
 });
 
 describe('how somebody sits', () => {
-  it('has a posture by letter and distance, and none once the letters are gone', () => {
+  it('has a posture by letter and distance', () => {
     expect([sits(somebody(NEAR), 'hall').habit, sits(somebody(NEAR), 'table').habit]).toEqual(['square', 'cup-in-hands']);
     expect(sits(somebody(NEAR, 7), 'hall').habit).toBeUndefined();
   });
@@ -43,12 +43,12 @@ describe('how somebody sits', () => {
     expect([sits(somebody(NEAR, 8), 'table').pose, sits(somebody(NEAR, 10), 'table').pose]).toEqual(['slumped', 'face-in-hands']);
     expect(['slumped', 'face-in-hands']).not.toContain(sits(somebody(NEAR, 8), 'hall').pose);
   });
-  it('looks at the door with one breath of patience left, and for no other reason', () => {
+  it('looks at the door before leaving', () => {
     const w = somebody(NEAR);
     w.s.slices.affairs.meeting = { venue: 'hall', at: 'l:ferry', who: [YOU, 'p:one'], breath: 5, patience: { 'p:one': 1 }, said: [], opened: true } satisfies Meeting;
     expect(sits(w, 'hall').pose).toBe('looking-at-door');
   });
-  it('turns away from an open injury at the table, and only sets the jaw in the hall', () => {
+  it('shows an injury, more so at the table', () => {
     const w = somebody(NEAR), f = w.does('judge', ['p:one'], { want: [goal('loses', 'p:one', 's:silver', 20)] }, 'judged');
     w.reads('p:one', f);
     w.now += 30 * 1440;

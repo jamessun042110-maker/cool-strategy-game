@@ -31,7 +31,7 @@ describe('two people', () => {
     const at = (months: number): number => { const w = two('ILE-CDHN', 'LSI-DCNH', months); return contact(w.kit, 'p:a', 'p:b', w.s); };
     expect(at(1) - at(4)).toBeGreaterThanOrEqual(4);
   });
-  it('is not the same both ways, and nobody asks how the leader takes to somebody', () => {
+  it('is not the same both ways, and 0 from the leader', () => {
     const w = two('ILE-CDHN', 'LSI-HCDN', 5);
     expect(contact(w.kit, 'p:a', 'p:b', w.s)).not.toBe(contact(w.kit, 'p:b', 'p:a', w.s));
     expect(contact(w.kit, YOU, 'p:a', w.s)).toBe(0);
@@ -71,7 +71,7 @@ describe('a room', () => {
 
 describe('the deal', () => {
   const settings: Setting[] = ['town', 'farm', 'court', 'camp', 'market', 'temple', 'workshop', 'town', 'exiles', 'court'];
-  it('a first circle speaks in all four ways, and no two are of one kind', () => {
+  it('a first circle speaks in all four ways', () => {
     for (let seed = 0; seed < 300; seed++) {
       const codes = drawCircle(dice(seed), 10, settings), first = codes.map((c) => c.split('-')[1]![0]);
       expect(new Set(first.slice(0, 7)).size).toBe(4);
@@ -79,7 +79,7 @@ describe('the deal', () => {
       for (const type of T.types) expect(codes.filter((c) => c.startsWith(type)).length).toBeLessThanOrEqual(4);
     }
   });
-  it('is the same for the same person, and depends on where they work', () => {
+  it('is keyed to the person, and to where they work', () => {
     expect(drawCode('p:a', 'town', dice(5))).toBe(drawCode('p:a', 'town', dice(5)));
     const share = (setting: Setting): number => Array.from({ length: 2000 }, (_, i) => drawCode(`p:${i}`, setting, dice(1))).filter((c) => c.startsWith('LSI')).length;
     expect(share('camp')).toBeGreaterThan(share('market') + 100);

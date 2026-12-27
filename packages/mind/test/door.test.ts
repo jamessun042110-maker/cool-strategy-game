@@ -38,7 +38,7 @@ describe('would they stop the clock for that', () => {
     const { w, tells } = door('ESE-DCNH', NIGHT, { caresFor: ['p:child'] });
     expect(tells(w.fact('person.taken', { by: 'w:lord' }, { by: null, who: ['p:child'], where: 'l:far' })).wake).toBe(false);
   });
-  it('a word left with them is obeyed, and a word to hold it takes three away', () => {
+  it('a word left with them counts', () => {
     const { w, tells } = door('ESE-DCNH', NIGHT, { caresFor: ['p:child'] }), about = { about: 'p:child', kind: null } as const;
     const f = (): Fact => w.fact('person.taken', { by: 'w:lord' }, { by: null, who: ['p:child'], where: 'l:far' });
     expect(tells(f(), [{ does: 'wake', ...about }])).toMatchObject({ wake: true, because: [{ kind: 'order' }] });
@@ -58,7 +58,7 @@ describe('would they stop the clock for that', () => {
     };
     expect([run(true), run(false)]).toEqual([true, false]);
   });
-  it('what is held is told after a week, on the first, after ten days or three weeks', () => {
+  it('what is held is told in time, by letter', () => {
     const days = (code: Code): number => { const { w, tells } = door(code, 45 * DAY); return (tells(w.fact('fire', null, { by: null, where: 'l:far' })).tellBy - w.now) / DAY; };
     expect(['D', 'C', 'N', 'H'].map((l) => days(`LSI-${l}${'DCNH'.replace(l, '')}`))).toEqual([7, 21, 15, 10]);
   });
