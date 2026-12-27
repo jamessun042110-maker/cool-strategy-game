@@ -2,7 +2,7 @@
  * What the two halves of Rivals share. `plan` holds what rulers believe, want and do. `league` holds leagues and what follows a death.
  * index.ts asks the league first and the plan second, so whoever is dead has an heir by the time somebody plans.
  */
-import type { Casting, Ctx, Due, Fact, Goal, Heard, Int, Json, Minute, Outcome, PersonId, PlaceId, Power, PowerId, Sentence, Setup, Slices } from '@holds/contracts';
+import type { Casting, Ctx, Due, Fact, Goal, Heard, Int, Json, Minute, Outcome, PersonId, PlaceId, Power, PowerId, Sentence, Setup } from '@holds/contracts';
 
 export type C = Ctx<'rivals'>;
 export type Out = Outcome<'rivals'>;
@@ -43,28 +43,3 @@ export function headed(powers: Readonly<Record<PowerId, Power>>, who: PersonId):
 }
 /** Makes a ruler think again as soon as they may. Turns stay twenty days apart, whoever asks. */
 export const turnNow = (at: Minute, who: PowerId): Due => due('turn.now', at, who);
-
-/** What a ruler keeps between two turns, beside `beliefs` and `plans`. */
-export interface Mood {
-  /** Whose mind it is. An heir begins afresh. */
-  head: PersonId;
-  /** When they sat down to think within the last year, the newest last. */
-  turns: Minute[];
-  /** When they last overruled their council. */
-  overruled: Minute | null;
-  /** What was agreed and has not happened yet, or is being carried. */
-  begun: Begun | null;
-  /** The number of an errand nobody has come back from yet does not matter: this is when somebody was last sent out to look. */
-  scouted: Minute | null;
-}
-export interface Begun {
-  kind: string;
-  carrier: PersonId;
-  agreed: Minute;
-  /** The day of the blow. Null once it has fallen, and then only the answer is awaited. */
-  on: Minute | null;
-  /** What the council was shown, as a fact, and the news the plan rests on. */
-  rests: Fact['id'][];
-}
-/** Keel has been asked for these two fields. Until they are in the contract, this is where they are spelled out. */
-export type Mine = Slices['rivals'] & { moods?: Partial<Record<PowerId, Mood>>; level?: Setup['rivals'] };

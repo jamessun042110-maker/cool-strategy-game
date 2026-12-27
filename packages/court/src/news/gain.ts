@@ -1,18 +1,18 @@
 /** Who gains by a piece of news, and what they make of it when they tell it. */
 import type { Fact, FactData, Heard, Int, PersonId, PowerId } from '@holds/contracts';
-import { base, headOf, leaderOf, personOf, powerOf, type S, serves, some } from '../look.ts';
+import { base, headOf, leaderOf, personOf, powerOf, type S, seatOf, serves, some } from '../look.ts';
 
 /** The powers that stand better once this is believed. */
 function better(f: Fact, s: S): (PowerId | null)[] {
   switch (f.kind) {
     case 'field.won': case 'raid.done': return [f.data.of];
     case 'field.lost': case 'place.left': case 'place.joined': return [f.data.to];
-    case 'claim.made': case 'ruler.named': case 'league.made': case 'war.called': return f.by ? [powerOf(f.by, s)] : [];
+    // Whoever is named, whoever is called and what somebody lays claim to are said aloud, so there is nothing to doubt.
     default: return [];
   }
 }
 /** What somebody may boast of. */
-const DEEDS: readonly Fact['kind'][] = ['field.won', 'raid.done', 'claim.made'];
+const DEEDS: readonly Fact['kind'][] = ['field.won', 'raid.done'];
 
 /**
  * Whether the teller has something to gain if this listener believes it: their own power looks stronger to somebody of another, or they boast of
@@ -22,6 +22,8 @@ export function gains(teller: PersonId, f: Fact, listener: PersonId, s: S): bool
   // Whoever is called hears that they are called. There is nothing to believe in that.
   if (teller === listener || (f.kind === 'war.called' && f.act?.to.includes(listener))) return false;
   if (teller === f.by && DEEDS.includes(f.kind)) return true;
+  // A town that has gone over says so itself, and whoever hears it from there believes it.
+  if ((f.kind === 'place.left' || f.kind === 'place.joined') && f.where && seatOf(teller, s) === base(f.where)) return false;
   const side = powerOf(teller, s);
   return side !== null && better(f, s).includes(side) && powerOf(listener, s) !== side;
 }

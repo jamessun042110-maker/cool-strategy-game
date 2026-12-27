@@ -5,12 +5,12 @@
   ],
   "anchors": {
     "person": [540, 0],
-    "crowd-1.sits.left": [475, 900],
-    "cast-2.points.left": [885, 895],
-    "put-1.table": [505, 915],
-    "put-2.table": [826, 915],
-    "put-3.loaf": [680, 662],
-    "cast-1.walks.left": [185, 928],
-    "put-4.stool": [75, 745]
+    "cast-2.points": [90, 890],
+    "crowd-1.sits.left": [885, 890],
+    "put-1.table": [190, 905],
+    "put-2.table": [815, 905],
+    "put-3.loaf": [715, 652],
+    "cast-1.raises": [450, 935],
+    "put-4.stool": [655, 452]
   }
 }

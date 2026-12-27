@@ -10,11 +10,11 @@ import { DAY, withRulers, World } from '../play.ts';
 import { country } from './country.ts';
 import { court } from './court.ts';
 
-export type Answers = (who: PersonId, asked: Act, s: Readonly<State>) => Decision['does'] | null;
+export type Answers = (who: PersonId, asked: Act, s: Readonly<State>) => Decision['does'] | Partial<Decision> | null;
 /** The mild person of the stand-in, except where the test knows better. */
 export const mindful = (answers: Answers, more: Partial<ReturnType<Make<'mind'>>['api']> = {}): Make<'mind'> => (kit) => {
   const { api, system } = stubs.mind(kit);
-  const decide: typeof api.decide = (who, asked, s) => { const does = answers(who, asked, s), usual = api.decide(who, asked, s); return does ? { ...usual, does } : usual; };
+  const decide: typeof api.decide = (who, asked, s) => { const does = answers(who, asked, s), usual = api.decide(who, asked, s); return typeof does === 'string' ? { ...usual, does } : { ...usual, ...does }; };
   return { api: { ...api, decide, ...more }, system };
 };
 /** Rulers who only call a league when the test tells them to. */
@@ -24,6 +24,7 @@ const still: Half = {
   hear: (_, c) => nothing(c),
   due(d, c): Outcome<'rivals'> {
     const none = nothing(c);
+    if (d.what === 'test.acts') return { ...none, acts: [{ cause: [], ...(d.data as unknown as Act) }] };
     if (d.what !== 'test.call') return none;
     const { who, say } = d.data as unknown as { who: PowerId; say: Sentence }, me = c.mine.powers[who];
     return me ? convene(c, me, say) : none;

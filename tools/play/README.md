@@ -10,7 +10,7 @@ dist/play/play click "the gate"
 dist/play/play help
 ```
 
-`--at='?canned=dawn' --dev` freezes one canned view. `--build=0.1.7` makes a numbered build, whose reports go to `/mnt/project-files/play/reports/`. The folder can be copied anywhere and needs only Node and the browser of our containers.
+`--at='?canned=dawn' --dev` freezes one canned view. `--build=0.1.7` makes a numbered build, whose reports go to `/mnt/project-files/play/reports/`. `--size=1536x864@1.25` gives the folder a window of its own: width, height, and how many dots of the screen make one point. Fewer than one player in a hundred has 1280x720 with one dot a point, so try another now and then: `play open --size 1920x1080`, `play open --size 1440x900@2`. The folder can be copied anywhere and needs only Node and the browser of our containers.
 
 ## What it promises
 
@@ -45,6 +45,14 @@ node tools/play/replay.ts r-0007.json --keep=B-12  and keeps it in accept/seen/b
 ```
 
 It takes a report of `play`, a report of the page or a bare Save, plays every act from the first day, and says in a few lines where the reign stands, what broke, and what the tester did last. The exit code is 0 for the same moment, 1 for another one, and 2 if nothing could be played.
+
+## Somebody who presses everything
+
+```
+node tools/play/wander.ts --seed=3 --seconds=60    four tables at once, on four sizes of screen
+```
+
+It freezes the game as it stands in this folder, presses whatever is there, and lists the faults of the page, the worst first, with the number of times each was met. Two of the four tables hurry through the days. At the end every reign is played again by the rules alone. The exit code is 1 if the page broke or hung, or if page and rules do not agree. The same seed presses the same things as long as the page stays the same.
 
 ## Files
 

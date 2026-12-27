@@ -1,11 +1,11 @@
 /** What a life is made of: pay, weddings, illness, death, and what other people make of it. */
 import { describe, expect, it } from 'vitest';
 import type { Fact, FactKind, FactOf, PersonId } from '@holds/contracts';
-import { answering, DAY, placeOf, Reign, SEAT, stubbed, YEAR, YOU } from './play.ts';
+import { answering, DAY, placeOf, PLAINLY, Reign, SEAT, stubbed, YEAR, YOU } from './play.ts';
 
 const of = <K extends FactKind>(facts: readonly Fact[], kind: K): FactOf<K>[] => facts.filter((f): f is FactOf<K> => f.kind === kind);
 const STEWARD: PersonId = 'p:steward', FAR: PersonId = 'p:holder-thin-acre', yes = answering(() => 'as-you-would');
-const say = (by: number) => ({ aim: 'promise' as const, about: null, at: null, by, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] });
+const say = (by: number) => ({ ...PLAINLY, by });
 
 describe('a death', () => {
   it('leaves a post and a stool empty, weighs on the family, and frees whoever had given them their word, once they hear of it', () => {
@@ -77,7 +77,10 @@ describe('a wedding', () => {
 describe('news', () => {
   const field = { where: 'l:red-ford' as const, by: 'p:head-grey-stairs' as const, data: { of: 'w:grey-stairs', over: 'w:you', men: [120, 90], lost: 14, how: 'charge' } };
   it('is a guess in the mouth of whoever gains by it, and sure once somebody else says so', () => {
-    const r = new Reign(stubbed(), 1), won = r.happens('field.won', field), door = r.s.slices.court.doorkeeper!, lines = () => r.s.slices.court.heard[door]!.filter((h) => h.fact === won);
+    const r = new Reign(stubbed(), 1);
+    // Somebody who serves nobody there has seen it too. They stay at the ford, one day away.
+    r.s.slices.time.bodies['p:holder-thin-acre']!.at = 'l:red-ford';
+    const won = r.happens('field.won', field), door = r.s.slices.court.doorkeeper!, lines = () => r.s.slices.court.heard[door]!.filter((h) => h.fact === won);
     r.until(r.now + 5 * DAY);
     expect(lines().map((h) => h.how)).toEqual(['guessed']);
     r.until(r.now + 25 * DAY);
@@ -86,6 +89,11 @@ describe('news', () => {
     expect(second!.from).not.toBe(first!.from);
     expect(side(first!.from)).toBe('w:grey-stairs');
     expect(side(second!.from)).not.toBe('w:grey-stairs');
+  });
+  it('stays a guess if every voice has it from the same mouth, however often it is said', () => {
+    const r = new Reign(stubbed(), 1), won = r.happens('field.won', field), door = r.s.slices.court.doorkeeper!;
+    r.until(r.now + 60 * DAY);
+    expect(r.knows(door, won)?.how).toBe('guessed');
   });
   it('changes a number in the mouth of whoever would like it otherwise, and never in the leader\'s', () => {
     const r = new Reign(stubbed(), 1), holder: PersonId = 'p:holder-red-ford';

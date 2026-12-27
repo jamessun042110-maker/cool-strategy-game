@@ -1,7 +1,7 @@
 /** What is said, asked, promised and given, and who learns of it when. */
 import { describe, expect, it } from 'vitest';
 import type { Fact, FactKind, FactOf, PersonId, VowId } from '@holds/contracts';
-import { answering, DAY, placeOf, Reign, SEAT, stubbed, YEAR, YOU } from './play.ts';
+import { answering, DAY, placeOf, PLAINLY, Reign, SEAT, stubbed, YEAR, YOU } from './play.ts';
 
 const of = <K extends FactKind>(facts: readonly Fact[], kind: K): FactOf<K>[] => facts.filter((f): f is FactOf<K> => f.kind === kind);
 const FAR: PersonId = 'p:holder-thin-acre', yes = answering(() => 'as-you-would'), no = answering((_w, a) => (a.verb === 'order' ? null : 'refuses'));
@@ -24,11 +24,14 @@ describe('a letter', () => {
     const r = new Reign(stubbed(), 1), riders = (): number => r.view.riders.free;
     expect(riders()).toBe(4);
     r.do('ask', { to: [FAR], venue: 'letter', about: 'l:thin-acre' });
-    r.do('tell', { to: [FAR], venue: 'letter', about: r.form('tell', (f) => f.venue === 'letter' && f.about.length > 0).about[0]! });
+    r.do('tell', { to: [FAR], venue: 'letter', claims: { that: 'comes', who: YOU, what: SEAT } });
     expect(riders()).toBe(3);
     for (const who of ['p:holder-cold-kitchen', 'p:holder-long-marsh', 'p:holder-red-ford'] as const) r.do('ask', { to: [who], venue: 'letter', about: 'l:thin-acre' });
     expect(riders()).toBe(0);
-    const form = r.form('ask', (f) => f.venue === 'letter');
+    // One more to a place where a rider is just leaving for goes along. Any other has to wait.
+    const open = r.form('ask', (f) => f.venue === 'letter' && !f.blocked), form = r.form('ask', (f) => f.venue === 'letter' && f.blocked !== undefined);
+    expect(open.to).toContain(FAR);
+    expect(form.to).not.toContain(FAR);
     expect(form.blocked).toMatchObject({ key: 'blocked.no-rider', at: r.view.riders.back[0] });
   });
 });
@@ -98,6 +101,4 @@ describe('a word', () => {
     expect(r.knows(YOU, made[0]!.id)).toBeDefined();
   });
 });
-function say(by: number) {
-  return { aim: 'promise' as const, about: null, at: null, by, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
-}
+function say(by: number) { return { ...PLAINLY, by }; }

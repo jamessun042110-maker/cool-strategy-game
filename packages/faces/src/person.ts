@@ -11,7 +11,7 @@ import type { BeardStyle, HairStyle } from './hair.ts';
 import type { HeadDesign, Level } from './head.ts';
 import { plain } from './plain-head.ts';
 import { chance } from './sew.ts';
-import type { Garment } from './wear.ts';
+import type { Cut, Garment } from './wear.ts';
 
 type Part = Partial<{ [K in keyof HeadDesign]: HeadDesign[K] extends unknown[] | string | number ? HeadDesign[K] : Partial<HeadDesign[K]> }>;
 /** A design says only what is special about it. The rest is the plain head. */
@@ -83,10 +83,15 @@ export const garmentOf = (words: readonly string[], at: number): Garment => {
   const known = words.flatMap((w) => GARMENT.filter(([r]) => r.test(w)).map(([, g]) => g));
   return known.length > 0 ? known[at % known.length]! : 'tunic';
 };
-/** Until World's files say it. */
+/** What the words of `content/world/peoples` look like when they are sewn: the cuts of a people, dealt by chance. */
 const HABITS: Record<string, Garment[]> = {
-  'n:river': ['coat', 'apron', 'tunic'], 'n:salt': ['coat', 'coat', 'tunic'], 'n:immery': ['mantle', 'mantle', 'tunic'], 'n:walkers': ['layers', 'layers', 'cape'], 'n:low-boats': ['cape', 'cape', 'tunic'], 'n:twice-housed': ['coat', 'layers', 'tunic'],
+  'n:river': ['coat', 'apron', 'tunic'], 'n:salt': ['coat', 'coat', 'tunic'], 'n:immery': ['mantle', 'mantle', 'tunic'], 'n:walkers': ['layers', 'layers', 'cape'], 'n:low-boats': ['cape', 'cape', 'tunic'], 'n:twice-housed': ['coat', 'coat', 'tunic'],
 };
+/** Old sails, and whatever colour was at hand to mend them with. */
+const SAIL = [shade(palette.bone, -55), shade(palette.birch, -50), shade(palette.clay, 30), shade(palette.birch, -85)];
+const SCRAPS = [dull(palette.rose, 15), dull(palette.leaf, 20), shade(palette.woad, 60), dull(palette.mallow, 20, -15), dull(palette.verdigris, 15), shade(palette['ox-red'], 75), palette['deep-woad']];
+/** A white cloth with a blue edge belongs to somebody of our own time. */
+const BLUE = [palette['deep-woad'], shade(palette.woad, 45)];
 
 /** `tall`: how far down the head sits, in units. `bent`: the back has given way, and the head hangs forward. */
 export interface Someone extends Looks { uneven: Uneven; grown: number; small: number; tall: number; bent: boolean }
@@ -95,8 +100,8 @@ export interface Someone extends Looks { uneven: Uneven; grown: number; small: n
 const SCARS: [number, number][][] = [
   [[46, 6], [44, 18], [39, 30], [36, 42]], [[36, -40], [33, -30], [32, -20], [33, -9]], [[-34, -44], [-22, -38], [-8, -36]], [[-50, 24], [-40, 30], [-28, 32]], [[10, 74], [7, 84], [8, 93]], [[-12, 14], [2, 19], [13, 18]], [[-22, 48], [-20, 58], [-23, 70]],
 ];
-/** Cloths are bound more often among people of the salt, the marsh and the river. */
-const BOUND: Record<string, number> = { 'n:river': 0.08, 'n:salt': 0.16, 'n:low-boats': 0.16, 'n:walkers': 0.11, 'n:immery': 0.07, 'n:twice-housed': 0.1 };
+/** Cloths are bound more often among people of the salt, the marsh and the river. In the River Towns they are knotted round the hair. */
+const BOUND: Record<string, number> = { 'n:river': 0.4, 'n:salt': 0.16, 'n:low-boats': 0.16, 'n:walkers': 0.11, 'n:immery': 0.07, 'n:twice-housed': 0.1 };
 
 export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wears'>, near = false, road = false): Someone {
   const of = (what: string): number => chance(f.seed, what)();
@@ -179,27 +184,30 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   const bearded = !she && of('beard') < 0.62 && age >= 19, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
 
   // Felt hoods are for the road, and lie on the shoulders in a hall. A cloth is worn anywhere, by about one in nine.
-  const hooded = f.people === 'n:river' && of('hood') < 0.55, wrapped = (age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.1)) || f.wears.some((w) => /headcloth/.test(w.what)), up = hooded && road;
-  const covered: Cover | null = up ? { kind: 'hood', dyes: [pick(FELT, 'felt'), dull(pick(DYED, 'dye'), 20)] } : wrapped ? { kind: of('wrap-cut') < (she ? 0.35 : 0.7) ? 'bound' : 'laid', dyes: [pick(LINEN, 'linen'), dull(pick(DYED, 'dye'), 30)] } : null;
-  if (covered) { hair.top = Math.min(hair.top, 4); hair.side = Math.min(hair.side, 5); hair.back = Math.min(hair.back, 6); hair.curl = Math.min(hair.curl, 1); delete hair.bun; if (hair.braid === 'crown' || covered.kind !== 'bound') delete hair.braid; if (covered.kind !== 'bound') { hair.fall = 0; hair.nape = 34; } }
+  const hooded = f.people !== 'n:river' && of('hood') < 0.3, wrapped = (age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.1)) || f.wears.some((w) => /headcloth/.test(w.what)), up = hooded && road, linen = pick(LINEN, 'linen');
+  const covered: Cover | null = up ? { kind: 'hood', dyes: [pick(FELT, 'felt'), dull(pick(DYED, 'dye'), 20)] } : wrapped ? { kind: f.people === 'n:river' || of('wrap-cut') < (she ? 0.35 : 0.6) ? 'knotted' : she && of('wrap-cut') > 0.6 ? 'laid' : 'bound', before: !near, dyes: [f.people === 'n:river' && of('undyed') < 0.6 ? dull(pick(DYED, 'knot'), 30, 10) : linen, dull(pick(f.people === 'n:river' ? [palette.bone, palette.birch, palette.clay] : DYED.filter((d) => !BLUE.includes(d)), 'edge'), 30)] } : null;
+  if (covered) { hair.top = Math.min(hair.top, 4); hair.side = Math.min(hair.side, 5); hair.back = Math.min(hair.back, 6); hair.curl = Math.min(hair.curl, 1); delete hair.bun; const open = covered.kind === 'bound' || covered.kind === 'knotted'; if (hair.braid === 'crown' || !open) delete hair.braid; if (!open) { hair.fall = 0; hair.nape = 34; } }
   const scarred = age > 15 && of('scar') < 0.1 + 0.1 * step(20, 60, age), scar = Math.floor(of('scar-where') * SCARS.length), hit = of('scar-side') < 0.5 ? -1 : 1, scars = [...(scarred ? [SCARS[scar]!.map(([x, y]) => [x * hit, y] as [number, number])] : []), ...(f.wears.some((w) => /scar/.test(w.what)) ? [SCARS[(scar + 3) % SCARS.length]!] : [])];
 
   // Clothes: the cut from the people, the dyes from chance.
-  const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), dyed = pick(DYED, 'dye'), wool = pick(WOOL, 'wool');
+  const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), salt = f.people === 'n:salt' && garment === 'coat', dyed = salt ? pick(SAIL, 'dye') : pick(DYED, 'dye'), wool = salt ? pick(DYED, 'wool') : pick(WOOL, 'wool');
+  // What years leave on a coat, and what a people carries on it. The same all day, wherever somebody sits.
+  const years = Math.max(0, age - 16), cut: Cut = salt ? { patches: Array.from({ length: Math.min(7, Math.floor(years / 9 + 1.6 * of('mended'))) }, (_, i) => SCRAPS[Math.floor(of(`scrap-${i}`) * SCRAPS.length)]!) } : garment === 'mantle' ? { stripes: 1 + Math.min(3, Math.floor((years / 18) * (0.4 + 1.2 * of('walls')))) } : f.people === 'n:twice-housed' && garment === 'coat' ? { turned: true } : {};
+  const carries = f.people === 'n:salt' && age > 15 && of('cord') < 0.55 ? [`voyages ${Math.min(8, Math.floor((years / 6) * of('voyages')))}`] : f.people === 'n:low-boats' && of('reed') < 0.6 ? ['reed'] : f.people === 'n:walkers' && !near && of('load') < 0.45 ? ['back-cloth'] : [];
   const given = f.wears.find((w) => w.what === 'cloak');
   // Three widths of shoulder, two necks, and one back that has carried too much. The outline is what one knows from across a hall.
-  const broad = weighed([{ w: 0.74, he: 1, she: 4 }, { w: 0.88, he: 3, she: 3 }, { w: 1.06, he: 3, she: 1 }], (b) => (she ? b.she : b.he), 'shoulders').w, wide = broad * between(0.97, 1.03, 'shoulders-too') * (1 - 0.24 * child);
+  const broad = weighed([{ w: 0.95, he: 1, she: 4 }, { w: 1.08, he: 3, she: 3 }, { w: 1.24, he: 3, she: 1 }], (b) => (she ? b.she : b.he), 'shoulders').w, wide = broad * between(0.97, 1.03, 'shoulders-too') * (1 - 0.24 * child);
   const long = of('neck') < 0.45, bent = age > 30 && of('stoop') < 0.1 + 0.22 * step(45, 75, age);
   d.neck.wide *= long ? 0.88 : 1.08;
   return {
     design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: pick(EYES, 'iris'), style: hair, beard: bearded ? beard : null,
     build: { wide, slope: between(-3, 12, 'slope'), full: 1 + 0.1 * heavy, drop: (long ? 5 : -7) + 3 * old - (bent ? 9 : 0) }, tall: between(-9, 8, 'tall') * (1 - child) + (bent ? 9 : 0), bent,
-    garment: near && garment !== 'mantle' ? 'tunic' : garment, dyes: near ? [wool, dyed, palette.bone] : [dyed, wool, pick([palette.bone, palette.clay, palette.rose, dull(palette.sky, 35), palette.bone], 'trim')],
+    garment, cut, dyes: [dyed, wool, pick([palette.bone, palette.clay, palette.rose, dull(palette.sky, 35), palette.bone], 'trim')],
     // On the road everybody has a cloak of undyed wool. The one you gave has your thread in its hem.
     ...(given && !near ? { cloak: cloakOf(given.from ?? 'nobody') } : road ? { cloak: [shade(wool, -45), shade(dyed, -20)] as [string, string] } : {}),
     ...(!near && !given && hooded && { hood: [pick(FELT, 'felt'), dyed] as [string, string] }),
     ...(covered && { cover: covered }),
-    keeps: f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), scars,
+    keeps: [...f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), ...(f.wears.length === 0 ? carries : [])], scars,
     uneven: { eye: [between(-1.4, 1.4, 'ue1'), between(-1.4, 1.4, 'ue2')], brow: [between(-2, 2, 'ub1'), between(-2, 2, 'ub2')], mouth: (of('um') < 0.5 ? -1 : 1) * between(0.6, 1.8, 'um2'), side: (of('us') < 0.5 ? -1 : 1) * between(0.03, 0.045, 'us2'), lean: between(-0.02, 0.02, 'ul') },
     grown: 1 + 0.16 * step(50, 85, age), small: 1 - 0.2 * child,
   };

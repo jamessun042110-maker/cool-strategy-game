@@ -5,6 +5,7 @@ import { fake } from '@holds/lab/fake';
 import { SCENES, WHO, play, ready } from '@holds/lab/scenes';
 import { codes, happen, mind, sample, withStrain } from '@holds/lab/stage';
 import type { Mind } from '@holds/lab/stage';
+import { shown } from '@holds/lab/words';
 import { asText, told } from './lab.ts';
 
 const RAW = /\b[plwbnfvajtsx]:[a-z]|undefined|null|NaN|\[object|\b[a-z]+\.[a-z]+\.|\bp\d/;
@@ -49,6 +50,32 @@ real('with the mind of the game', () => {
   }, 60_000);
   it('gives the same person the same answer twice', () => {
     for (const code of sample(16)) for (const scene of SCENES) expect(play(scene, code, m)).toEqual(play(scene, code, m));
+  });
+  it('lets them speak where the game does: in answer to an order or an offer, and not if they have broken down', () => {
+    for (const code of sample(64)) for (const scene of SCENES) {
+      const met = play(scene, code, m), silent = !met.decision || met.manner.state === 'broken';
+      // Voice has no answers to a question yet. Once it has, they may be heard.
+      if (met.decision?.about.verb === 'ask' && met.says === null) continue;
+      expect(met.says === null, `${code} ${scene.id}: ${met.says}`).toBe(silent);
+    }
+  });
+  it('gives nobody a line about somebody or some place without a name', () => {
+    for (const code of sample(64)) for (const scene of SCENES) expect(`${play(scene, code, m).says ?? ''} ${play(scene, code, m).ofYou ?? ''}`, `${code} ${scene.id}`).not.toMatch(/some men|that place|some people|\bname\./);
+  });
+  it('fills the gaps of an open order for most people', () => {
+    const open = SCENES.find((s) => s.id === 'open')!, all = sample(64).map((code) => told(open, code, m, false).join('\n'));
+    expect(all.filter((x) => x.includes('Their own limit')).length).toBeGreaterThan(40);
+  });
+  it('says nothing that the scene has made impossible', () => {
+    for (const code of sample(64)) for (const scene of SCENES) {
+      const met = play(scene, code, m), text = told(scene, code, m, false).join('\n'), id = `${code} ${scene.id}\n${text}`;
+      // Nobody stands before you in a letter, and whoever has broken down does not talk.
+      if (scene.where === 'letter') expect(shown(met).holds, id).toBeNull();
+      if (met.manner.state === 'broken') expect(text, id).not.toMatch(/Says yes|to your face|Puts you off|How they talk/);
+      // Nobody sits with both feet up beside a death.
+      if (scene.id === 'mourning') expect(text, id).not.toMatch(/feet up|sleeves|good seat|cup/);
+      if (scene.id === 'tempted') expect(text.includes('Once you are out of sight'), id).toBe(met.does.length > 0);
+    }
   });
   it('is worth looking at: in no scene do all sixteen types do the same', () => {
     const alike = SCENES.filter((scene) => new Set(sample(64).map((code) => told(scene, code, m, false).join('\n'))).size < 4).map((s) => s.id);

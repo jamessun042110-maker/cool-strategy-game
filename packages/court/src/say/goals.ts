@@ -13,15 +13,19 @@ const happened = (ref: Ref, from: Minute, s: S, kinds: readonly FactKind[], fits
 };
 const homeOf = (who: Ref, s: S): PlaceId | null => (isPerson(who) ? seatOf(who, s) : isPlace(who) ? base(who) : who.startsWith('w:') ? s.slices.rivals.powers[who as PowerId]?.seat ?? null : null);
 
-/** How much of a stock has come to somebody since then: what was shared out to them, or what was carried to where they live. */
-export function given(g: Goal, from: Minute, s: S): Int {
-  const home = homeOf(g.who, s);
+/** Whether what is brought to this place is theirs: they hold it, speak for it or rule from it. Somebody who only lives there has nothing of it. */
+const owns = (who: PersonId, at: PlaceId, s: S): boolean => { const p = s.slices.land.places[at]; return p?.holder === who || p?.voice === who || headOf(who, s)?.seat === at; };
+/** Whether what comes from this place comes from whoever gave their word: it is their seat, they hold it, or it answers to them. */
+const isFrom = (by: PersonId, at: PlaceId | null, s: S): boolean => { const p = at && s.slices.land.places[base(at)], own = headOf(by, s); return !!p && (p.holder === by || p.id === seatOf(by, s) || (own !== null && p.answersTo === own.id)); };
+/** How much of a stock has come to somebody since then: what was shared out to them, or what was carried to a place of theirs. `by` gave their word on it. */
+export function given(g: Goal, from: Minute, s: S, by: PersonId | null = null): Int {
+  const live = homeOf(g.who, s), home = live && isPerson(g.who) && (!owns(g.who, live, s) || (by !== null && seatOf(by, s) === live)) ? null : live;
   let shared = 0, carried = 0;
   for (const f of since(isPerson(g.who) || !home ? g.who : home, from, s)) {
     if (f.kind === 'shared') for (const x of f.act?.give ?? []) if (x.what === g.what && (x.who === g.who || homeOf(x.who, s) === home)) shared += x.n ?? 0;
   }
   if (home) for (const f of since(home, from, s)) {
-    if (f.kind === 'stock.drawn' && f.data.to === home && `s:${f.data.stock}` === g.what) carried += f.data.n;
+    if (f.kind === 'stock.drawn' && f.data.to === home && `s:${f.data.stock}` === g.what && (by === null || isFrom(by, f.data.from, s))) carried += f.data.n;
     if (f.kind === 'shared' && isPerson(g.who) && !f.who.includes(g.who) && !f.act?.to.includes(g.who)) for (const x of f.act?.give ?? []) if (x.what === g.what && x.who === home) shared += x.n ?? 0;
   }
   return Math.max(shared, carried);

@@ -1,13 +1,13 @@
 /** What somebody who was sent does when they are there. The owner of the aim answers, and these aims are Court's. */
 import type { Act, Aim, Because, Fact, FactId, Goal, Int, PersonId, PlaceId, Ref } from '@holds/contracts';
 import {
-  about, add, alive, base, type C, due, goal, headOf, isPerson, isPlace, leaderOf, type Made, nothing, now, once, ofWeight, type Out, placeOf, plain, powerOf, present, type S,
+  about, add, alive, base, type C, due, goal, headOf, isFact, isPerson, isPlace, leaderOf, type Made, nothing, now, once, ofWeight, type Out, placeOf, plain, powerOf, present, type S,
 } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
-import { lastHeard, recent } from '../news/heard.ts';
+import { HOLLOW, lastHeard, recent } from '../news/heard.ts';
 import { reports } from '../news/riders.ts';
 import { ears, tells } from '../news/tell.ts';
-import { blankPost, postAt, stationOf } from './posts.ts';
+import { blankPost, loses, postAt, stationOf } from './posts.ts';
 
 /** The order somebody is carrying out, and whoever gave it. */
 export function orderBehind(cause: readonly (FactId | Int)[], s: S): Fact | null {
@@ -22,17 +22,19 @@ function result(a: Act, c: C, why: Because | null = null, cause: (FactId | Int)[
   const common = { ...plain(c, placeOf(a.by, c.s), cause), by: a.by, act: a, seenBy: [a.by], data: { aim: a.say!.aim } };
   return why ? { ...common, kind: 'order.bent', because: why } : { ...common, kind: 'order.done' };
 }
+const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];
 const cannot = (line: string): Because => [{ kind: 'cannot', weight: 1, fact: null, fn: null, line }];
 
 /** Whoever looks round a place hears what the people there have heard, and says who said it. */
 export function learns(a: Act, c: C, n: Numbers): Out {
   const out = nothing(c), here = base(a.at), ref: Ref = a.say?.about ?? a.about ?? a.at, there = present(here, c.s).filter((p) => p !== a.by && p !== leaderOf(c.s));
   const asked = isPerson(ref) && there.includes(ref) ? [ref] : there.filter((p) => ofWeight(p, c.s) || c.s.slices.court.people[p]?.home === here);
-  const subjects = once<Ref>([ref, ...(isPlace(ref) ? [base(ref)] : [])]);
+  // Sent to ask about something that was heard, they ask about that first, and then about those it is about.
+  const known = isFact(ref) ? c.s.facts[ref] : undefined, subjects = once<Ref>([...(known ? [...(known.where ? [known.where] : []), ...known.who] : [ref]), ...(isPlace(ref) ? [base(ref)] : [])]);
   let found = 0, looked = 0;
-  for (const x of subjects) for (const f of about(x, c.s)) {
+  for (const x of [known, ...subjects]) for (const f of !x ? [] : typeof x === 'string' ? about(x, c.s) : [x]) {
     if (++looked > 300 || found >= n.reportMost) break;
-    if (f.at === now(c.s) || HOLLOW.includes(f.kind) || (lastHeard(a.by, f.id, c.s)?.how ?? 'guessed') !== 'guessed') continue;
+    if (f.at === now(c.s) || HOLLOW.has(f.kind) || (lastHeard(a.by, f.id, c.s)?.how ?? 'guessed') !== 'guessed') continue;
     const who = asked.find((p) => { const h = lastHeard(p, f.id, c.s); return h !== null && h.how !== 'guessed' && tellsOf(p, f.id, a.by, c.s); }) ?? asked.find((p) => lastHeard(p, f.id, c.s) !== null && tellsOf(p, f.id, a.by, c.s));
     if (!who) continue;
     add(out, tells(c, n, who, [a.by], [f.id], a.say?.aim === 'count' && lastHeard(who, f.id, c.s)?.how !== 'guessed' ? 'counted' : 'told'));
@@ -41,7 +43,6 @@ export function learns(a: Act, c: C, n: Numbers): Out {
   out.facts.push(result(a, c));
   return out;
 }
-const HOLLOW: readonly Fact['kind'][] = ['set-out', 'came', 'wake', 'met', 'told', 'waited', 'cannot', 'asked', 'answered', 'order.given', 'held', 'told-late'];
 
 // ------------------------------------------------------------------ fetching
 
@@ -50,7 +51,7 @@ export function fetches(f: Extract<Fact, { kind: 'came' }>, c: C): Out {
   const out = nothing(c), a = f.act, who = a?.say?.about, back = f.by ? c.s.slices.time.bodies[f.by]?.doing?.back : undefined;
   if (!a || !f.by || a.say?.aim !== 'bring' || !isPerson(who) || f.where !== base(a.at) || !back || back === f.where || placeOf(who, c.s) !== f.where || !alive(who, c.s)) return out;
   const ask: Act = { by: senderOf(a, c.s), verb: 'ask', to: [who], venue: 'hall', at: f.where, before: [f.by], about: who, say: null, give: a.give, want: [goal('comes', who, back)], until: null, cause: [f.id] };
-  const says = c.ask.mind.decide(who, ask, c.s), goes = says.does === 'as-you-would' || says.does === 'own-way' || says.does === 'usual';
+  const says = c.ask.mind.decide(who, ask, c.s), goes = YES.includes(says.does);
   out.facts.push({ ...plain(c, f.where, [f.id]), kind: 'answered', by: who, who: [f.by], act: ask, because: says.because, data: { does: says.does, asksFor: says.asksFor }, seenBy: [who, f.by] });
   if (goes) out.acts.push({ by: who, verb: 'go', to: [], venue: 'road', at: back, before: [], about: null, say: null, give: [], want: [], until: null, cause: [f.id] });
   return out;
@@ -59,9 +60,10 @@ export function fetches(f: Extract<Fact, { kind: 'came' }>, c: C): Out {
 export function brings(a: Act, c: C): Out {
   const out = nothing(c), what = a.say?.about, from = base(a.at), home = placeOf(a.by, c.s) ?? stationOf(a.by, c.s);
   if (isPerson(what)) {
-    let no: Because | null = null;
-    for (const f of about(what, c.s)) if (f.kind === 'answered' && f.by === what && f.who.includes(a.by)) { if (!['as-you-would', 'own-way', 'usual'].includes(f.data.does)) no = f.because ?? cannot('cannot.not-now'); break; }
-    out.facts.push(result(a, c, no ?? (placeOf(what, c.s) === from && from !== home ? cannot('cannot.not-here') : null)));
+    // Whoever was not there has not been asked, and nobody has brought them.
+    let no: Because | null = placeOf(what, c.s) === home && home !== from ? null : cannot('cannot.not-here');
+    for (const f of about(what, c.s)) if (f.kind === 'answered' && f.by === what && f.who.includes(a.by)) { if (YES.includes(f.data.does)) { if (alive(what, c.s) && placeOf(what, c.s) !== from) no = null; } else no = f.because ?? cannot('cannot.not-now'); break; }
+    out.facts.push(result(a, c, no));
     return out;
   }
   const stock = what === 's:silver' ? 'silver' : what === 's:hands' ? 'hands' : 'grain', store = c.s.slices.land.places[from], asked = a.say?.means.stock[stock];
@@ -71,7 +73,7 @@ export function brings(a: Act, c: C): Out {
   if (n <= 0 || from === home) { out.facts.push(result(a, c, n <= 0 ? cannot('cannot.not-here') : null)); return out; }
   if (!mine && keeper) {
     const says = c.ask.mind.decide(keeper, { ...a, by: senderOf(a, c.s), verb: 'ask', to: [keeper], before: [a.by], want: [goal('pays', from, `s:${stock}`, n)] }, c.s);
-    if (says.does !== 'as-you-would' && says.does !== 'own-way' && says.does !== 'usual') { out.facts.push(result(a, c, says.because)); return out; }
+    if (!YES.includes(says.does)) { out.facts.push(result(a, c, says.because)); return out; }
   }
   out.facts.push({ ...plain(c, from, a.cause ?? []), kind: 'stock.drawn', by: a.by, act: a, data: { from, stock, n, to: home }, seenBy: [a.by] });
   out.facts.push(result(a, c));
@@ -97,11 +99,13 @@ export function speaksFor(a: Act, c: C): Out {
     const act: Act = { ...a, by, verb, to: who, venue: 'hall', at: here, before: once([a.by, ...present(here, c.s).filter((x) => ofWeight(x, c.s) && !who.includes(x))]), about: ref ?? here, say: null, give, want };
     out.dues.push(due('arrive.spoken', now(c.s), who, act));
   };
+  /** What was sent along for them stands in what is offered, so they know of it when they answer. */
+  const brought = (who: PersonId, of: Int): Goal[] => (['silver', 'grain', 'hands'] as const).filter((x) => (stock[x] ?? 0) > 0).map((x) => goal('gets', who, `s:${x}`, Math.max(1, Math.floor(stock[x]! / of)))), named = a.give.length > 0 ? a.give : given?.act?.give ?? [];
   if (swears) for (const who of to) {
-    const brought = (['silver', 'grain', 'hands'] as const).filter((x) => (stock[x] ?? 0) > 0).map((x) => goal('gets', who, `s:${x}`, Math.max(1, Math.floor(stock[x]! / to.length)))), give = a.give.length > 0 ? a.give : given?.act?.give ?? [];
-    speak([who], brought.length + give.length > 0 ? [...give, ...brought] : [goal('holds', who, here)], [goal('gets', own!.id, here)], 'swear');
+    const give = [...named, ...brought(who, to.length)];
+    speak([who], give.length > 0 ? give : [goal('holds', who, here)], [goal('gets', own!.id, here)], 'swear');
   } else {
-    const give = a.give.length > 0 ? a.give : given?.act?.give ?? [], want = a.want.length > 0 ? a.want : given?.act?.want.length ? given.act.want : wish(aim, to[0]!, here, by, ref, c.s);
+    const give = [...named, ...brought(to[0]!, 1)], want = a.want.length > 0 ? a.want : given?.act?.want.length ? given.act.want : wish(aim, to[0]!, here, by, ref, c.s);
     speak(to, give, want, aim === 'promise' ? 'promise' : 'offer');
   }
   out.dues.push(due('errand.over', now(c.s), null, a));
@@ -123,7 +127,7 @@ export function over(a: Act, c: C): Out {
     if (f.act?.by !== by && f.by !== by) continue;
     if (f.kind === 'answered' && f.act?.before.includes(a.by)) answers.push(f); else if (f.kind === 'vow.made' && f.seenBy.includes(a.by)) made.push(f.id);
   }
-  const yes = answers.filter((f) => ['as-you-would', 'own-way', 'usual'].includes(f.data.does)), told = a.say!.aim === 'promise', home = headOf(by, c.s)?.seat ?? placeOf(by, c.s);
+  const yes = answers.filter((f) => YES.includes(f.data.does)), told = a.say!.aim === 'promise', home = headOf(by, c.s)?.seat ?? placeOf(by, c.s);
   if (yes.length > 0 && home && home !== here) for (const stock of ['silver', 'grain', 'hands'] as const) {
     const n = Math.min(a.say?.means.stock[stock] ?? 0, c.s.slices.land.places[home]?.stock[stock] ?? 0);
     if (n > 0) out.facts.push({ ...plain(c, here, [yes[0]!.id]), kind: 'stock.drawn', by: a.by, act: a, data: { from: home, stock, n, to: here }, seenBy: once([a.by, ...yes.map((f) => f.by!)]) });
@@ -134,7 +138,7 @@ export function over(a: Act, c: C): Out {
 /** They pass on a message. Whoever holds the place hears it, or the person it is about. */
 export function sendsWord(a: Act, c: C, n: Numbers): Out {
   const out = nothing(c), here = base(a.at), ref = a.say?.about ?? a.about, given = orderBehind(a.cause ?? [], c.s), place = c.s.slices.land.places[here];
-  const there = present(here, c.s).filter((x) => x !== a.by), first = a.to.length > 0 ? a.to : isPerson(ref) && there.includes(ref) ? [ref] : [place?.holder, place?.voice].filter((x): x is PersonId => !!x);
+  const there = present(here, c.s).filter((x) => x !== a.by), first = a.to.length > 0 ? a.to : isPerson(ref) && there.includes(ref) ? [ref] : once([place?.holder, place?.voice].filter((x): x is PersonId => !!x));
   const to = ears(c, first.filter((x) => there.includes(x)), here), facts = [ref, a.say?.why, ...(a.cause ?? [])].filter((x): x is FactId => typeof x === 'string' && x.startsWith('f:'));
   if (to.length === 0) { out.facts.push(result(a, c, cannot('cannot.not-here'))); return out; }
   const act: Act = { ...a, verb: 'tell', to: first, venue: 'hall', before: [], say: null };
@@ -145,9 +149,13 @@ export function sendsWord(a: Act, c: C, n: Numbers): Out {
 }
 /** Somebody looks after a place for a ruler. Everybody there has seen them take the post. */
 export function governs(a: Act, c: C): Out {
-  const out = nothing(c), here = base(a.at), id = postAt('governor', here), by = senderOf(a, c.s), of = powerOf(by, c.s), post = (c.mine.posts[id] ??= blankPost(id, of ?? 'w:nobody', here));
-  if (post.who === a.by) { out.facts.push(result(a, c)); return out; }
-  Object.assign(post, { of: of ?? post.of, who: a.by, since: now(c.s), givenBy: by, handedOver: placeOf(by, c.s) === here || orderBehind(a.cause ?? [], c.s)?.act?.venue !== 'letter' ? now(c.s) : null, unpaid: 0 });
+  const out = nothing(c), here = base(a.at), id = postAt('governor', here), by = senderOf(a, c.s), of = powerOf(by, c.s), before = c.mine.posts[id]?.who ?? null;
+  // Nobody governs what does not answer to them.
+  if (!of || c.s.slices.land.places[here]?.answersTo !== of) { out.facts.push(result(a, c, cannot('cannot.not-now'))); return out; }
+  if (before === a.by) { out.facts.push(result(a, c)); return out; }
+  if (before) add(out, loses(id, before, null, a.cause?.filter((x) => typeof x === 'string') ?? [], c, present(here, c.s).filter((x) => ofWeight(x, c.s))));
+  const post = (c.mine.posts[id] ??= blankPost(id, of, here));
+  Object.assign(post, { of, who: a.by, since: now(c.s), givenBy: by, handedOver: placeOf(by, c.s) === here || orderBehind(a.cause ?? [], c.s)?.act?.venue !== 'letter' ? now(c.s) : null, unpaid: 0 });
   out.facts.push({ ...plain(c, here, a.cause ?? []), kind: 'post.given', by, who: [a.by], act: a, data: { post: id, faceToFace: post.handedOver !== null }, seenBy: once([a.by, ...present(here, c.s).filter((x) => ofWeight(x, c.s))]) });
   out.facts.push(result(a, c));
   return out;
@@ -157,6 +165,9 @@ export function governs(a: Act, c: C): Out {
 
 /** After these there is nothing left to do there. */
 const GOES_HOME: ReadonlySet<Aim> = new Set<Aim>(['find-out', 'count', 'settle', 'win-over', 'marry', 'promise', 'send-word', 'feed', 'spend', 'collect', 'open']);
+const OWN_STEPS: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['band.arrived', 'band.left', 'stock.drawn']);
+/** Too small for a rider who can carry six things. */
+const NOISE: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['order.bent', 'field.breath', 'nerve.lost', 'mustered']);
 /** Whoever was sent brings the word back, with what they have learnt there. */
 export function comesBack(f: Extract<Fact, { kind: 'order.done' | 'order.bent' }>, c: C, n: Numbers): Out {
   const s = c.s, given = orderBehind(f.cause, s), sender = given?.act?.by ?? given?.by, who = f.by, out = nothing(c);
@@ -166,6 +177,8 @@ export function comesBack(f: Extract<Fact, { kind: 'order.done' | 'order.bent' }
     out.acts.push({ by: who, verb: 'go', to: [], venue: 'road', at: home, before: [], about: null, say: null, give: [], want: [], until: null, cause: [f.id] });
   if (!sender || sender === who) return out;
   const more: FactId[] = f.cause.filter((x) => { const k = s.facts[x]?.kind; return k === 'answered' || k === 'vow.made'; });
-  for (const h of recent(who, s, given!.at)) if (h.how !== 'saw' && h.fact !== f.id && !lastHeard(sender, h.fact, s)) more.push(h.fact);
+  // What they have seen counts first: a field lost, a town that burned. Where they went and what they were told there, nobody asks.
+  const heard = [...recent(who, s, given!.at)].filter((h) => { const x = s.facts[h.fact]; return !!x && h.fact !== f.id && !HOLLOW.has(x.kind) && !NOISE.has(x.kind) && !(x.by === who && OWN_STEPS.has(x.kind)) && !lastHeard(sender, h.fact, s); });
+  more.push(...heard.filter((h) => h.how === 'saw' || h.how === 'counted').map((h) => h.fact), ...heard.filter((h) => h.how !== 'saw' && h.how !== 'counted').map((h) => h.fact));
   return add(out, reports(c, n, who, sender, [f.id, ...more]));
 }

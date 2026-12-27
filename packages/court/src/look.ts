@@ -16,6 +16,7 @@ export function add(out: Out, more: Out): Out {
   out.dues.push(...more.dues);
   out.acts.push(...more.acts);
   if (more.told) (out.told ??= []).push(...more.told);
+  if (more.carried) (out.carried ??= []).push(...more.carried);
   return out;
 }
 export const due = (what: string, at: Minute, data: Json = null, act?: Out['acts'][number]): Out['dues'][number] => ({ to: 'court', what, at, data, ...(act ? { act } : {}) });
@@ -42,6 +43,22 @@ export const placeOf = (who: PersonId, s: S): PlaceId | null => {
   const at = s.slices.time.bodies[who]?.at ?? s.slices.court.people[who]?.home;
   return typeof at === 'string' ? base(at) : null;
 };
+/** Somebody who has just passed through and is walking on in this very minute can still be handed something. */
+export const passes = (who: PersonId, at: PlaceId, s: S): boolean => {
+  const body = s.slices.time.bodies[who]?.at;
+  return !!body && typeof body !== 'string' && body.left === now(s) && base(body.road[0]) === base(at);
+};
+/** Whoever is on the same road and left in the same minute walks beside them. */
+export function beside(who: PersonId, s: S): PersonId[] {
+  const { bodies } = s.slices.time, at = bodies[who]?.at, found: PersonId[] = [];
+  if (at && typeof at !== 'string') for (const x in bodies) {
+    const there = bodies[x as PersonId]!.at;
+    if (x !== who && typeof there !== 'string' && there.left === at.left && there.road[0] === at.road[0] && there.road[1] === at.road[1]) found.push(x as PersonId);
+  }
+  return found;
+}
+/** Nothing gets through a ring of tents, neither in nor out. */
+export const shut = (at: PlaceId, s: S): boolean => s.slices.war.sieges.some((x) => base(x.at) === base(at));
 /** Where a rider would find them in the end. */
 export const boundFor = (who: PersonId, s: S): PlaceId | null => {
   const at = s.slices.time.bodies[who]?.at;
@@ -121,6 +138,13 @@ export const isKin = (a: PersonId, b: PersonId, s: S): boolean => !!personOf(a, 
 export function* about(ref: Ref | null | undefined, s: S): Generator<Fact> {
   const list = ref ? s.about[ref] ?? [] : [];
   for (let i = list.length - 1; i >= 0; i--) { const f = s.facts[list[i]!]; if (f) yield f; }
+}
+/** The facts of one minute that name something. A list of facts goes by their minutes, so nobody has to walk all of it. */
+export function* aboutAt(ref: Ref, at: Minute, s: S): Generator<Fact> {
+  const list = s.about[ref] ?? [];
+  let low = 0, high = list.length;
+  while (low < high) { const mid = Math.floor((low + high) / 2); if ((s.facts[list[mid]!]?.at ?? 0) < at) low = mid + 1; else high = mid; }
+  for (let i = low; i < list.length; i++) { const f = s.facts[list[i]!]; if (f && f.at > at) return; if (f) yield f; }
 }
 /** What every fact of Court begins with. */
 export const plain = (c: C, where: PlaceId | null, cause: (FactId | Int)[] = []) => ({

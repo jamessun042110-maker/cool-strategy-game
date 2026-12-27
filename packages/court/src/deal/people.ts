@@ -8,12 +8,14 @@ const AGES: Record<Casting['as'], [Int, Int]> = { head: [36, 62], holder: [30, 6
 export const YOU: PowerId = 'w:you';
 export const age = (p: Person | undefined): Int => (p ? Math.floor(-p.born / YEAR) : 40);
 
+/** Ages are whole years and a day somewhere in the year, so a parent of nineteen more is never younger than eighteen at the birth. */
+const PARENT = 19;
 /** A child is 18 to 38 years younger, a sibling at most 15 one way or the other. */
 export function fitting(as: Kin, other: Int, c: C, id: string): Int {
   const roll = (a: Int, b: Int): Int => c.dice.int(a, Math.max(a, b), 'age', id);
   switch (as) {
-    case 'child': return roll(Math.max(0, other - 38), Math.max(0, other - 18));
-    case 'parent': return roll(other + 18, Math.min(other + 38, 78));
+    case 'child': return roll(Math.max(0, other - 38), Math.max(0, other - PARENT));
+    case 'parent': return roll(other + PARENT, Math.min(other + 38, 78));
     case 'sibling': return roll(Math.max(16, other - 14), other + 14);
     case 'spouse': return roll(Math.max(18, other - 10), other + 8);
     default: return roll(Math.max(4, other - 34), Math.max(5, other - 20));
@@ -46,18 +48,24 @@ export function families(c: C, cast: Casting[]): void {
     if (years >= 22 && !had('spouse') && chance(x.as === 'voice' ? 500 : 750, who, 'spouse')) {
       const mate = makes({ id: `p:mate-${who}`, at, people: p.people, age: fitting('spouse', years, c, `mate-${who}`), setting, sex: p.sex === 'f' ? 'm' : 'f' }, c);
       related(p.id, mate.id, 'spouse', c);
-      // In one marriage of twelve one of them has died.
-      if (chance(80, who, 'widowed')) mate.dead = -c.dice.int(30, 4 * 360, 'widowed-since', who) * DAY;
+      // A grown child who was there before is theirs too if the years allow it. Otherwise it is a second marriage.
+      for (const k of p.kin) if (k.as === 'child' && age(mate) - age(c.mine.people[k.who]) >= PARENT) related(mate.id, k.who, 'child', c);
     }
     const mate = p.kin.find((k) => k.as === 'spouse')?.who ?? null, young = Math.min(years, mate ? age(c.mine.people[mate]) : years), mother = p.sex === 'f' ? years : mate ? age(c.mine.people[mate]) : years, most = mate ? (x.as === 'voice' ? 2 : 3) : 0;
-    for (let i = 0; i < most && young >= 19; i++) {
+    for (let i = 0; i < most && young >= PARENT; i++) {
       if (!chance(550, who, 'child', String(i))) continue;
       const id: PersonId = `p:child-${who}-${i + 1}`, had = p.kin.filter((k) => k.as === 'child').map((k) => k.who);
-      makes({ id, at, people: p.people, age: c.dice.int(Math.max(0, Math.min(mother - LAST, young - 18)), Math.min(young - 18, 30), 'age', id), setting }, c);
+      // Two of one mother are two years apart, or there is one less.
+      const years = [0, 1, 2, 3].map((x) => c.dice.int(Math.max(0, Math.min(mother - LAST, young - PARENT)), Math.min(young - PARENT, 30), 'age', id, String(x))).find((x) => had.every((y) => Math.abs(age(c.mine.people[y]) - x) >= 2));
+      if (years === undefined) continue;
+      makes({ id, at, people: p.people, age: years, setting }, c);
       for (const y of had) related(id, y, 'sibling', c);
       related(p.id, id, 'child', c);
       if (mate) related(mate, id, 'child', c);
     }
+    // In one marriage of twelve one of them has died, after the youngest was born.
+    const other = mate ? c.mine.people[mate]! : null, days = Math.floor(Math.min(4 * YEAR, ...p.kin.filter((k) => k.as === 'child').map((k) => -c.mine.people[k.who]!.born)) / DAY);
+    if (other && !cast.some((y) => y.id === mate) && days > 30 && chance(80, who, 'widowed')) other.dead = -c.dice.int(30, days, 'widowed-since', who) * DAY;
   }
   // Some children live with somebody else than their parents. That holds two houses together as long as it lasts.
   let raised = 0;
@@ -112,7 +120,7 @@ export function household(c: C, cast: Casting[]): House {
   for (const [first, next, at] of heads) {
     const p = c.mine.people[first]!, name = at === upper ? 'upper' : 'lower', years = age(p);
     p.home = at;
-    const mate = makes({ id: `p:mate-${name}`, at, people, age: roll(`mate-${name}`, 42, 54), setting: 'town', sex: p.sex === 'f' ? 'm' : 'f' }, c);
+    const mate = makes({ id: `p:mate-${name}`, at, people, age: roll(`mate-${name}`, Math.max(42, age(c.mine.people[next]) + PARENT), 54), setting: 'town', sex: p.sex === 'f' ? 'm' : 'f' }, c);
     related(first, mate.id, 'spouse', c);
     related(first, next, 'child', c);
     related(mate.id, next, 'child', c);
@@ -126,6 +134,32 @@ export function household(c: C, cast: Casting[]): House {
   makes({ id: 'p:child', at: seat, people, age: 9, setting: 'workshop' }, c);
   return { seat, captain, vacant, candidates: ['p:heir-upper', 'p:heir-lower', 'p:stranger'] };
 }
+/**
+ * Jobs follow kin. The steward is sister or brother to somebody who holds a place near here, the boatmaster comes from elsewhere and still has a
+ * house there, and one of those with a trade has grown kin without any work. At other seats some have a brother or sister who holds a place.
+ */
+export function officers(c: C, cast: Casting[], seat: PlaceId): { who: PersonId; home: PlaceId }[] {
+  const { places } = c.s.slices.land, { people } = c.mine, here = places[seat], sibling = (a: Person, b: Person): boolean => {
+    if (a.id === b.id || a.people !== b.people || Math.abs(age(a) - age(b)) > 14 || a.kin.some((k) => k.as === 'sibling' || k.as === 'parent') || b.kin.some((k) => k.as === 'sibling' || k.as === 'parent')) return false;
+    related(a.id, b.id, 'sibling', c);
+    return true;
+  };
+  const far = (p: { x: number; y: number }): number => (here ? (p.x - here.x) * (p.x - here.x) + (p.y - here.y) * (p.y - here.y) : 0), round = Object.values(places).filter((p) => p.id !== seat).sort((a, b) => far(a) - far(b) || byId(a, b)).slice(0, 12);
+  const steward = people['p:steward']!, alike = [...round.filter((p) => p.people === steward.people), ...round.filter((p) => p.people !== steward.people)];
+  alike.some((p) => p.holder !== null && people[p.holder] !== undefined && sibling(steward, people[p.holder]!));
+  const trade = ['p:tollmaster', 'p:horse-master', 'p:works'].map((x) => people[x as PersonId]).find((x) => x !== undefined);
+  if (trade) {
+    const old = age(trade) >= 18 + PARENT, kin = makes({ id: `p:kin-${trade.id.slice(2)}`, at: trade.home, people: trade.people, age: old ? c.dice.int(18, Math.min(26, age(trade) - PARENT), 'age', 'kin', trade.id) : c.dice.int(18, age(trade) + 3, 'age', 'kin', trade.id), setting: 'town' }, c);
+    related(trade.id, kin.id, old ? 'child' : 'sibling', c);
+  }
+  for (const x of [...cast].sort(byId)) {
+    const p = people[x.id];
+    if (!p || x.of === YOU || !x.of || (x.as !== 'council' && x.as !== 'captain') || !c.dice.chance(300, 'family', x.id, 'elsewhere')) continue;
+    Object.values(places).sort(byId).some((y) => y.answersTo === x.of && y.holder !== null && !!people[y.holder] && !cast.some((z) => z.id === y.holder && z.as === 'head') && sibling(p, people[y.holder]!));
+  }
+  const from = round[0];
+  return from && people['p:boatmaster'] ? [{ who: 'p:boatmaster', home: from.id }] : [];
+}
 /** Before the old warden died somebody next door gave a child into this house, so that both would keep the peace. The child is still here. */
 export function surety(c: C, seat: PlaceId): PersonId | null {
   const { places } = c.s.slices.land, all = [...near(seat, c), ...Object.keys(places).sort() as PlaceId[]].filter((x) => x !== seat && places[x]!.holder && places[x]!.answersTo !== YOU);
@@ -135,6 +169,7 @@ export function surety(c: C, seat: PlaceId): PersonId | null {
     const id = p.kin.find((k) => k.as === 'child' && age(c.mine.people[k.who]) >= 11 && age(c.mine.people[k.who]) <= 20 && c.mine.people[k.who]!.home === p.home)?.who ?? another(p, seat, c);
     if (!id) continue;
     c.mine.people[id]!.home = seat;
+    related(id, c.mine.leader, 'foster', c);
     return id;
   }
   return null;
@@ -142,7 +177,7 @@ export function surety(c: C, seat: PlaceId): PersonId | null {
 /** A child of theirs between twelve and nineteen, if they are of an age to have one. */
 function another(p: Person, seat: PlaceId, c: C): PersonId | null {
   const id: PersonId = 'p:surety', parents = [p, ...p.kin.filter((x) => x.as === 'spouse').map((x) => c.mine.people[x.who]!)], mother = parents.find((x) => x.sex === 'f');
-  const low = Math.max(12, mother ? age(mother) - LAST : 0), high = Math.min(19, ...parents.map((x) => age(x) - 18));
+  const low = Math.max(12, mother ? age(mother) - LAST : 0), high = Math.min(19, ...parents.map((x) => age(x) - PARENT));
   if (high < low) return null;
   const older = p.kin.filter((x) => x.as === 'child').map((x) => x.who);
   makes({ id, at: seat, people: p.people, age: c.dice.int(low, high, 'age', id), setting: 'town' }, c);

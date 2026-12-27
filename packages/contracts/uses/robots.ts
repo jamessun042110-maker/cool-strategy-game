@@ -20,23 +20,30 @@ export const monkey: Author = {
   choose: (v, dice) => anyAct(v, dice.pick(v.can.filter((f) => !f.blocked), 'monkey', String(v.now), String(v.can.length)), dice),
 };
 
-export interface Told { hash: string; acts: Act[]; happened: FactId[] }
-/** `play` uses up the state it is given, so a campaign keeps only its acts. `instead` replaces one of them. */
-export function campaign(k: Kernel, seed: number, setup: Setup, who: Author, dice: Dice, years: number, instead?: { nth: number; act: Act }): Told {
+export interface Told { hash: string; acts: Act[]; made: FactId[] }
+/**
+ * `play` uses up the state it is given, so a campaign keeps only its acts, as the kernel gave them back. A player that wants to go on with what
+ * was interrupted sends in the same act again, so it hears what it really did.
+ */
+export function campaign(k: Kernel, seed: number, setup: Setup, who: Author & { did?(act: Act): void }, dice: Dice, years: number): Told {
   let s = k.begin(seed, setup);
-  const acts: Act[] = [], happened: FactId[] = [];
-  const leader = s.slices.court.leader;
-  while (s.slices.time.now < years * 518400) {
-    const v = k.view(s, leader);
-    if (v.scene.kind === 'end') break;
-    const act = instead?.nth === acts.length ? instead.act : who.choose(v, dice);
-    const played = k.play(s, act);
+  const acts: Act[] = [], made: FactId[] = [];
+  while (s.slices.chronicle.end === null && s.slices.time.now < years * 518400) {
+    const seen = s.slices.time.seq, leader = s.slices.court.leader, played = k.play(s, who.choose(k.view(s, leader), dice));
     s = played.state;
     acts.push(played.act);
-    happened.push(...played.happened);
+    who.did?.(played.act);
+    // Everything that happened anywhere: facts are numbered by `time.seq`, together with the calendar, so there are gaps.
+    for (let n = seen; n < s.slices.time.seq; n++) if (s.facts[`f:${n}`]) made.push(`f:${n}`);
   }
-  return { hash: k.hash(s), acts, happened };
+  return { hash: k.hash(s), acts, made };
 }
-/** Does one changed act change anything within a quarter? */
-export const twins = (k: Kernel, seed: number, setup: Setup, who: Author, dice: Dice, other: { nth: number; act: Act }): boolean =>
-  campaign(k, seed, setup, who, dice, 1).hash !== campaign(k, seed, setup, who, dice, 1, other).hash;
+/** What the leader has heard after these acts. The acts are played as they are, and one that can no longer be done only leaves a `cannot`. */
+export function heardAfter(k: Kernel, seed: number, setup: Setup, acts: readonly Act[]): string[] {
+  let s = k.begin(seed, setup);
+  for (const act of acts) s = k.play(s, { ...act }).state;
+  return (s.slices.court.heard[s.slices.court.leader] ?? []).map((h) => `${s.facts[h.fact]?.kind} ${s.facts[h.fact]?.where}`).sort();
+}
+/** The same world twice, with one act changed: is there anything the player could see that differs? */
+export const twins = (k: Kernel, seed: number, setup: Setup, acts: readonly Act[], other: { nth: number; act: Act }): boolean =>
+  heardAfter(k, seed, setup, acts).join() !== heardAfter(k, seed, setup, acts.map((a, i) => (i === other.nth ? other.act : a))).join();

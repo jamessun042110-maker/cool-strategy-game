@@ -1,10 +1,12 @@
 /** Marriages, children, whom somebody brings up, illness and death. */
-import type { Charge, Fact, FactId, Goal, Int, Person, PersonId, PlaceId, Vow } from '@holds/contracts';
+import type { Act, Charge, Fact, FactId, Goal, Int, Person, PersonId, PlaceId, Vow } from '@holds/contracts';
 import {
-  about, add, ageOf, alive, base, type C, DAY, due, headOf, isKin, isPerson, isPlace, leaderOf, nothing, now, ofWeight, once, type Out, personOf, placeOf, plain, postsOf, present, type S,
+  about, add, ageOf, alive, base, beside, type C, DAY, due, headOf, isKin, isPerson, isPlace, leaderOf, nothing, now, ofWeight, once, type Out, personOf, placeOf, plain, postsOf, present, type S,
   seatOf, WATCH, YEAR, holdsPlace,
 } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
+import { madeBy } from '../say/vows.ts';
+import { puts } from '../say/speak.ts';
 import { grown, makes, related, settingOf, spouseOf } from './person.ts';
 
 const travels = (who: PersonId, to: PlaceId, cause: FactId[]): Out['acts'][number] =>
@@ -37,47 +39,58 @@ const pairOf = (g: Goal, v: Vow): [PersonId, PersonId] | null => {
  * Somebody has given their word on a marriage. It takes place once both have said yes themselves. Whoever promised it for somebody else asks them,
  * and both can refuse.
  */
-export function weds(v: Vow, made: Fact, c: C): Out {
+export function weds(v: Vow, made: Fact, c: C, n: Numbers): Out {
   const out = nothing(c);
   if (v.kind !== 'promise' && v.kind !== 'oath') return out;
   for (const g of v.words.give) {
     const pair = pairOf(g, v);
     if (!pair || !mayMarry(...pair, c)) continue;
     // Whoever asked for it wanted it, and whoever says yes has said so.
-    const agreed = (x: PersonId): boolean => x === v.by || (v.to.includes(x) && asksForIt(x, pair, made, c.s)) || Object.values(c.mine.vows).some((o) => o.state === 'open' && o.by === x && o.words.give.some((y) => { const p = pairOf(y, o); return p !== null && p.includes(pair[0]) && p.includes(pair[1]); }));
+    const agreed = (x: PersonId): boolean => x === v.by || (v.to.includes(x) && asksForIt(x, pair, made, c.s)) || Object.values(c.mine.vows).some((o) => {
+      if (o.state !== 'open' || !o.words.give.some((y) => { const p = pairOf(y, o); return p !== null && p.includes(pair[0]) && p.includes(pair[1]); })) return false;
+      const first = o.to.includes(x) ? madeBy(o, c.s) : null;
+      return o.by === x || (first !== null && asksForIt(x, pair, first, c.s));
+    });
     const missing = pair.filter((x) => !agreed(x));
     if (missing.length === 0) { add(out, marries(pair, v, made, c)); return out; }
-    if (!pair.includes(v.by)) for (const x of missing) out.acts.push(proposal(v.by, x, pair, made, c));
+    if (!pair.includes(v.by)) for (const x of missing) if (x !== leaderOf(c.s) || v.by !== x) add(out, puts(proposal(v.by, x, pair, made, c), c, n));
   }
   return out;
 }
 function asksForIt(who: PersonId, pair: [PersonId, PersonId], made: Fact, s: S): boolean {
   return made.cause.some((id) => { const f = s.facts[id]; return f?.kind === 'asked' && f.by === who && [...(f.act?.give ?? []), ...(f.act?.want ?? [])].some((g) => g.that === 'marries' && pair.includes(g.who as PersonId)); });
 }
-function proposal(by: PersonId, to: PersonId, pair: [PersonId, PersonId], made: Fact, c: C): Out['acts'][number] {
-  const together = placeOf(by, c.s) === placeOf(to, c.s);
+function proposal(by: PersonId, to: PersonId, pair: [PersonId, PersonId], made: Fact, c: C): Act {
   return {
-    by, verb: 'ask', to: [to], venue: together ? 'table' : 'letter', at: placeOf(by, c.s) ?? seatOf(by, c.s), before: [], about: pair.find((x) => x !== to) ?? null, say: null, give: [],
+    by, verb: 'ask', to: [to], venue: 'table', at: placeOf(by, c.s) ?? seatOf(by, c.s), before: [], about: pair.find((x) => x !== to) ?? null, say: null, give: [],
     want: [{ that: 'marries', who: to, what: pair.find((x) => x !== to) ?? null }], until: null, cause: [made.id],
   };
 }
 function marries(pair: [PersonId, PersonId], v: Vow, made: Fact, c: C): Out {
   const out = nothing(c), [a, b] = pair, stays = (x: PersonId): Int => (headOf(x, c.s) ? 3 : holdsPlace(x, c.s) ? 2 : ofWeight(x, c.s) ? 1 : 0);
-  // Whoever has less to stay for moves. If it is the same for both, the one who was asked for does.
-  const moves = stays(a) > stays(b) ? b : a, home = c.mine.people[moves === a ? b : a]!.home, where = placeOf(moves === a ? b : a, c.s) ?? base(home);
+  // Whoever has nothing to stay for moves. Two who both hold something keep their two houses.
+  const moves = stays(a) > stays(b) ? b : a, home = c.mine.people[moves === a ? b : a]!.home, where = made.where ?? placeOf(v.by, c.s) ?? base(home);
   related(a, b, 'spouse', c);
   const kids = minors(c.mine.people[moves]!, c);
-  out.facts.push({ ...plain(c, where, [made.id]), kind: 'person.married', who: [a, b], act: v.words, data: null, seenBy: once([a, b, ...witnesses(where, [a, b], c.s)]) });
-  for (const x of [moves, ...kids]) add(out, movesTo(x, home, [made.id], c));
+  out.facts.push({ ...plain(c, where, [made.id]), kind: 'person.married', who: [a, b], act: v.words, data: null, seenBy: witnesses(where, [a, b], c.s) });
+  if (stays(moves) === 0) for (const x of [moves, ...kids]) add(out, movesTo(x, home, [made.id], c));
   return out;
 }
 
 // ------------------------------------------------------------------ bringing up
 
-/** Somebody promises that a child will live under another roof. */
+/** A child who lived under another roof is with a parent again, however they came there. */
+export function comesHome(f: Extract<Fact, { kind: 'came' }>, c: C): void {
+  const p = f.by && f.where ? c.mine.people[f.by] : undefined;
+  if (!p || base(p.home) === f.where || !p.kin.some((k) => k.as === 'foster' && base(c.mine.people[k.who]?.home ?? p.home) === base(p.home))) return;
+  const parent = p.kin.find((k) => k.as === 'parent' && alive(k.who, c.s) && base(c.mine.people[k.who]!.home) === f.where);
+  if (parent) p.home = c.mine.people[parent.who]!.home;
+}
+/** Somebody promises that a child will live under another roof, or that it goes back to where it came from. */
 export function fosters(v: Vow, made: Fact, c: C): Out {
   const out = nothing(c), t = now(c.s);
   for (const g of v.words.give) {
+    if (g.that === 'returns' && !g.not && isPerson(g.who) && isPlace(g.what) && c.mine.people[g.who] && base(c.mine.people[g.who]!.home) === seatOf(v.by, c.s)) { add(out, movesTo(g.who, base(g.what), [made.id], c)); continue; }
     if ((g.that !== 'stays' && g.that !== 'comes') || g.not || !isPerson(g.who)) continue;
     const child = c.mine.people[g.who], roof = isPerson(g.what) ? seatOf(g.what, c.s) : isPlace(g.what) ? base(g.what) : null, by = isPerson(g.what) ? g.what : v.to[0];
     if (!child || child.dead !== null || grown(child, t, 16) || !roof || base(child.home) === roof || !by || !alive(by, c.s)) continue;
@@ -100,11 +113,12 @@ export function yearBegins(c: C, n: Numbers): Out {
   const out = nothing(c), t = now(c.s), year = Math.floor(t / YEAR);
   for (const id in c.mine.people) {
     const p = c.mine.people[id as PersonId]!, age = ageOf(p, t), key = String(year);
-    if (p.dead !== null || p.id === leaderOf(c.s)) continue;
-    if (c.dice.chance(ILL.find(([upTo]) => age < upTo)![1], 'ill', id, key)) out.dues.push(due('body.ill', t + c.dice.int(1, 359, 'ill-day', id, key) * DAY + 8 * 60, p.id));
+    if (p.dead !== null) continue;
+    if (p.id !== leaderOf(c.s) && c.dice.chance(ILL.find(([upTo]) => age < upTo)![1], 'ill', id, key)) out.dues.push(due('body.ill', t + c.dice.int(1, 359, 'ill-day', id, key) * DAY + 8 * 60, p.id));
     const mate = p.sex === 'f' && age >= 18 && age < 42 ? spouseOf(p, c) : null;
-    if (!mate || c.mine.people[mate]!.home !== p.home || p.kin.filter((k) => k.as === 'child' && alive(k.who, c.s)).length >= CHILDREN) continue;
-    if (c.dice.chance(n.birthsPerMille, 'child', id, key)) out.dues.push(due('body.child', t + c.dice.int(1, 359, 'child-day', id, key) * DAY + 5 * 60, { mother: p.id, father: mate }));
+    if (!mate || p.kin.filter((k) => k.as === 'child' && alive(k.who, c.s)).length >= CHILDREN) continue;
+    // Two who keep two houses see each other now and then.
+    if (c.dice.chance(Math.floor(n.birthsPerMille / (base(c.mine.people[mate]!.home) === base(p.home) ? 1 : 3)), 'child', id, key)) out.dues.push(due('body.child', t + c.dice.int(1, 359, 'child-day', id, key) * DAY + 5 * 60, { mother: p.id, father: mate }));
   }
   for (const id in c.mine.people) { const day = seeks(c.mine.people[id as PersonId]!, String(year), c); if (day !== null) out.dues.push(due('life.asks', t + day * DAY + 17 * 60, id)); }
   prune(c);
@@ -115,20 +129,22 @@ export function yearBegins(c: C, n: Numbers): Out {
 function seeks(p: Person, year: string, c: C): Int | null {
   const age = ageOf(p, now(c.s));
   if (p.dead !== null || p.id === leaderOf(c.s) || age < 18 || age >= 45 || spouseOf(p, c) !== null || headOf(p.id, c.s) || p.kin.some((k) => k.as === 'parent' && headOf(k.who, c.s))) return null;
-  return c.dice.chance(250, 'seeks', p.id, year) ? c.dice.int(1, 359, 'seeks-day', p.id, year) : null;
+  return c.dice.chance(500, 'seeks', p.id, year) ? c.dice.int(1, 359, 'seeks-day', p.id, year) : null;
 }
-/** They ask somebody of their own place, or of one next to it, who is alone too. That person can say no. */
+/** They ask somebody of their own place, or of one within two days or so, who is alone too. That person can say no. */
 export function asksInMarriage(who: PersonId, c: C): Out {
   const out = nothing(c), p = c.mine.people[who], at = placeOf(who, c.s);
   if (!p || at === null || p.dead !== null) return out;
-  const near = new Set([at, ...c.s.slices.land.roads.flatMap((r) => (r.a === at ? [r.b] : r.b === at ? [r.a] : []))]), found: PersonId[] = [];
+  const next = (x: PlaceId): PlaceId[] => c.s.slices.land.roads.flatMap((r) => (r.a === x ? [r.b] : r.b === x ? [r.a] : [])), near = new Set([at, ...next(at), ...next(at).flatMap(next)]), found: PersonId[] = [];
   for (const id in c.mine.people) {
     const x = c.mine.people[id as PersonId]!, there = placeOf(x.id, c.s);
     if (x.sex !== p.sex && there !== null && near.has(there) && x.id !== leaderOf(c.s) && !headOf(x.id, c.s) && Math.abs(x.born - p.born) <= 12 * YEAR && mayMarry(who, x.id, c)) found.push(x.id);
   }
   if (found.length === 0) return out;
-  const to = c.dice.pick(found.sort(), 'asks', who, String(now(c.s))), here = placeOf(to, c.s) === at;
-  out.acts.push({ by: who, verb: 'offer', to: [to], venue: here ? 'table' : 'letter', at, before: [], about: null, say: null, give: [{ that: 'marries', who, what: to }], want: [{ that: 'marries', who: to, what: who }], until: null, cause: [] });
+  const asks = (to: PersonId): Act => ({ by: who, verb: 'offer', to: [to], venue: placeOf(to, c.s) === at ? 'table' : 'letter', at, before: [], about: null, say: null, give: [{ that: 'marries', who, what: to }], want: [{ that: 'marries', who: to, what: who }], until: null, cause: [] });
+  // They can tell who would have them, and ask one of these if there is one.
+  const likes = found.filter((x) => ['as-you-would', 'own-way', 'usual'].includes(c.ask.mind.decide(x, asks(x), c.s).does));
+  out.acts.push(asks(c.dice.pick((likes.length > 0 ? likes : found).sort(), 'asks', who, String(now(c.s)))));
   return out;
 }
 /** What was said three years ago and is settled, nobody points to any more. */
@@ -174,8 +190,10 @@ function nursed(who: PersonId, c: C): boolean {
   });
 }
 export function turns(who: PersonId, c: C): Out {
-  const out = nothing(c), at = placeOf(who, c.s) ?? base(personOf(who, c.s)?.home ?? 'l:nowhere');
+  const out = nothing(c), at = placeOf(who, c.s);
   if (!alive(who, c.s)) return out;
+  // Somebody carries them to where they were going.
+  if (at === null) return { ...out, dues: [due('body.turn', now(c.s) + 2 * DAY, { who })] };
   let began: Fact | null = null;
   for (const f of about(who, c.s)) if (f.kind === 'body.ill' && f.who[0] === who) { began = f; break; }
   if (nursed(who, c)) { out.facts.push({ ...plain(c, at, began ? [began.id] : []), kind: 'body.better', who: [who], data: null, seenBy: witnesses(at, [who], c.s) }); return out; }
@@ -187,16 +205,33 @@ export function grief(who: PersonId[], s: S): Charge[] {
   const on = once(who.flatMap((x) => [...(personOf(x, s)?.kin.map((k) => k.who) ?? []), ...postsOf(x, s).flatMap((p) => (p.givenBy ? [p.givenBy] : []))])).filter((x) => alive(x, s) && !who.includes(x));
   return [{ fn: 'R', size: 3, sign: -1, mode: 'pressed', on }, { fn: 'T', size: 2, sign: -1, mode: 'pressed', on }];
 }
-export function dies(who: PersonId[], of: 'age' | 'illness' | 'hunger', at: PlaceId | null, cause: FactId[], c: C): Out {
+export function dies(who: PersonId[], of: 'age' | 'illness' | 'hunger' | 'violence', at: PlaceId | null, cause: FactId[], c: C, by: PersonId | null = null): Out {
   const left = who.filter((x) => alive(x, c.s));
   if (left.length === 0) return nothing(c);
-  return { ...nothing(c), facts: [{ ...plain(c, at, cause), kind: 'person.died', who: left, data: { of }, charges: grief(left, c.s), seenBy: witnesses(at, [], c.s).filter((x) => !left.includes(x)) }] };
+  // On the road only those know who walk beside them.
+  const seenBy = at === null ? left.flatMap((x) => beside(x, c.s)) : witnesses(at, [], c.s);
+  return { ...nothing(c), facts: [{ ...plain(c, at, cause), kind: 'person.died', by, who: left, data: { of }, charges: grief(left, c.s), seenBy: once(seenBy).filter((x) => !left.includes(x)) }] };
 }
 /** The heir has the seat now. In that minute they live there, with whoever they live with. */
 export function takesTheSeat(who: PersonId, seat: PlaceId, cause: FactId, c: C): Out {
   const p = c.mine.people[who], out = nothing(c);
   if (!p) return out;
   const spouse = spouseOf(p, c);
+  if (!p.kin.some((k) => alive(k.who, c.s))) family(p, seat, c);
   for (const x of [who, ...(spouse && c.mine.people[spouse]!.home === p.home && !holdsPlace(spouse, c.s) ? [spouse] : []), ...minors(p, c)]) add(out, movesTo(x, seat, [cause], c));
   return out;
+}
+/** Nobody has heard of any family of theirs, and now that they rule it comes to light: somebody they live with, and a child or a brother or sister. */
+function family(p: Person, seat: PlaceId, c: C): void {
+  const years = ageOf(p, now(c.s)), key = `${p.id.slice(2)}-${now(c.s)}`, setting = settingOf(seat, null, c), roll = (low: Int, high: Int, what: string): Int => c.dice.int(low, Math.max(low, high), 'house-of', what, p.id);
+  if (years >= 22 && years < 60) {
+    const mate = makes({ id: `p:mate-${key}`, at: seat, people: p.people, age: roll(Math.max(20, years - 9), years + 3, 'mate'), setting, sex: p.sex === 'f' ? 'm' : 'f' }, c), mother = Math.max(20, p.sex === 'f' ? years : ageOf(mate, now(c.s)));
+    related(p.id, mate.id, 'spouse', c);
+    if (mother < 62) {
+      const child = makes({ id: `p:child-${key}`, at: seat, people: p.people, age: roll(Math.max(0, mother - 43), Math.min(mother, years, ageOf(mate, now(c.s))) - 19, 'child'), setting }, c);
+      for (const x of [p.id, mate.id]) related(x, child.id, 'child', c);
+      return;
+    }
+  }
+  related(p.id, makes({ id: `p:kin-${key}`, at: seat, people: p.people, age: roll(Math.max(16, years - 12), years - 1, 'kin'), setting }, c).id, 'sibling', c);
 }

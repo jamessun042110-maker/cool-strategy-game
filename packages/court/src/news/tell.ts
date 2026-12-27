@@ -1,5 +1,5 @@
 /** Telling: whatever one person says to another goes through here, so what they make of it and how sure the other can be is decided in one place. */
-import type { Fact, FactId, How, PersonId } from '@holds/contracts';
+import type { Fact, FactId, Heard, How, PersonId } from '@holds/contracts';
 import { type C, leaderOf, type Out, placeOf, seatOf } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
 import { gains, retold } from './gain.ts';
@@ -15,11 +15,13 @@ export function saw(c: C, n: Numbers, f: Fact): Out {
   }
   return { mine: c.mine, facts: [], dues: [], acts: [], told };
 }
+/** What somebody knew when they wrote it down. It stands in the letter, whatever becomes of them. */
+export type Written = Partial<Record<FactId, Pick<Heard, 'as' | 'how'>>>;
 /** One person tells others what they have heard, as they have heard it, and as they like to say it. Nobody can tell what they do not know. */
-export function tells(c: C, n: Numbers, from: PersonId, to: readonly PersonId[], facts: readonly FactId[], how?: How): Out {
+export function tells(c: C, n: Numbers, from: PersonId, to: readonly PersonId[], facts: readonly FactId[], how?: How, written: Written = {}): Out {
   const told: NonNullable<Out['told']> = [];
   for (const id of facts) {
-    const f = c.s.facts[id], known = f && lastHeard(from, id, c.s);
+    const f = c.s.facts[id], known = f && (written[id] ?? lastHeard(from, id, c.s));
     if (!f || !known) continue;
     const as = retold(from, f, known.as, known.how, c.s);
     for (const who of to) {

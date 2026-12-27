@@ -12,17 +12,21 @@ export type Phrase = (v: Seen, part: PhrasePart, value: Phrased, to?: readonly P
 export const phraser = (lines: readonly VoiceLine[]): Phrase => phraseWith(index(lines));
 
 export function phraseWith(lines: Lines): Phrase {
+  const part = parts(lines);
+  return (v, name, value, to) => part(eyes(v, to), name, value);
+}
+/** The same for anybody who knows whose eyes it is seen with. */
+export function parts(lines: Lines): (e: Eyes, part: PhrasePart, value: Phrased) => string {
   const w = words(lines);
   const aim = (x: Aim): string => w.say('phrase.aim.' + x);
-  return (v, part, value, to) => {
-    const e = eyes(v, to);
+  return (e, part, value) => {
     switch (part) {
       case 'to': case 'about': return w.name(value as Ref, e);
       case 'at': return w.at(value as PlaceId, e);
       case 'aim': return aim(value as Aim);
-      case 'by': return w.say('phrase.by', { when: w.time(value as Int, v.now) });
-      case 'day': return w.day(value as Int, v.now);
-      case 'until': return w.say('phrase.until', { when: typeof value === 'number' ? w.time(value, v.now) : w.goal(value as Goal, e) });
+      case 'by': return w.say('phrase.by', { when: w.time(value as Int, e.now) });
+      case 'day': return w.day(value as Int, e.now);
+      case 'until': return w.say('phrase.until', { when: typeof value === 'number' ? w.time(value, e.now) : w.goal(value as Goal, e) });
       case 'means': return means(w, value as Sentence['means'], e);
       case 'doNot': return not(w, value as Sentence['doNot'], e);
       case 'ifThen': {

@@ -1,11 +1,11 @@
 /** Who holds which post, who sits where, who keeps the door, and what they are paid. */
 import type { Act, Because, Fact, FactId, Minute, PersonId, PlaceId, Post, PostId, PowerId } from '@holds/contracts';
 import {
-  add, alive, base, type C, DAY, due, headOf, leaderOf, type Made, MONTH, nothing, now, once, type Out, ownPower, personOf, placeOf, plain, postsOf, powerOf, type S, seatOf,
+  add, alive, base, type C, DAY, due, headOf, holdsPlace, leaderOf, type Made, MONTH, nothing, now, once, type Out, ownPower, personOf, placeOf, plain, postsOf, powerOf, type S, seatOf, serves,
 } from '../look.ts';
 
 type Common = Omit<Extract<Made, { kind: 'post.given' }>, 'kind' | 'data'>;
-const isPost = (x: unknown): x is PostId => typeof x === 'string' && x.startsWith('j:');
+export const isPost = (x: unknown): x is PostId => typeof x === 'string' && x.startsWith('j:');
 export const jobOf = (id: PostId): string => id.slice(2, id.includes('@') ? id.indexOf('@') : undefined);
 /** "j:tollmaster@l:two-ovens" */
 export const placeIn = (id: PostId): PlaceId | null => (id.includes('@') ? (id.slice(id.indexOf('@') + 1) as PlaceId) : null);
@@ -21,7 +21,7 @@ export function gives(id: PostId, a: Act, who: PersonId, because: Because, faceT
   if (!isWarden(id)) {
     if (before && before !== who) add(out, loses(id, before, null, a.cause ?? [], c, common.seenBy));
     const post = (c.mine.posts[id] ??= blankPost(id, of ?? 'w:nobody', placeIn(id) ?? a.at));
-    Object.assign(post, { who, since: t, givenBy: a.by, handedOver: faceToFace ? t : null, unpaid: 0 } satisfies Partial<Post>);
+    Object.assign(post, { of: of ?? post.of, who, since: t, givenBy: a.by, handedOver: faceToFace ? t : null, unpaid: 0 } satisfies Partial<Post>);
   }
   out.facts.push({ ...common, kind: 'post.given', by: a.by, who: [who], act: a, because, charges: c.ask.mind.charge(a, c.s), data: { post: id, faceToFace } });
   // They go where their work is. Where they come from stays their home.
@@ -30,20 +30,30 @@ export function gives(id: PostId, a: Act, who: PersonId, because: Because, faceT
   doorIs(c);
   return out;
 }
-const goes = (who: PersonId, at: PlaceId, cause: FactId[]): Act => ({ by: who, verb: 'go', to: [], venue: 'road', at, before: [], about: null, say: null, give: [], want: [], until: null, cause });
+export const goes = (who: PersonId, at: PlaceId, cause: FactId[]): Act => ({ by: who, verb: 'go', to: [], venue: 'road', at, before: [], about: null, say: null, give: [], want: [], until: null, cause });
 /** Whoever has lost a post they held elsewhere goes home. */
 function home(who: PersonId, cause: FactId[], c: C): Act[] {
   const p = personOf(who, c.s), at = placeOf(who, c.s);
   return p && at !== null && at !== base(p.home) && alive(who, c.s) && postsOf(who, c.s).length === 0 && !headOf(who, c.s) ? [goes(who, base(p.home), cause)] : [];
 }
-/** Handing over face to face what was given by letter. */
-export const handsOver = (id: PostId, c: C): void => { const p = c.mine.posts[id]; if (p && p.handedOver === null) p.handedOver = now(c.s); };
+const TOGETHER: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['met', 'said', 'asked', 'answered', 'order.given', 'shown', 'named', 'vow.made']);
+/** A post given by letter is handed over when whoever holds it first stands before the ruler, or before a deputy of theirs. */
+export function handsOver(f: Fact, c: C): void {
+  if (!TOGETHER.has(f.kind) || f.act?.venue === 'letter') return;
+  const there = once([f.by, ...f.who]).filter((x): x is PersonId => x !== null);
+  if (there.length > 1) for (const id in c.mine.posts) {
+    const p = c.mine.posts[id as PostId]!;
+    if (p.handedOver === null && p.who && there.includes(p.who) && there.some((x) => x !== p.who && (headOf(x, c.s)?.id === p.of || postsOf(x, c.s).some((y) => y.of === p.of && y.job === 'governor')))) p.handedOver = f.at;
+  }
+}
 
-function loses(id: PostId, who: PersonId, judged: FactId | null, cause: FactId[], c: C, seen: readonly PersonId[]): Out {
+export function loses(id: PostId, who: PersonId, judged: FactId | null, cause: FactId[], c: C, seen: readonly PersonId[], goHome = true): Out {
+  if (c.mine.posts[id]?.who !== who) return nothing(c);
   const out = nothing(c), post = c.mine.posts[id];
-  if (post?.who === who) Object.assign(post, { who: null, since: now(c.s), givenBy: null, handedOver: null, unpaid: 0 } satisfies Partial<Post>);
+  if (post) empty(post, c);
   out.facts.push({ ...plain(c, placeOf(who, c.s), cause), kind: 'post.taken', who: [who], seenBy: once([who, ...seen]).filter((x) => alive(x, c.s)), data: { post: id, judged } });
-  out.acts.push(...home(who, cause, c));
+  if (goHome) out.acts.push(...home(who, cause, c));
+  doorIs(c);
   return out;
 }
 /** `judged` is what it rests on: a judgement named as the reason, or as what moved them to it. */
@@ -53,13 +63,30 @@ export function dismissed(a: Act, who: PersonId, common: Common, c: C): Out {
   for (const x of posts) {
     const post = c.mine.posts[x];
     if (post?.who !== who) continue;
-    Object.assign(post, { who: null, since: now(c.s), givenBy: null, handedOver: null, unpaid: 0 } satisfies Partial<Post>);
+    empty(post, c);
     out.facts.push({ ...common, kind: 'post.taken', data: { post: x, judged } });
   }
   if (out.facts.length > 0) out.acts.push(...home(who, a.cause ?? [], c));
   doorIs(c);
   return out;
 }
+/** Somebody has had enough: they give back whatever they hold for whoever asked, get up from the table, and go where they have a place. */
+export function quits(who: PersonId, by: PersonId, answered: Omit<Common, 'charges'>, c: C): Out {
+  const out = nothing(c), of = headOf(by, c.s)?.id ?? null, p = c.mine.people[who];
+  if (!p || headOf(who, c.s) || holdsPlace(who, c.s) || !serves(who, by, c.s)) return out;
+  for (const post of postsOf(who, c.s)) if (post.of === of || post.givenBy === by) {
+    empty(post, c);
+    out.facts.push({ ...answered, charges: [], kind: 'post.empty', data: { post: post.id } });
+  }
+  if (by === leaderOf(c.s)) c.mine.seats = c.mine.seats.map((x) => (x === who ? null : x));
+  const other = c.s.slices.mind.cards[who]?.elsewhere[0], place = other?.startsWith('w:') ? c.s.slices.rivals.powers[other as PowerId]?.seat : other as PlaceId | undefined, from = placeOf(who, c.s);
+  if (place && c.s.slices.land.places[place]) p.home = place;
+  out.facts.push({ ...answered, charges: [], kind: 'left-service', data: null });
+  if (from !== null && from !== base(p.home)) out.acts.push(goes(who, base(p.home), []));
+  doorIs(c);
+  return out;
+}
+const empty = (p: Post, c: C): void => { Object.assign(c.mine.posts[p.id]!, { who: null, since: now(c.s), givenBy: null, handedOver: null, unpaid: 0 } satisfies Partial<Post>); };
 /** Somebody is given another stool, or none. Whoever sat there gets theirs, or stands up. */
 export function moves(a: Act, who: PersonId, common: Common, c: C): Out {
   const n = /^j:seat-([1-7])$/.exec(a.about ?? ''), to = n ? Number(n[1]) - 1 : -1, seats = [...c.mine.seats], from = seats.indexOf(who), other = to >= 0 ? seats[to] ?? null : null;
@@ -122,7 +149,7 @@ export function emptied(dead: readonly PersonId[], f: Fact, c: C): Out {
   for (const id in c.mine.posts) {
     const p = c.mine.posts[id as PostId]!;
     if (!p.who || !dead.includes(p.who)) continue;
-    Object.assign(p, { who: null, since: now(c.s), givenBy: null, handedOver: null, unpaid: 0 } satisfies Partial<Post>);
+    empty(p, c);
     const at = p.at[0] ?? null;
     out.facts.push({ ...plain(c, at, [f.id]), kind: 'post.empty', data: { post: p.id }, seenBy: f.seenBy.filter((x) => alive(x, c.s) && placeOf(x, c.s) === at) });
   }
@@ -132,8 +159,10 @@ export function emptied(dead: readonly PersonId[], f: Fact, c: C): Out {
 }
 /** The place where somebody's work is: what they hold, their post, or their home. */
 export function stationOf(who: PersonId, s: S): PlaceId {
-  const post = postsOf(who, s).filter((p) => p.job !== 'warden')[0]?.at[0];
+  const posts = postsOf(who, s).filter((p) => p.job !== 'warden').flatMap((p) => p.at.slice(0, 1)), home = seatOf(who, s), post = posts.find((x) => base(x) !== home) ?? posts[0];
   for (const id in s.slices.land.places) if (s.slices.land.places[id as PlaceId]!.holder === who) return id as PlaceId;
   return base(post ?? headOf(who, s)?.seat ?? personOf(who, s)?.home ?? 'l:nowhere');
 }
-export const freePosts = (of: PowerId, s: S): PostId[] => Object.values(s.slices.court.posts).filter((p) => p.of === of && p.who === null).map((p) => p.id).sort();
+/** A governor's post at a place that no longer answers to them is nobody's to give. */
+export const freePosts = (of: PowerId, s: S): PostId[] =>
+  Object.values(s.slices.court.posts).filter((p) => p.of === of && p.who === null && (p.job !== 'governor' || p.at.some((x) => s.slices.land.places[base(x)]?.answersTo === of))).map((p) => p.id).sort();

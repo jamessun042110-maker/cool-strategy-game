@@ -1,5 +1,5 @@
 /** What Court's tests need: whole reigns with somebody who watches every word that passes, and short words for playing by hand. */
-import type { Act, Decision, Fact, FactId, Form, Heard, Kernel, Kit, Make, Minute, PersonId, PlaceId, State, Verb, View } from '@holds/contracts';
+import type { Act, Decision, Fact, FactId, Form, Heard, Kernel, Kit, Make, Minute, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { stubs } from '@holds/stubs';
 import { diceOf, PARTS, whole, type More } from '@holds/whole';
@@ -41,6 +41,7 @@ const happening: Make<'war'> = (kit) => {
   return { api, system: { ...system, due: (d, c) => (d.what === 'test.happens' ? { mine: c.mine, facts: [d.data as never], dues: [], acts: [] } : usual(d, c)) } };
 };
 export const stubbed = (more: More['instead'] = {}): Kernel => whole(content, PARTS, { watched: true, instead: { court: real, war: happening, ...more } });
+export const PLAINLY: Sentence = { aim: 'promise', about: null, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
 export const SETUP = { first: false, lastNight: [], rivals: 0 } as const;
 
 export class Reign {
@@ -64,7 +65,8 @@ export class Reign {
   do(verb: Verb, more: Partial<Act> = {}, fits: (f: Form) => boolean = () => true): Fact[] {
     const f = this.form(verb, (x) => fits(x) && (more.to ?? []).every((p) => x.to.includes(p)) && (more.at === undefined || x.at === more.at) && (more.venue === undefined || x.venue === more.venue)
       && (more.about === undefined || more.about === null || x.about.includes(more.about)));
-    return this.play({ by: YOU, verb, to: [], venue: f.venue, at: f.at, before: [], about: null, say: null, give: [], want: [], until: null, ...more });
+    // Some words carry a reason and a day if one likes. Without either they are said plainly.
+    return this.play({ by: YOU, verb, to: [], venue: f.venue, at: f.at, before: [], about: null, say: f.aims[0] === 'promise' ? PLAINLY : null, give: [], want: [], until: null, ...more });
   }
   /** Lets time run until this minute, whoever comes. */
   until(minute: Minute): Fact[] {

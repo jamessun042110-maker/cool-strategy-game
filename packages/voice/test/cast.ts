@@ -44,7 +44,7 @@ export function world(...facts: Fact[]): State {
       court: { leader: 'p:you', people: Object.fromEntries(PEOPLE.map((p) => [p[0], person(p)])), posts: { 'j:steward@l:eel-weir': { job: 'steward' } }, vows: {}, heard: {} },
       mind: { cards: {}, silences: {}, stances: {}, inner: {} },
       land: { places: { 'l:eel-weir': { name: 'Eel Weir' }, 'l:cold-kitchen': { name: 'Cold Kitchen' } }, roads: [] },
-      rivals: { powers: { 'w:you': { name: 'Eel Weir' }, 'w:long-table': { name: 'Long Table' } } }, war: { bands: {} }, voice: { said: [] },
+      rivals: { powers: { 'w:you': { name: 'Eel Weir' }, 'w:long-table': { name: 'Long Table' } } }, war: { bands: {} }, affairs: { meeting: null }, voice: { said: [] },
     },
   };
   return s as unknown as State;
@@ -57,7 +57,7 @@ export const reason = (kind: Reason['kind'], line: string, of: FactId | null = n
 
 export function kit(lines: VoiceLine[], load: Partial<Record<PersonId, Int>> = {}): Kit {
   const ask = {
-    mind: { manner: (who: PersonId, venue: Venue, s: State) => manner(s.slices.court.people[who]?.code ?? 'LSI-NCDH', venue, load[who] ?? 0) },
+    mind: { manner: (who: PersonId, venue: Venue, s: State) => manner(s.slices.court.people[who]?.code ?? 'LSI-NCDH', venue, load[who] ?? 0), room: (who: PersonId[]) => ({ heat: 0, closure: who.length > 5 ? 3 : 1, hearing: 0 }) },
     court: { knows: (who: PersonId, id: FactId, s: State): Heard | null => s.slices.court.heard[who]?.find((h) => h.fact === id) ?? null },
   } as unknown as Services;
   return { ask, content: { lines } as unknown as Content, tune: () => 0 };

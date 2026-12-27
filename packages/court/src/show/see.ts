@@ -1,11 +1,12 @@
 /** What one person can see of all this: themselves, who sits round the map, whom they know and where they think these people are, what was sworn, and names. */
-import type { Claim, KnownPerson, Minute, PersonId, PlaceId, Ref, View, Vow } from '@holds/contracts';
-import { about, base, byId, type C, isPlace, leaderOf, now, placeOf, type S, seatOf, weighty, YEAR } from '../look.ts';
-import { lastHeard } from '../news/heard.ts';
+import type { Claim, Fact, KnownPerson, PersonId, PlaceId, PostId, Ref, View, Vow } from '@holds/contracts';
+import { about, base, byId, type C, isPlace, leaderOf, now, placeOf, present, type S, seatOf, weighty, YEAR } from '../look.ts';
+import { forgot, lastHeard, mourns } from '../news/heard.ts';
 import { outNow, ridersOf } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
 import { madeBy } from '../say/vows.ts';
 import { face } from './face.ts';
+import { mindOf, speaksOf } from './known.ts';
 
 /** They have stood before each other, or live in one house. */
 const MEETS = new Set(['met', 'said', 'asked', 'answered', 'order.given', 'vow.made', 'post.given', 'shown', 'named']);
@@ -19,8 +20,8 @@ export function hasMet(who: PersonId, other: PersonId, s: S): boolean {
 }
 /** Where somebody thinks another person is: what they see, else the last they heard of it with whoever said so, else at home. */
 function whereabouts(who: PersonId, other: PersonId, s: S): Claim<PlaceId> {
-  const t = now(s), here = placeOf(who, s), there = placeOf(other, s);
-  if (here !== null && there === here) return { value: here, saidBy: null, asOf: t, how: 'saw' };
+  const t = now(s), here = placeOf(who, s);
+  if (here !== null && s.slices.court.people[other]?.dead === null && placeOf(other, s) === here) return { value: here, saidBy: null, asOf: t, how: 'saw' };
   let looked = 0;
   for (const f of about(other, s)) {
     if (++looked > 40) break;
@@ -43,35 +44,77 @@ function claimed(v: Vow, who: PersonId, s: S): Claim<Vow['state']> {
   }
   return { value: 'open', saidBy: null, asOf: now(s), how: 'saw' };
 }
+/** Somebody who gave their word by letter knows it. Whoever it was given to knows it once the letter is there. A word of long ago is known. */
+const knowsOf = (m: Fact | null, who: PersonId, s: S, keep: number): boolean => m === null || m.kind !== 'vow.made' || m.at < 0 || m.seenBy.includes(who) || lastHeard(who, m.id, s) !== null || forgot(who, m.at, s, keep);
 
+/** The line that is nothing but the name of whatever it is about. */
+const THING = 'thing.band.arrived';
+/** What somebody could wish to have built, open or watched, before anything has happened there. */
+const SPOTS: readonly string[] = ['gate', 'wall', 'granary', 'bridge', 'bank', 'store', 'market'];
 export function see(who: PersonId, c: C, n: Numbers): Partial<Pick<View, 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders'>> {
-  const s = c.s, t = now(s), me = who === leaderOf(s), here = placeOf(who, s), roof = seatOf(who, s), seen = (x: PersonId): KnownPerson['who'] => face(x, who, 'hall', s, c.ask, c.content);
-  const text = (key: string, at: Minute = t): string => c.ask.voice.text({ at, who: null, key, slots: {}, fact: null, because: null }, s);
+  const s = c.s, t = now(s), me = who === leaderOf(s), here = placeOf(who, s), roof = seatOf(who, s), talk = me ? s.slices.affairs.meeting : null;
+  const seen = (x: PersonId): KnownPerson['who'] => face(x, who, talk?.who.includes(x) ? talk.venue : 'hall', s, c.ask, c.content);
+  const text = (key: string, slots: Record<string, string> = {}, fact: Fact['id'] | null = null): string => c.ask.voice.text({ at: t, who: null, key, slots, fact, because: null }, s);
   const weight = weighty(s), { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>(), said = new Map<string, string>();
-  for (const id in posts) { const p = posts[id as `j:${string}`]!; if (p.who && !job.has(p.who)) job.set(p.who, p.job); }
+  for (const id in posts) { const p = posts[id as PostId]!; if (p.who && !job.has(p.who)) job.set(p.who, p.job); }
   /** The same words for the same key, so they are looked up once. */
   const words = (key: string): string => { let x = said.get(key); if (x === undefined) said.set(key, x = text(key)); return x; };
   for (const id in people) {
     const p = people[id as PersonId]!;
     names[p.id] = p.name;
-    if (p.dead !== null || p.id === who || !(base(p.home) === roof || placeOf(p.id, s) === here || weight.has(p.id))) continue;
-    known.push({ who: seen(p.id), at: whereabouts(who, p.id, s), post: job.has(p.id) ? words(`post.${job.get(p.id)!}`) : null, heard: [] });
+    if (p.id === who) continue;
+    // The dead of the last year stay, without a place. Whoever has not heard of it yet still thinks of them as they were.
+    const gone = mourns(who, p.id, s, n.keepHeard);
+    if (gone ? t - p.dead! >= YEAR : !(base(p.home) === roof || weight.has(p.id) || (p.dead === null ? placeOf(p.id, s) === here : counted(p.id, s)))) continue;
+    const post = job.get(p.id) ?? (p.dead === null || gone ? null : servedAs(p.id, s));
+    known.push({ who: seen(p.id), at: gone ? null : whereabouts(who, p.id, s), post: gone || !post ? null : words(`post.${post}`), heard: [] });
   }
   const { places } = s.slices.land, { powers } = s.slices.rivals, { bands } = s.slices.war;
   for (const id in places) names[id as PlaceId] = places[id as PlaceId]!.name;
   for (const id in powers) names[id as `w:${string}`] = powers[id as `w:${string}`]!.name;
   for (const id in bands) names[id as `b:${string}`] = people[bands[id as `b:${string}`]!.captain]?.name ?? id;
-  for (const id in s.slices.affairs.spots) if (id.includes('/')) names[id as PlaceId] = text(`phrase.spot-name.${id.slice(id.indexOf('/') + 1)}`);
-  for (const id in posts) names[id as `j:${string}`] = words(`post.${posts[id as `j:${string}`]!.job}`);
-  for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = text(`post.seat-${i}`);
-  for (const h of c.mine.heard[who] ?? []) names[h.fact] = words(`tell.${s.facts[h.fact]?.kind ?? 'old'}`);
-  for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = text(`phrase.name.${stock}`);
+  const spot = (at: PlaceId): void => { names[at] = words(`phrase.spot-name.${at.slice(at.indexOf('/') + 1)}`); };
+  if (me) for (const id in places) for (const x of SPOTS) spot(`${id as PlaceId}/${x}`);
+  for (const id in s.slices.affairs.spots) if (id.includes('/')) spot(id as PlaceId);
+  for (const id in posts) names[id as PostId] = words(`post.${posts[id as PostId]!.job}`).replace(/^The /, 'the ');
+  for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = words(`post.seat-${i}`);
+  for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = words(`phrase.name.${stock}`);
+  if (s.slices.war.field) for (const x of ['left', 'middle', 'right', 'reserve'] as const) names[`x:${x}`] = words(`phrase.name.x:${x}`);
+
+  const vows = Object.values(c.mine.vows).flatMap((v) => {
+    if (!(v.by === who || v.to.includes(who) || v.heard.includes(who))) return [];
+    const first = madeBy(v, s);
+    return (v.state === 'open' || t - (v.due ?? first?.at ?? 0) < YEAR) && knowsOf(first, who, s, n.keepHeard) ? [v] : [];
+  }).sort(byId);
+  /** What people call a thing that has happened, in the middle of a sentence. Something nobody has words for goes by whom or where it is about. */
+  const small = (x: string): string => x.replace(/^(?:The|What|You|Your|Those|A) /, (w) => w.toLowerCase());
+  const called = (f: Fact): string => (text(`thing.${f.kind}`, {}, f.id).startsWith('(') ? names[f.who.find((p) => p !== who) ?? f.by ?? f.where ?? who] ?? words(`tell.${f.kind}`) : small(text(THING, { thing: f.id })));
+  if (me) {
+    const spoken = here === null && !talk ? [] : speaksOf(who, mindOf(who, talk?.who ?? present(here ?? roof, s), c, n), s);
+    for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) { const f = s.facts[id]; if (f && names[id] === undefined && lastHeard(who, id, s)) names[id] = called(f); }
+  }
+  for (const v of vows) names[v.id] = small(text(THING, { thing: v.id }));
+  if (me) {
+    const wishes = { now: t, names, people: known, places: [], powers: [] };
+    for (const a of Object.values(s.slices.affairs.open)) if (a.kind === 'undertaking' && a.of === who) names[a.id] = c.ask.voice.phrase(wishes, 'want', a.wish);
+  }
   const back = outNow(who, s);
   return {
     me: seen(who),
     table: me ? c.mine.seats.map((x) => (x && placeOf(x, s) === here && here !== null && (t >= YEAR || hasMet(who, x, s)) ? seen(x) : null)) : [null, null, null, null, null, null, null],
     people: known, names, riders: { free: Math.max(0, ridersOf(who, s, n) - back.length), back },
-    vows: Object.values(c.mine.vows).filter((v) => (v.by === who || v.to.includes(who) || v.heard.includes(who)) && (v.state === 'open' || t - (v.due ?? madeBy(v, s)?.at ?? 0) < YEAR)).sort(byId)
-      .map((v) => { const state = claimed(v, who, s); return { vow: { ...v, state: state.value }, state, text: text(`vow.${v.kind}`) }; }),
+    vows: vows.map((v) => { const { state: _hidden, ...vow } = v; return { vow, state: claimed(v, who, s), text: names[v.id]! }; }),
   };
+}
+/** The last things heard that have a name of their own, also if nobody would bring them up. */
+const RECENT = 40;
+/** What work the dead had, as far as somebody knows who has not heard that they are dead. */
+function servedAs(dead: PersonId, s: S): string | null {
+  for (const f of about(dead, s)) if (f.kind === 'post.empty' && f.who.includes(dead)) return s.slices.court.posts[f.data.post]?.job ?? null;
+  return null;
+}
+/** Somebody who had work, ruled or did things that people heard of. Children and the like were never known here, and nobody learns by a gap that they are dead. */
+function counted(dead: PersonId, s: S): boolean {
+  for (const f of about(dead, s)) if (f.kind === 'post.empty' || f.kind === 'ruler.named' || (f.by === dead && f.act !== null)) return true;
+  return false;
 }

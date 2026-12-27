@@ -1,15 +1,15 @@
 [
   {"key":"caption.turning-back.flat","text":"THE SPEARS WENT BACK UP INTO THE RAFTERS.","when":{},"slots":[]},
-  {"key":"caption.turning-back.flat","text":"{a}'S OXEN KNEW THE WAY.","when":{},"slots":["a"]},
+  {"key":"caption.turning-back.flat","text":"{a} COUNTED THE BREAD THAT WAS LEFT.","when":{},"slots":["a"]},
   {"key":"caption.turning-back.flat","text":"BOTH SIDES COULD HEAR THE OTHER PACKING.","when":{"did":"field.none"},"slots":[]},
   {"key":"caption.turning-back.flat","text":"{a} HAD THE TENT PEGS COUNTED.","when":{"did":"field.refused"},"slots":["a"]},
   {"key":"caption.turning-back.flat.gone-home","text":"THE MEN TOOK THE FIELD PATHS AND NOT THE ROAD.","when":{},"slots":[]},
   {"key":"caption.turning-back.flat.nobody-marched","text":"THE WAR STOPPED. NOBODY CAN NAME THE DAY.","when":{},"slots":[]},
   {"key":"caption.turning-back.flat.head-gone","text":"THEY STOOD ABOUT, AND THEN SOMEBODY YOKED THE OXEN.","when":{},"slots":[]},
-  {"key":"caption.turning-back.fond","text":"{a} BROUGHT THE BANDAGES HOME STILL ROLLED.","when":{},"slots":["a"]},
+  {"key":"caption.turning-back.fond","text":"{a} BROUGHT THE BANDAGES HOME STILL ROLLED.","when":{"did":"field.none"},"slots":["a"]},
   {"key":"caption.turning-back.fond","text":"{a} LET THEM SHOUT AND GOT THE CARTS AWAY.","when":{"did":"field.refused"},"slots":["a"]},
-  {"key":"caption.turning-back.fond.spring","text":"{a} WAS HOME BEFORE THE BEANS WERE IN.","when":{},"slots":["a"]},
-  {"key":"caption.turning-back.sour","text":"{a} CAME BACK BY THE LANE BEHIND THE HOUSES.","when":{},"slots":["a"]},
+  {"key":"caption.turning-back.fond","text":"{a} CARRIED THE BORROWED SPEARS BACK.","when":{},"slots":["a"]},
+  {"key":"caption.turning-back.sour.gone-home","text":"{a} CAME BACK BY THE LANE BEHIND THE HOUSES.","when":{},"slots":["a"]},
   {"key":"caption.turning-back.sour","text":"THE OTHER SIDE ATE AT {a}'S FIRES.","when":{"did":"field.refused"},"slots":["a"]},
-  {"key":"caption.turning-back.sour","text":"NOBODY ASKED {a} WHAT IT HAD BEEN FOR.","when":{"did":"war.over"},"slots":["a"]}
+  {"key":"caption.turning-back.sour","text":"THE HOUSES WERE NOT GIVEN THEIR FLOUR BACK.","when":{},"slots":[]}
 ]

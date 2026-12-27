@@ -3,9 +3,9 @@
  * last one, and whoever speaks for the place hears it first and says it on, so each line in `heard` names who said it.
  */
 import type { Fact, FactId, FactKind, Json, PersonId, PlaceId } from '@holds/contracts';
-import { add, base, byId, type C, DAY, due, headOf, holdsPlace, isPlace, leaderOf, nothing, now, ofWeight, once, type Out, present, type S } from '../look.ts';
+import { about, add, base, byId, type C, DAY, due, headOf, holdsPlace, isPlace, leaderOf, nothing, now, ofWeight, once, type Out, placeOf, powerOf, present, type S, seatOf, shut, YEAR } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
-import { isAnother, lastHeard } from './heard.ts';
+import { couldBring, isAnother, lastHeard } from './heard.ts';
 import { ears, tells } from './tell.ts';
 
 /** Everybody in the country speaks of these sooner or later. */
@@ -15,7 +15,7 @@ const FAR: ReadonlySet<FactKind> = new Set<FactKind>([
 /** And of these only a few days round. */
 const NEAR: ReadonlySet<FactKind> = new Set<FactKind>([
   'raid.done', 'siege.set', 'gate.opened', 'starved', 'fire', 'field.refused', 'field.none', 'person.died', 'person.married', 'person.fostered', 'post.given', 'post.taken',
-  'vow.broken', 'judged', 'person.born', 'shared', 'work.done', 'left-service',
+  'vow.broken', 'judged', 'person.born', 'shared', 'work.done', 'left-service', 'post.empty', 'place.split', 'band.arrived', 'band.left', 'waited',
 ]);
 
 /** Something said between two people is nobody's talk. What a hall full of people has heard is. */
@@ -23,6 +23,11 @@ function isTalk(f: Fact, s: S): 'far' | 'near' | null {
   if (f.kind === 'person.died') return f.who.some((x) => headOf(x, s) || holdsPlace(x, s)) ? 'far' : f.who.some((x) => ofWeight(x, s)) ? 'near' : null;
   if (FAR.has(f.kind)) return 'far';
   if (!NEAR.has(f.kind)) return null;
+  // Men who only spend the night somewhere on a long march are no news.
+  if (f.kind === 'band.arrived') return f.by !== null && placeOf(f.by, s) === (f.where && base(f.where)) ? 'near' : null;
+  if (f.kind === 'band.left') { for (const x of about(f.by, s)) { if (x.at < f.at) break; if (x.kind === 'band.arrived' && x.by === f.by) return null; } return 'near'; }
+  // A ruler who sits in the market for a morning, or somebody who does it for them, is worth a word next door.
+  if (f.kind === 'waited') { const at = f.where && s.slices.land.places[base(f.where)]?.answersTo; return at && f.by && powerOf(f.by, s) === at && (headOf(f.by, s) || seatOf(f.by, s) !== base(f.where!)) ? 'near' : null; }
   if (f.kind === 'vow.broken' || f.kind === 'judged' || f.kind === 'shared') return f.act?.venue === 'hall' || f.seenBy.length >= 4 ? 'near' : null;
   if (f.kind === 'person.born' || f.kind === 'person.married' || f.kind === 'person.fostered') return [...f.who, f.by].some((x) => x !== null && ofWeight(x, s)) ? 'near' : null;
   return 'near';
@@ -34,12 +39,20 @@ const leg = (l: Leg): Json => ({ ...l });
 export function setsOff(f: Fact, c: C, n: Numbers): Out {
   const out = nothing(c), wide = isTalk(f, c.s), here = f.where && base(f.where);
   if (!wide || !here || !c.s.slices.land.places[here]) return out;
-  for (const p of Object.values(c.s.slices.land.places).sort(byId)) {
-    const way = p.id === here ? null : c.ask.land.travel(here, p.id, 'foot', now(c.s), c.s);
-    if (!way || (wide === 'near' && way.minutes > n.talkNear * DAY)) continue;
-    out.dues.push(due('arrive.talk', now(c.s) + way.minutes + way.via.length * n.talkRest * DAY, leg({ fact: f.id, at: p.id, from: way.via.at(-1) ?? here, tries: 0 })));
-  }
+  for (const p of Object.values(c.s.slices.land.places).sort(byId)) if (p.id !== here) out.dues.push(...leaves({ fact: f.id, at: p.id, from: here, tries: 0 }, here, wide, c, n));
   return out;
+}
+/** Where snow lies on every road, or tents stand round the town, it waits and tries again, for up to a year. */
+function leaves(l: Leg, here: PlaceId, wide: 'far' | 'near', c: C, n: Numbers): Out['dues'] {
+  const t = now(c.s), way = shut(here, c.s) ? null : c.ask.land.travel(here, l.at, 'foot', t, c.s);
+  if (!way) return l.tries < YEAR / (LATER * n.talkAgain * DAY) ? [due('arrive.later', t + LATER * n.talkAgain * DAY, leg({ ...l, tries: l.tries + 1 }))] : [];
+  if (wide === 'near' && way.minutes > n.talkNear * DAY) return [];
+  return [due('arrive.talk', t + way.minutes + way.via.length * n.talkRest * DAY, leg({ ...l, from: way.via.at(-1) ?? here, tries: 0 }))];
+}
+const LATER = 3;
+export function later(l: Leg, c: C, n: Numbers): Out {
+  const f = c.s.facts[l.fact], here = f?.where && base(f.where);
+  return f && here ? { ...nothing(c), dues: leaves(l, here, FAR.has(f.kind) || f.kind === 'person.died' ? 'far' : 'near', c, n) } : nothing(c);
 }
 
 /** Whoever says it on in a place: its voice, its holder, or anybody of weight who knows it, the surest first. The leader never does, because nobody else says what the leader says. */
@@ -59,12 +72,11 @@ export function arrives(l: Leg, c: C, n: Numbers): Out {
   if (!f || !c.s.slices.land.places[l.at]) return nothing(c);
   if (shut(l.at, c.s)) return waits(l, c, n);
   // If nobody with a name was at the last stop, the one before that still counts, and in the end whoever was there when it happened.
-  const wasThere = [f.by, ...f.seenBy].find((x): x is PersonId => { const h = x && x !== leaderOf(c.s) ? lastHeard(x, f.id, c.s) : null; return !!h && h.at <= f.at; });
+  const wasThere = [f.by, ...f.seenBy].find((x): x is PersonId => { const h = x && x !== leaderOf(c.s) ? lastHeard(x, f.id, c.s) : null; return !!h && h.at <= f.at && couldBring(x, f.id, l.at, c); });
   const from = teller(l.from, f.id, c.s) ?? (f.where ? teller(base(f.where), f.id, c.s) : null) ?? wasThere ?? null;
   return from ? goesRound(from, l, f, c, n) : nothing(c);
 }
-/** Nothing gets through a ring of tents. It waits outside until they have gone. */
-const shut = (at: PlaceId, s: S): boolean => s.slices.war.sieges.some((x) => base(x.at) === at);
+/** It waits outside until the tents have gone. */
 const waits = (l: Leg, c: C, n: Numbers, what = 'arrive.talk'): Out => ({ ...nothing(c), dues: [due(what, now(c.s) + n.talkAgain * DAY, leg(l))] });
 function goesRound(from: PersonId, l: Leg, f: Fact, c: C, n: Numbers): Out {
   const [first, ...others] = listeners(l.at, f, c);

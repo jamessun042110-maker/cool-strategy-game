@@ -1,134 +1,149 @@
 /** What somebody could say now, to whom, and why not. */
-import type { Aim, FactId, Form, Goal, Minute, PersonId, PlaceId, PostId, PowerId, Ref, Venue } from '@holds/contracts';
-import { alive, base, byId, type C, goal, headOf, holdsPlace, leaderOf, now, once, ownPower, personOf, placeOf, powerOf, present, some, weighty, YEAR } from '../look.ts';
-import { believedAt, leavesAt } from '../news/riders.ts';
+import type { Aim, Form, Goal, Line, Minute, PersonId, PlaceId, PostId, PowerId, Ref, Venue } from '@holds/contracts';
+import { alive, base, byId, type C, DAY, goal, headOf, leaderOf, now, once, ownPower, personOf, placeOf, postsOf, powerOf, present, some, weighty, YEAR } from '../look.ts';
+import { believedAt, leavesAt, leavingFor, wayFor } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
 import { freePosts, postAt } from '../say/posts.ts';
+import { isAdult, mindOf, tradeOf } from './known.ts';
 
 const AIMS: readonly Aim[] = [
   'hold', 'open', 'guard', 'find-out', 'count', 'bring', 'feed', 'collect', 'spend', 'build', 'win-over', 'settle', 'marry', 'promise', 'govern', 'send-word', 'take', 'raid', 'burn',
   'chase', 'escort', 'cross', 'come-back', 'leave', 'wake-me', 'keep-from-me', 'decide-yourself',
 ];
 const PARTS: Form['parts'] = ['aim', 'about', 'at', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why'];
-const form = (f: Pick<Form, 'verb' | 'at' | 'venue'> & Partial<Form>): Form => ({ to: [], about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], ...f });
 const NOTS: NonNullable<Form['nots']> = (['burn', 'promise', 'cross', 'take', 'chase', 'open'] as const).map((aim) => ({ aim, about: null }));
-/** What somebody could bring up: the last things they have heard of. */
-const SPOKEN = 12;
+type Shape = Pick<Form, 'verb' | 'at' | 'venue'> & Partial<Form>;
+const form = (f: Shape): Form => ({ to: [], about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], ...f });
+/** So many undertakings can run at once. */
+const BEGUN = 3;
 
 export function forms(who: PersonId, c: C, n: Numbers): Form[] {
   const s = c.s, t = now(s), here = placeOf(who, s), leader = who === leaderOf(s), own = headOf(who, s) ?? (leader ? ownPower(s) : null);
   // Between two places a leader still has whoever rides along, and a rider.
   const talk = leader ? s.slices.affairs.meeting : null, spot: PlaceId | null = talk?.at ?? here;
   if ((!leader && !own) || spot === null || (leader && s.slices.chronicle.end)) return [];
-  const room = present(base(spot), s).filter((p) => p !== who), near = talk ? talk.who.filter((p) => p !== who) : room, venue: Venue = talk?.venue ?? 'table';
-  const weight = weighty(s), whose = new Map<PersonId, PowerId | null>(), isMine = (p: PersonId): boolean => { if (!whose.has(p)) whose.set(p, powerOf(p, s)); return own !== null && whose.get(p) === own.id; }, mine = near.filter(isMine), guests = near.filter((p) => !mine.includes(p));
-  const others = (to: readonly PersonId[]): PersonId[] => (talk ? talk.who.filter((p) => !to.includes(p) && p !== who) : []), hall = talk ? near : room.filter((p) => weight.has(p));
+  const room = present(base(spot), s).filter((p) => p !== who), near = talk ? talk.who.filter((p) => p !== who) : room, venue: Venue = talk?.venue ?? 'table', weight = weighty(s), mind = mindOf(who, room, c, n);
+  const whose = new Map<PersonId, PowerId | null>(), isMine = (p: PersonId): boolean => { if (!whose.has(p)) whose.set(p, powerOf(p, s)); return own !== null && whose.get(p) === own.id; };
+  const mine = near.filter(isMine), guests = near.filter((p) => !mine.includes(p)), rulers = guests.filter((p) => headOf(p, s)), held = near.filter((p) => s.slices.war.taken[p]?.by === own?.id);
+  /** Everybody in the talk hears it, and whoever is spoken to is taken out when it is said. */
+  const others = (to: readonly PersonId[]): PersonId[] => (!talk ? [] : to.length === 1 ? near.filter((p) => p !== to[0]) : near), hall = talk ? near : room.filter((p) => weight.has(p)), aloud: Venue = talk ? venue : 'hall';
 
-  const { places } = s.slices.land, { powers } = s.slices.rivals, all = Object.values(places).sort(byId), stock = (own && places[own.seat]?.stock) ?? { grain: 0, silver: 0, hands: 0 };
-  const facts = once((c.mine.heard[who] ?? []).slice(-3 * SPOKEN).reverse().map((h) => h.fact)).slice(0, SPOKEN);
-  const spots = (Object.keys(s.slices.affairs.spots) as PlaceId[]).filter((x) => x.includes('/') && base(x) === base(spot)).sort();
-  const people = (Object.keys(c.mine.people) as PersonId[]).filter((p) => p !== who && alive(p, s) && (weight.has(p) || base(personOf(p, s)!.home) === base(spot)));
-  const states = (Object.keys(powers) as PowerId[]).sort().filter((w) => w !== own?.id), about: Ref[] = [...all.map((p) => p.id), ...spots, ...people, ...states, 's:grain', 's:silver', 's:hands', ...facts];
+  const { places } = s.slices.land, { powers } = s.slices.rivals, all = Object.values(places).sort(byId).map((p) => p.id), stock = (own && places[own.seat]?.stock) ?? { grain: 0, silver: 0, hands: 0 };
+  const { facts } = mind, spots = (Object.keys(s.slices.affairs.spots) as PlaceId[]).filter((x) => x.includes('/') && base(x) === base(spot)).sort();
+  /** Whoever counts for something, whoever lives here, and the grown children of those who hold a place or rule, because somebody may want to marry them. */
+  const wed = once([...weight, who].flatMap((p) => (p === who || headOf(p, s) || all.some((x) => places[x]!.holder === p) ? personOf(p, s)?.kin.filter((k) => k.as === 'child' || k.as === 'sibling' || p === who).map((k) => k.who) ?? [] : [])));
+  const people = (Object.keys(c.mine.people) as PersonId[]).filter((p) => p !== who && !mind.gone(p) && (weight.has(p) || base(personOf(p, s)!.home) === base(spot) || (wed.includes(p) && isAdult(p, s))));
+  const states = (Object.keys(powers) as PowerId[]).sort().filter((w) => w !== own?.id), begun = leader ? Object.values(s.slices.affairs.open).filter((a) => a.kind === 'undertaking' && a.of === who).map((a) => a.id).sort() : [];
+  const about: Ref[] = [...all, ...spots, ...people, ...states, 's:grain', 's:silver', 's:hands', ...begun, ...facts];
   const bands = own ? Object.values(s.slices.war.bands).filter((b) => b.of === own.id && (typeof b.at !== 'string' || base(b.at) === base(spot))).sort(byId).map((b) => b.id) : [];
   const means = { stock: { grain: stock.grain, silver: stock.silver, hands: Math.min(40, stock.hands) }, bands, people: mine };
-  const goals = { sign: [...all.slice(0, 6).map((p) => goal('comes', who, p.id)), ...facts.slice(0, 3).map((f) => goal('learns', who, f))], why: [...facts, ...(own ? [goal('holds', own.id, own.seat)] : [])] };
+  const why = [...facts, ...(own ? [goal('holds', own.id, own.seat)] : [])], free = own ? freePosts(own.id, s) : [], trade = tradeOf(who, spot, mind, free, s), goals = { sign: [...all.slice(0, 6).map((p) => goal('comes', who, p)), ...facts.slice(0, 3).map((f) => goal('learns', who, f))], why };
 
-  const mineOnly = own ? all.filter((p) => p.answersTo === own.id).map((p) => p.id) : [], single = (p: PersonId): boolean => (personOf(p, s)?.born ?? t) <= t - 18 * YEAR && !personOf(p, s)!.kin.some((k) => k.as === 'spouse' && alive(k.who, s));
-  /** Everything one could give or be asked for: goods, a place, an evening, one's own hand or a child's. */
-  const kin = personOf(who, s)!.kin.filter((k) => k.as !== 'spouse' && alive(k.who, s)).map((k) => k.who), hands = [who, ...kin].filter(single), wards = kin.filter((p) => (personOf(p, s)?.born ?? 0) > t - 16 * YEAR);
-  const gives = (to: readonly PersonId[]): Goal[] => [
-    ...to.flatMap((p) => [
-      goal('gets', p, 's:grain', Math.max(1, stock.grain)), goal('gets', p, 's:silver', Math.max(1, stock.silver)), ...mineOnly.filter((x) => x !== own!.seat).map((x) => goal('gets', p, x)),
-      ...freeOf().map((x) => goal('holds', p, x)), ...(single(p) ? hands.map((x) => goal('marries', x, p)) : []), ...wards.map((x) => goal('stays', x, p)),
-    ]),
-    ...all.map((p) => goal('comes', who, p.id)), ...(own ? [goal('holds', own.id, base(spot)), goal('stays', who, own.seat)] : []),
-  ];
-  const wants = (to: readonly PersonId[]): Goal[] => to.flatMap((p) => {
-    const held = holdsPlace(p, s), theirs = headOf(p, s), roof = personOf(p, s)!.kin.map((k) => k.who).filter((x) => alive(x, s));
-    return [
-      goal('stays', p, null), ...(own ? [goal('stays', p, own.id), ...(held && held !== own.seat ? [goal('stays', held, own.id), goal('gets', own.id, held)] : [])] : []), ...(own ? [goal('comes', p, own.seat)] : []),
-      goal('gets', who, 's:grain', theirs || held ? places[theirs?.seat ?? held!]?.stock.grain ?? 1 : 1), goal('gets', who, 's:silver', theirs || held ? places[theirs?.seat ?? held!]?.stock.silver ?? 1 : 1),
-      ...(single(p) ? hands.map((x) => goal('marries', p, x)) : []), ...roof.filter(single).flatMap((x) => hands.map((y) => goal('marries', x, y))),
-      ...roof.filter((x) => (personOf(x, s)?.born ?? 0) > t - 16 * YEAR).map((x) => goal('stays', x, who)),
-    ];
-  }).filter((g) => g.n !== 0);
-  function freeOf(): PostId[] { return own ? freePosts(own.id, s) : []; }
+  const list: Form[] = [], add = (...found: Form[]): void => { for (const f of found) if (f.to.length > 0) list.push(f); };
+  /** The leader names a reason and a day with whatever they say, if they like. Others also say things plainly, so they have both. */
+  const said = (f: Shape, parts: Form['parts'] = [], reasons: NonNullable<Form['goals']>['why'] = why): Form[] => {
+    const full = form({ ...f, aims: ['promise'], parts: [...parts, 'why'], goals: { ...f.goals, why: reasons } });
+    return leader ? [full] : [form(f), full];
+  };
+  const at = (verb: Form['verb'], to: PersonId[], more: Partial<Form> = {}): Shape => ({ verb, at: spot, venue, to, seenBy: others(to), ...more });
+  const loud = (verb: Form['verb'], to: PersonId[], more: Partial<Form> = {}): Shape => ({ ...at(verb, to, more), venue: aloud, seenBy: talk ? others(to) : hall });
 
-  const list: Form[] = [], add = (f: Form): void => { if (f.to.length > 0) list.push(f); };
-  add(form({ verb: 'order', at: spot, venue, to: mine, about, aims: [...AIMS], parts: PARTS, means, goals, nots: NOTS, seenBy: others(mine) }));
-  add(form({ verb: 'ask', at: spot, venue, to: near, about, seenBy: others(near) }));
-  add(form({ verb: 'tell', at: spot, venue, to: near, about: facts, goals: { claim: claims() }, seenBy: others(near) }));
-  add(form({ verb: 'promise', at: spot, venue, to: near, about: facts, aims: ['promise'], parts: ['by'], goals: { give: gives(near) }, seenBy: others(near) }));
-  const offered = offersFrom(near);
-  if (offered.length > 0) add(form({ verb: 'promise', at: spot, venue, to: near, about: offered, seenBy: others(near) }));
-  add(form({ verb: 'name', at: spot, venue, to: near, upTo: 6, about: [...facts, ...(own ? [own.id] : [])], seenBy: others(near) }));
-  add(form({ verb: 'show', at: spot, venue, to: mine, upTo: 6, about: [...all.map((p) => p.id), ...spots, ...states], aims: [...AIMS], parts: ['aim', 'about', 'by', 'means', 'why'], means, goals, seenBy: others(mine) }));
-  if (talk || !leader) add(form({ verb: 'offer', at: spot, venue, to: guests, about: [...all.map((p) => p.id), ...states, ...freeOf()], goals: { give: gives(guests), want: wants(guests) }, seenBy: others(guests) }));
-  const guestsWhoRule = guests.filter((p) => headOf(p, s));
-  if (own && guestsWhoRule.length > 0 && (talk || !leader)) add(form({ verb: 'offer', at: spot, venue, to: guestsWhoRule, ...leagueWith(guestsWhoRule), seenBy: others(guestsWhoRule) }));
-  if (talk || !leader) add(form({ verb: 'refuse', at: spot, venue, to: near, about: once([...facts, ...offered, ...states, ...all.map((p) => p.id)]), seenBy: others(near) }));
+  add(form(at('order', mine, { about, aims: [...AIMS], parts: PARTS, means, goals, nots: NOTS })));
+  add(form(at('ask', near, { about: once([...about, ...mind.answers]), ...(leader ? {} : { goals: { want: asks(near) } }) })));
+  add(...said(at('tell', near, { about: facts, goals: { claim: claims() } })));
+  add(...said(at('promise', near, { about: facts, goals: { give: trade.gives(near) } }), ['by']));
+  const offered = mind.offers(near), blames = once([...facts, ...offered]);
+  if (offered.length > 0) add(form(at('promise', near, { about: offered })));
+  add(form(at('name', near, { upTo: 6, about: [...facts, ...(own ? [own.id] : []), ...(unnamed() ? [who] : [])] })));
+  // A plan is shown to those who sit round the table, all of them at once if one likes.
+  const seated = (leader ? c.mine.seats.filter(some) : own!.council).filter((p) => near.includes(p));
+  add(form(at('show', seated, { upTo: Math.max(6, seated.length), about, aims: [...AIMS], parts: PARTS, means, goals: { ...goals, give: trade.gives(guests), want: trade.wants(guests) }, nots: NOTS })));
+  if (talk || !leader) {
+    add(...said(at('offer', guests, { about: [...all, ...states, ...free], goals: { give: trade.gives(guests), want: trade.wants(guests) } }), ['by']));
+    if (own && rulers.length > 0) add(form(at('offer', rulers, leagueWith(rulers))));
+  }
+  add(...said(at('refuse', near, { about: once([...blames, ...states, ...all, ...free]) })));
   if (leader) {
-    add(form({ verb: 'swear', at: spot, venue: talk ? venue : 'hall', to: near, seenBy: talk ? others(near) : hall, about: facts, aims: ['promise'], parts: ['by'], goals: { give: gives(near), want: wants(near) } }));
-    add(form({ verb: 'judge', at: spot, venue: talk ? venue : 'hall', to: mine, seenBy: talk ? others(mine) : hall, about: facts, goals: { want: mine.flatMap((p) => [goal('loses', p, 's:silver', 2), goal('is-away', p, own?.seat ?? null)]) } }));
-    if (talk) add(form({ verb: 'threaten', at: spot, venue, to: near, aims: ['promise'], parts: ['by'], goals: { give: near.map((p) => goal('loses', p, base(personOf(p, s)!.home))) }, seenBy: others(near) }));
+    add(...said(loud('swear', near, { about: facts, goals: { give: trade.gives(near), want: trade.wants(near) } }), ['by']));
+    const judged = once([...mine, ...held]).filter((p) => !headOf(p, s));
+    add(...said(loud('judge', judged, { about: facts, goals: { give: restored(), want: judged.flatMap(sentences) } })));
+    add(...said(at('threaten', near, { goals: { give: near.map((p) => goal('loses', p, base(personOf(p, s)!.home))) } }), ['by']));
+    const wishes = hall.length > 1 ? trade.wishes() : [];
+    if (wishes.length > 0) add(form({ ...loud('order', mine, { goals: { want: wishes } }), seenBy: hall, ...(begun.length >= BEGUN ? { blocked: line('blocked.three-begun', t) } : {}) }));
   }
   if (own) {
-    const heirs = once([...personOf(who, s)!.kin.map((k) => k.who), ...own.council, ...(own.heir ? [own.heir] : [])]).filter((p) => alive(p, s) && room.includes(p) && (!talk || talk.who.includes(p)));
+    const heirs = once([...personOf(who, s)!.kin.map((k) => k.who), ...own.council, ...(own.heir ? [own.heir] : [])]).filter((p) => alive(p, s) && near.includes(p));
     add(form({ verb: 'name', at: spot, venue: 'hall', to: heirs, about: [own.id], seenBy: hall }));
-    const posts = Object.values(c.mine.posts).filter((p) => p.of === own.id).sort(byId), empty = posts.filter((p) => p.who === null).map((p) => p.id), stay = near.filter((p) => !headOf(p, s) && (personOf(p, s)?.born ?? t) <= t - 16 * YEAR);
-    if (empty.length > 0) add(form({ verb: 'appoint', at: spot, venue, to: stay, about: empty, seenBy: others(stay) }));
-    const loose = mineOnly.filter((x) => places[x]!.holder === null).map((x) => postAt('governor', x));
-    if (loose.length > 0) add(form({ verb: 'appoint', at: spot, venue, to: stay, about: loose, seenBy: others(stay) }));
-    for (const p of posts) if (p.who && near.includes(p.who)) add(form({ verb: 'dismiss', at: spot, venue, to: [p.who], about: [p.id], seenBy: others([p.who]) }));
-    if (!talk && base(spot) === own.seat) add(form({ verb: 'seat', at: spot, venue, to: mine, about: [1, 2, 3, 4, 5, 6, 7].map((x): PostId => `j:seat-${x}`) }));
+    const posts = Object.values(c.mine.posts).filter((p) => p.of === own.id).sort(byId), stay = near.filter((p) => !headOf(p, s) && (personOf(p, s)?.born ?? t) <= t - 16 * YEAR), loose = all.filter((x) => places[x]!.answersTo === own.id && places[x]!.holder === null).map((x) => postAt('governor', x));
+    if (free.length > 0) add(form(at('appoint', stay, { about: free })));
+    if (loose.length > 0) add(form(at('appoint', stay, { about: loose })));
+    for (const p of posts) if (p.who && near.includes(p.who)) add(...said(at('dismiss', [p.who], { about: [p.id] }), [], reasonsFor(p.who)));
+    if (leader && !talk && base(spot) === own.seat) add(form(at('seat', mine, { about: [1, 2, 3, 4, 5, 6, 7].map((x): PostId => `j:seat-${x}`) })));
     // From the twelfth year on a leader can hand over their own place.
-    if (leader && t >= 12 * YEAR) add(form({ verb: 'appoint', at: spot, venue: 'hall', to: stay, about: [postAt('warden', own.seat)], seenBy: hall }));
+    if (leader && t >= 12 * YEAR) add(form({ ...loud('appoint', stay, { about: [postAt('warden', own.seat)] }), venue: 'hall' }));
   }
   return talk ? list : [...list, ...letters()];
 
+  function line(key: string, when: Minute): Line { return { who: null, key, fact: null, at: when, text: c.ask.voice.text({ at: when, who: null, key, slots: {}, fact: null, because: null }, s) }; }
+  /** The house asks a new leader for a name on the first night, and not again. */
+  function unnamed(): boolean { return leader && t < 2 * DAY && !(s.about[who] ?? []).some((id) => { const f = s.facts[id]; return f?.kind === 'named' && f.by === who && f.act?.about === who; }); }
   /** What somebody says is so, true or not. */
   function claims(): Goal[] {
-    return own ? [goal('holds', own.id, base(spot!)), goal('comes', who, base(spot!)), ...states.slice(0, 12).map((w) => goal('loses', w, powers[w]!.seat)), goal('gets', own.id, 's:grain', Math.max(1, stock.grain))] : [];
+    return own ? [goal('holds', own.id, base(spot!)), goal('comes', who, base(spot!)), ...states.slice(0, 12).map((w) => goal('loses', w, powers[w]!.seat)), goal('gets', own.id, 's:grain', Math.max(1, stock.grain)), ...(leader ? [] : states.map((w) => goal('holds', who, w)))] : [];
   }
-  /** Letters to those who hold something, rule or serve elsewhere. Without a rider at home none can go, and it says who is still out. */
-  function letters(): Form[] {
-    const far = once([...all.flatMap((p) => [p.holder, p.voice]), ...states.map((w) => powers[w]!.head), ...Object.values(c.mine.posts).filter((p) => p.of === own?.id).map((p) => p.who), ...bandsOut(), ...(own?.council ?? [])])
-      .filter((p): p is PersonId => p !== null && p !== who && alive(p, s) && placeOf(p, s) !== here).sort();
-    const ours = far.filter(isMine), theirs = far.filter((p) => !ours.includes(p)), rulers = theirs.filter((p) => headOf(p, s)), at = here!, leaves = leavesAt(who, s, n);
-    const shut = leaves !== null && leaves > t ? { blocked: { who: null, key: 'blocked.no-rider', fact: null, at: leaves, text: c.ask.voice.text({ at: leaves, who: null, key: 'blocked.no-rider', slots: {}, fact: null, because: null }, s) } } : {};
-    const ways = new Map<PersonId, Minute | null>();
-    for (const p of far) ways.set(p, c.ask.land.travel(at, believedAt(who, p, s), leaves === null ? 'foot' : 'rider', t, s)?.minutes ?? null);
-    const arrives = (list: readonly PersonId[]): NonNullable<Form['arrives']> =>
-      Object.fromEntries(list.flatMap((p) => { const way = ways.get(p); return some(way) ? [[p, { value: t + way, saidBy: null, asOf: t, how: 'guessed' as const }]] : []; }));
-    const letter = (verb: Form['verb'], to: PersonId[], more: Partial<Form>): Form[] => (to.length > 0 ? [form({ verb, at, venue: 'letter', to, arrives: arrives(to), ...more, ...shut })] : []);
-    const empty = freeOf();
-    const league = own && rulers.length > 0 ? letter('offer', rulers, leagueWith(rulers)) : [], offers = offersFrom(theirs);
-    return [
-      ...letter('order', ours, { about, aims: [...AIMS], parts: PARTS, means: { ...means, bands: [], people: [] }, goals, nots: NOTS }),
-      ...letter('ask', far, { about }), ...letter('tell', far, { about: facts, goals: { claim: claims() } }),
-      ...letter('offer', theirs, { about: [...all.map((p) => p.id), ...states], goals: { give: gives(theirs), want: wants(theirs) } }), ...league, ...letter('refuse', theirs, { about: [...facts, ...states, ...all.map((p) => p.id)] }),
-      ...(offers.length > 0 ? letter('promise', theirs, { about: offers }) : []),
-      ...letter('promise', far, { about: facts, aims: ['promise'], parts: ['by'], goals: { give: gives(far) } }),
-      ...letter('threaten', theirs, { aims: ['promise'], parts: ['by'], goals: { give: theirs.map((p) => goal('loses', p, base(personOf(p, s)!.home))) } }),
-      ...(empty.length > 0 ? letter('appoint', ours, { about: empty }) : []),
-      ...ours.flatMap((p) => Object.values(c.mine.posts).filter((x) => x.of === own?.id && x.who === p).sort(byId).flatMap((x) => letter('dismiss', [p], { about: [x.id] }))),
-    ];
-  }
+  /** What one ruler asks of another: what they could give, or a roof, if they have lost their own. */
+  function asks(to: readonly PersonId[]): Goal[] { return [...trade.wants(to), ...to.flatMap((p) => { const w = headOf(p, s); return w ? [goal('stays', who, w.seat)] : []; })]; }
+  /** A fine, a post taken back, going away, or death. To let somebody go free is to choose none of these. */
+  function sentences(p: PersonId): Goal[] { return [goal('pays', p, 's:silver', 20), ...postsOf(p, s).filter((x) => x.of === own?.id).map((x) => goal('loses', p, x.id)), goal('is-away', p, own?.seat ?? null), goal('dies', p)]; }
+  /** What can be given back to those who were wronged, by whatever one speaks of. */
+  function restored(): Goal[] { return once(facts.flatMap((f) => s.facts[f]!.who)).filter((p) => p !== who && !mind.gone(p)).flatMap((p) => [goal('gets', p, 's:grain', Math.max(1, stock.grain)), goal('gets', p, 's:silver', Math.max(1, stock.silver))]); }
+  /** A judgement on somebody is a reason to take their post, however long ago it was. */
+  function reasonsFor(p: PersonId): NonNullable<NonNullable<Form['goals']>['why']> { return once([...why, ...(c.mine.heard[who] ?? []).map((h) => h.fact).filter((f) => s.facts[f]?.kind === 'judged' && s.facts[f]!.who.includes(p))]); }
   /** What one ruler can put to another about a third, or about the two of them: whom it is against, what it is for, who comes, what each gets, and whose treaty has to go. */
-  function leagueWith(rulers: PersonId[]): Partial<Form> {
+  function leagueWith(to: PersonId[]): Partial<Form> {
     const treaties = Object.values(c.mine.vows).filter((v) => v.kind === 'treaty' && v.state === 'open' && madeKnown(v.by, v.to)), theirs = (p: PersonId): PowerId => headOf(p, s)!.id;
     return {
-      about: [own!.id, ...states, ...all.map((p) => p.id)], aims: ['take', 'guard'], parts: ['aim', 'about', 'by', 'means', 'why'], means: { stock: {}, bands: [], people: [who, ...rulers] },
+      about: [own!.id, ...states, ...all], aims: ['take', 'guard'], parts: ['aim', 'about', 'by', 'means', 'why'], means: { stock: {}, bands: [], people: [who, ...states.map((w) => powers[w]!.head).filter((p): p is PersonId => p !== null && p !== who)] },
       goals: {
-        why: goals.why, give: rulers.flatMap((p) => [...all.map((x) => goal('gets', p, x.id)), goal('stays', who, theirs(p))]),
-        want: rulers.flatMap((p) => [goal('stays', p, own!.id), ...treaties.filter((v) => v.by === p || v.to.includes(p)).map((v) => goal('breaks', p, v.id))]),
+        why, give: to.flatMap((p) => [goal('gets', p, 's:silver', Math.max(1, stock.silver)), goal('gets', p, 's:grain', Math.max(1, stock.grain)), ...all.map((x) => goal('gets', p, x)), goal('stays', who, theirs(p))]),
+        want: to.flatMap((p) => [goal('stays', p, own!.id), ...treaties.filter((v) => v.by === p || v.to.includes(p)).map((v) => goal('breaks', p, v.id))]),
       },
     };
   }
-  /** What these people have offered and asked for. A promise about it says yes. */
-  function offersFrom(list: readonly PersonId[]): FactId[] {
-    return (c.mine.heard[who] ?? []).flatMap((h) => { const f = s.facts[h.fact]; return f?.kind === 'asked' && f.by && list.includes(f.by) && f.who.includes(who) && t - f.at < YEAR ? [f.id] : []; });
-  }
-  function bandsOut(): PersonId[] { return Object.values(s.slices.war.bands).filter((b) => b.of === own?.id).map((b) => b.captain); }
   function madeKnown(by: PersonId, to: PersonId[]): boolean { return by === who || to.includes(who) || (c.mine.heard[who] ?? []).some((h) => { const f = s.facts[h.fact]; return f?.kind === 'vow.made' && f.by === by; }); }
+
+  /** Letters to those who hold something, rule or serve elsewhere. Without a rider at home none can go, and where snow or tents lie on the way neither. */
+  function letters(): Form[] {
+    const out = Object.values(s.slices.war.bands).filter((b) => b.of === own?.id).map((b) => b.captain);
+    const far = once([...all.flatMap((x) => [places[x]!.holder, places[x]!.voice]), ...states.map((w) => powers[w]!.head), ...Object.values(c.mine.posts).filter((p) => p.of === own?.id).map((p) => p.who), ...out, ...(own?.council ?? [])])
+      .filter((p): p is PersonId => p !== null && p !== who && !mind.gone(p) && !(alive(p, s) && placeOf(p, s) === here)).sort();
+    const leaves = leavesAt(who, s, n), none = leaves !== null && leaves > t, ways = new Map<PlaceId, Minute | null>(), found: Form[] = [];
+    /** When it would be there. Whatever is written in one minute to one place goes with one rider, also when that was the last one. */
+    const arrival = (x: PlaceId): Minute | null => { if (!ways.has(x)) ways.set(x, x === here ? t : leavingFor(who, x, s) ?? (none ? null : ((w) => w && (leaves ?? t) + w.minutes)(wayFor(who, x, leaves, c)))); return ways.get(x)!; };
+    const goes = new Map(far.map((p) => [p, arrival(believedAt(who, p, s))])), open = far.filter((p) => some(goes.get(p))), shut = far.filter((p) => !some(goes.get(p))), no = line(none ? 'blocked.no-rider' : 'blocked.no-way', leaves ?? t);
+    for (const [to, blocked] of [[open, null], [shut, no]] as const) {
+      const ours = to.filter(isMine), theirs = to.filter((p) => !ours.includes(p)), heads = theirs.filter((p) => headOf(p, s)), offers = mind.offers(to), inside = theirs.filter((p) => all.some((x) => places[x]!.holder === p || places[x]!.voice === p));
+      const arrives = (some_: readonly PersonId[]): NonNullable<Form['arrives']> => Object.fromEntries(some_.map((p) => [p, { value: goes.get(p)!, saidBy: null, asOf: t, how: 'guessed' as const }]));
+      const letter = (verb: Form['verb'], list_: PersonId[], more: Partial<Form> = {}): Shape => ({ verb, at: here!, venue: 'letter', to: list_, ...more, ...(blocked ? { blocked } : { arrives: arrives(list_) }) });
+      const put = (...some_: Form[]): void => { for (const f of some_) if (f.to.length > 0) found.push(f); };
+      put(form(letter('order', ours, { about, aims: [...AIMS], parts: PARTS, means: { ...means, bands: [], people: [] }, goals, nots: NOTS })));
+      put(form(letter('ask', to, { about, ...(leader ? {} : { goals: { want: asks(to) } }) })));
+      put(...said(letter('tell', to, { about: facts, goals: { claim: claims() } })));
+      put(...said(letter('offer', theirs, { about: [...all, ...states], goals: { give: trade.gives(theirs), want: trade.wants(theirs) } }), ['by']));
+      if (own && heads.length > 0) put(form(letter('offer', heads, leagueWith(heads))));
+      // A letter at night to somebody inside: what it is worth to them that a gate stands open.
+      put(form(letter('offer', inside, { about: all, aims: ['open'], parts: ['about', 'by', 'why'], goals: { why, give: trade.gives(inside) } })));
+      put(...said(letter('refuse', theirs, { about: once([...facts, ...offers, ...states, ...all]) })));
+      if (offers.length > 0) put(form(letter('promise', to, { about: offers })));
+      put(...said(letter('promise', to, { about: facts, goals: { give: trade.gives(to) } }), ['by']));
+      put(...said(letter('threaten', theirs, { goals: { give: theirs.map((p) => goal('loses', p, base(personOf(p, s)!.home))) } }), ['by']));
+      if (free.length > 0) put(form(letter('appoint', ours, { about: free })));
+      for (const p of ours) for (const x of postsOf(p, s).filter((y) => y.of === own?.id).sort(byId)) put(...said(letter('dismiss', [p], { about: [x.id] }), [], reasonsFor(p)));
+      if (leader) {
+        put(...said(letter('judge', ours, { about: facts, goals: { give: restored(), want: ours.flatMap(sentences) } })));
+        put(form(letter('name', to, { about: facts })));
+      }
+    }
+    return found;
+  }
 }

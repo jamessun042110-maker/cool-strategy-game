@@ -1,6 +1,6 @@
 /** Who knows what, from whom, and how surely. Nobody in the game knows a thing without a line in here. */
-import type { Fact, FactId, Heard, How, Int, Minute, PersonId } from '@holds/contracts';
-import { type C, now, type S, serves } from '../look.ts';
+import type { Fact, FactId, Heard, How, Int, Minute, PersonId, PlaceId } from '@holds/contracts';
+import { about, type C, now, placeOf, type S, seatOf, serves } from '../look.ts';
 import { gains } from './gain.ts';
 
 export interface Told { who: PersonId; news: Heard }
@@ -37,9 +37,42 @@ export function learn(c: C, who: PersonId, f: Fact, how: How, from: PersonId | n
 }
 /** Somebody else than the first, who serves neither the first nor themselves by saying it, and tells the same story. */
 const confirms = (from: PersonId | null, old: Heard, f: Fact, who: PersonId, as: Heard['as'], s: S): boolean => from !== null && isAnother(from, old, f, who, s) && sameStory(old.as, as);
-/** A second voice for whoever has only guessed until now. */
-export const isAnother = (from: PersonId, old: Heard, f: Fact, who: PersonId, s: S): boolean =>
-  old.from !== null && from !== old.from && from !== who && !serves(from, old.from, s) && !serves(old.from, from, s) && !gains(from, f, who, s);
+/** Everybody through whom it came to this person, up to whoever saw it. */
+function mouths(who: PersonId, fact: FactId, s: S): PersonId[] {
+  const all = [who];
+  for (let from = lastHeard(who, fact, s)?.from; from && !all.includes(from); from = lastHeard(from, fact, s)?.from) all.push(from);
+  return all;
+}
+/** A second voice for whoever has only guessed until now. Somebody who has it from the first, from whoever listens, or from the same mouth as they is none. */
+export function isAnother(from: PersonId, old: Heard, f: Fact, who: PersonId, s: S): boolean {
+  if (old.from === null || from === old.from || from === who || serves(from, old.from, s) || serves(old.from, from, s) || gains(from, f, who, s)) return false;
+  const first = new Set([who, ...mouths(old.from, f.id, s)]);
+  return !mouths(from, f.id, s).some((x) => first.has(x));
+}
+
+/** Nobody speaks of these as news, asks about them or answers a question with them. */
+export const HOLLOW: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>([
+  'asked', 'answered', 'set-out', 'came', 'wake', 'met', 'told', 'told-late', 'held', 'waited', 'cannot', 'said', 'order.given', 'order.done', 'shown', 'named', 'unattended', 'person.changed', 'sign',
+]);
+/** Their list no longer reaches back that far. */
+export const forgot = (who: PersonId, at: Minute, s: S, keep: Int): boolean => { const list = s.slices.court.heard[who]; return !!list && list.length >= keep && list[0]!.at > at; };
+/** Whether this person knows that somebody is dead. */
+export function mourns(who: PersonId, dead: PersonId, s: S, keep: Int): boolean {
+  const p = s.slices.court.people[dead];
+  if (!p || p.dead === null) return false;
+  if (p.dead < 0) return true;
+  for (const f of about(dead, s)) if (f.kind === 'person.died' && f.who.includes(dead)) return f.by === who || f.seenBy.includes(who) || lastHeard(who, f.id, s) !== null || forgot(who, f.at, s, keep);
+  return true;
+}
+
+/** Whether somebody has known of it for so long that they, or a rider of theirs, can be here with it now. */
+export const couldSay = (from: PersonId | null, fact: FactId, to: PersonId, c: C): boolean => couldBring(from, fact, placeOf(to, c.s) ?? seatOf(to, c.s), c);
+export function couldBring(from: PersonId | null, fact: FactId, here: PlaceId, c: C): boolean {
+  const knew = from && lastHeard(from, fact, c.s), there = from && (placeOf(from, c.s) ?? seatOf(from, c.s));
+  if (!knew || !there) return false;
+  const way = there === here ? { minutes: 0 } : c.ask.land.travel(there, here, 'rider', knew.at, c.s);
+  return way !== null && now(c.s) - knew.at >= way.minutes;
+}
 
 /** What somebody has heard lately, the newest first and each thing once. */
 export function* recent(who: PersonId, s: S, since: Minute): Generator<Heard> {

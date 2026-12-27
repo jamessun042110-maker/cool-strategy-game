@@ -8,7 +8,8 @@ import { type House, YOU } from './people.ts';
 /** They have worked together for one to six years. */
 const since = (c: C, id: string): Int => -c.dice.int(360, 6 * 360, 'since', id) * DAY;
 function holds(job: string, at: PlaceId, of: PowerId, who: PersonId | null, by: PersonId | null, c: C): void {
-  const id = postAt(job, at), from = who ? since(c, id) : 0;
+  // Where two powers have their seat in one place, each has a steward of its own.
+  const first = postAt(job, at), taken = c.mine.posts[first], id = taken && taken.of !== of ? (`${first}/${of.slice(2)}` as PostId) : first, from = who ? since(c, id) : 0;
   if (c.mine.posts[id]) return;
   c.mine.posts[id] = blankPost(id, of, at, { who, since: from, givenBy: by, handedOver: who ? from : null } satisfies Partial<Post>);
 }
