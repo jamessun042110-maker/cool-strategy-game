@@ -9,5 +9,5 @@ export function motif(id: string): Motif {
   return m;
 }
 /** The ten house marks. `KnownPower.mark` is one of these. */
-export const marks = ['bar', 'ring', 'fork', 'two-dots', 'ladder', 'hook', 'cross-stitch', 'comb', 'arrowhead', 'split-ring'] as const;
+export const marks = ['bar', 'ring', 'fork', 'two-dots', 'ladder', 'hook', 'stair', 'comb', 'arrowhead', 'split-ring'] as const;
 export const markOf = (name: string): Motif => motif(`mark.${name.replace(/ /g, '-')}`);

@@ -5,7 +5,7 @@ import {
   bandsOf, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
 import { behind, company, fades, lately, present, quarrels, seasonOf, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
-import { begins, closes, down, known, loosens, opens, says, up } from './between/silence.ts';
+import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
 import { makeCard } from './person/card.ts';
 import { decide } from './person/decide.ts';
 import { own } from './person/own.ts';
@@ -87,10 +87,15 @@ function shared(who: PersonId, f: Fact, c: C): void {
 }
 /** What a new fact does to the things somebody keeps back, and whether it is one of them itself. */
 function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, out: Out): void {
-  const list = (c.mine.silences[who] ?? []).filter((x) => !known(x, c.s)).map((x) => (opens(who, x, f, c.s) ? up(x) : r && closes(who, x, f, r, c.s) ? down(who, x, c.s) : x));
+  const list = (c.mine.silences[who] ?? []).filter((x) => !known(x, c.s)).map((x) => {
+    if (!opens(who, x, f, c.s)) return r && closes(who, x, f, r, c.s) ? down(who, x, c.s) : x;
+    const open = told(x), act = f.act?.verb === 'ask' ? null : says(who, open, c.s);
+    if (act) out.acts.push(act);
+    return open;
+  });
   const mine = begins(who, f, leaderOf(c.s), c.s);
   if (mine && !list.some((x) => x.fact === f.id)) {
-    const told = Object.values(c.mine.silences).some((all) => all.some((x) => x.fact === f.id && x.rung === 1)), act = told ? null : says(who, mine, c.s);
+    const others = Object.values(c.mine.silences).some((all) => all.some((x) => x.fact === f.id && x.rung === 1)), act = others ? null : says(who, mine, c.s);
     list.push(mine);
     if (act) out.acts.push(act);
   }
@@ -121,8 +126,7 @@ export function system(k: Kit): System<'mind'> {
     for (const who of Object.keys(c.mine.inner) as PersonId[]) if (lives(who, c.s)) settle(c, who, weekOf(who, c.s));
     for (const who of Object.keys(c.mine.silences) as PersonId[]) {
       store(c, who, c.mine.silences[who]!.filter((x) => !known(x, c.s)).map((x) => {
-        if (x.because === 'purpose' || !loosens(who, x, c.s)) return x;
-        const next = up(x), act = says(who, next, c.s);
+        const next = weekly(who, x, c.s), act = says(who, next, c.s);
         if (act) out.acts.push(act);
         return next;
       }));
