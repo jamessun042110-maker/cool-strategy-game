@@ -108,10 +108,11 @@ export function dealNight(setup: Setup, c: C, o: Out): Partial<Record<PersonId, 
   }
   return here;
 }
-/** How the last one went, and who said that it is you. A bier needs a body. */
+/** How the last one went, and who said that it is you. A bier needs a body, and whoever took the silver left none to lend or to count. */
 export function frame(c: C): { how: string; by: string } {
-  const all = ['drowned', 'stabbed', 'fever', 'upriver', 'left'];
-  return { how: c.dice.pick(mine(c).some((a) => a.kind === 'night.bier') ? all.slice(0, 3) : all, 'night', 'how'), by: c.dice.pick(['families', 'guard'], 'night', 'by') };
+  const has = (id: string) => mine(c).some((a) => a.kind === `night.${id}`), silver = has('lender') || has('two-keys');
+  const all = has('bier') ? ['stabbed', 'fever'] : ['drowned', 'stabbed', 'fever', 'upriver', ...(silver ? [] : ['left'])];
+  return { how: c.dice.pick(all, 'night', 'how'), by: c.dice.pick(['families', 'guard'], 'night', 'by') };
 }
 
 /** Those who are somewhere in the town that night, and not in the hall. */
@@ -281,7 +282,7 @@ export function nightForms(c: C, form: Make): Form[] {
     if (a && isNight(d) && isOpen(d) && knows(me, d.id, c) && (d.closes === TWO)) list.push(form({ verb: 'see', at: d.at, venue: 'hall', to: people(a, c).filter((x) => !held(x, a)), upTo: 6, about: [d.id] }));
   }
   if (now >= TWO) {
-    const d = c.mine.demands.find((x) => isNight(x) && isOpen(x)), lamp = keeper(c), say = (key: string) => ({ who: lamp, key, fact: d?.id ?? null, at: now, text: c.ask.voice.text({ at: now, who: lamp, key, slots: d?.who ? { who: d.who } : {}, fact: d?.id ?? null, because: null }, c.s) });
+    const coming = (x: Demand) => isNight(x) && isOpen(x) && x.closes > DAWN, d = c.mine.demands.find(coming), lamp = keeper(c), say = (key: string) => ({ who: lamp, key, fact: d?.id ?? null, at: now, text: c.ask.voice.text({ at: now, who: lamp, key, slots: d?.who ? { who: d.who } : {}, fact: d?.id ?? null, because: null }, c.s) });
     const busy = new Set<PersonId>(mine(c).flatMap((a) => people(a, c)));
     const knower = [...posted('factor', c), ...posted('steward', c), 'p:head-lower' as PersonId].find((x) => alive(x, c.s) && whereIs(x, c.s) === seat && !busy.has(x) && x !== lamp);
     if (d && knower) list.push(form({ verb: 'see', at: seat, venue: 'table', to: [knower], about: [d.id], also: [say('night.offer.knows')] }));

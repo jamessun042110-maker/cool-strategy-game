@@ -57,14 +57,20 @@ describe('the door', () => {
     for (const { r } of held.slice(0, 5)) for (const x of r.mine.held) { const v = r.view(); expect(v.matters.some((m) => m.about === x.news)).toBe(false); expect(v.door.some((d) => d.who.id === r.mine.demands.find((d2) => d2.id === x.news)?.who)).toBe(false); }
   });
   it('opens by a word left there, by a watch kept open, and by a question to whoever keeps it', () => {
-    const first = held[0];
-    if (!first) throw new Error('Nothing was held.');
-    // The same world up to that day, with a word at the door.
-    const { h, news } = first, other = new Reign(k, waited.indexOf(first.r) + 1);
-    other.mine.standing = [{ does: 'wake', about: first.r.s.facts[news]?.by ?? 'l:two-ovens', kind: null }];
-    other.until(Math.floor(h.at / DAY) + 1);
-    expect(other.all('held').some((x) => x.data.news === news)).toBe(false);
-    expect(other.all('wake').some((x) => x.cause.includes(news))).toBe(true);
+    // The same world up to that day, with a word at the door. The word may have changed what comes before, so only the same matter counts.
+    let word = 0;
+    for (const { r, h, news } of held) {
+      const f = r.s.facts[news], other = new Reign(k, waited.indexOf(r) + 1);
+      if (!f || word > 2) continue;
+      other.mine.standing = [{ does: 'wake', about: f.by ?? 'l:two-ovens', kind: null }];
+      other.until(Math.floor(h.at / DAY) + 1);
+      const same = other.s.facts[news];
+      if (same?.kind !== f.kind || same.by !== f.by || same.at !== f.at) continue;
+      expect(other.all('held').some((x) => x.data.news === news), news).toBe(false);
+      expect(other.all('wake').some((x) => x.cause.includes(news)), news).toBe(true);
+      word++;
+    }
+    expect(word).toBeGreaterThan(0);
 
     let [asked, opened] = [0, 0];
     for (const seed of [1, 2, 3]) for (let r = new Reign(k, seed), day = 1; day < 400; day++) {
@@ -94,5 +100,18 @@ describe('the door', () => {
     const r = new Reign(kernel({ 'door.decides': 0 }), 1).until(400);
     expect(r.all('held')).toEqual([]);
     for (const d of r.mine.demands) expect(r.all('wake').some((w) => w.cause.includes(d.id) && w.at - d.opens <= 9 * DAY), d.id).toBe(true);
+  });
+  it('lets nobody wait at the gate because everybody is out', () => {
+    for (const seed of [1, 2, 3]) {
+      const r = new Reign(k, seed), { bodies } = r.s.slices.time, { people } = r.s.slices.court;
+      const away = Object.values(bodies).find((b) => typeof b.at === 'string' && b.at !== 'l:two-ovens')?.at as `l:${string}`;
+      for (const [who, b] of Object.entries(bodies)) if (who !== YOU && b.at === 'l:two-ovens') { b.at = away; (people[who as `p:${string}`] as { home: string }).home = away; }
+      let before = 0, longest = 0;
+      r.until(300, () => { longest = Math.max(longest, r.now - before); before = r.now; });
+      const came = r.facts.filter((f) => f.kind === 'asked' && f.act?.venue === 'hall' && f.act.to.includes(YOU) && f.where === 'l:two-ovens');
+      expect(came.length, `world ${seed}`).toBeGreaterThan(0);
+      for (const f of came) expect(r.all('wake').some((w) => w.cause.includes(f.id) && w.at - f.at < 10 * DAY), `${f.id} in world ${seed}`).toBe(true);
+      expect(longest / DAY, `world ${seed}`).toBeLessThan(90);
+    }
   });
 });

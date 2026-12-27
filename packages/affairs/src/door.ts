@@ -15,6 +15,8 @@ export function keeper(c: C): PersonId | null {
   if (doorkeeper && alive(doorkeeper, c.s) && !onRoad(doorkeeper, c.s) && whereIs(doorkeeper, c.s) === seat) return doorkeeper;
   return c.ask.court.under(seat, c.s).find((x) => x !== leader && alive(x, c.s) && whereIs(x, c.s) === seat) ?? doorkeeper;
 }
+/** Everybody is out. Then whoever comes stands before the leader, and nobody can keep anything from them. */
+const nobody = (c: C): boolean => { const by = keeper(c), seat = seatOfLeader(c); return !by || !alive(by, c.s) || onRoad(by, c.s) || whereIs(by, c.s) !== seat; };
 export const atHome = (c: C): boolean => !onRoad(boss(c), c.s) && whereIs(boss(c), c.s) === seatOfLeader(c);
 const asleep = (c: C): boolean => { const t = clockOf(c.s.slices.time.now), verb = c.s.slices.time.bodies[boss(c)]?.doing?.act.verb; return (t >= 22 * 60 || t < 6 * 60) && (!verb || verb === 'wait'); };
 
@@ -220,7 +222,9 @@ export function handOver(c: C, o: Out): void {
 /** The leader is free again, or back at home: everything that came meanwhile is thought about once more. */
 export function again(c: C, o: Out): void {
   const by = keeper(c), { now } = c.s.slices.time;
-  if (!by || !atHome(c)) return;
+  if (!atHome(c)) return;
+  if (nobody(c)) { const [first] = kept(c); if (first) letIn(c.s.facts[first.id] as Fact, null, undefined, c, o); }
+  if (!by) return;
   for (const d of c.mine.demands.filter((x) => isOpen(x) && x.closes > now)) {
     const f = c.s.facts[d.id], h = aware(by, d, c);
     if (!f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id) || (c.s.slices.time.gear === 'run' && now < keptUntil(d, by, c) && kept(c).length === 1)) continue;
