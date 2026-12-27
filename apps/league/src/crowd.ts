@@ -2,18 +2,23 @@
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 
-/** `file` calls `serve` when it runs as a worker. The answers come in the order of the jobs. `each` hears them as they come. */
-export async function crowd<J, R>(file: string, jobs: readonly J[], each: (r: R, nth: number) => void = () => undefined, hands = availableParallelism()): Promise<R[]> {
-  const answers: R[] = [];
+/** `file` calls `serve` when it runs as a worker. The answers come in the order of the jobs. `each` hears them as they come. A list of jobs may be endless. */
+export async function crowd<J, R>(file: string, jobs: Iterable<J>, each: (r: R, nth: number) => void = () => undefined, hands = availableParallelism()): Promise<R[]> {
+  const answers: R[] = [], list = jobs[Symbol.iterator]();
   let next = 0;
-  await Promise.all(Array.from({ length: Math.min(hands, jobs.length) }, () => new Promise<void>((done, fail) => {
+  await Promise.all(Array.from({ length: hands }, async () => {
+    let job = list.next();
+    if (job.done) return;
     const w = new Worker(new URL(file), { argv: process.argv.slice(2) });
-    let mine = -1;
-    const go = (): void => { mine = next++; if (mine < jobs.length) w.postMessage(jobs[mine]); else void w.terminate().then(() => done()); };
-    w.on('message', (r: R) => { answers[mine] = r; each(r, mine); go(); });
-    w.on('error', (e) => fail(new Error(`A worker stopped at the job ${JSON.stringify(jobs[mine])}`, { cause: e })));
-    go();
-  })));
+    await new Promise<void>((done, fail) => {
+      let mine = 0;
+      const go = (): void => { mine = next++; w.postMessage(job.value); };
+      w.on('message', (r: R) => { answers[mine] = r; each(r, mine); job = list.next(); if (job.done) done(); else go(); });
+      w.on('error', (e) => fail(new Error(`A worker stopped at the job ${JSON.stringify(job.value)}`, { cause: e })));
+      go();
+    });
+    await w.terminate();
+  }));
   return answers;
 }
 export function serve<J, R>(work: (job: J) => R | Promise<R>): void {
