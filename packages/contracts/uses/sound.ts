@@ -1,5 +1,5 @@
 /** Sound: everything that can be heard comes out of two Views, the one before and the one now. State, codes and Mind are never asked. */
-import type { Face, KnownPlace, PersonId, View } from '@holds/contracts';
+import type { KnownPlace, PersonId, View } from '@holds/contracts';
 
 /** Somebody comes in when they are in the room or at its door and were in neither before. They are heard first and seen afterwards. */
 export const inside = (v: View): PersonId[] => [
@@ -10,8 +10,15 @@ export const inside = (v: View): PersonId[] => [
 ].filter((id) => id !== v.me.id);
 export const comesIn = (before: View, now: View): PersonId[] => { const was = inside(before); return [...new Set(inside(now))].filter((id) => !was.includes(id)); };
 
-/** An empty stool where somebody sat: one snip of the shears, and a part of the music fewer. A new seat is no leaving. */
-export const goes = (before: View, now: View): Face[] => before.table.flatMap((f) => (f && !now.table.some((x) => x?.id === f.id) ? [f] : []));
+/**
+ * Gone for good is whoever once sat at the table and is nowhere now, or has lost their post: dead or out of service, as far as the leader has
+ * heard. That is one snip of the shears, once nobody speaks. An empty stool alone says too little, because they may be on the road.
+ */
+export const isGone = (before: View, now: View, who: PersonId): boolean => {
+  const p = now.people.find((x) => x.who.id === who), was = before.people.find((x) => x.who.id === who);
+  return p !== undefined && !now.table.some((f) => f?.id === who) && (p.at === null || (p.post === null && (was?.post ?? null) !== null));
+};
+export const speaks = (v: View): boolean => v.scene.kind !== 'map' || v.woken !== null;
 
 /** The seven parts belong to the seven stools, and the tune to whoever sits there. */
 export const parts = (v: View): (PersonId | null)[] => v.table.map((f) => f?.id ?? null);
