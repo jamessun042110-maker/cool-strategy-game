@@ -36,7 +36,9 @@ What a reader is tired of by the hundredth line, and how much of it there may be
 | A statement, a comma, *and, so, but*, a second statement | 18 |
 | A short last sentence that turns the one before | 12 |
 | Lines that open with a small word: *no, and, oh, so, now, well* | 12 to 25, all from people who have that habit, none from the others |
-| Somebody corrects themselves, says a word twice, breaks off | 5 to 10. A correction changes who, when or how many |
+| Somebody corrects themselves, says a word twice, breaks off | 5 to 10. A correction changes who, when or how many. Whoever breaks off has no full stop |
+| Somebody is not sure: *I think, about, maybe* | 6 to 12, and some people never |
+| Thirteen to eighteen words, where every writer settles | 20 |
 | Under seven words | 10 or more |
 | Over twenty words | 10 or more |
 | A comparison or a picture | 6. Only what happened to the speaker and their own hands ("the beam cracked once with me under it"), never made up for the listener ("suppose a ladder"), never thread or cloth, and no two of one sort in a family: rope, stool, ladder and bridge are all the thing that ought to hold and does not |

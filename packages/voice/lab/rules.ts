@@ -55,7 +55,9 @@ export function check(line: VoiceLine): Finding[] {
   else if (n < low || n > high) look(`${n} words, and ${when.letter ?? family} has ${low} to ${high}`);
   if (/\d/.test(text)) fail('a figure');
   if (/[\u2014\u2013;:]|\.\.\./.test(text)) fail('a dash, a colon, a semicolon or three dots: nobody speaks one');
-  if (!/^(?:\{\w+\}|["'\p{Lu}])/u.test(text) || !/[.?!]$/.test(text)) fail('a line begins with a capital and ends with . ? or !');
+  if (!/^(?:\{\w+\}|["'\p{Lu}])/u.test(text)) fail('a line begins with a capital');
+  if (/[,\s]$/.test(text)) fail('somebody who breaks off has no stop at all after the last word');
+  if (/^(?:answer|because|quiet)$/.test(family) && !when.type && !when.fn && !when.letter && key.split('.').length < 3 && n > 7) look('anybody may say this one, so it should be plain and have seven words at most');
   const name = text.replace(/\{\w+\}/g, 'x').match(/(?<=[\p{L},] )(?!I\b)\p{Lu}\p{L}+/u);
   if (name) fail(`"${name[0]}" is a name that no slot brought`);
   if (KIN.test(text)) fail('a relation that no slot brought');
@@ -70,6 +72,7 @@ export function check(line: VoiceLine): Finding[] {
   return found;
 }
 
+const HEDGE = /\b(?:I think|I suppose|I (?:don't|do not) know|I'd say|maybe|perhaps|probably|about|or so|some|somehow|sort of|as far as|I may be|might|a bit|seems?|as a rule)\b/i;
 const FORM = /^[^,.?!]+, (?:and|so|but)\b[^.?!]*[.?!]$/i, SMALL = /^(?:no|and|oh|so|now|well|but|yes|mm|ah)\b/i;
 const REPAIR = /\b(\w+)[,.] \1\b|\bno, (?:wait|not)\b|\bor (?:no|rather)\b|, no,|\bI mean\b|[^.?!"'’]$/i;
 const MIDDLE: Record<Letter, number> = { D: 9, C: 22, N: 5, H: 14 };
@@ -86,6 +89,8 @@ export function together(lines: VoiceLine[]): Finding[] {
   share('they end on a short sentence that turns the one before', (t) => CAPPER.test(t), 0.2);
   share('a statement, a comma, "and", "so" or "but", a statement', (t) => FORM.test(t), 0.3);
   share('they compare', (t) => /\b(?:like|as if|as though)\b/i.test(t), 0.1);
+  share('they have 13 to 18 words', (t) => words(t) > 12 && words(t) < 19, 0.34);
+  share('they break off', (t) => !/[.?!]["'’”]?$/.test(t), 0.06);
   share('"not this, but that"', (t) => /\bnot [^.]{1,40}, but\b/i.test(t), 0.01);
   share('lists of three', (t) => /\b\w+, \w+,? and \w+\b/i.test(t), 0.03);
   if (spoken.length >= 60) {
@@ -106,4 +111,13 @@ export function together(lines: VoiceLine[]): Finding[] {
   }
   for (const [two, all] of opens) if (all.length > Math.max(1, spoken.length / 80)) look(`${all.length} lines begin with "${two}"`);
   return found;
+}
+
+/** How the people differ, which matters more than how good a line is. One row for each kind, or for each letter. */
+export function spread(lines: VoiceLine[], by: 'type' | 'letter'): string[] {
+  const groups = new Map<string, string[]>();
+  for (const l of lines) { const g = l.when[by]; if (g) groups.set(g, [...(groups.get(g) ?? []), l.text]); }
+  const cell = (x: string | number): string => String(x).padStart(8), part = (all: string[], hit: (t: string) => boolean): number => Math.round((100 * all.filter(hit).length) / all.length);
+  return [['', 'lines', 'words', 'opens', 'hedges', 'repairs', 'asks', 'short', 'long'].map(cell).join(''), ...[...groups].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([g, all]) =>
+    [g, all.length, middle(all.map(words)), part(all, (t) => SMALL.test(t)), part(all, (t) => HEDGE.test(t)), part(all, (t) => REPAIR.test(t)), part(all, (t) => t.includes('?')), part(all, (t) => words(t) < 7), part(all, (t) => words(t) > 20)].map(cell).join(''))];
 }
