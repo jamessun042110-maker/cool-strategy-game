@@ -81,14 +81,14 @@ export function birth(me: PersonId, c: C, o: Out, how: How = {}): Affair | null 
   const season = seasonOf(now), by = how.since ? c.s.facts[how.since]?.by : null;
   const start: Roles = { ...(how.since ? { 'f:$since': how.since } : {}), ...(by && by !== me ? { 'p:$foe': by } : {}) };
   for (const kind of c.content.affairs) {
-    const own = !(kind.wish as Goal | null);
+    const want: Goal | null = kind.wish, own = want === null;
     // What they want for themselves and none of the other kinds can bring them. It is a different thing for everybody, so it may be there more often.
     if (own && found.some((x) => x.fits)) continue;
     if (kind.season && !kind.season.includes(season)) continue;
     if (!own && (count.get(kind.id) ?? 0) >= c.tune('affairs.of-one-kind')) continue;
     if ((!own && c.mine.ended?.some((e) => e.kind === kind.id && e.of === me && e.at > now - YEAR)) || all.some((a) => a.kind === kind.id && a.of === me)) continue;
     const roles = bind(kind, me, start, look, c.dice, how.parties);
-    const wish = roles && (own ? (c.s.slices.mind.cards[me]?.want ?? null) : putGoal(kind.wish, roles));
+    const wish = roles && (want ? putGoal(want, roles) : (c.s.slices.mind.cards[me]?.want ?? null));
     if (!roles || !wish || isTrue(wish, { ...look, since: now }) || (how.only && !alike(wish, how.only))) continue;
     if (how.heard && !Object.entries(roles).some(([role, x]) => x && x !== me && role !== 'w:$mine' && role !== 'p:$leader' && role !== 'l:$seat' && how.parties?.has(x))) continue;
     const score = scoreOf(wish, me, roles, c), odds = Math.floor((score * kind.weight * 12) / (1 + (own ? 0 : seen(kind.id))));
