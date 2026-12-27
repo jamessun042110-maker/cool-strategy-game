@@ -90,7 +90,7 @@ function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
 function heard(f: Fact, c: C, o: Out): void {
   const leader = boss(c);
   breath(f, c, o);
-  if (f.kind === 'sign') { for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
+  if (f.kind === 'sign') { if (f.data.line.startsWith('sign.held.')) for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
   begins(f, c, o);
   const a = affairOf(f, c);
   if (a && isStep(a, f.act)) {

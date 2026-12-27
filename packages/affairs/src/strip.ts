@@ -15,7 +15,7 @@ export function dates(h: Heard, c: C): void {
   const f = c.s.facts[h.fact], { now } = c.s.slices.time;
   if (!f) return;
   const from = h.from ?? f.by, d = c.mine.demands.find((x) => x.id === f.id && isOpen(x));
-  if (d) { hang({ at: Math.max(now + 1, h.how === 'saw' ? d.closes : says(from, d.closes, c)), what: d.id, saidBy: from, sure: h.how }, c); return; }
+  if (d) { d.told = Math.max(now + 1, h.how === 'saw' ? d.closes : says(from, d.closes, c)); hang({ at: d.told, what: d.id, saidBy: from, sure: h.how }, c); return; }
   if (f.kind === 'vow.made') { const v = c.s.slices.court.vows[f.data.vow]; if (v?.due) hang({ at: v.due, what: v.id, saidBy: v.by, sure: 'told' }, c); }
   else if (f.kind === 'set-out' && f.by && f.data.due - f.at > DAY) hang({ at: says(from, f.data.due, c), what: f.by, saidBy: from, sure: h.how === 'saw' ? 'guessed' : 'told' }, c);
   else if (f.kind === 'order.given' && f.by === boss(c) && f.act?.say?.by) hang({ at: f.act.say.by, what: f.act.to[0] as Ref, saidBy: f.act.to[0] ?? null, sure: 'told' }, c);

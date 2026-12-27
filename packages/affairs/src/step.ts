@@ -3,14 +3,19 @@ import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } fro
 import { isDeed, isHostile, prepares, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, clockOf, DAY, isGathering, isPerson, isPlace, lately, near, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, isGathering, isPerson, isPlace, lately, near, nextGathering, onRoad, powerOf, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
+import { ownWays } from './own.ts';
 import { put, putGoal, type Roles } from './roles.ts';
 import { asksFirst, costs, isBuilding, ways as undertaken, withMeans } from './undertaking.ts';
 
 export type Try = Way & { needs: Goal[]; sign: LineKey };
 export const carrier = (a: Affair): PersonId => a.inCharge ?? a.of;
-export const waysOf = (a: Affair, c: C): Try[] => (a.kind === 'undertaking' ? undertaken(a, c) : (kindOf(a, c)?.ways ?? []));
+export function waysOf(a: Affair, c: C): Try[] {
+  if (a.kind === 'undertaking') return undertaken(a, c);
+  const kind = kindOf(a, c);
+  return !kind ? [] : kind.wish === null ? ownWays(kind, a.wish) : kind.ways;
+}
 /** It is under way, and what will come of it is not known yet. */
 export const begun = (a: Affair): boolean => a.next !== null && a.moved >= a.notBefore;
 const sameAct = (a: Act | null, b: Act | null): boolean => !!a && !!b && a.by === b.by && a.verb === b.verb && (a.say?.aim ?? null) === (b.say?.aim ?? null) && a.about === b.about;
@@ -144,6 +149,8 @@ export function take(a: Affair, c: C, o: Out): void {
   const { now } = c.s.slices.time, by = carrier(a);
   if (!a.next || begun(a) || now < a.notBefore) return;
   if (!alive(by, c.s) || c.s.slices.war.taken[by]) { a.moved = now; due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); a.next = null; return; }
+  // Nobody comes out through a ring of tents.
+  if (c.s.slices.war.sieges.some((x) => base(x.at) === whereIs(by, c.s) && x.by !== powerOf(by, { s: c.s, ask: c.ask }))) { due(o, now + 5 * DAY, 'affair.step', { id: a.id, at: a.notBefore }); return; }
   if (a.kind === 'undertaking' && asksFirst(a, c, o)) return;
   const away = a.needs.filter(needsAway), other = a.needs.filter((g) => !needsAway(g));
   if (!other.every((g) => isTrue(g, { s: c.s, ask: c.ask, since: born(a) }))) { plan(a, c, o); return; }

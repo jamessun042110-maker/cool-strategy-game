@@ -2,7 +2,7 @@
   {"id": "affairs.most", "value": 60, "min": 20, "max": 90, "unit": "open at once", "why": "Section 6. More of them touch nobody the player will ever meet."},
   {"id": "affairs.start", "value": 45, "min": 10, "max": 60, "unit": "open at minute 0", "why": "The campaign begins in the middle."},
   {"id": "affairs.of-one-kind", "value": 2, "min": 1, "max": 4, "unit": "open at once", "why": "The same trouble in three houses at once reads as a machine."},
-  {"id": "affairs.of-own", "value": 12, "min": 0, "max": 40, "unit": "open at once", "why": "People who bring up what they want for themselves, because nothing else has given them a reason to begin something. More of them would only ask, and hide the deeds."},
+  {"id": "affairs.of-own", "value": 6, "min": 0, "max": 40, "unit": "open at once", "why": "People who bring up what they want for themselves, because nothing else has given them a reason to begin something. More of them would only ask, and hide the deeds."},
   {"id": "affairs.prepare-least", "value": 5, "min": 1, "max": 30, "unit": "days", "why": "From having what a step needs to taking it."},
   {"id": "affairs.prepare-most", "value": 40, "min": 10, "max": 90, "unit": "days", "why": "The same, at most."},
   {"id": "affairs.soon-most", "value": 4, "min": 1, "max": 15, "unit": "days", "why": "For somebody who has just been hurt by a deed. The timers say that without these there is half a knot a year."},

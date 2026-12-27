@@ -102,7 +102,7 @@ export function open(f: Fact, c: C, o: Out): Demand | null {
     : a?.venue === 'letter' ? now + ride(t.at, c) + roll('demand.letter-least', 'demand.letter-most') * DAY
       : spoken ? now + roll('demand.least', 'demand.most') * DAY
         : now + ride(t.at, c) + roll('demand.deed-least', 'demand.deed-most') * WATCH;
-  const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, nearest: null, state: 'open', say: t.say };
+  const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, told: null, nearest: null, state: 'open', say: t.say };
   // They have gone on to something else, so what they asked for before is over.
   if (d.from) for (const x of c.mine.demands) if (x.from === d.from && isOpen(x) && x.closes > now) { x.closes = now; due(o, now, 'demand.close', x.id); }
   c.mine.demands.push(d);

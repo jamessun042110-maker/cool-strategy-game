@@ -49,7 +49,7 @@ export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | n
   else c.mine.meeting = { venue, at, who: here, breath: 0, patience: left, said: [], opened };
   const news = c.mine.demands.filter((d) => isOpen(d) && ((d.who && here.includes(d.who) && whereIs(d.who, c.s) === base(at)) || d.at === at));
   c.mine.waiting = c.mine.waiting.filter((x) => !here.includes(x.who));
-  fact(o, c, 'met', { where: at, by: leader, who: here, act: a, data: null, charges: a ? c.ask.mind.charge(a, c.s) : [], cause: news.map((d) => d.id), seenBy: venue === 'hall' ? [leader, ...present(at, c), ...here] : [leader, ...here] });
+  fact(o, c, 'met', { where: at, by: leader, who: here, act: a, data: { evening: a !== null && c.s.slices.time.bodies[leader]?.doing?.evening === true }, charges: a ? c.ask.mind.charge(a, c.s) : [], cause: news.map((d) => d.id), seenBy: venue === 'hall' ? [leader, ...present(at, c), ...here] : [leader, ...here] });
   for (const d of news) went(d, c, o);
   const ends = c.s.slices.time.bodies[leader]?.doing?.ends;
   if (!m && opened && a && ends && ends > now) due(o, ends, 'door.close', { since: now });
@@ -59,7 +59,7 @@ export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | n
 export function see(a: Act, c: C, o: Out): void {
   const leader = boss(c);
   if (a.by !== leader) {
-    fact(o, c, 'met', { where: a.at, by: a.by, who: a.to, act: a, data: null, charges: c.ask.mind.charge(a, c.s), cause: a.cause ?? [], seenBy: [a.by, ...a.to] });
+    fact(o, c, 'met', { where: a.at, by: a.by, who: a.to, act: a, data: { evening: false }, charges: c.ask.mind.charge(a, c.s), cause: a.cause ?? [], seenBy: [a.by, ...a.to] });
     return;
   }
   if (a.to.length > 0) { enter(a.to, true, c, o, a); return; }
