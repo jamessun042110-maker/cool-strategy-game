@@ -1,0 +1,23 @@
+{
+  "id": "thing.spears-b",
+  "strokes": [
+    {"path": "M300 940L407 290", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M430 150L453 242L403 315L382 236Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M430 150L453 242L403 315L382 236Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M395 940L501 160", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M520 20L546 112L498 185L474 106Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M520 20L546 112L498 185L474 106Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M480 940L580 255", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M600 115L625 207L576 280L553 201Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M600 115L625 207L576 280L553 201Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M570 940L705 200", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M730 60L751 152L700 225L680 146Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M730 60L751 152L700 225L680 146Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M665 940L807 340", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M840 200L856 292L801 365L786 286Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M840 200L856 292L801 365L786 286Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M330 560C393 552 424 531 520 535C616 539 660 562 730 575C728 593 726 610 724 628C656 616 616 596 520 592C424 588 389 605 324 612C326 595 328 577 330 560Z", "stitch": "satin", "thread": "rose", "angle": 0},
+    {"path": "M330 560C393 552 424 531 520 535C616 539 660 562 730 575C728 593 726 610 724 628C656 616 616 596 520 592C424 588 389 605 324 612C326 595 328 577 330 560Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1200, 1000]}
+}

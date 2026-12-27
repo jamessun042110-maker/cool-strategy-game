@@ -1,14 +1,9 @@
 {
   "id": "hem.gate-opened",
   "strokes": [
-    {"path": "M20 890C250 900 480 880 720 890C830 895 910 883 985 890", "stitch": "stem", "thread": "clay", "angle": -1}
+    {"path": "M20 890C250 900 480 880 720 890C830 895 910 883 985 890", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M250 868L742 846L744 890L252 912Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M250 868L742 846L744 890L252 912Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {
-    "person": [560, 0],
-    "put-1.gate-open": [600, 860],
-    "crowd-1.carries": [570, 900],
-    "cast-2.holds": [135, 935],
-    "put-2.key": [222, 748],
-    "cast-1.gives.left": [956, 930]
-  }
+  "anchors": {"person": [560, 0], "put-1.gate-open": [572, 860], "crowd-1.carries": [520, 900], "cast-2.holds": [120, 935], "cast-1.gives.left": [928, 930]}
 }

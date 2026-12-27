@@ -1,4 +1,6 @@
 [
+  {"key":"caption.short-measure.plain","text":"{a} DID NOT SEND WHAT WAS PROMISED.","when":{"did":"vow.broken"},"slots":["a"]},
+  {"key":"caption.short-measure.plain","text":"{a} PAID LESS THAN THE TENTH.","when":{"did":"tenth.paid"},"slots":["a"]},
   {"key":"caption.short-measure.flat","text":"THERE WERE NOTCHES LEFT OVER ON THE TALLY.","when":{},"slots":[]},
   {"key":"caption.short-measure.flat","text":"A BIGGER CORNER HAD BEEN SWEPT FOR IT.","when":{},"slots":[]},
   {"key":"caption.short-measure.flat","text":"{a} SPOKE ABOUT THE ROAD FOR A LONG TIME.","when":{"did":"vow.broken"},"slots":["a"]},
@@ -9,7 +11,7 @@
   {"key":"caption.short-measure.fond","text":"{a} LOOKED IN EVERY JAR AT HOME FIRST.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.fond","text":"{a} WOULD NOT SIT DOWN TO EAT.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.fond.again","text":"THIS TIME {a} CAME IN BY THE FRONT GATE.","when":{},"slots":["a"]},
-  {"key":"caption.short-measure.sour","text":"{b} HAD ALREADY TOLD THE COOK A NUMBER.","when":{},"slots":["b"]},
+  {"key":"caption.short-measure.sour","text":"THE COOK HAD ALREADY BEEN TOLD A NUMBER.","when":{},"slots":[]},
   {"key":"caption.short-measure.sour.you","text":"{a} HAD SUPPER AS USUAL.","when":{},"slots":["a"]},
   {"key":"caption.short-measure.sour.again","text":"LAST TIME TOO, {a} BLAMED THE ROAD.","when":{},"slots":["a"]}
 ]

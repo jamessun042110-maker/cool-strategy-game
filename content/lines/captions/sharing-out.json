@@ -1,9 +1,10 @@
 [
+  {"key":"caption.sharing-out.plain","text":"{a} SHARED OUT {n} SACKS.","when":{},"slots":["a","n"]},
   {"key":"caption.sharing-out.flat","text":"ONE HOUSE SENT TWO CHILDREN WITH TWO BASKETS.","when":{},"slots":[]},
   {"key":"caption.sharing-out.flat","text":"PEOPLE WHO DO NOT SPEAK STOOD IN ONE LINE.","when":{},"slots":[]},
   {"key":"caption.sharing-out.flat","text":"{n} SACKS WENT OUT AND THE SWEEPINGS TOO.","when":{},"slots":["n"]},
-  {"key":"caption.sharing-out.flat.spring","text":"THE NEW BARLEY WAS STILL GREEN.","when":{},"slots":[]},
-  {"key":"caption.sharing-out.flat.again","text":"THIS TIME THE HOUSES BROUGHT A CART.","when":{},"slots":[]},
+  {"key":"caption.sharing-out.flat.spring","text":"THE LAST ONIONS IN THE LANE WENT IN WITH IT.","when":{},"slots":[]},
+  {"key":"caption.sharing-out.flat.again","text":"THE HOUSES KNEW BY NOW TO BRING A CART.","when":{},"slots":[]},
   {"key":"caption.sharing-out.fond","text":"{a} KEPT THE DUSTY ONES FOR HOME.","when":{},"slots":["a"]},
   {"key":"caption.sharing-out.fond","text":"NOBODY HAD TO SAY WHY THEY WERE THERE.","when":{},"slots":[]},
   {"key":"caption.sharing-out.fond","text":"{n} SACKS, AND EVERY OVEN WAS LIT.","when":{},"slots":["n"]},

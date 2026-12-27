@@ -58,7 +58,7 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       const cast = [v.by, ...v.to], stock = v.words.give.some(isStock), n = grain(v.words);
       if (kept) return stock ? show('return', owed(v), counted(n)) : show('kept-word', cast);
       if (v.words.give.some((g) => g.that === 'comes' && g.who === v.by)) return show('arriving-late', cast);
-      return stock ? show('short-measure', owed(v), came(f, n, s)) : show('broken-oath', cast);
+      return stock ? show('short-measure', owed(v), came(f, n, s)) : show('broken-oath', cast, { marks: [v.kind] });
     }
     case 'vow.released': { const v = vowOf(f, s); return show('pardon', [by ?? v?.to[0], v?.by]); }
     case 'league.made': return show('treaty', [by, ...others]);
@@ -86,7 +86,9 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       return by ? show(KEYS.includes(job) ? 'handing-over-keys' : 'appointment', [by, others[0]], { marks: [job] }) : null;
     }
     case 'post.taken': return show('dismissal', [by, others[0]]);
-    case 'post.empty': case 'left-service': case 'broke-down': return show('empty-stool', [others[0] ?? by]);
+    case 'post.empty': return show('empty-stool', [others[0] ?? by]);
+    // Whoever else stands in these was only there.
+    case 'left-service': case 'broke-down': return show('empty-stool', [by ?? who[0]]);
     case 'seat.moved': return show('moved-seat', [others[0], by]);
     case 'quarrel': return show('quarrel', [by, ...others]);
     case 'judged': return to[0] ? show('judgement', [by, to[0]]) : null;
@@ -110,10 +112,8 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
       return due < 1 ? null : sacks >= due ? show('counting', cast, counted(sacks)) : 4 * sacks < 3 * due ? show('short-measure', cast, { n: due, m: sacks, marks: sacks === 0 ? ['none'] : [] }) : null;
     }
     case 'omen': return show('omen', [by ?? others[0]]);
-    case 'sky.flood': case 'stone.old-dam': return show('flood', []);
-    case 'sky.frost': return show('snow', []);
-    case 'sky.bad-harvest': return show('drought', []);
-    case 'sky.good-harvest': return show('harvest', []);
+    case 'sky.flood': case 'stone.old-dam': case 'sky.frost': case 'sky.bad-harvest': case 'sky.good-harvest':
+      return show(({ 'sky.frost': 'snow', 'sky.bad-harvest': 'drought', 'sky.good-harvest': 'harvest' } as Record<string, string>)[f.kind] ?? 'flood', [holderOf(f.where, s)]);
     // ---- war
     case 'war.called': return show(act?.venue === 'letter' ? 'letter' : 'setting-out', [by, to[0] ?? others[0]]);
     case 'mustered': return show('muster', [by, others[0]]);
@@ -155,6 +155,7 @@ export function deedOf(f: Fact, s: S, as: Fact['data'] = f.data): Deed | null {
 
 /** What it is sewn on: whatever cloth belonged to it. */
 const SCRAPS: Record<string, string[]> = {
+  'what-for': ['door curtain', 'table cloth'],
   gift: ['grain sack', 'basket cloth'], 'refused-gift': ['good linen', 'basket cloth'], 'short-measure': ['grain sack'], loan: ['grain sack', 'apron'], return: ['grain sack', 'cart cover'],
   kneeling: ['cloak hem', 'linen'], petition: ['blanket', 'cloak hem'], letter: ['linen', 'saddle cloth'], waiting: ['horse blanket', 'cloak hem'], 'at-the-door': ['door curtain', 'apron'],
   oath: ['linen', 'table cloth'], marriage: ['wedding cloth'], fostering: ['blanket'], treaty: ['table cloth', 'good linen'], 'broken-oath': ['torn linen', 'cloak hem'], 'kept-word': ['good linen'],
@@ -173,6 +174,9 @@ export const scrapsOf = (shows: string): readonly string[] => SCRAPS[shows] ?? [
 /** People tell one another about a loss far more often than about a victory, and so does she. */
 const LOSSES = ['short-measure', 'refused-gift', 'waiting', 'at-the-door', 'broken-oath', 'gate-shut', 'left-outside', 'arriving-late', 'empty-stool', 'quarrel', 'dismissal', 'standard-leaving', 'rout', 'the-dead', 'burning-town', 'flood', 'starving', 'burial', 'town-leaving', 'fall', 'raid', 'captive'];
 export const isLoss = (shows: string): boolean => LOSSES.includes(shows);
+/** The first of each of these in a reign is said plainly, because nobody may misunderstand it. */
+const HEAVY = ['burning-town', 'town-leaving', 'broken-oath', 'the-dead', 'line', 'raid', 'treaty', 'marriage'];
+export const isHeavy = (shows: string): boolean => HEAVY.includes(shows);
 
 /** One event makes several facts in the same minute at the same place, such as a battle won by one and lost by the other. It gets one picture. */
 export const sameEvent = (a: Fact, b: Fact): boolean => a.at === b.at && a.where === b.where && (a.where !== null || a.kind === b.kind);

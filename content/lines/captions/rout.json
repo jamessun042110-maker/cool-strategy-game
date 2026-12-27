@@ -1,4 +1,5 @@
 [
+  {"key":"caption.rout.plain","text":"{a} LOST AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.rout.flat","text":"THERE WERE BOOTS LYING ALL THE WAY TO THE TREES.","when":{},"slots":[]},
   {"key":"caption.rout.flat","text":"THE PATH FROM {place} WAS TOO NARROW.","when":{},"slots":["place"]},
   {"key":"caption.rout.flat","text":"{n} MEN WERE LEFT LYING AT {place}.","when":{},"slots":["n","place"]},
@@ -7,9 +8,7 @@
   {"key":"caption.rout.flat.night","text":"IN THE DARK THEY CALLED EACH OTHER BY NAME.","when":{},"slots":[]},
   {"key":"caption.rout.fond","text":"{a} WENT BACK TWICE FOR A MAN WHO FELL.","when":{},"slots":["a"]},
   {"key":"caption.rout.fond","text":"{a} CALLED AND CALLED FOR {b}.","when":{},"slots":["a","b"]},
-  {"key":"caption.rout.fond","text":"{a} SAID THE {n} NAMES AFTERWARDS.","when":{},"slots":["a","n"]},
   {"key":"caption.rout.sour","text":"{a} DID NOT LOOK ROUND.","when":{},"slots":["a"]},
   {"key":"caption.rout.sour","text":"THE MEN IN FRONT WERE THE LAST TO HEAR.","when":{},"slots":[]},
-  {"key":"caption.rout.sour","text":"{a} LEFT {n} MEN LYING.","when":{},"slots":["a","n"]},
   {"key":"caption.rout.sour.you","text":"{a} DID NOT KNOW THE NAMES.","when":{},"slots":["a"]}
 ]

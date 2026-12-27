@@ -1,4 +1,5 @@
 [
+  {"key":"caption.entering.plain","text":"{a} TOOK {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.entering.flat","text":"THE MEN WHO CAME IN ATE THE BREAD OUT OF THE OVENS.","when":{},"slots":[]},
   {"key":"caption.entering.flat","text":"{place} KEPT ITS SHUTTERS CLOSED.","when":{},"slots":["place"]},
   {"key":"caption.entering.flat","text":"{b} WAS ASKED WHICH KEY WAS WHICH.","when":{},"slots":["b"]},

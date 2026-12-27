@@ -1,15 +1,17 @@
 [
+  {"key":"caption.digging.plain.canal","text":"{place} HAS A CANAL NOW.","when":{},"slots":["place"]},
+  {"key":"caption.digging.plain.bank","text":"THE RIVER BANK AT {place} WAS RAISED.","when":{},"slots":["place"]},
   {"key":"caption.digging.flat","text":"THEY FOUND A COW'S SKULL AND PUT IT BACK.","when":{},"slots":[]},
   {"key":"caption.digging.flat","text":"THEY ATE THEIR BREAD SITTING IN THE HOLE.","when":{},"slots":[]},
   {"key":"caption.digging.flat","text":"HALF OF {place} HAS BLISTERS TO SHOW.","when":{},"slots":["place"]},
-  {"key":"caption.digging.flat.canal","text":"THE FROGS HAD IT BEFORE ANY BOAT DID.","when":{},"slots":[]},
-  {"key":"caption.digging.flat.bank","text":"THE SHEEP WERE UP ON IT BEFORE IT WAS DONE.","when":{},"slots":[]},
+  {"key":"caption.digging.flat.canal","text":"A COW HAD TO BE PULLED OUT OF IT WITH ROPES.","when":{},"slots":[]},
+  {"key":"caption.digging.flat.bank","text":"IT SLID DOWN ONCE AND WAS PILED UP AGAIN.","when":{},"slots":[]},
   {"key":"caption.digging.flat.winter","text":"THE LAST OF IT WAS DUG WITH AXES.","when":{},"slots":[]},
-  {"key":"caption.digging.fond","text":"{a} KNEW WHO HAD DUG WHICH PART.","when":{},"slots":["a"]},
+  {"key":"caption.digging.fond","text":"{a} GAVE THE DRY END TO THE OLDEST.","when":{},"slots":["a"]},
   {"key":"caption.digging.fond","text":"{a} HAD SOUP CARRIED OUT TO THE FAR END.","when":{},"slots":["a"]},
   {"key":"caption.digging.fond.you","text":"{a} CAME IN WITH CLAY UP TO THE ELBOWS.","when":{},"slots":["a"]},
-  {"key":"caption.digging.sour","text":"{a}'S OWN BOOTS WERE DRY.","when":{},"slots":["a"]},
-  {"key":"caption.digging.sour","text":"SOMEBODY'S BEANS WERE GROWING THERE.","when":{},"slots":[]},
-  {"key":"caption.digging.sour.bank","text":"THE WIDOW'S YARD LIES ON THE OUTSIDE OF IT.","when":{},"slots":[]},
+  {"key":"caption.digging.sour","text":"{a} CAME TO LOOK ON DRY DAYS.","when":{},"slots":["a"]},
+  {"key":"caption.digging.sour","text":"THE DIGGERS WERE COUNTED EVERY MORNING.","when":{},"slots":[]},
+  {"key":"caption.digging.sour.bank","text":"THE RAIN RUNS OFF IT INTO THE WEAVERS' YARD.","when":{},"slots":[]},
   {"key":"caption.digging.sour.canal","text":"THE SHORT WAY TO THE FIELDS IS UNDER WATER NOW.","when":{},"slots":[]}
 ]

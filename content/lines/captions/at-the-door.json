@@ -1,4 +1,5 @@
 [
+  {"key":"caption.at-the-door.plain","text":"{a} TOLD {b} TOO LATE.","when":{},"slots":["a","b"]},
   {"key":"caption.at-the-door.flat","text":"SOMEBODY COUGHED AND THE TALK WENT ON.","when":{},"slots":[]},
   {"key":"caption.at-the-door.flat","text":"IN THE KITCHEN THEY KNEW IT ALREADY.","when":{},"slots":[]},
   {"key":"caption.at-the-door.flat","text":"{b} HEARD {n} DAYS AFTER {a}.","when":{"did":"told-late"},"slots":["b","n","a"]},
@@ -6,7 +7,7 @@
   {"key":"caption.at-the-door.flat.yours","text":"AT OUR TABLE THE TALK WAS ALL OF EELS.","when":{},"slots":[]},
   {"key":"caption.at-the-door.flat.you","text":"THE WARDEN WENT BY HUMMING.","when":{},"slots":[]},
   {"key":"caption.at-the-door.fond","text":"{a} WENT UP TO THE DOOR MORE THAN ONCE.","when":{},"slots":["a"]},
-  {"key":"caption.at-the-door.fond","text":"{a} LET {b} FINISH SUPPER FIRST.","when":{"did":"held"},"slots":["a","b"]},
+  {"key":"caption.at-the-door.fond","text":"{a} LET {b} EAT WHILE IT WAS HOT.","when":{"did":"held"},"slots":["a","b"]},
   {"key":"caption.at-the-door.fond","text":"{a} SAID IT STANDING UP AND DID NOT LEAVE.","when":{"did":"told-late"},"slots":["a"]},
   {"key":"caption.at-the-door.fond.night","text":"{a} SAT UP WITH IT AND LET {b} SLEEP.","when":{},"slots":["a","b"]},
   {"key":"caption.at-the-door.sour","text":"{a} CAME IN AND ASKED FOR SALT.","when":{},"slots":["a"]},

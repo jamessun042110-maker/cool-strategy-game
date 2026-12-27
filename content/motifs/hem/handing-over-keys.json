@@ -1,16 +1,12 @@
 {
   "id": "hem.handing-over-keys",
   "strokes": [
-    {"path": "M-10 914C260 902 480 920 730 908", "stitch": "stem", "thread": "clay", "angle": -1},
-    {"path": "M730 110L1030 96L1030 905L730 905Z", "stitch": "satin", "thread": "clay", "angle": 90},
-    {"path": "M730 110L1030 96L1030 905L730 905Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M930 104L930 903M735 250L1025 244M735 780L1025 782", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M560 572L800 572L800 510L832 510L832 676L800 676L800 614L560 614Z", "stitch": "satin", "thread": "grey", "angle": 0},
-    {"path": "M560 572L800 572L800 510L832 510L832 676L800 676L800 614L560 614Z", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M-10 914C260 902 480 920 745 908", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M745 110L1030 96L1030 905L745 905Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M745 110L1030 96L1030 905L745 905ZM940 102L940 903M750 250L1025 244M750 780L1025 782", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M556 560C520 590 528 640 556 668C566 690 552 706 536 716", "stitch": "stem", "thread": "rose", "angle": -1},
+    {"path": "M548 540L806 540C856 540 884 568 884 616L884 690L842 690L842 620C842 594 830 582 804 582L548 582Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M548 540L806 540C856 540 884 568 884 616L884 690L842 690L842 620C842 594 830 582 804 582L548 582Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {
-    "person": [560, 0],
-    "cast-1.sits": [90, 922],
-    "cast-2.gives": [400, 915]
-  }
+  "anchors": {"person": [560, 0], "cast-1.sits": [100, 922], "cast-2.gives": [335, 915]}
 }

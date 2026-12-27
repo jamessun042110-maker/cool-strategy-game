@@ -1,10 +1,11 @@
 [
+  {"key":"caption.gate-opened.plain","text":"{a} HAD THE GATE OF {place} OPENED.","when":{},"slots":["a","place"]},
   {"key":"caption.gate-opened.flat","text":"THE HINGES WANTED GOOSE FAT.","when":{},"slots":[]},
   {"key":"caption.gate-opened.flat","text":"{place} PUT THEM IN WITH THE GOATS.","when":{},"slots":["place"]},
   {"key":"caption.gate-opened.flat.night","text":"{b} HAD TO LOOK FOR THE KEY IN THE DARK.","when":{},"slots":["b"]},
   {"key":"caption.gate-opened.flat.winter","text":"THEY CAME IN WITH SACKING ROUND THEIR FEET.","when":{},"slots":[]},
   {"key":"caption.gate-opened.flat.harvest","text":"THE FIRST ONE IN ASKED IF THERE WAS REAPING.","when":{},"slots":[]},
-  {"key":"caption.gate-opened.flat.again","text":"{a} HAD IT OPENED AGAIN. THE GOATS WENT OUT.","when":{},"slots":["a"]},
+  {"key":"caption.gate-opened.flat.again","text":"NOW {a} HAS STRAW CUT BEFOREHAND.","when":{},"slots":["a"]},
   {"key":"caption.gate-opened.fond","text":"{a} GAVE THEM THE FLOOR BY THE HEARTH.","when":{},"slots":["a"]},
   {"key":"caption.gate-opened.fond","text":"{a} STOOD IN THE GATE UNTIL THE LAST CAME IN.","when":{},"slots":["a"]},
   {"key":"caption.gate-opened.fond.you","text":"STRANGERS' CHILDREN SLEPT IN {a}'S BED.","when":{},"slots":["a"]},

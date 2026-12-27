@@ -1,12 +1,17 @@
 {
   "id": "hem.raid",
   "strokes": [
-    {"path":"M-50 845C200 835 420 870 640 895C780 912 920 912 1050 905","stitch":"stem","thread":"grey","angle":-1},
-    {"path":"M655 560L690 560L684 905L650 905ZM958 560L994 560L1000 905L964 905Z","stitch":"satin","thread":"oak","angle":90},
-    {"path":"M640 300L1005 292L1008 565L636 570Z","stitch":"satin","thread":"clay","angle":0},
-    {"path":"M590 312C660 250 740 170 815 110C900 170 985 240 1052 300C900 290 740 300 590 312Z","stitch":"satin","thread":"birch","angle":65},
-    {"path":"M640 308L636 570L1008 565L1005 298M590 312C660 250 740 170 815 110C900 170 985 240 1052 300C900 290 740 300 590 312Z","stitch":"stem","thread":"ink","angle":-1},
-    {"path":"M752 350L898 347L900 562L750 564Z","stitch":"satin","thread":"oak","angle":90}
+    {"path": "M-50 845C200 835 420 870 640 895C780 912 920 912 1050 905", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M655 560L690 560L684 905L650 905ZM958 560L994 560L1000 905L964 905Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M640 300L1005 292L1008 565L636 570Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M590 312C660 250 740 170 815 110C900 170 985 240 1052 300C900 290 740 300 590 312Z", "stitch": "satin", "thread": "birch", "angle": 65},
+    {"path": "M640 308L636 570L1008 565L1005 298M590 312C660 250 740 170 815 110C900 170 985 240 1052 300C900 290 740 300 590 312Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M752 350L898 347L900 562L750 564Z", "stitch": "satin", "thread": "oak", "angle": 90}
   ],
-  "anchors": {"person":[450,0],"cast-2.weeps.left":[565,912],"cast-1.rides.left":[200,855],"put-1.sack":[335,563]}
+  "anchors": {
+    "person": [450, 0],
+    "cast-2.weeps.left": [590, 912],
+    "cast-1.rides.left": [255, 855],
+    "put-1.sack": [390, 563]
+  }
 }

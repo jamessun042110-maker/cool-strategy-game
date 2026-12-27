@@ -1,4 +1,5 @@
 [
+  {"key":"caption.starving.plain","text":"PEOPLE STARVED AT {place}.","when":{},"slots":["place"]},
   {"key":"caption.starving.flat","text":"NO SMOKE HAD COME OUT OF THE THATCH.","when":{},"slots":[]},
   {"key":"caption.starving.flat","text":"THE POT HAD BEEN SCRAPED WITH A STONE.","when":{},"slots":[]},
   {"key":"caption.starving.flat","text":"THE EEL SELLER FOUND THEM.","when":{},"slots":[]},
@@ -11,5 +12,5 @@
   {"key":"caption.starving.fond","text":"THE SEED BARLEY WAS FOUND UNTOUCHED.","when":{},"slots":[]},
   {"key":"caption.starving.sour","text":"THE NEIGHBOURS SAID THEY HAD WONDERED.","when":{},"slots":[]},
   {"key":"caption.starving.sour","text":"NOBODY HAD KNOCKED AT {a}'S FOR A WHILE.","when":{},"slots":["a"]},
-  {"key":"caption.starving.sour","text":"THE BEARERS WERE GIVEN SUPPER.","when":{},"slots":[]}
+  {"key":"caption.starving.sour","text":"SACKS HAD GONE PAST THE DOOR BY CART.","when":{},"slots":[]}
 ]

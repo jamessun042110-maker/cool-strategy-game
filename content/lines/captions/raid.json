@@ -1,8 +1,12 @@
 [
+  {"key":"caption.raid.plain","text":"{a} ROBBED {place}.","when":{},"slots":["a","place"]},
+  {"key":"caption.raid.plain","text":"{a} TOOK {n} SACKS FROM {b}.","when":{},"slots":["a","n","b"]},
+  {"key":"caption.raid.plain","text":"{place} WAS ROBBED IN {month}.","when":{},"slots":["place","month"]},
+  {"key":"caption.raid.plain","text":"{a} CAME TO {place} WITH EMPTY SACKS.","when":{},"slots":["a","place"]},
   {"key":"caption.raid.flat","text":"THE STORE DOOR WAS LIFTED OFF, NOT BROKEN.","when":{},"slots":[]},
   {"key":"caption.raid.flat","text":"{place} PUT A BAR ON EVERY DOOR.","when":{},"slots":["place"]},
   {"key":"caption.raid.flat","text":"{n} SACKS WENT. THE SPILT GRAIN WAS SIEVED.","when":{},"slots":["n"]},
-  {"key":"caption.raid.flat.winter","text":"{place} ATE FROM ONE POT THAT WINTER.","when":{},"slots":["place"]},
+  {"key":"caption.raid.flat.winter","text":"{place} FOUND BOOT MARKS IN THE FROZEN MUD.","when":{},"slots":["place"]},
   {"key":"caption.raid.flat.night","text":"NO LAMP WAS LIT UNTIL THEY HAD GONE.","when":{},"slots":[]},
   {"key":"caption.raid.flat.yours","text":"NOBODY WANTED TO BE THE ONE TO TELL {b}.","when":{},"slots":["b"]},
   {"key":"caption.raid.flat.again","text":"{a} BROUGHT MORE EMPTY SACKS THIS TIME.","when":{},"slots":["a"]},
@@ -11,5 +15,5 @@
   {"key":"caption.raid.fond","text":"{a} FED THE HORSES BEFORE THE COUNTING.","when":{},"slots":["a"]},
   {"key":"caption.raid.sour","text":"THE COOKING POTS WENT TOO.","when":{},"slots":[]},
   {"key":"caption.raid.sour","text":"{a} WENT PAST THE CHILDREN TO THE STORE.","when":{},"slots":["a"]},
-  {"key":"caption.raid.sour.harvest","text":"IT HAD ONLY JUST BEEN THRESHED.","when":{},"slots":[]}
+  {"key":"caption.raid.sour.harvest","text":"{n} SACKS, THRESHED THE DAY BEFORE.","when":{},"slots":["n"]}
 ]

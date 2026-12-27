@@ -1,4 +1,5 @@
 [
+  {"key":"caption.waiting.plain","text":"{a} CAME AND WAS NOT RECEIVED.","when":{},"slots":["a"]},
   {"key":"caption.waiting.flat","text":"IN THE END THE EGGS WENT TO THE PIGS.","when":{},"slots":[]},
   {"key":"caption.waiting.flat","text":"{a} WAS BROUGHT SOUP AND NO ANSWER.","when":{},"slots":["a"]},
   {"key":"caption.waiting.flat","text":"TWICE THE DOOR OPENED AND IT WAS A CHILD WITH WOOD.","when":{},"slots":[]},
@@ -11,5 +12,5 @@
   {"key":"caption.waiting.fond","text":"{a} SPLIT WOOD FOR {n} DAYS.","when":{},"slots":["a","n"]},
   {"key":"caption.waiting.sour","text":"{a} TOLD EVERY CARTER ABOUT IT.","when":{},"slots":["a"]},
   {"key":"caption.waiting.sour","text":"{a} SENT THE SOUP BACK FOR SALT.","when":{},"slots":["a"]},
-  {"key":"caption.waiting.sour.night","text":"{a} SAT UP AND LET THE LAMP BURN DRY.","when":{},"slots":["a"]}
+  {"key":"caption.waiting.sour.night","text":"{a} WALKED UP AND DOWN UNTIL THE HENS WOKE.","when":{},"slots":["a"]}
 ]

@@ -1,10 +1,11 @@
 /** The words under a picture. They stand in content/lines/captions. Here one is chosen that is true of this deed, and that fits. */
 import type { Dice, Fact, Int, LineKey, PersonId, Ref, Said, VoiceLine } from '@holds/contracts';
 import { leaderOf, type C, type S, type Tone } from './look.ts';
-import type { Deed } from './deeds.ts';
+import { isHeavy, type Deed } from './deeds.ts';
 
 const LONG = 54, WIDE = 18, MANY = 3;
-interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone; mark: string | undefined }
+/** `plain`: what was done, by whom and where, as flat as a tally. Without some of those nobody knows after three years what the hens and the soup were about. */
+interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone | 'plain'; mark: string | undefined }
 export interface Captions {
   choose(d: Deed, tone: Tone, f: Fact, c: C): Said;
   /** The words as they were chosen, in capitals. */
@@ -46,7 +47,7 @@ export function captions(lines: readonly VoiceLine[]): Captions {
   for (const line of lines) {
     const [family, shows, tone, mark] = line.key.split('.');
     if (family !== 'caption' || !shows || !tone) continue;
-    const x: Caption = { id: `${line.key}#${hash(line.text).toString(36)}`, line, shows, tone: tone as Tone, mark };
+    const x: Caption = { id: `${line.key}#${hash(line.text).toString(36)}`, line, shows, tone: tone as Caption['tone'], mark };
     one.set(x.id, x);
     byShows.set(shows, [...(byShows.get(shows) ?? []), x]);
   }
@@ -67,15 +68,16 @@ export function captions(lines: readonly VoiceLine[]): Captions {
     return Object.fromEntries(Object.entries(all).filter((x): x is [string, string] => !!x[1]));
   }
 
-  /** A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others. */
+  /** The first of the heaviest deeds is said plainly. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others. */
   function choose(d: Deed, tone: Tone, f: Fact, c: C): Said {
     const slots = slotsOf(d, f, c.s), used = new Set(c.mine.pictures.map((p) => p.said?.key)), last = c.mine.pictures.at(-1)?.said, dice: Dice = c.dice;
     const did: (string | undefined)[] = [f.kind, f.act?.verb];
     const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && (!x.mark || d.marks.includes(x.mark))
       && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)));
-    const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Tone): Caption[] => can.filter((x) => x.tone === t);
+    const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Caption['tone']): Caption[] => can.filter((x) => x.tone === t);
     const short = (all: Caption[]): Caption[] => { const one = isTwo(text(last)) ? all.filter((x) => !isTwo(x.line.text)) : all; return one.length > 0 ? one : all; };
-    const from = short([fresh(of(tone)), fresh(of('flat')), of(tone), of('flat')].find((all) => all.length > 0) ?? []);
+    const plain = fresh(of('plain')), hers = [fresh(of(tone)), fresh(of('flat')), of(tone), of('flat')].find((all) => all.length > 0) ?? [];
+    const from = isHeavy(d.shows) && plain.length > 0 && !c.mine.pictures.some((p) => p.shows === d.shows) ? plain : short([...hers, ...plain]);
     const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + (y.mark ? 2 : 0) + y.line.slots.length).fill(y)), 'caption', f.id) : null;
     const { now } = c.s.slices.time;
     return { at: now, who: c.mine.sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };

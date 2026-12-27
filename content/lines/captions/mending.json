@@ -1,14 +1,16 @@
 [
-  {"key": "caption.mending.flat", "text": "THE LAST NAIL WENT IN BENT AND STAYED BENT.", "when": {}, "slots": []},
-  {"key": "caption.mending.flat", "text": "SAWDUST IN EVERY BOWL IN {place}.", "when": {}, "slots": ["place"]},
-  {"key": "caption.mending.flat", "text": "{a} LOOKED IT OVER AND SAID IT WOULD DO.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.flat.road", "text": "A HEN WAS THE FIRST TO USE IT.", "when": {}, "slots": []},
-  {"key": "caption.mending.flat.you", "text": "{a} STUBBED A TOE ON IT.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.fond", "text": "{a} HAS A BLACK THUMB FROM IT.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.fond", "text": "WHOEVER DUG FOR {a} WENT HOME WITH BREAD.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.fond", "text": "{a} BUILT IT WITH BORROWED TOOLS.", "when": {"did": "order.done"}, "slots": ["a"]},
-  {"key": "caption.mending.sour", "text": "THE DIGGERS WERE NOT ASKED TO THE SUPPER.", "when": {}, "slots": []},
-  {"key": "caption.mending.sour", "text": "CABBAGES GREW THERE UNTIL {a} CAME.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.sour", "text": "{a} TOOK THE HAMMER WHEN PEOPLE LOOKED.", "when": {}, "slots": ["a"]},
-  {"key": "caption.mending.sour.road", "text": "THE FIRST CART ALONG IT CAME TO COLLECT.", "when": {}, "slots": []}
+  {"key":"caption.mending.plain.road","text":"THERE IS A ROAD TO {place} NOW.","when":{},"slots":["place"]},
+  {"key":"caption.mending.flat","text":"HALF THE TOOLS WENT HOME TO THE WRONG HOUSES.","when":{},"slots":[]},
+  {"key":"caption.mending.flat","text":"THE LAST NAIL WENT IN BENT AND STAYED BENT.","when":{"did":"order.done"},"slots":[]},
+  {"key":"caption.mending.flat","text":"DUST IN EVERY BOWL IN {place}.","when":{},"slots":["place"]},
+  {"key":"caption.mending.flat","text":"{a} LOOKED IT OVER AND SAID IT WOULD DO.","when":{},"slots":["a"]},
+  {"key":"caption.mending.flat.road","text":"EVERY CARTER KNOWS THE STONE THAT ROCKS.","when":{},"slots":[]},
+  {"key":"caption.mending.flat.you","text":"{a} CAME HOME WITH THE WRONG HAMMER.","when":{},"slots":["a"]},
+  {"key":"caption.mending.fond","text":"{a} HAS A BLACK THUMB FROM IT.","when":{},"slots":["a"]},
+  {"key":"caption.mending.fond","text":"{a} ASKED THE CARTERS WHAT WOULD HOLD.","when":{},"slots":["a"]},
+  {"key":"caption.mending.fond","text":"{a} BUILT IT WITH BORROWED TOOLS.","when":{"did":"order.done"},"slots":["a"]},
+  {"key":"caption.mending.sour","text":"THE DIGGERS WERE NOT ASKED TO THE SUPPER.","when":{},"slots":[]},
+  {"key":"caption.mending.sour","text":"{a} TOOK THE STONES FROM A SHEEP PEN.","when":{},"slots":["a"]},
+  {"key":"caption.mending.sour","text":"{a} TOOK THE HAMMER WHEN PEOPLE LOOKED.","when":{},"slots":["a"]},
+  {"key":"caption.mending.sour.road","text":"THE FIRST CART ALONG IT CAME TO COLLECT.","when":{},"slots":[]}
 ]

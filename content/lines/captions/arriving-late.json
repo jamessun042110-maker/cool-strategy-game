@@ -1,9 +1,10 @@
 [
+  {"key":"caption.arriving-late.plain","text":"{a} DID NOT COME WHEN PROMISED.","when":{},"slots":["a"]},
   {"key":"caption.arriving-late.flat","text":"THE BOWL WAS PUT BACK ON THE SHELF.","when":{},"slots":[]},
   {"key":"caption.arriving-late.flat","text":"A CHILD WAS SENT UP THE HILL TO LOOK.","when":{},"slots":[]},
   {"key":"caption.arriving-late.flat","text":"{b} WAITED AND THEN ATE.","when":{},"slots":["b"]},
   {"key":"caption.arriving-late.flat","text":"IN {month} {a} WAS STILL EXPECTED.","when":{},"slots":["month","a"]},
-  {"key":"caption.arriving-late.flat.spring","text":"THE SWALLOWS WERE BACK BEFORE {a} WAS.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.flat.spring","text":"THE SWALLOWS CAME AND {a} DID NOT.","when":{},"slots":["a"]},
   {"key":"caption.arriving-late.flat.night","text":"A LAMP WAS LEFT BURNING UNTIL THE OIL WAS OUT.","when":{},"slots":[]},
   {"key":"caption.arriving-late.fond","text":"NOBODY GAVE {a}'S PLACE AWAY.","when":{},"slots":["a"]},
   {"key":"caption.arriving-late.fond","text":"SOMEBODY SWORE {a} WAS ON THE ROAD.","when":{},"slots":["a"]},

@@ -1,14 +1,15 @@
 [
+  {"key":"caption.fall.plain","text":"{a} WAS HURT.","when":{},"slots":["a"]},
   {"key":"caption.fall.flat","text":"THE BOOTS CAME OFF WITH A KNIFE.","when":{},"slots":[]},
   {"key":"caption.fall.flat","text":"SOMEBODY'S GOOD CLOAK WAS USED TO CARRY {a}.","when":{},"slots":["a"]},
   {"key":"caption.fall.flat.harvest","text":"THE BARLEY WAS CUT WITHOUT {a}.","when":{},"slots":["a"]},
-  {"key":"caption.fall.flat.winter","text":"THE WARM PLACE BY THE COW WENT TO {a}.","when":{},"slots":["a"]},
+  {"key":"caption.fall.flat.winter","text":"THE HEALER HAD TO WARM BOTH HANDS FIRST.","when":{},"slots":[]},
   {"key":"caption.fall.flat.you","text":"PEOPLE CAME TO THE DOOR TO ASK IF IT WAS TRUE.","when":{},"slots":[]},
   {"key":"caption.fall.flat.again","text":"LAST TIME'S BANDAGES WERE BOILED AND USED.","when":{},"slots":[]},
   {"key":"caption.fall.fond","text":"{a} ASKED WHO ELSE WAS HURT.","when":{},"slots":["a"]},
-  {"key":"caption.fall.fond","text":"THE FIRST THING {a} ASKED FOR WAS SOUP.","when":{},"slots":["a"]},
+  {"key":"caption.fall.fond","text":"{a} HELD THE LAMP FOR THE HEALER.","when":{},"slots":["a"]},
   {"key":"caption.fall.fond.you","text":"EVERY HOUSE IN THE LANE SENT AN EGG.","when":{},"slots":[]},
-  {"key":"caption.fall.sour","text":"{a}'S WORK WAS DONE BY THE OLDEST THERE.","when":{},"slots":["a"]},
+  {"key":"caption.fall.sour","text":"{a}'S WATER IS CARRIED BY A GRANDMOTHER.","when":{},"slots":["a"]},
   {"key":"caption.fall.sour","text":"{a} SAID SOMEBODY SHOULD HAVE WATCHED.","when":{},"slots":["a"]},
   {"key":"caption.fall.sour.you","text":"THE WHOLE HOUSE WENT ON BARE FEET FOR {a}.","when":{},"slots":["a"]}
 ]

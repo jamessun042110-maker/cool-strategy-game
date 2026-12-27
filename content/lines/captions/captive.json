@@ -1,15 +1,16 @@
 [
+  {"key":"caption.captive.plain","text":"{a} WAS TAKEN PRISONER.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat","text":"A BOWL WAS KEPT BY THE ASHES AT HOME.","when":{},"slots":[]},
   {"key":"caption.captive.flat","text":"{a} SLEPT UNDER {b}'S BLANKETS.","when":{},"slots":["a","b"]},
-  {"key":"caption.captive.flat","text":"A BELT AND A KNIFE WERE LAID OUT OF REACH.","when":{},"slots":[]},
-  {"key":"caption.captive.flat.winter","text":"THE GUARD AND {a} SHARED A FIRE.","when":{},"slots":["a"]},
+  {"key":"caption.captive.flat","text":"{a}'S KNIFE LAY ON A SHELF IN PLAIN SIGHT.","when":{},"slots":["a"]},
+  {"key":"caption.captive.flat.winter","text":"{a} GOT A FLEECE WITH THE BURRS STILL IN.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat.you","text":"AT HOME THEY ASKED WHO GAVE THE ORDERS NOW.","when":{},"slots":[]},
   {"key":"caption.captive.flat.yours","text":"{b}'S COOK WAS TOLD TO FILL ONE MORE BOWL.","when":{},"slots":["b"]},
-  {"key":"caption.captive.flat.again","text":"THIS TIME {a} KEPT BOTH BOOTS ON.","when":{},"slots":["a"]},
-  {"key":"caption.captive.fond","text":"{a} GAVE NO NAMES.","when":{},"slots":["a"]},
+  {"key":"caption.captive.flat.again","text":"{a} HAD SLEPT IN STRANGE YARDS BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.captive.fond","text":"{a} WAS GIVEN A BLANKET AND NO KNIFE.","when":{},"slots":["a"]},
   {"key":"caption.captive.fond","text":"{a} LEFT HALF THE BREAD FOR THE GUARD.","when":{},"slots":["a"]},
   {"key":"caption.captive.fond.night","text":"{a} TOLD THE GUARD TO COME IN.","when":{},"slots":["a"]},
   {"key":"caption.captive.sour","text":"THE CHILDREN AT HOME WERE TOLD IT WAS A VISIT.","when":{},"slots":[]},
-  {"key":"caption.captive.sour","text":"{a} ASKED FOR A BETTER TENT.","when":{},"slots":["a"]},
+  {"key":"caption.captive.sour","text":"{a} ASKED FOR A SOFTER BED.","when":{},"slots":["a"]},
   {"key":"caption.captive.sour.you","text":"THE GOOD SEAT WAS DUSTED AND SOMEBODY TRIED IT.","when":{},"slots":[]}
 ]

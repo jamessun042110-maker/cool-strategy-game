@@ -1,9 +1,10 @@
 [
+  {"key":"caption.recovery.plain","text":"{a} IS WELL AGAIN.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"THE STRAW FROM THE BED WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.recovery.flat","text":"{a} ATE AN ONION STANDING UP.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"{a}'S BOOTS HAD ALREADY BEEN LENT OUT.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat.winter","text":"{a} WAS SEEN COUNTING THE WOODPILE.","when":{},"slots":["a"]},
-  {"key":"caption.recovery.flat.spring","text":"{a} CAME OUT IN TIME TO SEE THE BEANS GO IN.","when":{},"slots":["a"]},
+  {"key":"caption.recovery.flat.spring","text":"{a} CAME OUT, AND THERE WERE LAMBS.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat.again","text":"THIS TIME A BENCH STOOD READY BY THE DOOR.","when":{},"slots":[]},
   {"key":"caption.recovery.flat.you","text":"TALK IN THE YARD STOPPED WHEN {a} CAME.","when":{},"slots":["a"]},
   {"key":"caption.recovery.fond","text":"{a} BROUGHT THE BOWL BACK TO THE HEARTH.","when":{},"slots":["a"]},

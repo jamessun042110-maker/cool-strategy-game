@@ -1,8 +1,9 @@
 [
-  {"key":"caption.handing-over-keys.flat","text":"THE LOCK WANTED GREASE.","when":{},"slots":[]},
-  {"key":"caption.handing-over-keys.flat","text":"{b} WENT ROUND AND TRIED EVERY ONE OF THEM.","when":{},"slots":["b"]},
+  {"key":"caption.handing-over-keys.plain","text":"{a} GAVE {b} THE KEYS.","when":{},"slots":["a","b"]},
+  {"key":"caption.handing-over-keys.flat","text":"ONE OF THE KEYS FITS NO LOCK ANYBODY KNOWS.","when":{},"slots":[]},
+  {"key":"caption.handing-over-keys.flat","text":"THE KEYS WERE COUNTED OVER ON THE TABLE.","when":{},"slots":[]},
   {"key":"caption.handing-over-keys.flat.doorkeeper","text":"THE DOG HAD TO BE TOLD ABOUT {b}.","when":{},"slots":["b"]},
-  {"key":"caption.handing-over-keys.flat.quartermaster","text":"{b} FOUND A HAM BEHIND THE BARRELS.","when":{},"slots":["b"]},
+  {"key":"caption.handing-over-keys.flat.quartermaster","text":"{b} FOUND A CHEESE BEHIND THE BARRELS.","when":{},"slots":["b"]},
   {"key":"caption.handing-over-keys.flat.steward","text":"THE COOK HAD KEPT A SPARE KEY ALL ALONG.","when":{},"slots":[]},
   {"key":"caption.handing-over-keys.flat.governor","text":"{b} WAS TOLD WHICH WELL NOT TO DRINK FROM.","when":{},"slots":["b"]},
   {"key":"caption.handing-over-keys.flat.tollmaster","text":"THE CARTERS ASKED EACH OTHER IF {b} DRANK.","when":{},"slots":["b"]},
@@ -11,5 +12,5 @@
   {"key":"caption.handing-over-keys.fond.you","text":"{a} HAD THE GOOD BEER BROUGHT UP.","when":{},"slots":["a"]},
   {"key":"caption.handing-over-keys.sour","text":"SOMEBODY WHO HAD WANTED THEM HELD THE LAMP.","when":{},"slots":[]},
   {"key":"caption.handing-over-keys.sour","text":"{a} SAID NOTHING ABOUT THE HOLE IN THE ROOF.","when":{},"slots":["a"]},
-  {"key":"caption.handing-over-keys.sour.governor","text":"{place} WAS TOLD AFTERWARDS.","when":{},"slots":["place"]}
+  {"key":"caption.handing-over-keys.sour.governor","text":"AT {place} THEY ASKED FOR HOW LONG.","when":{},"slots":["place"]}
 ]

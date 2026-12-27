@@ -69,7 +69,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const turn = (p: P3): P3 => (uneven ? bent([p[0] * (1 + uneven.side * Math.sign(p[0])) + uneven.lean * p[1], p[1] + uneven.lean * p[0] * 1.4, p[2]]) : bent(p));
   const trunk = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
 
-  const skin = skinDyes(who.skin), flesh: Cloth = { dyes: [skin], rim: skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
+  const skin = skinDyes(who.skin), /** On a pale face a rim as light as the light itself looks cut out. */ flesh: Cloth = { dyes: [skin], rim: who.skin < 3 ? fade(skin[4]!, skin[3]!, 35) : skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
   const handy: Cloth = { ...flesh, dyes: [skin, skin.map((c, i) => shade(c, i < 2 ? 0 : 8 + 7 * who.skin))], pick: (u) => (u > 0.5 ? 1 : 0) };
   const locks = hairDyes(who.hair), seenHair = (who.grey ?? 0) > 0.5 ? hairDyes((who.white ?? 0) > 0.5 ? 5 : 4) : locks;
@@ -236,6 +236,8 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const lay = (label: Uint8Array, dye: (label: number) => string, name?: Felt['name']): void => { for (const e of edges(s, label, name === undefined && label === s.stuff ? undefined : eyeRows)) work.felt.push({ outline: smooth(e.points, 1.1 * grain, true), colour: dye(e.label), ...(name && { name }) }); };
   lay(s.stuff, (i) => { const dyes = parts[i - 1]!.cloth.dyes[0]!; return dyes === locks && grey > 0.45 ? (white > 0.5 ? whites : greys)[2]! : dyes[[STUFF.skin, STUFF.neck, STUFF.ear].includes(parts[i - 1]!.form.stuff as 1) ? 3 : 2]!; });
   const some = (from: number, to: number): Uint8Array => { const l = new Uint8Array(n); for (let m = eyeRows[0] * s.w; m < eyeRows[1] * s.w; m++) l[m] = patch[m]! >= from && patch[m]! <= to ? 1 : 0; return l; };
+  const parted = h.lips(0).mid[1] - h.lips(0).mid[0];
+  if (parted > 5) for (const e of edges(s, patch.map((p) => (p === PATCH.gap || p === PATCH.teeth ? 1 : 0)))) work.felt.push({ outline: smooth(e.points, 1.1 * grain, true), colour: palette.soot });
   lay(some(PATCH.white, PATCH.pupil), () => palette.bone);
   lay(some(PATCH.iris, PATCH.pupil), () => shade(who.iris, -40));
   lay(some(PATCH.pupil, PATCH.pupil), () => palette.soot, 'pupil');
@@ -250,8 +252,8 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
   work.stitches.push(...satin(s, {
     area, thread: (m, r) => (area[m]! < 20 ? colour(m, r) : plain(m, r, area[m]! % 5)), key: `${shot.key}/satin`,
-    how: (a) => { if (skins.has(a)) return { long: 12 + 4 * px, w: W * 1.24, gap: W * 1.2, shade: 58 }; if (a === PATCH.white || a === PATCH.iris) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!, eased = 1 + (c.w - 1) * 0.5; return a < 20 ? { long: c.long, w: W * c.w, gap: W * c.gap } : { long: c.long * 1.35, w: B * eased, gap: B * (eased + c.gap - c.w), ...(c === handy && { shade: 85 }) }; },
-    way: (m) => (patch[m] === PATCH.iris ? [0.1, 1] : patch[m] === PATCH.white ? [1, 0.05] : area[m]! >= 20 && area[m]! % 5 > 2 && !tender(m) ? [1, 0.12] : null),
+    how: (a) => { if (skins.has(a)) return { long: 12 + 4 * px, w: W * 1.24, gap: W * 1.2, shade: 58 }; if (a === PATCH.white || a === PATCH.iris || a === PATCH.teeth) return { long: 5, w: W * 0.8, gap: W * 0.85 }; const c = how.get(a)!, eased = 1 + (c.w - 1) * 0.5; return a < 20 ? { long: c.long, w: W * c.w, gap: W * c.gap } : { long: c.long * 1.35, w: B * eased, gap: B * (eased + c.gap - c.w), ...(c === handy && { shade: 85 }) }; },
+    way: (m) => (patch[m] === PATCH.iris ? [0.1, 1] : patch[m] === PATCH.white || patch[m] === PATCH.teeth ? [1, 0.05] : area[m]! >= 20 && area[m]! % 5 > 2 && !tender(m) ? [1, 0.12] : null),
   }));
 
   // Edges: every form is edged where something farther off begins. Against the dark table in a light thread, against itself in a dark one.
@@ -297,7 +299,9 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     const { nose } = d, far = shot.yaw > 4 ? 1 : shot.yaw < -4 ? -1 : 1;
     line(along(0, 1, (t) => { const y = nose.top - 6 + t * (nose.tip - nose.top + 4); return on(h.noseX(y) + far * (nose.bridge * 0.95 + t * t * (nose.wide - nose.bridge) * 0.9), y, 2.5); }, 18), (t) => W * (0.6 + 0.6 * t), thin);
   }
-  line(along(-1, 1, (u) => { const l = h.lips(u); return on(l.x, (l.mid[0] + l.mid[1]) / 2, 8); }, 30), (t) => W * (0.8 + 0.7 * Math.sin(Math.PI * t)), d.mouth.apart > 1 || mood.open > 0 ? brown : palette.ink);
+  // A shut mouth is one line. An open one is dark inside, and a line along each lip covers the ends of the stitches.
+  const lipLine = (k: 0 | 1, w: number, dye: string): void => line(along(-1, 1, (u) => { const l = h.lips(u); return on(l.x, k === 0 && parted <= 5 ? (l.mid[0] + l.mid[1]) / 2 : l.mid[k], 8); }, 30), (t) => W * w * (0.8 + 0.7 * Math.sin(Math.PI * t)), dye);
+  if (parted > 5) { lipLine(1, 0.8, lip[0]!); lipLine(0, 0.7, brown); } else lipLine(0, 1, d.mouth.apart > 1 ? brown : palette.ink);
   // A scar is a seam with a shadow under it, pale on dark skin and dark on pale.
   const healed = pale ? shade(fade(rose, skin[2]!, 60), -25) : fade(rose, skin[6]!, 78);
   for (const l of who.scars ?? []) { line(l.map(([x, y]) => on(x + 1, y + 1.2, 1.8)), W, skin[1]!); line(l.map(([x, y]) => on(x, y, 2.4)), W * 1.15, healed); }

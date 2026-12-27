@@ -77,10 +77,11 @@ if (page === 'table') {
 }
 // The seven of docs/taste/look-test.md, for the picture that strangers judge.
 if (page === 'cast') {
+  const at5: Partial<Bearing> = { pose: 'looking-at', at: 'p:5' };
   const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears, bearing: { ...rest, ...bearing } }), look });
   sheet([
-    seat(158, 'she', 59, 'n:twice-housed', { pose: 'looking-at', at: 'p:5' }, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', {}, null, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', { pose: 'looking-at', at: 'p:5' }, 2 / 6),
-    seat(180, 'he', 74, 'n:river', { pose: 'eyes-shut' }), seat(182, 'he', 22, 'n:salt', { pose: 'looking-down' }), seat(3796, 'he', 50, 'n:salt', { pose: 'looking-at', at: 'p:5' }, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
+    seat(158, 'she', 59, 'n:twice-housed', at5, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', at5, 3 / 6, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', at5, 2 / 6),
+    seat(180, 'he', 74, 'n:river', at5, 1 / 6), seat(182, 'he', 22, 'n:salt', {}), seat(3796, 'he', 50, 'n:salt', at5, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
   ], 7);
 }
 // Nobody has met them: the eight builds Screens deals to a crowd, alone and in rows.
