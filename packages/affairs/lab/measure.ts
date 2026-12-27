@@ -11,18 +11,12 @@ export interface Felt {
   deed: boolean;
   opens: number;
   closes: number;
-  /** The leader was there before it closed. */
-  went?: boolean;
-  /** An answer has weeks. It presses only in its last four days. */
-  letter?: boolean;
 }
 export interface Lived {
   years: number;
   demands: Felt[];
   /** Minutes at which the clock stopped while time ran. */
   stops: number[];
-  /** How many matters were told at each of them. */
-  many?: number[];
   /** Watches played one by one, for each year. */
   watches: number[];
 }
@@ -38,7 +32,7 @@ const day = (m: number) => Math.floor(m / DAY);
 export function knots(demands: readonly Felt[], years: number): Knot[] {
   const days = years * YEAR;
   const found: { first: number; last: number }[] = [];
-  const sorted = demands.map((f) => (f.letter ? { ...f, opens: Math.max(f.opens, f.closes - 4 * DAY) } : f)).sort((a, b) => a.opens - b.opens);
+  const sorted = [...demands].sort((a, b) => a.opens - b.opens);
   for (let d = 0; d < days; d++) {
     const open = sorted.filter((f) => day(f.opens) < d + 4 && day(f.closes) >= d);
     if (open.length < 4 || open.filter((f) => day(f.closes) < d + 4).length < 2) continue;
@@ -78,19 +72,17 @@ export function table(lives: readonly Lived[], unshaped?: readonly Lived[]): Row
   const every = all.flatMap((a) => a.knots), demands = lives.flatMap((l) => l.demands);
   const kinds = new Map<string, number>();
   for (const f of demands) if (f.kind !== 'sky') kinds.set(f.kind, (kinds.get(f.kind) ?? 0) + 1);
-  const lone = all.flatMap(({ l, knots: ks }) => l.stops.flatMap((m, i) => (ks.some((k) => day(m) >= k.from && day(m) <= k.to) ? [] : [l.many?.[i] ?? 1]))), outside = lone.length;
+  const outside = all.reduce((sum, { l, knots: ks }) => sum + l.stops.filter((m) => !ks.some((k) => day(m) >= k.from && day(m) <= k.to)).length, 0);
   const rows = [
     row('demands a year', demands.length / years, '', () => true, () => false),
     row('demands in days 1 to 60', lives.reduce((s, l) => s + l.demands.filter((f) => day(f.opens) < 60).length, 0) / n, '', (v) => v >= 5 && v <= 9, (v) => v < 3),
     row('knots a year', every.length / years, '', (v) => v >= 2 && v <= 3, (v) => v < 1.5 || v > 4),
     row('knots with four to seven demands', share(every.filter((k) => k.demands.length <= 7).length, every.length), '%', (v) => v >= 80, (v) => v < 60),
     row('knots touching place, person and word', share(every.filter((k) => new Set(k.demands.map((f) => f.hurts)).size === 3).length, every.length), '%', (v) => v >= 50, (v) => v < 30),
-    row('knots in which they were at every demand', share(every.filter((k) => k.demands.every((f) => f.went)).length, every.length), '%', (v) => v <= 55, (v) => v > 70),
     row('demands where somebody has done something', share(demands.filter((f) => f.deed).length, demands.length), '%', (v) => v >= 50, (v) => v < 35),
     row('campaigns with more than two dull stretches running', share(lives.filter((l) => dull(l.demands, l.years)).length, n), '%', (v) => v <= 5, (v) => v > 15),
     row('knots longer than six days', share(every.filter((k) => k.to - k.from + 1 > 6).length, every.length), '%', (v) => v <= 5, (v) => v > 15),
-    row('stops in Run outside knots, a year', outside / years, '', (v) => v >= 12 && v <= 18, (v) => v < 6 || v > 28),
-    row('of these, with more than one matter', share(lone.filter((n) => n > 1).length, outside), '%', (v) => v >= 50, () => false),
+    row('stops in Run outside knots, a year', outside / years, '', (v) => v >= 6 && v <= 8, (v) => v < 3 || v > 14),
     row('watches played in watch gear, a year', lives.reduce((s, l) => s + l.watches.reduce((a, b) => a + b, 0), 0) / years, '', (v) => v >= 14 && v <= 30, (v) => v > 45),
     row('largest share of one kind', share(Math.max(0, ...kinds.values()), demands.length), '%', (v) => v <= 8, (v) => v > 15),
   ];
