@@ -238,8 +238,8 @@ export function kept(what: string, at: (y: number) => Level, over: (y: number) =
   }
   if (/mourning/.test(what)) {
     // Undyed, tied round the arm by somebody else, and never cut.
-    for (const o of [0, 4]) line(18, (t) => { const x = mix(74, 122, t); return onShell(over, x, 176 + o + 4 * Math.sin(t * Math.PI), 9); }, 1.6, palette.cream);
-    for (const [dx, long] of [[-3, 34], [3, 26]] as const) line(10, (t) => onShell(over, 97 + dx * (0.4 + 1.8 * t) + 1.5 * Math.sin(t * 6), 180 + long * t, 13), 1.4, palette.cream);
+    for (const o of [0, 4]) line(18, (t) => { const x = mix(64, 108, t); return onShell(over, x, 176 + o + 4 * Math.sin(t * Math.PI), 9); }, 1.6, palette.cream);
+    for (const [dx, long] of [[-3, 34], [3, 26]] as const) line(10, (t) => onShell(over, 86 + dx * (0.4 + 1.8 * t) + 1.5 * Math.sin(t * 6), 180 + long * t, 13), 1.4, palette.cream);
   }
   if (/cord|knot/.test(what)) {
     cord(178, palette.birch);
@@ -272,7 +272,7 @@ export function kept(what: string, at: (y: number) => Level, over: (y: number) =
   if (/scale/.test(what)) {
     // Rows of scales, each lying over the gap between two below it.
     const scale = (u: number, v: number): number => { const row = Math.floor(v / 11), x = (((u + (row % 2) * 7) % 14) + 14) % 14 - 7, y = v - row * 11; return y > 10.5 - (x * x) / 9 || Math.abs(x) > 6.3 ? 1 : 0; };
-    worn.parts.push({ form: shell(at, { from: 100, to: FOOT, off: 9, stuff: STUFF.metal, layer: 12, keep: (u, v) => Math.abs(u) > 300 || v > 118 + 13 * Math.sqrt(Math.max(0, 1 - (u / 46) ** 2)) }), cloth: woven([shade(palette.grey, 25), shade(palette.grey, -85)], { long: 7, pick: scale }) });
+    worn.parts.push({ form: shell(at, { from: 100, to: FOOT, off: 13, stuff: STUFF.metal, layer: 12, keep: (u, v) => Math.abs(u) > 300 || v > 118 + 13 * Math.sqrt(Math.max(0, 1 - (u / 46) ** 2)) }), cloth: woven([shade(palette.grey, 25), shade(palette.grey, -85)], { long: 7, pick: scale }) });
   }
   return worn;
 }
