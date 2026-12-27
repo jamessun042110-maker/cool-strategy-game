@@ -5,7 +5,7 @@ import { type Repair, T } from '../shs/table.ts';
 import { between, bandsOf, cardOf, codeOf, DAY, distance, eveningOf, holds, homeOf, innerOf, isKin, leaderOf, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
 import { threats } from '../past.ts';
 import { late, sizeOf } from './charge.ts';
-import { flip, keptBack, nearer, outcome } from './goals.ts';
+import { denies, flip, keptBack, nearer, outcome } from './goals.ts';
 import { because, reason, sentence } from './reasons.ts';
 import { take, type Taken } from './take.ts';
 
@@ -40,6 +40,10 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   const put = (list: Reason[], kind: Reason['kind'], weight: Int): void => { if (weight !== 0) list.push(reason(who, kind, weight, fact.id, s)); };
   if (nearer(card.want, effects)) put(plus, 'want', k.tune('mind.read.want'));
   else if (nearer(card.settlesFor, effects)) put(plus, 'want', k.tune('mind.read.settles'));
+  if (fact.by && fact.by !== who && !toldFirst(who, fact, s)) {
+    if (denies(fact, card.want, s)) put(minus, 'want', -k.tune('mind.read.want'));
+    else if (denies(fact, card.settlesFor, s)) put(minus, 'want', -k.tune('mind.read.settles'));
+  }
   if (honours(who, fact, s)) put(plus, 'kept-word', k.tune('mind.read.protects'));
 
   const waited = fact.kind === 'unattended' && fact.data.waited >= 0 && fact.who.includes(who);
@@ -57,6 +61,17 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   if ((fact.kind === 'told-late' && fact.who.includes(who)) || (act && act.to.includes(who) && late(act, who, s))) put(minus, 'broken-word', -k.tune('mind.read.late'));
   const best = (list: Reason[]): Int => list.reduce((n, r) => (Math.abs(r.weight) > Math.abs(n) ? r.weight : n), 0);
   return { sum: best(plus) + best(minus), parts: [...plus, ...minus], waited };
+}
+/** Refused to their face, alone and with a reason, within the last thirty days. What then goes to somebody else is no news to them. */
+function toldFirst(who: PersonId, fact: Fact, s: S): boolean {
+  const by = fact.by, card = cardOf(who, s);
+  if (by) for (const f of between(who, by, s)) {
+    if (fact.at - f.at > 30 * DAY) return false;
+    if (f.id === fact.id || f.at > fact.at || f.by !== by || f.act?.verb !== 'refuse' || !f.act.to.includes(who) || f.act.venue === 'letter') continue;
+    const alone = f.act.before.every((x) => x === who || x === by), what = [card.want, card.settlesFor].find((g) => denies(fact, g, s));
+    if (alone && !f.charges.some((c) => c.harm) && what && denies(f, what, s)) return true;
+  }
+  return false;
 }
 /** How often within a year they have waited in vain already, and were told why. */
 function excused(who: PersonId, fact: Fact, s: S): Int {
@@ -101,9 +116,9 @@ const FEARED: Partial<Record<Goal['that'], Reads[]>> = {
   'is-shamed': ['insult', 'debt'], loses: ['warning', 'ownership'], dies: ['warning', 'ownership'], learns: ['trap', 'warning'], pays: ['price'], 'is-asked': ['price'],
 };
 
-/** To ask is no injury, however badly it lands. What hurts carries a mark of its own. */
-const ASKS = new Set(['order', 'ask', 'offer', 'call', 'send-rider', 'see', 'show', 'name']);
-const merelyAsks = (fact: Fact): boolean => !!fact.act && ASKS.has(fact.act.verb) && !fact.charges.some((c) => c.harm);
+/** To ask is no injury, however badly it lands, and neither is a no with a reason. What hurts carries a mark of its own. */
+const ASKS = new Set(['order', 'ask', 'offer', 'call', 'send-rider', 'see', 'show', 'name', 'refuse']);
+const merelyAsks = (who: PersonId, fact: Fact, s: S): boolean => !!fact.act && ((ASKS.has(fact.act.verb) && !fact.charges.some((c) => c.harm)) || toldFirst(who, fact, s));
 /** Which rows of the table fit, in its order. */
 function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, waited: boolean, old: Stance, s: S): Reads[] {
   const act = fact.act, card = cardOf(who, s), out: Reads[] = [], big = Math.max(0, ...fact.charges.map((c) => c.size));
@@ -125,7 +140,7 @@ function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, 
     if (big === 3 && company && cost) out.push('debt');
   } else if (total <= -2 && waited) {
     out.push(waitedBefore(who, by, fact, s) ? 'wrong' : 'sign-of-you');
-  } else if (total <= -2 && onThem && merelyAsks(fact)) {
+  } else if (total <= -2 && onThem && merelyAsks(who, fact, s)) {
     out.push('sign-of-you');
   } else if (total <= -2 && onThem) {
     out.push(company ? 'insult' : 'wrong');
@@ -203,7 +218,7 @@ function leaves(who: PersonId, code: Psyche, old: Stance, fact: Fact, as: Reads,
   const mended = mends(who, code, next, fact, s);
   if (mended) next.injuries = next.injuries.map((i) => (i.fact === mended ? { ...i, repairedBy: fact.id } : i));
   const says = conduct(code, who, fact, s)
-    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'sign-of-you' && total <= -2 && merelyAsks(fact) && took.noticed[0] ? sentence(code, (took.noticed.find((n) => n.step < 0) ?? took.noticed[0]).charge.fn, false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who) : null);
+    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'sign-of-you' && total <= -2 && merelyAsks(who, fact, s) && took.noticed[0] ? sentence(code, (took.noticed.find((n) => n.step < 0) ?? took.noticed[0]).charge.fn, false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who) : null);
   if (says) next.sentence = { line: says, from: [...(says === old.sentence.line ? old.sentence.from : []), fact.id].slice(-2) };
   return next;
 }

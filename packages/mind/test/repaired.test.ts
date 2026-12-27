@@ -214,7 +214,7 @@ describe('silence', () => {
   };
   it('is opened by the one thing that fits, said alone', () => {
     const { w, f, x } = kept(3, 'kindness'), ask = (more: object): Fact => w.does('ask', [ANN], { venue: 'table', about: f.id, ...more });
-    expect([opens(ANN, x, ask({}), w.s), opens(ANN, x, ask({ before: [BEN] }), w.s), opens(ANN, { ...x, because: 'self' }, ask({}), w.s)]).toEqual([true, false, false]);
+    expect([opens(ANN, x, ask({}), w.s), opens(ANN, x, ask({ before: [BEN] }), w.s), opens(ANN, { ...x, because: 'self' }, ask({}), w.s)]).toEqual([1, null, null]);
   });
   it('gives way one step for each messenger who is thanked, to the second rung', () => {
     const { w, x } = kept(4, 'fear'), thank = (who: PersonId): void => {
