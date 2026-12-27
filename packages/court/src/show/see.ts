@@ -1,9 +1,10 @@
 /** What one person can see of all this: themselves, who sits round the map, whom they know and where they think these people are, what was sworn, and names. */
 import type { Claim, Fact, KnownPerson, PersonId, PlaceId, PostId, Ref, View, Vow } from '@holds/contracts';
-import { about, base, byId, type C, isPlace, leaderOf, now, placeOf, present, type S, seatOf, weighty, YEAR } from '../look.ts';
+import { about, base, byId, type C, isPlace, leaderOf, now, ownPower, placeOf, present, type S, seatOf, weighty, YEAR } from '../look.ts';
 import { forgot, lastHeard, mourns } from '../news/heard.ts';
 import { outNow, ridersOf } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
+import { postAt } from '../say/posts.ts';
 import { madeBy } from '../say/vows.ts';
 import { face } from './face.ts';
 import { counted, mindOf, speaksOf } from './known.ts';
@@ -57,7 +58,7 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   const s = c.s, t = now(s), me = who === leaderOf(s), here = placeOf(who, s), roof = seatOf(who, s), talk = me ? s.slices.affairs.meeting : null;
   const seen = (x: PersonId): KnownPerson['who'] => face(x, who, talk?.who.includes(x) ? talk.venue : 'hall', s, c.ask, c.content);
   const text = (key: string, slots: Record<string, string> = {}, fact: Fact['id'] | null = null): string => c.ask.voice.text({ at: t, who: null, key, slots, fact, because: null }, s);
-  const weight = weighty(s), { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>();
+  const weight = weighty(s), own = me ? ownPower(s) : null, { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>();
   for (const id in posts) { const p = posts[id as PostId]!; if (p.who && !job.has(p.who)) job.set(p.who, p.job); }
   const words = (key: string): string => { let x = had.words.get(key); if (x === undefined) had.words.set(key, x = text(key)); return x; };
   for (const id in people) {
@@ -78,6 +79,8 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   if (me) for (const id in places) for (const x of SPOTS) spot(`${id as PlaceId}/${x}`);
   for (const id in s.slices.affairs.spots) if (id.includes('/')) spot(id as PlaceId);
   for (const id in posts) names[id as PostId] = words(`post.${posts[id as PostId]!.job}`).replace(/^The /, 'the ');
+  // These two stand nowhere until somebody has them: whoever governs a place, and whoever comes after the leader.
+  if (own) { names[postAt('warden', own.seat)] = words('post.warden'); for (const id in places) if (places[id as PlaceId]!.answersTo === own.id) names[postAt('governor', id as PlaceId)] = words('post.governor').replace(/^The /, 'the '); }
   for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = words(`post.seat-${i}`);
   for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = words(`phrase.name.${stock}`);
   if (s.slices.war.field) for (const x of ['left', 'middle', 'right', 'reserve'] as const) names[`x:${x}`] = words(`phrase.name.x:${x}`);
@@ -92,7 +95,7 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   const once = (x: object, put: () => string): string => { let y = had.things.get(x); if (y === undefined) had.things.set(x, y = put()); return y; };
   const called = (f: Fact): string => (text(`thing.${f.kind}`, {}, f.id).startsWith('(') ? names[f.who.find((p) => p !== who) ?? f.by ?? f.where ?? who] ?? words(`tell.${f.kind}`) : small(text(THING, { thing: f.id })));
   if (me) {
-    const spoken = here === null && !talk ? [] : speaksOf(who, mindOf(who, talk?.who ?? present(here ?? roof, s), c, n), s);
+    const spot = talk?.at ?? here, spoken = spot === null ? [] : speaksOf(who, mindOf(who, present(base(spot), s), c, n), s);
     for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) { const f = s.facts[id]; if (f && names[id] === undefined && lastHeard(who, id, s)) names[id] = f.kind.startsWith('band.') ? called(f) : once(f, () => called(f)); }
   }
   for (const v of vows) names[v.id] = once(v, () => small(text(THING, { thing: v.id })));

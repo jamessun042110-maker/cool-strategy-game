@@ -3,7 +3,7 @@ import type { Act, CourtApi, Fact, FactId, Kit, PersonId, PlaceId, Post, System,
 import { about, add, alive, base, type C, DAY, due, isFact, isPerson, leaderOf, nothing, now, once, type Out, ownPower, placeOf, postsOf, powerOf, present, seatOf } from './look.ts';
 import { numbers, type Numbers } from './numbers.ts';
 import { couldSay, lastHeard, learn } from './news/heard.ts';
-import { again, arrives, later, legOf, setsOff } from './news/talk.ts';
+import { again, arrives, later, legOf, setsOff, writesHome } from './news/talk.ts';
 import { calls, loadOf, reportArrives, reports } from './news/riders.ts';
 import { earOf, saw, tells } from './news/tell.ts';
 import { answers, letter, ridesBack, say, wordArrives } from './say/speak.ts';
@@ -111,6 +111,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
         if (by && !f.seenBy.includes(x) && !out.dues.some((q) => q.what === 'arrive.report' && loadOf(q.data).to === x)) add(out, reports(c, n, by, x, [f.id]));
       }
       add(out, touched(f, c));
+      add(out, writesHome(f, c, n));
       return add(out, talk);
     },
     news(who, h, c) {

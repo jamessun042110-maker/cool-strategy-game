@@ -13,8 +13,10 @@ export function carriedOut(f: Fact, c: C): Out {
   const carry = (from: PlaceId, to: PlaceId | null, stock: 'silver' | 'grain' | 'hands', n: number, who: PersonId): void => {
     if (n > 0 && from !== to) out.facts.push({ ...plain(c, from, cause), kind: 'stock.drawn', by: f.by, who: [who], act: a, data: { from, stock, n, to }, seenBy: seen.filter((x) => placeOf(x, s) === from) });
   };
+  /** Whoever dies by it does nothing else because of it. */
+  const doomed = new Set<string>(a.want.filter((g) => g.that === 'dies').map((g) => g.who));
   for (const g of a.want) {
-    if (!isPerson(g.who) || !f.who.includes(g.who) || !alive(g.who, s)) continue;
+    if (!isPerson(g.who) || !f.who.includes(g.who) || !alive(g.who, s) || (doomed.has(g.who) && g.that !== 'dies')) continue;
     const who = g.who, stock = stockOf(g.what), own = stationOf(who, s), place = s.slices.land.places[own];
     if (g.that === 'dies') add(out, dies([who], 'violence', placeOf(who, s), cause, c, f.by));
     else if (g.that === 'is-away') {

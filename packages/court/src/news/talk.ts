@@ -2,10 +2,12 @@
  * What people talk about, from one place to the next. It goes on foot and rests a day at each stop. There somebody tells it who heard it at the
  * last one, and whoever speaks for the place hears it first and says it on, so each line in `heard` names who said it.
  */
-import type { Fact, FactId, FactKind, Json, PersonId, PlaceId } from '@holds/contracts';
+import type { Aim, Fact, FactId, FactKind, Json, PersonId, PlaceId } from '@holds/contracts';
 import { about, add, base, byId, type C, DAY, due, headOf, holdsPlace, isPlace, leaderOf, nothing, now, ofWeight, once, type Out, placeOf, powerOf, present, type S, seatOf, shut, YEAR } from '../look.ts';
 import type { Numbers } from '../numbers.ts';
+import { gains } from './gain.ts';
 import { couldBring, isAnother, lastHeard } from './heard.ts';
+import { reports } from './riders.ts';
 import { ears, tells } from './tell.ts';
 
 /** Everybody in the country speaks of these sooner or later. */
@@ -18,10 +20,24 @@ const NEAR: ReadonlySet<FactKind> = new Set<FactKind>([
   'vow.broken', 'judged', 'person.born', 'shared', 'work.done', 'left-service', 'post.empty', 'place.split', 'band.arrived', 'band.left', 'waited',
 ]);
 
+/** What people do of their own accord where others can see it: they take a field, a toll or a hostage, or sit down as if the place were theirs. */
+const OPENLY: ReadonlySet<Aim> = new Set<Aim>(['take', 'collect', 'bring', 'govern', 'hold', 'open', 'burn', 'raid']);
+const isDeed = (f: Fact, s: S): boolean => (f.kind === 'order.done' || f.kind === 'order.bent') && OPENLY.has(f.data.aim) && !f.cause.some((x) => s.facts[x]?.kind === 'order.given');
+/** What the ruler of a place wants to know the day it happens there. */
+const URGENT: ReadonlySet<FactKind> = new Set<FactKind>(['raid.done', 'gate.opened', 'place.burned', 'enemy-in-sight', 'starved', 'fire', 'place.split', 'siege.set']);
+/** Whoever holds a place or speaks for it sends word to the ruler it answers to, unless they gain by saying nothing. */
+export function writesHome(f: Fact, c: C, n: Numbers): Out {
+  const s = c.s, at = f.where && s.slices.land.places[base(f.where)], power = at && at.answersTo ? s.slices.rivals.powers[at.answersTo] : undefined, ruler = power?.head;
+  if (!at || !power || !ruler || f.seenBy.includes(ruler) || (!URGENT.has(f.kind) && !isDeed(f, s)) || (f.by !== null && powerOf(f.by, s) === power.id)) return nothing(c);
+  const by = [at.holder, at.voice].find((x): x is PersonId => x !== null && x !== ruler && f.seenBy.includes(x) && placeOf(x, s) === base(f.where!) && !gains(x, f, ruler, s));
+  return by ? reports(c, n, by, ruler, [f.id]) : nothing(c);
+}
+
 /** Something said between two people is nobody's talk. What a hall full of people has heard is. */
 function isTalk(f: Fact, s: S): 'far' | 'near' | null {
   if (f.kind === 'person.died') return f.who.some((x) => headOf(x, s) || holdsPlace(x, s)) ? 'far' : f.who.some((x) => ofWeight(x, s)) ? 'near' : null;
   if (FAR.has(f.kind)) return 'far';
+  if (isDeed(f, s)) return 'near';
   if (!NEAR.has(f.kind)) return null;
   // Men who only spend the night somewhere on a long march are no news.
   if (f.kind === 'band.arrived') return f.by !== null && placeOf(f.by, s) === (f.where && base(f.where)) ? 'near' : null;
