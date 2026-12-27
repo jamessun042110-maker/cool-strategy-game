@@ -1,9 +1,10 @@
 /** War as the kernel sees it: who answers which act, and what follows from what happens elsewhere. */
 import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
-import { call, called, can as canCall, mustered, reaches, wouldCome } from './call.ts';
+import { call, called, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
+import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { briefed, burns, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
-import { came, home, setOut, sight, sighted } from './road.ts';
+import { came, home, leads, setOut, sight, sighted } from './road.ts';
 import { also, bandsOf, base, byId, type C, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 const GUARD = 7;
@@ -67,7 +68,9 @@ export const make: Make<'war'> = () => ({
         case 'field.far': return far(d.data as unknown as Meets, c);
         case 'field.breath': return next(c);
         case 'sight': return sight(d.data, c);
-        case 'mustered': return d.act ? mustered(d.act, c) : nothing(c);
+        case 'leaves': return { ...nothing(c), acts: d.act && c.mine.bands[d.data as BandId]?.captain === d.act.by ? [d.act] : [] };
+        case 'mustered': return mustered(d.data as FactId, c);
+        case 'not-asked': { const x = d.data as { who: PersonId; call: FactId }; return notAsked(x.who, x.call, c); }
         case 'home': return goHome(d.data as BandId, c);
         default: return nothing(c);
       }
@@ -75,10 +78,13 @@ export const make: Make<'war'> = () => ({
     hear(f, c) {
       switch (f.kind) {
         case 'set-out': return also(setOut(f, c), sighted(f, c));
-        case 'came': return came(f, c);
+        case 'came': return also(came(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': return fallen(f.who, c);
         case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return nothing(c);
+        case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
+        case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
+        case 'vow.made': case 'said': case 'asked': return settles(f, c);
         default: return nothing(c);
       }
     },
@@ -91,12 +97,12 @@ export const make: Make<'war'> = () => ({
       escort: (a, c) => (a.say?.means.bands.length ? nothing(c) : done(a, c)),
     },
     see(who, c) {
-      const mine = under(who, c.s), at = placeOf(who, c.s), { now } = c.s.slices.time, taken = c.mine.taken[who], field = scene(who, c);
+      const mine = under(who, c.s), at = placeOf(who, c.s), { now } = c.s.slices.time, taken = c.mine.taken[who], field = scene(who, c) ?? musterScene(who, c);
       const bands = bandsOf(c, (b) => b.of === mine || (at !== null && standsAt(b) === at)).map((b): KnownBand => ({
         id: b.id, whose: b.of, men: { value: b.men, saidBy: null, asOf: now, how: 'counted' }, at: { value: typeof b.at === 'string' ? base(b.at) : b.at.road[1], saidBy: null, asOf: now, how: 'told' },
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c)],
   },
 });
