@@ -1,5 +1,5 @@
 /** A state to test with: the country of a seed, its people and powers, and nothing else. No kernel is needed. */
-import type { Casting, Ctx, Fact, FactId, Int, Json, Kit, NewFact, Outcome, Person, PersonId, Place, PlaceId, Ref, Services, State, View } from '@holds/contracts';
+import type { Casting, Ctx, Fact, FactId, Int, Json, Kin, Kit, NewFact, Outcome, Person, PersonId, Place, PlaceId, Ref, Services, State, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { people, region } from '../src/region/make.ts';
 import { diceOf } from './dice.ts';
@@ -30,9 +30,11 @@ export function emptyState(seed: Int): State {
   };
 }
 
+/** What A is to B, if this is what B is to A. An entry of `kin` says what the other one is to this person. */
+const other = (as: Kin): Kin => (as === 'child' ? 'parent' : as === 'parent' ? 'child' : as);
 export const personOf = (c: Casting, i: Int): Person => ({
   id: c.id, name: `name.${c.id.slice(2)}`, sex: i % 2 === 0 ? 'f' : 'm', people: c.people, born: -(25 + ((i * 13) % 35)) * YEAR, dead: null, home: c.at,
-  kin: c.kinOf ? [c.kinOf] : [], code: null, skill: {}, honesty: 3, courage: 3,
+  kin: c.kinOf ? [{ who: c.kinOf.who, as: other(c.kinOf.as) }] : [], code: null, skill: {}, honesty: 3, courage: 3,
 });
 
 /** The country of this seed with everybody in it, before anything has happened. */
@@ -40,7 +42,7 @@ export function countryState(seed: Int): State {
   const s = emptyState(seed), dice = diceOf(seed), c = region(dice, { placeNames: [], peoples: [] }), cast = people(c, c.roll);
   Object.assign(s.slices.land, { places: c.places, roads: c.roads, rounds: Object.fromEntries(c.moving.map((m) => [m.people, m.stops])) });
   cast.forEach((x, i) => { s.slices.court.people[x.id] = personOf(x, i); });
-  for (const x of cast) if (x.kinOf) s.slices.court.people[x.kinOf.who]!.kin.push({ who: x.id, as: x.kinOf.as === 'child' ? 'parent' : x.kinOf.as });
+  for (const x of cast) if (x.kinOf) s.slices.court.people[x.kinOf.who]!.kin.push({ who: x.id, as: x.kinOf.as });
   for (const r of c.realms) {
     s.slices.rivals.powers[r.id] = { id: r.id, name: `power.${r.id.slice(2)}`, head: c.places[r.seat]!.holder, seat: r.seat, council: [], heir: null, under: r.under, custom: 'custom.eldest' };
   }
