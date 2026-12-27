@@ -29,7 +29,7 @@ export function begins(a: Act, of: PowerId, cause: FactId[], c: C): Out {
   const x: Siege = { at: place.id, by: of, since: now, halfRations: false, offer: null };
   c.mine.sieges.push(x);
   if (ring(x, c).reduce((n, b) => n + b.men, 0) < inside(place, c)) { c.mine.sieges.pop(); return few(a, c, cause); }
-  return { ...nothing(c), facts: [{ ...here(c.s, place.id, a.by, cause, { act: a, who: [place.holder, place.voice].filter((p, i, all): p is PersonId => p !== null && all.indexOf(p) === i) }), kind: 'siege.set', data: null }], dues: [due('siege', now + FIVE, { at: place.id, since: now }), ...(typeof a.say?.by === 'number' ? [due('siege.date', a.say.by, { at: place.id, since: now, act: a } as unknown as Json)] : [])] };
+  return { ...nothing(c), facts: [{ ...here(c.s, place.id, a.by, cause, { act: a, who: [place.holder, place.voice].filter((p, i, all): p is PersonId => p !== null && all.indexOf(p) === i) }), kind: 'siege.set', data: { of } }], dues: [due('siege', now + FIVE, { at: place.id, since: now }), ...(typeof a.say?.by === 'number' ? [due('siege.date', a.say.by, { at: place.id, since: now, act: a } as unknown as Json)] : [])] };
 }
 /** Fewer than stand inside: nobody can keep them there. */
 const few = (a: Act, c: C, cause: Made['cause']): Out => ({ ...nothing(c), facts: [order(a, c, 'take', cause, why('because.too-few', 2))], acts: home(a.say!.means.bands.flatMap((id) => c.mine.bands[id] ?? []).filter((b) => standsAt(b) === base(a.at)), c, [], base(a.at)) });

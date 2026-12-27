@@ -41,10 +41,10 @@ describe('A siege', () => {
     expect(r.made('field.won', 'field.lost', 'gate.opened')).toEqual([]);
   });
   it('ends with an open gate if somebody inside has had enough. They are asked every five days', () => {
-    const r = lies({ [KEEPER]: (s) => (s.slices.time.now > 22 * DAY ? 'usual' : 'refuses') });
-    r.until(23 * DAY);
+    const r = lies({ [KEEPER]: (s) => (s.slices.time.now > 12 * DAY ? 'usual' : 'refuses') });
+    r.until(13 * DAY);
     expect(ford(r)).toBe(THEM);
-    r.until(26 * DAY);
+    r.until(16 * DAY);
     const [gate] = r.made('gate.opened');
     expect([ford(r), gate!.by, gate!.who, r.s.slices.war.sieges]).toEqual(['w:you', GUARD, [KEEPER], []]);
     expect(r.made('order.done').some((f) => f.by === GUARD && f.data.aim === 'take')).toBe(true);
@@ -93,7 +93,9 @@ describe('A siege', () => {
 
 describe('You before the walls', () => {
   it('can lie down there until a day, storm it when you like, and then it is yours', () => {
-    const r = lies({}, [], 0, 400);
+    const r = new Reign(world({ instead: { mind: minded({}) } }));
+    r.s.slices.war.bands['b:guard-you']!.men = 400;
+    r.until(2 * DAY);
     r.do('go', { at: FORD, about: FORD, say: say({ aim: 'hold', about: FORD, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => f.aims.includes('hold'));
     while (r.view.at !== FORD) r.do('wait', { until: r.now + 240 });
     const form = r.form('go', (f) => f.at === FORD && f.aims.includes('take'));
