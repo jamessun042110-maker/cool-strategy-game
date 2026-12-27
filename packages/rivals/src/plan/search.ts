@@ -35,9 +35,9 @@ export function atHome(k: Known): { bands: BandId[]; men: Int } {
   const here = k.troops.filter((t) => t.whose === k.power.id && t.at === k.power.seat && t.id.startsWith('b:') && k.v.bands.some((b) => b.id === t.id)).sort(byId);
   return { bands: here.map((t) => t.id as BandId), men: here.reduce((n, t) => n + t.men, 0) };
 }
-/** Who of their own people would carry it: whoever has the post for it, or else the first who is there. */
+/** Who of those at home would carry it: whoever has the post for it, or else the first who is there. */
 export function carrierOf(aim: Sentence['aim'], k: Known, c: C): PersonId | null {
-  const { posts, people } = c.s.slices.court, near = (p: PersonId): boolean => people[p]?.dead === null && !c.s.slices.war.taken[p];
+  const { posts } = c.s.slices.court, near = (p: PersonId): boolean => k.here.includes(p);
   if (aim === 'take' || aim === 'raid' || aim === 'burn') {
     const bands = atHome(k).bands.map((id) => c.s.slices.war.bands[id]).filter((b) => b && b.captain !== k.head && near(b.captain));
     return bands[0]?.captain ?? null;
@@ -69,8 +69,8 @@ export function plan(kind: Kind, i: Idea, k: Known, c: C): Plan | null {
       return men >= need ? make({ say, men, call: true, ready: c.tune('rivals.notice') + 10, hands: atTheCut(k.now, days + 40) ? men - guard.men : 0 }) : null;
     }
     case 'win': {
-      // Whoever answers in full does not come over for an oath.
-      if (mine || grip(k, i, c) > 1 || (!i.holder && !i.voice) || (i.whose !== null && bound(k, i.whose))) return null;
+      // Whoever answers in full does not come over for an oath, and whoever has just said no is not asked again this year.
+      if (mine || (i.tried['win-over'] ?? -YEAR) > k.now - YEAR || grip(k, i, c) > 1 || (!i.holder && !i.voice) || (i.whose !== null && bound(k, i.whose))) return null;
       const hungry = i.short !== null && i.short > k.now - 8 * MONTH, gift = Math.floor(i.households / 8) + 1;
       const stocks: Sentence['means']['stock'] = hungry && stock('grain') > 8 * gift ? { grain: 4 * gift } : stock('silver') > 3 * gift ? { silver: gift } : {};
       return make({ say: sentence({ aim: 'win-over', about: i.id, at: i.id, means: { stock: stocks, bands: [], people: [] }, tellMe: 'when-done' }), silver: stocks.silver ?? 0 });

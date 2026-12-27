@@ -1,5 +1,5 @@
 /** What a ruler is after, and whether it has come true in a world they only imagine. */
-import type { Goal, Int, PersonId, PlaceId, PowerId, Ref } from '@holds/contracts';
+import type { Goal, Int, PlaceId, PowerId } from '@holds/contracts';
 import { base, type C } from '../half.ts';
 import type { Known } from './know.ts';
 
@@ -13,28 +13,20 @@ export function wishes(k: Known, c: C): Wish[] {
 
 /** A world as somebody imagines it: who has which place, and what else has come about. */
 export interface Dream { whose(at: PlaceId): PowerId | null; made: readonly Goal[] }
-/** Whom somebody counts with: the power they head, or else that of whoever has them under their roof. */
-export function sideOf(r: Ref, k: Known, c: C): PowerId | null {
-  if (r.startsWith('w:')) return r as PowerId;
-  if (r === k.head) return k.power.id;
-  if (r.startsWith('p:')) {
-    for (const [w, p] of k.heads) if (p === r) return w;
-    const home = c.s.slices.court.people[r as PersonId]?.home;
-    return home ? (k.of(home)?.whose ?? null) : null;
-  }
-  return null;
-}
 const HAS = new Set<Goal['that']>(['holds', 'gets', 'stays', 'returns', 'comes']), HAS_NOT = new Set<Goal['that']>(['loses', 'is-away', 'moves']);
 const alike = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && (a.what === b.what || b.what === null) && !a.not === !b.not;
 
 export function so(g: Goal, d: Dream, k: Known, c: C): boolean {
   if (d.made.some((m) => alike(m, g))) return true;
   let says: boolean | null = null;
-  const at = g.what?.startsWith('l:') ? base(g.what as PlaceId) : null;
+  const at = g.what?.startsWith('l:') && !g.what.includes('/') ? (g.what as PlaceId) : null;
   if (at && (HAS.has(g.that) || HAS_NOT.has(g.that))) {
-    const side = sideOf(g.who, k, c);
-    says = side === null ? null : (d.whose(at) === side) === HAS.has(g.that);
-  } else if (g.that === 'pays' && g.who.startsWith('l:')) says = d.whose(base(g.who as PlaceId)) === k.power.id;
+    // Whoever heads a power has what answers to it. Anybody else has a place only as its holder.
+    const side = g.who.startsWith('w:') ? (g.who as PowerId) : g.who === k.head ? k.power.id : [...k.heads].find(([, p]) => p === g.who)?.[0] ?? null;
+    says = (side !== null ? d.whose(at) === side : k.of(at)?.holder === g.who) === HAS.has(g.that);
+  } else if (HAS.has(g.that) && g.who.startsWith('w:') && g.what === k.head) says = d.whose(k.seats.get(g.who as PowerId) ?? 'l:') === k.power.id;
+  else if (HAS.has(g.that) && g.who.startsWith('l:') && g.what === null) says = d.whose(base(g.who as PlaceId)) === k.power.id;
+  else if (HAS.has(g.that) && g.what === k.power.id) says = k.power.heir === g.who; else if (g.that === 'pays' && g.who.startsWith('l:')) says = d.whose(base(g.who as PlaceId)) === k.power.id;
   return says !== null && says !== (g.not === true);
 }
 /** Whether a goal has to do with this place. */

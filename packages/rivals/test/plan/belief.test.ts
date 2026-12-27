@@ -34,6 +34,15 @@ describe('a ruler goes by what they have heard', () => {
     expect(aims(w).filter((x) => x === `take ${HOME}`)).toHaveLength(1);
     expect(belief(w, HOME).men).toBeGreaterThan(40);
   });
+  it('and on what they have had in their head all along', () => {
+    const at: PlaceId = 'l:thin-acre', w = new World(withRulers()).wants(HEAD, { that: 'gets', who: HEAD, what: at }, NOTHING);
+    w.s.slices.mind.cards[HEAD]!.believesWrongly = { about: at, value: { that: 'loses', who: at, what: 's:grain' } };
+    for (const p of Object.values(w.s.slices.land.places)) p.wall = 2;
+    w.until(45 * DAY);
+    // They think the town is starving, so the envoy brings grain and not silver.
+    expect(belief(w, at).burdens).toBe(1);
+    expect(w.made('order.given').find((f) => f.by === HEAD)!.act!.say).toMatchObject({ aim: 'win-over', about: at, means: { stock: { grain: 108 } } });
+  });
   it('and not on what somebody only guesses, until another house says the same', () => {
     const alone = wanting(), both = wanting();
     alone.told(HEAD, GONE, 'p:captain-you', 'guessed');

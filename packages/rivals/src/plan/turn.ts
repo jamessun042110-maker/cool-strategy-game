@@ -56,6 +56,13 @@ export function onDue(d: Due, c: C): Out {
   return d.what === 'blow' ? blow(w, m, c) : nothing(c);
 }
 
+type Rated = Plan & { because: Because };
+/** The best plans a ruler can see, tried forward and as they like them, the best first. `stood` is the one agreed on before. */
+export function weigh(k: Known, c: C, keep: Int, stood: Plan | null): Rated[] {
+  const { plans, wants } = search(k, c, keep), apart = ways(k, c);
+  if (stood && !plans.some((p) => same(p, stood))) plans.push(stood);
+  return plans.map((p) => { const l = liking(p, k, c); return { ...p, points: tryOut(p, wants, k, c, apart) + l.points, because: l.because }; }).sort(best);
+}
 /** Look, want, search, try forward, ask. */
 function think(w: Power, m: Mood, c: C): Out {
   const { now } = c.s.slices.time, k = look(c, w);
@@ -65,19 +72,17 @@ function think(w: Power, m: Mood, c: C): Out {
   // Somebody is out doing it. Until they are back, or have been away too long, there is nothing to decide.
   if (m.begun && m.begun.on === null && now - m.begun.agreed < CARRIED) return nothing(c);
   if (m.begun?.on === null) forget(w, m, c);
-  const { plans, wants } = search(k, c, far(w, c) ? 3 : KEEP), apart = ways(k, c), say = c.mine.plans[w.id]?.[0];
-  const old = m.begun && say?.about ? { kind: kindOf(m.begun), at: say.about as PlaceId } : null, stood = old && k.of(old.at) ? plan(old.kind, k.of(old.at)!, k, c) : null;
-  if (stood && !plans.some((p) => same(p, stood))) plans.push(stood);
-  const rated = plans.map((p) => { const l = liking(p, k, c); return { ...p, points: tryOut(p, wants, k, c, apart) + l.points, because: l.because }; }).sort(best);
+  const say = c.mine.plans[w.id]?.[0], old = m.begun && say?.about ? { kind: kindOf(m.begun), at: say.about as PlaceId } : null;
+  const rated = weigh(k, c, far(w, c) ? 3 : KEEP, old && k.of(old.at) ? plan(old.kind, k.of(old.at)!, k, c) : null);
   if (old) {
     const still = rated.find((p) => same(p, old));
     if (still && rated[0]!.points - still.points < 8 * c.tune('rivals.better')) return nothing(c);
     forget(w, m, c);
   }
   const out: Out[] = [];
-  let hurt: (typeof rated)[number] | null = null;
+  let hurt: Rated | null = null;
   for (const p of rated) {
-    if (p.kind === 'wait' || p.points <= 0) { out.push(wait(rated.find((x) => x.kind === 'wait'), w, m, k, c)); break; }
+    if (p.kind === 'wait') { out.push(wait(p, w, m, k, c)); break; }
     const says = consent(p, k, c);
     if (says.yes) {
       // Once a year a ruler does it against their council, if the others offer so much less. Nobody can be made to carry it.
@@ -86,9 +91,9 @@ function think(w: Power, m: Mood, c: C): Out {
       out.push(commit(force ? hurt! : p, w, m, k, c));
       break;
     }
-    const against = says.no[0] ?? says.carrier, carries = says.carrier.does !== 'refuses' && says.carrier.does !== 'stalls' && says.carrier.does !== 'leaves';
+    const against = says.carries ? says.no[0]! : says.carrier;
     if (p === rated[0]) {
-      if (carries) hurt = p;
+      if (says.carries) hurt = p;
       out.push({ ...nothing(c), facts: [sign(c, w.seat, 'sign.rival.council', p.rests, against.because, against.by)] });
     }
   }
@@ -96,7 +101,7 @@ function think(w: Power, m: Mood, c: C): Out {
 }
 
 /** Agreed. Whoever sits at the table has seen it, and it cannot be prepared without anybody noticing. */
-function commit(p: Plan & { because: Because }, w: Power, m: Mood, k: Known, c: C): Out {
+function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
   const { now } = c.s.slices.time, on = now + p.ready * DAY, shown = legal(k.v, showOf(p, k, k.power.council.filter((x) => c.s.slices.court.people[x]?.dead === null)));
   m.begun = { kind: p.kind, carrier: p.carrier, agreed: now, on, rests: p.rests };
   c.mine.plans[w.id] = [{ ...p.say, by: on, why: p.rests[0] ?? null }];
