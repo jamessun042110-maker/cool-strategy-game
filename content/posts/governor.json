@@ -1,0 +1,1 @@
+{"id": "governor", "needs": {"F": 1, "P": 1, "L": 1, "R": 1}, "skill": "judge", "venue": "hall", "aims": ["govern", "collect", "guard", "build"]}
