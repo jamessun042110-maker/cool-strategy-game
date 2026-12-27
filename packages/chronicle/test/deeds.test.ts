@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Fact } from '@holds/contracts';
-import { whole } from '@holds/whole';
 import { behind } from '../src/behind.ts';
 import { deedOf, shown } from '../src/deeds.ts';
-import { Reign } from '../../whole/test/play.ts';
-import { act, AWAY, bench, comes, content, grain, HOME, YOU } from './bench.ts';
+import { act, AWAY, bench, comes, grain, HOME, YOU } from './bench.ts';
+import { Reign, withStubs } from './reign.ts';
 
 const [KIT, MARSH] = AWAY as [`p:${string}`, `p:${string}`];
 
@@ -39,7 +38,7 @@ describe('which deed gets which picture', () => {
   it('finds a known picture and living people for whatever happens in three played reigns', () => {
     const met = new Set<string>();
     for (const seed of [2, 7, 11]) {
-      const r = new Reign(whole(content), seed);
+      const r = new Reign(withStubs(), seed);
       const seen = new Set<string>();
       for (let i = 0; i < 12; i++) {
         r.random(40, seed * 1000 + i * 40);
