@@ -5,7 +5,7 @@ import { T } from '../src/shs/table.ts';
 import { company, fades } from '../src/between/seasons.ts';
 import { opens, says, weekly } from '../src/between/silence.ts';
 import { charge } from '../src/person/charge.ts';
-import { asksOf, decide } from '../src/person/decide.ts';
+import { asksOf, decide, isTheirs } from '../src/person/decide.ts';
 import { temptation } from '../src/person/fill.ts';
 import { read } from '../src/person/read.ts';
 import { distant, near, read as codeFrom } from '../src/who.ts';
@@ -133,6 +133,65 @@ describe('what an act is made of', () => {
     w.does('order', [ANN], { say: job(w.now + 20 * DAY) }, 'order.given');
     w.now += DAY;
     expect([5, 40].map((d) => charge(w.act('order', [ANN], { say: job(w.now + d * DAY) }), w.s).some((c) => c.act === 'rushed'))).toEqual([true, false]);
+  });
+});
+
+describe('asking', () => {
+  it('is no injury, but it can leave a bad word about you', () => {
+    const w = town('EII-HNCD', { fear: goal('is-asked', ANN) }), act = w.act('order', [ANN], { say: order('leave', { about: 'l:ferry' }) });
+    const f = w.fact('order.given', null as never, { act, who: [ANN], charges: [{ fn: 'F', size: 3, sign: -1, mode: 'asked', on: [ANN] }], seenBy: [ANN] }), r = w.reads(ANN, f);
+    expect([r.as, r.stance.injuries.length]).toEqual(['sign-of-you', 0]);
+    expect(r.stance.sentence.line).toMatch(/^sentence\.F\d\.bad$/);
+    expect(w.reads(ANN, w.fact('judged', null, { act: { ...act, verb: 'judge' }, who: [ANN], charges: [{ fn: 'F', size: 3, sign: -1, mode: 'pressed', on: [ANN], harm: true }], seenBy: [ANN] })).stance.injuries.length).toBe(1);
+  });
+  it('a captain is at home in an attack for whoever they ride for', () => {
+    const w = town();
+    w.s.slices.rivals.powers['w:hills'] = { id: 'w:hills', name: 'w:hills', head: CAT, seat: 'l:mill', council: [], heir: null, under: null, custom: '' };
+    w.band('b:hills', BEN, 60, { of: 'w:hills', at: 'l:mill' });
+    expect([isTheirs(w.kit, BEN, CAT, 'take', w.s), isTheirs(w.kit, BEN, YOU, 'take', w.s)]).toEqual([true, false]);
+  });
+});
+
+describe('a plain question', () => {
+  it('costs nobody anything, so nobody names a price for it', () => {
+    let priced = 0, plain = 0;
+    for (const type of Object.keys(T.temper)) {
+      const w = town(`${type}-NHDC` as Code);
+      Object.assign(w.kit.ask.mind, { charge: (x: Parameters<typeof charge>[0]) => charge(x, w.s) });
+      const d = decide(w.kit, ANN, w.act('ask', [ANN], { about: 'l:ferry/store', venue: 'table' }), w.s).does;
+      if (d === 'asks-for') priced++;
+      if (d === 'usual' || d === 'as-you-would' || d === 'own-way') plain++;
+    }
+    expect([priced, plain]).toEqual([0, 16]);
+  });
+});
+
+describe('threats', () => {
+  const run = (days: number, every: number): { load: number; sizes: number[]; w: World } => {
+    const w = town('LSI-NHDC'), sizes: number[] = [];
+    w.place('l:mill', { holder: ANN });
+    let load = 0;
+    for (let d = 0; d < days; d += every) {
+      const f = w.does('threaten', [ANN], { venue: 'letter', give: [goal('loses', ANN, 'l:mill')] }), was = w.s.slices.mind.inner[ANN]?.load ?? 0;
+      sizes.push(f.charges.find((c) => c.fn === 'F')!.size);
+      load += w.reads(ANN, f).inner.load - was;
+      w.now += every * DAY;
+    }
+    return { load, sizes, w };
+  };
+  it('weigh once a month, and little once one was empty', () => {
+    const [first] = [run(1, 1)], month = run(28, 4), long = run(120, 10);
+    expect(first!.load).toBeGreaterThan(0);
+    expect(month.load).toBe(first!.load);
+    expect(month.sizes).toEqual([3, 3, 3, 3, 3, 3, 3]);
+    expect(long.sizes.slice(0, 4)).toEqual([3, 3, 3, 3]);
+    expect(long.sizes.slice(5)).toEqual(long.sizes.slice(5).map(() => 1));
+  });
+  it('are worth something again once one was carried out', () => {
+    const { w } = run(90, 30);
+    w.fact('place.left', { from: null, to: null } as never, { by: YOU, who: [ANN], act: w.act('judge', [ANN], { want: [goal('loses', ANN, 'l:mill')] }) });
+    w.now += DAY;
+    expect(w.does('threaten', [ANN]).charges.find((c) => c.fn === 'F')!.size).toBe(3);
   });
 });
 

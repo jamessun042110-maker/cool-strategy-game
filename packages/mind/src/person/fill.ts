@@ -179,9 +179,11 @@ export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decis
   }
   return { does: out, because: because(why, plain) };
 }
-/** With their want in reach, somebody fills one gap in the manner of their third letter: at the first such order of every half year. */
+/** Where a letter shows itself soonest. */
+const SHOWS: Record<Letter, readonly (keyof Way)[]> = { D: ['means', 'ifThen', 'by'], C: ['ifThen', 'tellMe', 'means'], N: ['doNot', 'by', 'tellMe'], H: ['by', 'doNot', 'ifThen'] };
+/** With their want in reach, somebody fills one gap in the manner of their third letter, and not as they always do: at the first such order of every half year. */
 function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S): { letter: Letter; gap: Gap } | null {
-  const c = codeOf(who, s), card = cardOf(who, s), gap = (['by', 'means', 'doNot', 'tellMe', 'ifThen'] as const).find((g) => told.left.includes(g));
+  const c = codeOf(who, s), card = cardOf(who, s), third = c?.order[2] ?? 'N', gap = c && SHOWS[third].find((g) => told.left.includes(g) && BY_LETTER[third][g] !== ownWay(c, g));
   const serves = (say: Sentence): boolean => nearer(card.want, effects({ by, verb: 'order', to: [who], venue: 'hall', at: 'l:nowhere', before: [], about: null, say, give: [], want: [], until: null }, s));
   if (!c || !gap || !serves(told)) return null;
   const half = (at: Int): Int => Math.floor((2 * at) / YEAR), now = s.slices.time.now;
@@ -189,7 +191,7 @@ function thirdLetter(who: PersonId, told: Sentence, by: PersonId, s: S): { lette
     if (half(f.at) !== half(now)) break;
     if (f.kind === 'order.given' && f.at < now && f.who.includes(who) && f.act?.say && serves(f.act.say)) return null;
   }
-  return { letter: c.order[2], gap };
+  return { letter: third, gap };
 }
 
 // ------------------------------------------------------------------ temptation

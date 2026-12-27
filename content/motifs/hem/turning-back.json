@@ -1,0 +1,13 @@
+{
+  "id": "hem.turning-back",
+  "strokes": [
+    {"path": "M30 895C260 905 480 893 700 907C800 912 900 903 970 911", "stitch": "stem", "thread": "willow", "angle": -1}
+  ],
+  "anchors": {
+    "person": [500, 0],
+    "put-1.ox.left": [150, 900],
+    "put-2.spears": [540, 700],
+    "put-3.cart.left": [540, 905],
+    "cast-1.walks.left": [900, 915]
+  }
+}

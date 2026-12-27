@@ -1,0 +1,16 @@
+{
+  "id": "hem.judgement",
+  "strokes": [
+    {"path": "M620 910L620 830L700 830L700 750L1010 750L1010 910Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M620 910L620 830L700 830L700 750L1010 750L1010 910Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M0 918C150 928 380 908 620 912M455 912L455 120", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M255 215L655 145M255 215L195 375L315 375L255 215M655 145L595 305L715 305L655 145", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M180 375L330 375C320 425 290 440 255 440C220 440 190 425 180 375Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M580 305L730 305C720 355 690 370 655 370C620 370 590 355 580 305Z", "stitch": "satin", "thread": "grey", "angle": 0}
+  ],
+  "anchors": {
+    "person": [540, 0],
+    "cast-1.sits.left": [870, 750],
+    "cast-2.bows": [150, 928]
+  }
+}

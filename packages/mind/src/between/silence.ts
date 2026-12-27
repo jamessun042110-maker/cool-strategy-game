@@ -13,7 +13,7 @@ const step = (rung: Rung, by: -1 | 1, honesty: number): Rung => Math.max(1, Math
 const honestyOf = (who: PersonId, s: S): number => s.slices.court.people[who]?.honesty ?? 3;
 /** What nobody likes to bring: loss, hunger, a word or an order that was not kept, harm done to somebody. */
 const BAD = new Set<Fact['kind']>([
-  'store.short', 'order.bent', 'work.stopped', 'raid.done', 'band.left', 'starved', 'vow.broken', 'quarrel', 'gate.opened', 'fire', 'place.left', 'tie.ending', 'nerve.lost',
+  'store.short', 'order.bent', 'work.stopped', 'raid.done', 'starved', 'vow.broken', 'quarrel', 'gate.opened', 'fire', 'place.left', 'tie.ending', 'nerve.lost',
 ]);
 export const unwelcome = (f: Fact): boolean => BAD.has(f.kind) || f.charges.some((c) => c.harm && c.on.length > 0);
 

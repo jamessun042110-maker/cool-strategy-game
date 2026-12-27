@@ -1,0 +1,13 @@
+{
+  "id": "hem.burial",
+  "strokes": [
+    {"path": "M-20 560L130 560L165 860L845 860L880 560L1020 560L1020 890C1010 940 970 980 900 980L100 980C30 980 -10 940 -20 890Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M-20 560L130 560L165 860L845 860L880 560L1020 560", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [500, 0],
+    "cast-1.lies": [500, 850],
+    "cast-2.weeps": [60, 560],
+    "crowd-1.digs.left": [940, 560]
+  }
+}

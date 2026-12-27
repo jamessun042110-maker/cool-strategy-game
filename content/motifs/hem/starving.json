@@ -1,0 +1,15 @@
+{
+  "id": "hem.starving",
+  "strokes": [
+    {"path": "M-10 915C260 905 480 922 1000 910", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M-30 470C50 380 120 280 190 190C400 176 600 196 820 168C900 270 970 360 1035 450C700 440 300 460 -30 470Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M-30 470C50 380 120 280 190 190C400 176 600 196 820 168C900 270 970 360 1035 450C700 440 300 460 -30 470Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M50 460L50 912M72 460L72 912", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [520, 0],
+    "cast-1.lies": [340, 915],
+    "put-1.pot": [700, 915],
+    "cast-2.bows.left": [880, 925]
+  }
+}
