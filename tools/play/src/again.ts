@@ -35,7 +35,7 @@ export interface PlayReport {
   save?: string | null;
   /** Why the page could not be asked. */
   stuck?: string | null;
-  commands: { cmd: string; words: string[]; name?: string }[];
+  commands: { cmd: string; words: string[]; name?: string; state?: string | null }[];
   page: PageReport | null;
   why: string | null;
 }
