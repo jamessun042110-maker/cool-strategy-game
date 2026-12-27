@@ -22,9 +22,9 @@ const you = 'p:you', ormec = 'p:ormec', at = 'l:ford';
 const act = (by: `p:${string}`, verb: Act['verb'], part?: Part): Act => order(by, verb, at, part ? `x:${part}` : null);
 
 describe('the toll house at the ford', () => {
-  const field = (keth: Men['told']) => meet([
+  const field = (kolmet: Men['told']) => meet([
     { leader: 'you', at: 'middle', parts: {
-      left: { captain: 'daro', code: 'SEE-CDNH', men: 280, nerve: 3, told: 'hold' }, middle: { captain: 'keth', code: 'LSE-NHDC', men: 340, nerve: 4, told: keth, bank: true },
+      left: { captain: 'daro', code: 'SEE-CDNH', men: 280, nerve: 3, told: 'hold' }, middle: { captain: 'kolmet', code: 'LSE-NHDC', men: 340, nerve: 4, told: kolmet, bank: true },
       right: { captain: 'sunnet', code: 'SLI-NHDC', men: 220, nerve: 4, told: 'hold' }, reserve: { captain: 'yessa', code: 'SLE-DNCH', men: 200, nerve: 3, told: 'hold' },
     } },
     // Their left is Haddo, who faces your right through the meadow.
@@ -71,10 +71,9 @@ describe('a first battle with one front', () => {
     return { ...r, seen };
   };
   it.each([
-    ['into the front at breath 2', 2, 'middle', undefined, 1, 7],
-    ['round a side at breath 2, with N', 2, 'left', 'SEE-NDCH', 0, 7],
-    ['round a side at breath 2, with H', 2, 'left', 'SEE-HDCN', 1, 7],
-    ['round a side at breath 2, with C', 2, 'left', undefined, null, 7],
+    ['into the front at breath 2', 2, 'middle', undefined, 1, 6],
+    ['round a side at breath 2', 2, 'left', undefined, 1, 6],
+    ['round a side at breath 2, with N as the first letter of the guard', 2, 'left', 'SEE-NDCH', null, 7],
     ['into the front at breath 5', 5, 'middle', undefined, null, 7],
     ['round a side at breath 5', 5, 'left', undefined, 0, 6],
     ['never', null, 'middle', undefined, 0, 7],

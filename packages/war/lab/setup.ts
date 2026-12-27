@@ -32,5 +32,5 @@ export function meet(hosts: [Host, Host], ground: Ground = {}): { fight: Fight; 
     fronts: names.map((n) => ({ wet: ground.wet?.includes(n) ?? false, width: ground.width?.[n] ?? null, met: 0 })),
     standards: SIDES.map((s) => ({ who: id(hosts[s].leader), part: hosts[s].at })),
   };
-  return { fight: { field, leads: [id(hosts[0].leader), id(hosts[1].leader)], coming: [], heart: [], gone: [[], []] }, asks: { fill: captains(codes), band: (b) => bands[b] }, codes };
+  return { fight: { field, leads: [id(hosts[0].leader), id(hosts[1].leader)], coming: [], heart: [], gone: [[], []], shaken: [[], []] }, asks: { fill: captains(codes), band: (b) => bands[b] }, codes };
 }

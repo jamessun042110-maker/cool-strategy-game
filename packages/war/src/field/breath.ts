@@ -12,8 +12,9 @@ import {
 /**
  * `coming`: a rider, a standard or a reserve on its way. It is there before anybody chooses again.
  * `heart`: what those who have just arrived give, which lands with everything else. `gone`: which parts went in the breath before.
+ * `shaken`: which fronts have lost nerve today. Fresh men steady nobody else.
  */
-export interface Fight { field: Field; leads: Leads; coming: { side: Side; act: Act }[]; heart: { side: Side; part: Part; by: Int }[]; gone: [Front[], Front[]] }
+export interface Fight { field: Field; leads: Leads; coming: { side: Side; act: Act }[]; heart: { side: Side; part: Part; by: Int }[]; gone: [Front[], Front[]]; shaken: [Front[], Front[]] }
 export interface Asks { fill: Fill; band(id: BandId): Pick<Band, 'men' | 'mounted'> | undefined }
 export interface Lost { side: Side; part: Part; by: Int; why: NerveWhy }
 /** A captain who did something of their own accord, or who stayed when the men would have gone. */
@@ -40,7 +41,8 @@ function join(fight: Fight, side: Side, part: Front): void {
   if (inLine(p)) {
     p.men += from.men;
     p.bands.push(...from.bands);
-    heart.push({ side, part, by: p.memo.helpBy === null ? 1 : 2 });
+    const by = (fight.shaken[side].includes(part) ? 1 : 0) + (p.memo.helpBy === null ? 0 : 1);
+    if (by > 0) heart.push({ side, part, by });
     p.memo.helpBy = null;
   } else {
     // Whoever ran after the enemy finds their place taken, and stands there with the others.
@@ -49,6 +51,7 @@ function join(fight: Fight, side: Side, part: Front): void {
       ...from, bands: [...from.bands, ...(back?.bands ?? [])], men: from.men + (back?.men ?? 0), ground: p.ground,
       told: { ...(from.told ?? sentence('hold')), aim: p.state === 'spent' ? 'take' : 'hold', ifThen: null }, memo: { ...from.memo, gone: true },
     };
+    fight.shaken[side] = fight.shaken[side].filter((x) => x !== part);
   }
   f.parts[side].reserve = nobody();
   for (const x of f.standards) if (x.part === 'reserve' && x.who === from.captain && sideOf(f, leads, x.who) === side) x.part = part;
@@ -178,7 +181,7 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
       out.met.push({ side, part, outweighed: !even && side === light });
       const c = moves[side][part]!, foe = other(side);
       if (c.move === 'charge') for (const e of here[foe]) loses(foe, e, 1, 'charged');
-      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !inLine(at(foe, 'reserve'))) for (const e of here[foe]) loses(foe, e, 1, 'struck-from-the-side');
+      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !inLine(at(foe, 'reserve'))) for (const e of here[foe]) loses(foe, e, 2, 'struck-from-the-side');
     }
   }
   if (t > 1) f.quiet = contact ? 0 : f.quiet + 1;
@@ -191,6 +194,8 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
     for (const promise of ['helpBy', 'backBy'] as const) if (p.memo[promise] !== null && p.memo[promise]! < t) { loses(side, part, 2, 'nobody-came'); p.memo[promise] = null; }
     if (isFront(part) && lastMove(p, t) === 'charge' && moves[side][part]!.move !== 'charge' && inLine(facing(f, side, part))) loses(side, part, 1, 'charge-failed');
   }
+
+  for (const { side, part } of out.lost) if (isFront(part) && !fight.shaken[side].includes(part)) fight.shaken[side].push(part);
 
   // 6. All of it lands at once.
   const asked: { side: Side; part: Part }[] = [];

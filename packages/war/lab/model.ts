@@ -7,8 +7,8 @@ import { FACES, type Front, FRONTS, hasGone, inLine, PARTS, sentence, type Side,
 import { dealt } from './captains.ts';
 import { meet, type Host, type Men } from './setup.ts';
 
-/** Everything a leader settles on the evening before. `loose`: in which breath the reserve goes, or only when a captain near breaking needs it. */
-export interface Plan { shape: Partial<Record<Part, Int>>; aims: Partial<Record<Front, 'hold' | 'take'>>; noChase: boolean; at: Part; loose: Int | 'need' | null; to: Front }
+/** Everything a leader settles on the evening before. `loose`: in which breath the reserve goes, when a captain near breaking needs it, or round a side once theirs is spent. */
+export interface Plan { shape: Partial<Record<Part, Int>>; aims: Partial<Record<Front, 'hold' | 'take'>>; noChase: boolean; at: Part; loose: Int | 'need' | 'wait' | null; to: Front }
 /** What is true before anybody has planned anything. */
 export interface Host0 { men: Int; codes: Record<Part, string>; nerves: Record<Part, Int>; standard: Int }
 export interface World { hosts: [Host0, Host0]; wet: Front[]; banks: [Front[], Front[]]; small: boolean }
@@ -52,15 +52,15 @@ export function randomPlan(dice: Dice, small: boolean, key: string): Plan {
   const r = dice.int(0, 9, key, 'loose');
   return {
     shape: dice.pick(small ? SMALL : SHAPES, key, 'shape'), aims: small ? { middle: aim('middle') } : { left: aim('left'), middle: aim('middle'), right: aim('right') },
-    noChase: dice.chance(300, key, 'chase'), at: small ? 'middle' : dice.pick(PARTS, key, 'at'), loose: r < 5 ? 'need' : r === 9 ? null : r - 3, to: dice.pick(FRONTS, key, 'to'),
+    noChase: dice.chance(300, key, 'chase'), at: dice.pick(small ? (['middle', 'reserve'] as const) : PARTS, key, 'at'), loose: r < 5 ? 'need' : r === 9 ? null : r - 3, to: dice.pick(FRONTS, key, 'to'),
   };
 }
 /** The table of ways to fight that somebody could settle on once and use in every battle. */
 export function standing(small: boolean): Plan[] {
   const out: Plan[] = [], aims = ['hold', 'take'] as const, looses: Plan['loose'][] = ['need', null, 2, 3, 4, 5];
   if (small) {
-    for (const shape of SMALL) for (const middle of aims) for (const loose of looses) for (const to of (loose === null || loose === 'need' ? ['middle'] : ['middle', 'left']) as Front[])
-      out.push({ shape, aims: { middle }, noChase: true, at: 'middle', loose, to });
+    for (const shape of SMALL) for (const middle of aims) for (const at of ['middle', 'reserve'] as const) for (const loose of [...looses, 'wait'] as Plan['loose'][])
+      for (const to of (typeof loose === 'number' ? ['middle', 'left'] : loose === 'wait' ? ['left'] : ['middle']) as Front[]) out.push({ shape, aims: { middle }, noChase: true, at, loose, to });
     return out;
   }
   for (const shape of SHAPES) for (const left of aims) for (const middle of aims) for (const right of aims) for (const loose of looses) for (const to of loose === null || loose === 'need' ? (['middle'] as const) : FRONTS)
@@ -94,6 +94,7 @@ export function day(w: World, plans: [Plan, Plan], twist: Twist = {}): Day {
       const p = plans[side], who: PersonId = `p:${side}`, ride = side === 0 ? twist.ride : undefined;
       if (ride?.at === t) return order(who, 'ride', 'l:ford', `x:${ride.to}`);
       if (p.loose === 'need' || (ride && t > ride.at && p.loose === null)) return leader(fight, side) ?? order(who, 'stand', 'l:ford');
+      if (p.loose === 'wait') return inLine(fight.field.parts[side === 0 ? 1 : 0].reserve) || !inLine(fight.field.parts[side].reserve) ? order(who, 'stand', 'l:ford') : order(who, 'loose', 'l:ford', `x:${p.to}`);
       return p.loose === t && inLine(fight.field.parts[side].reserve) ? order(who, 'loose', 'l:ford', `x:${p.to}`) : order(who, 'stand', 'l:ford');
     });
     const r = breath(fight, acts, asks);
