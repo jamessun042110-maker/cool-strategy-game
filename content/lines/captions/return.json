@@ -1,0 +1,15 @@
+[
+  {"key":"caption.return.flat","text":"THE TALLY STICK WENT ON THE FIRE.","when":{},"slots":[]},
+  {"key":"caption.return.flat","text":"TWO WOMEN HAD BET AGAINST {a}.","when":{},"slots":["a"]},
+  {"key":"caption.return.flat","text":"{n} SACKS OWED, {n} BROUGHT.","when":{},"slots":["n"]},
+  {"key":"caption.return.flat","text":"{a} PAID THE WHOLE OF IT IN {month}.","when":{},"slots":["a","month"]},
+  {"key":"caption.return.flat.harvest","text":"IT CAME WHILE EVERYBODY WAS IN THE FIELDS.","when":{},"slots":[]},
+  {"key":"caption.return.flat.again","text":"{a} CAME WITH THE WHOLE OF IT, AS BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.return.flat.yours","text":"IT TOOK UP OUR YARD AND THE HENS MOVED OUT.","when":{},"slots":[]},
+  {"key":"caption.return.fond","text":"ON TOP OF IT LAY A CHEESE FROM {a}.","when":{},"slots":["a"]},
+  {"key":"caption.return.fond","text":"{b}'S HOUSE WAS TOLD TO KEEP THE BASKETS.","when":{},"slots":["b"]},
+  {"key":"caption.return.fond.you","text":"THE WARDEN TIED THE LOADS DOWN.","when":{},"slots":[]},
+  {"key":"caption.return.sour","text":"{a} WANTED THE BASKETS BACK.","when":{},"slots":["a"]},
+  {"key":"caption.return.sour","text":"{a}'S OWN HOUSE HEARD OF IT AFTERWARDS.","when":{},"slots":["a"]},
+  {"key":"caption.return.sour.yours","text":"{a} HAD IT UNLOADED ON OUR ONIONS.","when":{},"slots":["a"]}
+]

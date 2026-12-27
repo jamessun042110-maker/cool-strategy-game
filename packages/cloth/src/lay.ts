@@ -12,8 +12,8 @@ export const CLOTH: Box = { left: -60, top: -60, right: 1160, bottom: 960 };
 
 export interface Patch {
   id: Place['id']; at: Point; radius: number; edge: Point[];
-  /** The corner that is turned over, if one is. The edge runs along the fold. */
-  fold?: Point[];
+  /** The corner that comes loose where only soldiers hold the place: the edge that is left, which runs along the fold, and the corner that is turned over. */
+  loose: { edge: Point[]; fold: Point[] };
 }
 export interface Way { id: RoadId; road: Road; line: Point[] }
 /** A whole river, downstream, and how wide it is at each point. */
@@ -86,7 +86,7 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
     return { id: road.id, road, line: wander(bow(a, b, d, d), road.id, Math.min(16, 5 + long([a, b]) * 0.05)) };
   });
 
-  const patches = new Map(v.places.map((p): [Place['id'], Patch] => [p.id, { id: p.id, at: [p.x, p.y], radius: radius(p), ...turnedOver(p, edge(p, v.places, roads)) }]));
+  const patches = new Map(v.places.map((p): [Place['id'], Patch] => [p.id, { id: p.id, at: [p.x, p.y], radius: radius(p), ...scrap(edge(p, v.places, roads), ways.filter((w) => w.road.a === p.id || w.road.b === p.id)) }]));
   return { patches, ways, rivers, coast: shore(roads, known) };
 }
 
@@ -141,18 +141,16 @@ function edge(p: KnownPlace, all: readonly KnownPlace[], roads: readonly Road[])
   });
 }
 
-/** On some scraps one corner is turned over: the one that sticks out most, if it is not where a house stands. */
-function turnedOver(p: KnownPlace, edge: Point[]): Pick<Patch, 'edge' | 'fold'> {
-  if (hash(`fold ${p.id}`) % 5 > 1) return { edge };
+const scrap = (edge: Point[], ways: readonly Way[]): Pick<Patch, 'edge' | 'loose'> => ({ edge, loose: turnedOver(edge, ways) });
+/** The corner that sticks out most is the first to come loose, but not one where a road comes in. */
+function turnedOver(edge: Point[], ways: readonly Way[]): Patch['loose'] {
   const n = edge.length, reach = 7, at = (i: number): Point => edge[(i + n) % n]!;
   // How far a corner stands out from the line that would cut it off.
-  const out = edge.map((q, i) => { const a = at(i - reach), b = at(i + reach), d = far(a, b) || 1; return ((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / d; });
+  const out = edge.map((q, i) => { const a = at(i - reach), b = at(i + reach), d = far(a, b) || 1; return ((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / d - (ways.some((w) => away(q, w.line) < 20) ? 99 : 0); });
   const tip = out.reduce((best, d, i) => (d > out[best]! ? i : best), 0);
-  if (out[tip]! < radius(p) * 0.2) return { edge };
   const a = at(tip - reach), b = at(tip + reach), way = unit(minus(b, a)), across = side(way);
   const over = Array.from({ length: 2 * reach - 1 }, (_, i): Point => { const q = at(tip - reach + 1 + i), d = minus(q, a), u = d[0] * across[0] + d[1] * across[1]; return plus(q, across, -1.9 * u); });
   const cut = new Set(Array.from({ length: 2 * reach - 1 }, (_, i) => (tip - reach + 1 + i + n) % n));
-  // Points along the fold, so that chain and basting go on along it.
   const fold = Array.from({ length: 5 }, (_, i): Point => plus(a, minus(b, a), (i + 1) / 6)), rest: Point[] = [];
   for (let i = 0; i < n; i++) { const k = (tip + reach + i) % n; if (!cut.has(k)) rest.push(edge[k]!); }
   return { edge: [...rest, ...fold], fold: [a, ...over, b] };
