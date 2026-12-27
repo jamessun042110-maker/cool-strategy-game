@@ -1,0 +1,8 @@
+[
+  {"id": "open-gate", "hook": "burden", "rule": "open-gate", "told": ["custom.open-gate.told"], "broken": ["custom.open-gate.broken"], "of": "settled"},
+  {"id": "notice", "hook": "burden", "rule": "notice", "told": ["custom.notice.told"], "broken": ["custom.notice.broken"]},
+  {"id": "count-smokes", "hook": "burden", "rule": "count-smokes", "told": ["custom.count-smokes.told"], "broken": ["custom.count-smokes.broken"]},
+  {"id": "forty-days", "hook": "burden", "rule": "forty-days", "told": ["custom.forty-days.told"], "broken": ["custom.forty-days.broken"]},
+  {"id": "asked-water", "hook": "burden", "rule": "asked-water", "told": ["custom.asked-water.told"], "broken": ["custom.asked-water.broken"], "of": "moving"},
+  {"id": "iron-outside", "hook": "burden", "rule": "iron-outside", "told": ["custom.iron-outside.told"], "broken": ["custom.iron-outside.broken"]}
+]

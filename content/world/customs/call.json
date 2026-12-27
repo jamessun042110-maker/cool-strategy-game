@@ -1,0 +1,6 @@
+[
+  {"id": "first-hay", "hook": "call", "rule": "first-hay", "told": ["custom.first-hay.told"], "broken": ["custom.first-hay.broken"], "of": "all"},
+  {"id": "asked-in-person", "hook": "call", "rule": "asked-in-person", "told": ["custom.asked-in-person.told"], "broken": ["custom.asked-in-person.broken"]},
+  {"id": "shares-first", "hook": "call", "rule": "shares-first", "told": ["custom.shares-first.told"], "broken": ["custom.shares-first.broken"]},
+  {"id": "no-two-quarrels", "hook": "call", "rule": "no-two-quarrels", "told": ["custom.no-two-quarrels.told"], "broken": ["custom.no-two-quarrels.broken"]}
+]
