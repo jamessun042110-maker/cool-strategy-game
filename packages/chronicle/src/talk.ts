@@ -39,7 +39,7 @@ export function points(t: Told, f: Fact, d: Deed, c: C, tune: Tune): Int {
     + (d.cast.some((p) => p === leader || seats.includes(p)) ? tune('chronicle.sew.table') : 0);
 }
 
-/** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice in a year, and a loss is told more often. */
+/** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice within three years, least of all within one, and a loss is told more often. */
 export interface Waiting { t: Told; f: Fact; d: Deed; points: Int; rather: Int }
 export function waiting(c: C, tune: Tune): Waiting[] {
   const { now } = c.s.slices.time, year = 360 * DAY, all: Waiting[] = [];
@@ -49,8 +49,8 @@ export function waiting(c: C, tune: Tune): Waiting[] {
     if (!f || !t.known || !(t.open || c.mine.end)) continue;
     const d = deedOf(f, c.s, t.known.as);
     if (!d) continue;
-    const got = points(t, f, d, c, tune), again = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < year).length;
-    all.push({ t, f, d, points: got, rather: got + (isLoss(d.shows) ? 2 : 0) + (d.cast.length > 0 ? 1 : 0) - 4 * again });
+    const got = points(t, f, d, c, tune), same = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < 3 * year), late = same.filter((p) => now - p.at < year);
+    all.push({ t, f, d, points: got, rather: got + (isLoss(d.shows) ? 2 : 0) + (d.cast.length > 0 ? 1 : 0) - 2 * same.length - 2 * late.length });
   }
   return all.sort((a, b) => b.rather - a.rather || a.f.at - b.f.at || (a.f.id < b.f.id ? -1 : 1));
 }

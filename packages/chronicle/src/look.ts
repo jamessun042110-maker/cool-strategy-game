@@ -21,7 +21,6 @@ export const powerOf = (who: PersonId, s: S): PowerId | null => {
   return null;
 };
 export const holderOf = (at: PlaceId | null, s: S): PersonId | null => { const p = at ? s.slices.land.places[base(at)] : undefined; return p?.holder ?? p?.voice ?? null; };
-export const at = (id: FactId, s: S): Fact | undefined => s.facts[id];
 /** The facts that led to this one, and are still known. */
 export const causes = (f: Fact, s: S): Fact[] => f.cause.flatMap((id) => s.facts[id] ?? []);
 export const caused = (f: Fact, s: S, ...kinds: FactKind[]): Fact | undefined => causes(f, s).find((x) => kinds.includes(x.kind));

@@ -33,7 +33,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast];
     const loathed = (p: PersonId): boolean => { const x = stanceOf(sewer, p, s); return !!x && x.sentence.line.endsWith('.bad') && x.injuries.some((i) => !i.repairedBy); };
     while (cast.length > 1 && loathed(cast.at(-1)!)) cast.pop();
-    const tone = toneOf(sewer, cast[0], s), said = words.choose({ ...d, cast }, tone, f, c);
+    const twice = cast.length > 0 && mine.pictures.some((p) => p.shows === d.shows && p.cast[0] === cast[0]);
+    const tone = toneOf(sewer, cast[0], s), said = words.choose({ ...d, cast, marks: twice ? [...d.marks, 'again'] : d.marks }, tone, f, c);
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
       places: f.where ? [f.where] : [], loose: known !== null && known.how !== 'saw' && known.how !== 'counted', sewnBy: sewer,
