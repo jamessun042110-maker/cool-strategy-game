@@ -19,9 +19,10 @@ export function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: numbe
 /** The tones of one thread: its own shade, the furrow between its strands, and the light on top. */
 interface Tones { dark: string; furrow: string; light: string }
 const known = new Map<string, Tones>();
-const tones = (thread: string): Tones => {
-  let t = known.get(thread);
-  if (!t) known.set(thread, (t = { dark: shade(thread, -130), furrow: shade(thread, -62), light: shade(thread, 55) }));
+const tones = (thread: string, dark = -130): Tones => {
+  const key = dark === -130 ? thread : `${thread} ${dark}`;
+  let t = known.get(key);
+  if (!t) known.set(key, (t = { dark: shade(thread, dark), furrow: shade(thread, Math.max(-62, dark * 0.8)), light: shade(thread, 55) }));
   return t;
 };
 
@@ -35,7 +36,7 @@ export function draw(g: Canvas2D, stitches: readonly Stitch[], from = 0, to = st
   g.lineCap = 'round';
   g.lineJoin = 'round';
   for (let i = Math.max(0, from); i < Math.min(to, stitches.length); i++) {
-    const s = stitches[i]!, t = tones(s.thread), up = s.w * 0.13;
+    const s = stitches[i]!, t = tones(s.thread, s.shade), up = s.w * 0.13;
     line(g, s, 0);
     g.lineWidth = s.w * 1.08;
     g.strokeStyle = t.dark;
