@@ -339,7 +339,7 @@ export const REPORT = {
   heading: 'Report', ask: 'What happened? What did you expect?', make: 'Make the report', text: 'The report as text', save: 'Save the report', nothingSent: 'Nothing is sent anywhere. Give the file, or the words below, to whoever asked for them.',
 };
 export const TITLE = {
-  name: 'What Holds', goOn: 'Go on', start: 'New reign', open: 'Open a copy', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'Another reign is running. A new one ends it.', startOver: 'End it and begin anew',
+  name: 'What Holds', goOn: 'Go on', start: 'New reign', kept: 'It is kept in this browser as you go. There is nothing you have to save.', open: 'Open a copy', copyIs: 'A reign that somebody sent you, or one of your own that you put away.', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'Another reign is running. A new one ends it.', startOver: 'End it and begin anew',
   advised: 'How well are your neighbours advised?', advice: ['As in your first reign', 'Better', 'Very well'], begin: 'Begin', noStore: 'This browser will not keep your reign. Keep a copy of it.', where: (place: string, day: string, name: string) => `${place}, ${day}. ${name}.`,
   elsewhere: 'This reign goes on in another window.', bring: 'Bring it back here',
   rehearsal: 'The rules are not in this build yet. The first night is a rehearsal.',

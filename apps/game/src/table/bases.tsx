@@ -142,9 +142,9 @@ export function TitleBase({ leaf }: { leaf: ReactNode }) {
       {!keeps && <p className="must">{TITLE.noStore}</p>}
       <ul className="verbs large">
         {head && <li><button type="button" className="verb" disabled={busy} onClick={() => void goOn()}>{TITLE.goOn}</button><small>{TITLE.where(cap(head.place), `${theDay(head.now)}, ${YEAR(head.year)}`, head.name)}</small></li>}
-        <li><button type="button" className="verb" disabled={busy} aria-expanded={asks} onClick={begin}>{asks ? TITLE.startOver : TITLE.start}</button>{asks && <small>{TITLE.over}</small>}</li>
+        <li><button type="button" className="verb" disabled={busy} aria-expanded={asks} onClick={begin}>{asks ? TITLE.startOver : TITLE.start}</button>{asks ? <small>{TITLE.over}</small> : !head && <small>{TITLE.kept}</small>}</li>
         {asks && <li className="choice" role="group" aria-label={TITLE.advised}><p>{TITLE.advised}</p>{TITLE.advice.map((a, i) => <button key={a} type="button" className="word" aria-pressed={rivals === i} onClick={() => setRivals(i as 0 | 1 | 2)}>{a}</button>)}</li>}
-        <li><button type="button" className="verb" disabled={busy} onClick={() => openLeaf({ kind: 'copy' })}>{TITLE.open}</button></li>
+        <li><button type="button" className="verb" disabled={busy} onClick={() => openLeaf({ kind: 'copy' })}>{TITLE.open}</button><small>{TITLE.copyIs}</small></li>
       </ul>
       {leaf}
     </div>
