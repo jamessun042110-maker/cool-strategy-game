@@ -1,5 +1,5 @@
 /** Screens: one form becomes one act, a list from the View becomes words, and *Stop* works. No verb has code of its own. */
-import type { Act, Aim, Form, Gap, Goal, Kernel, Line, Phrased, Played, Ref, Sentence, State, View, VoiceApi } from '@holds/contracts';
+import type { Act, Aim, Form, Gap, Goal, Kernel, Line, Minute, Phrased, Played, Ref, Sentence, State, View, VoiceApi } from '@holds/contracts';
 
 /** What the player has picked so far. A part that is missing was left open. */
 export interface Draft {
@@ -11,17 +11,21 @@ export interface Draft {
   want?: Goal[];
   /** For `tell`: what you say is so. */
   claims?: Goal;
+  /** One of `form.untils`: when a call or a wait ends. */
+  until?: Goal | Minute;
 }
 
 export function toAct(v: View, form: Form, d: Draft): Act {
+  // A form that does not offer the part has one aim, and the sentence has it. A refusal keeps its reason this way.
+  const aim = d.aim ?? (form.parts.includes('aim') ? undefined : form.aims[0]);
   const left = form.parts.filter((p): p is Gap => p !== 'aim' && (p === 'about' ? d.about === undefined : d.parts[p] === undefined));
-  const say: Sentence | null = d.aim === undefined ? null : {
-    aim: d.aim, about: d.about ?? null, at: null, by: null, means: { stock: {}, bands: [], people: [] },
+  const say: Sentence | null = aim === undefined ? null : {
+    aim, about: d.about ?? null, at: null, by: null, means: { stock: {}, bands: [], people: [] },
     doNot: null, ifThen: null, tellMe: null, why: null, ...d.parts, left,
   };
   return {
     by: v.me.id, verb: form.verb, to: d.to.slice(0, form.upTo ?? 1), venue: form.venue, at: form.at, before: form.seenBy,
-    about: d.about ?? null, say, give: d.give ?? [], want: d.want ?? [], until: null, ...(d.claims && { claims: d.claims }),
+    about: d.about ?? null, say, give: d.give ?? [], want: d.want ?? [], until: d.until ?? null, ...(d.claims && { claims: d.claims }),
   };
 }
 /** Explaining takes time: the price changes as soon as one of three parts is filled. */
