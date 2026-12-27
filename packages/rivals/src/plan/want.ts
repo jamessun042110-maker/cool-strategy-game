@@ -1,0 +1,33 @@
+/** What a ruler is after, and whether it has come true in a world they only imagine. */
+import type { Goal, Int, PlaceId, PowerId } from '@holds/contracts';
+import { base, type C } from '../half.ts';
+import type { Known } from './know.ts';
+
+export interface Wish { goal: Goal; points: Int }
+/** The want, what they would settle for, and the opposite of the fear. That they want to keep what they have is counted place by place. */
+export function wishes(k: Known, c: C): Wish[] {
+  const card = c.s.slices.mind.cards[k.head];
+  if (!card) return [];
+  return [{ goal: card.want, points: c.tune('rivals.want') }, { goal: card.settlesFor, points: c.tune('rivals.settles') }, { goal: card.fear, points: -c.tune('rivals.fear') }];
+}
+
+/** A world as somebody imagines it: who has which place, and what else has come about. */
+export interface Dream { whose(at: PlaceId): PowerId | null; made: readonly Goal[] }
+const HAS = new Set<Goal['that']>(['holds', 'gets', 'stays', 'returns', 'comes']), HAS_NOT = new Set<Goal['that']>(['loses', 'is-away', 'moves']);
+const alike = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && (a.what === b.what || b.what === null) && !a.not === !b.not;
+
+export function so(g: Goal, d: Dream, k: Known, c: C): boolean {
+  if (d.made.some((m) => alike(m, g))) return true;
+  let says: boolean | null = null;
+  const at = g.what?.startsWith('l:') && !g.what.includes('/') ? (g.what as PlaceId) : null;
+  if (at && (HAS.has(g.that) || HAS_NOT.has(g.that))) {
+    // Whoever heads a power has what answers to it. Anybody else has a place only as its holder.
+    const side = g.who.startsWith('w:') ? (g.who as PowerId) : g.who === k.head ? k.power.id : [...k.heads].find(([, p]) => p === g.who)?.[0] ?? null;
+    says = (side !== null ? d.whose(at) === side : k.of(at)?.holder === g.who) === HAS.has(g.that);
+  } else if (HAS.has(g.that) && g.who.startsWith('w:') && g.what === k.head) says = d.whose(k.seats.get(g.who as PowerId) ?? 'l:') === k.power.id;
+  else if (HAS.has(g.that) && g.who.startsWith('l:') && g.what === null) says = d.whose(base(g.who as PlaceId)) === k.power.id;
+  else if (HAS.has(g.that) && g.what === k.power.id) says = k.power.heir === g.who; else if (g.that === 'pays' && g.who.startsWith('l:')) says = d.whose(base(g.who as PlaceId)) === k.power.id;
+  return says !== null && says !== (g.not === true);
+}
+/** Whether a goal has to do with this place. */
+export const names = (g: Goal, at: PlaceId): boolean => [g.who, g.what].some((r) => r?.startsWith('l:') && base(r as PlaceId) === at);
