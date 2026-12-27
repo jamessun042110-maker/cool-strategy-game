@@ -1,7 +1,7 @@
 {
   "id": "mark.hook",
   "strokes": [
-    {"path": "M640 100V600C640 860 260 880 240 600", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M360 90C360 203 346 390 360 560C374 730 365 730 420 800C475 870 513 867 590 850C667 833 699 795 740 730C781 665 755 616 760 580", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }

@@ -4,9 +4,10 @@ import { figure, type Work } from './figure.ts';
 import { withLamp } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
+import { chance } from './sew.ts';
 
-/** `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet. */
-export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number; dark?: boolean }
+/** `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet, or the shape and the eyes. */
+export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number; dark?: boolean | 'eyes' }
 
 export function portrait(face: Face, o: Portrait): Work {
   const near = isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed);
@@ -17,9 +18,11 @@ export function portrait(face: Face, o: Portrait): Work {
   if (o.shut) p.mood.lids = [1, 1];
   if (o.nod) { p.pitch += 9 * o.nod; p.mood.gaze[1] -= 0.7 * o.nod; }
   if (who.bent) p.pitch += 6;
+  // In a crowd everybody looks somewhere else.
+  if (o.dark && face.bearing.at === null) { const turn = Math.round((chance(face.seed, 'crowd')() * 2 - 1) * 38); p.yaw += turn; p.body += turn * 0.5; }
   who.build = { ...who.build, drop: who.build.drop + p.hang };
   return figure(who, p.mood, {
-    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: true }),
+    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: o.dark }),
     thread: Math.min(2, 1.4 * Math.max(1, (o.h / 248) ** 0.45)),
   });
 }

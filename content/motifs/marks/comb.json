@@ -1,7 +1,12 @@
 {
   "id": "mark.comb",
   "strokes": [
-    {"path": "M140 260H860M180 260V820M390 260V820M610 260V820M820 260V820", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M110 260L890 260", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M130 270L130 790", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M315 270L315 790", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M500 270L500 790", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M685 270L685 790", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M870 270L870 790", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }
