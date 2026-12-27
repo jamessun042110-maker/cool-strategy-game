@@ -1,4 +1,5 @@
 [
+  {"key":"caption.council.plain","text":"{a} HAS THE HIGH SEAT NOW.","when":{},"slots":["a"]},
   {"key":"caption.council.flat","text":"THE HIGH SEAT NEEDED A WEDGE UNDER ONE LEG.","when":{},"slots":[]},
   {"key":"caption.council.flat","text":"{a} WAS TOLD TO SIT, AND SAT.","when":{},"slots":["a"]},
   {"key":"caption.council.flat","text":"{c} SAT NEAREST THE DOOR.","when":{},"slots":["c"]},

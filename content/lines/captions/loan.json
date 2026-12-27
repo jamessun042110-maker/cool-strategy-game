@@ -1,4 +1,5 @@
 [
+  {"key":"caption.loan.plain","text":"{b} IS TO GET {n} SACKS.","when":{},"slots":["b","n"]},
   {"key":"caption.loan.flat","text":"THE TALLY WAS CUT WITH THE BREAD KNIFE.","when":{},"slots":[]},
   {"key":"caption.loan.flat","text":"{a} GAVE THE PROMISE AND WAS GIVEN BEER.","when":{},"slots":["a"]},
   {"key":"caption.loan.flat","text":"{a} SAID {n} SACKS, TWICE.","when":{},"slots":["n","a"]},
