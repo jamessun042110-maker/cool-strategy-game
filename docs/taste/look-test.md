@@ -31,17 +31,17 @@ Late in the third year, on a harvest afternoon. The warden of Eel Weir looks at 
 
 | Seat | Who | Looks at |
 |---|---|---|
-| 1 | a woman near sixty, broad neck | **seat 5** |
-| 2 | a man of thirty, ears like jug handles, keys at his belt | you |
-| 3 | a woman of forty, dark skin, a scar through one brow | **seat 5** |
-| 4 | an old man, eyes shut | nobody |
-| 5 | a young man with a small chin | the map |
-| 6 | a man of fifty, grey in his beard | **seat 5** |
-| 7 | a woman of twenty-five in somebody else's cloak | the door |
+| 1 | a woman near sixty, broad neck | seat 5 |
+| 2 | a man of thirty, ears like jug handles, keys at his belt | seat 5 |
+| 3 | a woman of forty, dark skin, a scar through one brow | seat 5 |
+| 4 | an old man | seat 5 |
+| 5 | a young man with a small chin | you. The light is on him |
+| 6 | a man of fifty, grey in his beard | seat 5 |
+| 7 | a woman of twenty-five in somebody else's cloak | **the door** |
 
-Nobody smiles and nobody weeps. The three who look at seat 5 are the whole drama of the table.
+Nobody smiles and nobody weeps. In the next picture the light is on seat 5, six people look there, and only seat 7 looks at the door. (In the first one seats 1, 3 and 6 looked at seat 5, and nobody found it.)
 
-**The hem,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SWORN. TWENTY-EIGHT CAME.`
+**The hem,** along the foot: one finished picture 104 wide and the same picture opened at 420 with its caption, laid over the lower right of the map. It shows sacks being counted at a gate where people wait with bowls. The caption: `FORTY SACKS SWORN. TWENTY-EIGHT CAME.`
 
 **The door,** at the right: one dark shape waiting.
 
@@ -53,9 +53,34 @@ Proving starts twelve fresh helpers. They see the picture and nothing else, and 
 2. What would you ask somebody who knows it?
 3. These are towns. Which of them would you trust least to belong to whoever sits here? What makes you think so?
 4. Which one has gone? Which one is held down by soldiers?
-5. Who at the top is looking at whom?
+5. Look at the people at the top. Who is not looking where the others look, and at what?
 6. Say one thing you like and one you do not.
 
-**It has passed** if nine of twelve find Thin Acre in question 3 and ten name seat 5 in question 5. Every wrong answer to question 4 goes to Cloth. If three of twelve name the Bayeux embroidery, or three call it a children's or a craft game, something in the drawing is wrong and not the choice of embroidery, and Taste says what. If only the glances fail, faces become flatter shapes with sewn outlines.
+**It has passed** if nine of twelve find Thin Acre in question 3 and nine say in question 5 who is not looking where the others look. Every wrong answer to question 4 goes to Cloth. If three of twelve say that the people and the map come from two pictures, or three call it a children's or a craft game, something in the drawing is wrong and not the choice of embroidery, and Taste says what.
 
 After every larger change of the map or the faces, twelve new strangers get the same questions.
+
+## First result, 27 December 2026
+
+*Twelve strangers saw round four of `build/look/cloth.png`, four others the opened deed. All answers stand in the shared folder, `build/look/strangers/cloth-1.md`.*
+
+| | Asked for | Came out |
+|---|---|---|
+| Thin Acre is trusted least | 9 | **12**, all by the loose stitches |
+| Sallow Weir has gone | | 12, but six saw the needle holes only when they were asked |
+| Oath Stone is held by soldiers | | 12, hardly surer than half, because nobody stands in it |
+| Seat 5 is the one the others look at | 10 | **0. Failed.** Eight saw a duel between seats 3 and 6 |
+| Names the Bayeux embroidery | fewer than 3 | **12. Failed** |
+| A children's or a craft game | fewer than 3 | none |
+
+**What works, and is not to be touched:** the thread itself says how firmly a town is held. "The map started to talk without any numbers or labels." "The map got sad in a way that coloured blobs would not."
+
+**What failed, and what follows:**
+
+1. **Nine of twelve: the people come from another picture.** They are shaded and round and sewn with thread half as thick as the map's, and all seven fold their hands alike. One thickness of thread for the whole page, three flat tones with hard edges, hands that do something.
+2. **A head in a row says left or right, and never who.** At rest everybody looks at whoever speaks, or at you. A glance is the one who does not. Question 5 now asks for that, and the picture changes with it: six look at seat 5, one looks at the door.
+3. **Loose means weak.** Folded corners made them distrust the one town that had truly come over.
+4. **The burning candle pressed nine of them.** The flame stands still while nothing passes.
+5. **"Forty what?"** asked all four who saw the opened deed.
+
+**A bar was wrong, and I say so after the fact.** Every one of the twelve named the Bayeux embroidery, and none of them said that this is a copy of it: it is the one old embroidery people know, so the question measured the material. From now on the question that follows is "does it look like somebody else's picture, and whose?", and three of twelve who name one are too many.
