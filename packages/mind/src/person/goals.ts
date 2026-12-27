@@ -89,6 +89,14 @@ export function keptBack(from: PersonId, fact: Fact, s: S): boolean {
 const isOwn = (who: PersonId, of: PersonId, s: S): boolean =>
   cardOf(who, s).watches.includes(of) || bandsOf(of, s).some((b) => b.captain === who) || s.slices.court.people[who]?.home === s.slices.court.people[of]?.home;
 
+/** What a no denies: what it names, or what they had asked for, or the thing itself to each of them. */
+export function refused(act: Act, s: S): Goal[] {
+  const asked = isFact(act.about) ? s.facts[act.about]?.act : undefined, about = asked ? asked.about : act.about;
+  if (act.want.length > 0) return act.want;
+  if (asked && asked.want.length > 0) return act.to.includes(asked.by) ? asked.want : [];
+  if (!about || isFact(about)) return [];
+  return act.to.map((to) => [cardOf(to, s).want, cardOf(to, s).settlesFor].find((g) => g.what === about) ?? goal('gets', to, about));
+}
 /** What an act brings nearer in the moment it is said or done, for whoever has to do with it. */
 export function effects(act: Act, s: S): Goal[] {
   const out: Goal[] = [...act.give], { by, about } = act;
@@ -112,7 +120,7 @@ export function effects(act: Act, s: S): Goal[] {
     if (act.verb === 'tell' && act.before.length > 0 && isFact(about) && s.facts[about]?.by === to && isWrong(s.facts[about]!)) out.push(goal('is-shamed', to));
   }
   if (act.verb === 'go' && act.say) out.push(...done(act.say, by, null, s));
-  if (act.verb === 'refuse') out.push(...act.want.map(flip));
+  if (act.verb === 'refuse') out.push(...refused(act, s).map(flip));
   return out;
 }
 /** Whether a seat is nearer to the middle stool than the one they have (1), further away (-1) or as near. A stool that is no seat means they leave the table. */
@@ -174,6 +182,8 @@ export function isSo(g: Goal, s: S): boolean {
   }
   return false;
 }
+/** Whether this takes a wish out of reach: it was refused, or somebody else has it now. A plan or a rumour does not. */
+export const denies = (f: Fact, g: Goal, s: S): boolean => (f.act?.verb === 'refuse' || f.act?.verb === 'appoint' || DONE.has(f.kind)) && serves(g, outcome(f, s)) < 0;
 /** Whoever it was about is dead. */
 export const isVain = (g: Goal, s: S): boolean => g.that !== 'dies' && [g.who, g.what].some((x) => isPerson(x) && s.slices.court.people[x]?.dead !== null && s.slices.court.people[x] !== undefined);
 /** Whether somebody could bring this about for another: a post of theirs, goods they have, a seat that is empty, a person in their hands. */
