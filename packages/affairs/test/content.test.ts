@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { known, rowOf } from '../src/goals.ts';
 
 const kinds: AffairKind[] = content.affairs;
-const goals = (k: AffairKind): Goal[] => [...k.who, k.wish, ...k.ways.flatMap((w) => w.needs)];
+const goals = (k: AffairKind): Goal[] => [...k.who, k.wish as Goal | null, ...k.ways.flatMap((w) => w.needs)].filter((g): g is Goal => g !== null);
 
 describe('the forty kinds', () => {
   it('are forty, and each can be tried in two ways or more', () => {
