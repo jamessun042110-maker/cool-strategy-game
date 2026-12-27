@@ -1,6 +1,6 @@
 /** What becomes of a league: envoys are seen, the answers come in, members think again, and one day it is over, for one of five reasons. */
 import type { Act, Band, Due, Fact, FactId, FactKind, Json, Minute, NewFact, PersonId, PlaceId, PowerId, Reason, VowId } from '@holds/contracts';
-import { base, DAY, due, join, MONTH, nothing, sentence, turnNow, type C, type Out } from '../half.ts';
+import { base, DAY, due, goal, join, MONTH, nothing, sentence, turnNow, type C, type Out } from '../half.ts';
 import { convene, haggle } from './convene.ts';
 import { everybody, isPeace, leagueFact, leagues, madeBy, pacts, price, shareOf, type League, type Pact } from './pacts.ts';
 import { alive, because, knows, lately, made, may, NUMBERS, openDays, powerOf, present, row, rules, turned, YES, type Ended } from './words.ts';
@@ -69,7 +69,21 @@ function look(id: FactId, c: C): Out {
   const how = ending(c, f);
   if (how) return end(c, id, how, null);
   const l = find(c, { by: f.by, against: data.against })!, out = { ...nothing(c), dues: [due('league.look', now + MONTH, { league: id }), ...lapsed(c, l, [])] };
-  return join(c, [out, Math.floor((now - f.at) / MONTH) % 3 === 0 ? thinkAgain(c, l) : undefined]);
+  return join(c, [out, handsOver(c, l), Math.floor((now - f.at) / MONTH) % 3 === 0 ? thinkAgain(c, l) : undefined]);
+}
+/** The prize is won, and whoever called them together sits on what they promised to somebody else. They are asked for it in their own mind, and most who can let go of it do. */
+function handsOver(c: C, l: League): Out {
+  const out = nothing(c), who = l.convener;
+  if (who === c.s.slices.court.leader || !alive(c, who) || !isMet(c, l)) return out;
+  const v = c.view(who);
+  for (const p of l.members) {
+    const at = shareOf(p), made = madeBy(c, p);
+    if (!at || !made || !alive(c, p.with) || owed(c, l, p) !== who) continue;
+    const want = [goal('gets', p.with, at)], f = may(v, 'yield', 'table', p.with, at) ?? may(v, 'yield', 'letter', p.with, at);
+    if (!f || !YES.includes(c.ask.mind.decide(who, { by: p.with, verb: 'ask', to: [who], venue: f.venue, at: f.at, before: [], about: at, say: null, give: [], want, until: null, cause: [made.id] }, c.s).does)) continue;
+    out.acts.push({ by: who, verb: 'yield', to: [p.with], venue: f.venue, at: f.at, before: [], about: at, say: null, give: f.goals?.give?.some((g) => g.that === 'gets' && g.who === p.with && g.what === at) ? want : [], want: [], until: null, cause: [made.id] });
+  }
+  return out;
 }
 /** Something has happened that may have ended it. Several dues can come in one minute, and only the first finds it still open. */
 function isOver(x: { league: FactId; cause: FactId }, c: C): Out {
