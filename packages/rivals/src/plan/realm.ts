@@ -1,0 +1,89 @@
+/** Who heads what when the game begins: a `Power` for each head Land has asked for, a council that Court will make, a thread and a mark on the map. */
+import type { Casting, Int, KnownPower, PersonId, PlaceId, Power, PowerId, Setup } from '@holds/contracts';
+import { byId, headed, nothing, type C, type Mine, type Out } from '../half.ts';
+
+/** The jobs in a council, in the order in which a ruler fills them. What somebody can carry follows from their job. */
+const JOBS = ['envoy', 'steward', 'listener', 'judge', 'horse_master', 'factor'] as const;
+const MARKS = ['bar', 'ring', 'fork', 'two dots', 'ladder', 'hook', 'cross-stitch', 'comb', 'arrowhead', 'split ring'] as const;
+/** Thread 0 is the player's. The two largest and the player's neighbours get one of their own, as far as there are any. */
+const THREADS = 5;
+
+/** Fields Keel has been asked for. */
+export type Sewn = Power & { sewn?: { thread: Int; mark: Int } };
+type Job = Casting & { job?: string };
+
+export function begin(setup: Setup, c: C, cast: Casting[]): Out {
+  const mine = c.mine as Mine, asked: Job[] = [], { places } = c.s.slices.land;
+  mine.level = setup.rivals;
+  const you = cast.find((x) => x.as === 'head' && x.of === 'w:you')?.id ?? null;
+  for (const x of cast) {
+    if (x.as !== 'head' || !x.of) continue;
+    const power: Power = {
+      id: x.of, name: places[x.at]?.name ?? `power.${x.of.slice(2)}`, head: x.id, seat: x.at, council: [], heir: null, under: x.under ?? null, custom: 'custom.none',
+    };
+    mine.powers[x.of] = power;
+    mine.beliefs[x.of] = [];
+    mine.plans[x.of] = [];
+    if (x.id === you) continue;
+    const size = Object.values(places).filter((p) => p.answersTo === x.of).length;
+    // Better advised neighbours have one more head at the table for each step, and nothing else.
+    for (const job of JOBS.slice(0, (size > 4 ? 4 : size > 2 ? 3 : 2) + setup.rivals)) {
+      const id: PersonId = `p:${job.replace('_', '-')}-${x.of.slice(2)}`;
+      power.council.push(id);
+      asked.push({ id, as: 'council', at: x.at, people: x.people, of: x.of, job });
+    }
+  }
+  dress(c);
+  return { ...nothing(c), cast: asked };
+}
+
+/** Gives every power that has none a thread and a mark. Neighbours never share a thread as long as there is another. */
+export function dress(c: C): void {
+  const { places, roads } = c.s.slices.land, all = Object.values(c.mine.powers).sort(byId) as Sewn[], bare = all.filter((w) => !w.sewn);
+  if (bare.length === 0) return;
+  const you = headed(c.mine.powers, c.s.slices.court.leader)?.id ?? 'w:you', whose = (at: PlaceId): PowerId | null => places[at]?.answersTo ?? null;
+  const beside = new Map<PowerId, Set<PowerId>>();
+  for (const r of roads) for (const [a, b] of [[whose(r.a), whose(r.b)], [whose(r.b), whose(r.a)]] as const)
+    if (a && b && a !== b) { const list = beside.get(a) ?? new Set(); list.add(b); beside.set(a, list); }
+  const size = (w: Power): Int => Object.values(places).filter((p) => p.answersTo === w.id).length;
+  const order = bare.map((w) => ({ w, id: w.id, near: beside.get(you)?.has(w.id) ? 1 : 0, size: size(w) }))
+    .sort((a, b) => Number(b.size > 4) - Number(a.size > 4) || b.near - a.near || b.size - a.size || byId(a, b));
+  for (const { w } of order) {
+    const marks = all.map((x) => x.sewn?.mark), mark = MARKS.findIndex((_, i) => !marks.includes(i));
+    if (w.id === you) { w.sewn = { thread: 0, mark: Math.max(0, mark) }; continue; }
+    const used = (n: Int): Int => all.filter((x) => x.sewn?.thread === n).length;
+    const touching = (n: Int): Int => all.filter((x) => x.sewn?.thread === n && beside.get(w.id)?.has(x.id)).length;
+    const threads = Array.from({ length: THREADS }, (_, i) => i + 1).sort((a, b) => touching(a) - touching(b) || used(a) - used(b) || a - b);
+    w.sewn = { thread: threads[0]!, mark: mark < 0 ? all.indexOf(w) % MARKS.length : mark };
+  }
+}
+
+/** The powers as somebody knows them. Until the news of a death has reached them, the dead still rule. */
+export function see(who: PersonId, c: C): { powers: KnownPower[] } {
+  const you = c.s.slices.court.leader, now = c.s.slices.time.now, all = Object.values(c.mine.powers) as Sewn[];
+  const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
+  return {
+    powers: all.sort((a, b) => Number(b.head === you) - Number(a.head === you) || byId(a, b)).map((w) => ({
+      id: w.id, name: text(w.name), head: headAsHeard(w, who, c), thread: w.sewn?.thread ?? 1, mark: MARKS[w.sewn?.mark ?? 0]!,
+    })),
+  };
+}
+export function headAsHeard(w: Power, who: PersonId, c: C): PersonId | null {
+  if (w.head === who) return who;
+  const knows = (id: `f:${string}`): boolean => { const f = c.s.facts[id]; return !!f && (f.by === who || f.who.includes(who) || f.seenBy.includes(who) || c.ask.court.knows(who, id, c.s) !== null); };
+  /** Whether they have heard that somebody has died. A death so old that nobody remembers the fact is known to all. */
+  const gone = (p: PersonId): boolean => {
+    if (c.s.slices.court.people[p]?.dead == null) return false;
+    const told = (c.s.about[p] ?? []).filter((id) => { const f = c.s.facts[id]; return f?.kind === 'person.died' && f.who.includes(p); });
+    return told.length === 0 || told.some(knows);
+  };
+  let head = w.head ?? ((c.mine as Mine).moods?.[w.id]?.head ?? null);
+  const list = c.s.about[w.id] ?? [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = c.s.facts[list[i]!];
+    if (f?.kind !== 'ruler.named' || (f.data as unknown as { of: PowerId } | null)?.of !== w.id) continue;
+    if (knows(f.id)) break;
+    head = (f.data as unknown as { after: PersonId | null }).after ?? head;
+  }
+  return head && gone(head) ? null : head;
+}

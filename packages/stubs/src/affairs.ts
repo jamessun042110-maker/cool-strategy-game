@@ -1,11 +1,11 @@
-import type { Act, Ctx, Demand, Emits, Fact, FactId, FactKind, Form, Make, NewFact, Outcome, PersonId, PlaceId, Standing } from '@holds/contracts';
+import type { Act, Ctx, Demand, Emits, Fact, FactId, FactKind, Form, Heard, Make, NewFact, Outcome, PersonId, PlaceId, Standing } from '@holds/contracts';
 import { act, base, byId, DAY, due, form, line, nothing, placeOf, present, seatOf, under, type S } from './common.ts';
 
 type C = Ctx<'affairs'>;
 type Made = NewFact<Emits['affairs']>;
 const EVERY = 30 * DAY, STAYS = 3 * DAY, PATIENCE = 4;
 /** The doorkeeper lets these go by. Everything else that comes to the door stops the clock. */
-const QUIET: readonly FactKind[] = ['set-out', 'wake', 'told', 'met', 'waited', 'cannot', 'sign', 'stock.drawn', 'band.left'];
+const QUIET: readonly FactKind[] = ['wake', 'told', 'met', 'waited', 'cannot', 'sign', 'stock.drawn'], LEAVES: readonly FactKind[] = ['set-out', 'band.left'];
 
 /** One demand every thirty days, and everything stops the clock. */
 export const affairs: Make<'affairs'> = () => ({
@@ -66,8 +66,10 @@ export const affairs: Make<'affairs'> = () => ({
     /** Whatever the doorkeeper hears, the leader hears in the same minute, or as soon as a rider is there. */
     news(who, h, c) {
       const f = c.s.facts[h.fact], me = c.s.slices.court.leader, door = c.s.slices.court.doorkeeper;
-      if (!f || who !== door || f.by === me || QUIET.includes(f.kind) && !(f.kind === 'sign' && c.mine.demands.some((d) => d.id === f.id))) return nothing(c);
-      if (c.ask.court.knows(me, f.id, c.s) || (f.kind === 'came' && c.s.slices.court.people[f.by ?? 'p:']?.home === seatOf(me, c.s))) return nothing(c);
+      if (!f || who !== door || (QUIET.includes(f.kind) && !(f.kind === 'sign' && c.mine.demands.some((d) => d.id === f.id))) || c.ask.court.knows(me, f.id, c.s)) return nothing(c);
+      if (f.kind === 'came' && c.s.slices.court.people[f.by ?? 'p:']?.home === seatOf(me, c.s)) return nothing(c);
+      // That your own letter was read, or that somebody has left, is no reason to stop.
+      if (f.by === me || LEAVES.includes(f.kind)) return placeOf(me, c.s) === seatOf(me, c.s) ? { ...nothing(c), facts: [wake(c, [f.id], h, 'told')] } : nothing(c);
       const here = placeOf(me, c.s), seat = seatOf(me, c.s), { now } = c.s.slices.time;
       if (here === seat) return { ...nothing(c), facts: [wake(c, [f.id], h)] };
       const at = c.s.slices.time.bodies[me]?.at, goal = here ?? (at && typeof at !== 'string' ? at.road[1] : seat), way = c.ask.land.travel(seat, goal, 'rider', now, c.s);
@@ -100,13 +102,13 @@ export const affairs: Make<'affairs'> = () => ({
       const open = c.mine.demands.filter((d) => d.state === 'open').sort((a, b) => a.closes - b.closes || byId(a, b)), talk = c.mine.meeting;
       const last = (c.s.about[me] ?? []).slice(-6).map((id) => c.s.facts[id]).filter((f) => f?.kind === 'wake' && f.at === now).at(-1), news = last?.cause.map((id) => c.s.facts[id]).find((f) => f);
       return {
-        ...(talk ? { scene: { kind: 'meeting' as const, venue: talk.venue, who: talk.who, leaving: talk.who.some((p) => talk.patience[p] === 1), said: talk.said.slice(-6).map((id) => line(c, `fact.${c.s.facts[id]?.kind ?? 'old'}`, { fact: id, who: c.s.facts[id]?.by ?? null })) } } : {}),
+        ...(talk ? { scene: { kind: 'meeting' as const, venue: talk.venue, who: talk.who, leaving: talk.who.some((p) => talk.patience[p] === 1), said: talk.said.slice(-6).map((id) => line(c, `tell.${c.s.facts[id]?.kind ?? 'old'}`, { fact: id, who: c.s.facts[id]?.by ?? null })) } } : {}),
         door: c.mine.waiting.filter((x) => placeOf(x.who, c.s) === seatOf(me, c.s)).map((x) => ({ who: c.ask.court.face(x.who, me, 'hall', c.s), since: x.since })),
         matters: open.slice(0, 5).map((d) => ({ about: d.id, at: d.at, line: line(c, d.say ?? 'demand', { who: door, fact: d.id, at: d.opens }), due: { value: d.closes, saidBy: door, asOf: d.opens, how: 'told' as const }, nearest: d.nearest })),
         strip: open.map((d) => ({ at: d.closes, label: line(c, d.say ?? 'demand', { who: door, fact: d.id }), sure: 'told' as const })),
         begun: [],
         standing: c.mine.standing.map((x) => line(c, `standing.${x.does}`)),
-        woken: last && news ? { by: last.by, news: line(c, `fact.${news.kind}`, { who: news.by, fact: news.id }), came: news.at } : null,
+        woken: last && news ? { by: last.by, news: line(c, `tell.${news.kind}`, { who: news.by, fact: news.id }), came: news.at } : null,
       };
     },
     can(who, c) {
@@ -148,10 +150,10 @@ function ends(c: C): Outcome<'affairs'> {
   c.mine.meeting = null;
   return { ...nothing(c), acts: who.flatMap((p) => leaves(p, c)) };
 }
-function wake(c: C, about: FactId[], h: import('@holds/contracts').Heard | null): Made {
+function wake(c: C, about: FactId[], h: Heard | null, kind: 'wake' | 'told' = 'wake'): Made {
   const me = c.s.slices.court.leader, door = c.s.slices.court.doorkeeper, f = c.s.facts[about[0]!];
   const because = door ? c.ask.mind.wake(door, h ?? { fact: about[0]!, as: f?.data ?? null, from: null, at: c.s.slices.time.now, how: 'told' }, c.mine.standing as Standing[], c.s).because : undefined;
-  return { ...plain(c.s, placeOf(me, c.s) ?? seatOf(me, c.s), door, about, [me]), kind: 'wake', who: [me], data: null, ...(because ? { because } : {}) };
+  return { ...plain(c.s, placeOf(me, c.s) ?? seatOf(me, c.s), door, about, [me]), kind, who: [me], data: null, ...(because ? { because } : {}) };
 }
 function spot(a: Act, c: C, is: 'open' | 'shut' | 'watched'): Outcome<'affairs'> {
   const mine = under(a.by, c.s) === c.s.slices.land.places[base(a.at)]?.answersTo;

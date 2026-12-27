@@ -95,7 +95,7 @@ A place is a side view of a few buildings on a patch of 40 px radius, plus 6 for
 
 Other rulers' places follow the same table. A garrisoned town is level even if it would stay anyway, which nobody knows until the soldiers leave.
 
-**Fading** follows the age of `whose.asOf`: 25 per cent ground from 30 days, 60 from 180. Saffron on ox-red then stands at 4.21 and 2.19 (computed). Outline, name and house mark never fade. Pointing at a place gives one line: *Yours, says Keth. Nineteen days ago.*
+**Fading** follows the age of `whose.asOf`: 25 per cent ground from 30 days, 60 from 180. Saffron on ox-red then stands at 4.21 and 2.19 (computed). Outline, name and house mark never fade. Pointing at a place gives one line: *Yours, says Kolmet. Nineteen days ago.*
 
 **A burned place** has no households left (its claim says 0). Its patch is unpicked, the holes stay, and the walls stand in bone without roofs.
 
@@ -165,21 +165,21 @@ On the road `state` and `tired` outweigh both letters. In state `bare` neither h
 
 **Scraps.** A composition is a `Motif` file of Chronicle's in `content/motifs/hem/`, with an anchor for each figure. Each deed is sewn on a scrap of its own, cut from whatever cloth belongs to it (a sack, a sail, a cloak). The scraps are sewn to the hem at uneven heights, with at least a quarter of a picture of bare cloth between them. A picture in the hem is 104 px wide, 80 in a small window. An old copy of the reign that was opened leaves an unpicked seam in the hem at its date, down the bare cloth between two scraps.
 
-**Not the Bayeux embroidery.** Everybody will think of it, so its features are banned: a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin, a border above, odd-coloured horse legs, knotted trees. Our models are textiles of the right age and lend structure only: the felt hangings from Pazyryk (shapes edged with cord), the embroidered mantles of Paracas (a figure repeated in changing colours), the woven portraits found along the Tarim desert (large eyes, banded shading).
+**Not the Bayeux embroidery.** Everybody will think of it, so its features are banned: a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin, a border above, odd-coloured horse legs, knotted trees. Our models are textiles of the right age and lend structure only: the mantles of Paracas (borders filled with rows of stem stitch, which is how we fill, and a figure repeated in changing colours), the felt hangings from Pazyryk, about 250 BC (shapes of felt sewn on and edged with cord), the woven portraits found along the Tarim desert (large eyes, banded shading, for faces only).
 
-**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most three lines of 18 characters, 54 in all. A word is never cut, but a line may end on a hyphen. Capitals, no reason given, no adjective about a person. At most one in three has two sentences. They report what nobody at the table would have chosen to report.
+**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most three lines of 18 characters, 54 in all. A word is never cut, but a line may end on a hyphen. Capitals, no reason given, no adjective about a person. At most one in three has two sentences, and most hold no number, because whoever writes captions copies the shape of the first ones. They report what nobody at the table would have chosen to report.
 
 ```text
 NOBODY ASKED TESKE.
-FORTY PROMISED. ELEVEN CAME.
-DORL GAVE BACK THIRTY SACKS OF THIRTY-FOUR.
+THE MEN OF SALLOW WEIR WERE NOT THERE.
+BROLD GAVE BACK MOST OF THE GRAIN.
 THE WARDEN RODE LEFT AND THE MIDDLE RAN.
 THE BRIDGE AT OXWAIT. THREE MEN ARE UNDER IT.
 THE GATE WAS SHUT ON SIXTY PEOPLE. IT FROZE.
 TWO WOMEN HELD THE STAIR. ONE IS ME.
 PETTOC MARRIED. NOTHING ELSE THIS YEAR.
 THE MEN OF COLD KITCHEN LIE IN THE MEADOW.
-HARL BURNED THE GRANARY AT THIN ACRE.
+TIBBROC BURNED THE GRANARY AT THIN ACRE.
 TWO HOUSES AT RED WEIR STARVED IN THE SNOW.
 NINE GRAVES CAME OVER AND SENT ITS TERMS.
 OSLET WAS BURIED BEFORE THE THAW.
@@ -229,7 +229,7 @@ Slots are `{you} {who} {whom} {place} {thing} {n} {when} {kin}`, filled from `He
 | Who | Code | Line | What the code did |
 |---|---|---|---|
 | Teske, stores | LSI-NC-T | "Twelve of the forty were seed. If they eat seed now, nobody there eats next year. There was a ring round the moon the whole night." | exact in public; tail from T |
-| Harl, captain | SLE-DH | "The carts got through. The men with axes are still up there, and I'm going tonight." | F, and what is next |
+| Tibbroc, captain | SLE-DH | "The carts got through. The men with axes are still up there, and I'm going tonight." | F, and what is next |
 | Luzeme, trader | SEE-CN | "They'd set the big pot in the yard where all the neighbours could see it, and they had to carry it in again." | shame before others |
 | Pettoc, builder | ILE-CD | "Twelve sacks would have paid for the second axle, and with two axles you get your forty." | a possibility, then its use |
 | Ilvane, healer | EII-HN | "There were nineteen children at the gate and I counted eleven bowls. Could somebody go up to Oslet before the thaw?" | R first, then the right moment |
@@ -237,7 +237,7 @@ Slots are `{you} {who} {whom} {place} {thing} {n} {when} {kin}`, filled from `He
 | Hesk, carter | SLI-HN | "Two sacks got wet at the ford and I'm drying them by my own fire, would you count those as whole?" | the grain itself, then a figure |
 | Bannet, priestess | EIE-DC | "They sang until the last cart stopped, and tonight I'm lighting the shrine for Cold Kitchen." | a crowd and its mood, and what is next |
 
-**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes TWENTY-EIGHT SACKS CROSSED IN THE SNOW. Flat, FORTY SWORN. TWENTY-EIGHT CAME. Sour, THE WARDEN COUNTED TO TWENTY-EIGHT. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Cold Kitchen decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
+**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes TWENTY-EIGHT SACKS CROSSED IN THE SNOW. Flat, COLD KITCHEN WAS SENT LESS THAN IT WAS SWORN. Sour, THE WARDEN COUNTED TO TWENTY-EIGHT. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Cold Kitchen decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
 
 ## 10. Because lines
 
@@ -273,7 +273,7 @@ The letter is the one the line was written for. By the ear in people.md, section
 | **River Towns**, settled | two beats, *-et -ke -oc*: Teske, Bannet | feed you, then ask. Felt hood, belted coat, apron even on judges | weighing a gift; refusing bread | whoever feeds a stranger answers for what he does |
 | **Salt Houses**, settled coast | three beats, *z* and *l*, open ending: Luzeme, Mezuli | the house's name before their own. Dyed coat, a knot in the belt for every voyage | inland people talking about weather; asking who has not come back | the orders of a drowned captain still stand |
 | **Immery**, settled hills | doubled consonants, *-er -ar -el*: Ossimer, Ennavar | the case first, then who they are. Mantle, a stripe for each case | surprise at a raid; interrupting the rememberer | the dead can be sued for ever |
-| **Walkers**, herds | one hard beat, then the parent's: Drusk of Tave, Orl of Semma. Their *camps* have sentence names: Nearly There, Asks Twice | talk walking; sitting is serious. Layers, stamped felt boots | people who cannot tell their own beasts apart; walking behind somebody without speaking | a well belongs to whoever dug it |
+| **Walkers**, herds | one hard beat, then the parent's: Drusk of Tave, Skenn of Semma. Their *camps* have sentence names: Nearly There, Asks Twice | talk walking; sitting is serious. Layers, stamped felt boots | people who cannot tell their own beasts apart; walking behind somebody without speaking | a well belongs to whoever dug it |
 | **Low Boats**, marsh and river mouths | one beat and the boat: Pell of the Borrowed Oar | shout the cargo, then greet. Oiled cape, bare feet | owning a door; stepping over a net | a boat can be sold with its name |
 | **Twice-Housed**, summer pasture and winter valley | two open beats: Kemmu, Ilvu | other laws in each house. Coat reversed with the season | the same neighbours all year; winter business uphill | the dead belong uphill |
 
@@ -313,14 +313,14 @@ Upper Argument lies lower than Lower Argument, because that is what the argument
 
 **Arrivals.** Everyone at the table has one sound under 1.2 seconds, dealt by dice and never by code: keys, a cough before the latch, wet boots, a whistle that stops at the door, a dog's claws. Thread through cloth is sewing, and backwards it is unpicking. The screen shows whatever a sound tells.
 
-**The music** has one pulse, 66 a minute, in a cycle of 48, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
+**The music** has one pulse, 66 a minute, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
 
 | Seat | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
 | Instrument | low string | frame drum | low reed | middle string | high reed | drum rim | high string |
-| Repeats every | 8 | 6 | 16 | 12 | 24 | 4 | 48 |
+| Repeats every | 8 | 7 | 17 | 13 | 23 | 5 | 45 |
 
-All lengths divide 48, so any set of seats fits. The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
+The lengths share almost no divisor, so the whole does not come round again in a campaign. (With 8, 6, 16, 12, 24, 4 and 48 everything repeated every 43.6 seconds.) The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
 
 | State, read only from the View | Change |
 |---|---|
@@ -336,39 +336,13 @@ Music never knows more than the View. If a captain falls unseen, his part goes o
 
 Taste keeps the lists in [`docs/taste/banned.json`](../taste/banned.json), and Harbour's script reads them. Every entry says where it looks, what happens (`fail`, or `look` for the editor) and why. Its `looks` are plain descriptions for the eye: whoever judges a picture reads them first. Captions live in `content/lines/captions/`, motifs for the margin in `content/motifs/margin/` and place names in `content/world/places/`, because their checks differ.
 
-| Check | Looks for | Result |
-|---|---|---|
-| colour | a hex, `rgb(` or `hsl(` outside `palette.json` | fail |
-| effects | `gradient` (except the lamp), `box-shadow`, `text-shadow`, `blur(`, `border-radius` over 2 px | fail |
-| pictures | `png`, `jpg`, `webp`, icon fonts, emoji in `packages`, `apps`, `content` | fail |
-| drawing | `lineTo(`, `arc(`, `bezierCurveTo(`, `<svg` outside `packages/cloth` | fail |
-| fonts | any `font-family` not in section 4 | fail |
-| motif names | scroll, parchment, wax seal, laurel, compass, crossed swords, skull; any animal in the margin | fail |
-| things | what [things.md](../taste/things.md) says does not exist: stirrup, castle, chimney, clock, button, shirt, paper, book, coin, army ranks | fail |
-| people as goods | slave, serf, thrall | fail |
-| dash | an em dash in `content` | fail |
-| trait words | determined, chaotic, ambitious, loyal, stubborn, ruthless, wise, brave, cunning, charismatic | fail |
-| stock phrases | my lord, mark my words, winds of change, tapestry, testament to, whispers, delicate balance, fragile peace | fail |
-| names | Elara, Kael, Lyra, Thorne, Voss, Aldric; an apostrophe in a person's name; endings *-oria -heim -dor* | fail |
-| calendar | the capitalised weekdays and months of our own calendar in `content`, except May and March | fail |
-| length | over 30 words spoken, 54 characters or three lines of 18 in a caption | fail |
-| caption | `^HERE` | fail |
-| capper | a last sentence of eight words or fewer after another sentence, in over 25 per cent of a family | editor looks |
-| turn | `\bnot [^.]{1,40}, but\b` | editor looks |
-| threes | `\b\w+, \w+,? and \w+\b` | editor looks |
-| moral | a last sentence that begins *Sometimes*, *In the end*, *That is what* | editor looks |
-| sameness | the same first two words in over 1 per cent of lines | editor looks |
+The file is the list. It is not repeated here, because a copy goes stale.
 
-## 14. The three-way look test
+## 14. The look test
 
-Three pictures of the same content: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. Cloth makes the cloth, Faces the plaster and Screens the leaf map, with equal time. The plaster and the leaf map are drawn outside the repository, because the gate refuses lines and colours that do not come from `packages/cloth`. Only their pictures are kept, in `build/look/` in the shared folder. The cloth's two rivals:
+The owner saw the embroidered map on 27 December and chose it, so there are no rivals any more. What strangers still have to show is that it can be read. Twelve fresh judges see one picture without explanation: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom?
 
-- **The painted plaster.** Flat figures in mineral colours. Claimed places are underdrawing, lost ones have flaked off. It may win on faces.
-- **The leaf map.** Ink and wash on birch, each part in the hand of whoever reported it. It may win on clarity and cost.
-
-Twelve fresh judges see all three without explanation, four starting with each. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom? Which game would you open first?
-
-The cloth wins if seven of twelve would open it first, nine find the claimed town and ten the gaze. If three of twelve name the Bayeux embroidery, the cloth has not passed. If only the gaze fails, faces become flat dyed shapes with sewn outlines. In every other case Cloth gets one repair and twelve new judges. If it fails again, the winner is drawn from the same `Motif` files.
+It has passed if nine find the claimed town and ten the gaze, and if fewer than three name the Bayeux embroidery. If only the gaze fails, faces become flat dyed shapes with sewn outlines. Otherwise Cloth gets one repair and twelve new judges. [look-test.md](../taste/look-test.md) is Taste's and says how it is done.
 
 ## 15. Contracts, and cases to decide once
 

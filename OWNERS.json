@@ -3,9 +3,9 @@
     "Harbour keeps this file. The gate reads it. It says the same as PLAN.md 3.3.",
     "paths: who may change what. A longer path wins over a shorter one. * stands for one name, ** for anything below, <team> for the name of a team.",
     "accept: the checker of a team, never the team itself. The three checks of the first stage have folders of their own.",
-    "A second worker has a name of its own (mind-2) and owns exactly what is listed here under that name.",
+    "A second worker has a name of its own (mind-2) and owns exactly what is listed here under that name. The first worker leads, and may change that too.",
     "shared: a change here goes through the gate with --heavy.",
-    "mayImport: the packages a folder may use, tests: what its test, lab, bench and build may use besides, libraries: from outside."
+    "mayImport: the packages a folder may use, tests: what its test, lab, bench and build may use besides, libraries: from outside, worker: the files of the game that may import whole."
   ],
   "teams": [
     "direction", "taste", "keel", "harbour", "mind", "land", "tempo", "cloth", "faces", "voice", "screens", "world", "proving",
@@ -27,6 +27,8 @@
     "packages/rivals/**": "rivals",
     "packages/rivals/src/league/**": "rivals-2",
     "packages/rivals/test/league/**": "rivals-2",
+    "packages/rivals/lab/league/**": "rivals-2",
+    "packages/rivals/usages/**": "rivals-2",
     "packages/war/**": "war",
     "packages/chronicle/**": "chronicle",
     "packages/voice/**": "voice",
@@ -102,8 +104,8 @@
   },
   "tests": ["stubs", "whole"],
   "libraries": {
-    "apps/game": ["react", "react-dom"],
-    "apps/lab": ["react", "react-dom"]
+    "apps/game": ["react", "react-dom", "@fontsource/vollkorn", "@fontsource/alegreya-sans"],
+    "apps/lab": ["react", "react-dom", "@fontsource/vollkorn", "@fontsource/alegreya-sans"]
   },
-  "worker": ["apps/game/src/worker.ts", "apps/game/src/worker/**"]
+  "worker": ["apps/game/src/worker.ts", "apps/game/src/worker/**", "apps/game/src/plain/worker.ts"]
 }

@@ -4,7 +4,7 @@
  */
 import type { Act, Aim, Form, Int, Minute, PersonId, PlaceId, Services, Skill, Venue, Verb, Whereabouts } from '@holds/contracts';
 import { BREATH, DAWN, FIELD_BREATH, isNight, morning, watchEnd, WATCH, WEEK } from './calendar.ts';
-import { base, FIELD_VERBS, inField, isBriefing, leaderOf, LOOKS, meetingOf, presses, type S } from './look.ts';
+import { base, FIELD_VERBS, inField, isBriefing, leaderOf, LOOKS, meetingOf, presses, pressing, type Pressing, type S } from './look.ts';
 
 export type Pace = 'foot' | 'rider' | 'cart';
 export interface Asked {
@@ -44,14 +44,14 @@ export function journey(from: Whereabouts, q: Asked, now: Minute, ask: Services,
 }
 
 /** A watch. For the leader it is a week if nothing presses. */
-function watch(q: Asked, now: Minute, s: S): Minute {
+function watch(q: Asked, now: Minute, s: S, press: () => Pressing): Minute {
   if (q.who !== leaderOf(s)) return watchEnd(now) - now;
-  return s.slices.time.gear === 'run' && !pressed(q, s) ? WEEK : watchEnd(now) - now;
+  return s.slices.time.gear === 'run' && !pressed(q, press()) ? WEEK : watchEnd(now) - now;
 }
-const pressed = (q: Asked, s: S): boolean => presses(q.to, q.about.filter((x) => x !== null), q.at, q.verb, s);
+const pressed = (q: Asked, press: Pressing): boolean => presses(q.to, q.about.filter((x) => x !== null), q.at, q.verb, press);
 /** In a quiet week the leader has one free evening. This is the day from which there is another. */
-export const spentUntil = (q: Asked, now: Minute, s: S): Minute | null =>
-  q.who === leaderOf(s) && s.slices.time.gear === 'run' && s.slices.time.evening > now && !pressed(q, s) ? s.slices.time.evening : null;
+export const spentUntil = (q: Asked, now: Minute, s: S, press = pressing(s)): Minute | null =>
+  q.who === leaderOf(s) && s.slices.time.gear === 'run' && s.slices.time.evening > now && !pressed(q, press()) ? s.slices.time.evening : null;
 
 export const needsWalk = (q: Asked, from: Whereabouts): boolean => q.venue !== 'letter' && q.verb !== 'wait' && (typeof from !== 'string' || base(from) !== base(q.at));
 
@@ -59,20 +59,20 @@ export interface Price { minutes: Minute; takesWatch: boolean }
 const free: Price = { minutes: 0, takesWatch: false }, breath: Price = { minutes: BREATH, takesWatch: false };
 
 /** The whole price: the way there and what is done there. */
-export function price(q: Asked, now: Minute, ask: Services, s: S): Price | null {
+export function price(q: Asked, now: Minute, ask: Services, s: S, press = pressing(s)): Price | null {
   const from = s.slices.time.bodies[q.who]?.at;
   if (from === undefined) return null;
-  if (!needsWalk(q, from)) return priceHere(q, now, ask, s);
+  if (!needsWalk(q, from)) return priceHere(q, now, ask, s, press);
   if (meetingOf(q.who, s)) return null;
   const way = journey(from, q, now, ask, s);
-  const there = way === null ? null : priceHere(q, now + way, ask, s);
+  const there = way === null ? null : priceHere(q, now + way, ask, s, press);
   return way === null || !there ? null : { minutes: way + there.minutes, takesWatch: there.takesWatch };
 }
 
 /** The price once somebody is there. */
-export function priceHere(q: Asked, now: Minute, ask: Services, s: S): Price | null {
+export function priceHere(q: Asked, now: Minute, ask: Services, s: S, press = pressing(s)): Price | null {
   const meeting = meetingOf(q.who, s), leader = q.who === leaderOf(s);
-  const aWatch = (): Price => ({ minutes: watch(q, now, s), takesWatch: true });
+  const aWatch = (): Price => ({ minutes: watch(q, now, s, press), takesWatch: true });
   if (FIELD_VERBS.includes(q.verb) || (q.verb === 'yield' && inField(q.who, s))) return inField(q.who, s) ? { minutes: FIELD_BREATH, takesWatch: false } : null;
 
   if (q.venue === 'letter') {
