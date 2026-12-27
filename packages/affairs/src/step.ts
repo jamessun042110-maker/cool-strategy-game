@@ -88,7 +88,8 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   open.sort((x, y) => x.failed - y.failed || x.n - y.n);
   const deed = open.find((x) => isDeed(x.act)), word = open.find((x) => !isDeed(x.act)), said = a.tried.some((id) => { const x = c.s.facts[id]?.act; return !!x && !isDeed(x); });
   const could = [deed, said && deed ? undefined : word].filter((x) => x !== undefined);
-  const own = could.length > 0 ? c.ask.mind.own(by, c.s, could.map((x) => x.act)) : null;
+  // If neither is like them, they look at every other way there is. Whoever finds none leaves it.
+  const own = (could.length > 0 ? c.ask.mind.own(by, c.s, could.map((x) => x.act)) : null) ?? (open.length > could.length ? c.ask.mind.own(by, c.s, open.map((x) => x.act)) : null);
   const drawn = own && (open.find((x) => x.act === own.does) ?? open.find((x) => sameAct(x.act, own.does)));
   if (!drawn) { due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); return; }
   const key = [a.id, String(now)];

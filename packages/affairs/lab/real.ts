@@ -9,7 +9,7 @@ import { whole } from '@holds/whole';
 import { isDeed } from '../src/act.ts';
 import { make } from '../src/index.ts';
 import { DAY, gatherings, seatOf, YEAR } from '../src/look.ts';
-import { land } from './big.ts';
+import { court, land } from './big.ts';
 import { diceOf } from '@holds/whole';
 import { type Felt, knots, type Knot, type Lived } from './measure.ts';
 
@@ -19,7 +19,7 @@ export interface Real { life: Lived; told: Told[]; knots: Knot[]; s: State; seed
 export function reign(seed: number, who: Player, years: number, knobs: Record<string, number> = {}): Real {
   if (!make) throw new Error('No affairs.');
   const tuned = { ...content, knobs: content.knobs.map((k) => (k.id in knobs ? { ...k, value: knobs[k.id] as number } : k)) };
-  const k = whole(tuned, [], { instead: { affairs: make, land: land(seed) } }), told = new Map<FactId, Told>();
+  const k = whole(tuned, [], { instead: { affairs: make, land: land(seed), court: court(seed) } }), told = new Map<FactId, Told>();
   const life: Lived = { years, demands: [], stops: [], many: [], watches: Array.from({ length: years }, () => 0) };
   let last = 'run', s: State | null = null;
   campaign(k, { world: world(seed), who, days: years * 360, each: (m) => {
