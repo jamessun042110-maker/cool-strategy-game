@@ -116,6 +116,8 @@ Six strangers played the first night, and three wanted to say yes to somebody an
 
 **Every deed is answered on the same screen:** by words, by a body that moves, or by a line that says what happens now, who does it and when you will hear. *"He pays on the 9th. Oddoc's men count it."* A bargain that was accepted is said to be accepted. A sealed guess comes back, opened, on the day the thing is decided.
 
+**The order comes back in two hands.** When somebody reports, the player can open the sentence as it was said, and in the gaps stand the words of whoever filled them, in the thread of their clothes. A part that was done otherwise is crossed through, with the new one beside it. A gap they have said nothing about stays a dashed line: "has not said". Pressing it asks. This is the one picture that tells what the game is about, so it comes with the very first order of the first night.
+
 **Judging.** *Goes free* stands in the list like any other judgement, and first if nobody has been heard. Whoever is judged can be met where they are held, also alone, in the same watch. You may judge somebody unheard, and then a line says so before you commit: "He has not been heard."
 
 ### Price and hearers
