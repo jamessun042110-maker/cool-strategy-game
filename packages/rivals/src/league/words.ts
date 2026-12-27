@@ -22,7 +22,7 @@ export const row = <K extends Kind>(f: Fact | undefined, kind: K): Rows[K] | nul
 
 export const NUMBERS = {
   /** From this sum on another ruler is a threat. */
-  threat: 8,
+  threat: 7,
   /** Men count if they can be here within so many days on foot. */
   reachDays: 6,
   /** One man of so many households goes when he is called. */
@@ -68,8 +68,8 @@ export function asKnown(c: C, who: PersonId, f: Fact): Fact | null {
   if (heard !== null && heard.how !== 'guessed') return heard.as === null ? f : ({ ...f, data: heard.as } as Fact);
   return COMMON.includes(f.kind) && f.at < c.s.slices.time.now - NUMBERS.commonDays * DAY ? f : null;
 }
-/** A place has another ruler. Land says so once, as `place.left`, or as `place.joined` where nobody lost it. */
-export const turned = (f: Fact | null | undefined): { from: PowerId | null; to: PowerId | null } | null => (f?.kind === 'place.left' || f?.kind === 'place.joined' ? f.data : null);
+/** A place has another ruler. Land says `place.left` if somebody lost it, and then `place.joined`, which counts only where nobody did. */
+export const turned = (f: Fact | null | undefined): { from: PowerId | null; to: PowerId | null } | null => (f?.kind === 'place.left' || (f?.kind === 'place.joined' && f.data.from === null) ? f.data : null);
 export const knows = (c: C, who: PersonId, f: Fact): boolean => asKnown(c, who, f) !== null;
 
 export const powerOf = (c: Pick<C, 's'>, who: PersonId): Power | null => headed(c.s.slices.rivals.powers, who);

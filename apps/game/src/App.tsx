@@ -62,10 +62,11 @@ export function App() {
   useKeys();
   useFocus(base, view, doing !== null);
   if (phase === 'opening') return null;
-  const bare = ROOMS.has(base);
+  // Whoever is met before others stands in a room as well, only a fuller one.
+  const bare = ROOMS.has(base), whole = wholeTable(base) && !(base === 'woken' && view?.scene.kind === 'meeting');
   return (
     <>
-      <main key={fine} className={`page ${wholeTable(base) ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`} data-light={view ? lightOf(view) : undefined}>
+      <main key={fine} className={`page ${whole ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${base}`} data-light={view ? lightOf(view) : undefined}>
         {/* A leaf that breaks does not take the table with it, and a table that breaks does not take the report with it. */}
         <Safe key={base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
         {bare && base !== 'title' && base !== 'the-back' && leaf && <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf} /></Safe>}

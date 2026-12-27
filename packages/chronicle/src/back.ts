@@ -30,10 +30,12 @@ export function back(p: Sewn, s: S, ask: Asks, over: boolean): Line[] {
   const lines = facts.flatMap((f, i): (Line & { near: Int })[] => {
     const line = saying(f, f.by !== leader ? f.because?.[0] ?? null : null, s, ask);
     // The picture shows the deed already, so its own line is worth something only if it brings a reason.
-    return line && (i > 0 || line.key !== 'back.deed') ? [{ ...line, near: i + (line.key === 'back.deed' ? ALL : 0) }] : [];
+    return line && (line.key !== 'back.deed' || (i > 0 && !proposes(f))) ? [{ ...line, near: i + (line.key === 'back.deed' ? ALL : 0) }] : [];
   });
   return lines.sort((a, b) => a.near - b.near).slice(0, over ? ALL : FEW).sort((a, b) => a.at! - b.at! || (a.fact! < b.fact! ? -1 : 1)).map(({ near: _, ...line }) => line);
 }
+/** That two people meant to marry can be seen from the wedding. */
+const proposes = (f: Fact): boolean => { const all = [...(f.act?.give ?? []), ...(f.act?.want ?? [])]; return all.length > 0 && all.every((g) => g.that === 'marries'); };
 /** The reason in the words of whoever had it. Without one, or without words for it, what they did. */
 function saying(f: Fact, reason: Reason | null, s: S, ask: Asks): Line | null {
   const say = (said: Pick<Said, 'who' | 'key' | 'fact' | 'because'>): string => { const text = ask.voice.text({ at: f.at, slots: {}, ...said }, s); return /^\(|\{/.test(text) ? '' : text; };

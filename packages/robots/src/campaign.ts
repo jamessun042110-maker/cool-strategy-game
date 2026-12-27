@@ -33,6 +33,8 @@ export interface Plan {
   /** Goes on from here. The state is used up. */
   from?: Omit<Reign, 'world'>;
   each?: (m: Moment) => void;
+  /** May look at the world before an act is done, and put another in its place. Only somebody who opens old copies can do that. */
+  second?: (s: State, v: View, act: Act) => Act;
 }
 /** `at`: when each act was begun. */
 export interface Reign { world: World; s: State; acts: Act[]; at: Minute[] }
@@ -64,7 +66,8 @@ export function campaign(k: Kernel, plan: Plan): Reign {
   const last = plan.days === undefined ? Infinity : plan.days * DAY;
   while (!isOver(s) && s.slices.time.now < last) {
     const v = k.view(s, leaderOf(s));
-    step(author.choose(v, dice), v);
+    const act = author.choose(v, dice);
+    step(plan.second ? plan.second(s, v, act) : act, v);
   }
   if (plan.after && isOver(s)) {
     const until = s.slices.time.now + plan.after * YEAR;

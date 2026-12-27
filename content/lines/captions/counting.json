@@ -11,5 +11,9 @@
   {"key":"caption.counting.fond","text":"{a} MENDED THE TORN SACKS BEFORE THEY WENT.","when":{"did":"tenth.paid"},"slots":["a"]},
   {"key":"caption.counting.sour","text":"{a} COUNTED THE HENS TOO.","when":{},"slots":["a"]},
   {"key":"caption.counting.sour","text":"{a} DID NOT SAY WHO WANTED TO KNOW.","when":{"did":"order.done"},"slots":["a"]},
-  {"key":"caption.counting.sour","text":"CHILDREN PICKED UP WHAT FELL OFF THE CART.","when":{"did":"tenth.paid"},"slots":[]}
+  {"key":"caption.counting.sour","text":"CHILDREN PICKED UP WHAT FELL OFF THE CART.","when":{"did":"tenth.paid"},"slots":[]},
+  {"key":"caption.counting.flat","text":"THE NUMBERS CAME OUT DIFFERENT EACH TIME.","when":{},"slots":[]},
+  {"key":"caption.counting.flat","text":"THE MISSING SACK WAS BEING SAT ON.","when":{},"slots":[]},
+  {"key":"caption.counting.flat","text":"{a} RAN OUT OF ROOM ON THE STICK.","when":{},"slots":["a"]},
+  {"key":"caption.counting.flat","text":"THEY COUNTED THE GOAT AS WELL.","when":{},"slots":[]}
 ]

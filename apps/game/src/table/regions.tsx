@@ -10,6 +10,7 @@ import { fullName, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, goesHere, lamp, moment, season, theDay, when } from '../words.ts';
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
+import { Hands } from './Hands.tsx';
 import { Replies, Said } from './bits.tsx';
 import { grown } from '../style/grow.ts';
 import { besidePegs } from './layout.ts';
@@ -24,8 +25,6 @@ export function useLarge(): boolean {
 
 /** Whoever stands in the hall, on either side of you. */
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
-/** Nobody sits at the table any more: all of them have gone out into the yard, and the yard has the room. */
-export const allOut = (v: View): boolean => v.table.every((f) => !f || standing(v).includes(f.id)) && v.scene.kind === 'meeting';
 /** How far shoulders and elbows reach over into the next seat, on each side. */
 export const ELBOW = 28;
 export function Table() {
@@ -111,7 +110,7 @@ export function Meanwhile({ fresh = false }: { fresh?: boolean }) {
   if (lines.length === 0) return null;
   return (
     <section className="meanwhile" aria-label={REGION.meanwhile}>
-      <div className="lines">{shown.map((l, i) => <div key={`${l.at}${l.text}${i}`}><Said v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />{!fresh && <Replies v={v} line={l} />}</div>)}</div>
+      <div className="lines">{shown.map((l, i) => <div key={`${l.at}${l.text}${i}`}><Said v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />{!fresh && <><Hands v={v} line={l} /><Replies v={v} line={l} /></>}</div>)}</div>
       {lines.length > (fresh ? shown.length : 1) && <button type="button" className="word" onClick={() => openLeaf({ kind: 'said', only: 'meanwhile' })}>{MEAN.earlier}</button>}
     </section>
   );

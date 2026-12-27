@@ -131,7 +131,7 @@ Whoever builds the row writes to Keel first. Until then the row is left out of t
 
 | For | Is missing |
 |---|---|
-| all four `vow` rows | a question that Land, Mind and Voice can put to Court: does this vow bind this person? `CourtApi.binds(vow, who, s)` |
+| all four `vow` rows | Court's own `CourtApi.binds(vow, who, s)`. The contract has it, and until Court does, `vow.by === who` |
 | `year-of-two`, `notice`, `menders-toll`, `wintered-men` | one package asks a rule that belongs to another. A `Usage` has one hook, so the rule answers there, and the others ask through that package's service |
 | `at-the-bier` | who carried, in `who` of `ruler.named` |
-| `seed-jar`, `wash-stones`, `day-in-the-door` | the spots `/jar`, `/stones` and `/door` |
+| `seed-jar`, `wash-stones`, `day-in-the-door` | the spots `/jar`, `/stones` and `/door`. The contract allows them, so whoever builds the custom asks Land for its spot |
