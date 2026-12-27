@@ -92,3 +92,28 @@ After every larger change of the map or the faces, twelve new strangers get the 
 People and map come more from one hand: **thick, 6 of 6.** With whom would you rather sit down and talk: **fine, 6 of 6,** by a small margin, because in thick thread the gaps break up the skin. So clothes, hair and hands take the thick thread, and faces a thread in between, without dark gaps. Where the two answers pull apart, the second one wins: this is a game about people.
 
 All six said unasked that the people look like busts on a shelf: big heads, narrow bodies, shoulders cut off in a straight line. People at a table overlap.
+
+## Second result, the same day
+
+*Twelve judges and twelve new strangers saw the new row: people who overlap, thick clothes, gentler skin, a dress for each people. `build/look/strangers/belong-2.md` and `cloth-2.md`.*
+
+| | Asked for | Came out |
+|---|---|---|
+| Who looks somewhere else, and where | 9 | **12**: the woman at the right end, at the door or the candle |
+| Thin Acre is trusted least | 9 | **10** |
+| Sallow Weir has gone | | **4.** Bright stubs read as speckled, and speckled reads as half held |
+| Oath Stone is held by soldiers | | 11 |
+| Looks taken from somebody else's picture | fewer than 3 | **none.** All name Bayeux or the Last Supper as the nearest thing |
+| People and map come from two pictures | fewer than 3 | **10. Failed** |
+| The new row, talk to somebody | | wins over fine thread 4 to 2, and over all thick 6 to 0 |
+| The new row, one hand | | wins over fine thread 6 to 0, and loses to all thick 0 to 6, by a small margin |
+
+**What works:** sitting close together. "Like people who really share a table." Patches on a coat make nine of twelve want to ask where they come from. Nine of twelve strangers like best that the thread tells how a town is doing, and three like the faces best.
+
+**What failed, and what follows:**
+
+1. **Big lifelike heads on narrow shoulders look like puppets.** Eighteen judges of eighteen, and no change of thread has touched it. The head becomes a sixth smaller on the same body, and the body a tenth larger.
+2. **They are cut off flat at the edge of the cloth.** A wooden edge lies between people and cloth, hands lie over it, and one light falls on both. Then a sewn cloth on a table with people round it is what the picture means, and no longer a fault in it.
+3. **Grey, tan and washed purple belong to no map.** The six who saw both missed the plain colours that come back in roofs, river and fields.
+4. **Nobody could say whose table it is.** Twelve of twelve saw nobody in yellow. Whom somebody serves is sewn into the cuffs.
+5. **A strip with one small picture looks unfinished.** The hem ends where its pictures end, and it is the edge of the same cloth.

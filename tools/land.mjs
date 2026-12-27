@@ -6,8 +6,11 @@
  *
  * If main has moved, it merges main into your branch, runs the quick gate and pushes, until main stands still. Then it merges the pull request,
  * always with a merge commit, and brings your branch up to the new main without a forced push.
+ *
+ * One lands after the other: whoever wants to land puts a ticket into main/turns/ of the shared folder, and waits for those who came before.
+ * The tickets only save rounds. Two at once do no harm, because main takes nothing that has not been through the gate together with it.
  */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { git, json, matches, options, run, shared } from './lib.mjs';
 import { isTeam, teamOf } from './checks/owners.mjs';
@@ -20,7 +23,10 @@ if (o._.length !== 1 || !/^\d+$/.test(number)) stop('Say the number of the pull 
 const go = o.go === true;
 if (o.go !== undefined && !go) stop('--go takes no value.');
 const owners = json('OWNERS.json');
+const came = Date.now(), mine = () => path.join(shared, 'main/turns', `${number}-${process.pid}.json`);
 const ROUNDS = 20;
+/** A ticket is good for so long after its last sign of life, because a worker can vanish while holding it. Nobody waits longer than LONGEST. */
+const GOOD = 5 * 60_000, LONGEST = 15 * 60_000;
 
 // ------------------------------------------------------------------ is it ready?
 
@@ -67,9 +73,11 @@ console.log(`${pull.title}\n${touched().length} files, gated at ${gated} on main
 
 // ------------------------------------------------------------------ until main stands still
 
+if (go) { turn(); fetch(); }
 let landed = '';
 let passed = same(gated, 'HEAD') && same(onMain, 'origin/main');
 for (let round = 1; ; round++) {
+  if (go) ticket();
   if (round > ROUNDS) stop(`Main moved ${ROUNDS} times while this was trying. Run it again.`);
   const behind = Number(git('rev-list', '--count', 'HEAD..origin/main'));
   if (behind > 0) {
@@ -133,6 +141,34 @@ function merge() {
   fetch();
   if (!holdsMain()) return 'again';
   return stop(`Main could not be pushed: ${pushed.err.trim()}`);
+}
+/** Waits until nobody is before us. */
+function turn() {
+  process.on('exit', () => rmSync(mine(), { force: true }));
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
+  let said = '';
+  while (Date.now() - came < LONGEST) {
+    ticket();
+    const [first] = before();
+    if (!first) return;
+    if (said !== first.who) console.log(`wait for ${said = first.who}`);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+  }
+  console.log('That was long enough. Main may move while this one lands.');
+}
+function ticket() {
+  try {
+    mkdirSync(path.dirname(mine()), { recursive: true });
+    writeFileSync(mine(), JSON.stringify({ who: `[${team}] ${number}`, came, until: Date.now() + GOOD }));
+  } catch (e) { console.log(`Nobody can see that this one lands: ${e.message}`); }
+}
+/** The tickets that came before ours and are still good. One that is being written just now cannot be read, and counts from the next look on. */
+function before() {
+  const folder = path.dirname(mine());
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter((f) => f.endsWith('.json') && f !== path.basename(mine())).flatMap((f) => {
+    try { return [JSON.parse(readFileSync(path.join(folder, f), 'utf8'))]; } catch { return []; }
+  }).filter((t) => t.until > Date.now() && (t.came < came || (t.came === came && t.who < `[${team}] ${number}`))).sort((a, b) => a.came - b.came);
 }
 function holdsMain() { return run('git', ['merge-base', '--is-ancestor', 'origin/main', head]).code === 0; }
 /** Git joins the two sides of this merge in the same way without anybody's help. */

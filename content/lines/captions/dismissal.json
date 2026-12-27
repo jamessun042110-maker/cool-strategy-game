@@ -1,4 +1,5 @@
 [
+  {"key":"caption.dismissal.plain","text":"{a} TOOK THE WORK FROM {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.dismissal.flat","text":"THOSE WITH A QUESTION STOOD ABOUT IN THE YARD.","when":{},"slots":[]},
   {"key":"caption.dismissal.flat","text":"{b} LEFT BY WAY OF THE STABLE.","when":{},"slots":["b"]},
   {"key":"caption.dismissal.flat","text":"THE LAMP WAS LEFT ON THE BENCH.","when":{},"slots":[]},
