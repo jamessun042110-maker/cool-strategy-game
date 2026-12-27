@@ -47,12 +47,14 @@ const got = again(whole(content), found);
 if (play) console.log(`${play.tester}, build ${play.build}, ${play.size.join(' x ')}${play.frame ? ', in a frame' : ''}${play.still ? ', without movement' : ''}`);
 const said = play?.said ?? page?.said;
 if (said) console.log(`"${said}"`);
+if (play?.save) console.log(`Began from ${play.save}.`);
+if (play?.stuck) console.log(`*** ${play.stuck}`);
 console.log(`\nSeed ${save.seed}, ${save.acts.length} acts, played from ${got.from}.`);
 if (got.how === 'same') console.log('The same moment.');
 if (got.how === 'other') console.log(`*** Another moment: the rules give ${got.hash} and the report holds ${save.hash}.`);
 if (got.broke) console.log(`*** Act ${got.broke.nth + 1} broke: ${JSON.stringify(got.broke.act)}\n${got.broke.error}`);
 if (got.view) console.log(`\n${moment(got.view)}`);
-for (const e of new Set([...(page?.error ? [page.error] : []), ...(play?.errors ?? [])])) console.log(`\nError on the page: ${e}`);
+for (const e of new Set([...(page?.error ? [page.error] : []), ...(play?.errors ?? []).map((x) => `${x.what}\n(at ${x.at}, after ${x.after})`)])) console.log(`\nError on the page: ${e}`);
 const steps = page?.clicks.slice(-10).map((c) => `${c.how} ${c.what} (${c.state})`) ?? play?.commands.slice(-10).map((c) => [c.cmd, c.name ?? c.words.join(' ')].join(' ')) ?? [];
 if (steps.length > 0) console.log(`\nThe last steps:\n${steps.map((s) => `  ${s}`).join('\n')}`);
 

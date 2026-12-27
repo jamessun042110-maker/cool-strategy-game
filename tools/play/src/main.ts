@@ -20,6 +20,10 @@ const HELP = `./play open [--as name] [--size 1440x900] [--save file] [--still] 
                           clicks, and prints what changed. ./play click 400,300 clicks at a point of the picture
 ./play type "text"        types where the focus is
 ./play key <key> [times]  presses a key: Tab, Enter, Escape, ArrowDown, a, Shift+Tab
+./play point <number or 400,300>
+                          holds the mouse there without clicking
+./play scroll down|up [number]
+                          turns the wheel of the mouse, over the page or over the list in which [number] stands
 ./play wait [seconds]     waits until nothing moves, 30 seconds at most. After click, type and key this happens by itself
 ./play note "text"        keeps your words, with the moment in the game
 ./play report "text"      when something is wrong: keeps your words, a picture and the state of the game
@@ -37,7 +41,7 @@ function tell(ask: Ask): Promise<Answer | null> {
       answer.on('data', (d) => { text += String(d); });
       answer.on('end', () => { done(JSON.parse(text) as Answer); });
     });
-    r.on('error', (e: NodeJS.ErrnoException) => { if (e.code === 'ENOENT' || e.code === 'ECONNREFUSED') done(null); else fail(e); });
+    r.on('error', (e: NodeJS.ErrnoException) => { if (['ENOENT', 'ECONNREFUSED', 'ECONNRESET', 'EPIPE'].includes(e.code ?? '')) done(null); else fail(e); });
     r.end(JSON.stringify(ask));
   });
 }
