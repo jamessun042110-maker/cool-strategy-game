@@ -58,7 +58,7 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 ## Faces
 
 - **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
-- **Head and eyes go the same way,** and the head turns more the nearer the other person sits: about 24 degrees for the next seat, 18 for two seats, 13 for three, 10 beyond that. Three people looking at a fourth must be readable with the eyes painted out. A pupil moves only because of a fact.
+- **Head and eyes go the same way,** and the head turns more the nearer the other person sits. Faces draws 60 degrees with the shoulders to a neighbour and 33 to anybody farther off, and strangers told near from far 16 times in 17. Three people looking at a fourth must be readable with the eyes painted out. A pupil moves only because of a fact.
 - **A hood is cloth and not hair:** a folded edge along the face, a line of shadow between edge and brow, a hanging fold at the neck, stitches that run round the face. At most two at a table.
 - **Dark skin:** nose, mouth and folds in a light thread. **Pale skin:** the white of the eye closed by a dark line.
 - **Clothes are quieter than faces.** Weld, madder, woad, walnut and what comes from dyeing one over the other, a step greyer than looks right alone.
@@ -67,6 +67,9 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## The page
 
+- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character.
+- **The light says who matters.** It is the only soft thing here: warm on the table, strongest on whoever speaks, nearly gone at the ends.
+- **A note never lies on what it is about,** nor on a town, a river, a name or a thread. A person's sentence never ends in three dots.
 - **Things on a table, and no app.** Any one of these is a no: a box round something that is no object, round corners, shadow or blur, labels in spaced capitals, filled buttons or two buttons of one size side by side, equal gaps everywhere, the same edge on every sheet, a control that shows its state by colour alone.
 - **The leaf is a picture before it is a text.** More birch than ink. You can see at a glance where it stops. Reading text is 18 px at least and 20 from 1440 px upwards, 40 to 65 characters to a line, and whatever is longer than 40 words is read on birch.
 - **Nothing that is a sentence stands under 16 px.** On dark cloth Alegreya Sans is medium.

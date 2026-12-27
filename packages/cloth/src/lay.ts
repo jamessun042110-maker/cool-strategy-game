@@ -10,9 +10,14 @@ export interface Box { left: number; top: number; right: number; bottom: number 
 /** The whole piece of cloth. The country is 1,100 by 900 (land-and-rivals.md, section 2), and the rest is hem. */
 export const CLOTH: Box = { left: -60, top: -60, right: 1160, bottom: 960 };
 
-export interface Patch { id: Place['id']; at: Point; radius: number; edge: Point[] }
+export interface Patch {
+  id: Place['id']; at: Point; radius: number; edge: Point[];
+  /** The corner that is turned over, if one is. The edge runs along the fold. */
+  fold?: Point[];
+}
 export interface Way { id: RoadId; road: Road; line: Point[] }
-export interface Water { line: Point[]; wide: [number, number] }
+/** A whole river, downstream, and how wide it is at each point. */
+export interface Water { line: Point[]; wide: number[] }
 export interface Lay { patches: Map<Place['id'], Patch>; ways: Way[]; rivers: Water[]; coast: Point[] | null }
 
 const plus = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
@@ -20,10 +25,10 @@ const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1]];
 const unit = (a: Point): Point => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
 const side = (a: Point): Point => [-a[1], a[0]];
 
-/** 40, and 6 more for each doubling above 120 households. What nobody has counted is 40. */
+/** A hamlet is a small scrap, and the largest town one of three times its size in cloth. What nobody has counted lies between. */
 export const radius = (p: KnownPlace): number => {
-  const n = p.households?.value ?? 0;
-  return (p.kind === 'camp' ? 34 : 40) + (n > 120 ? Math.round(6 * Math.log2(n / 120)) : 0);
+  const n = p.households?.value;
+  return (p.kind === 'camp' ? 0.9 : 1) * (n === undefined ? 41 : Math.round(Math.min(70, Math.max(34, 34 + 8.4 * Math.log2(Math.max(1, n) / 100)))));
 };
 
 /** A line of points through `through`, leaving and arriving in the directions given, in about 4 unit steps. */
@@ -41,7 +46,7 @@ function wander(line: Point[], key: string, by: number): Point[] {
   return line.map((p, i) => {
     const before = line[i - 1] ?? p, next = line[i + 1] ?? p;
     gone += far(before, p);
-    const t = size === 0 ? 0 : gone / size, still = Math.min(1, 4 * t, 4 * (1 - t));
+    const t = size === 0 ? 0 : gone / size, near = Math.min(1, 4 * t, 4 * (1 - t)), still = near * near * (3 - 2 * near);
     return plus(p, side(unit(minus(next, before))), still * waves.reduce((sum, [k, from, size]) => sum + Math.sin(k * t + from) * size, 0));
   });
 }
@@ -62,43 +67,95 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
     banks.set(id, { at: plus(at(id), off, sign * (radius(known.get(id)!) * 0.92 + 12)), way });
   }
   const wide = (p: Point) => 9 + 7 * Math.min(1, Math.max(0, p[1] / 900));
-  const rivers: Water[] = flow.map((r) => {
+  const lengths: Water[] = flow.map((r) => {
     const a = banks.get(r.a)!, b = banks.get(r.b)!, size = far(a.at, b.at) * 0.9;
     const line = wander(bow(a.at, b.at, plus([0, 0], a.way, size), plus([0, 0], b.way, size)), r.id, 9);
-    return { line, wide: [wide(a.at), wide(b.at)] };
+    return { line, wide: line.map(wide) };
   });
   // Where nobody has said how it goes on, it runs a little further and is lost.
   for (const [id, bank] of banks) for (const [open, sign] of [[!before.has(id), -1], [!next.has(id), 1]] as const) if (open) {
     const end = plus(plus(bank.at, bank.way, sign * 88), side(bank.way), about(hand(`${id}${sign}`), 40));
     const line = bow(bank.at, end, plus([0, 0], bank.way, sign * 80), plus([0, 0], bank.way, sign * 60));
-    // Every line of water runs downstream, so that its strands go on into the next.
-    rivers.push(sign < 0 ? { line: line.reverse(), wide: [3, wide(bank.at)] } : { line, wide: [wide(bank.at), wide(end) * 0.7] });
+    const less = line.map((p, i) => wide(p) * (1 - (0.6 * i) / (line.length - 1)));
+    lengths.push(sign < 0 ? { line: line.reverse(), wide: less.reverse() } : { line, wide: less });
   }
+  const rivers = whole(lengths);
 
   const ways: Way[] = roads.filter((r) => r.kind !== 'river' && r.kind !== 'coast').map((road) => {
     const a = at(road.a), b = at(road.b), d = minus(b, a);
     return { id: road.id, road, line: wander(bow(a, b, d, d), road.id, Math.min(16, 5 + long([a, b]) * 0.05)) };
   });
 
-  const patches = new Map(v.places.map((p) => [p.id, { id: p.id, at: [p.x, p.y] as Point, radius: radius(p), edge: edge(p, v.places) }]));
+  const patches = new Map(v.places.map((p): [Place['id'], Patch] => [p.id, { id: p.id, at: [p.x, p.y], radius: radius(p), ...turnedOver(p, edge(p, v.places, roads)) }]));
   return { patches, ways, rivers, coast: shore(roads, known) };
 }
 
-/** An uneven round, a little wider than high, that stops halfway to every neighbour. */
-function edge(p: KnownPlace, all: readonly KnownPlace[]): Point[] {
-  const h = hand(`edge ${p.id}`), r = radius(p), n = 48;
-  const waves = [2, 3, 4, 5].map((k) => [k, h() * 6.3, about(h, 0.2 / k)] as const);
-  const near = all.filter((q) => q.id !== p.id && Math.hypot(q.x - p.x, q.y - p.y) < r * 3)
-    .map((q) => [q.x - p.x, q.y - p.y, Math.hypot(q.x - p.x, q.y - p.y)] as const);
-  return Array.from({ length: n }, (_, i): Point => {
-    const t = (i / n) * 2 * Math.PI, c = Math.cos(t), s = Math.sin(t);
-    let size = (r / Math.hypot(c / 1.06, s / 0.9)) * (1 + waves.reduce((sum, [k, from, by]) => sum + Math.sin(k * t + from) * by, 0));
-    for (const [dx, dy, d] of near) {
-      const towards = (c * dx + s * dy) / d;
-      if (towards > 0.05) size = Math.min(size, (d / 2 - 4) / towards);
+/** One thread runs down the whole river, so its lengths are joined from town to town. */
+function whole(lengths: readonly Water[]): Water[] {
+  const same = (a: Point, b: Point): boolean => far(a, b) < 0.5, first = (w: Water): Point => w.line[0]!, last = (w: Water): Point => w.line[w.line.length - 1]!;
+  const left = [...lengths], done: Water[] = [];
+  for (let r = left.shift(); r; r = left.shift()) {
+    for (;;) {
+      const i = left.findIndex((o) => same(last(o), first(r!)) || same(first(o), last(r!))), o = left[i];
+      if (!o) break;
+      left.splice(i, 1);
+      const [a, b]: [Water, Water] = same(last(o), first(r)) ? [o, r] : [r, o];
+      r = { line: [...a.line, ...b.line.slice(1)], wide: [...a.wide, ...b.wide.slice(1)] };
     }
-    return [p.x + c * size, p.y + s * size];
+    done.push(r);
+  }
+  return done;
+}
+
+/**
+ * A place is a scrap that somebody cut: longer along its road or its river, with a few straight edges and corners between them, and no two alike.
+ * It stops halfway to every neighbour. Buildings stand upright on it, so it never lies steeper than a roof.
+ */
+function edge(p: KnownPlace, all: readonly KnownPlace[], roads: readonly Road[]): Point[] {
+  const h = hand(`edge ${p.id}`), r = radius(p), n = 72, known = new Map(all.map((q) => [q.id, q]));
+  let c2 = 0.9, s2 = 0;
+  for (const w of roads) {
+    const q = w.a === p.id ? known.get(w.b) : w.b === p.id ? known.get(w.a) : undefined;
+    if (!q) continue;
+    const t = 2 * Math.atan2(q.y - p.y, q.x - p.x);
+    c2 += Math.cos(t); s2 += Math.sin(t);
+  }
+  const way = Math.atan2(s2, c2) / 2, steep = Math.abs(way) > 0.62, axis = steep ? Math.sign(way) * 0.3 : way, long = steep ? 1.04 + h() * 0.08 : 1.12 + h() * 0.2;
+  // Straight cuts all round, none as long as the next, each as far out as an oval of this shape would be.
+  const cuts: [number, number][] = [], many = 5 + Math.floor(h() * 3), first = h() * 6.3;
+  for (let i = 0; i < many; i++) {
+    const t = first + ((i + about(h, 0.27)) / many) * 2 * Math.PI, c = Math.cos(t - axis), s = Math.sin(t - axis);
+    cuts.push([t, r * Math.hypot(c * long, s / long) * (0.93 + about(h, 0.09))]);
+  }
+  for (const q of all) {
+    const d = Math.hypot(q.x - p.x, q.y - p.y);
+    if (q.id !== p.id && d < r * 3) cuts.push([Math.atan2(q.y - p.y, q.x - p.x), d / 2 - 5]);
+  }
+  const waves = [5, 7].map((k) => [k, h() * 6.3, about(h, 0.012)] as const);
+  return Array.from({ length: n }, (_, i): Point => {
+    const t = (i / n) * 2 * Math.PI;
+    let sum = (1 / (r * 1.5)) ** 14;
+    for (const [at, d] of cuts) sum += (Math.max(0, Math.cos(t - at)) / d) ** 14;
+    const size = sum ** (-1 / 14) * (1 + waves.reduce((a, [k, from, by]) => a + Math.sin(k * t + from) * by, 0));
+    return [p.x + Math.cos(t) * size, p.y + Math.sin(t) * size * 0.93];
   });
+}
+
+/** On some scraps one corner is turned over: the one that sticks out most, if it is not where a house stands. */
+function turnedOver(p: KnownPlace, edge: Point[]): Pick<Patch, 'edge' | 'fold'> {
+  if (hash(`fold ${p.id}`) % 5 > 1) return { edge };
+  const n = edge.length, reach = 7, at = (i: number): Point => edge[(i + n) % n]!;
+  // How far a corner stands out from the line that would cut it off.
+  const out = edge.map((q, i) => { const a = at(i - reach), b = at(i + reach), d = far(a, b) || 1; return ((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / d; });
+  const tip = out.reduce((best, d, i) => (d > out[best]! ? i : best), 0);
+  if (out[tip]! < radius(p) * 0.2) return { edge };
+  const a = at(tip - reach), b = at(tip + reach), way = unit(minus(b, a)), across = side(way);
+  const over = Array.from({ length: 2 * reach - 1 }, (_, i): Point => { const q = at(tip - reach + 1 + i), d = minus(q, a), u = d[0] * across[0] + d[1] * across[1]; return plus(q, across, -1.9 * u); });
+  const cut = new Set(Array.from({ length: 2 * reach - 1 }, (_, i) => (tip - reach + 1 + i + n) % n));
+  // Points along the fold, so that chain and basting go on along it.
+  const fold = Array.from({ length: 5 }, (_, i): Point => plus(a, minus(b, a), (i + 1) / 6)), rest: Point[] = [];
+  for (let i = 0; i < n; i++) { const k = (tip + reach + i) % n; if (!cut.has(k)) rest.push(edge[k]!); }
+  return { edge: [...rest, ...fold], fold: [a, ...over, b] };
 }
 
 /** The line where the land ends, below the harbours that are known to lie on one coast. The sea is on the lower side of the country. */
