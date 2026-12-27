@@ -125,12 +125,13 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   d.nose.out *= between(0.93, 1.08, 'nose-out');
   d.mouth.wide *= between(0.95, 1.05, 'mouth-wide');
   d.eye.tilt += between(-0.8, 1, 'eye-tilt');
-  d.mouth.corner += between(-0.5, 1.8, 'corner');
+  // One in four looks a little amused even when nothing is funny.
+  d.mouth.corner += between(-0.8, 1.6, 'corner') + (of('mild') < 0.26 ? 2.4 : 0);
 
   if (she) {
     d.brow.ridge *= 0.45; d.brow.thick *= 0.74; d.brow.arch += 1.2; d.neck.wide *= 0.86; d.neck.apple = 0; d.nose.wide *= 0.94; d.nose.out *= 0.93; d.mouth.upper *= 1.22; d.mouth.lower *= 1.12; d.chin.out *= 0.8; d.eye.up *= 1.05;
     for (const l of d.levels) scale(l, 40, 0.965);
-  } else d.neck.apple = Math.max(d.neck.apple, between(0, 4, 'apple'));
+  } else { d.brow.arch *= 0.7; d.brow.thick *= 1.12; d.mouth.upper *= 0.88; d.neck.apple = Math.max(d.neck.apple, between(0, 4, 'apple')); }
 
   // Years.
   const old = step(46, 78, age), mid = step(28, 52, age), droop = between(0.7, 1.3, 'droop');
@@ -168,14 +169,14 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   }
 
   // Hair. It greys thread by thread, from an age of its own.
-  const skin = Math.floor(of('skin') * palette.skin.length), clear = (i: number): boolean => contrast(palette.hair[i]!, palette.skin[skin]!) >= 1.5;
-  // Hair in the colour of the skin makes a head one lump, so nobody has it.
+  const skin = Math.floor(of('skin') * palette.skin.length), clear = (i: number): boolean => contrast(palette.hair[i]!, palette.skin[skin]!) >= (i === 2 ? 1.7 : 1.5);
+  // Hair in the colour of the skin makes a head one lump, so nobody has it. Red is nearest to skin, and needs more room.
   const from = between(32, 50, 'grey-from'), dealt = weighed([0, 1, 2, 3].map((i) => ({ i })), ({ i }) => [36, 30, 14, 20][i]!, 'hair').i, hairRow = [dealt, 1, 0].find(clear) ?? 0;
-  // The cut stays for life. Only a bald crown waits until somebody is old enough for it.
-  const own = weighed(STYLES, (t) => (she ? t.she : t.he), 'style'), style = age < 32 && /receding|crownless/.test(own.id) ? STYLES[1]! : own;
+  // The cut stays for life. Only a bald crown waits until somebody is old enough for it. A plait beside a beard looks like half a beard.
+  const own = weighed(STYLES, (t) => (she ? t.she : t.braid && of('beard') < 0.62 ? 0 : t.he), 'style'), style = age < 32 && /receding|crownless/.test(own.id) ? STYLES[1]! : own;
   const { he: _he, she: _she, ...hair } = style;
   if (!she) { const back = 7 * step(30, 65, age) * of('recede'); hair.line = [hair.line[0] - back, hair.line[1] - 1.7 * back, hair.line[2] - back]; }
-  const bearded = !she && age >= 19 && of('beard') < 0.62, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
+  const bearded = !she && of('beard') < 0.62 && age >= 19, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
 
   // Felt hoods are for the road, and lie on the shoulders in a hall. A cloth is worn anywhere, by about one in nine.
   const hooded = f.people === 'n:river' && of('hood') < 0.55, wrapped = (age >= 16 && of('wrap') < (BOUND[f.people] ?? 0.1)) || f.wears.some((w) => /headcloth/.test(w.what)), up = hooded && road;

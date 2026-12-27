@@ -31,6 +31,10 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **Walls** are banks with a level fence. No teeth, no towers.
 - **A standard** is a pole with the house mark in leather, two strips of unequal length and one real thing, a jawbone or a bunch of rushes. A flag with two points belongs to a knight.
 - **An army** is smaller than the town it stands beside, and points somewhere.
+- **Red and gold may be strong, and nothing else.** On the old cloths blue, green and purple are dull and look strong beside them. Yours is the strongest thread on the map.
+- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy.
+- **What was lost can still be read.** Dents, stubs of the old thread and four or five stitches of the outline stay. Holes alone are not seen.
+- **No stitch is cut by an edge.** It stops short or it sticks out.
 
 | Mark | How it is drawn, so that it reads at 14 px and means nothing else |
 |---|---|
@@ -58,7 +62,7 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 ## Faces
 
 - **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
-- **Head and eyes go the same way,** and the head turns more the nearer the other person sits: about 24 degrees for the next seat, 18 for two seats, 13 for three, 10 beyond that. Three people looking at a fourth must be readable with the eyes painted out. A pupil moves only because of a fact.
+- **Head and eyes go the same way,** and the head turns more the nearer the other person sits. Faces draws 60 degrees with the shoulders to a neighbour and 33 to anybody farther off, and strangers told near from far 16 times in 17. Three people looking at a fourth must be readable with the eyes painted out. A pupil moves only because of a fact.
 - **A hood is cloth and not hair:** a folded edge along the face, a line of shadow between edge and brow, a hanging fold at the neck, stitches that run round the face. At most two at a table.
 - **Dark skin:** nose, mouth and folds in a light thread. **Pale skin:** the white of the eye closed by a dark line.
 - **Clothes are quieter than faces.** Weld, madder, woad, walnut and what comes from dyeing one over the other, a step greyer than looks right alone.
@@ -67,6 +71,9 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 ## The page
 
+- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character.
+- **The light says who matters.** It is the only soft thing here: warm on the table, strongest on whoever speaks, nearly gone at the ends.
+- **A note never lies on what it is about,** nor on a town, a river, a name or a thread. A person's sentence never ends in three dots.
 - **Things on a table, and no app.** Any one of these is a no: a box round something that is no object, round corners, shadow or blur, labels in spaced capitals, filled buttons or two buttons of one size side by side, equal gaps everywhere, the same edge on every sheet, a control that shows its state by colour alone.
 - **The leaf is a picture before it is a text.** More birch than ink. You can see at a glance where it stops. Reading text is 18 px at least and 20 from 1440 px upwards, 40 to 65 characters to a line, and whatever is longer than 40 words is read on birch.
 - **Nothing that is a sentence stands under 16 px.** On dark cloth Alegreya Sans is medium.
@@ -78,7 +85,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 | Source | About | Take | Leave |
 |---|---|---|---|
-| Paracas mantles, Peru | 100 BC to AD 200 | rows of stem stitch as a filling, one figure repeated in changing colours | the figures |
+| Paracas mantles, Peru | 300 BC to AD 200 | rows of stem stitch as a filling, one figure repeated in changing colours, wide bare ground, dull blue and green beside a strong red | the figures |
+| Woven faces, Roman Egypt | AD 200 to 400 | one red line on the shadow side of the nose, where the eye looks, how a picture survives in bare threads | Greek features |
 | Pazyryk felts, Altai | 250 BC | shapes cut out and sewn on, large areas next to small ones | any proof for corded edges. There is none |
 | Portraits from the Tarim | disputed, 3rd century BC to 4th century AD | large eyes, bands of shade, heads that turn | Greek features |
 | Noin-Ula, Mongolia | about the turn of the era | for faces: fine rows that bend along brow, jaw and ear, dark thread only for brow, eye, nostril and lips | its filling, which is laid and tied like Bayeux |

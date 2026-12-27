@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "campaigns": "node src/campaigns.ts"
+  },
   "dependencies": {
     "@holds/contracts": "*",
     "@holds/whole": "*",

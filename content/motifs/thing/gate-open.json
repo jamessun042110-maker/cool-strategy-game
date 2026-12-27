@@ -1,16 +1,15 @@
 {
   "id": "thing.gate-open",
   "strokes": [
-    {"path": "M60 200L190 200L190 920L60 920Z", "stitch": "satin", "thread": "birch", "angle": 90},
-    {"path": "M60 200L190 200L190 920L60 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M810 200L940 200L940 920L810 920Z", "stitch": "satin", "thread": "birch", "angle": 90},
-    {"path": "M810 200L940 200L940 920L810 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M190 290L300 360L300 980L190 920Z", "stitch": "satin", "thread": "clay", "angle": 90},
-    {"path": "M190 290L300 360L300 980L190 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M810 290L700 360L700 980L810 920Z", "stitch": "satin", "thread": "clay", "angle": 90},
-    {"path": "M810 290L700 360L700 980L810 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M20 130L980 130L980 210L20 210Z", "stitch": "satin", "thread": "clay", "angle": 0},
-    {"path": "M20 130L980 130L980 210L20 210Z", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M70 200L190 200L190 920L70 920Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M70 200L190 200L190 920L70 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M810 200L930 200L930 920L810 920Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M810 200L930 200L930 920L810 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M190 300L330 300L330 905L190 905Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M190 300L330 300L330 905L190 905Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M195 420L325 420M195 780L325 780", "stitch": "stem", "thread": "oak", "angle": -1},
+    {"path": "M20 130L980 120L980 205L20 215Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M20 130L980 120L980 205L20 215Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {"foot": [500, 920], "size": [1350, 1000]}
+  "anchors": {"foot": [500, 920], "size": [1270, 1000]}
 }

@@ -1,7 +1,7 @@
 {
   "id": "mark.bar",
   "strokes": [
-    {"path": "M160 500H840", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M500 110L500 890", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }

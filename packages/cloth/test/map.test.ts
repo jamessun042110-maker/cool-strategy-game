@@ -52,7 +52,7 @@ describe('how a place is sewn', () => {
     expect(run('proven')).toBeGreaterThan(28);
     expect([level('proven').some((s) => s.loop), level('guarded').some((s) => s.loop), level('said').some((s) => s.loop)]).toEqual([true, false, false]);
     expect(level('said').length).toBeLessThan(level('proven').length / 4);
-    for (const q of v.places) expect([45, 90, 135]).toContain(angleOf(q.id));
+    for (const q of v.places) expect([42, 66, 90]).toContain(angleOf(q.id));
   });
   it('lets old news fade at 30 and at 180 days', () => expect([0, 29, 30, 179, 180].map((d) => faded(0, d * DAY))).toEqual([0, 0, 25, 25, 60]));
 });
