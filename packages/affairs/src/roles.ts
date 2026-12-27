@@ -15,7 +15,7 @@
  */
 import type { AffairKind, FactId, Goal, PersonId, PlaceId, PostId, PowerId, Ref } from '@holds/contracts';
 import { isTrue } from './goals.ts';
-import { ageOf, alive, base, byId, type C, DAY, grown, headed, isPlace, leaderOf, type Look, near, overPlace, powerOf, spotOf, whereIs } from './look.ts';
+import { ageOf, alive, base, byId, type C, DAY, grown, headed, isPerson, isPlace, leaderOf, type Look, near, overPlace, powerOf, spotOf, whereIs } from './look.ts';
 
 export type Roles = Partial<Record<string, Ref>>;
 type Find = (me: PersonId, r: Roles, l: Look, k: Pick<AffairKind, 'who'>) => (Ref | null | undefined)[];
@@ -153,19 +153,21 @@ export function putGoal(g: Goal, r: Roles): Goal | null {
 /** Finds names for all roles so that the conditions hold, or null. At most a few hundred looks: each role tries its first eight.
  * `first`: what has just happened to whom, where and by whom. */
 export function bind(kind: Pick<AffairKind, 'id' | 'who' | 'wish' | 'ways'>, me: PersonId, start: Roles, l: Look, dice: C['dice'], first?: ReadonlySet<Ref>): Roles | null {
-  const must = new Set(['p:$me', ...rolesOf([...kind.who, kind.wish])]);
+  const wish = kind.wish as Goal | null, must = new Set(['p:$me', ...rolesOf(wish ? [...kind.who, wish] : kind.who)]);
   must.delete('j:$any');
   for (let grew = true; grew;) { grew = false; for (const x of [...must]) for (const y of LEANS[x] ?? []) if (!must.has(y)) { must.add(y); grew = true; } }
   const order = ORDER.filter((x) => must.has(x)), roles: Roles = { ...Object.fromEntries(Object.entries(start).filter(([x]) => must.has(x))), 'p:$me': me };
   const month = Math.floor(l.s.slices.time.now / (30 * DAY));
   let looks = 0;
   const holds = (): boolean => kind.who.every((g) => { const so = putGoal(g, roles); return so === null || isTrue(so, l); });
+  /** Only kin and a husband or wife can be meant after they have died, and then the conditions say so. */
+  const lives = (role: string, x: Ref): boolean => !isPerson(x) || role === 'p:$kin' || role === 'p:$spouse' || alive(x, l.s);
   const step = (n: number): boolean => {
     if (++looks > 400 || !holds()) return false;
     const role = order[n];
     if (!role) return true;
     if (start[role]) return step(n + 1);
-    const all = [...new Set((FIND[role] as Find)(me, roles, l, kind).filter((x): x is Ref => !!x))];
+    const all = [...new Set((FIND[role] as Find)(me, roles, l, kind).filter((x): x is Ref => !!x && lives(role, x)))];
     // Whoever and whatever is on their mind comes first.
     const here = first ? all.filter((x) => first.has(x)) : [], found = [...here, ...all.filter((x) => !here.includes(x))].slice(0, 8);
     const from = found.length > 1 && here.length === 0 ? dice.int(0, Math.min(2, found.length - 1), 'role', me, kind.id, role, String(month)) : 0;
@@ -180,6 +182,6 @@ export function bind(kind: Pick<AffairKind, 'id' | 'who' | 'wish' | 'ways'>, me:
   // Roles that only a way needs. If one finds nobody, that way is not open.
   const extra = new Set(kind.ways.flatMap((w) => [roleIn(w.to), roleIn(w.about), ...rolesOf(w.needs)]).filter((x) => x !== null));
   for (const x of [...extra]) for (const y of LEANS[x] ?? []) extra.add(y);
-  for (const role of ORDER) if (extra.has(role) && !roles[role]) { const found = start[role] ?? (FIND[role] as Find)(me, roles, l, kind).find((x) => !!x && x !== me); if (found) roles[role] = found; }
+  for (const role of ORDER) if (extra.has(role) && !roles[role]) { const found = start[role] ?? (FIND[role] as Find)(me, roles, l, kind).find((x) => !!x && x !== me && lives(role, x)); if (found) roles[role] = found; }
   return roles;
 }

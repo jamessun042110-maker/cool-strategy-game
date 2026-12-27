@@ -77,19 +77,22 @@ export function birth(me: PersonId, c: C, o: Out, how: How = {}): Affair | null 
   /** The same trouble in one house after the other tires. Each time it was seen within a year makes it rarer. */
   const seen = (kind: string) => (count.get(kind) ?? 0) + (c.mine.ended ?? []).filter((e) => e.kind === kind && e.at > now - YEAR).length;
   const look: Look = { s: c.s, ask: c.ask, since: now - YEAR, memo: new Map() };
-  const found: { kind: AffairKind; roles: Roles; wish: Goal; odds: number }[] = [];
+  const found: { kind: AffairKind; roles: Roles; wish: Goal; odds: number; fits: boolean }[] = [];
   const season = seasonOf(now), by = how.since ? c.s.facts[how.since]?.by : null;
   const start: Roles = { ...(how.since ? { 'f:$since': how.since } : {}), ...(by && by !== me ? { 'p:$foe': by } : {}) };
   for (const kind of c.content.affairs) {
+    const own = !(kind.wish as Goal | null);
+    // What they want for themselves and none of the other kinds can bring them. It is a different thing for everybody, so it may be there more often.
+    if (own && found.some((x) => x.fits)) continue;
     if (kind.season && !kind.season.includes(season)) continue;
-    if ((count.get(kind.id) ?? 0) >= c.tune('affairs.of-one-kind')) continue;
-    if (c.mine.ended?.some((e) => e.kind === kind.id && e.of === me && e.at > now - YEAR) || all.some((a) => a.kind === kind.id && a.of === me)) continue;
+    if (!own && (count.get(kind.id) ?? 0) >= c.tune('affairs.of-one-kind')) continue;
+    if ((!own && c.mine.ended?.some((e) => e.kind === kind.id && e.of === me && e.at > now - YEAR)) || all.some((a) => a.kind === kind.id && a.of === me)) continue;
     const roles = bind(kind, me, start, look, c.dice, how.parties);
-    const wish = roles && putGoal(kind.wish, roles);
+    const wish = roles && (own ? (c.s.slices.mind.cards[me]?.want ?? null) : putGoal(kind.wish, roles));
     if (!roles || !wish || isTrue(wish, { ...look, since: now }) || (how.only && !alike(wish, how.only))) continue;
     if (how.heard && !Object.entries(roles).some(([role, x]) => x && x !== me && role !== 'w:$mine' && role !== 'p:$leader' && role !== 'l:$seat' && how.parties?.has(x))) continue;
-    const odds = Math.floor((scoreOf(wish, me, roles, c) * kind.weight * 12) / (1 + seen(kind.id)));
-    if (odds > 0) found.push({ kind, roles, wish, odds });
+    const score = scoreOf(wish, me, roles, c), odds = Math.floor((score * kind.weight * 12) / (1 + (own ? 0 : seen(kind.id))));
+    if (odds > 0) found.push({ kind, roles, wish, odds, fits: score === c.tune('affairs.fits') });
   }
   let left = found.length > 0 ? c.dice.int(0, found.reduce((n, x) => n + x.odds, 0) - 1, 'begins', me, String(now), String(how.dealt ?? 0)) : 0;
   const drawn = found.find((x) => (left -= x.odds) < 0);
