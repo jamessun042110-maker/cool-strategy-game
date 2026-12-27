@@ -19,7 +19,9 @@ const does = (h: Heard) => h.things.map((s) => s.make.does);
 /** What is heard when one View follows another. */
 const then = (a: View, b: View, running = false): Heard => { const l = listener(); l.next(a, false, 0); return l.next(b, running, 30); };
 const calm = (v: View, more: Partial<View> = {}): View => ({ ...v, scene: { kind: 'map' }, woken: null, pause: null, captive: null, ...more });
-const without = (v: View, ...ids: PersonId[]): View => ({ ...v, table: v.table.map((f) => (f && ids.includes(f.id) ? null : f)) });
+const away = (v: View, ...ids: PersonId[]): View => ({ ...v, table: v.table.map((f) => (f && ids.includes(f.id) ? null : f)) });
+/** Nobody can say any more where they are. */
+const without = (v: View, ...ids: PersonId[]): View => ({ ...away(v, ...ids), people: v.people.map((p) => (ids.includes(p.who.id) ? { ...p, at: null } : p)) });
 const lost = (v: View, ids: PlaceId[], to: string | null = 'w:other'): View => ({ ...v, places: v.places.map((p) => (ids.includes(p.id) ? { ...p, whose: { ...p.whose, value: to as never, asOf: v.now } } : p)) });
 
 describe('every View we have', () => {
@@ -125,6 +127,21 @@ describe('somebody goes', () => {
     expect(does(h)).toEqual(['cut']);
     expect(h.wake).toBe('going');
   });
+  it('whoever only rides out is not gone, and whoever dies on that road is, when the news arrives', () => {
+    const l = listener();
+    l.next(v, false, 0);
+    expect(does(l.next(away(v, who), false, 9))).toEqual([]);
+    expect(l.next(v, false, 19)).toMatchObject({ things: [], wake: null });
+    l.next(away(v, who), false, 29);
+    expect(does(l.next(without(v, who), false, 39))).toEqual(['cut']);
+    expect(does(l.next(without(v, who), false, 49))).toEqual([]);
+  });
+  it('whoever loses their post leaves, too', () => {
+    const post = (p: string | null): View => ({ ...away(v, who), people: v.people.map((x) => (x.who.id === who ? { ...x, post: p } : x)) });
+    expect(does(then(v, post(null)))).toEqual(['cut']);
+    expect(does(then(v, post('keeps the stores')))).toEqual([]);
+  });
+  it('a whole table that is not there is another place, and no massacre', () => expect(does(then(v, { ...v, people: [], table: v.table.map(() => null) }))).toEqual([]));
   it('whoever only takes another stool is not gone', () => {
     const h = then(v, { ...v, table: [...v.table].reverse() });
     expect(does(h)).toEqual([]);
@@ -149,7 +166,12 @@ describe('somebody goes', () => {
     expect(h.things).toEqual([]);
     expect(h.wake).toBeNull();
   });
-  it('a stool that is filled wakes the music', () => expect(then(without(v, who), v).wake).toBe('coming'));
+  it('a stool that is filled wakes the music', () => {
+    const l = listener(), guest: Face = { ...supper.table[0]!, id: 'p:new' };
+    l.next(v, false, 0);
+    expect(l.next({ ...v, table: v.table.map((f) => f ?? guest) }, false, 9).wake).toBe('coming');
+    expect(l.next(v, false, 19).wake).not.toBe('coming');
+  });
 });
 
 describe('thread', () => {

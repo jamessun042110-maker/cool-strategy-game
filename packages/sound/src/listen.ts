@@ -46,6 +46,8 @@ export interface Listener {
 
 export function listener(before?: unknown): Listener {
   let { reign, brings, gone } = whole(before);
+  /** Who has sat at the table since the page was opened. */
+  const sat = new Set<PersonId>(Object.keys(brings) as PersonId[]);
   let last: View | null = null, cloth: View | null = null, door = 0, needle = 0, after: { from: Minute; seats: (PersonId | null)[] } | null = null;
 
   function next(v: View | null, running: boolean, clock: number): Heard {
@@ -56,13 +58,13 @@ export function listener(before?: unknown): Listener {
     if (was === null) cloth = after = null;
     // Another reign has other people, even if some have the same names.
     const tag = `${v.me.seed}/${v.look.root}`;
-    if (tag !== reign) { reign = tag; brings = {}; gone = {}; }
+    if (tag !== reign) { reign = tag; brings = {}; gone = {}; sat.clear(); }
     out.piece = { key: tag, look: { root: 110 + ((((v.look.root - 110) % 38) + 38) % 38), scale: v.look.scale >= 0 && v.look.scale <= 2 ? v.look.scale : 0 } };
     deal(v);
     const quiet = isDark(v) || v.scene.kind === 'field' || v.scene.kind === 'muster';
     if (isDark(v) && !(was && isDark(was))) out.things.push({ at: 0.4, make: { does: 'hammering', key: `${v.me.seed}/hammering` }, gain: db(LOUD.hammering), pan: DOOR, where: 'door' });
     if (was && !quiet) comeIn(v, was, clock, out);
-    if (was) stools(v, was, out);
+    if (was) stools(v, was, out); else for (const f of v.table) if (f) sat.add(f.id);
     needles(v, was, running, clock, out);
     if (v.scene.kind === 'end') deeds(v, was, out);
     if (v.scene.kind === 'muster') muster(v, was, out);
@@ -100,20 +102,28 @@ export function listener(before?: unknown): Listener {
     for (const f of come.slice(CROWD)) out.waits[f.id] = at + COMES - NEXT;
   }
 
+  /**
+   * An empty stool does not yet mean that somebody is gone: they may be on the road. Gone is whoever is nowhere any more (`at` is null), or
+   * has lost the post they had. That may be heard long after they last sat here, and it is heard once.
+   */
   function stools(v: View, was: View, out: Heard): void {
     if (v.scene.kind === 'end') return;
-    const now = new Set(v.table.map((f) => f?.id)), then = new Set(was.table.map((f) => f?.id));
-    const left = was.table.filter((f) => f !== null && !now.has(f.id)).map((f) => f!.id);
-    for (const f of v.table) if (f) delete gone[f.id];
-    if (v.table.some((f) => f && !then.has(f.id))) out.wake = 'coming';
-    // A whole table that is not there any more is not a death. It is another place.
-    if (left.length > 0 && (now.size > 1 || left.length === 1)) {
+    const seats = v.table.flatMap((f) => f?.id ?? []), known = new Map(v.people.map((p) => [p.who.id, p])), then = new Map(was.people.map((p) => [p.who.id, p]));
+    const left = (Object.keys(brings) as PersonId[]).filter((id) => {
+      if (id in gone || seats.includes(id)) return false;
+      const p = known.get(id), before = then.get(id);
+      return p ? p.at === null || (p.post === null && before !== undefined && before.post !== null) : was.table.some((f) => f?.id === id);
+    });
+    if (seats.some((id) => id in gone || !sat.has(id))) out.wake = 'coming';
+    for (const id of seats) { delete gone[id]; sat.add(id); }
+    // Three at once are no deaths. It is another place, where nobody knows them.
+    if (left.length > 0 && left.length < 3) {
       for (const id of left) gone[id] = v.now;
       // Whoever brings the news comes in first.
       out.things.push(one({ does: 'cut', key: `${left[0]!}/gone` }, Math.max(0.25, ...Object.values(out.waits).map((s) => s + 0.7)), LOUD.cut, 0, 'table'));
       out.wake = 'going';
     }
-    for (const id of Object.keys(gone) as PersonId[]) if (v.now - gone[id]! >= YEAR) { out.remember.push(id); delete gone[id]; }
+    for (const id of Object.keys(gone) as PersonId[]) if (v.now - gone[id]! >= YEAR && id in brings) { out.remember.push(id); delete brings[id]; }
   }
 
   /** While somebody speaks, the needle rests. What has changed meanwhile is heard when the map lies open again. */
