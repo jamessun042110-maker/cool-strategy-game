@@ -7,7 +7,7 @@ import { alive, alone, breach, type Custom, type Does, dueAt, HOUR, hurtBy, isQu
 
 const ID = 'eaten-here', LOSSES = new Set<Goal['that']>(['loses', 'dies', 'is-shamed']);
 function eaten(who: PersonId, s: S): Fact | null {
-  for (const f of between(who, leaderOf(s), s)) { if (s.slices.time.now - f.at > YEAR) return null; if (eveningOf(who, leaderOf(s), f)) return f; }
+  for (const f of between(who, leaderOf(s), s)) { if (s.slices.time.now - f.at > YEAR) return null; if (eveningOf(who, leaderOf(s), f, s)) return f; }
   return null;
 }
 /** A deed of their own that is aimed at the leader, or anything they keep quiet about because it serves them. */
@@ -34,7 +34,7 @@ export const eatenHere: Custom = {
   takes: (_k, who, f, s) => (f.kind === 'asked' && mayAsk(who, f.act, s) && alone(f.act, who) ? { ...f, charges: [] } : null),
   news(_k, who, f, s): Does | null {
     const you = leaderOf(s), act = f.act, all = s.slices.mind.silences[who] ?? [];
-    if (f.kind === 'met' && f.by === you && eveningOf(who, you, f)) return { ...nothing(), facts: tells(ID, who, [f.id], s) };
+    if (f.kind === 'met' && f.by === you && eveningOf(who, you, f, s)) return { ...nothing(), facts: tells(ID, who, [f.id], s) };
     if (f.kind !== 'asked' || !mayAsk(who, act, s)) return null;
     const plans = all.filter((x) => x.rung > 1 && isPlan(who, x, s) && (act.about === who || concerns(s.facts[x.fact], act.about!)));
     if (alone(act, who)) return { ...nothing(), silences: plans.length > 0 ? [[who, all.map((x) => (plans.includes(x) && x.rung > 2 ? { ...x, rung: 2 } : x))]] : [], acts: wishes(who, act, s) };
