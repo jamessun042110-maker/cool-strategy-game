@@ -1,0 +1,64 @@
+/**
+ * What people talk about. Every deed that could have a picture is counted as the news of it goes round, because a list of what somebody has heard is cut
+ * short again. Twelve points and she sews it: one for each outsider who heard within sixty days (twelve at most), four for a word kept or broken, three for
+ * the first of its kind, two if somebody from the table is in it.
+ */
+import type { Fact, FactId, Heard, Int, PersonId } from '@holds/contracts';
+import { alive, DAY, isOfTheHouse, leaderOf, type C, type Told } from './look.ts';
+import { deedOf, isLoss, isTheirSide, type Deed } from './deeds.ts';
+
+export type Tune = (id: string) => Int;
+const talks = (c: C): Told[] => (c.mine.talk ??= []);
+export const talkOf = (id: FactId, c: C): Told | undefined => talks(c).find((t) => t.fact === id);
+
+/** Something has happened. If there is a picture for it, she keeps an ear open. */
+export function listen(f: Fact, c: C): void {
+  if (!isTheirSide(f, c.s) && deedOf(f, c.s)) talks(c).push({ fact: f.id, heard: 0, among: {} });
+}
+
+/** Somebody has heard of it. */
+export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
+  const t = talkOf(h.fact, c);
+  if (!t) return;
+  if (who === leaderOf(c.s)) t.open = true;
+  if (who === c.mine.sewer) { if (t.known?.how !== 'saw') t.known = h; return; }
+  const person = c.s.slices.court.people[who], f = c.s.facts[h.fact];
+  if (!person || !f || isOfTheHouse(who, c.s) || !alive(who, c.s)) return;
+  // First it was a guess, then somebody confirmed it: that is one person who has heard of it.
+  if ((c.s.slices.court.heard[who] ?? []).filter((x) => x.fact === h.fact).length > 1) return;
+  const [all, retold] = t.among[person.people] ?? [0, 0];
+  t.among[person.people] = [all + 1, retold + (h.how === 'saw' ? 0 : 1)];
+  if (h.at - f.at <= tune('chronicle.sew.window') * DAY) t.heard++;
+}
+
+/** How much a deed is talked about. */
+export function points(t: Told, f: Fact, d: Deed, c: C, tune: Tune): Int {
+  const leader = leaderOf(c.s), seats = c.s.slices.court.seats;
+  return Math.min(t.heard, 12) + (f.kind === 'vow.kept' || f.kind === 'vow.broken' ? tune('chronicle.sew.word') : 0)
+    + (c.mine.pictures.some((p) => p.shows === d.shows) ? 0 : tune('chronicle.sew.first'))
+    + (d.cast.some((p) => p === leader || seats.includes(p)) ? tune('chronicle.sew.table') : 0);
+}
+
+/** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice in a year, and a loss is told more often. */
+export interface Waiting { t: Told; f: Fact; d: Deed; points: Int; rather: Int }
+export function waiting(c: C, tune: Tune): Waiting[] {
+  const { now } = c.s.slices.time, year = 360 * DAY, all: Waiting[] = [];
+  for (const t of talks(c)) {
+    const f = c.s.facts[t.fact];
+    // She sews what she has heard herself. As long as the leader has not heard it, the hem would betray whoever keeps it back.
+    if (!f || !t.known || !(t.open || c.mine.end)) continue;
+    const d = deedOf(f, c.s, t.known.as);
+    if (!d) continue;
+    const got = points(t, f, d, c, tune), again = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < year).length;
+    all.push({ t, f, d, points: got, rather: got + (isLoss(d.shows) ? 2 : 0) + (d.cast.length > 0 ? 1 : 0) - 4 * again });
+  }
+  return all.sort((a, b) => b.rather - a.rather || a.f.at - b.f.at || (a.f.id < b.f.id ? -1 : 1));
+}
+
+/** After sixty days a deed either is one to be sewn or will never be. Of the rest only the best is kept, for a year in which nothing else happened. */
+export function forget(c: C, tune: Tune): void {
+  const { now } = c.s.slices.time, old = now - tune('chronicle.sew.window') * DAY, stale = now - 360 * DAY, enough = tune('chronicle.sew.points');
+  const all = waiting(c, tune), best = all.find((w) => w.points < enough)?.t;
+  const keep = new Set(all.filter((w) => w.points >= enough).map((w) => w.t));
+  c.mine.talk = talks(c).filter((t) => { const f = c.s.facts[t.fact]; return f && f.at >= stale && (f.at >= old || keep.has(t) || t === best); });
+}

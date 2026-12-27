@@ -1,0 +1,4 @@
+[
+  {"key":"caption.leader","text":"THE WARDEN","when":{},"slots":[]},
+  {"key":"back.deed","text":"{deed}.","when":{},"slots":["deed"]}
+]
