@@ -34,7 +34,7 @@ describe('A call', () => {
   it('brings a third of the hands of everybody who comes, and of your own town', () => {
     const r = gathered();
     expect(men(r.s)).toEqual({ 'b:guard-you': 60, 'b:levy-thin-acre': 70, 'b:levy-two-ovens': 140 });
-    expect(r.made('mustered')[0]!.who).toEqual([ACRE, GUARD]);
+    expect(r.made('mustered')[0]!.who).toEqual([GUARD, ACRE]);
   });
   it('ends, and everybody is at home again', () => {
     const r = gathered();
