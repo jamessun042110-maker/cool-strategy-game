@@ -31,7 +31,7 @@ export const thereIn = (at: PlaceId, s: S): PersonId[] => {
 export const meetingOf = (who: PersonId, s: S): Meeting | null => (who === leaderOf(s) ? s.slices.affairs.meeting : null);
 export const isHeld = (d: Demand, s: S): boolean => s.slices.affairs.held.some((h) => h.news === d.id);
 /** What waits for the leader, as far as the leader knows. */
-export const openDemands = (s: S): Demand[] => s.slices.affairs.demands.filter((d) => d.state === 'open' && !isHeld(d, s));
+export const openDemands = (s: S): Demand[] => s.slices.affairs.demands.filter((d) => d.state === 'open' && d.told !== null && !isHeld(d, s));
 export const isOver = (s: S): boolean => s.slices.chronicle.end !== null;
 
 /** Whoever is held by somebody can still speak, write and wait. */
@@ -45,33 +45,42 @@ export const inField = (who: PersonId, s: S): boolean => s.slices.war.field?.sta
 /** Why, "do not" and "if" have to be explained. That takes longer than a line said in passing. */
 export const isBriefing = (a: Act): boolean => a.say !== null && (a.say.why !== null || a.say.doNot !== null || a.say.ifThen !== null);
 
-/** Whatever waits for the leader or has a date by their own word. An act about one of these never costs a week. */
-export interface Pressing { about: Set<Ref>; people: Set<PersonId>; spots: Set<PlaceId>; promised: Set<Ref>; toWhom: Set<PersonId> }
+/** Where the leader's post is. Only there does an act of a watch take a week. */
+export const homeOf = (who: PersonId, s: S): PlaceId | null => headOf(who, s)?.seat ?? s.slices.court.people[who]?.home ?? null;
+
+/**
+ * What waits for the leader, and what the leader gave a dated word for because somebody asked. An act about one of these never costs a week and is
+ * never blocked. `heard`: demands whose people the leader has met, and which can still be answered.
+ */
+export interface Pressing { about: Set<Ref>; people: Set<PersonId>; spots: Set<PlaceId>; heard: Set<Ref>; kept: Set<Ref>; toWhom: Set<PersonId> }
 /** Worked out once for a whole View, and only if somebody asks. */
 export function pressing(s: S): () => Pressing {
   let found: Pressing | null = null;
   return () => {
     if (found) return found;
-    found = { about: new Set(), people: new Set(), spots: new Set(), promised: new Set(), toWhom: new Set() };
+    found = { about: new Set(), people: new Set(), spots: new Set(), heard: new Set(), kept: new Set(), toWhom: new Set() };
+    const { now } = s.slices.time, { vows } = s.slices.court, me = leaderOf(s);
     for (const d of openDemands(s)) {
       found.about.add(d.id).add(d.about);
       if (d.who !== null) found.people.add(d.who);
       if (d.at !== null && d.at.includes('/')) found.spots.add(d.at);
     }
-    const { vows } = s.slices.court, me = leaderOf(s);
+    for (const d of s.slices.affairs.demands) if (d.state === 'went' && d.closes > now) { found.heard.add(d.id).add(d.about); if (d.who !== null) found.heard.add(d.who); }
     for (const id in vows) {
       const v = vows[id as keyof typeof vows]!;
-      if (v.state !== 'open' || v.due === null || v.by !== me) continue;
-      if (v.words.about !== null) found.promised.add(v.words.about);
+      if (v.state !== 'open' || v.due === null || v.by !== me || v.asked === undefined) continue;
+      // A visit that was all they were promised is a visit like any other.
+      if (v.words.give.length > 0 && v.words.give.every((g) => g.that === 'comes')) continue;
+      if (v.words.about !== null) found.kept.add(v.words.about);
       for (const p of v.to) found.toWhom.add(p);
     }
     return found;
   };
 }
-/** Whether it answers something that waits, or keeps a word that has a date. */
+/** Whether it answers something that waits, or keeps a word that has a date and was asked for. */
 export function presses(to: readonly PersonId[], about: readonly Ref[], at: PlaceId, verb: Act['verb'], now: Pressing): boolean {
-  if (now.spots.has(at) || about.some((x) => now.about.has(x)) || to.some((x) => now.people.has(x))) return true;
-  // A visit or a ride alone keeps no word.
-  return verb !== 'see' && verb !== 'go' && (about.some((x) => now.promised.has(x)) || to.some((x) => now.toWhom.has(x)));
+  if (now.spots.has(at) || about.some((x) => now.about.has(x) || now.kept.has(x)) || to.some((x) => now.people.has(x) || now.toWhom.has(x))) return true;
+  // To see somebody again whom you have met is a visit. What you then do for them is the answer.
+  return verb !== 'see' && (about.some((x) => now.heard.has(x)) || to.some((x) => now.heard.has(x)));
 }
 export const isToday = (at: Minute, now: Minute): boolean => Math.floor(at / DAY) === Math.floor(now / DAY);
