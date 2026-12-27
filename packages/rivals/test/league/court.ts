@@ -113,7 +113,10 @@ function words(who: PersonId, c: C): Form[] {
       ...blank, verb: 'offer', venue, to: people, about, aims: ['take', 'guard'], parts: ['aim', 'about', 'by', 'means', 'why'],
       means: { stock: {}, bands: [], people: [who, ...heads.map((w) => w.head!)] },
       goals: {
-        give: [...people.flatMap((p) => places.map((x) => goal('gets', p, x))), ...to.map((w) => goal('stays', who, w.id))],
+        give: [
+          ...people.flatMap((p) => places.map((x) => goal('gets', p, x))), ...to.map((w) => goal('stays', who, w.id)),
+          ...to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['silver', 'grain'] as const).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: s.slices.land.places[me.seat]?.stock[g] ?? 0 })))),
+        ],
         want: [...people.map((p) => goal('stays', p, me.id)), ...open.flatMap((v) => people.filter((p) => v.by === p || v.to.includes(p)).map((p) => goal('breaks', p, v.id)))],
       },
     }, { ...blank, verb: 'refuse', venue, to: people, about });
