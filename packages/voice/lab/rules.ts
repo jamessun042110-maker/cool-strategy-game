@@ -19,6 +19,8 @@ const reasonSlots = (kind: string | undefined): string[] => (kind ? [...(OWN[kin
 export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | null {
   const [family = '', second = ''] = key.split('.');
   if (/^(?:phrase|deed|thing|kin|work|post|people|month)$/.test(family)) return ['*'];
+  if (/^because\.(?:nerve\.[a-z-]+|they-held|too-few|no-bread|terms|yielded|freedom|siege|store-empty|not-short|no-way|tenth-full|tenth-short|paid-already|owes-nothing|chest-empty|nothing-to-build|already-there)$/.test(key)) return key.includes('.nerve.') ? [] : [...ALWAYS, ...FACT];
+  if (key === 'because.kept-word.own') return [...ALWAYS, ...FACT];
   if (family === 'because' && REASONS.includes(second) && /^because\.[a-z-]+(?:\.[FSERITPL][1-8]?)?$/.test(key)) return [...ALWAYS, ...ASKED, ...reasonSlots(second)];
   if (family === 'answer' && /^answer\.(?:as-you-would|own-way|usual|asks-for|stalls|refuses|leaves)(?:\.[a-z-]+)?$/.test(key))
     return [...ALWAYS, ...ASKED, ...reasonSlots(when.reason), ...(key.endsWith('.ask') ? FACT : []), ...(second === 'asks-for' || second === 'refuses' ? ['ask'] : [])];
@@ -29,9 +31,9 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (/^sentence\.(?:[FSERITPL][1-8]?\.)?(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^bent\.part\.(?:aim|who|where|what|means|day|do-not)$/.test(key)) return [...ALWAYS, ...ASKED, 'is', ...(key.endsWith('do-not') ? [] : ['was'])];
   if (/^done\.gap\.(?:aim|who|where|what|means|do-not)$/.test(key)) return [...ALWAYS, ...ASKED, 'is'];
-  if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
+  if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED, ...(key === 'say.tell.ban' ? ['ban'] : key === 'say.tell.done' ? ['did'] : [])];
   if (/^tail\.[FSERITPL]$/.test(key) || /^room\.(?:heat|closure|hearing)\.(?:high|low)$/.test(key)) return ALWAYS;
-  if (/^(?:sign|door|night|blocked|demand|omen|also|strip|standing|vow|margin|left|untold|post|field)\./.test(key)) return ['*'];
+  if (/^(?:sign|door|night|blocked|demand|omen|also|strip|standing|vow|margin|left|untold|post|field|stays|begun)\./.test(key)) return ['*'];
   if (/^can\.[a-z]+\.(?:low|fair|high)$/.test(key)) return [];
   if (/^(?:can-of|can-seen)\.[a-z]+\.(?:low|fair|high)$/.test(key) || /^knew\.(?:nobody|(?:hall|table|road)\.[DCNH]|letter\.[FSERITPL])$/.test(key)) return ['who', 'he', 'him', 'his'];
   if (/^custom\.follows-[a-z]+\.(?:plain|told)$/.test(key)) return [];
