@@ -110,7 +110,7 @@ export function when(who: PersonId, due: Minute, s: S, asked: Int = 0): { says: 
   const place = placeOf(c.type, 'T'), says = ((): Minute => {
     switch (place) {
       case 1: case 2: return due;
-      case 3: return Math.max(now + DAY, Math.floor((due + 5 * DAY) / (10 * DAY)) * 10 * DAY);
+      case 3: return skill >= 5 ? due : Math.max(now + DAY, Math.floor((due + 5 * DAY) / (10 * DAY)) * 10 * DAY);
       case 4: return left > 30 * DAY ? day(due - off(4)) : due;
       case 5: return cardOf(who, s).ownDate?.at === due || s.slices.time.bodies[who]?.doing?.act.say?.by === due ? due : day(due - off(10));
       case 6: {
