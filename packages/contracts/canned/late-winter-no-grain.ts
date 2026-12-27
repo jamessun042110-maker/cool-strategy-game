@@ -2,20 +2,20 @@
 import type { View } from '@holds/contracts';
 import { as, empty, form, onDate, pose } from './parts/say.ts';
 import { hem } from './parts/hem.ts';
-import { bannet, dorrem, harl, hesk, ilvane, leader, luzeme, marroc, names, nessit, oddoc, oslet, place, powers, realm, roads, teske, ulpet, vennick } from './parts/realm.ts';
+import { bannet, dorrem, tibbroc, hesk, ilvane, leader, luzeme, marroc, names, nessit, oddoc, oslet, place, powers, realm, roads, teske, ulpet, vennick } from './parts/realm.ts';
 
 const NOW = onDate(1, 12, 20, 10), NOON = onDate(1, 12, 20, 14), COUNTED = onDate(1, 12, 18, 9), RIDER = onDate(1, 12, 22, 14);
 const HOME = 'l:eel-weir';
 const { line, saw, told, counted, known } = realm(NOW);
 const tired = (who: typeof teske, p: Parameters<typeof pose>[0] = 'still') => as(who, pose(p, { tired: 1 }));
 const at = {
-  nessit: tired(nessit, 'nodding-fast'), teske: tired(teske, 'eyes-shut'), harl: tired(harl, 'jaw-set'), oddoc: tired(oddoc), bannet: tired(bannet, 'looking-down'),
+  nessit: tired(nessit, 'nodding-fast'), teske: tired(teske, 'eyes-shut'), tibbroc: tired(tibbroc, 'jaw-set'), oddoc: tired(oddoc), bannet: tired(bannet, 'looking-down'),
 };
 
 export const view = {
   ...empty(NOW, as(leader, pose('still', { tired: 1 })), HOME),
   myByNames: [line('p:hesk', 'Short Loaf', 'byname.short-loaf', { fact: 'f:sacks', at: onDate(1, 12, 11, 9) })],
-  table: [at.nessit, at.teske, at.harl, null, null, at.oddoc, at.bannet],
+  table: [at.nessit, at.teske, at.tibbroc, null, null, at.oddoc, at.bannet],
   door: [
     { who: as(ulpet, pose('still')), since: NOW - 180 },
     { who: { ...hesk, name: 'a carter' }, since: NOW - 40 },
@@ -23,7 +23,7 @@ export const view = {
   people: [
     known(at.nessit, saw(HOME), 'keeps the door'),
     known(at.teske, saw(`${HOME}/granary`, COUNTED), 'keeps the stores', [line('p:nessit', 'She sleeps in the granary now.', 'heard.teske', { at: NOW - 1440 })]),
-    known(at.harl, saw(HOME), 'leads the guard'),
+    known(at.tibbroc, saw(HOME), 'leads the guard'),
     known(at.oddoc, saw(HOME), 'keeps the boats'),
     known(at.bannet, saw(HOME), 'keeps the shrine'),
     known(ilvane, told('p:hesk', 'l:cold-kitchen', NOW - 3 * 1440), 'heals'),
@@ -36,7 +36,7 @@ export const view = {
     known(marroc, told('p:nessit', 'l:long-table', NOW - 12 * 1440), 'rules Long Table'),
   ],
   strip: [
-    { at: onDate(1, 12, 21, 18), label: line('p:harl', 'Two months without silver. On the 21st they stand in the yard and ask.', 'strip.unpaid'), sure: 'told' },
+    { at: onDate(1, 12, 21, 18), label: line('p:tibbroc', 'Two months without silver. On the 21st they stand in the yard and ask.', 'strip.unpaid'), sure: 'told' },
     { at: RIDER, label: line('p:nessit', 'The first of the four is back, if the ford is open.', 'strip.rider'), sure: 'guessed' },
     { at: onDate(1, 12, 23, 6), label: line('p:oddoc', "She'll hold the ninety sacks for you till the 23rd.", 'strip.corner'), sure: 'told' },
     { at: onDate(1, 12, 28, 18), label: line('p:nessit', "Marroc's carts come for his tenth.", 'strip.tenth'), sure: 'told' },
@@ -45,8 +45,8 @@ export const view = {
   matters: [
     {
       about: 'f:unpaid', at: `${HOME}/gate`,
-      line: line('p:harl', 'Eleven of mine have a cousin in the guard at Long Table. They get paid there.', 'matter.unpaid', { fact: 'f:unpaid' }),
-      due: told('p:harl', onDate(1, 12, 21, 18)), nearest: 'p:dorrem',
+      line: line('p:tibbroc', 'Eleven of mine have a cousin in the guard at Long Table. They get paid there.', 'matter.unpaid', { fact: 'f:unpaid' }),
+      due: told('p:tibbroc', onDate(1, 12, 21, 18)), nearest: 'p:dorrem',
     },
     {
       about: 'f:corner', at: 'l:ash-landing',
@@ -124,15 +124,15 @@ export const view = {
   ],
   can: [
     form('see', HOME, 'hall', ['p:ulpet', 'p:hesk'], NOON - NOW, { about: ['f:lane', 'f:pot'], upTo: 2 }),
-    form('see', HOME, 'table', ['p:nessit', 'p:teske', 'p:harl', 'p:oddoc', 'p:bannet'], NOON - NOW, { upTo: 5 }),
+    form('see', HOME, 'table', ['p:nessit', 'p:teske', 'p:tibbroc', 'p:oddoc', 'p:bannet'], NOON - NOW, { upTo: 5 }),
     form('see', `${HOME}/lower-lane`, 'hall', ['p:bannet'], NOON - NOW, { about: ['f:lane'] }),
-    form('go', 'l:cold-kitchen', 'road', [], 1440, { about: ['f:pot'], also: [line('p:harl', 'Then you are not here on the 21st when they stand in the yard.', 'also.away')] }),
+    form('go', 'l:cold-kitchen', 'road', [], 1440, { about: ['f:pot'], also: [line('p:tibbroc', 'Then you are not here on the 21st when they stand in the yard.', 'also.away')] }),
     form('go', 'l:ash-landing', 'road', [], 1440, { about: ['f:corner'] }),
-    form('share', HOME, 'hall', ['p:ulpet', 'p:harl', 'p:bannet'], NOON - NOW, {
+    form('share', HOME, 'hall', ['p:ulpet', 'p:tibbroc', 'p:bannet'], NOON - NOW, {
       upTo: 3, about: ['l:eel-weir/lower-lane', 'b:guard'], means: { stock: { grain: 22, silver: 9 }, bands: [], people: [] },
       goals: { give: [{ that: 'gets', who: 'l:eel-weir/lower-lane', what: 's:grain', n: 22 }, { that: 'gets', who: 'b:guard', what: 's:silver', n: 9 }] },
     }),
-    form('order', HOME, 'table', ['p:oddoc', 'p:teske', 'p:harl', 'p:nessit'], 0, {
+    form('order', HOME, 'table', ['p:oddoc', 'p:teske', 'p:tibbroc', 'p:nessit'], 0, {
       about: ['l:ash-landing', 'l:thin-acre', 'l:cold-kitchen', 'f:tenth', 's:grain'], aims: ['bring', 'collect', 'feed', 'win-over', 'find-out', 'raid', 'decide-yourself'],
       parts: ['aim', 'about', 'at', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why'], full: NOON - NOW,
       nots: [{ aim: 'promise', about: null }, { aim: 'spend', about: 's:silver' }], means: { stock: { grain: 22, silver: 9, hands: 40 }, bands: ['b:guard'], people: ['p:hesk'] },
@@ -143,8 +143,8 @@ export const view = {
       goals: { give: [{ that: 'gets', who: 'p:luzeme', what: 's:silver', n: 9 }], want: [{ that: 'gets', who: HOME, what: 's:grain', n: 90 }] },
       blocked: line('p:nessit', 'All four riders are out. One is back on the 22nd.', 'blocked.no-rider', { at: RIDER }),
     }),
-    form('show', HOME, 'hall', ['p:nessit', 'p:teske', 'p:harl', 'p:oddoc', 'p:bannet'], 5, {
-      upTo: 5, about: ['p:oddoc', 'p:harl'], aims: ['bring', 'collect', 'raid'], parts: ['aim', 'about', 'means', 'doNot'], full: 5, nots: [{ aim: 'promise', about: null }],
+    form('show', HOME, 'hall', ['p:nessit', 'p:teske', 'p:tibbroc', 'p:oddoc', 'p:bannet'], 5, {
+      upTo: 5, about: ['p:oddoc', 'p:tibbroc'], aims: ['bring', 'collect', 'raid'], parts: ['aim', 'about', 'means', 'doNot'], full: 5, nots: [{ aim: 'promise', about: null }],
       means: { stock: { silver: 9 }, bands: ['b:guard'], people: [] },
     }),
     form('call', HOME, 'hall', [], NOON - NOW, { blocked: line('p:dorrem', 'Nobody marches before the first hay. You could ask, and hear it from forty people.', 'blocked.first-hay') }),

@@ -68,6 +68,14 @@ describe('an act', () => {
     const f = r.made('said').at(-1)!;
     expect(f.act!.before).toEqual(r.form('tell', (x) => x.venue === 'table').seenBy);
   });
+  it('that was interrupted goes on if the same words are said again', () => {
+    const r = new Reign(k), share = { ...anyWait, verb: 'share' as const, to: ['p:steward' as const] };
+    r.s.slices.time.bodies[YOU]!.paused = { act: { ...share, before: ['p:priest'] }, left: 70 };
+    const at = r.now;
+    r.play(share);
+    expect(r.now).toBe(at + 70);
+    expect(r.acts.at(-1)!.before).toEqual(['p:priest']);
+  });
   it('costs what its form says', () => {
     for (const [verb, venue] of [['ask', 'table'], ['tell', 'table'], ['share', 'hall'], ['swear', 'hall']] as const) {
       const r = new Reign(k);

@@ -8,7 +8,7 @@ type C = Ctx<'court'>;
 type Made = NewFact<Emits['court']>;
 /** Four people keep your house, and the captain of the guard lives there too. */
 const HOUSE: [id: PersonId, job: string][] = [['p:doorkeeper', 'doorkeeper'], ['p:steward', 'steward'], ['p:boatmaster', 'factor'], ['p:priest', 'priest']];
-const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Harl', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Keth', 'Sunnet', 'Yessa'];
+const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Tibbroc', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Kolmet', 'Sunnet', 'Yessa'];
 const RIDERS = 4, KEPT = 60;
 /** What people talk about, wherever it comes from. Everything else is known to those who were there. */
 const TALK: readonly FactKind[] = [
@@ -17,7 +17,8 @@ const TALK: readonly FactKind[] = [
 ];
 /** The doorkeeper brings these to the leader, with the news they are about. */
 const FROM_THE_DOOR: readonly FactKind[] = ['wake', 'met', 'told', 'told-late'];
-const ANSWERED: readonly Act['verb'][] = ['order', 'ask', 'offer'];
+const ANSWERED: readonly Act['verb'][] = ['order', 'ask', 'offer', 'appoint'];
+const OTHER_SIDE = { parent: 'child', child: 'parent', sibling: 'sibling', spouse: 'spouse', foster: 'foster' } as const;
 const ALL_AIMS: readonly Aim[] = [
   'hold', 'open', 'guard', 'find-out', 'count', 'bring', 'feed', 'collect', 'spend', 'build', 'win-over', 'settle', 'govern', 'send-word', 'take', 'raid', 'burn', 'chase',
   'escort', 'cross', 'come-back', 'leave', 'wake-me', 'keep-from-me', 'decide-yourself',
@@ -49,7 +50,8 @@ export const court: Make<'court'> = () => {
         };
         make(me, seat, people);
         for (const [id] of HOUSE) make(id, seat, people);
-        for (const x of [...cast].sort((a, b) => Number(b.at === seat) - Number(a.at === seat))) if (x.id !== me) make(x.id, x.at, x.people, x.kinOf ? [{ who: x.kinOf.who, as: x.kinOf.as }] : []);
+        for (const x of [...cast].sort((a, b) => Number(b.at === seat) - Number(a.at === seat))) if (x.id !== me) make(x.id, x.at, x.people, x.kinOf ? [{ who: x.kinOf.who, as: OTHER_SIDE[x.kinOf.as] }] : []);
+        for (const x of cast) if (x.kinOf) c.mine.people[x.kinOf.who]?.kin.push({ who: x.id, as: x.kinOf.as });
         const captain = cast.find((x) => x.as === 'captain' && x.at === seat)?.id;
         for (const [who, job] of [...HOUSE, ...(captain ? [[captain, 'watch_captain'] as const] : [])]) {
           const id: PostId = `j:${job}@${seat}`;
@@ -134,6 +136,8 @@ export const court: Make<'court'> = () => {
         for (const h of c.mine.heard[who] ?? []) names[h.fact] = text(`tell.${c.s.facts[h.fact]?.kind ?? 'old'}`);
         for (let i = 1; i <= 7; i++) names[`j:seat-${i}`] = text(`post.seat-${i}`);
         for (const stock of ['s:grain', 's:silver', 's:hands'] as const) names[stock] = text(`phrase.name.${stock}`);
+        if (c.s.slices.war.field) for (const part of ['x:left', 'x:middle', 'x:right', 'x:reserve'] as const) names[part] = text(`phrase.name.${part}`);
+        for (const x of Object.values(c.s.slices.affairs.open)) if (x.kind === 'undertaking') names[x.id] = text('phrase.undertaking');
         const out = (c.mine.riders[who] ?? []).filter((x) => x > now).sort((a, b) => a - b);
         return {
           me: face(who, who, 'hall', c.s),
@@ -191,24 +195,27 @@ function word(a: Act, to: PersonId[], c: C): Outcome<'court'> {
   const add = (f: Made): void => { out.facts.push(f); };
   switch (a.verb) {
     case 'ask': case 'offer': add({ ...common, kind: 'asked', data: null }); break;
+    case 'appoint': add({ ...common, kind: 'asked', data: null, charges: [] }); break;
     case 'order': add({ ...common, kind: 'order.given', data: null }); break;
     case 'show': add({ ...common, kind: 'shown', data: null }); break;
     case 'judge': add({ ...common, kind: 'judged', data: null }); break;
     case 'name': add({ ...common, kind: 'named', data: null }); break;
     case 'promise': case 'swear': case 'threaten': {
       let n = 1;
+      // Whoever was asked for it and gives their word within a season gives it because of that.
+      const asking = (c.s.about[one ?? a.by] ?? []).slice(-80).filter((x) => { const f = c.s.facts[x]; return f?.kind === 'asked' && f.by === one && f.who.includes(a.by) && f.at > now - 90 * DAY; }).at(-1);
       while (c.mine.vows[`v:${now}-${n}`]) n++;
       const id: VowId = `v:${now}-${n}`, until = a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
-      c.mine.vows[id] = { id, kind: a.verb === 'swear' ? 'oath' : a.verb === 'threaten' ? 'threat' : 'promise', by: a.by, to, words: a, heard: a.before, due: until, state: 'open' };
+      c.mine.vows[id] = { id, kind: a.verb === 'swear' ? 'oath' : a.verb === 'threaten' ? 'threat' : 'promise', by: a.by, to, words: a, heard: a.before, due: until, state: 'open', ...(asking ? { asked: asking } : {}) };
       if (until !== null) out.dues.push(due('court', 'vow.due', until, id));
-      add({ ...common, kind: 'vow.made', data: { vow: id } });
+      add({ ...common, kind: 'vow.made', data: { vow: id }, cause: [...new Set([...(asking ? [asking] : []), ...common.cause])] });
       break;
     }
-    case 'appoint': case 'dismiss': {
-      const post = c.mine.posts[a.about as PostId], face = a.venue !== 'letter';
+    case 'dismiss': {
+      const post = c.mine.posts[a.about as PostId];
       if (!post) break;
-      if (a.verb === 'appoint') { Object.assign(post, { who: one, since: now, givenBy: a.by, handedOver: face ? now : null } satisfies Partial<Post>); add({ ...common, kind: 'post.given', data: { post: post.id, faceToFace: face } }); }
-      else { Object.assign(post, { who: null, since: now } satisfies Partial<Post>); add({ ...common, kind: 'post.taken', data: { post: post.id, judged: null } }); }
+      Object.assign(post, { who: null, since: now } satisfies Partial<Post>);
+      add({ ...common, kind: 'post.taken', data: { post: post.id, judged: null } });
       doorIs(c);
       break;
     }
@@ -229,6 +236,13 @@ function answer(a: Act, who: PersonId, now: number, c: C): Outcome<'court'> {
     seenBy: [...new Set([who, ...room])],
   };
   const out: Outcome<'court'> = { ...nothing(c), facts: [fact], acts: goes && a.say ? c.ask.mind.fill(who, a.say, c.s, says).does.map((x) => ({ ...x, cause: asked.cause ?? [] })) : [], told: [] };
+  // A post is theirs once they have said yes to it.
+  const post = a.verb === 'appoint' && goes ? c.mine.posts[a.about as PostId] : undefined, face = a.venue !== 'letter';
+  if (post) {
+    Object.assign(post, { who, since: now, givenBy: a.by, handedOver: face ? now : null } satisfies Partial<Post>);
+    out.facts.push({ ...fact, kind: 'post.given', who: [who], by: a.by, act: a, data: { post: post.id, faceToFace: face }, charges: c.ask.mind.charge(a, c.s), cause: [0] });
+    doorIs(c);
+  }
   // Somebody asked about a thing says what they have heard of it.
   if (a.verb === 'ask' && a.about && heard) {
     const ids = (c.s.about[a.about] ?? []).filter((id) => id !== heard && !knows(a.by, id, c) && knows(who, id, c)).slice(-3);
