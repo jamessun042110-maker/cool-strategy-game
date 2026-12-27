@@ -11,7 +11,7 @@ import { AIM, charge, louder } from './charge.ts';
 import { couldGive, effects, flip, nearer, outcome } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { jobOf, relation } from '../between/contact.ts';
-import { jobOf as jobInHand, temptation } from './fill.ts';
+import { jobOf as jobInHand, over, temptation } from './fill.ts';
 import { beside, colleagues, rubs } from '../between/seasons.ts';
 import { after, moment } from './moments.ts';
 import { honours } from './read.ts';
@@ -220,7 +220,7 @@ function inHand(who: PersonId, s: S): boolean {
   for (let i = list.length - 1; i >= 0; i--) {
     const f = s.facts[list[i]!];
     if (!f || s.slices.time.now - f.at > 180 * DAY) return false;
-    if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by === who) return false;
+    if (over(f, who, s)) return false;
     if (f.kind === 'order.given' && f.who.includes(who)) return true;
   }
   return false;

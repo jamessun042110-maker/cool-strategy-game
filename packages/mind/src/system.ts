@@ -106,7 +106,8 @@ function take(k: Kit, who: PersonId, h: Heard, c: C, out: Out, late: boolean = f
     // Old news read late says what they think of somebody. It has long since stopped weighing on them.
     if (!late) settle(c, who, { ...r.inner, load: clamp(was + load, 0, 10) });
     keep(c, who, r.stance);
-    if (!late) c.mine.landed[who] = { fact: f.id, step: r.step, load: had + load };
+    // A sign seen in between is no word to them. What was said last still stands when they answer.
+    if (!late && f.kind !== 'sign') c.mine.landed[who] = { fact: f.id, step: r.step, load: had + load };
     const order = f.act && f.by ? f.cause.map((id) => c.s.facts[id]).find((x) => x?.kind === 'order.given' && x.by !== f.by && x.by !== who && x.who.includes(f.by!)) : undefined;
     if (order?.by && c.s.slices.court.heard[who]?.some((x) => x.fact === order.id)) keep(c, who, read(k, who, seen, c.s, !first, order.by).stance);
     if (!late) turning(who, f, c, out);
@@ -186,7 +187,7 @@ function sign(t: Trace, c: C): Made | null {
   return { kind: 'sign', at: now, where: here, by: null, who: [t.who], act: null, data: { line }, charges: [], cause: x ? [x.fact] : behind(t.who, null, c.s), seenBy: [you] };
 }
 /** One such thing in two weeks is as much as anybody notices about one person. */
-const noted = (who: PersonId, now: Int, s: S): boolean => (s.about[who] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.kind === 'sign' && now - f.at < 14 * DAY; });
+const noted = (who: PersonId, now: Int, s: S): boolean => (s.about[who] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.kind === 'sign' && (f.data as { line: string }).line.startsWith('sign.quiet.') && now - f.at < 14 * DAY; });
 const store = (c: C, who: PersonId, list: Slices['mind']['silences'][PersonId]): void => { if (list.length > 0) c.mine.silences[who] = list.slice(-6); else delete c.mine.silences[who]; };
 
 /** The type stops at its brake: one sharp push at whoever stands nearest, and then nothing more for anybody. */
