@@ -1,5 +1,6 @@
 /** Paints stitches. Every stitch lies in its own small shade and has a little light on it, so nobody hands in more than the stitch. */
 import { cut, type Shape, type Stitch } from './sew.ts';
+import type { Point } from './path.ts';
 import { shade } from './palette.ts';
 
 export type Canvas2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -74,6 +75,31 @@ function line(g: Canvas2D, s: Stitch, up: number): void {
     const size = Math.hypot(x2 - x1, y2 - y1) || 1, k = (2 * s.bend) / size;
     g.quadraticCurveTo((x1 + x2) / 2 - (y2 - y1) * k, (y1 + y2) / 2 + (x2 - x1) * k, x2, y2);
   } else g.lineTo(x2, y2);
+}
+
+/** A length of yarn that is not sewn down. */
+export function cord(g: Canvas2D, points: readonly Point[], w: number, thread: string): void {
+  const t = tones(thread);
+  for (const [off, wide, colour] of [[0, 1.15, t.dark], [w * 0.13, 0.86, thread]] as const) {
+    g.beginPath();
+    points.forEach(([x, y], i) => (i === 0 ? g.moveTo(x - off, y - off) : g.lineTo(x - off, y - off)));
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = w * wide;
+    g.strokeStyle = colour;
+    g.stroke();
+  }
+}
+/** The holes a needle has left, 1.1 px wide: dark, with a paler lip where the wool was pushed aside. */
+export function punch(g: Canvas2D, holes: readonly Point[], ground: string): void {
+  g.lineCap = 'round';
+  for (const [off, wide, colour] of [[0.5, 1.5, shade(ground, 62)], [0, 1.1, shade(ground, -230)]] as const) {
+    g.beginPath();
+    for (const [x, y] of holes) { g.moveTo(x + off, y + off); g.lineTo(x + off + 0.01, y + off); }
+    g.lineWidth = wide;
+    g.strokeStyle = colour;
+    g.stroke();
+  }
 }
 
 /** Dyed felt: a flat shape under the stitches. */

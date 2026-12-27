@@ -1,0 +1,150 @@
+/** The body and what is worn on it. A garment is a shell round the shoulders with folds in it. */
+import { palette, shade } from '@holds/cloth';
+import { STUFF, type HeadDesign, type Level } from './head.ts';
+import { form, type Form, type P3 } from './solid.ts';
+
+const bell = (d: number): number => Math.exp(-d * d);
+const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
+const step = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** What a form is sewn with. `dyes` run from dark to light, and `pick` says which of several is used where. */
+export interface Cloth {
+  dyes: string[][];
+  pick?: (u: number, v: number) => number;
+  /** Thread at its edge: against the table, and against what lies behind. */
+  rim: string;
+  dark: string;
+  long: number;
+  /** Width of a thread and distance to the next, as shares of the thread of the face. */
+  w: number;
+  gap: number;
+  /** Added to the light that falls on it, and how much light counts. */
+  lift: number;
+  depth: number;
+}
+export interface Part { form: Form; cloth: Cloth }
+export interface Seam { points: P3[]; w: number; thread: string }
+export interface Worn { parts: Part[]; seams: Seam[] }
+
+export const ladder = (hex: string, spread = 1): string[] => [-150, -95, -55, -20, 10, 45, 80].map((k) => shade(hex, Math.max(-100, Math.min(100, k * spread))));
+export const woven = (hexes: string[], more: Partial<Cloth> = {}): Cloth => ({
+  dyes: hexes.map((h) => ladder(h)), rim: shade(hexes[0]!, 55), dark: shade(hexes[0]!, -100), long: 15, w: 1.25, gap: 1.2, lift: 0, depth: 1, ...more,
+});
+
+const SHOULDERS: Level[] = [
+  [98, 38, 24, 42, 2], [110, 50, 28, 48, 2], [119, 74, 33, 52, 2.1], [129, 101, 40, 56, 2.2], [144, 118, 48, 58, 2.3], [172, 124, 57, 58, 2.4], [215, 121, 60, 56, 2.4], [270, 116, 60, 54, 2.4],
+];
+export interface Build { wide: number; slope: number; full: number; drop: number }
+
+export function shoulders(b: Build): (y: number) => Level {
+  return (y0) => {
+    const y = y0 - b.drop, n = SHOULDERS.length - 1;
+    let i = 0;
+    while (i < n - 1 && SHOULDERS[i + 1]![0] < y) i++;
+    const p = SHOULDERS[i]!, q = SHOULDERS[i + 1]!, t = Math.min(1.2, Math.max(0, (y - p[0]) / (q[0] - p[0]))), s = t * t * (3 - 2 * t) * 0.35 + t * 0.65;
+    const l = p.map((v, k) => mix(v, q[k]!, s)) as Level, out = step(108, 134, y);
+    return [y0, l[1] * mix(1, b.wide, out) - b.slope * bell((y - 126) / 11), l[2] * b.full, l[3], l[4]];
+  };
+}
+
+export interface ShellOptions { from: number; to: number; off: number; stuff: number; layer: number; folds?: (a: number, y: number) => number; keep?: Form['keep']; along?: [number, number]; cols?: number }
+export function shell(at: (y: number) => Level, o: ShellOptions): Form {
+  const cols = o.cols ?? 96, rows = 44;
+  return form(cols, rows, true, o.stuff, o.layer, (i, j) => {
+    const a = ((i / cols) * 2 - 1) * Math.PI, y = mix(o.from, o.to, j / (rows - 1)), l = at(y), k = o.off + (o.folds?.(a, y) ?? 0);
+    const s = Math.sin(a), c = Math.cos(a), sq = l[4], d = c > 0 ? l[2] : l[3];
+    const r = (Math.abs(s) ** sq + Math.abs(c) ** sq) ** (-1 / sq);
+    const x = (l[1] + k) * s * r;
+    return { p: [x, y - k * 0.35 * (1 - step(118, 150, y)), (d + k) * c * r - 18], along: o.along ?? [0, 1], u: c > 0 ? x : Math.sign(s) * 400, v: y };
+  }, o.keep);
+}
+
+export type Garment = 'tunic' | 'coat' | 'mantle' | 'cape' | 'layers' | 'apron';
+
+/** The skin of neck and chest. */
+export function chest(at: (y: number) => Level): Form {
+  return shell(at, { from: 98, to: 190, off: -1.5, stuff: STUFF.neck, layer: 5, cols: 48 });
+}
+
+export function dress(kind: Garment, at: (y: number) => Level, dyes: string[], d: HeadDesign, roll: () => number): Worn {
+  const worn: Worn = { parts: [], seams: [] }, ph = roll() * 6, [one, two, three] = [dyes[0]!, dyes[1] ?? dyes[0]!, dyes[2] ?? palette.bone];
+  void d;
+  const soft = (a: number, y: number): number => 1.5 * Math.sin(a * 11 + ph + y * 0.02) * step(125, 190, y);
+  const tunic = (neck: number, dye: string, layer = 8): void => {
+    const hem = (x: number): number => 113 + neck * Math.sqrt(Math.max(0, 1 - (x / 47) ** 2));
+    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 2, stuff: STUFF.cloth, layer, folds: soft, keep: (u, v) => Math.abs(u) > 300 || Math.abs(u) > 47 || v > hem(u) }), cloth: woven([dye]) });
+    for (const o of [0, 3.2]) worn.seams.push({ points: Array.from({ length: 31 }, (_, i) => { const x = -46 + (92 * i) / 30, y = hem(x) + 1.5 + o; return onShell(at, x, y, 3); }), w: 1, thread: o ? shade(two, -20) : shade(two, 40) });
+  };
+  if (kind === 'tunic' || kind === 'apron') {
+    tunic(14, one);
+    if (kind === 'apron') {
+      const bib = (x: number, y: number): boolean => Math.abs(x) < 47 + (y - 165) * 0.12 && y > 165;
+      worn.parts.push({ form: shell(at, { from: 150, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: (a, y) => 0.8 * Math.sin(a * 16 + ph) * step(170, 200, y), keep: bib }), cloth: woven([three]) });
+      for (const s of [-1, 1]) worn.seams.push({ points: Array.from({ length: 20 }, (_, i) => onShell(at, s * mix(45, 58, i / 19), mix(166, 116, i / 19), 5)), w: 2.6, thread: shade(three, -10) });
+    }
+  }
+  if (kind === 'coat') {
+    tunic(11, two, 8);
+    // Crossed in front, right over left, as we see it.
+    const lapel = (y: number): number => mix(-38, 30, step(112, 196, y));
+    const under = (y: number): number => mix(38, -34, step(112, 190, y));
+    const c = woven([one], { w: 1.35, gap: 1.25 });
+    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, v) => Math.abs(u) > 300 || (u > under(v) && u > -60) || u > 40 }), cloth: c });
+    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 8, stuff: STUFF.cloth, layer: 10, folds: soft, keep: (u, v) => u < lapel(v) && u > -300 || (u <= -300) }), cloth: c });
+    for (const o of [1.5, 5.5]) {
+      worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(108, 262, i / 33); return onShell(at, lapel(y) - o, y, 9.5); }), w: 1.3, thread: o > 2 ? two : shade(three, 10) });
+      worn.seams.push({ points: Array.from({ length: 20 }, (_, i) => { const y = mix(108, 160, i / 19); return onShell(at, under(y) + o, y, 6.5); }), w: 1.3, thread: o > 2 ? two : shade(three, 10) });
+    }
+  }
+  if (kind === 'mantle') {
+    tunic(13, two);
+    // Over one shoulder and across the chest.
+    const edge = (y: number): number => mix(66, -128, step(104, 236, y)), fold = (x: number, y: number): number => (x - edge(y)) * 0.62;
+    const f = (a: number, y: number): number => 2.6 * Math.sin((Math.sin(a) * 100 - edge(y)) * 0.13 + ph);
+    const stripes = woven([one, three], { pick: (u, v) => { const k = fold(u, v); return Math.abs(u) < 300 && ((k > 4 && k < 9) || (k > 13 && k < 15.5) || (k > 24 && k < 29)) ? 1 : 0; } });
+    worn.parts.push({ form: shell(at, { from: 100, to: 268, off: 8, stuff: STUFF.cloak, layer: 10, folds: f, along: [0.95, 0.75], keep: (u, v) => (Math.abs(u) > 300 ? u > 0 : u > edge(v)) }), cloth: stripes });
+    worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(106, 236, i / 33); return onShell(at, edge(y) + 1, y, 11); }), w: 1.5, thread: shade(three, 20) });
+  }
+  if (kind === 'cape' || kind === 'layers') {
+    tunic(12, kind === 'cape' ? two : one);
+    if (kind === 'layers') {
+      const v = (y: number): number => 12 + 26 * step(200, 118, y);
+      worn.parts.push({ form: shell(at, { from: 102, to: 268, off: 6, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, y) => Math.abs(u) > v(y) }), cloth: woven([two], { w: 1.5, gap: 1.35 }) });
+      for (const s of [-1, 1]) for (const o of [2, 7]) worn.seams.push({ points: Array.from({ length: 28 }, (_, i) => { const y = mix(110, 262, i / 27); return onShell(at, s * (v(y) + o), y, 8); }), w: o > 3 ? 1.1 : 2, thread: o > 3 ? shade(one, 30) : shade(three, -10) });
+    }
+  }
+  return worn;
+}
+
+/** A cloak over both shoulders, held by a pin. Whoever wears one was given it, or it is winter. */
+export function cloak(at: (y: number) => Level, dye: string, hem: string, roll: () => number): Worn {
+  const ph = roll() * 6, open = (y: number): [number, number] => [mix(-4, -62, step(128, 250, y)), mix(6, 46, step(128, 250, y))];
+  const f = (a: number, y: number): number => (2.8 * Math.sin(a * 10 + ph + y * 0.012) + 1.4 * Math.sin(a * 21 + ph)) * step(118, 170, y);
+  const keep = (u: number, v: number): boolean => { if (Math.abs(u) > 300) return true; const [l, r] = open(v); return v > 126 - 10 * (Math.abs(u) / 40) && (u < l || u > r) || Math.abs(u) > 42; };
+  const seams: Seam[] = [];
+  for (const k of [0, 1] as const) seams.push({ points: Array.from({ length: 30 }, (_, i) => { const y = mix(129, 264, i / 29); return onShell(at, open(y)[k] + (k ? 2 : -2), y, 18); }), w: 1.9, thread: hem });
+  return { parts: [{ form: shell(at, { from: 101, to: 268, off: 15, stuff: STUFF.cloak, layer: 11, folds: f, keep }), cloth: woven([dye], { w: 1.4, gap: 1.3 }) }], seams };
+}
+
+/** A point of a garment, by its place seen from the front. */
+export function onShell(at: (y: number) => Level, x: number, y: number, off: number): P3 {
+  const l = at(y), w = l[1] + off, s = Math.min(1, Math.abs(x) / w);
+  return [x, y - off * 0.35 * (1 - step(118, 150, y)), (l[2] + off) * (1 - s ** l[4]) ** (1 / l[4]) - 18];
+}
+
+export function hood(h: { level(y: number): Level; z(x: number, y: number): number }, dye: string, hem: string, up: boolean): Worn {
+  const cols = 90, rows = 56, seams: Seam[] = [];
+  const edge = (y: number): number => (y < -62 ? 0 : 1.18 + 0.2 * step(-62, -30, y) + 0.16 * step(40, 96, y) - 0.62 * step(82, 122, y));
+  void up;
+  const felt = form(cols, rows, true, STUFF.hood, 12, (i, j) => {
+    const a = ((i / cols) * 2 - 1) * Math.PI, y = mix(-112, 138, j / (rows - 1)), l = h.level(Math.max(-96, Math.min(96, y))), s = Math.sin(a), c = Math.cos(a);
+    const low = step(40, 128, y), top = y < -92 ? Math.sqrt(Math.max(0, 1 - ((-92 - y) / 20) ** 2)) : 1, tip = 12 * bell((y + 84) / 34) * (c < 0 ? 1 : 0);
+    const wide = (mix(l[1], 72, step(-20, 60, y)) + 8 + 24 * low) * top, back = (mix(l[3], 78, step(0, 80, y)) + 9 + tip) * top, front = (mix(l[2], 60, low) + 6) * top;
+    return { p: [wide * s, y, (c > 0 ? front : back) * c - 6 * low], along: [0.25, 1], u: Math.abs(a), v: y };
+  }, (u, v) => u > edge(v));
+  return { parts: [{ form: felt, cloth: woven([dye], { long: 9, w: 1.3, gap: 1.15 }) }], seams: [...seams, ...rim(h, edge, hem)] };
+}
+function rim(h: { level(y: number): Level }, edge: (y: number) => number, hem: string): Seam[] {
+  void h; void edge; void hem;
+  return [];
+}
