@@ -14,7 +14,9 @@
  * If nothing is refused, the last line is `gate ok <team> <commit> on main <commit>`, and the exit code is 0.
  * 1 means something is refused, 2 means the gate could not do its work.
  */
-import { files as allFiles, git, has, isText, json, lineAt, matches, options, read, run } from './lib.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { files as allFiles, git, has, isText, json, lineAt, matches, options, read, root, run } from './lib.mjs';
 import { isTeam, ownership } from './checks/owners.mjs';
 import { imports, packages } from './checks/imports.mjs';
 import { mindTexts, rules } from './checks/rules.mjs';
@@ -85,9 +87,12 @@ check('mind texts', () => mindTexts(every, sources));
 check('private', () => {
   const lists = readLists();
   if (!lists.missing) {
+    // A list can grow over a text that is on main already. That is Harbour's to repair, and nobody else is stopped by it.
+    const mine = changed.length > 0 && team !== 'harbour' ? sources.filter((s) => changed.includes(s.file)) : sources;
     const past = base ? pastFiles(base) : [];
     const gone = (w) => ({ ...w, says: `${w.says}. It stands in an earlier commit of your branch and would come into the public history. Ask Harbour` });
-    return [...privateText([...sources, ...(base ? words(base) : [])], lists), ...[...privateText(past, lists), ...engine(past.map((p) => p.file))].map(gone)];
+    const about = [{ file: 'the names of your files', text: (mine === sources ? every : changed).join('\n') }, { file: 'the title', text: typeof o.title === 'string' ? o.title : '' }];
+    return [...privateText([...mine, ...about, ...(base ? words(base) : [])], lists), ...[...privateText(past, lists), ...engine(past.map((p) => p.file))].map(gone)];
   }
   loud(`THE PRIVATE LISTS CANNOT BE READ. ${lists.missing}\nThe repository is public, and nobody has checked whether this change gives something private away.`);
   if (o['without-private']) return [];
@@ -99,17 +104,24 @@ check('.only', () => sources.filter((s) => /\.(?:test|spec)\.tsx?$/.test(s.file)
   [...text.matchAll(/^\s*(?:it|test|describe)(?:\.\w+)*\.only\b/gm)].map((m) => ({ file, line: lineAt(text, m.index + m[0].length), says: '.only switches off every other test of the file' }))));
 check(o.quick ? 'tests you touch' : 'tests', () => {
   const made = command('node', ['tools/content.mjs']);
-  return made.length > 0 ? made : command('npx', ['vitest', 'run', '--passWithNoTests', '--exclude', '**/*.spec.ts', ...(o.quick && base ? [`--changed=${base}`] : [])]);
+  // Vitest cannot see which test depends on a content file, so after such a change every test runs.
+  const some = o.quick && base && !changed.some((f) => /^(?:content|tuning)\//.test(f));
+  return made.length > 0 ? made : command('npx', ['vitest', 'run', '--passWithNoTests', '--testTimeout=30000', '--exclude', 'e2e/**', '--exclude', 'accept/**/*.spec.ts', ...(some ? [`--changed=${base}`] : [])]);
 });
-if (!o.quick) check('browser', () => command('npm', ['run', '--silent', 'e2e']));
+// A port of its own, so that two gates in one container do not meet.
+if (!o.quick) check('browser', () => command('npm', ['run', '--silent', 'e2e'], { HOLDS_PORT: process.env.HOLDS_PORT ?? String(20_000 + (process.pid % 20_000)) }));
 if (o.heavy) check('campaigns', campaigns);
 else if (changed.some((f) => matches(f, owners.shared))) loud('This changes a shared path (OWNERS.json), so it lands only after the gate has run with --heavy.');
 
 // ------------------------------------------------------------------ the answer
 
 if (toLook.length > 0) {
-  console.log('\nNot refused, but somebody should look at it:');
-  show(toLook);
+  // One line for each rule, and every place in a file, because after the landing nobody sees them again.
+  const byRule = Map.groupBy(toLook, (l) => l.rule);
+  mkdirSync(path.join(root, '.cache'), { recursive: true });
+  writeFileSync(path.join(root, '.cache/look.txt'), `${[...byRule.values()].flat().map((l) => `${l.file}${l.line ? `:${l.line}` : ''}  ${l.says}`).join('\n')}\n`);
+  console.log(`\nNot refused, but somebody should look at it. All ${toLook.length} places stand in .cache/look.txt:`);
+  show([...byRule.values()].map(([first, ...rest]) => (rest.length > 0 ? { ...first, says: `${first.says} And ${rest.length} more like it` } : first)));
 }
 const took = Math.round((Date.now() - began) / 1000);
 console.log(`\ntook ${took} s${took > 180 ? '. Over three minutes, and the plan allows four. Tell Harbour what became slow' : ''}`);
@@ -137,8 +149,8 @@ function show(list) {
   if (seen.size > 25) console.log(`    and ${seen.size - 25} more`);
 }
 /** Runs a command. What it said is shown only if it failed. */
-function command(name, args) {
-  const r = run(name, args, { env: { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0' } });
+function command(name, args, more = {}) {
+  const r = run(name, args, { env: { ...process.env, CI: '1', NO_COLOR: '1', FORCE_COLOR: '0', ...more } });
   if (r.code === 0) return [];
   const said = (r.out + r.err).split('\n').map((l) => l.trimEnd()).filter(Boolean);
   return said.length > 0 ? said.map((says) => ({ says })) : [{ says: `${name} ${args.join(' ')} ended with ${r.code}` }];

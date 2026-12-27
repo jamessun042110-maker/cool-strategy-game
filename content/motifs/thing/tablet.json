@@ -1,0 +1,10 @@
+{
+  "id": "thing.tablet",
+  "strokes": [
+    {"path": "M130 230L870 230L870 860L130 860Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M130 230L870 230L870 860L130 860Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M215 310L785 310L785 780L215 780Z", "stitch": "satin", "thread": "oak", "angle": 0},
+    {"path": "M270 400L700 400M270 500L730 500M270 600L610 600", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [210, 1000]}
+}

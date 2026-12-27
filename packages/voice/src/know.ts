@@ -24,13 +24,16 @@ export interface Telling {
 export interface Knows {
   w: Words;
   slots(t: Telling, s: Readonly<State>): Slots;
+  /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
+  named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
   /** What did it: the act, or the kind of fact. */
   did(f: Fact | null): string[];
 }
 
 export function knows(lines: Lines, ask: () => Services): Knows {
   const w = words(lines);
-  const called = (key: LineKey): string => lines.of(key)[0]?.line.text ?? key;
+  /** A name is a key, or in a state made by hand the name itself. A key without words is no name: then it is "a town", and never the key. */
+  const called = (key: LineKey): string | undefined => lines.of(key)[0]?.line.text ?? (/^[a-z][a-z-]*\.[a-z0-9.-]+$/.test(key) ? undefined : key);
 
   function eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>, deep = false): Eyes {
     const { court, land, rivals, war } = s.slices;
@@ -121,6 +124,15 @@ export function knows(lines: Lines, ask: () => Services): Knows {
 
   return {
     w,
+    named(given, speaker, s) {
+      const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
+      for (const [slot, word] of Object.entries(given)) {
+        if (!/^[a-z]:/.test(word)) out[slot] = word;
+        else if (slot === 'who') Object.assign(out, w.subject(word as PersonId, e).slots);
+        else out[slot] = slot === 'at' ? w.at(word as PlaceId, e) : w.name(word as Ref, e);
+      }
+      return out;
+    },
     did: (f) => (f ? [f.kind, ...(f.act ? [f.act.verb] : [])] : []),
     slots(t, s) {
       const e = eyes(t.who, t.to, s), out: Slots = { you: w.say('thing.you') };

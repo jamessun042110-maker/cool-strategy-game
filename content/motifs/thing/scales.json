@@ -1,0 +1,15 @@
+{
+  "id": "thing.scales",
+  "strokes": [
+    {"path": "M500 110L500 880", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M490 110L490 880", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M360 900L640 900", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M130 270L870 200", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M140 270L60 560M140 270L240 560M860 200L770 470M860 200L950 470", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M40 560C113 560 187 560 260 560C223 593 203 660 150 660C97 660 77 593 40 560Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M40 560C113 560 187 560 260 560C223 593 203 660 150 660C97 660 77 593 40 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M750 470C823 470 897 470 970 470C933 503 913 570 860 570C807 570 787 503 750 470Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M750 470C823 470 897 470 970 470C933 503 913 570 860 570C807 570 787 503 750 470Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [700, 1000]}
+}

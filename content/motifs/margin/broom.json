@@ -1,0 +1,11 @@
+{
+  "id": "margin.broom",
+  "strokes": [
+    {"path": "M460 40L530 40L540 560L460 560Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M460 40L530 40L540 560L460 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M400 560C467 560 533 560 600 560C643 680 687 800 730 920C580 920 430 920 280 920C320 800 360 680 400 560Z", "stitch": "satin", "thread": "saffron", "angle": 90},
+    {"path": "M400 560C467 560 533 560 600 560C643 680 687 800 730 920C580 920 430 920 280 920C320 800 360 680 400 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M390 620L620 620", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}

@@ -88,12 +88,12 @@ export function rows(area: Shape, angle: number, thread: string, key: string, ga
 }
 
 /** Long flat stitches side by side, for faces, hair and small shapes. A wide place takes several, their ends never in one line. */
-export function satin(area: Shape, angle: number, thread: string, key: string, w: number = GAUGE.satin.w): Stitch[] {
+export function satin(area: Shape, angle: number, thread: string, key: string, w: number = GAUGE.satin.w, every = 1): Stitch[] {
   const h = hand(key), done: Stitch[] = [];
   const { back, outlines } = turned(cut(area, true), angle);
   if (outlines.length === 0) return done;
   const size = w / GAUGE.satin.w, { top, bottom } = box(outlines);
-  for (let v = top + w * 0.5; v < bottom; v += GAUGE.satin.row * size) for (const [left, right] of spans(outlines, v)) {
+  for (let v = top + w * 0.5; v < bottom; v += GAUGE.satin.row * size * every) for (const [left, right] of spans(outlines, v)) {
     const room = right - left;
     if (room < 0.8) continue;
     const n = Math.ceil(room / (GAUGE.satin.length * size)), each = room / n;
@@ -200,7 +200,7 @@ export function sew(motif: Motif, p: Placement, roles: Roles, key: string): Stit
     const angle = lies === -1 ? -1 : (p.mirrored ? -lies : lies) + (p.turn ?? 0);
     switch (stroke.stitch) {
       case 'rows': return rows(shape, angle, thread, name, 'rows', p.loose ? 2.2 : 1, yarn);
-      case 'satin': return satin(shape, angle, thread, name, GAUGE.satin.w * yarn);
+      case 'satin': return satin(shape, angle, thread, name, GAUGE.satin.w * yarn, p.loose ? 3 : 1);
       case 'chain': return p.loose ? basting(shape, thread, name, yarn) : chain(shape, thread, name, yarn);
       case 'basting': return basting(shape, thread, name, yarn);
       case 'stem': return p.loose ? basting(shape, thread, name, 0.6 * yarn) : stem(shape, GAUGE.stem.w * yarn, thread, name);

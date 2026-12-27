@@ -1,0 +1,10 @@
+{
+  "id": "thing.hammer",
+  "strokes": [
+    {"path": "M460 330L540 330L550 930L450 930Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M460 330L540 330L550 930L450 930Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M210 130L760 130L790 340L210 340Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M210 130L760 130L790 340L210 340Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [360, 1000]}
+}

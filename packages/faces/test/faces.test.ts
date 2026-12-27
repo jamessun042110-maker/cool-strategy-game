@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { palette } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { designs, portrait, someone } from '../src/index.ts';
+import { alike, designs, gestures, portrait, someone, threads } from '../src/index.ts';
+import { posture } from '../src/pose.ts';
+import { stool } from '../src/things.ts';
 
 const rest: Bearing = { pose: 'still', at: null, tired: 0, hands: null };
 const face = (seed: number, more: Partial<Face> = {}): Face => ({ id: `p:${seed}`, name: 'Somebody', they: 'he', seed, age: 34, people: 'n:river', bearing: rest, wears: [], ...more });
@@ -42,5 +45,45 @@ describe('faces', () => {
     const poses: Bearing['pose'][] = ['still', 'leaning-in', 'eyes-shut', 'looking-at', 'amused', 'jaw-set', 'nodding-fast', 'looking-down', 'looking-at-door', 'slumped', 'laughing', 'face-in-hands', 'turned-away', 'moved-closer', 'hands-busy'];
     const seen = poses.map((pose) => JSON.stringify(portrait(face(4, { bearing: { ...rest, pose } }), { ...seat, venue: 'table', look: pose === 'looking-at' ? 0.4 : null }).felt));
     expect(new Set(seen).size).toBe(poses.length);
+  });
+
+  it('has four gestures or more for each of the eight functions, each another picture', () => {
+    for (const fn of ['F', 'S', 'E', 'R', 'I', 'T', 'P', 'L']) {
+      expect(gestures(fn).length).toBeGreaterThanOrEqual(4);
+      expect(new Set(gestures(fn).map((g) => JSON.stringify(g))).size).toBe(gestures(fn).length);
+      // The same View gives the same hands, and a person does not always do the same thing.
+      const seen = new Set(Array.from({ length: 12 }, (_, i) => JSON.stringify(posture({ ...rest, hands: `gesture.${fn}` }, { venue: 'hall', look: null }, i).hands.lead)));
+      expect(seen.size).toBeGreaterThan(1);
+    }
+  });
+
+  it('sews every pose and posture without a point that is nowhere', () => {
+    const habits: Bearing['habit'][] = [undefined, 'square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'];
+    habits.forEach((habit, i) => {
+      const f = face(i * 5 + 1, { age: 9 + i * 9, they: i % 2 ? 'she' : 'he', people: (['n:river', 'n:salt', 'n:immery', 'n:walkers', 'n:low-boats', 'n:twice-housed'] as const)[i % 6]!, bearing: { ...rest, tired: (i % 4) as 0, ...(habit && { habit }) }, wears: [{ what: ['cloak', 'keys', 'mourning thread', 'tally cord', 'horse bridle', 'scale coat', 'scar', 'lamp', 'shrine key'][i]!, from: 'p:you' }] });
+      const work = portrait(f, { ...seat, venue: i > 4 ? 'table' : i === 3 ? 'road' : 'hall', look: i % 3 === 0 ? null : -0.5 });
+      expect(work.stitches.length).toBeGreaterThan(1500);
+      expect(work.stitches.every((s) => [s.x1, s.y1, s.x2, s.y2, s.w].every(Number.isFinite))).toBe(true);
+      expect(work.felt.every((p) => p.outline.every(([x, y]) => Number.isFinite(x) && Number.isFinite(y)))).toBe(true);
+    });
+    expect(stool(170, 248).stitches.length).toBeGreaterThan(200);
+  });
+
+  it('shows a cloak you gave, and shows that it is missing', () => {
+    const wears = [{ what: 'cloak', from: 'p:you' as const }], thread = (f: Face, venue: 'hall' | 'table' = 'hall'): boolean => portrait(f, { ...seat, venue }).stitches.some((s) => s.thread === palette.saffron);
+    expect([thread(face(8, { wears })), thread(face(8)), thread(face(8, { wears }), 'table')]).toEqual([true, false, false]);
+  });
+
+  it('gives the hem the same person in a few threads', () => {
+    const all = Array.from({ length: 80 }, (_, i) => threads(face(i, { age: 20 + (i % 50), they: i % 2 ? 'she' : 'he', people: i % 3 ? 'n:river' : 'n:salt' })));
+    expect(new Set(all.map((t) => t.head)).size).toBe(8);
+    expect(all.every((t) => [t.skin, t.hair, t['cloth-a'], t['cloth-b']].every((c) => /^#[0-9a-f]{6}$/i.test(c)))).toBe(true);
+  });
+
+  it('knows whom a stranger would mix up', () => {
+    expect(alike(face(3), face(17))).toBe(true);
+    let pairs = 0, close = 0;
+    for (let a = 0; a < 40; a++) for (let b = a + 1; b < 40; b++) if ((a - b) % 14 !== 0) { pairs++; if (alike(face(a * 14 + (a % 14), { age: 20 + a }), face(b * 14 + (b % 14), { age: 20 + b }))) close++; }
+    expect(close / pairs).toBeLessThan(0.05);
   });
 });

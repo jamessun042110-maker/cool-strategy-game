@@ -1,0 +1,9 @@
+{
+  "id": "margin.wedge",
+  "strokes": [
+    {"path": "M130 480L900 760L130 840Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M130 480L900 760L130 840Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M200 600L640 740", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}
