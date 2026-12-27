@@ -179,9 +179,10 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
     else for (const part of here[light]) loses(light, part, crushed ? 2 : 1, 'outweighed');
     for (const side of SIDES) for (const part of here[side]) {
       out.met.push({ side, part, outweighed: !even && side === light });
-      const c = moves[side][part]!, foe = other(side);
+      const c = moves[side][part]!, foe = other(side), many = here[foe].reduce((sum, e) => sum + at(foe, e).men, 0);
       if (c.move === 'charge') for (const e of here[foe]) loses(foe, e, 1, 'charged');
-      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !inLine(at(foe, 'reserve'))) for (const e of here[foe]) loses(foe, e, 2, 'struck-from-the-side');
+      // A handful coming round the side is a fright. A fourth of their number is a second battle.
+      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !inLine(at(foe, 'reserve'))) for (const e of here[foe]) loses(foe, e, 4 * at(side, part).men < many ? 1 : 2, 'struck-from-the-side');
     }
   }
   if (t > 1) f.quiet = contact ? 0 : f.quiet + 1;
