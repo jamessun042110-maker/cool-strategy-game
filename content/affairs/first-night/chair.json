@@ -1,0 +1,16 @@
+{
+  "id": "chair",
+  "say": "night.chair.say",
+  "who": [
+    {"that": "stays", "who": "p:$claims", "what": "l:$seat/hill-road"}
+  ],
+  "wants": {"that": "holds", "who": "p:$claims", "what": "l:$seat"},
+  "hurts": "place",
+  "closes": "dawn",
+  "outside": false,
+  "ways": [
+    {"verb": "tell", "aim": null, "about": "l:$seat"},
+    {"verb": "go", "aim": "win-over", "about": "l:$seat"}
+  ],
+  "nearest": "night.chair.nearest"
+}

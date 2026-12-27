@@ -6,6 +6,7 @@ import { affairOf, answer, assign, boss, canBeSeen, charge, close as closeDemand
 import { again, alone, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
 import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
+import { dealNight, nightComes, nightHears } from './night.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
 import { due, fact, type Out, out, seatOfLeader } from './out.ts';
 import { shape } from './shape.ts';
@@ -90,6 +91,7 @@ function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
 function heard(f: Fact, c: C, o: Out): void {
   const leader = boss(c);
   breath(f, c, o);
+  nightHears(f, c, o);
   if (f.kind === 'sign') { if (f.data.line.startsWith('sign.held.')) for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
   begins(f, c, o);
   const a = affairOf(f, c);
@@ -138,7 +140,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'arrive.door': found(id, c, o); break;
     case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
     case 'stone.goes': stone(d.data as string, null, c, o); break;
-    default: throw new Error(`Tempo has no due "${d.what}".`);
+    default: if (!d.what.startsWith('night.')) throw new Error(`Tempo has no due "${d.what}".`); nightComes(d.what, c, o);
   }
 }
 
@@ -167,7 +169,7 @@ export const empty = (): Slices['affairs'] => ({ open: {}, pegs: [], demands: []
 
 const affairs: System<'affairs'> = {
   owns: 'affairs',
-  begin(setup, c) { const o = out(); Object.assign(c.mine, { ...empty(), ...c.mine }); deal(setup, c, o); due(o, 6 * 60 + DAY, 'affair.day', null); return done(c, o); },
+  begin(setup, c) { const o = out(); Object.assign(c.mine, { ...empty(), ...c.mine }); deal(setup, c, o); due(o, 6 * 60 + DAY, 'affair.day', null); const here = dealNight(setup, c, o); return { ...done(c, o), here } as Outcome<'affairs'>; },
   due(d, c) { const o = out(); comes(d, c, o); return done(c, o); },
   hear(f, c) { const o = out(); heard(f, c, o); return done(c, o); },
   news(who, h, c) { const o = out(); told(who, h, c, o); return done(c, o); },

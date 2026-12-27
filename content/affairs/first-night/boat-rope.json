@@ -1,0 +1,16 @@
+{
+  "id": "boat-rope",
+  "say": "night.boat-rope.say",
+  "who": [
+    {"that": "stays", "who": "p:$boats", "what": "l:$seat/ferry"}
+  ],
+  "wants": {"that": "gets", "who": "p:$boats", "what": "s:hands", "n": 20},
+  "hurts": "place",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "s:hands"},
+    {"verb": "go", "aim": "hold", "about": "l:$seat/ferry"}
+  ],
+  "nearest": "night.boat-rope.nearest"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "sunrise-answer",
+  "say": "night.sunrise-answer.say",
+  "who": [
+    {"that": "stays", "who": "p:$envoy", "what": "l:$seat/hall"}
+  ],
+  "wants": {"that": "learns", "who": "p:$envoy", "what": "l:$seat"},
+  "hurts": "word",
+  "closes": "02:00",
+  "outside": true,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "l:$seat"},
+    {"verb": "go", "aim": null, "about": "l:$home"}
+  ],
+  "nearest": "night.sunrise-answer.nearest"
+}

@@ -2,6 +2,7 @@
 import type { Act, Affair, BandId, Demand, Fact, FactId, FactKind, Goal, PersonId, PlaceId, PostId, Ref, VowId } from '@holds/contracts';
 import { isDeed, isHostile } from './act.ts';
 import { act, alive, base, type C, DAY, headed, WATCH, isPlace, onRoad, sentence, sort, whereIs } from './look.ts';
+import { goesOn, isNight } from './night.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { carrier, isOf, present, result } from './step.ts';
 
@@ -219,6 +220,7 @@ export function close(id: FactId, c: C, o: Out): void {
   unpeg(d, c);
   if (d.state === 'went') { d.state = 'past'; return; }
   d.state = d.state === 'open' ? 'past' : 'sent';
+  if (isNight(d) && d.state === 'past') goesOn(d, c, o);
   due(o, now + c.tune('demand.word') * DAY, 'demand.charge', id);
 }
 /** Whoever stood in the yard goes home again. */

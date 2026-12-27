@@ -3,6 +3,7 @@ import type { FactId, FactKind, Form, PersonId, PlaceId, Ref } from '@holds/cont
 import { boss, isOpen, knows } from './demand.ts';
 import { keeper } from './door.ts';
 import { alive, base, byId, type C, headed, onRoad, whereIs } from './look.ts';
+import { elsewhere, knocking, nightForms } from './night.ts';
 import { seatOfLeader } from './out.ts';
 import { present } from './step.ts';
 import { mineOpen, wishes } from './undertaking.ts';
@@ -26,8 +27,13 @@ function heardOf(who: PersonId, c: C): PersonId[] {
 function seeing(who: PersonId, here: PlaceId, c: C): Form[] {
   const leader = who === boss(c), m = leader ? c.mine.meeting : null, waits = leader ? c.mine.waiting.filter((x) => whereIs(x.who, c.s) === here).map((x) => x.who) : [];
   const about = c.mine.demands.filter((d) => isOpen(d) && d.who && waits.includes(d.who) && knows(who, d.id, c)).map((d) => d.id);
-  if (m) { const more = waits.filter((x) => !m.who.includes(x)); return more.length > 0 ? [form({ verb: 'see', at: m.at, venue: m.venue, to: more, upTo: SIX, about })] : []; }
-  const room = present(here, c).filter((x) => x !== who && !waits.includes(x)), list: Form[] = [];
+  if (m) {
+    const more = waits.filter((x) => !m.who.includes(x)), list: Form[] = more.length > 0 ? [form({ verb: 'see', at: m.at, venue: m.venue, to: more, upTo: SIX, about })] : [];
+    // One of them can be taken aside, and is somebody else without the others.
+    if (m.venue === 'hall' && !knocking(c)) list.push(form({ verb: 'see', at: m.at, venue: 'table', to: m.who }));
+    return list;
+  }
+  const out = leader ? elsewhere(c) : new Set<PersonId>(), room = present(here, c).filter((x) => x !== who && !waits.includes(x) && !out.has(x)), list: Form[] = [];
   // Whoever has come can be heard before everybody, or taken aside.
   if (waits.length > 0) for (const venue of ['hall', 'table'] as const) list.push(form({ verb: 'see', at: here, venue, to: waits, upTo: SIX, about, ...(venue === 'hall' ? { seenBy: room } : {}) }));
   if (room.length > 0) list.push(form({ verb: 'see', at: here, venue: 'table', to: room, upTo: SIX }));
@@ -76,5 +82,5 @@ export function can(who: PersonId, c: C): Form[] {
   const here = whereIs(who, c.s), leader = who === boss(c);
   if (!here || onRoad(who, c.s) || c.s.slices.war.taken[who] || c.s.slices.war.field?.standards.some((x) => x.who === who)) return [];
   if (!leader && headed(who, c.s) === null) return [];
-  return leader ? [...seeing(who, here, c), ...beginning(here, c), ...words(here, c)] : seeing(who, here, c);
+  return leader ? [...nightForms(c, form), ...seeing(who, here, c), ...beginning(here, c), ...words(here, c)] : seeing(who, here, c);
 }

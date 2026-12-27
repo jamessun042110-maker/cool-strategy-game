@@ -1,0 +1,16 @@
+{
+  "id": "ridge-fire",
+  "say": "night.ridge-fire.say",
+  "who": [
+    {"that": "stays", "who": "p:$brother", "what": "l:$seat/yard"}
+  ],
+  "wants": {"that": "gets", "who": "p:$brother", "what": "s:hands", "n": 40},
+  "hurts": "place",
+  "closes": "02:00",
+  "outside": true,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "s:hands"},
+    {"verb": "go", "aim": "bring", "about": "l:$burning"}
+  ],
+  "nearest": "night.ridge-fire.nearest"
+}

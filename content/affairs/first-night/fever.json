@@ -1,0 +1,17 @@
+{
+  "id": "fever",
+  "say": "night.fever.say",
+  "who": [
+    {"that": "stays", "who": "p:$husband", "what": "l:$seat/lower-house"},
+    {"that": "stays", "who": "p:$ill", "what": "l:$seat/lower-house"}
+  ],
+  "wants": {"that": "dies", "who": "p:$ill", "what": null, "not": true},
+  "hurts": "person",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "p:$healer"},
+    {"verb": "go", "aim": "bring", "about": "p:$healer"}
+  ],
+  "nearest": "night.fever.nearest"
+}

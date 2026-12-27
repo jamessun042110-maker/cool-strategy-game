@@ -1,0 +1,16 @@
+{
+  "id": "far-bank",
+  "say": "night.far-bank.say",
+  "who": [
+    {"that": "stays", "who": "p:$rider", "what": "l:$seat/far-bank"}
+  ],
+  "wants": {"that": "gets", "who": "p:$rider", "what": "l:$seat/far-bank"},
+  "hurts": "place",
+  "closes": "dawn",
+  "outside": true,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "l:$seat/far-bank"},
+    {"verb": "go", "aim": "take", "about": "l:$seat/far-bank"}
+  ],
+  "nearest": "night.far-bank.nearest"
+}

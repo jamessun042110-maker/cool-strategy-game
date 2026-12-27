@@ -7,6 +7,7 @@ import { boss, isOpen, knows, open, putOff, theirs } from './demand.ts';
 import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
+import { isNight } from './night.ts';
 
 /** Without a named one, or while that one is out, whoever has lived there longest keeps the door. */
 export function keeper(c: C): PersonId | null {
@@ -185,7 +186,8 @@ function innocent(news: FactId, c: C): FactId | null {
   return null;
 }
 /** Whoever brought it was sent away and has not gone. */
-export const stillThere = (d: Demand, c: C): boolean => !!d.who && isOpen(d) && c.s.facts[d.id]?.act?.venue !== 'letter' && !onRoad(d.who, c.s) && whereIs(d.who, c.s) === seatOfLeader(c);
+/** In the first night they are somewhere in the town and not at the door. */
+export const stillThere = (d: Demand, c: C): boolean => !!d.who && isOpen(d) && !isNight(d) && c.s.facts[d.id]?.act?.venue !== 'letter' && !onRoad(d.who, c.s) && whereIs(d.who, c.s) === seatOfLeader(c);
 /** The doorkeeper says it at last. Both signs have been there before, even if the telling comes early. The number is that of the fact in this outcome. */
 function tells(x: Held, c: C, o: Out): number {
   const { news } = x, d = c.mine.demands.find((y) => y.id === news), leader = boss(c), { now } = c.s.slices.time;

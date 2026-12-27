@@ -10,7 +10,12 @@ const SEASONS: Season[] = ['spring', 'summer', 'harvest', 'winter'];
 export const seasonOf = (m: number): Season => SEASONS[Math.floor((monthOf(m) - 1) / 3)] as Season;
 /** The id carries the minute of birth, because a wish can only come true after it was wished. */
 export const born = (a: Pick<Affair, 'id'>): number => Number(a.id.slice(2, a.id.indexOf('.')));
-export const kindOf = (a: Pick<Affair, 'kind'>, c: C): AffairKind | undefined => c.content.affairs.find((k) => k.id === a.kind);
+export function kindOf(a: Pick<Affair, 'kind'>, c: C): AffairKind | undefined {
+  if (!a.kind.startsWith('night.')) return c.content.affairs.find((k) => k.id === a.kind);
+  // What somebody wanted in the first night goes on like any other affair.
+  const n = c.content.firstNight.find((x) => `night.${x.id}` === a.kind);
+  return n && { id: a.kind, who: n.who, wish: n.wants, ways: n.ways.map((w) => ({ ...w, needs: [], sign: `night.${n.id}.sign` })), season: null, weight: 0 };
+}
 
 const unmended = (who: PersonId, c: C): FactId[] => (c.s.slices.mind.stances[who] ?? []).flatMap((x) => x.injuries.filter((i) => i.repairedBy === null).map((i) => i.fact));
 const hurtBy = (who: PersonId, c: C): PersonId[] => (c.s.slices.mind.stances[who] ?? []).filter((x) => x.injuries.some((i) => i.repairedBy === null)).map((x) => x.about);

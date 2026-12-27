@@ -1,0 +1,16 @@
+{
+  "id": "shut-gate",
+  "say": "night.shut-gate.say",
+  "who": [
+    {"that": "stays", "who": "p:$captain", "what": "l:$seat/gate"}
+  ],
+  "wants": {"that": "is-asked", "who": "p:$captain", "what": "l:$seat/gate"},
+  "hurts": "person",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "l:$seat/gate"},
+    {"verb": "refuse", "aim": null, "about": "l:$seat/gate"}
+  ],
+  "nearest": "night.shut-gate.nearest"
+}

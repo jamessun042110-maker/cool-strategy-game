@@ -3,6 +3,7 @@ import type { Begun, Fact, FactId, Line, LineKey, Matter, Peg, PersonId, Reason,
 import { boss, isOpen, knows } from './demand.ts';
 import { atHome } from './door.ts';
 import { type C, lately, sort } from './look.ts';
+import { isNight } from './night.ts';
 import { mineOpen, stillWanted } from './undertaking.ts';
 
 interface Told { who?: PersonId | null; fact?: Fact | null; slots?: Record<string, string>; because?: Reason | null; at?: number }
@@ -16,7 +17,7 @@ export function line(c: C, key: LineKey, { who = null, fact = null, slots = {}, 
 function words(id: FactId, c: C, who?: PersonId | null): Line | null {
   const f = c.s.facts[id], kept = c.s.slices.voice.said.find((x) => x.fact === id);
   if (kept) return { who: kept.who, text: c.ask.voice.text(kept, c.s), key: kept.key, fact: id, at: kept.at };
-  return f ? line(c, `tell.${f.kind}`, { who: who ?? f.by, fact: f }) : null;
+  return f ? line(c, f.kind === 'sign' ? f.data.line : `tell.${f.kind}`, { who: who ?? f.by, fact: f }) : null;
 }
 
 function meeting(c: C): Partial<View> {
@@ -32,15 +33,15 @@ function matters(c: C): Matter[] {
   return known.sort((a, b) => (a.peg?.at ?? a.d.closes) - (b.peg?.at ?? b.d.closes) || (a.d.id < b.d.id ? -1 : 1)).map(({ d, peg }) => {
     const heard = c.ask.court.knows(me, d.id, c.s), from = heard?.from ?? null;
     return {
-      about: d.id, at: d.at, line: line(c, d.say ?? `tell.${c.s.facts[d.id]?.kind}`, { who: from, fact: c.s.facts[d.id] ?? null, slots: slots(d.who, d.at), at: heard?.at ?? d.opens }),
+      about: d.id, at: d.at, line: line(c, d.say ?? `tell.${c.s.facts[d.id]?.kind}`, { who: from, fact: c.s.facts[d.id] ?? null, slots: slots(d.who, d.at), at: heard?.at ?? d.opens, because: isNight(d) ? (c.s.facts[d.id]?.because?.[0] ?? null) : null }),
       due: peg ? { value: peg.at, saidBy: peg.saidBy, asOf: heard?.at ?? d.opens, how: peg.sure } : null, nearest: d.nearest,
     };
   });
 }
 const LABEL: Record<string, string> = { f: 'strip.matter', v: 'strip.vow', p: 'strip.journey', l: 'strip.gathering', a: 'strip.begun' };
 const label = (p: Peg, c: C): Line => {
-  const sent = sort(p.what) === 'p' && p.saidBy === p.what && p.sure === 'told';
-  return line(c, sent ? 'strip.errand' : (LABEL[sort(p.what)] ?? 'strip.date'), { who: p.saidBy, fact: p.what.startsWith('f:') ? (c.s.facts[p.what as FactId] ?? null) : null, slots: { what: p.what, who: p.what } });
+  const sent = sort(p.what) === 'p' && p.saidBy === p.what && p.sure === 'told', night = c.mine.demands.find((d) => d.id === p.what && isNight(d));
+  return line(c, night?.say ? night.say.replace(/say$/, 'until') : sent ? 'strip.errand' : (LABEL[sort(p.what)] ?? 'strip.date'), { who: p.saidBy, fact: p.what.startsWith('f:') ? (c.s.facts[p.what as FactId] ?? null) : null, slots: { what: p.what, who: p.what } });
 };
 function begun(c: C): Begun[] {
   return mineOpen(c).map((a) => {
@@ -59,7 +60,7 @@ function woken(c: C): View['woken'] {
     // Whoever came in at once needs no announcing.
     if (!news || (d && !isOpen(d))) continue;
     const told = { who: f.by ?? news.by, fact: news, because: f.because?.[0] ?? null, at: now };
-    return { by: f.by, news: d?.say ? line(c, d.say, { ...told, slots: slots(d.who, d.at) }) : line(c, `tell.${news.kind}`, told), came: news.at };
+    return { by: f.by, news: d?.say ? line(c, d.say, { ...told, slots: slots(d.who, d.at) }) : line(c, news.kind === 'sign' ? news.data.line : `tell.${news.kind}`, told), came: news.at };
   }
   return null;
 }
