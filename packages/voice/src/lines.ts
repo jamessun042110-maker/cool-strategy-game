@@ -24,9 +24,11 @@ export function index(all: readonly VoiceLine[]): Lines {
 
 /**
  * `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. `sentence.F5.bad` keeps what it ends on: `sentence.F.bad`,
- * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`.
+ * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`. An answer to a question, `.ask`, has no wider
+ * family: "I'll see to it" is no answer to "How did he drown?".
  */
 export function wider(family: LineKey): LineKey[] {
+  if (QUESTION.test(family)) return [family];
   const [first = '', ...rest] = family.split('.'), all: LineKey[] = [];
   const end = /^(?:good|bad)$/.test(rest.at(-1) ?? '') ? [rest.pop() as string] : [];
   while (rest.length > 0) {
@@ -38,6 +40,7 @@ export function wider(family: LineKey): LineKey[] {
   if (ANY.test(first) && family !== first + '.any') all.push(first + '.any');
   return all;
 }
+const QUESTION = /^answer\.(?!leaves\.)[a-z-]+\.ask$/;
 const ANY = /^(?:tell|done|bent|say)$/;
 
 /** Whole numbers only, the same in Node and in every browser. */

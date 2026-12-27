@@ -17,7 +17,7 @@
     [101, 10, 46, 6, 2],
     [103, 3, 26, 2, 2]
   ],
-  "cheek": {"x": 50, "y": 17, "out": 11, "hollow": 13, "full": 0},
+  "cheek": {"x": 50, "y": 17, "out": 7.5, "hollow": 11, "full": 0},
   "eye": {"x": 30, "wide": 17, "up": 7, "down": 4.5, "tilt": 2.6, "socket": 8},
   "brow": {"y": -21, "arch": 5, "tilt": 5, "thick": 5, "ridge": 5, "to": 52},
   "nose": {"tip": 33, "base": 42, "out": 25, "bridge": 6, "wide": 8.5, "wings": 12},
