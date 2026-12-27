@@ -71,6 +71,26 @@ describe('from a fact to a line', () => {
     expect(when([fact('f:bent', 'order.bent', 'p:hesk', { data: { aim: 'bring' }, because: why })], lines).why).toEqual(['I do that part as I always do.']);
     expect(wider('why.bent.want.I2')).toEqual(['why.bent.want.I2', 'why.bent.want.I', 'why.bent.want', 'because.want.I2', 'because.want.I', 'because.want', 'why.bent']);
   });
+  it('says which part of an order came otherwise, and what was filled in', () => {
+    const none = { stock: {}, bands: [], people: [] }, base = { aim: 'bring', about: 's:grain', at: null, by: null, means: none, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
+    const told = (told: object, did: object, kind: 'order.done' | 'order.bent' = 'order.bent', at = NOW) => {
+      const go = (say: object, by: 'p:you' | 'p:hesk') => act(by, by === 'p:you' ? 'order' : 'go', { to: by === 'p:you' ? ['p:hesk'] : [], say: { ...base, ...say } as never });
+      return when([fact('f:order', 'order.given', 'p:you', { at: NOW - 5 * DAY, act: go(told, 'p:you') }), fact('f:back', kind, 'p:hesk', { at, act: go(did, 'p:hesk'), data: { aim: 'bring' }, cause: ['f:order'] })], [
+        line('bent.any', 'Not as you said.'), line('done.any', 'Done.'), line('bent.part.means', 'You said {was}. I took {is}.'), line('done.gap.who', "You didn't say who. {is}."), line('done.gap.means', '{is} went.'),
+        line('bent.part.where', '{is}. Not {was}.'), line('bent.part.day', 'By {was}, you said. It is {is}.'), line('bent.part.aim', 'You said, {was}. I had to {is}.'), line('bent.part.do-not', "You said, don't {is}. I did."),
+      ]).text[0];
+    };
+    const sacks = (n: number) => ({ means: { ...none, stock: { grain: n } } });
+    expect([
+      told(sacks(60), sacks(40)), told({}, sacks(40), 'order.done'), told({ aim: 'feed', about: null, left: ['about'] }, { aim: 'feed', about: 'p:harl' }, 'order.done'),
+      told({ at: 'l:eel-weir' }, { at: 'l:cold-kitchen' }), told({ by: NOW - 2 * DAY }, {}), told({ aim: 'hold', about: 'l:eel-weir' }, { aim: 'open', about: 'l:eel-weir' }),
+      told({ aim: 'hold', about: 'l:eel-weir', doNot: { aim: 'cross', about: null } }, { aim: 'cross', about: 'l:cold-kitchen' }), told({}, {}), told({}, {}, 'order.done'),
+    ]).toEqual([
+      'You said sixty sacks. I took forty sacks.', 'Forty sacks went.', "You didn't say who. Harl.",
+      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open Eel Weir.',
+      "You said, don't cross Cold Kitchen. I did.", 'Not as you said.', 'Done.',
+    ]);
+  });
   it('says once that it has been said, and does not say it again', () => {
     const asked = (id: `f:${string}`, does: string, about: string) =>
       fact(id, 'answered', 'p:teske', { act: act('p:you', 'ask', { to: ['p:teske'], about: about as never }), data: { does, asksFor: null } });

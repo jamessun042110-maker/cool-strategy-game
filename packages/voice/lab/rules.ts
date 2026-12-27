@@ -27,9 +27,11 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (/^ask\.(?:quiet|in-your-name|woken|bargain)(?:\.(?:yes|no))?$/.test(key) || /^unknown\.ask(?:\.who)?$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED, 'ask', 'post'];
   if (family === 'quiet' && /^quiet\.(?:fear|kindness|protecting|self|purpose|ordered)(?:\.[FSERITPL])?$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^sentence\.(?:[FSERITPL][1-8]?\.)?(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
+  if (/^bent\.part\.(?:aim|who|where|what|means|day|do-not)$/.test(key)) return [...ALWAYS, ...ASKED, 'is', ...(key.endsWith('do-not') ? [] : ['was'])];
+  if (/^done\.gap\.(?:aim|who|where|what|means|do-not)$/.test(key)) return [...ALWAYS, ...ASKED, 'is'];
   if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
   if (/^tail\.[FSERITPL]$/.test(key) || /^room\.(?:heat|closure|hearing)\.(?:high|low)$/.test(key)) return ALWAYS;
-  if (/^(?:sign|door|night|blocked|omen|also|strip)\./.test(key)) return ['*'];
+  if (/^(?:sign|door|night|blocked|omen|also|strip|standing|vow|margin)\./.test(key)) return ['*'];
   if (/^custom\.follows-[a-z]+\.(?:plain|told)$/.test(key)) return [];
   return null;
 }
