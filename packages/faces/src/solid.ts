@@ -25,6 +25,8 @@ export interface Form {
   uv: Float32Array;
   /** Its far side is hidden by its near side. */
   closed?: boolean;
+  /** What of it lies on the table: only what is nearer than this is seen below the table's far edge. Without it nothing is. */
+  front?: number;
   /** 0: there is no surface at this point. */
   there: Uint8Array;
 }
@@ -40,8 +42,8 @@ export function form(cols: number, rows: number, round: boolean, stuff: number, 
     const q = at(i, j);
     if (!q) continue;
     f.there[k] = 1;
-    f.pos.set(q.p, k * 3);
-    f.along.set(q.along, k * 2);
+    f.pos[k * 3] = q.p[0]; f.pos[k * 3 + 1] = q.p[1]; f.pos[k * 3 + 2] = q.p[2];
+    f.along[k * 2] = q.along[0]; f.along[k * 2 + 1] = q.along[1];
     f.uv[k * 2] = q.u;
     f.uv[k * 2 + 1] = q.v;
   }
@@ -65,7 +67,11 @@ export function turner(t: Turn): (p: P3) => P3 {
 
 export function turned(f: Form, turn: (p: P3, k: number) => P3): Form {
   const pos = new Float32Array(f.pos.length);
-  for (let k = 0; k < f.there.length; k++) if (f.there[k]) pos.set(turn([f.pos[k * 3]!, f.pos[k * 3 + 1]!, f.pos[k * 3 + 2]!], k), k * 3);
+  for (let k = 0; k < f.there.length; k++) {
+    if (!f.there[k]) continue;
+    const p = turn([f.pos[k * 3]!, f.pos[k * 3 + 1]!, f.pos[k * 3 + 2]!], k);
+    pos[k * 3] = p[0]; pos[k * 3 + 1] = p[1]; pos[k * 3 + 2] = p[2];
+  }
   return { ...f, pos };
 }
 
@@ -73,6 +79,8 @@ export function turned(f: Form, turn: (p: P3, k: number) => P3): Form {
 export interface Seen {
   w: number;
   h: number;
+  /** The row where the table begins. */
+  edge: number;
   grain: number;
   z: Float32Array;
   stuff: Uint8Array;
@@ -91,10 +99,10 @@ export interface Seen {
 /** `place` puts the head into the picture: pixels = head units times `scale`, plus `x`, `y`. */
 export interface Place { scale: number; x: number; y: number }
 
-export function look(forms: readonly Form[], w: number, h: number, grain: number, at: Place): Seen {
+export function look(forms: readonly Form[], w: number, h: number, grain: number, at: Place, edge = h): Seen {
   const W = Math.ceil(w * grain), H = Math.ceil(h * grain), n = W * H;
   const s: Seen = {
-    w: W, h: H, grain, z: new Float32Array(n).fill(-1e9), stuff: new Uint8Array(n), layer: new Uint8Array(n),
+    w: W, h: H, edge: Math.min(H, Math.round(edge * grain)), grain, z: new Float32Array(n).fill(-1e9), stuff: new Uint8Array(n), layer: new Uint8Array(n),
     nx: new Float32Array(n), ny: new Float32Array(n), nz: new Float32Array(n), dx: new Float32Array(n), dy: new Float32Array(n),
     u: new Float32Array(n), v: new Float32Array(n),
   };
@@ -143,24 +151,26 @@ function triangle(f: Form, s: Seen, sx: Float32Array, sy: Float32Array, has: Flo
   if (area < 1e-6 && area > -1e-6) return;
   const lx = ax < bx ? (ax < cx ? ax : cx) : bx < cx ? bx : cx, hx = ax > bx ? (ax > cx ? ax : cx) : bx > cx ? bx : cx;
   const ly = ay < by ? (ay < cy ? ay : cy) : by < cy ? by : cy, hy = ay > by ? (ay > cy ? ay : cy) : by > cy ? by : cy;
-  const x0 = Math.max(0, Math.ceil(lx - 0.5)), x1 = Math.min(s.w - 1, Math.floor(hx - 0.5)), y0 = Math.max(0, Math.ceil(ly - 0.5)), y1 = Math.min(s.h - 1, Math.floor(hy - 0.5));
+  const x0 = Math.max(0, Math.ceil(lx - 0.5)), x1 = Math.min(s.w - 1, Math.floor(hx - 0.5)), y0 = Math.max(0, Math.ceil(ly - 0.5)), y1 = Math.min((f.front === undefined ? s.edge : s.h) - 1, Math.floor(hy - 0.5)), front = f.front ?? 1e9;
   if (x0 > x1 || y0 > y1) return;
-  const A = a * EACH, B = b * EACH, C = c * EACH, za = has[A + 7]!, zb = has[B + 7]!, zc = has[C + 7]!, one = 1 / area;
+  const A = a * EACH, B = b * EACH, C = c * EACH, za = has[A + 7]!, zb = has[B + 7]!, zc = has[C + 7]!, one = 1 / area, depth = s.z, { keep } = f;
   const stepC = -(by - ay) * one, stepB = (cy - ay) * one;
   for (let y = y0; y <= y1; y++) {
     const py = y + 0.5, px = x0 + 0.5;
     let wc = ((bx - ax) * (py - ay) - (by - ay) * (px - ax)) * one, wb = ((px - ax) * (cy - ay) - (py - ay) * (cx - ax)) * one, m = y * s.w + x0;
-    for (let x = x0; x <= x1; x++, m++, wc += stepC, wb += stepB) {
+    for (let x = x0, within = false; x <= x1; x++, m++, wc += stepC, wb += stepB) {
       const wa = 1 - wb - wc;
-      if (wa < -1e-4 || wb < -1e-4 || wc < -1e-4) continue;
+      // A row enters a triangle once and leaves it once.
+      if (wa < -1e-4 || wb < -1e-4 || wc < -1e-4) { if (within) break; continue; }
+      within = true;
       const z = wa * za + wb * zb + wc * zc;
-      if (z <= s.z[m]!) continue;
+      if (z <= depth[m]! || (y >= s.edge && z < front)) continue;
       const u = wa * has[A + 5]! + wb * has[B + 5]! + wc * has[C + 5]!, v = wa * has[A + 6]! + wb * has[B + 6]! + wc * has[C + 6]!;
-      if (f.keep && !f.keep(u, v)) continue;
+      if (keep && !keep(u, v)) continue;
       const nz = wa * has[A + 2]! + wb * has[B + 2]! + wc * has[C + 2]!;
       // The inside of an open form, such as the far edge of a hood, faces us with its back.
       const out = nz < 0 ? -1 : 1;
-      s.z[m] = z;
+      depth[m] = z;
       s.stuff[m] = f.stuff;
       s.layer[m] = f.layer;
       s.nx[m] = out * (wa * has[A]! + wb * has[B]! + wc * has[C]!);
@@ -179,7 +189,7 @@ export function combed(f: Form, way: (p: P3, k: number) => P3): Form {
   const along = new Float32Array(f.along.length), { cols, rows, pos } = f;
   const at = (i: number, j: number): number => Math.min(rows - 1, Math.max(0, j)) * cols + (f.round ? (i + cols) % cols : Math.min(cols - 1, Math.max(0, i)));
   const side = (a: number, b: number): P3 => {
-    const v: P3 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!], l = Math.hypot(...v) || 1;
+    const v: P3 = [pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!], l = Math.hypot(v[0], v[1], v[2]) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   };
   const dot = (a: P3, b: P3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

@@ -53,7 +53,7 @@ export function menOf(c: C, of: PowerId, v: View, counts: (at: PlaceId) => boole
   return men;
 }
 
-/** Rulers who had a place until this one took their last, and what this one took from me. It counts one more if that was close by. */
+/** Rulers who had a place until this one took their last, whoever near me was driven from a town of theirs, and what this one took from me. It counts one more if a ruler was unseated close by. */
 function unseated(c: C, me: Power, of: PowerId, v: View, near: Set<PlaceId>): [Int, FactId[]] {
   const { now } = c.s.slices.time, since = now - NUMBERS.unseatedYears * YEAR, found: FactId[] = [], who = me.head!;
   let n = 0, close = false;
@@ -64,6 +64,13 @@ function unseated(c: C, me: Power, of: PowerId, v: View, near: Set<PlaceId>): [I
     n++;
     close ||= last.where !== null && near.has(base(last.where));
     found.push(last.id);
+  }
+  // Whoever stands in an open gate near me could stand in mine.
+  for (const f of lately(c, of, since)) {
+    const x = f.where && near.has(base(f.where)) && f.cause.some((id) => c.s.facts[id]?.kind === 'gate.opened') ? turned(asKnown(c, who, f)) : null;
+    if (x?.to !== of || x.from === me.id || found.includes(f.id)) continue;
+    n++;
+    found.push(f.id);
   }
   for (const f of lately(c, me.id, since)) {
     const x = f.kind === 'place.left' ? asKnown(c, who, f) : null;

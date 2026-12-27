@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Fact, NewFact, PersonId, Place, PlaceId, PowerId, Road, State, TieKind } from '@holds/contracts';
 import { holdWith, type Weights } from '../lab/mind.ts';
-import { simOf, type Sim } from '../lab/sim.ts';
+import { fresh, simOf, type Sim } from '../lab/sim.ts';
 import { emptyState, personOf, store, tuneWith } from '../lab/state.ts';
 
 const DAY = 1440, YEAR = 518400;
@@ -40,8 +40,8 @@ beforeEach(() => {
   };
   s.slices.court.people['p:orse'] = personOf({ id: 'p:orse', as: 'head', at: 'l:grey-stairs', people: 'n:river' }, 3);
   left = [];
-  sim = simOf(s, holdWith((who) => MINDS[who] ?? { tie: usual, first: 0, after: 6 * DAY }), {}, {
-    fact: (f: Fact) => { if (f.kind === 'place.left' && f.at >= 0) left.push({ place: f.where!, day: Math.floor(f.at / DAY), to: f.data.to }); },
+  sim = simOf(fresh(s), holdWith((who) => MINDS[who] ?? { tie: usual, first: 0, after: 6 * DAY }), {
+    saw: (f: Fact) => { if (f.kind === 'place.left' && f.at >= 0) left.push({ place: f.where!, day: Math.floor(f.at / DAY), to: f.data.to }); },
   });
 
   const before: NewFact[] = [];
@@ -69,11 +69,15 @@ beforeEach(() => {
   }
 });
 
-const lose = (): void => { sim.emit(fact({ kind: 'field.lost', where: 'l:grey-stairs', by: 'p:you', who: ['p:tovrel'], data: { of: 'w:you', to: 'w:ruvane', men: [400, 500], lost: 60 }, seenBy: ['p:you', 'p:ruvane'] })); };
-/** You keep a watch open in the market from one day, and perhaps leave on another. */
-const stand = (at: PlaceId, from: number, until?: number): void => {
-  sim.at(from * DAY, () => sim.emit(fact({ kind: 'waited', at: from * DAY, where: at, by: 'p:you', seenBy: [s.slices.land.places[at]!.holder!, s.slices.land.places[at]!.voice!] })));
-  if (until !== undefined) sim.at(until * DAY, () => sim.emit(fact({ kind: 'set-out', at: until * DAY, where: at, by: 'p:you', data: { to: 'l:home', due: 0 }, seenBy: [] })));
+const lose = (): void => { sim.emit(fact({ kind: 'field.lost', at: s.slices.time.now, where: 'l:grey-stairs', by: 'p:you', who: ['p:tovrel'], data: { of: 'w:you', to: 'w:ruvane', men: [400, 500], lost: 60 }, seenBy: ['p:you', 'p:ruvane'] })); };
+/** You keep a watch open in the market on some day, or leave it. */
+const stand = (at: PlaceId, day: number): void => {
+  sim.run(day * DAY);
+  sim.emit(fact({ kind: 'waited', at: day * DAY, where: at, by: 'p:you', seenBy: [s.slices.land.places[at]!.holder!, s.slices.land.places[at]!.voice!] }));
+};
+const leave = (at: PlaceId, day: number): void => {
+  sim.run(day * DAY);
+  sim.emit(fact({ kind: 'set-out', at: day * DAY, where: at, by: 'p:you', data: { to: 'l:home', due: 0 } }));
 };
 const margin = (who: PersonId, at: PlaceId): number | undefined => sim.land.reckon({ s, mine: s.slices.land } as never, who, s.slices.land.places[at]!, null)?.margin;
 
@@ -95,7 +99,8 @@ describe('one loss', () => {
   });
   it('lets both reckon without you ten days after you have left', () => {
     lose();
-    stand('l:sallow-weir', 2, 3);
+    stand('l:sallow-weir', 2);
+    leave('l:sallow-weir', 3);
     sim.run(13 * DAY - 1);
     expect(left).toHaveLength(1);
     sim.run(40 * DAY);
@@ -109,8 +114,8 @@ describe('one loss', () => {
   });
   it('is not held up by a visit made before the news set out', () => {
     stand('l:nine-kilns', 0);
-    sim.at(DAY, () => { s.slices.time.now = DAY; lose(); });
     sim.run(DAY);
+    lose();
     sim.run(60 * DAY);
     expect(left.length).toBeGreaterThan(0);
   });

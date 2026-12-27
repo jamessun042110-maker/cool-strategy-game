@@ -1,5 +1,5 @@
 /** One question: what ties `who` to a power, as `knower` has heard it. Everything here looks facts up by the place, person or power they name. */
-import type { FactId, FactKind, FactOf, Int, Kit, Minute, Person, PersonId, Place, Power, PowerId, Ref, State } from '@holds/contracts';
+import type { Fact, FactId, FactKind, FactOf, Int, Kit, Minute, Person, PersonId, Place, Power, PowerId, Ref, State } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
 import { numbers } from '../numbers.ts';
 
@@ -7,7 +7,7 @@ const NAMES = [
   'forceFirmDays', 'forceThinDays', 'housesPerMan', 'endingDays', 'safeFirmMonths', 'safeThinMonths', 'raidersDays', 'cameWithinDays',
   'wayFirmDays', 'wayThinDays', 'marketHouseholds', 'payHands', 'housesPerSilver', 'sacksPerSilver', 'spoilsFirmMonths', 'oathYears', 'owedYears',
   'fosterEveningDays', 'officeFirmYears', 'officeThinYears', 'deedYears', 'deedSilver', 'deedOdds', 'doorDays', 'doorYears', 'oldLordYears',
-  'neighboursGone', 'neighboursHouseholds', 'commonNewsDays', 'injuriesMost', 'quarteredDays',
+  'neighboursGone', 'neighboursHouseholds', 'commonNewsDays', 'injuriesMost', 'quarteredDays', 'joinedDays',
 ] as const;
 export type TieNumbers = Readonly<Record<(typeof NAMES)[number], Int>>;
 export const tieNumbers = (kit: Kit): TieNumbers => numbers(NAMES, kit.tune);
@@ -33,14 +33,15 @@ const COMMON: ReadonlySet<FactKind> = new Set<FactKind>([
 ]);
 
 export function placeOf(s: Readonly<State>, who: PersonId): Place | null {
-  const { places } = s.slices.land;
+  const { places } = s.slices.land, home = places[s.slices.court.people[who]?.home ?? 'l:nowhere'];
+  if (home?.holder === who) return home;
   let speaks: Place | null = null;
   for (const id in places) {
     const p = places[id as Place['id']]!;
     if (p.holder === who) return p;
     if (p.voice === who) speaks = p;
   }
-  return speaks ?? places[s.slices.court.people[who]?.home ?? 'l:nowhere'] ?? null;
+  return speaks ?? home ?? null;
 }
 
 export function asking(kit: Kit, n: TieNumbers, who: PersonId, to: PowerId, s: Readonly<State>, knower: PersonId): Asking | null {
@@ -71,8 +72,12 @@ export function recent<K extends FactKind>(s: Readonly<State>, ref: Ref | null |
 }
 export const years = (x: Asking, n: Int): Minute => x.now - n * YEAR;
 export const months = (x: Asking, n: Int): Minute => x.now - n * 30 * DAY;
+/** The gate was opened to armed men. Whoever has a place from that has won nobody over. */
+export const stormed = (s: Readonly<State>, f: Fact): boolean => f.cause.some((c) => s.facts[c]?.kind === 'gate.opened');
 /** Worth in silver: what one silver for every eight households buys is the least that counts. */
 export const leastSilver = (x: Asking): Int => Math.ceil(x.at.households / x.n.housesPerSilver);
+/** Given for their people or their shrine, and not into their hands. It is talked about, and nobody lives on it. */
+export const forAll = (f: { act: { about: Ref | null } | null }): boolean => !!f.act?.about && (f.act.about.startsWith('n:') || f.act.about.includes('/'));
 export const isHeadOfOther = (s: Readonly<State>, who: PersonId, not: PowerId | null): PowerId | null => {
   for (const id in s.slices.rivals.powers) if (id !== not && s.slices.rivals.powers[id as PowerId]!.head === who) return id as PowerId;
   return null;
