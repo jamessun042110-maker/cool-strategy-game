@@ -36,6 +36,18 @@ describe('the door', () => {
       expect(Math.abs(idle.length - r.all('held').length)).toBeLessThanOrEqual(2);
     }
   });
+  it('keeps what can wait for a second visitor, and never so long that less than two days are left', () => {
+    let together = 0;
+    for (const r of waited) for (const w of r.all('wake')) {
+      const all = w.cause.map((id) => r.mine.demands.find((d) => d.id === id)).filter((d) => d !== undefined).filter((d) => !r.all('held').some((h) => h.data.news === d.id));
+      if (all.length > 1) together++;
+      for (const d of all) {
+        expect(w.at - d.opens, d.id).toBeLessThanOrEqual(10 * DAY);
+        if (w.at - d.opens > DAY) expect(d.closes - w.at, d.id).toBeGreaterThanOrEqual(2 * DAY);
+      }
+    }
+    expect(together).toBeGreaterThan(0);
+  });
   it('never shows what is held', () => {
     for (const seed of [1, 2, 3]) new Reign(k, seed).until(400, (v) => {
       const kept = new Set<string>();
@@ -80,6 +92,6 @@ describe('the door', () => {
   it('decides nothing at all with the switch at nought', () => {
     const r = new Reign(kernel({ 'door.decides': 0 }), 1).until(400);
     expect(r.all('held')).toEqual([]);
-    for (const d of r.mine.demands) expect(r.all('wake').some((w) => w.cause.includes(d.id) && w.at - d.opens < DAY / 2), d.id).toBe(true);
+    for (const d of r.mine.demands) expect(r.all('wake').some((w) => w.cause.includes(d.id) && w.at - d.opens <= 9 * DAY), d.id).toBe(true);
   });
 });
