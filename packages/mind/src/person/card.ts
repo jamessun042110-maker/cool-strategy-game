@@ -6,7 +6,7 @@
 import type { Card, Dice, Fact, Goal, Int, Person, PersonId, Place, PlaceId, PostId, Ref, Skill } from '@holds/contracts';
 import { T } from '../shs/table.ts';
 import { bandsOf, DAY, holds, leaderOf, placeAt, placeIn, postsOf, read, type S, some, YEAR } from '../who.ts';
-import { couldGive, toward } from './goals.ts';
+import { couldGive, isSo, isVain, toward } from './goals.ts';
 
 /** Who and what a goal is about, in the words of the table. */
 interface Wish { goal: Goal; weight: Int; who: string; what: string }
@@ -105,7 +105,7 @@ function wishes(l: Life, roll: Roll): Wish[] {
     const pupil = skill && olderThan(me, 40) ? l.mates.map((x) => s.slices.court.people[x]!).find((p) => !olderThan(p, 30) && best(p) === skill) : undefined;
     if (pupil && skill) add(4, 'apprentice', 'work', 'gets', pupil.id, job(JOB[skill], seat));
   }
-  if (l.leads) add(4, 'people', 'silver', 'pays', l.leads, null);
+  if (l.leads) add(4, 'people', 'silver', 'gets', l.leads, 's:silver', { n: 20 });
   if (here && here.stock.grain < here.larder) add(5, 'town', 'store', 'gets', home, 's:grain', { n: 200 });
   else add(3, 'town', 'store', 'gets', home, 's:grain', { n: 200 });
   add(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: 20 });
@@ -170,8 +170,17 @@ function some2(first: PersonId[], then: PersonId[], n: Int, roll: Roll, what: st
   }
   return out;
 }
-export function makeCard(me: Person, s: S, dice: Dice): Card {
-  const code = read(me.code!), rows = T.goals[code.type], key = ['card', me.id, code.type];
+/** What was wished for has come about, or never can: they wish for something else, and dread to lose what they have. `n` makes it another deal. */
+export function renew(card: Card, me: Person, s: S, dice: Dice, n: Int): Card {
+  const so = isSo(card.want, s), other = so || isVain(card.want, s), smaller = other || isSo(card.settlesFor, s) || isVain(card.settlesFor, s);
+  if (!smaller && !isVain(card.fear, s)) return card;
+  const fresh = makeCard(me, s, dice, String(n)), { that, who, what } = card.want, held = so && what !== null && (that === 'gets' || that === 'holds') && !what.startsWith('s:');
+  const want = other ? fresh.want : card.want, clash = toward(want, fresh.settlesFor) !== 0 || isSo(want, s);
+  if (clash) return card;
+  return { ...card, want, settlesFor: smaller ? fresh.settlesFor : card.settlesFor, fear: held ? { that: 'loses', who, what } : isVain(card.fear, s) ? fresh.fear : card.fear };
+}
+export function makeCard(me: Person, s: S, dice: Dice, again?: string): Card {
+  const code = read(me.code!), rows = T.goals[code.type], key = ['card', me.id, code.type, ...(again ? [again] : [])];
   const roll: Roll = { int: (low, high, what) => dice.int(low, high, ...key, what), of: (from, what) => dice.pick(from, ...key, what) };
   const l = lifeOf(me, s), all = wishes(l, roll), giver = l.ruler ?? leaderOf(s);
   const want = draw(all, rows.wants, roll, 'want')!;
