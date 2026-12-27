@@ -99,6 +99,9 @@ const FEARED: Partial<Record<Goal['that'], Reads[]>> = {
   'is-shamed': ['insult', 'debt'], loses: ['warning', 'ownership'], dies: ['warning', 'ownership'], learns: ['trap', 'warning'], pays: ['price'], 'is-asked': ['price'],
 };
 
+/** To ask is no injury, however badly it lands. What hurts carries a mark of its own. */
+const ASKS = new Set(['order', 'ask', 'offer', 'call', 'send-rider', 'see', 'show', 'name']);
+const merelyAsks = (fact: Fact): boolean => !!fact.act && ASKS.has(fact.act.verb) && !fact.charges.some((c) => c.harm);
 /** Which rows of the table fit, in its order. */
 function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, waited: boolean, old: Stance, s: S): Reads[] {
   const act = fact.act, card = cardOf(who, s), out: Reads[] = [], big = Math.max(0, ...fact.charges.map((c) => c.size));
@@ -120,6 +123,8 @@ function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, 
     if (big === 3 && company && cost) out.push('debt');
   } else if (total <= -2 && waited) {
     out.push(waitedBefore(who, by, fact, s) ? 'wrong' : 'sign-of-you');
+  } else if (total <= -2 && onThem && merelyAsks(fact)) {
+    out.push('sign-of-you');
   } else if (total <= -2 && onThem) {
     out.push(company ? 'insult' : 'wrong');
     if (card.elsewhere.length === 0 && (postsOf(who, s).some((p) => p.givenBy === by) || homeOf(who, s) === homeOf(by, s))) out.push('ownership');
@@ -159,6 +164,10 @@ function conduct(code: Psyche, who: PersonId, fact: Fact, s: S): string | null {
   return c ? sentence(code, c.fn, !bad) : null;
 }
 
+/** 2 or more is better than they expected, -2 or less is worse. A real hurt is always worse. */
+const totalOf = (who: PersonId, fact: Fact, sum: Int): Int => (fact.charges.some((c) => c.harm && c.size >= 2 && c.on.includes(who)) ? Math.min(sum, -2) : sum);
+export const surprise = (k: Kit, who: PersonId, fact: Fact, s: S): Int => totalOf(who, fact, impact(k, who, codeOf(who, s)!, fact, fact.by ? stanceOf(who, fact.by, s) : undefined, s).part + lifeOf(k, who, fact, s).sum);
+
 /** `loudestOnly`: for the people of the middle ring. `against`: read it against somebody else than the doer, with half of what life adds. */
 export function read(k: Kit, who: PersonId, fact: Fact, s: S, loudestOnly: boolean = false, against?: PersonId): Reading {
   const by = against ?? fact.by, code = codeOf(who, s), about = by ?? leaderOf(s), old = stanceOf(who, about, s), inner = innerOf(who, s);
@@ -169,16 +178,15 @@ export function read(k: Kit, who: PersonId, fact: Fact, s: S, loudestOnly: boole
     const mood = loud && loud.charge.size >= 2 ? loud.charge.fn : took.inner.mood;
     return { who, fact: fact.id, as: 'nothing', stance: old, inner: { ...took.inner, mood }, step: took.step, because: because(loud ? [reason(who, 'season', took.part, fact.id, s)] : [], plain) };
   }
-  const life = lifeOf(k, who, fact, s), wounded = fact.charges.some((c) => c.harm && c.size >= 2 && c.on.includes(who));
-  const sum = took.part + (against ? Math.trunc(life.sum / 2) : life.sum), total = wounded ? Math.min(sum, -2) : sum;
+  const life = lifeOf(k, who, fact, s), total = totalOf(who, fact, took.part + (against ? Math.trunc(life.sum / 2) : life.sum));
   const fit = rows(who, by, fact, total, took, life.waited, old, s), dreads = FEARED[cardOf(who, s).fear.that] ?? [];
   const as = fit.find((r) => dreads.includes(r)) ?? fit[0] ?? 'nothing';
   const felt = took.noticed.find((n) => n.step !== 0) ?? loud;
   const reasons = [...(felt && took.part !== 0 ? [reason(who, 'manner', took.part, fact.id, s, felt.charge.fn)] : []), ...life.parts];
-  return { who, fact: fact.id, as, stance: leaves(who, code, old, fact, as, took, life.waited, s), inner: took.inner, step: took.step, because: because(reasons, plain) };
+  return { who, fact: fact.id, as, stance: leaves(who, code, old, fact, as, took, life.waited, total, s), inner: took.inner, step: took.step, because: because(reasons, plain) };
 }
 
-function leaves(who: PersonId, code: Psyche, old: Stance, fact: Fact, as: Reads, took: Taken, waited: boolean, s: S): Stance {
+function leaves(who: PersonId, code: Psyche, old: Stance, fact: Fact, as: Reads, took: Taken, waited: boolean, total: Int, s: S): Stance {
   const venue = venueOf(who, old.about, fact, s), next: Stance = { ...old };
   for (const n of took.noticed) if (n.charge.mode !== 'asked') next.picture = observe(next.picture, facingSize(n.charge, fact), venue);
   if (took.pleased.length > 0) next.pleased = { ...next.pleased, ...Object.fromEntries(took.pleased.map((f) => [f, fact.at])) };
@@ -193,7 +201,7 @@ function leaves(who: PersonId, code: Psyche, old: Stance, fact: Fact, as: Reads,
   const mended = mends(who, code, next, fact, s);
   if (mended) next.injuries = next.injuries.map((i) => (i.fact === mended ? { ...i, repairedBy: fact.id } : i));
   const says = conduct(code, who, fact, s)
-    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who) : null);
+    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'sign-of-you' && total <= -2 && merelyAsks(fact) && took.noticed[0] ? sentence(code, (took.noticed.find((n) => n.step < 0) ?? took.noticed[0]).charge.fn, false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who) : null);
   if (says) next.sentence = { line: says, from: [...(says === old.sentence.line ? old.sentence.from : []), fact.id].slice(-2) };
   return next;
 }
