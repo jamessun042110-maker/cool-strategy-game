@@ -1,13 +1,14 @@
 /** War as the kernel sees it: who answers which act, and what follows from what happens elsewhere. */
 import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { call, called, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
-import { can as canAsk, day, first, takesAlong } from './food.ts';
+import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { crosses, strangers } from './near.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { briefed, burns, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
 import { came, leads, setOut, sight, sighted } from './road.ts';
-import { also, bandsIn, bandsOf, base, byId, type C, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
+import { begins, can as canSiege, dated, fifth, offered, sallies, siegeAt } from './siege.ts';
+import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 const GUARD = 7;
 /** What stands at a place if somebody comes: the garrison, half the hands at home, and the wall. */
@@ -36,7 +37,9 @@ function attack(a: Act, c: C, how: Meets['how']): Out {
   const cause = coming(a, c);
   if (!place || !of || ours.length === 0) return done(a, c);
   if (a.say?.aim === 'burn' && placeOf(a.by, c.s) === place.id && place.answersTo === of) return { ...done(a, c), facts: [burns(place.id, a.by, a, c, cause), order(a, c, 'burn', [0])] };
-  if (place.answersTo === of) return done(a, c);
+  if (place.answersTo === of) return siegeAt(place.id, c) && a.say?.aim === 'take' ? sallies(a, of, cause, c) : done(a, c);
+  // With a day more than five days off it is a siege.
+  if (a.say?.aim === 'take' && (a.say.by ?? 0) > c.s.slices.time.now + 5 * DAY) return begins(a, of, cause, c);
   return meets({ at: place.id, how, cause, act: a, sides: [of, place.answersTo ?? NOBODY] }, c);
 }
 const coming = (a: Act, c: C): FactId[] => { const [last] = lately(c.s, a.by, c.s.slices.time.now, 'came'); return [...(a.cause ?? []), ...(last ? [last.id] : [])]; };
@@ -67,6 +70,9 @@ export const make: Make<'war'> = () => ({
         case 'mustered': return mustered(d.data as FactId, c);
         case 'not-asked': { const x = d.data as { who: PersonId; call: FactId }; return notAsked(x.who, x.call, c); }
         case 'day': return day(c);
+        case 'carts': return carts(d.data, c);
+        case 'siege': return fifth(d.data, c);
+        case 'siege.date': return dated(d.data, c);
         default: return nothing(c);
       }
     },
@@ -79,7 +85,7 @@ export const make: Make<'war'> = () => ({
         case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return nothing(c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
-        case 'vow.made': case 'said': case 'asked': return settles(f, c);
+        case 'vow.made': case 'said': case 'asked': offered(f, c); return settles(f, c);
         default: return nothing(c);
       }
     },
@@ -98,6 +104,6 @@ export const make: Make<'war'> = () => ({
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c)],
   },
 });

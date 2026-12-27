@@ -1,7 +1,9 @@
 /** What men eat on the way, and the morning on which they go home for the cut. War.md, section 4. */
-import type { Band, FactId, FactOf, Form, Int, PersonId, Place, PlaceId } from '@holds/contracts';
-import { cutAfter, SERVICE } from './call.ts';
+import type { Band, FactId, FactOf, Form, Int, Json, PersonId, Place, PlaceId } from '@holds/contracts';
+import { inBattle } from './day/field.ts';
+import { cutAfter, friendsOf, SERVICE } from './call.ts';
 import { home } from './road.ts';
+import { daysInside, ringHolds, siegeAt } from './siege.ts';
 import {
   act, also, bandsIn, bandsOf, base, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, leaderOf, menIn, nothing, type Out, placeAt, placeOf, powerOf, standsAt, strongest, why, withYou,
 } from './world.ts';
@@ -13,7 +15,7 @@ export const first = (now: number): Out['dues'][number] => due('day', dawnAfter(
 
 /** Every morning, before anybody forms a line. */
 export function day(c: C): Out {
-  const { now } = c.s.slices.time, places = new Map<PlaceId, Band[]>(), outs: Out[] = [{ ...nothing(c), dues: [first(now)] }];
+  const { now } = c.s.slices.time, places = new Map<PlaceId, Band[]>(), outs: Out[] = [{ ...nothing(c), dues: [first(now)] }, ringHolds(c)];
   for (const b of bandsOf(c, () => true)) {
     const at = standsAt(b), place = at && placeAt(at, c.s);
     // At home everybody eats in his own house, and the guard at the seat's table.
@@ -22,6 +24,9 @@ export function day(c: C): Out {
       if (b.homeBy !== null && now >= b.homeBy && !inBattle(place.id, c)) delete c.mine.bands[b.id];
       continue;
     }
+    const shut = siegeAt(at, c);
+    // Whoever is shut in eats what there is inside, and nobody leaves.
+    if (place && shut && !friendsOf(shut.by, c).includes(b.of)) { b.food = daysInside(place, shut.halfRations, c) > 0 ? CARRY * b.men : Math.max(0, b.food - b.men); continue; }
     b.food = Math.max(0, b.food - b.men);
     if (place) places.set(place.id, [...(places.get(place.id) ?? []), b]);
   }
@@ -33,9 +38,6 @@ export function day(c: C): Out {
   return also(...outs);
 }
 const isHome = (b: Band, p: Place, c: C): boolean => b.from === p.id || (b.from === null && p.answersTo === b.of && c.s.slices.rivals.powers[b.of]?.seat === p.id);
-/** Nobody walks away from a line in the morning, and nobody lays a table before it. */
-const inBattle = (at: PlaceId, c: C): boolean =>
-  c.mine.field?.at === at || c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && ['field.dawn', 'field.far'].includes(q.what.due.what) && (q.what.due.data as { at: PlaceId }).at === at);
 const hostsIn = (bands: readonly Band[]): Band[][] => [...new Set(bands.map((b) => b.of))].sort().map((of) => bands.filter((b) => b.of === of).sort(strongest));
 
 /** Whoever comes through with less than five days of bread takes some, unless he has come to fight there. */
@@ -43,13 +45,33 @@ export const feeds = (bands: readonly Band[], at: PlaceId, c: C): Out => { const
 /** A host with less than five days of bread takes up to a sack from each house, every five days. Not from a place it lies before. */
 function eats(host: readonly Band[], place: Place, c: C): Out {
   const out = nothing(c), [lead] = host, men = menIn(host), has = host.reduce((n, b) => n + b.food, 0), { now } = c.s.slices.time;
-  if (!lead || has >= VISIT * men || c.mine.sieges.some((x) => x.at === place.id)) return out;
+  if (!lead) return out;
+  if (siegeAt(place.id, c)) return sends(host, place.id, c);
+  if (has >= VISIT * men) return out;
   for (const f of lately(c.s, place.id, now - VISIT * DAY + DAWN, 'stock.drawn')) if (f.by && host.some((b) => b.captain === f.by) && f.data.from === place.id) return out;
   const n = Math.min(Math.ceil((CARRY * men - has) / SACK), place.households, place.stock.grain);
-  if (n < 1) return out;
+  if (n < 1) return sends(host, place.id, c);
   loads(host, n * SACK);
   out.facts.push({ ...here(c.s, place.id, lead.captain, [], { cause: lastly(lead, c) }), kind: 'stock.drawn', data: { from: place.id, stock: 'grain', n, to: null } });
   return out;
+}
+/** Where there is nothing to take, carts come from the nearest store that is theirs, and lose a tenth on five days of road. */
+function sends(host: readonly Band[], at: PlaceId, c: C): Out {
+  const out = nothing(c), lead = host[0]!, { now } = c.s.slices.time, men = menIn(host), has = host.reduce((n, b) => n + b.food, 0), load = Math.ceil((CARRY * men) / SACK);
+  if (c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && q.what.due.what === 'carts' && (q.what.due.data as unknown as Carts).at === at && (q.what.due.data as unknown as Carts).of === lead.of)) return out;
+  const stores = Object.values(c.s.slices.land.places).filter((p) => p.answersTo === lead.of && p.id !== at && p.stock.grain > 1 && !siegeAt(p.id, c)).flatMap((p) => { const way = c.ask.land.travel(p.id, at, 'cart', now, c.s); return way ? [{ p, minutes: way.minutes }] : []; }).sort((a, b) => a.minutes - b.minutes || (a.p.id < b.p.id ? -1 : 1));
+  // The nearest that can fill the carts without going short itself, or else the fullest.
+  const from = stores.find((x) => x.p.stock.grain >= 2 * load) ?? [...stores].sort((a, b) => b.p.stock.grain - a.p.stock.grain)[0], n = from ? Math.min(load, Math.floor(from.p.stock.grain / 2)) : 0;
+  if (!from || n < 1 || has >= men * (Math.ceil(from.minutes / DAY) + 4)) return out;
+  out.facts.push({ ...here(c.s, from.p.id, lead.captain, lastly(lead, c)), kind: 'stock.drawn', data: { from: from.p.id, stock: 'grain', n, to: null } });
+  out.dues.push(due('carts', now + from.minutes, { at, of: lead.of, n: n - Math.floor((n * from.minutes) / (50 * DAY)) }));
+  return out;
+}
+interface Carts { at: PlaceId; of: Band['of']; n: Int }
+export function carts(d: Json, c: C): Out {
+  const { at, of, n } = d as unknown as Carts;
+  loads(bandsOf(c, (b) => b.of === of && standsAt(b) === at), n * SACK);
+  return nothing(c);
 }
 /** Bread is shared out by heads. */
 function loads(host: readonly Band[], days: Int): void { const men = Math.max(1, menIn(host)); for (const b of host) b.food += Math.floor((days * b.men) / men); }

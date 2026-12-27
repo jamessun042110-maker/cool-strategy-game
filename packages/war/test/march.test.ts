@@ -24,26 +24,31 @@ describe('A band', () => {
     const r = new Reign(world({ instead: { war: sent(GUARD, MARSH, 'hold', { bands: ['b:guard-you'] }) } }));
     r.until(5 * DAY);
     expect([band(r, 'b:guard-you')!.at, band(r, 'b:guard-you')!.food]).toEqual([MARSH, 480]);
-    r.until(8 * DAY);
+    r.until(9 * DAY);
     expect(drawn(r, MARSH).length).toBe(1);
     r.until(27 * DAY);
     const all = drawn(r, MARSH);
     expect(all.length).toBeGreaterThan(2);
     for (let i = 1; i < all.length; i++) expect(all[i]!.at - all[i - 1]!.at).toBeGreaterThanOrEqual(5 * DAY);
-    for (const f of all) expect([f.by, f.data.n]).toEqual([GUARD, 11]);
+    for (const f of all) expect([f.by, f.data.n]).toEqual([GUARD, 12]);
   });
   it('goes hungry where the store is empty, and then its captain may go home and say why', () => {
     const of = (does: Decision['does']): Reign => {
       const r = new Reign(world({ instead: { mind: minded({ [GUARD]: does }), war: sent(GUARD, MARSH, 'hold', { bands: ['b:guard-you'] }) } }));
-      r.until(4 * DAY);
-      r.s.slices.land.places[MARSH]!.stock.grain = 0;
-      for (let d = 5; d < 21; d++) { r.until(d * DAY); r.s.slices.land.places[MARSH]!.stock.grain = 0; }
+      const empty = (): void => { for (const at of [MARSH, HOME, 'l:thin-acre'] as const) r.s.slices.land.places[at]!.stock.grain = 0; };
+      for (let d = 4; d < 21; d++) { r.until(d * DAY); empty(); }
       return r;
     };
     const gone = of('refuses'), stays = of('as-you-would'), why = gone.made('order.bent').find((f) => f.by === GUARD)!;
     expect(band(gone, 'b:guard-you')!.at).toBe(HOME);
     expect([why.because![0].line, why.act!.at]).toEqual(['because.no-bread', HOME]);
     expect([band(stays, 'b:guard-you')!.at, band(stays, 'b:guard-you')!.food]).toEqual([MARSH, 0]);
+  });
+  it('gets carts from home where the store is empty', () => {
+    const r = new Reign(world({ instead: { war: sent(GUARD, MARSH, 'hold', { bands: ['b:guard-you'] }) } })), sent20: number[] = [];
+    for (let d = 4; d < 40; d++) { r.until(d * DAY); r.s.slices.land.places[MARSH]!.stock.grain = 0; sent20.push(band(r, 'b:guard-you')!.food); }
+    expect(Math.min(...sent20)).toBeGreaterThan(0);
+    expect(r.made('stock.drawn').filter((f) => f.by === GUARD).map((f) => [f.data.from, f.data.n]).every(([from, n]) => from === HOME && n === 20)).toBe(true);
   });
   it('takes carts along if grain is in the sentence', () => {
     const r = new Reign(world({ instead: { war: sent(GUARD, KITCHEN, 'hold', { bands: ['b:guard-you'], stock: { grain: 20 } }) } })), before = store(r.s, HOME);
