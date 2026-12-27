@@ -1,4 +1,8 @@
 [
+  {"key":"caption.the-dead.plain","text":"{a} DIED AT {place}.","when":{},"slots":["a","place"]},
+  {"key":"caption.the-dead.plain","text":"{a} FELL AT {place} IN {month}.","when":{},"slots":["a","place","month"]},
+  {"key":"caption.the-dead.plain","text":"A SPEAR KILLED {a} AT {place}.","when":{},"slots":["a","place"]},
+  {"key":"caption.the-dead.plain","text":"{a} DIED IN THE BATTLE AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.the-dead.flat","text":"A NEIGHBOUR BROUGHT THE BOOTS HOME.","when":{},"slots":[]},
   {"key":"caption.the-dead.flat","text":"{a} WAS KNOWN BY THE BELT.","when":{},"slots":["a"]},
   {"key":"caption.the-dead.flat","text":"{b} ASKED WHO HAD BEEN STANDING NEAREST.","when":{},"slots":["b"]},

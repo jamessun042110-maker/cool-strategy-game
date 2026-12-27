@@ -84,8 +84,8 @@ describe('The day', () => {
     const r = morning(before()), from = r.now;
     r.do('stand');
     expect([field(r).breath, r.now - from]).toEqual([2, 30]);
-    // In the front you see your own part and the one facing it. The reserve sends word, and it is a breath old.
-    expect(field(r).see.map((x) => [x.part, x.side, x.how, r.now - x.asOf])).toEqual([['middle', 'ours', 'saw', 0], ['middle', 'theirs', 'saw', 0], ['reserve', 'theirs', 'saw', 0], ['reserve', 'ours', 'told', 30]]);
+    // In the front you see your own part and the one facing it. Nobody ever stood behind theirs. Your reserve sends word, and it is a breath old.
+    expect(field(r).see.map((x) => [x.part, x.side, x.how, r.now - x.asOf])).toEqual([['middle', 'ours', 'saw', 0], ['middle', 'theirs', 'saw', 0], ['reserve', 'ours', 'told', 30]]);
     r.do('ride', { about: 'x:reserve' });
     expect(field(r).mine).toBe('reserve');
   });

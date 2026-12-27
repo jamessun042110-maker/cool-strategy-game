@@ -1,4 +1,5 @@
 [
+  {"key":"caption.rout.plain","text":"{a} LOST AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.rout.flat","text":"THERE WERE BOOTS LYING ALL THE WAY TO THE TREES.","when":{},"slots":[]},
   {"key":"caption.rout.flat","text":"THE PATH FROM {place} WAS TOO NARROW.","when":{},"slots":["place"]},
   {"key":"caption.rout.flat","text":"{n} MEN WERE LEFT LYING AT {place}.","when":{},"slots":["n","place"]},

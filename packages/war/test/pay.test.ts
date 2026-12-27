@@ -1,13 +1,12 @@
 /** The paid guard, and when a war is over. */
 import type { Decision, Make, PersonId, PlaceId } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
 const HOME: PlaceId = 'l:two-ovens', KITCHEN: PlaceId = 'l:cold-kitchen', ACRE: PersonId = 'p:holder-thin-acre', GUARD: PersonId = 'p:captain-you', MONTH = 30 * DAY;
 const minded = (says: Partial<Record<PersonId, Decision['does']>>): Make<'mind'> => (kit) => {
-  const real = mind!(kit);
+  const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => { const x = says[who], d = real.api.decide(who, asked, s); return x ? { ...d, does: x, asksFor: null } : d; } } };
 };
 const open: Make<'land'> = (kit) => { const real = stubs.land(kit); return { ...real, api: { ...real.api, doors: (who) => (who === GUARD ? ['w:grey-stairs'] : []) } }; };

@@ -24,7 +24,7 @@ export function over(field: Field, b: Between, holds: Side | null, before: Made[
   const aim = said?.say?.aim ?? 'take', place = placeAt(b.at, c.s);
   if (holds !== null) out.facts.push(...baggage(field, b, holds, began, did, c));
   after(b.at, holds === null ? null : field.sides[holds], holds === 0 && aim === 'take' && place?.answersTo !== field.sides[0], c);
-  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')], did.gate === 'burn'), hands(field, b, holds, did, c), runs(1));
+  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')], did.gate === 'burn'), ...(did.gate === 'raid' ? [sacked(b, b.leads[0], c)] : []), hands(field, b, holds, did, c), runs(1));
   if (said) facts.push(order(said, c, aim, [facts.findIndex((f) => f.kind === 'field.lost')], why0));
   return also(out, holds === null ? nothing(c) : hands(field, b, holds, did, c), runs(0));
 }
@@ -58,6 +58,17 @@ function bury(field: Field, b: Between, side: Side, holds: Side | null, did: Did
     if (band.men < 1) delete c.mine.bands[id];
   }
   return lost;
+}
+/** Nobody stood in the gate. A sack or a quarter of a silver for each man, out of the store, and nobody carries it home for anybody else. */
+function sacked(b: Between, by: PersonId | null, c: C): Out {
+  const place = placeAt(b.at, c.s), bands = b.bands[0].flatMap((id) => c.mine.bands[id] ?? []), men = menIn(bands), out = nothing(c);
+  if (!place || !by || men < 1) return out;
+  for (const [stock, most] of [['silver', Math.floor(men / 4)], ['grain', men]] as const) {
+    const n = Math.min(most, place.stock[stock]);
+    if (n > 0) out.facts.push({ ...here(c.s, place.id, by, b.cause), kind: 'stock.drawn', data: { from: place.id, stock, n, to: null } });
+    if (stock === 'grain') for (const x of bands) x.food = Math.min(20 * x.men, x.food + Math.floor((30 * n * x.men) / men));
+  }
+  return out;
 }
 /** Bread and silver of whoever has lost. Nobody carries off the store of a place that was held from inside. */
 function baggage(field: Field, b: Between, holds: Side, began: [Int, Int], did: Did, c: C): Made[] {

@@ -75,15 +75,21 @@ describe('members', () => {
   });
 
   it('who were promised a place get it, or hold a broken word', () => {
-    const start = (): [Country, VowId, `l:${string}`] => {
-      const w = new Country(only(sarn)).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), m = league(w).members[0]!;
+    const start = (sits = false): [Country, VowId, `l:${string}`] => {
+      const w = new Country((who, asked, s) => (who === well && asked.verb === 'ask' ? (sits ? 'refuses' : 'own-way') : only(sarn)(who, asked, s))).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), m = league(w).members[0]!;
       return [w, m.vow, m.act.give[0]!.what as `l:${string}`];
     };
     const [paid, vow, share] = start();
     expect(bound(paid, paid.s.slices.rivals.powers[WELL]!)).toMatchObject([{ foe: GREY, at: 'l:red-ford' }]);
     paid.soon(turns(paid.now + DAY, share, 'w:sarn-ford')).soon(turns(paid.now + 2 * DAY, 'l:red-ford', WELL)).days(5);
     expect(paid.s.slices.court.vows[vow]!.state).toBe('kept');
-    const [kept, other, place] = start();
+    // Whoever called them together has it, and hands it over when they are asked in their own mind.
+    const [gives, theirs, of] = start();
+    gives.soon(turns(gives.now + DAY, of, WELL)).soon(turns(gives.now + 2 * DAY, 'l:red-ford', WELL)).days(40);
+    expect(gives.s.slices.land.places[of]!.answersTo).toBe('w:sarn-ford');
+    expect(gives.s.slices.court.vows[theirs]!.state).toBe('kept');
+    // Or they do not, and that is a broken word.
+    const [kept, other, place] = start(true);
     kept.soon(turns(kept.now + DAY, place, WELL)).soon(turns(kept.now + 2 * DAY, 'l:red-ford', WELL)).days(30);
     expect(kept.rows('league.ended')).toEqual([]);
     kept.days(70);

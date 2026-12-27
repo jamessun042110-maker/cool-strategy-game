@@ -2,6 +2,8 @@
 import type { Act, Fact, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
 import { allies, leagues, shareOf, unpaid } from './pacts.ts';
+import { isYearOfTwo } from '../../usages/year-of-two.ts';
+import { has, lastNamed } from './house.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
 import { asKnown, days, knows, lately, may, NUMBERS, powerOf, row, YES } from './words.ts';
 
@@ -11,6 +13,9 @@ export function convene(c: C, me: Power, say: Sentence): Out {
   if (!who || !say.about?.startsWith('w:')) return out;
   const foe = say.about as PowerId, v = c.view(who), friends = allies(c, me);
   if (friends.includes(foe)) return out;
+  // Among some peoples an heir calls nobody in their first year, unless they have been attacked.
+  const named = has(c, me, 'year-of-two') ? lastNamed(c, me) : null;
+  if (named && isYearOfTwo(named.at, now) && struck(c, who, foe, me.id, v, named.at) === 0) return out;
   // A second call against the same enemy fills up the league there is, on the terms the first ones came for.
   const old = leagues(c).find((l) => l.convener === who && l.against === foe), places = NUMBERS.asked - (old?.members.length ?? 0);
   const asked = whom(c, me, foe, v).filter((w) => !friends.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);

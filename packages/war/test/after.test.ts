@@ -1,6 +1,6 @@
 /** The hour after: what you go to, what the others do where you are not, and what happens to somebody who stays where his men have run. */
 import type { Decision, Make, PersonId, PlaceId } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
+import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
@@ -8,11 +8,11 @@ const HOME: PlaceId = 'l:two-ovens', KITCHEN: PlaceId = 'l:cold-kitchen', ACRE: 
 type Says = Partial<Record<string, Decision['does']>>;
 /** Answers by the verb or the aim of what somebody is asked. */
 const minded = (says: Says): Make<'mind'> => (kit) => {
-  const real = mind!(kit);
+  const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => { const x = says[asked.say?.aim ?? asked.verb], d = real.api.decide(who, asked, s); return x ? { ...d, does: x, asksFor: null } : d; } } };
 };
 /** You have marched against Cold Kitchen with that many guards, and it is the morning. */
-function morning(guards: number, says: Says = {}): Reign {
+function morning(guards: number, says: Says = {}, behind = true): Reign {
   const r = new Reign(world({ instead: { mind: minded({ take: 'as-you-would', ...says }) } }));
   r.until(2 * DAY);
   r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
@@ -20,6 +20,7 @@ function morning(guards: number, says: Says = {}): Reign {
   r.s.slices.war.bands['b:guard-you']!.men = guards;
   r.do('go', { at: KITCHEN, say: say({ aim: 'take', about: KITCHEN, means: { stock: {}, bands: r.bands.filter((b) => b.of === 'w:you').map((b) => b.id), people: [] } }) }, (f) => f.aims.includes('take'));
   while (r.view.at !== KITCHEN) r.do('wait', { until: r.now + 60 });
+  if (behind) r.do('ride', { about: 'x:reserve' });
   r.until((Math.floor(r.now / DAY) + 1) * DAY + 360);
   return r;
 }
@@ -71,11 +72,14 @@ describe('The hour after a day you have won', () => {
 
 describe('If the part you stand in breaks', () => {
   /** Few men against a wall of people, and somebody who will not run for you. */
-  const caught = (says: Says = {}): Reign => { const r = morning(60, says); for (let i = 0; i < 12 && !r.view.can.some((f) => f.verb === 'yield'); i++) r.do('stand'); return r; };
+  const caught = (says: Says = {}): Reign => { const r = morning(60, says, false); for (let i = 0; i < 12 && !r.view.can.some((f) => f.verb === 'yield'); i++) r.do('stand'); return r; };
   it('you have one breath, and can ride away', () => {
     const r = caught();
     expect(r.view.can.map((f) => f.verb)).toEqual(expect.arrayContaining(['ride', 'stand', 'yield']));
     r.do('ride');
+    // Behind the others the day goes on.
+    if (phase(r) === 'day') expect(r.view.scene).toMatchObject({ mine: 'reserve' });
+    ended(r);
     expect(phase(r)).toBe('after');
     const places = r.view.can.filter((f) => f.verb === 'shout').map((f) => r.s.facts[f.about[0] as `f:${string}`]!.kind);
     expect(places).toContain('after.road');

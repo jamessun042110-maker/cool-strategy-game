@@ -1,0 +1,9 @@
+{
+  "id": "hem.what-for",
+  "strokes": [
+    {"path": "M-20 916C240 906 470 926 690 912C800 906 900 916 1020 910", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M372 905L372 846L650 838L650 905Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M372 905L372 846L650 838L650 905Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"person": [560, 0], "crowd-1.stands": [70, 900], "cast-2.points": [232, 922], "cast-1.holds": [510, 842], "cast-3.stands.left": [760, 922], "crowd-2.stands.left": [930, 900], "put-1.lamp": [640, 925]}
+}

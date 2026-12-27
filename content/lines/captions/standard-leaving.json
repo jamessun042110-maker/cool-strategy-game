@@ -1,4 +1,5 @@
 [
+  {"key":"caption.standard-leaving.plain","text":"{a} LEFT THE FIELD AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.standard-leaving.flat","text":"THE HORN WAS STILL CALLING THEM FORWARD.","when":{},"slots":[]},
   {"key":"caption.standard-leaving.flat","text":"{b} COULD NOT BE HEARD OVER THE HORSES.","when":{},"slots":["b"]},
   {"key":"caption.standard-leaving.flat","text":"THE SHIELDS WERE PICKED UP BY THE OTHER SIDE.","when":{},"slots":[]},

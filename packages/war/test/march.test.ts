@@ -1,13 +1,13 @@
 /** Bread, carts, the cut, hands sent along with an errand, and armed men nobody has spoken of. */
 import type { Act, Decision, Make, PersonId, PlaceId, State } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
+import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
 const HOME: PlaceId = 'l:two-ovens', MARSH: PlaceId = 'l:long-marsh', KITCHEN: PlaceId = 'l:cold-kitchen', ACRE: PersonId = 'p:holder-thin-acre', GUARD: PersonId = 'p:captain-you', THEIRS: PersonId = 'p:captain-grey-stairs';
 const minded = (says: Partial<Record<PersonId, Decision['does']>>): Make<'mind'> => (kit) => {
-  const real = mind!(kit);
+  const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => { const x = says[who], d = real.api.decide(who, asked, s); return x ? { ...d, does: x, asksFor: null } : d; } } };
 };
 /** An order that somebody else's half of the game would give: the sentence is done by the captain as it stands. */

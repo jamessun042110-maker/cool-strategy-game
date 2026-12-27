@@ -1,4 +1,5 @@
 [
+  {"key":"caption.counting.plain","text":"{a} PAID {b} THE TENTH.","when":{"did":"tenth.paid"},"slots":["a","b"]},
   {"key":"caption.counting.flat","text":"BEHIND THE LAST SACK THERE WAS A HEN ON EGGS.","when":{},"slots":[]},
   {"key":"caption.counting.flat","text":"{a} WAS SPOKEN TO AND HAD TO BEGIN AGAIN.","when":{},"slots":["a"]},
   {"key":"caption.counting.flat","text":"{a} CAME BACK WITH WET FEET AND A LIST.","when":{"did":"order.done"},"slots":["a"]},

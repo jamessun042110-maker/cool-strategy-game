@@ -1,7 +1,7 @@
 /** The sentence builder: every form of every canned View can be filled by choosing what it offers, and gives an act that keeps to the form. */
 import { describe, expect, it, test } from 'vitest';
 import type { Form, View } from '@holds/contracts';
-import { PIECES, begin, byWhens, clear, explained, isBare, isOpen, keyOf, lacks, mayStayOpen, mend, offers, price, rideOf, same, toAct, toggleGoal, type Piece } from '../src/game/draft.ts';
+import { PIECES, begin, byWhens, clear, explained, isBare, isOpen, keyOf, lacks, mayStayOpen, mend, notsFor, offers, price, rideOf, same, toAct, toggleGoal, type Piece } from '../src/game/draft.ts';
 import type { Draft } from '../src/game/types.ts';
 import { canned, view } from './canned.ts';
 
@@ -18,7 +18,7 @@ function choose(v: View, f: Form, d: Draft, p: Piece, n: number): Draft {
     case 'at': return { ...d, parts: { ...d.parts, at: at(v.places).id } };
     case 'by': return { ...d, parts: { ...d.parts, by: at(byWhens(v)) } };
     case 'means': return { ...d, parts: { ...d.parts, means: { stock: f.means!.stock.grain ? { grain: 1 } : {}, bands: f.means!.bands.slice(0, 1), people: [] } } };
-    case 'doNot': return { ...d, parts: { ...d.parts, doNot: at(f.nots!) } };
+    case 'doNot': return notsFor(f, d).length ? { ...d, parts: { ...d.parts, doNot: at(notsFor(f, d)) } } : d;
     case 'ifThen': return { ...d, parts: { ...d.parts, ifThen: { sign: at(f.goals!.sign!), then: at(f.aims) } } };
     case 'tellMe': return { ...d, parts: { ...d.parts, tellMe: 'when-done' } };
     case 'why': return { ...d, parts: { ...d.parts, why: at(f.goals!.why!) } };

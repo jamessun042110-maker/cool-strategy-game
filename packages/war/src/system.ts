@@ -3,6 +3,7 @@ import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, 
 import { call, called, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
 import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { crosses, strangers } from './near.ts';
+import { boards, can as canFree, deal, gives, month, overWith, rescues } from './held.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { burns } from './day/end.ts';
 import { briefed, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
@@ -63,8 +64,8 @@ export const make: Make<'war'> = () => ({
         case 'leaves': return { ...nothing(c), acts: d.act && c.mine.bands[d.data as BandId]?.captain === d.act.by ? [d.act] : [] };
         case 'mustered': return mustered(d.data as FactId, c);
         case 'not-asked': { const x = d.data as { who: PersonId; call: FactId }; return notAsked(x.who, x.call, c); }
-        case 'day': return also(day(c), ends(c));
-        case 'pay': return pays(c);
+        case 'day': return also(day(c), month(c), ends(c));
+        case 'pay': return also(pays(c), boards(c));
         case 'carts': return carts(d.data, c);
         case 'siege': return fifth(d.data, c);
         case 'siege.date': return dated(d.data, c);
@@ -80,12 +81,17 @@ export const make: Make<'war'> = () => ({
         case 'order.given': if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
-        case 'vow.made': case 'said': case 'asked': offered(f, c); return settles(f, c);
+        case 'vow.made': return also(settles(f, c), deal(f, c));
+        case 'answered': return deal(f, c);
+        case 'war.over': return overWith(f, c);
+        case 'field.won': return rescues(f.where, f.data.of, f.by, [f.id], c);
+        case 'gate.opened': { const of = f.by && under(f.by, c.s); return of ? rescues(f.where, of, f.by, [f.id], c) : nothing(c); }
+        case 'said': case 'asked': offered(f, c); return settles(f, c);
         default: return nothing(c);
       }
     },
     news: reaches,
-    act: { call, yield: said, stand: said, ride: said, 'send-rider': said, loose: said, shout: said, 'break-off': said },
+    act: { call, yield: (a, c) => (c.mine.field?.standards.some((x) => x.who === a.by) ? said(a, c) : gives(a, c)), stand: said, ride: said, 'send-rider': said, loose: said, shout: said, 'break-off': said },
     aim: {
       take: (a, c) => attack(a, c, 'assault'), raid: (a, c) => attack(a, c, 'raid'), burn: (a, c) => attack(a, c, 'assault'),
       chase: done, cross: done,
@@ -99,6 +105,6 @@ export const make: Make<'war'> = () => ({
       }));
       return { bands, captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...canPay(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...canPay(who, c), ...canFree(who, c)],
   },
 });

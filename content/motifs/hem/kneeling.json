@@ -1,14 +1,9 @@
 {
   "id": "hem.kneeling",
   "strokes": [
-    {"path": "M0 925C250 935 480 915 720 928C830 933 910 918 1000 926", "stitch": "stem", "thread": "clay", "angle": -1}
+    {"path": "M0 925C250 935 480 915 720 928C830 933 910 918 1000 926", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M698 742L698 520C698 462 728 436 782 436L826 436L826 476L786 476C752 476 738 490 738 522L738 742Z", "stitch": "satin", "thread": "grey", "angle": 90},
+    {"path": "M698 742L698 520C698 462 728 436 782 436L826 436L826 476L786 476C752 476 738 490 738 522L738 742Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {
-    "person": [570, 0],
-    "crowd-2.kneels": [150, 902],
-    "crowd-1.kneels": [342, 914],
-    "cast-1.kneels": [546, 928],
-    "put-1.key": [717, 706],
-    "cast-2.stands.left": [928, 928]
-  }
+  "anchors": {"person": [570, 0], "crowd-2.kneels": [150, 902], "crowd-1.kneels": [342, 914], "cast-1.kneels": [546, 928], "cast-2.stands.left": [928, 928]}
 }

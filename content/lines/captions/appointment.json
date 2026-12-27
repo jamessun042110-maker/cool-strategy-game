@@ -1,4 +1,5 @@
 [
+  {"key":"caption.appointment.plain","text":"{a} GAVE {b} NEW WORK.","when":{},"slots":["a","b"]},
   {"key":"caption.appointment.flat","text":"THE CLOAK HAD BEEN CUT FOR SOMEBODY TALLER.","when":{},"slots":[]},
   {"key":"caption.appointment.flat","text":"THERE WAS NO STOOL THAT WENT WITH IT.","when":{},"slots":[]},
   {"key":"caption.appointment.flat.judge","text":"THE FIRST MATTER WAS A GOAT.","when":{},"slots":[]},
