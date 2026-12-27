@@ -7,8 +7,9 @@ export interface Control {
   /** Stays with the control as long as it is on the page, and with the one that takes its place under the same name. */
   n: number;
   kind: 'button' | 'link' | 'field' | 'choice' | 'tick' | 'file';
+  /** As it is read aloud. */
   name: string;
-  /** The words on it, where they say something else than its name. */
+  /** The words that are seen on it. Null if there are none, or if they are its name. */
   shows: string | null;
   value: string | null;
   options: string[];
@@ -22,7 +23,7 @@ export interface Row { heading: boolean; parts: (string | Control)[] }
 /** `within`: the names of the parts of the page around it, the outermost first. */
 export interface Region { name: string; within: string[]; rows: Row[] }
 export type FaultKind =
-  | 'same-name' | 'no-name' | 'covered' | 'cut' | 'off-page' | 'small-text' | 'code' | 'raw-key' | 'broken-text'
+  | 'same-name' | 'no-name' | 'other-name' | 'covered' | 'cut' | 'off-page' | 'small-text' | 'code' | 'raw-key' | 'broken-text'
   | 'error' | 'missing-file' | 'dialog' | 'new-window' | 'dead-click' | 'slow' | 'empty-page' | 'unsettled' | 'stuck';
 export interface Fault { kind: FaultKind; what: string }
 export interface Survey {
@@ -51,6 +52,7 @@ export function survey(kept: Numbers): Survey {
   const faults: Fault[] = [];
   const fault = (kind: FaultKind, what: string) => { if (faults.length < 200) faults.push({ kind, what: what.slice(0, 160) }); };
   const tidy = (text: string) => text.replace(/\s+/g, ' ').trim();
+  const letters = (text: string) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).join(' ');
   const styles = new Map<Element, CSSStyleDeclaration>();
   const style = (el: Element) => { let s = styles.get(el); if (!s) styles.set(el, s = getComputedStyle(el)); return s; };
 
@@ -179,24 +181,23 @@ export function survey(kept: Numbers): Survey {
       : el instanceof HTMLTextAreaElement || (type && !['submit', 'button', 'reset', 'image'].includes(type)) || role === 'textbox' || el.isContentEditable ? 'field'
       : el instanceof HTMLAnchorElement || role === 'link' ? 'link' : 'button';
     const name = nameOf(el);
-    const shows = kind === 'button' || kind === 'link' ? tidy(el.innerText) : '';
+    const shows = kind === 'button' || kind === 'link' ? tidy(el.innerText.trim().replace(/([.,:;!?]?)\s*\n\s*/g, (_, stop: string) => `${stop || ','} `)) : '';
     const is: string[] = [];
-    const flag = (attribute: string, yes: string, no?: string) => {
+    const flag = (attribute: string, yes: string) => {
       const v = el.getAttribute(attribute);
       if (v === 'true' || (attribute === 'aria-current' && v && v !== 'false')) is.push(yes);
-      else if (v === 'false' && no) is.push(no);
     };
     const off = el.matches(':disabled') || el.getAttribute('aria-disabled') === 'true' || lame.has(el) || !!el.closest('[data-play-inert]');
     if (off) is.push('cannot be pressed now');
-    flag('aria-expanded', 'open', 'closed');
-    if (el.tagName === 'SUMMARY') is.push((el.parentElement as HTMLDetailsElement).open ? 'open' : 'closed');
+    // Only what stands open is said: "New reign (closed)" would read as if there were none to be had.
+    if (el.getAttribute('aria-expanded') === 'true' || (el.tagName === 'SUMMARY' && (el.parentElement as HTMLDetailsElement).open)) is.push('open');
     flag('aria-pressed', 'pressed');
     flag('aria-selected', 'chosen');
     flag('aria-current', 'chosen');
     if (kind === 'tick') is.push((el instanceof HTMLInputElement ? el.checked : el.getAttribute('aria-checked') === 'true') ? 'on' : 'off');
     if ((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.readOnly) is.push('only to read');
 
-    const label = name || shows || `a ${kind} without a name`;
+    const label = shows || name || `a ${kind} without a name`;
     const box = boxOf([...face.getClientRects()].find((r) => r.width > 1 && r.height > 1) ?? face.getBoundingClientRect());
     if (box.right - box.left < 1 || box.bottom - box.top < 1) return null;
     const frames = cutting(face, false), [cx, cy] = middle(box), wide = (box.right - box.left) / 3, high = (box.bottom - box.top) / 3;
@@ -218,12 +219,18 @@ export function survey(kept: Numbers): Survey {
       } else if (!off && !reached(face, el, cx, cy)) { is.push('something lies over it'); fault('covered', `"${label}" lies under something that is not seen`); }
     }
     if (!name) fault('no-name', `<${el.tagName.toLowerCase()}> "${shows}"`);
+    // Somebody who speaks to the page says what stands there.
+    else if (shows && !` ${letters(name)} `.includes(` ${letters(shows)} `)) fault('other-name', `it says "${shows}" and is called "${name}"`);
+    if ([el, ...el.querySelectorAll<HTMLElement>('*')].some((e) => style(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1)) {
+      is.push('cut short');
+      fault('cut', `"${label}" is cut short with dots`);
+    }
     const hint = tidy(el.getAttribute('placeholder') ?? '');
     const value = el instanceof HTMLSelectElement ? tidy(el.selectedOptions[0]?.textContent ?? '')
       : el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value : el.isContentEditable ? tidy(el.innerText) : null;
     if (kind === 'field' && !value && hint && hint !== name) is.push(`it suggests "${hint}"`);
     const c: Control = {
-      n: 0, kind, name: name || '(no name)', shows: shows && !name.includes(shows) ? shows : null,
+      n: 0, kind, name: name || '(no name)', shows: shows && shows !== name ? shows : null,
       value: kind === 'field' || kind === 'choice' ? value : null,
       options: el instanceof HTMLSelectElement ? [...el.options].map((o) => tidy(o.textContent ?? '')) : [],
       is, box: [Math.round(box.left), Math.round(box.top), Math.round(box.right - box.left), Math.round(box.bottom - box.top)],
@@ -422,7 +429,7 @@ export function survey(kept: Numbers): Survey {
   const focused = active && active !== document.body && active !== html ? active : null;
   /** The focus may stand on a whole part of the page. Then its heading says which. */
   const focusName = (el: Element) => {
-    if (el.matches(CONTROLS)) return nameOf(el);
+    if (el.matches(CONTROLS)) { const c = all.find((x) => x.n === kept.of.get(el)); return c?.shows ?? c?.name ?? nameOf(el); }
     const heading = [...el.querySelectorAll('h1, h2, h3, h4, [role=heading]')].find(visible);
     return byIds(el.getAttribute('aria-labelledby')) || tidy(el.getAttribute('aria-label') ?? '') || (/^H[1-6]$/.test(el.tagName) || el.childElementCount === 0 ? tidy(words(el)) : heading ? tidy(words(heading)) : '');
   };

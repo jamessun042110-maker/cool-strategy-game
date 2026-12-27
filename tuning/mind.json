@@ -15,5 +15,6 @@
   { "id": "mind.after.N", "value": 6, "min": 3, "max": 12, "unit": "days", "why": "How long somebody with this first letter waits before acting on a margin below 0." },
   { "id": "mind.wake.awake", "value": 3, "min": 1, "max": 6, "unit": "points", "why": "What the doorkeeper must add up before you are disturbed." },
   { "id": "mind.wake.asleep", "value": 5, "min": 2, "max": 8, "unit": "points", "why": "The same while you sleep." },
-  { "id": "mind.relations", "value": 1, "min": 0, "max": 1, "unit": "yes or no", "why": "At 0 nobody is anything to anybody. The experiment that shows what relations add." }
+  { "id": "mind.relations", "value": 1, "min": 0, "max": 1, "unit": "yes or no", "why": "At 0 nobody is anything to anybody. The experiment that shows what relations add." },
+  { "id": "mind.drift", "value": 0, "min": 0, "max": 1, "unit": "yes or no", "why": "At 1 the years may move somebody's letters, once a year. The type never changes." }
 ]
