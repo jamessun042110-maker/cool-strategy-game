@@ -2,6 +2,9 @@
 import { matches } from '../lib.mjs';
 import { CODE, views, without } from './syntax.mjs';
 
+/** \u2019 and ' are one sign to a reader, so they are one to the list. */
+const straight = (text) => text.replace(/[\u2018\u2019\u02bc]/g, "'");
+
 /** Every piece of text in a JSON file: { text, field, line, isKey }. It reads the file from top to bottom, so its size does not matter. */
 function strings(text) {
   const found = [];
@@ -50,7 +53,8 @@ const COUNTS = {
 const SAME_START = 'share of lines that begin with the same two words';
 const LINES_WORTH_COUNTING = 12;
 
-export function banned(files, sources, list) {
+export function banned(files, all, list) {
+  const sources = all.map((s) => ({ ...s, text: straight(s.text) }));
   const wrong = [], look = [];
   const say = (rule, file, line, what) => (rule.result === 'fail' ? wrong : look).push({ file, line, rule: rule.id, says: `${what} (${rule.id}). ${rule.why}` });
   const covers = (rule, file) => matches(file, rule.in) && !matches(file, rule.except ?? []);
