@@ -1,0 +1,8 @@
+{
+  "id": "letter.y",
+  "strokes": [
+    {"path": "M20 150L280 500L540 150", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M280 500L280 850", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [560, 850]}
+}

@@ -1,0 +1,9 @@
+{
+  "id": "letter.k",
+  "strokes": [
+    {"path": "M70 150L70 850", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M520 150L80 530", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M210 430L540 850", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [560, 850]}
+}

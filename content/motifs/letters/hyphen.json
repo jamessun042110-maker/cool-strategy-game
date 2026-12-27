@@ -1,0 +1,7 @@
+{
+  "id": "letter.hyphen",
+  "strokes": [
+    {"path": "M50 520L310 520", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [360, 850]}
+}

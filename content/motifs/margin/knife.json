@@ -1,0 +1,10 @@
+{
+  "id": "margin.knife",
+  "strokes": [
+    {"path": "M90 560C247 517 403 473 560 430C567 487 573 543 580 600C487 613 418 650 300 640C182 630 160 587 90 560Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M90 560C247 517 403 473 560 430C567 487 573 543 580 600C487 613 418 650 300 640C182 630 160 587 90 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M570 440L920 400L930 560L580 590Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M570 440L920 400L930 560L580 590Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}
