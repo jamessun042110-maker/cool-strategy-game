@@ -1,9 +1,9 @@
 /** The next thing somebody tries, when, and what became of it (time-and-trouble.md, section 6, "The next act" and "Waiting until you are busy"). */
 import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } from '@holds/contracts';
-import { isHostile, toAct } from './act.ts';
+import { isDeed, isHostile, prepares, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, DAY, isGathering, isPerson, isPlace, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, DAY, isGathering, isPerson, isPlace, lately, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
 import { ways as undertaken } from './undertaking.ts';
@@ -16,6 +16,16 @@ export const begun = (a: Affair): boolean => a.next !== null && a.moved >= a.not
 const sameAct = (a: Act | null, b: Act | null): boolean => !!a && !!b && a.by === b.by && a.verb === b.verb && (a.say?.aim ?? null) === (b.say?.aim ?? null) && a.about === b.about;
 export const isStep = (a: Affair, act: Act | null): boolean => begun(a) && sameAct(a.next, act);
 
+/** One of its attempts, or what came of it. */
+export const isOf = (a: Affair, f: Fact, c: C): boolean => a.tried.includes(f.id) || isStep(a, f.act) || a.tried.some((id) => sameAct(c.s.facts[id]?.act ?? null, f.act));
+/** They have done what they set out to do. It rests until everybody has heard of it, and then they are content. */
+export function isCarriedOut(a: Affair, c: C): boolean {
+  if (a.next || a.kind === 'undertaking') return false;
+  const last = c.s.facts[a.tried.at(-1) as FactId];
+  if (!last?.act || !isDeed(last.act) || prepares(last.act)) return false;
+  for (const f of lately(last.act.by, { s: c.s, since: last.at })) if (f.kind === 'order.done' && sameAct(f.act, last.act)) return true;
+  return false;
+}
 const failures = (a: Affair, w: Way, c: C): number =>
   a.tried.filter((id) => { const x = c.s.facts[id]?.act; return x && x.verb === w.verb && (x.say?.aim ?? null) === w.aim; }).length;
 
@@ -55,6 +65,7 @@ const holds = (g: Goal, a: Affair, c: C): boolean => { const so = putGoal(g, (a.
  */
 export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   const { now } = c.s.slices.time, by = carrier(a), life = c.s.slices.mind.cards[by];
+  if (isCarriedOut(a, c)) { end(a, c); return; }
   a.next = null; a.needs = []; a.moved = now;
   delete a.way; delete a.signed; delete a.patientUntil; delete a.shifted;
   const open: { act: Act; way: Try; n: number; patient: boolean; failed: number }[] = [];
@@ -69,9 +80,12 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
     if (act && !(life && crosses(life.line, act, c))) open.push({ act, way, n, patient, failed });
   }
   if (all.length > 0 && spent === all.length) { giveUp(a, c, o); return; }
-  // What has not been tried yet comes first, otherwise the order of the file.
+  // What has not been tried yet comes first, otherwise the order of the file. Then it is between doing it and talking about it, and that is a question
+  // of who they are. Whoever has been told no does not ask a second person the same week if there is something they can do.
   open.sort((x, y) => x.failed - y.failed || x.n - y.n);
-  const own = open.length > 0 ? c.ask.mind.own(by, c.s, open.map((x) => x.act)) : null;
+  const deed = open.find((x) => isDeed(x.act)), word = open.find((x) => !isDeed(x.act)), said = a.tried.some((id) => { const x = c.s.facts[id]?.act; return !!x && !isDeed(x); });
+  const could = [deed, said && deed ? undefined : word].filter((x) => x !== undefined);
+  const own = could.length > 0 ? c.ask.mind.own(by, c.s, could.map((x) => x.act)) : null;
   const drawn = own && (open.find((x) => x.act === own.does) ?? open.find((x) => sameAct(x.act, own.does)));
   if (!drawn) { due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); return; }
   const key = [a.id, String(now)];

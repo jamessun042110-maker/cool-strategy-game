@@ -6,7 +6,7 @@ import type {
   Act, Affair, Card, Content, Ctx, Dice, Due, Fact, FactId, FactKind, Goal, Heard, Minute, NewFact, Outcome, Person, PersonId, Place, PlaceId, Post, Power, PowerId, Ref, Road, Services, State, Stance, System,
 } from '@holds/contracts';
 import { empty } from '../src/index.ts';
-import { base, byId, DAY, near, whereIs, YEAR } from '../src/look.ts';
+import { base, byId, DAY, near, powerOf, whereIs, YEAR } from '../src/look.ts';
 
 export function dice(seed: number): Dice {
   const hash = (key: readonly string[]): number => {
@@ -236,7 +236,7 @@ export class Little {
     }
   }
   private readonly close = new Map<string, PlaceId[]>();
-  private touching(f: Fact): boolean { return !!f.act && (f.act.to.includes(this.leader) || (f.act.about !== null && this.s.slices.land.places[f.act.about as PlaceId]?.answersTo === 'w:0')); }
+  private touching(f: Fact): boolean { return !!f.act && ((f.act.by !== this.leader && f.act.want.length > 0 && powerOf(f.act.by, this.c) === 'w:0' && ['came', 'order.done', 'stock.drawn', 'raid.done'].includes(f.kind)) || f.act.to.includes(this.leader) || (f.act.about !== null && this.s.slices.land.places[f.act.about as PlaceId]?.answersTo === 'w:0')); }
   get home(): boolean { const b = this.s.slices.time.bodies[this.leader]; return b?.at === 'l:3-2'; }
 
   /** Whom a deed takes something from: whoever holds the place, has the thing, or answers for the person. A few lines of the table in people.md. */
@@ -267,7 +267,7 @@ export class Little {
       b.at = base(a.at); b.doing = null;
       this.fact('came', { by: a.by, where: base(a.at), act: a, data: { from: here } as never, cause: a.cause ?? [], seenBy: [a.by, ...this.present(a.at)] });
       this.settle(); this.does(a, base(a.at)); this.settle();
-      if (a.by !== this.leader && who.home !== base(a.at) && !a.to.includes(this.leader) && a.say) this.at(this.now + DAY, 2, () => { if (!b.doing) this.begin({ ...a, verb: 'go', to: [], say: null, about: base(who.home), at: base(who.home), venue: 'road' }); this.settle(); });
+      if (a.by !== this.leader && who.home !== base(a.at) && !a.to.includes(this.leader) && a.say) this.at(this.now + DAY, 2, () => { if (!b.doing) this.begin({ ...a, verb: 'go', to: [], say: null, want: [], about: base(who.home), at: base(who.home), venue: 'road' }); this.settle(); });
     });
   }
   /** What the owner of a verb or an aim would answer, by dice. */

@@ -5,6 +5,11 @@ import { put, type Roles } from './roles.ts';
 
 const HOSTILE = new Set(['take', 'raid', 'burn', 'collect', 'hold', 'govern', 'bring', 'chase', 'cross', 'open']);
 export const isHostile = (a: Act | null): boolean => !!a?.say && HOSTILE.has(a.say.aim);
+/** Done, and not only said or asked for. Whoever leaves, builds, takes, or simply does not pay has done something. */
+const WORDS = new Set(['ask', 'offer', 'tell', 'show', 'promise', 'swear', 'threaten', 'see', 'name', 'wait']);
+export const isDeed = (a: Pick<Act, 'verb'>): boolean => !WORDS.has(a.verb);
+/** It only prepares something else. Everything else that is done has settled the matter, as far as whoever did it is concerned. */
+export const prepares = (a: Act | null): boolean => !a?.say || ['find-out', 'count', 'send-word'].includes(a.say.aim);
 
 /** What somebody can put on the table. A small share of what their own place has, so that everybody can pay what they offer. */
 function gift(who: PersonId, to: PersonId, c: C, key: string): Goal[] {

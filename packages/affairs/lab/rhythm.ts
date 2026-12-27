@@ -4,6 +4,7 @@
  */
 import { content } from '@holds/contracts/content';
 import type { Demand, FactId, Goal, PersonId, PlaceId } from '@holds/contracts';
+import { isDeed } from '../src/act.ts';
 import { make } from '../src/index.ts';
 import { act, base, DAY, sentence, whereIs, YEAR } from '../src/look.ts';
 import { Little } from './little.ts';
@@ -23,7 +24,7 @@ export function live(seed: number, author: AuthorName, years: number, knobs: Rec
       seen.add(d.id);
       const f = w.s.facts[d.id];
       matters.push(d);
-      felt.push({ kind: d.from ? (d.from.split('.')[1] as string) : (f?.kind ?? '?'), hurts: d.hurts, deed: !['asked', 'vow.made', 'said', 'shown', 'war.called'].includes(f?.kind ?? ''), opens: now, closes: Math.max(now + 60, d.closes) });
+      felt.push({ kind: d.from ? (d.from.split('.')[1] as string) : (f?.kind ?? '?'), hurts: d.hurts, deed: !f?.act || isDeed(f.act), opens: now, closes: Math.max(now + 60, d.closes) });
     }
     const known = mine.demands.filter((d) => (d.state === 'open' || d.state === 'sent') && d.closes > now && w.c.ask.court.knows(me, d.id, w.s)).sort((a, b) => a.closes - b.closes);
     const y = Math.min(years - 1, Math.floor(now / YEAR));

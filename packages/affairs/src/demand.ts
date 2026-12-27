@@ -1,9 +1,9 @@
 /** From something that has happened to something that needs the leader (time-and-trouble.md, sections 6 and 7). */
 import type { Act, Affair, BandId, Demand, Fact, FactId, FactKind, Goal, PersonId, PlaceId, PostId, Ref, VowId } from '@holds/contracts';
-import { isHostile } from './act.ts';
+import { isDeed, isHostile } from './act.ts';
 import { act, alive, base, type C, DAY, headed, isPlace, onRoad, sentence, sort, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
-import { carrier, isStep, present, result } from './step.ts';
+import { carrier, isOf, present, result } from './step.ts';
 
 export const boss = (c: C): PersonId => c.s.slices.court.leader;
 /** Two for the land and those who guard it, one for people and their places among people, and all else is a word somebody gave or wants. */
@@ -33,8 +33,10 @@ export function touches(a: Act, c: C): Touch | null {
   if (a.by === leader) return null;
   const about = a.about ?? a.want[0]?.what ?? a.by;
   if (a.to.includes(leader)) return { hurts: hurtsOf(about), about };
-  if (!isHostile(a)) return null;
-  if (theirs(about, c)) return { hurts: hurtsOf(about), about };
+  if (!isDeed(a)) return null;
+  // What people of yours do without a word to you is your business too, and so is what anybody does at a place of yours.
+  if (isHostile(a) && theirs(about, c)) return { hurts: hurtsOf(about), about };
+  if (theirs(a.by, c)) return a.at !== whereIs(a.by, c.s) && !isHostile(a) && a.about !== a.by ? { hurts: hurtsOf(a.by), about: a.by } : { hurts: hurtsOf(about), about };
   return a.verb === 'go' && theirs(a.at, c) ? { hurts: 'place', about: a.at } : null;
 }
 
@@ -47,7 +49,7 @@ const HARM: readonly FactKind[] = [
 ];
 const NOT_BY_ITSELF = new Set<FactKind>(['answered', 'said', 'shown', 'named']);
 export const affairOf = (f: Fact, c: C): Affair | null => {
-  if (f.act) for (const a of Object.values(c.mine.open)) if (a.tried.includes(f.id) || isStep(a, f.act)) return a;
+  if (f.act) for (const a of Object.values(c.mine.open)) if (isOf(a, f, c)) return a;
   return null;
 };
 

@@ -9,7 +9,7 @@ import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
 import { due, fact, type Out, out } from './out.ts';
 import { shape } from './shape.ts';
-import { begun, carrier, check, isBusyNews, plan, present, result, set, showSign, take } from './step.ts';
+import { begun, carrier, check, isBusyNews, isCarriedOut, isStep, plan, present, result, set, showSign, take } from './step.ts';
 import { loosen, stone } from './stones.ts';
 import { dates, fall } from './strip.ts';
 import { begins } from './undertaking.ts';
@@ -77,7 +77,7 @@ function stir(me: PersonId, f: Fact, c: C, o: Out): void {
 function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
   const { now } = c.s.slices.time, hit = [f.by, f.where && base(f.where), f.act?.about, f.act?.by].filter((x) => x && x !== me);
   const a = Object.values(c.mine.open).find((x) => carrier(x) === me && !begun(x) && x.kind !== 'undertaking' && Object.values(x.roles ?? {}).some((r) => r && r !== me && hit.includes(r)));
-  if (!a) return false;
+  if (!a || isCarriedOut(a, c)) return false;
   if (!a.next) plan(a, c, o, { soon: true });
   else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, f.id) * DAY; set(a, c, o); }
   return true;
@@ -89,7 +89,7 @@ function heard(f: Fact, c: C, o: Out): void {
   if (f.kind === 'sign') { for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
   begins(f, c, o);
   const a = affairOf(f, c);
-  if (a) {
+  if (a && isStep(a, f.act)) {
     if (f.kind === 'cannot') result(a, 'no', f, c, o);
     else if (f.kind === 'answered') result(a, ['refuses', 'leaves'].includes(f.data.does) ? 'no' : 'wait', f, c, o);
     else if (f.kind === 'order.done' || f.kind === 'order.bent') result(a, 'done', f, c, o);
