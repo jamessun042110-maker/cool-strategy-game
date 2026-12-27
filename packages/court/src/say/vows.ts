@@ -83,6 +83,7 @@ export function madeBy(v: Vow, s: S): Fact | null {
   }
   return null;
 }
+const since = (v: Vow, s: S): Minute => minuteOf(v) ?? madeBy(v, s)?.at ?? 0;
 const KEPT: Charge = { fn: 'L', size: 1, sign: 1, mode: 'gave', on: [] }, BROKEN: Charge = { fn: 'L', size: 2, sign: -1, mode: 'pressed', on: [] };
 
 /** It hurt if a fifth of what they had went with it, or somebody of theirs. */
@@ -96,7 +97,7 @@ function hurt(v: Vow, from: Minute, s: S): boolean {
 }
 /** The end of a vow. Those it was given to learn of it, those who heard it, and whoever gave it. */
 export function ends(v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[], c: C, seen: PersonId[] = [v.by, ...v.to, ...v.heard]): Out {
-  const out = nothing(c), first = madeBy(v, c.s), at = placeOf(v.by, c.s) ?? base(v.words.at), dear = state === 'kept' && v.kind !== 'forecast' && hurt(v, first?.at ?? 0, c.s);
+  const out = nothing(c), first = madeBy(v, c.s), at = placeOf(v.by, c.s) ?? base(v.words.at), dear = state === 'kept' && v.kind !== 'forecast' && hurt(v, since(v, c.s), c.s);
   v.state = state;
   // A treaty binds both. It is broken by whoever did it.
   const by = (state === 'broken' ? cause.map((x) => c.s.facts[x]?.by).find((x) => x && (x === v.by || v.to.includes(x))) : null) ?? v.by, others = [v.by, ...v.to].filter((x) => x !== by);
@@ -114,7 +115,7 @@ export function dueNow(id: VowId, c: C): Out {
   const v = c.mine.vows[id];
   if (!v || v.state !== 'open') return nothing(c);
   if (!alive(v.by, c.s)) return ends(v, 'released', [], c);
-  const from = madeBy(v, c.s)?.at ?? 0, all = v.words.give.map((g) => isSo(g, from, c.s));
+  const from = since(v, c.s), all = v.words.give.map((g) => isSo(g, from, c.s));
   if (v.kind === 'forecast') { if (all.includes(false)) return ends(v, 'broken', [], c); v.state = all.every((x) => x === true) ? 'kept' : 'released'; return nothing(c); }
   if (v.kind === 'threat') {
     // What was asked for has been done. Nobody has to make good on it.
@@ -135,7 +136,7 @@ export function touched(f: Fact, c: C): Out {
   for (const id in c.mine.vows) {
     const v = c.mine.vows[id as VowId]!;
     if (v.state !== 'open' || v.kind === 'forecast' || v.kind === 'treaty' || v.kind === 'threat' || v.words.give.length === 0 || !names(v, f, c.s)) continue;
-    const from = madeBy(v, c.s)?.at ?? 0;
+    const from = since(v, c.s);
     // A place that leaves breaks the oath of whoever held it or spoke for it.
     if (f.kind === 'place.left' && v.words.give.some((g) => g.that === 'stays' && !g.not && isSo(g, from, c.s) === false)) { add(out, ends(v, 'broken', [f.id], c)); continue; }
     // Somebody swore that this would never happen, and they or their people have done it.

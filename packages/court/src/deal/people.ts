@@ -132,17 +132,22 @@ export function surety(c: C, seat: PlaceId): PersonId | null {
   for (const at of all) {
     const holder = places[at]!.holder!, p = c.mine.people[holder];
     if (!p || p.home.split('/')[0] === seat) continue;
-    const child = p.kin.find((k) => k.as === 'child' && age(c.mine.people[k.who]) >= 11 && age(c.mine.people[k.who]) <= 20 && c.mine.people[k.who]!.home === p.home)?.who;
-    const id = child ?? `p:surety` as PersonId;
-    if (!child) {
-      makes({ id, at: seat, people: p.people, age: c.dice.int(12, Math.max(12, Math.min(19, age(p) - 18)), 'age', id), setting: 'town' }, c);
-      related(holder, id, age(p) >= 30 ? 'child' : 'sibling', c);
-      for (const k of p.kin.filter((x) => x.as === 'spouse')) if (age(p) >= 30) related(k.who, id, 'child', c);
-      for (const k of p.kin.filter((x) => x.as === 'child' && x.who !== id)) related(k.who, id, 'sibling', c);
-    }
+    const id = p.kin.find((k) => k.as === 'child' && age(c.mine.people[k.who]) >= 11 && age(c.mine.people[k.who]) <= 20 && c.mine.people[k.who]!.home === p.home)?.who ?? another(p, seat, c);
+    if (!id) continue;
     c.mine.people[id]!.home = seat;
     return id;
   }
   return null;
+}
+/** A child of theirs between twelve and nineteen, if they are of an age to have one. */
+function another(p: Person, seat: PlaceId, c: C): PersonId | null {
+  const id: PersonId = 'p:surety', parents = [p, ...p.kin.filter((x) => x.as === 'spouse').map((x) => c.mine.people[x.who]!)], mother = parents.find((x) => x.sex === 'f');
+  const low = Math.max(12, mother ? age(mother) - LAST : 0), high = Math.min(19, ...parents.map((x) => age(x) - 18));
+  if (high < low) return null;
+  const older = p.kin.filter((x) => x.as === 'child').map((x) => x.who);
+  makes({ id, at: seat, people: p.people, age: c.dice.int(low, high, 'age', id), setting: 'town' }, c);
+  for (const x of parents) related(x.id, id, 'child', c);
+  for (const x of older) related(x, id, 'sibling', c);
+  return id;
 }
 export type { PostId };

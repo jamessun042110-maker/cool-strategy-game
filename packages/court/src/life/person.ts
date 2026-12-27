@@ -1,6 +1,6 @@
 /** Making one person: a name nobody else has, an age, kin on both sides, a code dealt from where they work, and what they can do. */
 import type { Casting, Code, Int, Kin, Minute, PeopleId, Person, PersonId, PlaceId, Setting, Skill } from '@holds/contracts';
-import { ageOf, type C, now, YEAR } from '../look.ts';
+import { ageOf, base, type C, now, type S, seatOf, YEAR } from '../look.ts';
 
 export const SKILLS: readonly Skill[] = ['command', 'count', 'build', 'heal', 'speak', 'judge', 'scout', 'trade', 'rite', 'ride', 'read'];
 /** 5, 15, 30, 30, 15 and 5 of a hundred. The code has no say in it. */
@@ -33,20 +33,31 @@ export function makes(w: Wanted, c: C): Person {
     skill[x] = w.work === x ? Math.max(first, dealt(c, 'skill', w.id, x, 'again')) : x === 'heal' ? Math.min(first, 2) : first;
   }
   const p: Person = {
-    id: w.id, name: nameFor(w.id, w.people, c), sex: w.sex ?? (c.dice.chance(500, 'sex', w.id) ? 'f' : 'm'), people: w.people, born, dead: null, home: w.at, kin: [],
+    id: w.id, name: nameFor(w.id, w.people, c, meetsFirst(w.id, w.at, c.s)), sex: w.sex ?? (c.dice.chance(500, 'sex', w.id) ? 'f' : 'm'), people: w.people, born, dead: null, home: w.at, kin: [],
     code: w.code === undefined ? c.ask.mind.drawCode(w.id, w.setting, c.dice) : w.code, skill, honesty: dealt(c, 'honesty', w.id), courage: dealt(c, 'courage', w.id),
   };
   c.mine.people[w.id] = p;
   for (const k of w.kin ?? []) related(w.id, k.who, k.as, c);
   return p;
 }
-/** Nobody alive has it. If a people has run out of names, it is one that only children and in-laws elsewhere have. */
-function nameFor(id: PersonId, of: PeopleId, c: C): string {
-  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>(), known = new Set<string>();
+/** Whom a new leader meets in the first days: the house, the town, and the third of those who could have the empty post. */
+const meetsFirst = (id: PersonId, home: PlaceId, s: S): boolean => id === 'p:stranger' || base(home) === seatOf(s.slices.court.leader, s);
+/**
+ * Nobody alive has it. If a people has run out of names, it is one that only children and in-laws elsewhere have. In the leader's own house and town
+ * no two begin with the same letter and hardly any end alike, for as long as there are such names, because those are the ones a player mixes up.
+ */
+function nameFor(id: PersonId, of: PeopleId, c: C, close: boolean): string {
+  const names = c.content.peoples.find((x) => x.id === of)?.names ?? c.content.peoples[0]?.names ?? [], taken = new Set<string>(), known = new Set<string>(), first = new Set<string>(), last = new Map<string, Int>();
   if (names.length === 0) return id.slice(2);
-  for (const x in c.mine.people) { const p = c.mine.people[x as PersonId]!; if (p.dead !== null) continue; taken.add(p.name); if (!/^p:(child|mate|born)-/.test(x)) known.add(p.name); }
-  const free = names.filter((x) => !taken.has(x)), shared = names.filter((x) => !known.has(x));
-  return c.dice.pick(free.length > 0 ? free : shared.length > 0 ? shared : names, 'name', id);
+  for (const x in c.mine.people) {
+    const p = c.mine.people[x as PersonId]!;
+    if (p.dead !== null) continue;
+    taken.add(p.name);
+    if (!/^p:(child|mate|born)-/.test(x)) known.add(p.name);
+    if (close && meetsFirst(p.id, p.home, c.s)) { first.add(p.name[0]!); last.set(p.name.slice(-2), (last.get(p.name.slice(-2)) ?? 0) + 1); }
+  }
+  const free = names.filter((x) => !taken.has(x)), other = close ? free.filter((x) => !first.has(x[0]!)) : [], best = other.filter((x) => (last.get(x.slice(-2)) ?? 0) < 3);
+  return c.dice.pick([best, other, free, names.filter((x) => !known.has(x))].find((x) => x.length > 0) ?? names, 'name', id);
 }
 
 /** Where somebody's nature was made, by what they do and where. */
