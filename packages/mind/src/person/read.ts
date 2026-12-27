@@ -2,7 +2,7 @@
 import type { Charge, Fact, FactId, Goal, Int, Kit, PersonId, Reading, Reads, Reason, Stance, Venue } from '@holds/contracts';
 import { land, observe, placeOf, type Psyche, repair } from '../shs/rules.ts';
 import { type Repair, T } from '../shs/table.ts';
-import { between, bandsOf, cardOf, codeOf, DAY, distance, holds, homeOf, innerOf, isKin, leaderOf, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
+import { between, bandsOf, cardOf, codeOf, DAY, distance, eveningOf, holds, homeOf, innerOf, isKin, leaderOf, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
 import { late, sizeOf } from './charge.ts';
 import { flip, keptBack, nearer, outcome } from './goals.ts';
 import { because, reason, sentence } from './reasons.ts';
@@ -43,7 +43,7 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   const waited = fact.kind === 'unattended' && fact.data.waited >= 0 && fact.who.includes(who);
   if (waited) {
     const d = fact.data, reasoned = d.toldWhy !== null, sent = d.sent !== null || d.word !== null;
-    put(minus, 'injury', reasoned ? 0 : -k.tune(sent ? 'mind.read.waited.sent' : 'mind.read.waited.none'));
+    put(minus, 'injury', reasoned ? (excused(who, fact, s) >= 2 ? -1 : 0) : -k.tune(sent ? 'mind.read.waited.sent' : 'mind.read.waited.none'));
   } else {
     const hard = fact.charges.filter((c) => c.harm && c.size >= 2), mine = hard.some((c) => c.on.includes(who));
     const theirs = hard.some((c) => c.on.some((x) => card.caresFor.includes(x) || x === card.protects));
@@ -55,6 +55,15 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   if ((fact.kind === 'told-late' && fact.who.includes(who)) || (act && act.to.includes(who) && late(act, who, s))) put(minus, 'broken-word', -k.tune('mind.read.late'));
   const best = (list: Reason[]): Int => list.reduce((n, r) => (Math.abs(r.weight) > Math.abs(n) ? r.weight : n), 0);
   return { sum: best(plus) + best(minus), parts: [...plus, ...minus], waited };
+}
+/** How often within a year they have waited in vain already, and were told why. */
+function excused(who: PersonId, fact: Fact, s: S): Int {
+  let n = 0;
+  if (fact.by) for (const f of between(who, fact.by, s)) {
+    if (fact.at - f.at > YEAR) break;
+    if (f.id !== fact.id && f.at <= fact.at && f.kind === 'unattended' && f.by === fact.by && f.who.includes(who) && f.data.toldWhy !== null) n++;
+  }
+  return n;
 }
 const toThem = (vow: `v:${string}`, who: PersonId, fact: Fact, s: S): boolean => fact.who.includes(who) || !!s.slices.court.vows[vow]?.to.includes(who);
 /** Something they guard is kept safe, given something, or named as the reason. */
@@ -197,7 +206,7 @@ function wayOf(who: PersonId, injury: Fact, fact: Fact, s: S): Repair | null {
   if (outcome(injury, s).some((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who) && nearer(flip(g), now))) return 'deed';
   if (injury.kind === 'vow.broken' && fact.kind === 'vow.kept' && fact.data.vow === injury.data.vow) return 'deed';
   if (!act?.to.includes(who) && !act?.give.some((g) => g.who === who)) return null;
-  if (act.verb === 'see' && act.venue === 'table') return 'meal';
+  if (act.venue === 'table' && fact.by && eveningOf(who, fact.by, fact)) return 'meal';
   if (act.verb === 'share' && act.give.some((g) => circle.some((x) => x === g.who) && sizeOf(g, s) >= 2)) {
     return injury.charges.some((c) => c.harm && c.on.includes(who) && (c.fn === 'P' || c.fn === 'S')) ? 'payment' : 'gift';
   }
