@@ -1,4 +1,5 @@
 [
+  {"key":"caption.left-outside.plain","text":"{b} DID NOT OPEN TO {a}.","when":{},"slots":["b","a"]},
   {"key":"caption.left-outside.flat","text":"THEY SPOKE THROUGH A GAP IN THE PLANKS.","when":{},"slots":[]},
   {"key":"caption.left-outside.flat","text":"{a} SAT DOWN AND EMPTIED A BOOT.","when":{},"slots":["a"]},
   {"key":"caption.left-outside.flat","text":"A HEN GOT IN UNDER THE GATE AT {place}.","when":{},"slots":["place"]},

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.setting-out.plain","text":"{a} CALLED THEM OUT TO WAR.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"THE DOGS HAD TO BE SHUT IN.","when":{},"slots":[]},
   {"key":"caption.setting-out.flat","text":"{a} COULD NOT FIND THE WHETSTONE.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"THE TALLOW FOR THE BOOTS RAN OUT.","when":{"did":"war.called"},"slots":[]},

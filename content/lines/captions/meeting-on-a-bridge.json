@@ -1,4 +1,5 @@
 [
+  {"key":"caption.meeting-on-a-bridge.plain","text":"{a} MET {b} AT {place}.","when":{},"slots":["a","b","place"]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"THE MEN WHO WAITED TALKED ABOUT HORSES.","when":{},"slots":[]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"{a} TRIED THE PLANKS WITH ONE FOOT FIRST.","when":{},"slots":["a"]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"SOMEBODY'S HOOD FELL IN AND WENT DOWNSTREAM.","when":{},"slots":[]},

@@ -33,6 +33,12 @@ describe('the words under a picture', () => {
     expect([...many(words, b, deed(), 'sour')]).toEqual(['SOUR.']);
     expect([...many(words, b, deed(), 'fond')]).toEqual(['PLAIN.']);
   });
+  it('says the first of the heaviest deeds plainly, and only the first', () => {
+    const b = bench(3), words = captions([line('caption.raid.flat', 'THE POTS WENT TOO.'), line('caption.raid.sour', 'SOUR.'), line('caption.raid.plain', 'THEY WERE ROBBED.')]), d = deed({ shows: 'raid' });
+    expect([...many(words, b, d, 'sour')]).toEqual(['THEY WERE ROBBED.']);
+    b.mine.pictures.push({ at: 0, shows: 'raid', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: true });
+    expect([...many(words, b, d, 'sour')].sort()).toEqual(['SOUR.', 'THEY WERE ROBBED.']);
+  });
   it('leaves out a number that has no room', () => {
     const b = bench(3), words = captions([line('caption.gift.flat', 'PLAIN.'), line('caption.gift.flat', '{n} SACKS WENT OVER THE FORD IN ONE DAY.')]);
     expect([...many(words, b, deed({ n: 12 }))].sort()).toEqual(['PLAIN.', 'TWELVE SACKS WENT OVER THE FORD IN ONE DAY.']);
@@ -45,7 +51,7 @@ describe('the words under a picture', () => {
       b.mine.pictures.push({ at: f.at, shows: 'gift', scrap: 'linen', cast: [YOU], sizes: [10], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: false, said: of });
       said.push(of.key);
     }
-    const could = content.lines.filter((l) => l.key === 'caption.gift.flat' && l.when.did !== 'order.done').length;
+    const could = content.lines.filter((l) => /^caption\.gift\.(flat|plain)$/.test(l.key) && l.when.did !== 'order.done').length;
     expect(could).toBeGreaterThan(2);
     expect(new Set(said.slice(0, could)).size).toBe(could);
     const two = captions([line('caption.gift.flat', 'ONE. TWO.'), line('caption.gift.flat', 'THREE. FOUR.'), line('caption.gift.flat', 'ONLY ONE.')]), c = bench(3);
