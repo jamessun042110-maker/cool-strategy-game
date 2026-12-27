@@ -1,0 +1,82 @@
+/** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
+import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Json, PersonId, PlaceId } from '@holds/contracts';
+import { act, base, type C, charge, DAY, due, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, say, seatOf, standsAt } from './world.ts';
+
+/** What nobody lets come near without a word at the gate. */
+const HARMS: readonly Aim[] = ['take', 'raid', 'burn', 'cross', 'chase'];
+/** A captain goes with his own band. If he is dead, held or elsewhere, whoever gives the order leads them. */
+const walks = (b: Band, by: PersonId, c: C): boolean => b.captain !== by && isFree(b.captain, c.s) && (placeOf(b.captain, c.s) === null ? standsAt(b) === null : placeOf(b.captain, c.s) === standsAt(b));
+
+export function setOut(f: FactOf<'set-out'>, c: C): Out {
+  const out = nothing(c), a = f.act, by = f.by, others = new Map<PersonId, BandId[]>();
+  if (!a || !by) return out;
+  const body = c.s.slices.time.bodies[by]?.at;
+  for (const id of a.say?.means.bands ?? []) {
+    const b = c.mine.bands[id], here = b && f.where !== null && standsAt(b) === base(f.where);
+    if (!b) continue;
+    if (walks(b, by, c)) { if (here) others.set(b.captain, [...(others.get(b.captain) ?? []), id]); continue; }
+    // Nobody takes along men who are somewhere else.
+    if (!here && typeof b.at === 'string') continue;
+    if (body && typeof body !== 'string') b.at = { ...body, road: [...body.road] };
+    out.facts.push(moves('band.left', b, by, f.where, f, c));
+  }
+  for (const [who, bands] of others) out.acts.push(act({ by: who, verb: 'go', venue: 'road', at: a.at, about: a.say?.about ?? a.about, cause: [f.id], say: say({ aim: 'escort', about: a.say?.about ?? a.about, at: base(a.at), by: a.say?.by ?? null, means: { stock: {}, bands, people: [] } }) }));
+  return out;
+}
+const moves = (kind: 'band.left' | 'band.arrived', b: Band, by: PersonId, where: PlaceId | null, f: Fact, c: C): Made => ({ ...here(c.s, where, by, [f.id], { seenBy: f.seenBy }), kind, data: { band: b.id, of: b.of, men: b.men } });
+
+export function came(f: FactOf<'came'>, c: C): Out {
+  const out = nothing(c), a = f.act, by = f.by, at = f.where;
+  if (!a || !by || !at) return out;
+  for (const id of a.say?.means.bands ?? []) {
+    const b = c.mine.bands[id];
+    if (!b || walks(b, by, c) || (typeof b.at === 'string' && standsAt(b) !== base(at))) continue;
+    b.at = at;
+    out.facts.push(moves('band.arrived', b, by, at, f, c));
+    if (b.from !== null && b.from === at && a.say?.aim === 'come-back') delete c.mine.bands[id];
+  }
+  return out;
+}
+/** Whoever comes to do harm is seen a day before he is there, once for each march. If the last stretch is longer, on the morning in between. */
+export function sighted(f: FactOf<'set-out'>, c: C): Out {
+  const out = nothing(c), a = f.act, place = a && HARMS.includes(a.say?.aim ?? 'hold') ? placeAt(a.at, c.s) : null, bands = (a?.say?.means.bands ?? []).flatMap((id) => c.mine.bands[id] ?? []), of = bands[0]?.of;
+  if (!a || !place || !of || place.answersTo === of) return out;
+  const { now } = c.s.slices.time, men = menIn(bands), data = { at: place.id, of, men, road: f.id };
+  if (f.data.due - now <= DAY) return seen(data, c);
+  const body = f.by ? c.s.slices.time.bodies[f.by]?.at : null;
+  // The last stretch, and still more than a day of it.
+  if (body && typeof body !== 'string' && base(body.road[1]) === place.id) out.dues.push(due('sight', body.due - DAY, { ...data, by: f.by, left: body.left }));
+  return out;
+}
+interface Sight { at: PlaceId; of: Band['of']; men: number; road: FactOf<'set-out'>['id'] }
+function seen(x: Sight, c: C): Out {
+  for (const f of lately(c.s, x.at, c.s.slices.time.now - 5 * DAY, 'enemy-in-sight')) if (f.data.of === x.of && f.where === x.at) return nothing(c);
+  const common = here(c.s, x.at, null, [x.road]);
+  return { ...nothing(c), facts: [{ ...common, kind: 'enemy-in-sight', charges: [charge('F', 3, -1, 'pressed', common.seenBy)], data: { of: x.of, men: x.men } }] };
+}
+/** They may have turned back since. */
+export function sight(d: Json, c: C): Out {
+  const x = d as unknown as Sight & { by: PersonId; left: number }, body = c.s.slices.time.bodies[x.by]?.at;
+  return body && typeof body !== 'string' && body.left === x.left && base(body.road[1]) === x.at ? seen(x, c) : nothing(c);
+}
+/** Where a band belongs: where its men come from, or else the seat, or else the nearest place that is still theirs. */
+export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | null {
+  const seat = placeAt(seatOf(b.of, c.s) ?? 'l:', c.s)?.answersTo === b.of ? seatOf(b.of, c.s) : null, first = b.from ?? seat;
+  if (first && first !== not) return first;
+  if (seat && seat !== not) return seat;
+  const places = Object.values(c.s.slices.land.places).filter((p) => p.answersTo === b.of && p.id !== not).map((p) => ({ id: p.id, far: c.ask.land.travel(b.at, p.id, 'foot', c.s.slices.time.now, c.s)?.minutes ?? null }));
+  return places.filter((p) => p.far !== null).sort((x, y) => x.far! - y.far! || (x.id < y.id ? -1 : 1))[0]?.id ?? null;
+}
+/** The way home, for all bands whose captains are free to lead them. Whoever leads two goes to one home first and then to the other. */
+export function home(bands: readonly Band[], c: C, cause: FactId[] = [], not: PlaceId | null = null): Act[] {
+  const acts: Act[] = [], me = leaderOf(c.s), free = bands.filter((b) => b.captain !== me && isFree(b.captain, c.s) && placeOf(b.captain, c.s) === standsAt(b));
+  for (const who of new Set(free.map((b) => b.captain))) {
+    let left = free.filter((b) => b.captain === who).flatMap((b) => { const to = homeOf(b, c, not); return to ? [{ id: b.id, to }] : []; });
+    while (left[0]) {
+      const { to } = left[0];
+      acts.push(act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause, say: say({ aim: 'come-back', about: to, at: to, means: { stock: {}, bands: left.map((x) => x.id), people: [] } }) }));
+      left = left.filter((x) => x.to !== to);
+    }
+  }
+  return acts;
+}
