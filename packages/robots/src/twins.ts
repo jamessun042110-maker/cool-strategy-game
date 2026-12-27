@@ -5,7 +5,7 @@
 import type { Act, Dice, Fact, FactId, Int, Kernel, Minute, PersonId, Ref, State, View } from '@holds/contracts';
 import { copy, same } from '@holds/whole';
 import { fillIn } from '@holds/whole/robot';
-import { DAY, isOver, leaderOf, type Reign } from './campaign.ts';
+import { DAY, isOver, leaderOf, since, type Reign } from './campaign.ts';
 
 export const CHANGES = ['left out', 'somebody else', 'something else'] as const;
 export type Change = (typeof CHANGES)[number];
@@ -38,15 +38,18 @@ function stands(v: View): Notes {
   return all;
 }
 
+type Hears = (f: Fact, s: State) => void;
 /** One of the two worlds, on its way from the act that was changed. */
 class Branch {
   readonly news: Notes = new Map();
   private readonly known: Set<FactId>;
   private readonly k: Kernel;
   private readonly leader: PersonId;
+  private readonly each: Hears | undefined;
   s: State;
-  constructor(k: Kernel, from: State, first: Act | null) {
+  constructor(k: Kernel, from: State, first: Act | null, each?: Hears) {
     this.k = k;
+    this.each = each;
     this.s = copy(from);
     this.leader = leaderOf(this.s);
     if (first) this.s = k.play(this.s, copy(first)).state;
@@ -56,7 +59,9 @@ class Branch {
   private get heard() { return this.s.slices.court.heard[this.leader] ?? []; }
   view(): View { return this.k.view(this.s, leaderOf(this.s)); }
   do(act: Act): void {
+    const seen = this.s.slices.time.seq;
     this.s = this.k.play(this.s, copy(act)).state;
+    if (this.each) for (const f of since(this.s, seen)) this.each(f, this.s);
     for (const h of this.heard) {
       if (this.known.has(h.fact)) continue;
       this.known.add(h.fact);
@@ -127,19 +132,25 @@ function other(k: Kernel, s: State, was: Act, change: Change, dice: Dice, key: s
   return undefined;
 }
 
+/** Plays a reign once more, act by act at the same times, perhaps on other rules. `each` hears everything that happens anywhere. */
+export function follow(k: Kernel, reign: Reign, each: (f: Fact, s: State) => void): State {
+  const b = new Branch(k, k.begin(reign.world.seed, reign.world.setup), null, each);
+  b.follow(begunIn(reign), reign.s.slices.time.now);
+  return b.s;
+}
+const begunIn = ({ acts, at }: Reign): Begun[] => acts.map((act, i) => ({ act, at: at[i]! }));
+
 /** Changes single acts of a reign. Every verb gets the same chance, so that a hundred questions do not hide the one oath. */
 export function twins(k: Kernel, reign: Reign, count: Int, dice: Dice, days = 90): Twin[] {
   const { world, acts } = reign, last = reign.s.slices.time.now - days * DAY, verbs = [...new Set(acts.map((a) => a.verb))].filter((v) => v !== 'wait');
-  let s = k.begin(world.seed, world.setup);
-  const begun: Begun[] = [];
-  for (const act of acts) { begun.push({ act, at: s.slices.time.now }); s = k.play(s, copy(act)).state; }
+  const begun = begunIn(reign);
   const picks = new Map<Int, Change>();
   for (let n = 0; n < count * 4 && picks.size < count && verbs.length > 0; n++) {
     const verb = dice.pick(verbs, 'twin', String(n), 'verb'), all = begun.flatMap((b, i) => (b.act.verb === verb && b.at <= last ? [i] : []));
     if (all.length > 0) picks.set(dice.pick(all, 'twin', String(n), 'act'), CHANGES[n % CHANGES.length]!);
   }
   const found: Twin[] = [];
-  s = k.begin(world.seed, world.setup);
+  let s = k.begin(world.seed, world.setup);
   begun.forEach(({ act, at }, nth) => {
     const change = picks.get(nth);
     if (change) {

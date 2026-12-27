@@ -5,7 +5,7 @@ import type { Player } from './player.ts';
 export type { Player, Robot } from './player.ts';
 export * from './campaign.ts';
 export * from './score.ts';
-export { apart, CHANGES, twins, type Change, type Twin } from './twins.ts';
+export { apart, CHANGES, follow, twins, type Change, type Twin } from './twins.ts';
 export { isStub, RULES, TEAM, teamIn, teamOf, Watch, type Broken, type Rule } from './watch.ts';
 
 /** Nobody keeps a list: whatever lies in players/ plays. */

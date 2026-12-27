@@ -10,8 +10,7 @@ const reign = async (id: string, days: number): Promise<Reign> => campaign(k, { 
 /** Each act with the world as it stood before it. */
 function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number }[], nth: number) => void): void {
   let s = k.begin(r.world.seed, r.world.setup);
-  const begun = r.acts.map((act) => { const at = s.slices.time.now; s = k.play(s, copy(act)).state; return { act, at }; });
-  s = k.begin(r.world.seed, r.world.setup);
+  const begun = r.acts.map((act, i) => ({ act, at: r.at[i]! }));
   r.acts.forEach((act, nth) => { each(s, act, begun.slice(nth + 1), nth); s = k.play(s, copy(act)).state; });
 }
 
