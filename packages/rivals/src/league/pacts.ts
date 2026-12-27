@@ -124,10 +124,14 @@ export function price(c: S, p: Pact): Goal[] {
 export const unpaid = (c: C, who: PersonId): Goal[] => [...pacts(c).filter((p) => p.by === who && !isPeace(c, p)).flatMap((p) => price(c, p)), ...offered(c, who).flatMap((x) => goods(x.act))];
 /** The offers somebody has made in letters that are still open: on the road, or without an answer they know of. Of several to one person about one enemy only the last one counts. */
 export function offered(c: C, who: PersonId): { to: PersonId; act: Act }[] {
-  const { now, queue } = c.s.slices.time, last = new Map<string, { to: PersonId; act: Act } | null>();
+  const { now, queue, bodies } = c.s.slices.time, last = new Map<string, { to: PersonId; act: Act } | null>();
   const add = (act: Act, of: readonly PersonId[], open: boolean): void => { for (const to of of) { const key = `${to} ${act.about}`; if (!last.has(key)) last.set(key, open ? { to, act } : null); } };
-  // The newest first: what is still on the road, and then what has arrived.
-  for (let i = queue.length - 1; i >= 0; i--) { const q = queue[i]!, act = 'due' in q.what && q.what.due.what.startsWith('arrive.') && q.what.due.what !== 'arrive.answer' ? q.what.due.act : undefined; if (act?.by === who && isOffer(act)) add(act, act.to, true); }
+  // The newest first: what is being written, what is on the road, and then what has arrived.
+  for (const act of [...(bodies[who]?.then ?? [])].reverse()) if (isOffer(act)) add(act, act.to, true);
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const { what } = queue[i]!, act = 'ends' in what ? what.ends : what.due.what === 'arrive.answer' ? undefined : what.due.act;
+    if (act?.by === who && isOffer(act)) add(act, act.to, true);
+  }
   for (const f of lately(c, who, now - YEAR)) {
     if (f.act?.by !== who || !isOffer(f.act)) continue;
     if (f.kind === 'asked') add(f.act, f.act.to, true);

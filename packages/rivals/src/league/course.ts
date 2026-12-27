@@ -228,10 +228,9 @@ function agreed(f: Extract<Fact, { kind: 'vow.made' }>, c: C): Out {
 }
 /** When the letter was written to which this is the yes. */
 function written(c: C, p: Pact, yes: Fact): Minute {
-  const f = [...lately(c, p.by, 0)].find((x) => x.at <= yes.at && isOffer(x) && x.act!.about === p.about && x.act!.to.includes(p.with)), from = powerOf(c, p.by)?.seat;
-  if (!f) return yes.at;
-  const way = f.act!.venue === 'letter' && from && f.where ? c.ask.land.travel(from, base(f.where), 'rider', f.at, c.s) : null;
-  return f.at - (way?.minutes ?? 0);
+  const f = [...lately(c, p.by, 0)].find((x) => x.at <= yes.at && isOffer(x) && x.act!.about === p.about && x.act!.to.includes(p.with)), to = powerOf(c, p.with)?.seat;
+  const way = f?.act!.venue === 'letter' && to ? c.ask.land.travel(base(f.act!.at), to, 'rider', f.at, c.s) : null;
+  return f ? f.at - (way?.minutes ?? 0) : yes.at;
 }
 const between = (c: C, a: PersonId, to: readonly PersonId[], about: string | null): Pact[] => pacts(c).filter((p) => p.about === about && ((p.by === a && to.includes(p.with)) || (p.with === a && to.includes(p.by))));
 

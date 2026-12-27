@@ -34,7 +34,7 @@ export function learns(who: PersonId, f: Fact, c: C): Out {
   if (!w?.head || who === c.s.slices.court.leader || !alive(c, who)) return nothing(c);
   const own = powerOf(c, who), at = bodies[who]?.at, here = typeof at === 'string' ? base(at) : null;
   // Their last place fell while they were away, or they were named while they were away.
-  if (own === w) {
+  if (own?.id === w.id) {
     if (f.seenBy.includes(who)) return nothing(c);
     if (f.kind === 'place.left') return isBeaten(c, w) && !isGuest(c, w) ? flight(c, w, f.id) : nothing(c);
     return here !== null && here !== w.seat ? { ...nothing(c), acts: [ride(who, w.seat, f.id)] } : nothing(c);
