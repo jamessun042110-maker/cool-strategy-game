@@ -24,6 +24,7 @@ const still: Half = {
   hear: (_, c) => nothing(c),
   due(d, c): Outcome<'rivals'> {
     const none = nothing(c);
+    if (d.what === 'test.acts') return { ...none, acts: [{ cause: [], ...(d.data as unknown as Act) }] };
     if (d.what !== 'test.call') return none;
     const { who, say } = d.data as unknown as { who: PowerId; say: Sentence }, me = c.mine.powers[who];
     return me ? convene(c, me, say) : none;
