@@ -1,6 +1,6 @@
 /**
  * Whole reigns with the real rulers, and what became of them.
- *   node packages/rivals/lab/reigns.ts --count=8 [--years=8] [--seed=1] [--log=w:p3]
+ *   node packages/rivals/lab/reigns.ts --count=8 [--years=8] [--seed=1] [--log=w:p3] [--weigh]
  */
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
@@ -20,11 +20,14 @@ type Tally = Record<string, number>;
 interface Told { seed: number; tally: Tally; ms: number; mine: number; largest: number; places: number; log: string[] }
 
 /** The same rulers, with the time they take counted. */
-const timed = (spent: { ms: number }, tell: (line: string) => void, add: (what: string) => void): Make<'rivals'> => (kit) => {
+const timed = (spent: { ms: number }, tell: (line: string) => void, add: (what: string, n?: number) => void): Make<'rivals'> => (kit) => {
   const { system } = rulers()(kit), count = <A extends unknown[], R>(f: (...a: A) => R) => (...a: A): R => { const from = performance.now(); try { return f(...a); } finally { spent.ms += performance.now() - from; } };
   const one = text('log'), due: typeof system.due = (d, c) => {
     const w = d.what.startsWith('turn') && one && JSON.stringify(d.data).includes(one) ? c.mine.powers[one as PowerId] : null, k = w && look(c, w);
     if (k) for (const p of weigh(k, c, 6, null)) { const says = consent(p, k, c); tell(`${Math.floor(k.now / DAY)}   ${p.points} ${p.kind} ${p.at} of ${k.of(p.at)!.whose} days ${p.days} men ${p.men} inside ${k.of(p.at)!.men} homes ${k.of(p.at)!.households} grip ${grip(k, k.of(p.at)!, c)} liking ${liking(p, k, c).points} carrier ${says.carrier.does} ${says.carrier.because.map((r) => r.kind + r.weight).join(',')} against ${says.no.length}/${k.power.council.length} ${says.no.map((d) => `${d.does} ${d.because[0].kind}`).join('; ')}`); }
+    // How often each plan is thought of, how good it looks, and what becomes of it.
+    const all = words.includes('--weigh') && d.what.startsWith('turn') ? c.mine.powers[(typeof d.data === 'string' ? d.data : (d.data as { who: PowerId }).who) as PowerId] : null, l = all?.head ? look(c, all) : null;
+    if (l) weigh(l, c, 6, null).forEach((p, n) => { add(`weighed ${p.kind}`); add(`points ${p.kind}`, p.points / 8); if (n === 0) add(`first ${p.kind}`); });
     const turns = (): number => Object.values(c.mine.moods ?? {}).reduce((n, m) => n + (m!.turns.at(-1) === c.s.slices.time.now ? 1 : 0), 0), before = turns(), out = system.due(d, c);
     if (d.what.startsWith('turn') && turns() > before) add('turns');
     return out;

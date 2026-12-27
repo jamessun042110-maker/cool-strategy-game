@@ -2,19 +2,24 @@
  * The customs of a people, as far as they change what somebody answers, keeps back or carries away: content/world/customs.md, the rows for Mind.
  * `rule` in content/world/customs names a function here. Both sides judge by the customs of their own people, so everything asks for `who`.
  */
-import type { Act, Ctx, Decision, Due, Fact, Kit, Outcome, PersonId, Reason, Stance } from '@holds/contracts';
+import type { Act, Ctx, Decision, Due, Fact, Kit, Outcome, PersonId, Reason, Silence, Stance } from '@holds/contracts';
 import { type S, stanceOf } from '../who.ts';
 import { broken, breach, type Custom, type Day, type Does, firstly, hurtBy, keeps, saysYes } from './common.ts';
+import { bearersBowl } from './bearers-bowl.ts';
 import { dayInTheDoor } from './day-in-the-door.ts';
 import { deadInCourt } from './dead-in-court.ts';
+import { eatenHere } from './eaten-here.ts';
 import { evenHands } from './even-hands.ts';
+import { guestStool } from './guest-stool.ts';
 import { nightBetween } from './night-between.ts';
 import { sevenNames } from './seven-names.ts';
 import { thirdNo } from './third-no.ts';
+import { washStones } from './wash-stones.ts';
 
 /** By the name in `Usage.rule`. */
 export const CUSTOMS: Readonly<Record<string, Custom>> = {
   'third-no': thirdNo, 'night-between': nightBetween, 'even-hands': evenHands, 'seven-names': sevenNames, 'dead-in-court': deadInCourt, 'day-in-the-door': dayInTheDoor,
+  'guest-stool': guestStool, 'eaten-here': eatenHere, 'wash-stones': washStones, 'bearers-bowl': bearersBowl,
 };
 type Own = readonly (readonly [id: string, custom: Custom])[];
 const ALL: Own = Object.entries(CUSTOMS);
@@ -72,6 +77,13 @@ function put(d: Does | null | undefined, c: C, out: Out): void {
   for (const [who, all] of d.silences) if (all.length > 0) c.mine.silences[who] = all; else delete c.mine.silences[who];
 }
 const ASKS = new Set<Fact['kind']>(['asked', 'order.given', 'vow.made']);
+/** A silence that has just begun, on the rung on which it begins among their people. */
+export const begins = (who: PersonId, x: Silence, s: S): Silence => of(who, s).reduce((y, [, c]) => c.begins?.(who, y, s) ?? y, x);
+/** Somebody is about to bring news. They go and tell it, unless a custom has them wait. */
+export function brings(act: Act, c: C, out: Out): void {
+  const other = first(of(act.by, c.s), (x) => x.brings?.(act, c.s));
+  if (other) put(other, c, out); else out.acts.push(act);
+}
 /** Something has reached somebody, and they have not read it yet. */
 export function heeds(k: Kit, who: PersonId, f: Fact, c: C, out: Out): void {
   for (const [id, x] of of(who, c.s)) {
