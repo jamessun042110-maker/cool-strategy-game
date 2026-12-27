@@ -4,8 +4,16 @@ import path from 'node:path';
 
 const SHARED = '/mnt/project-files';
 
-/** `at`: what stands behind the address, for example one canned view. `numbered`: a release, whose reports go to the shared folder. */
-export interface Build { build: string; commit: string | null; at?: string; numbered?: boolean }
+/** Width and height in points, and how many dots of the screen make one point. */
+export type Size = [width: number, height: number, ratio: number];
+/** "1440x900", or "1440x900@2" where two dots of the screen make one point. */
+export function sizeOf(text: string): Size | null {
+  const m = text.match(/^(\d{3,4})x(\d{3,4})(?:@(\d(?:\.\d+)?))?$/i), ratio = Number(m?.[3] ?? 1);
+  return m && ratio >= 0.5 && ratio <= 4 ? [Number(m[1]), Number(m[2]), ratio] : null;
+}
+
+/** `at`: what stands behind the address, for example one canned view. `size`: the window it opens in if nobody names another. `numbered`: a release, whose reports go to the shared folder. */
+export interface Build { build: string; commit: string | null; at?: string; size?: Size; numbered?: boolean }
 /** `home` is the folder with the game, the saves and `play` in it. */
 export function buildIn(home: string): Build {
   const file = path.join(home, 'build.json');

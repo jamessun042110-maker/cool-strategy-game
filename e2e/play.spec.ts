@@ -72,6 +72,18 @@ it('waits for a page that has drawn nothing yet', 'late.html', ({ play }) => {
   expect(play('read')).toContain('New reign');
 });
 
+it('opens a window as sharp as a laptop, and a point of the picture stays a point of the page', 'late.html', ({ home, play }) => {
+  expect(play('open', '--size', '800x600@1.5')).toBe('Build 0.0.1, 800 x 600 at 1.5 dots a point. Settled.');
+  expect(play('read')).toContain('Dots 1.5');
+  const png = readFileSync(path.join(home, 'kept/tester', path.basename(play('look'))));
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([800, 600]);
+  // A folder can have a window of its own.
+  writeFileSync(path.join(home, 'build.json'), JSON.stringify({ build: '0.0.1', commit: 'abc', at: 'late.html', size: [900, 500, 2] }));
+  play('done', 'bye');
+  expect(play('open')).toContain('900 x 500 at 2 dots a point');
+  expect(play('open', '--size', '800')).toContain('--size 1440x900@2');
+});
+
 it('types, chooses, ticks, and walks by keyboard', '', ({ play, number }) => {
   play('open');
   play('click', 'Your note');
