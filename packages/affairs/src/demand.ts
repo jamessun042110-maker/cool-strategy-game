@@ -41,7 +41,8 @@ export function touches(a: Act, c: C): Touch | null {
 }
 
 const ASKS: readonly FactKind[] = ['asked', 'vow.made', 'said', 'shown', 'war.called', 'named', 'answered'];
-const DEEDS: readonly FactKind[] = ['came', 'order.done', 'order.bent', 'stock.drawn', 'gate.opened', 'place.burned', 'raid.done', 'person.taken', 'person.married'];
+/** A deed shows when it is done, and somebody who simply leaves shows when they go. */
+const shows = (f: Fact): boolean => !!f.act && isDeed(f.act) && !['cannot', 'answered'].includes(f.kind) && (f.kind !== 'set-out' || f.act.say === null);
 /** Things that no affair has to be behind. `who` waits for an answer: whoever holds or speaks for the place, or whom it happened to. */
 const HARM: readonly FactKind[] = [
   'raid.done', 'fire', 'store.short', 'siege.set', 'place.split', 'place.left', 'tie.ending', 'person.taken', 'place.burned', 'starved', 'vow.broken', 'post.empty', 'claim.made',
@@ -62,7 +63,7 @@ export function opens(f: Fact, c: C): (Touch & { from: AffairIdOrNull; who: Pers
   const at = f.where ?? seatOfLeader(c);
   if (from) {
     if (from.of === leader) return null;
-    const t = f.act && (spoken || DEEDS.includes(f.kind)) ? touches(f.act, c) : null;
+    const t = f.act && (spoken || shows(f)) ? touches(f.act, c) : null;
     return t && { ...t, from: from.id, who: carrier(from), at, say: `door.${from.kind}` };
   }
   if (spoken && !NOT_BY_ITSELF.has(f.kind) && f.by) {

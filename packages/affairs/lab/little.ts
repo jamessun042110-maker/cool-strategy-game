@@ -135,7 +135,7 @@ export class Little {
     const ask = {
       mind: {
         own: (_w: PersonId, _s: State, could?: Act[]) => (could && could.length > 0 ? { does: could[d.int(0, 3, 'own', String(s.slices.time.now), could[0]?.by ?? '') % could.length] as Act, because: [{ kind: 'want', weight: 1, fact: null, fn: null, line: 'x' }] } : null),
-        wake: (door: PersonId, h: Heard) => ({ wake: d.chance(700, 'wake', h.fact), tellBy: s.slices.time.now + d.pick([7, 10, 15, 21], 'tell', door) * DAY, because: [{ kind: 'door', weight: 1, fact: h.fact, fn: null, line: 'x' }] }),
+        wake: (door: PersonId, h: Heard) => ({ wake: d.chance(Number(process.env.WAKE ?? 700), 'wake', h.fact), tellBy: s.slices.time.now + d.pick([7, 10, 15, 21], 'tell', door) * DAY, because: [{ kind: 'door', weight: 1, fact: h.fact, fn: null, line: 'x' }] }),
         when: (_w: PersonId, due: number) => ({ says: due, because: [] }), charge: (a: Act) => this.charge(a), contact: () => 0, pace: () => 100,
         manner: (who: PersonId) => ({ letter: d.pick(letters, 'letter', who) }), decide: () => ({ does: 'stalls' }),
       },
