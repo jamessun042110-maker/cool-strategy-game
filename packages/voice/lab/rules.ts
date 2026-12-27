@@ -4,15 +4,15 @@ import type { Letter, VoiceLine } from '@holds/contracts';
 
 export interface Finding { line: VoiceLine | null; result: 'fail' | 'look'; says: string }
 
-const FACT = ['who', 'he', 'him', 'his', 'kin', 'deed', 'word', 'place', 'at', 'when', 'n', 'amount', 'short', 'due', 'power', 'from', 'households', 'sent', 'work', 'to', 'by'];
+const FACT = ['who', 'he', 'him', 'his', 'kin', 'deed', 'word', 'place', 'at', 'when', 'n', 'amount', 'short', 'due', 'power', 'from', 'households', 'sent', 'work', 'to', 'by', 'doer', 'other', 'got', 'whom'];
 const ASKED = ['do', 'thing', 'give', 'want', 'claim'], ALWAYS = ['you'];
 const REASONS = [
   'want', 'fear', 'owed', 'injury', 'kept-word', 'broken-word', 'trusted-agrees', 'hurts-loved', 'others-will', 'others-punished', 'sentence-good', 'sentence-bad', 'line',
-  'cannot', 'manner', 'habit', 'load', 'tie', 'burden', 'others-gone', 'presence', 'door', 'order', 'season',
+  'cannot', 'manner', 'habit', 'load', 'tie', 'burden', 'others-gone', 'presence', 'door', 'order', 'season', 'theirs', 'asked', 'out-of-reach',
 ];
-const OWN: Record<string, string[]> = { want: ['hope'], fear: ['fear'], line: ['line'] };
+const OWN: Record<string, string[]> = { want: ['hope'], 'out-of-reach': ['hope'], fear: ['fear'], line: ['line'] };
 /** Reasons that rest on no single fact. */
-const NO_FACT = ['want', 'fear', 'line', 'cannot', 'manner', 'habit', 'load', 'presence', 'door', 'season'];
+const NO_FACT = ['want', 'fear', 'line', 'cannot', 'manner', 'habit', 'load', 'presence', 'door', 'season', 'theirs', 'asked', 'out-of-reach'];
 const reasonSlots = (kind: string | undefined): string[] => (kind ? [...(OWN[kind] ?? []), ...(NO_FACT.includes(kind) ? [] : FACT)] : []);
 
 /** The families, and the slots that can ever be filled in them. Null: no such family. */
@@ -21,7 +21,10 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (/^(?:phrase|deed|thing|kin|work|post|people|month)$/.test(family)) return ['*'];
   if (family === 'because' && REASONS.includes(second) && /^because\.[a-z-]+(?:\.[FSERITPL][1-8]?)?$/.test(key)) return [...ALWAYS, ...ASKED, ...reasonSlots(second)];
   if (family === 'answer' && /^answer\.(?:as-you-would|own-way|usual|asks-for|stalls|refuses|leaves)(?:\.[a-z-]+)?$/.test(key))
-    return [...ALWAYS, ...ASKED, ...reasonSlots(when.reason), ...(second === 'asks-for' || second === 'refuses' ? ['ask'] : [])];
+    return [...ALWAYS, ...ASKED, ...reasonSlots(when.reason), ...(key.endsWith('.ask') ? FACT : []), ...(second === 'asks-for' || second === 'refuses' ? ['ask'] : [])];
+  if (/^why\.bent(?:\.(?:order|habit|manner|want|load)(?:\.[FSERITPL][1-8]?)?)?$/.test(key)) return [...ALWAYS, ...ASKED, ...reasonSlots(key.split('.')[2])];
+  if (/^end\.visit\.(?:cut|unpicked|mended|sewed|stood)$/.test(key) || key === 'again') return [...ALWAYS, ...FACT];
+  if (/^ask\.(?:quiet|in-your-name|woken|bargain)(?:\.(?:yes|no))?$/.test(key) || /^unknown\.ask(?:\.who)?$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED, 'ask', 'post'];
   if (family === 'quiet' && /^quiet\.(?:fear|kindness|protecting|self|purpose|ordered)(?:\.[FSERITPL])?$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^sentence\.(?:[FSERITPL][1-8]?\.)?(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
