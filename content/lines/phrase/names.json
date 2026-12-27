@@ -70,5 +70,9 @@
   {"key": "phrase.spot-name.ford", "text": "the ford", "when": {}, "slots": []},
   {"key": "phrase.spot-name.mill", "text": "the mill", "when": {}, "slots": []},
   {"key": "phrase.spot-name.weir", "text": "the weir", "when": {}, "slots": []},
-  {"key": "phrase.spot-name.well", "text": "the well", "when": {}, "slots": []}
+  {"key": "phrase.spot-name.well", "text": "the well", "when": {}, "slots": []},
+  {"key": "phrase.spot-name.bank", "text": "the bank", "when": {}, "slots": []},
+  {"key": "phrase.spot-name.crossing", "text": "the crossing", "when": {}, "slots": []},
+  {"key": "phrase.spot-name.field", "text": "the field", "when": {}, "slots": []},
+  {"key": "phrase.spot-name.shrine", "text": "the shrine", "when": {}, "slots": []}
 ]

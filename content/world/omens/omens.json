@@ -1,0 +1,18 @@
+[
+  {"id": "calf", "where": "place", "months": [1, 2, 3]},
+  {"id": "moon-ring", "where": "sky", "months": null},
+  {"id": "bees", "where": "seat", "months": [4, 5, 6]},
+  {"id": "hen", "where": "place", "months": null},
+  {"id": "red-rain", "where": "sky", "months": [1, 2, 3, 4]},
+  {"id": "three-suns", "where": "sky", "months": [10, 11, 12]},
+  {"id": "frogs", "where": "road", "months": [1, 2, 3]},
+  {"id": "late-blossom", "where": "place", "months": [8, 9, 10]},
+  {"id": "wolf-at-noon", "where": "place", "months": null},
+  {"id": "falling-stars", "where": "sky", "months": [5, 6, 7, 8, 9]},
+  {"id": "dark-noon", "where": "sky", "months": null},
+  {"id": "warm-well", "where": "place", "months": null},
+  {"id": "owl", "where": "seat", "months": null},
+  {"id": "pike", "where": "river", "months": [1, 2, 3, 4, 5, 6, 7, 8, 9]},
+  {"id": "geese", "where": "sky", "months": [8, 9, 10]},
+  {"id": "white-crow", "where": "place", "months": null}
+]
