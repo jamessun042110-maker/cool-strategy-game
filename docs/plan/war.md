@@ -26,6 +26,7 @@ A part's `memo` holds what only the battle needs, such as its moves so far, whet
 | You name | Example | Who takes it as pressed on them (F) | You can stop when |
 |---|---|---|---|
 | one place | the toll house at Sarn Ford | its holder and their ruler, size 1 | it is yours |
+| one place of yours, to keep it (`hold`) | Thin Acre stays with us | whoever comes for it, size 1 | the host that came has gone home or yielded, and the ten days below count from then |
 | one ruler | Ormec gives back the valley | that ruler and all who have a Word with them, size 2 | they yield, swear or are gone |
 | no end | no more kings on this river | every ruler within 10 days, size 3 | nobody can say |
 
@@ -39,7 +40,7 @@ Your riders carry the call, and each holder they reach sends it on by their own 
 |---|---|---|
 | `as-you-would` | full | the holder in person, with a third of the hands at home, or half if the first reason is `want` or `fear` |
 | `own-way` | full | as many, with the day, the captain or the road changed by `fill` |
-| `usual` | full | a third, within 3 days' march and 40 days' service. Beyond that as `short` |
+| `usual` | full | a third, within 3 days' march and 40 days' service. Beyond that as `short`. Whoever is firmly yours answers so without any other reason ([people.md](people.md), section 6) |
 | `asks-for` | none yet | a rider with the request. Granted before the day: full. Otherwise: excuse |
 | `says-yes-does-little` | short | a letter that says yes, and a sixth of the hands |
 | `refuses` | excuse | a letter with the strongest reason they can say aloud |
@@ -61,15 +62,15 @@ The margins of holder and voice (Land, section 6) set the best answer possible: 
 
 - **Pace.** One marching day a day, half with carts (a quarter on tracks, none over a pass). Boats as Land says. A march goes one link at a time, so a host is seen at every place it passes and can be turned back on the road.
 - **Food.** `Band.food` counts man-days, 30 to a sack. A man carries 10 days. A cart holds 20 sacks and takes 2 hands, a boat holds 200. Nine hundred men eat 30 sacks a day, so ten days more need about 17 carts, emptied first because carts lose a tenth every five days.
-- **Eating where you stand.** A host may take one sack a household from a place every five days. That is a burden there, whoever rules it. Buying is not.
+- **Eating where you stand.** A host may take one sack a household from a place every five days, but not from a place it lies before. That is a burden there, whoever rules it. Buying is not.
 - **Hungry** means less than three days of food. At nothing, each captain decides every third day whether to go home.
-- **Home.** `homeBy` is the first day of month 7, the cut, less the days home, or the end of the term if that is earlier. That morning the band leaves. You may ask its captain to stay, as an ordinary `ask`, at the price Land sets: 40 sacks a hand and a burden. The guard, hired men and herders have no harvest.
+- **Home.** `homeBy` is the first day of month 7, the cut, less the days home, or the end of the term if that is earlier. That morning the band leaves. You may ask its captain to stay, as an ordinary `ask`, at the price Land sets: 40 sacks for each hand that misses the whole of month 7, fewer days in proportion, and a burden. The guard, hired men and herders have no harvest.
 - **Hands sent with a sentence.** Without a call you can send up to 40 hands of your own town at a time, as the `means` of one order. At `set-out` War makes them a `Band` under whoever carries the sentence, and once they are home it ends. More than 40 need a call.
 - **Sent with a band.** `escort` goes with people or goods to `at`, and whoever attacks them meets the band. `cross` ends on the far bank, after a field if somebody holds the crossing. `chase` follows a band or a person while the food lasts, catches whoever is slower, and fights as in a raid. For `burn` see section 12, for `raid` and `take` section 13.
 
 ## 5. How a battle comes about, and how it is refused
 
-When hosts at war come within a marching day of each other, War makes `enemy-in-sight` for both leaders, and Tempo stops the clock. Each may wait, go, attack or send word. If both stand at the same place at nightfall, there is a field next morning. **Refusing** costs a marching day backwards and makes `field.refused`, which both hosts and the two nearest places see.
+When a host at war comes within a marching day of a host, a leader or a place of the other side, War makes `enemy-in-sight` there, and Tempo stops the clock. If the leader is elsewhere, a rider leaves within 240 minutes. Each may wait, go, attack or send word. If both stand at the same place at nightfall, there is a field next morning. But a host inside a place that answers to its side may stay inside. Then it counts as garrison, and whoever lies outside may assault or besiege (section 13). On any morning it may come out, and that is the field. **Refusing** costs a marching day backwards and makes `field.refused`, which both hosts and the two nearest places see.
 
 A host is **caught** and cannot refuse in three cases:
 
@@ -152,7 +153,7 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
 1 ARRIVE
   a reserve loosed last breath joins; a rider's sentence replaces the old one;
   "help is coming" sets helpBy = t + 2; a part away since breath t - 3 is in line, gone = true
-  join(p): p in line:  p.men += reserve.men; +1 "fresh men"; if helpBy: +1, clear it
+  join(p): p in line:  p.men += reserve.men; +1 "fresh men" if p has lost nerve today; if helpBy: +1, clear it
            otherwise:  p gets the reserve's bands, captain and nerve, gone = true,
                        aim hold, or take if it went round a side
            reserve = spent
@@ -161,7 +162,7 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   stand: firm = the part where the standard is
   ride:  p = the front left, if any. promised a return: backBy = t + 3. else not told: -1 "standard went"
 3 MOVE    each of left, middle, right that is in line picks one move
-  n = a front beside p where the enemy is in line and not open
+  n = a front beside p where the enemy is in line and neither turned nor gave last breath
       (lowest enemy nerve, then fewest men, then left before right)
   keeps = nerve >= 3, or nerve == 2 and (the standard is here, or helpBy, or backBy)
   breaking off:      keeps ? give : run
@@ -177,12 +178,12 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   4 * W[heavy] <= 5 * W[light]:  if met[f] is even, every part here -1 "even fight"
   otherwise: every light part here -1, or -2 if W[heavy] > 2 * W[light] "outweighed"
   a part charges: every enemy here -1 "charged"
-  a part turns, first time today: every enemy here -1 "struck from the side",
-      unless that enemy's reserve is still unspent
+  a part turns, first time today: every enemy here -2 "struck from the side",
+      or 0 while that enemy's reserve is unspent
 5 FEAR    each part in line, and the reserve:
   each part beside it that went last breath: -1, unless this part is firm
   helpBy < t, or backBy < t: -2 "nobody came", clear it
-  it charged last breath and the part facing it is still in line: -1 "charge failed"
+  it charged last breath, does not charge again now, and the part facing it is still in line: -1 "charge failed"
 6 LAND    all at once
   nerve = clamp(nerve + clamp(sum, -3, +2), 0, 5);  run sets 0
   nerve 0: it held, not yet asked, and fill() answers `stand`: nerve = 1
@@ -263,23 +264,23 @@ If you lost, the six are the road (keep them together), the crossing (hold it un
 
 **Burning a place** is the aim `burn`, for a captain whose band is inside the gate. `mind.decide` settles whether the captain does it. It takes a watch and makes `place.burned`. One household in ten is lost, the others go to the nearest place that takes them in and does not answer to whoever burned it, larder, store and works are gone, and nobody gains anything. Everybody with kin there has an injury, and every holder who hears reads it as `warning` or `insult`.
 
-**The count.** Each breath of contact costs a part 1 man in 100, or 2 if outweighed. A broken part loses 5 more, then 10 if chased on foot or 20 on horseback, half that if somebody stopped the chase. Of its other men a third go home, and the rest find their standard within three days. For each place that lost ten or more, somebody is named and missed.
+**The count.** Each breath of contact costs a part 1 man in 100, or 2 if outweighed. A broken part loses 5 more, then 10 if chased on foot or 20 on horseback, half that if somebody stopped the chase. Where quarter is offered, the men the chase would have cost are taken instead, and stand in `war.captives`. Of its other men a third go home, and the rest find their standard within three days. The baggage is the food that is left and one silver for every four men the host began with. For each place that lost ten or more, somebody is named and missed.
 
 ## 13. Raids, sieges, prisoners, the guard, the end
 
-**Raids** are fought by whoever you sent: one front, no reserve, no leaders. After four breaths the side with the higher nerve holds the field. You get **two accounts**: the captain's rider, and somebody with nothing to gain, perhaps from the raided place. The raid leaves five to seven facts. Each teller gives the three that weigh most in their own `Reading`, except any they are silent about. The two share at least one fact and differ in at least one. They arrive on different days, and no screen compares them.
+**Raids** are fought by whoever you sent: one front, no reserve, no leaders. After four breaths the side with the higher nerve holds the field. A raid brings home a sack for each man and two for each rider, or a silver for every four sacks if there is a store of silver. You get **two accounts**: the captain's rider, and somebody with nothing to gain, perhaps from the raided place. The raid leaves five to seven facts. Each teller gives the three that weigh most in their own `Reading`, except any they are silent about. The two share at least one fact and differ in at least one. They arrive on different days, and no screen compares them.
 
-**Sieges** run in Run gear on the map and stand in `war.sieges`. Every five days both larders fall. Inside, a household eats four sacks a month, as in Land's month step, and each man of the garrison one, or half of that if the holder orders it: 420 households with 4,200 sacks and a garrison of 60 last about 72 days, or 145 at half. With the larder empty, Land runs its rule for hunger (section 4 there) inside every five days: one household in fifty is lost, and `starved` names two adults of them. Outside, section 4 of this file applies, and after 30 days sickness is a roll of the body, with signs a week before. War makes a `sign` when a larder has a quarter or ten days left, when relief is five days off, and when somebody inside sends word.
+**Sieges** run in Run gear on the map and stand in `war.sieges`. A siege needs as many men outside as the garrison and half the hands at home together. With fewer, the place eats, reaps and sends riders as if nobody were there. Every five days Land empties the larder inside, and leaves the place out of its month step. A household eats four sacks a month and each man of the garrison one, or half of that if the holder orders it: 420 households with 4,200 sacks and a garrison of 60 last about 72 days, or 145 at half. With the larder empty, Land runs its rule for hunger (section 4 there) inside every five days: one household in fifty is lost, and `starved` names two adults of them. Outside, section 4 of this file applies, and after 30 days sickness is a roll of the body, with signs a week before. War makes a `sign` when a larder has a quarter or ten days left, when relief is five days off, and when somebody inside sends word.
 
 Every five days your standing offer goes through `mind.decide` to the holder, the voice and whoever keeps the gate. The first who accepts and can reach a gate opens it (`gate.opened`). The reasons are on their cards, and somebody outside knows some of them. A margin of at least 1 toward their own ruler speaks against it (`tie`, [people.md](people.md), section 6).
 
-**To `take` a place** within five days (`by`) is an assault, with a later day a siege (`siege.set`). If the day was left open, the captain fills it in. **An assault,** with ladders and a ram, is one front of width 200. On the wall stand the garrison and half the hands at home. Standing men count 150 behind a bank and 200 behind stone, attackers 75. Two hundred men usually carry a place with up to 130 defenders and no wall, 80 behind a bank, 60 behind stone.
+**To `take` a place** within five days (`by`) is an assault, with a later day a siege (`siege.set`). If the day was left open, the captain fills it in. **An assault,** with ladders and a ram, is one front. Behind a bank or a wall it has a width of 200, an open place has none. On the wall stand the garrison and half the hands at home. Standing men count 125 in an open place, 150 behind a bank and 200 behind stone, attackers 75. Two hundred men usually carry a place with up to 100 defenders and no wall, 80 behind a bank, 60 behind stone.
 
-**A place is taken** when your band is inside and `gate.opened` is made. From then on only Force holds it, until its people get another reason (land-and-rivals.md, section 5). The warden of one town can storm a camp, a fort or a small town. A larger one falls to whoever wins the field before it, to hunger, or to somebody who opens.
+**A place is taken** when your band is inside and `gate.opened` is made. From then on only Force holds it, until its people get another reason (land-and-rivals.md, section 5). The warden of one town can storm a camp, a fort or a small town. A larger one with a wall falls to whoever wins the field before it, to hunger, or to somebody who opens.
 
 **Prisoners** are ransomed, released or, if they agree, settled. Nobody is sold or made to work, and no `Form` offers to kill them. Named ones stay under a roof and can be spoken to. The others are counted by home place, eat a sack a month and need one guard for ten. Ransom goes through their holder, 3 silver a man, or by exchange. Release may ask for an oath not to fight for a year. Settling needs empty land and the consent of whoever speaks for them. Holding them beyond 180 days injures each home place.
 
-**The paid guard** starts at 60, costs a silver and a sack a man each month, grows by at most 30 a month and stops at 1,500. `Band.unpaid` counts the months without pay. After one the captain says so, after two the men start 1 lower, and after three `mind.decide` settles whether the captain stays, asks or takes them elsewhere.
+**The paid guard.** Yours starts at 60, those of the others by [land-and-rivals.md](land-and-rivals.md), section 2. It costs a silver and a sack a man each month. You set its size by an `order` to its captain with the aim `spend`, `about` the band and *n* men in `want`: down at once, with that month's pay, and up by at most 30 a month, to 1,500. Hired men cost 2 silver a month and have a `homeBy`. `Band.unpaid` counts the months in which more than a tenth of the pay is missing. After one the captain says so, after two the men start 1 lower, and after three `mind.decide` settles whether the captain stays, asks or takes them elsewhere.
 
 **A war ends** when the aim is met and the host turns home, by a treaty vow, when the men have gone home, or when a head is dead or taken and nobody takes up the aim. `war.over` says which. Ninety days without a host in the field also end it.
 
@@ -326,8 +327,8 @@ You hold the ford. Staying in the middle all day, with the same loose at breath 
 
 | You loose the guard | What follows |
 |---|---|
-| into the front at breath 2 | their reserve comes round your side at breath 4, and they hold the field at 7 |
-| round a side at breath 2 | their reserve is unspent, so nobody is frightened, and then comes round yours. Both are beaten at 7. With N as Varroc's first letter you hold the field, with H they do |
+| into the front at breath 2 | their reserve comes round your side at breath 4, and they hold the field at 6 |
+| round a side at breath 2 | their reserve is unspent, so nobody is frightened, and then comes round yours. They hold the field at 6. With N as Varroc's first letter both are beaten at 7 |
 | into the front at breath 5 | both are beaten at 7 |
 | round a side at breath 5, having seen their reserve go in | their front goes at 6, and you hold the field |
 | never | both fronts go at 7, the guard still stands, and you hold the field |
@@ -368,11 +369,12 @@ A throwaway model of sections 7 to 9 (captains by the ordinary distribution, 2,0
 | One front, 200 men against 210 to 320: lighter side wins | 27 per cent, mean 7.2 breaths | 20 to 33 |
 | One front, 200 men against 160 to 250: when and where you loose the reserve | changes the end in 77 days of 100 | 60 |
 | The same, the mild person; another first letter in the captain of the front | 37 and 29 days in 100 end differently | 25 and 15 |
+| The same, outnumbered: the best standing plan against the leader of section 9 | on flat ground 40 in 100 (wait for their reserve, then round a side), 30 for the reserve in the front at breath 2. Before two numbers of section 8 were changed the second won 60 | no plan over 45 |
 | The same, commonest plan when both sides play their best mixture | 43 in 100, and 100 if nobody may go round a side | under 60 |
 
 The strongest standing plan has two men in five in the middle, holding, left and right going forward, and the reserve loosed at breath 2. Keep it as a named robot. In 61 of 100 upsets a captain of the heavier side had taken his men off. If H captains prove useless in the field, let `give` need three breaths.
 
-Staying in a broken part, sieges, raids and the count were not modelled. Breaking off was tried once: at breath 3 it halved the parts that ran, at breath 5 it saved nothing.
+The rows on one front were run before the change in section 8 and have to be run again. Staying in a broken part, sieges, raids and the count were not modelled. Breaking off was tried once: at breath 3 it halved the parts that ran, at breath 5 it saved nothing.
 
 ## 17. Order of building
 

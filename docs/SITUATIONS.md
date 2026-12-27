@@ -30,7 +30,7 @@ At dawn the horses come over, and behind you stand the people the night gave you
 
 **The tolls have nobody.** Three people stand in the hall on the morning you were told of. Harket's nephew speaks well and has his uncle behind him. Ulpet's cousin has kept tallies for nine years and says so in one sentence. The third came about a cart that was held at the crossing, and does not ask for anything. While the others speak she has turned the beam scale round to see how it hangs.
 
-You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, and then the others will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
+You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, or two, and then the third will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
 
 You ask the carter where he knew her. *On the road. She sold my spare wheel twice, and both times I was glad of it.* You ask the priest. *In the hall at Red Weir. She had the whole yard laughing and the count was still wrong at dusk.* Both are true.
 
@@ -40,7 +40,7 @@ You take the stranger. For a month the tolls are better than they have ever been
 
 In the autumn it is Dorrem who stops talking, and she who still thinks that they are friends.
 
-**Always:** three candidates, one of whom does not want it. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
+**Always:** three candidates, one of whom does not want it, and not enough patience in the room for a second question to each. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
 
 **Never:** a list of qualities, a comparison side by side, a sign of who suits whom before they sit.
 

@@ -24,7 +24,7 @@ You start as the warden of a small river town in an invented country, about two 
 
 **What a Civilization player will miss:** turns, a technology tree, build queues, unit types and a number for loyalty. They are left out on purpose, because a routine can be built from them. The land, the people and what they want are new in every campaign.
 
-**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold. One life takes about six to twelve hours to play if you let the quiet weeks run, and more than twice that if you fill half of them with visits.
+**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold. We expect one life to take fifteen to twenty hours if you let the quiet weeks run, and about thirty if you fill half of them with visits. Stage 2 measures it, and if a life turns out longer than that, we shorten the reign.
 
 ## What was asked for
 
@@ -96,20 +96,20 @@ There is one clock, counted in minutes of the world. It never follows real secon
 | **Watch** | a quarter of the waking day | things are dense | 50 seconds |
 | **Run** | until something you name, or until somebody interrupts | nobody waits, and no two dates that others have set crowd the next three days | a month in 5 seconds |
 
-The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within three days of each other, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until that morning.
+The player never picks a gear. The clock drops into watches on the first day, when two dates that others have set fall within three days of each other and the first is no more than a day off, when someone arrives, when you march, or when a place has just left you. A single known date lets time run until that morning.
 
 - **Free:** thinking, reading what you have been given, turning the map, searching what was said and promised, drafting an order.
 - **Costs time:** seeing someone, going to look, travelling, explaining, leaving a watch open for whoever may come.
 - **Going to somebody costs the watch.** The talk itself runs in breaths, and when it ends the rest of the watch is gone.
-- **In quiet weeks you have one free evening.** The daily work of your post fills the other days, and one supper, visit or lesson uses up the week. So even a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety.
+- **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson with one or two people, and only an evening brings anybody nearer to you. With more at the table it is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week.
 - **Clarity costs time.** A one-line order to somebody in the room is free. A proper briefing (what it is for, one thing they must not do, one thing to do if matters change) takes a watch with them.
-- **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. Turning to ask your clerk costs a breath of yours and two of theirs, and it is seen.
+- **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. If three stand before you, every breath costs each of them one, whoever you speak to. Turning to ask your clerk costs them two, and it is seen.
 - **A letter needs a rider,** and you have four. One rider carries any number of letters to one place and is away for the way there and back. An order is recalled only by a faster horse: an army covers one marching day in a day, a rider three, a cart half.
 - **Four watches and a night.** Work until dawn and you lose the next morning. Work two nights running and you fall asleep, and your doorkeeper decides what happens meanwhile.
 
 Under the map runs a **strip** of the days ahead with known dates pegged to it, and every peg names whoever told you. Some people are bad with time, and you will learn who.
 
-A year takes about half an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is about nine hours, or a little over twenty if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
+A year takes about an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it in stage 2. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty hours, or about thirty if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
 
 *Detail: [time-and-trouble.md](docs/plan/time-and-trouble.md).*
 
@@ -139,7 +139,7 @@ Ties are worked out from facts whenever somebody has to decide. No loyalty numbe
 
 **The map shows evidence.** A place is sewn tight in your colour if it did something for you this year, loosely if somebody only says it is yours, and it fades as your news of it ages.
 
-**Three stocks:** grain, silver and hands. Soldiers are farmers, so a hand under arms is missing at harvest and everybody knows the date your army goes home. In the first spring the larders are low, so the first decisions about grain are felt before the first cut. If a place goes short for long, families leave, and in the end people starve. Works such as a granary, a bridge or a wall take months or years and a person in charge. There is no technology tree, no build queue and no list of unit types.
+**Three stocks:** grain, silver and hands. Soldiers are farmers, so a hand under arms is missing at harvest and everybody knows the date your army goes home. In the first spring the larders are low, so the first decisions about grain are felt before the first cut. If a place goes short, some of the families who go short leave, and in the second month people starve. Works such as a granary, a bridge or a wall take months or years and a person in charge. There is no technology tree, no build queue and no list of unit types.
 
 **Your town grows with your realm.** Young families from the places that answer to you move to where the ruler sits. The town you could walk across in the first year is a city by the fifteenth, if seven or more places answer to you and you kept it fed.
 
@@ -160,14 +160,14 @@ Codes are dealt in the ordinary distribution of types and subtypes for where som
 
 **One procedure runs everybody who is near enough to matter,** about 160 people at a time, rival kings included: those close to you in full, and everyone who holds a place, speaks for one, leads men or sits on a council whenever they have to decide. The others come to life when they come near you.
 
-Every act is written down once. The program decides who knows of it. Each person who hears reads it through their code and their life: a kindness, a price, a debt, an insult, a warning, a sign of what you are. The reading changes what they hold about you: a sentence in their own words, debts, injuries, what they have seen done to others. When you want something from them, their reasons for and against are added up, and the code decides which reasons count double. Every answer carries its strongest reason, and somebody can always say it aloud. **There is no trust bar anywhere.** The same kindness done again within a season adds nothing, so nobody can be kept happy by routine.
+Every act is written down once. The program decides who knows of it. Each person who hears reads it through their code and their life: a kindness, a price, a debt, an insult, a warning, a sign of what you are. The reading changes what they hold about you: a sentence in their own words, debts, injuries, what they have seen done to others. With some people an injury passes in time, and with others it stays until you make it good. When you want something from them, their reasons for and against are added up, and the code decides which reasons count double. Every answer carries its strongest reason, and somebody can always say it aloud. **There is no trust bar anywhere.** The same kindness done again within a season adds nothing, so nobody can be kept happy by routine.
 
 **How near you are to someone decides which layer you meet.** The four levels of communicative space in SHS are four places in the game: the hall is the social level, the table the psychological, the letter the intellectual, the road the physical. This is how the whole code becomes playable.
 
 | Layer of a code such as SEE-CNHD-T | Where the player runs into it |
 |---|---|
 | **First letter (C)** | In the **hall**, before others. It is the first impression, and what everyone says about them |
-| **Second letter (N)** | At your **table**, or alone with you. Behind a closed door a stranger begins with the first letter. After a breath or a straight answer they move closer or turn away, and you see it happen. With somebody you are near to, through earlier evenings, a hardship shared or a season under one roof, it is there at once. Different from before, and nobody was lying. (When all seven stand round the map, that is a council, and in council everybody shows the first letter) |
+| **Second letter (N)** | At your **table**, or alone with you. Behind a closed door a stranger begins with the first letter. After a breath or a straight answer they move closer or turn away, and you see it happen. With somebody you are near to, through two earlier evenings, a hardship shared or a season under one roof, it is there at once. Different from before, and nobody was lying. (When all seven stand round the map, that is a council, and in council everybody shows the first letter) |
 | **Third letter (H)** | It breaks out now and then as an ambition, and falls behind again |
 | **Fourth letter (D)** | What they leave undone. A predictable gap in any post you give them |
 | **Type (SEE)** | In **letters**, and over years: what they keep doing again, whatever post they hold |
@@ -183,7 +183,7 @@ Every act is written down once. The program decides who knows of it. Each person
 
 **A private life.** You can marry for a tie or for love, raise or foster children, keep a friend who wants nothing from you, teach somebody your work. These people have codes too. A child shows the first letter early and the type only from about thirteen. Evenings with them cost the same as everything else.
 
-**Bad news stops for reasons.** Whoever holds an unwelcome fact is on one of four steps: comes unasked, tells if asked alone and face to face, dodges, denies. What moves them is how you treated whoever brought you the last one. There are six kinds of silence and each opens differently, so "be nice to messengers" is not a rule that solves it.
+**Bad news stops for reasons.** Whoever holds an unwelcome fact is on one of four steps: comes unasked, tells if asked alone and face to face, dodges, denies. How you treated whoever brought you the last one moves everybody a step, but never to the top one. There are six kinds of silence and each opens differently, so "be nice to messengers" is not a rule that solves it.
 
 **The player reads people without codes or bars,** through what people say, how they stand, what others say about them, a notebook of four blank lines per person (*what wakes them, what feeds them, what wears them out, what they cannot bear to be told*), and, before a serious act, a sealed guess about how someone will take it. Afterwards the guess lies beside what happened and why. It earns no points.
 
@@ -213,7 +213,7 @@ The verbs: go, wait, see, ask, tell, show a plan to the table, order, offer, pro
 
 One small piece of code may shift a step by up to ten days to shape the rhythm. It may never invent a step, or move anything already on your strip.
 
-**What you left alone** is kept as carefully as what you did: who waited, how long, and whether you told them why. A word with a reason softens it. Silence twice in a year is an injury.
+**What you left alone** is kept as carefully as what you did: who waited, how long, and whether you told them why. A word with a reason softens it. Silence twice in a year is an injury. A demand from somebody who only asks stays open for one to six days, by letter for longer. A deed that somebody has begun is over a few hours after you could have been there.
 
 **The door.** When time runs, your doorkeeper decides for each arrival whether to stop the clock. Five things settle it: how much it seems to matter to *them*, their code, up to three standing words from you, how you behaved the last two times they woke you, and whether the last doorkeeper lost the post for holding something back. The door is never empty: if you name nobody, whoever has been longest under your roof keeps it. Four protections keep it fair:
 

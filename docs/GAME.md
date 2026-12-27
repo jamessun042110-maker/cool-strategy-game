@@ -36,11 +36,13 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 | It costs | What |
 |---|---|
 | nothing | thinking, reading, drafting. Telling, promising or ordering in one line somebody under your roof. Moving a seat. Writing a letter, but it needs one of your four riders until that rider is home |
-| a breath (one thing said) | each thing you say in a talk that is open |
+| a breath (one thing said) | each thing you say in a talk that is open. Whoever stands before you has patience for two to five, and each breath takes one from everybody there |
 | a watch | going to see somebody, however short the talk. A supper. Looking at a store or a wall yourself. Explaining an order properly: what it is for, one thing not to do, one thing to do if matters change. Leaving the door open for whoever comes |
 | the way | a day on foot is a day for an army, eight hours for a rider or for you with a few companions, two days for a cart. News and letters travel too, and so do their answers |
 
-**Dense and quiet.** When dates that others have set crowd together, when somebody stands at your door, when you march, and while a loss is fresh, you decide watch by watch. When nobody waits, you let time run, and it runs until something you named or until somebody interrupts. In quiet weeks the ordinary work of your post fills the days, and **you have one free evening a week**: one supper, one visit, one lesson. About fifteen people would like one every two months. They will not all get it.
+**Dense and quiet.** When dates that others have set crowd together, when somebody has just come to your door, when you march, and while a loss is fresh, you decide watch by watch. Otherwise you let time run, until something you named or until somebody interrupts.
+
+**One evening a week is your own,** in dense weeks and quiet ones: a supper, a visit or a lesson with one or two people. Only an evening brings anybody nearer to you. With three or more at the table it is company. In quiet weeks the ordinary work of your post fills the days, so any visit uses up the week. Going where something waits for you, or where you promised to be, costs a watch and no week. About fifteen people would like an evening every two months. They will not all get it.
 
 **Nights.** You may work through a night. Then you lose the next morning. Two nights running, and you fall asleep, and others decide what happens.
 
@@ -77,15 +79,15 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 | **H** | keeps the peace, feels early what is coming | when people there are ready. Borrows. Shames nobody. Tells you alone |
 
 - The **first** letter shows in public, in council, and with strangers. It is what everybody says about them.
-- The **second** shows at your table and on the road, once they are near to you: kin, people you have sat with twice, people you went through something hard with, people who have lived a season under your roof.
+- The **second** shows at your table and on the road, once they are near to you: kin, people you have given two evenings, people you went through something hard with, people who have lived a season under your roof.
 - The **third** breaks out once or twice a year when something they want is in reach.
-- The **fourth** is what stays undone in any post they hold. D: nobody was named to finish it. C: they turned back at the first obstacle. N: nobody wrote it down. H: nobody told you who was hurt.
+- The **fourth** is what stays undone in a post they hold. D: nobody was named to finish it. C: they turned back at the first obstacle. N: nobody wrote it down. H: nobody told you who was hurt.
 
 **The three letters before the dash** are the type. It speaks in letters, shows over the years, and stands bare when somebody is worn out. In play it comes down to four lines, and those are the four empty lines of your notebook: **what wakes them, what feeds them, what wears them out, what they cannot bear.** Each is one of eight things:
 
 > force · comfort and food · open feeling · bonds between people · openings and choices · timing and foreboding · work and gain · rule and measure
 
-**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. The same kindness again within a season adds nothing.
+**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
 
 **How somebody answers.** Reasons for and against are added up, and each person's code makes one of each count double.
 
@@ -104,7 +106,7 @@ When two sides face each other, whoever has half as many more people behind them
 
 **Pairs.** Some people feed each other and some drain each other, not always both ways, and the first three months mislead. At your table only neighbours count, so you can change much by moving one stool.
 
-**Bad news.** Whoever knows something you will not like stands on one of four steps: comes unasked, tells if asked alone and face to face, dodges, denies. They step up when the last bearer was treated well, and down when somebody was punished.
+**Bad news.** Whoever knows something you will not like stands on one of four steps: comes unasked, tells if asked alone and face to face, dodges, denies. Treat a bearer well and the others come up a step, though never to the first. Punish one and they go down. What brings somebody to the first step depends on why they were silent.
 
 **You have no code.** People see what you do and expect more of the same. Acting against your own picture lands harder.
 
@@ -117,7 +119,7 @@ When two sides face each other, whoever has half as many more people behind them
 | Tie | Strong when | Ends when |
 |---|---|---|
 | **Force** | your men are within two days, one for every eight houses | they leave, lose, or go home for the harvest |
-| **Need** | you came when it was raided, fed it when it was short, pay a tenth of its hands, or hold its way to market | the need is over, or somebody else meets it |
+| **Need** | you came when it was raided, fed it when it was short, send silver for a tenth of its hands, or hold its way to market | the need is over, or somebody else meets it |
 | **Word** | a marriage or fostering, or an oath under which you still owe something they want | either dies, or the word is broken |
 | **Office** | its people hold posts from your own hand, and are paid | the pay stops, or the post goes to a stranger. Takes seven years to grow strong |
 | **Name** | you did two great things for their people, god or cause within three years | you lose a field, or somebody carries the name better |
@@ -133,7 +135,7 @@ A strong tie counts two and a thin one counts one, and each person's code makes 
 
 **Three stocks.** *Grain* is eaten every month and comes in once, in the seventh month. *Silver* comes from markets and crossings and goes to the guard. *Hands* are farmers. Under arms at the harvest they are missing in the field. No technology, no build queue, no unit types. A granary, a bank, a bridge or a wall takes months or years and somebody in charge.
 
-**Winning a place without a war:** its holder and its voice both take your oath, and you owe each of them something they want, with a date. **With one:** a gate opens, for ladders or for a reason. After that only your soldiers hold it, until its people get another reason.
+**Winning a place without a war:** its holder and its voice both take your oath, and you owe each of them something they want, with a date. For both of them that has to outweigh what ties them to the ruler they have. **With one:** a gate opens, for ladders or for a reason. After that only your soldiers hold it, until its people get another reason.
 
 Past about seven places you will rarely be where you are needed. Then you need deputies, and the ties attach to *them*.
 
@@ -141,7 +143,7 @@ Past about seven places you will rarely be where you are needed. Then you need d
 
 Everybody of weight is trying to bring something about. That is an **affair**: a wish, the ways they might try, the earliest day. It shows a small sign a few days before each step. Nobody writes what happens next. Affairs collide because people wait until you are busy, and because harvest, tolls, marriages and wars share the same few months.
 
-When a step needs you, it is a **demand**. It opens when the news reaches you and closes after one to six days, whether you came or not. Two or three times a year, four to seven of them fall into the same few days, on top of your own plans. A good crowd of this kind threatens a place, a person and a promise, and you can save two.
+When a step needs you, it is a **demand**. It opens when the news reaches you and closes whether you came or not: after one to six days if somebody only asks, and a few hours after you could have been there if somebody has begun to act. Two or three times a year, four to seven of them fall into the same few days, on top of your own plans. A good crowd of this kind threatens a place, a person and a promise, and you can save two.
 
 **What you left alone** is kept. Somebody waited for you. A word with a reason softens it. A second silence in the same year is an injury.
 
@@ -176,7 +178,7 @@ If your own part breaks you may run or stay. Nobody is killed by a roll of dice.
 | 7 to 15 | a power, with news three to nine days old | people you can send | your deputies, a second front |
 | 12 on | a realm | the truth, an heir | your generals, your own success |
 
-Nobody announces a stage. There are many ways to rise, and each ends by succeeding: the raids stop, and so does the reason to pay you. The high skill is to change what your realm stands on before the old reason runs out. Rivals live by all of this too. A beaten one stays in the world with memories, skills and children.
+Nobody announces a stage. There are many ways to rise, and each ends by succeeding: the raids stop, and so does the reason to pay you. The high skill is to change what your realm stands on before the old reason runs out. Rivals live by all of this too, and a beaten one stays in the world.
 
 **The end.** You die or step down between year 12 and year 24, unless a field kills you first. Six to nine people come. One sews a stitch, one cuts a town out of the cloth, one stands for a while and leaves. Then thirty years run without you. Then the cloth is turned over: who lied, who covered for you, who tried twice to tell you, and what code each of them had. Two questions stay, and they are never added together: what became of what you said you came for, and who would come with you again.
 
@@ -203,7 +205,7 @@ Draw a strip of twelve months of 30 days: spring 1 to 3, summer 4 to 6, harvest 
 3. The leader does one thing, says it as a sentence, and leaves open what they like.
 4. The holder moves the day on by its price (section 3). Whatever falls due on the way comes first.
 5. Everybody who saw it, and everybody else on the day they hear of it, takes it. Whoever was asked answers. Whoever was sent fills the gaps and goes.
-6. If somebody waits at the door, or two dates that others have set lie within three days, the next step is one watch. Otherwise the leader says what to wait for, and the days run. A supper or a visit under your roof in such days uses up a week.
+6. If somebody has just come to the door, or two dates that others have set lie within three days and the first is no more than a day off, the next step is one watch. Otherwise the leader says what to wait for, and the days run. A visit in such days uses up a week.
 
 ### How a deed lands
 
@@ -228,7 +230,7 @@ Ask which of the eight things it touches, and look at the person's four lines.
 | what they **cannot bear** | load 1 | sour, load 2 | sour, load 3 |
 | anything else | nothing | nothing | nothing |
 
-Then the life. Nearer to what they want: glad. Nearer to what they fear, or harm to them or to somebody they love: sour, whatever else it was. *Glad* or *sour* becomes their sentence about you. Sour through harm is also an **injury**, until it is made good at a cost they can see. A gift that costs you something and asks for nothing leaves a **debt**. The same thing pleases or relieves the same person once in 90 days.
+Then the life. Nearer to what they want: glad. Nearer to what they fear, or harm to them or to somebody they love: sour, whatever else it was. *Glad* or *sour* becomes their sentence about you. Sour through harm is also an **injury**, until it is made good at a cost they can see. With Nessit and Luzeme it passes after 60 days, and with Oddoc if you gave a reason that was true. With Ulpet it never ends. A gift that costs you something and asks for nothing leaves a **debt**. The same thing pleases or relieves the same person once in 90 days.
 
 ### How somebody answers, and fills
 
@@ -248,16 +250,16 @@ A sack feeds one mouth for a month, and a house has five people and one hand. Fo
 | Eating | larders lose 1,680 sacks (2,520 in month 11), one less for each hand away |
 | Rot | larders and store each lose 15 in 1,000 |
 | Silver in | 35 from the market, and 24 from the crossing in months 1 to 9 |
-| The cut, end of month 7 | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away that month, and 15 for each away in month 1. A tenth goes to the store, the rest to the larders |
-| Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in fifty leaves. A second month running, people die, and two of them have names |
+| The cut, end of month 7 | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away that month, and 15 for each away in month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver if you still stand under Ennavar |
+| Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in ten of those leaves. A second month running, one in twenty of those dies out as well, and two of the dead have names |
 
 One silver buys four sacks, when there is somebody to sell them. A granary is 400 hands for a month and 40 silver. A bank round the town is 1,000 hands. A third of your 420 hands are free for such work, except in months 1 and 7.
 
 ### Who wants what, and when
 
-Everybody on the holder's sheet has one **affair**: the wish, the next thing they will try, and the first day on which they can. Throw two dice after each step, add ten, double it: so many days until the next. One to ten days before, the holder lets slip a sign: a strange horse, a lamp in the store. If they need you away or busy, they wait for that, 60 days at most. If it needs you, it is a demand, and stays open for one to six days. Between days 45 and 80, see to it that four fall together.
+Everybody on the holder's sheet has one **affair**: the wish, the next thing they will try, and the first day on which they can. Throw two dice after each step, add ten, double it: so many days until the next. One to ten days before, the holder lets slip a sign: a strange horse, a lamp in the store. If they need you away or busy, they wait for that, 60 days at most. If it needs you, it is a demand, and closes as in section 7. Between days 45 and 80, see to it that four fall together.
 
-**The door.** Somebody comes while the days run. Count what it seems to matter *to whoever keeps the door*: 4 if it touches somebody they love, 3 their own wish or fear, 2 a place, post or date of yours, 1 a person of weight. Add or take off one by first letter: D takes one off, C adds one for what is new, N adds one for what is usual or ordered, H adds one if the bearer is upset. Add one for each of the last two times you thanked them for waking you, and take one off for each time you scolded. At three they wake you, at five if you sleep. Otherwise they hold it: for 7 days (D), until the first of the month (N), for 10 days (H) or 21 (C).
+**The door.** Somebody comes while the days run. Count what it seems to matter *to whoever keeps the door*: 4 if it touches somebody they love, 3 their own wish or fear, 2 a place, post or date of yours, 1 a person of weight. Add or take off one by first letter: D takes one off, C adds one for what is new, N adds one for what is usual or ordered, H adds one if the bearer is upset. Add one if you thanked them, or acted at once, both of the last two times they woke you, and take one off for each time you scolded. At three they wake you, at five if you sleep. Otherwise they hold it: for 7 days (D), until the first of the month (N), for 10 days (H) or 21 (C).
 
 ### The first field
 
@@ -268,8 +270,8 @@ Each breath, both leaders do one thing, and then everything counts at once:
 - Nobody touches in breath 1. After that the fronts touch in every breath in which one of them goes forward.
 - If the heavier weighs up to 1¼ times the lighter, the touch is even: both lose one nerve, at every second touch. Otherwise the lighter loses one at every touch, or two if it is outweighed two to one.
 - Your standard arrives: one more, once. It rides away unannounced: one less.
-- The reserve is loosed once, into the front (its men and one nerve are added) or round the side. Round the side it frightens them (one less) only if their own reserve has already gone in.
-- At nerve 2 the captain's first letter takes over. D charges: the enemy loses one, and if they still stand in the next breath, D loses one. C goes for somebody else, or charges if there is nobody. N holds. H steps back and after two breaths is gone, whole. With your standard beside them, or help promised, they keep your sentence at 2.
+- The reserve is loosed once, into the front (its men are added, and one nerve if the front has lost any today) or round the side. Round the side it frightens them (two less, once), but only when their own reserve has already gone in.
+- At nerve 2 the captain's first letter takes over. D charges: the enemy loses one, and if they still stand in the next breath and D does not charge again, D loses one. C goes for somebody else, or charges if there is nobody. N holds. H steps back and after two breaths is gone, whole. With your standard beside them, or help promised, they keep your sentence at 2.
 - At nerve 1 the type takes over in the same way (on the card). At nought they run.
 
 One man in a hundred falls in each breath of touching. Of those who run, one in twenty, and one in five if horsemen follow. Whoever still has a front, or the higher nerve when nobody goes on, holds the field.
@@ -278,15 +280,15 @@ One man in a hundred falls in each breath of touching. Of those who run, one in 
 
 *Map.* **Eel Weir**, yours, a crossing on a river. One day by road: **Thin Acre**, 200 houses. Two days: **Two Ovens**, 520, a market. Three days downriver: **Red Weir**, 300, under Maro. Three days beyond Thin Acre, four from you: **High Cut**, 340, under Orrel. Five days upriver: **Long Table**, the seat of Ennavar, whom you stand under and who has not confirmed you.
 
-*People,* as the holder knows them. *First* shows in public, *near* at the table, *undone* is what their post lacks.
+*People,* as the holder knows them. *First* shows in public, *near* at the table. *Undone* is what their post lacks: a letter, or what their reports leave out. On paper a holder is the voice as well.
 
 | | Post, skill | First, near, undone | Wakes | Feeds | Wears out | Cannot bear | Double: for, against |
 |---|---|---|---|---|---|---|---|
-| **Nessit** ESE-HNCD | lamp and door | H, N, D | openings | rule | bonds | timing | others go along; hurts a loved one |
+| **Nessit** ESE-HNCD | lamp and door | H, N, timing | openings | rule | bonds | timing | others go along; hurts a loved one |
 | **Dorrem** LSI-DCNH | watch captain, 4 | D, C, H | timing | feeling | gain | openings | thinks well; injury |
-| **Ulpet** ESI-CNDH | steward, 3 | C, N, H | timing | gain | feeling | openings | owes; fear |
+| **Ulpet** ESI-CNDH | steward, 3 | C, N, openings | timing | gain | feeling | openings | owes; fear |
 | **Oddoc** LII-NHDC | boats, 3 | N, H, C | comfort | feeling | gain | force | trusted agrees; saw punished |
-| **Luzeme** SEE-CNHD | none yet, trade 3 | C, N, D | gain | timing | comfort | rule | trusted agrees; hurts a loved one |
+| **Luzeme** SEE-CNHD | none yet, trade 3 | C, N, rule | gain | timing | comfort | rule | trusted agrees; hurts a loved one |
 | **Vennick** SLI-NDHC | holds Thin Acre | N, D, C | bonds | openings | force | feeling | kept word; fear |
 | **Orrel** SLE-DCHN | holds High Cut | D, C, N | feeling | timing | comfort | bonds | others go along; injury |
 
@@ -300,6 +302,6 @@ One man in a hundred falls in each breath of touching. Of those who run, one in 
 | Vennick | his sister home from Two Ovens; to see her | a garrison | swear by letter | 1 |
 | Orrel | Thin Acre; half its tenth | a wall there | serve under Ennavar | 2 off |
 
-*What is so, and nobody has told the leader.* The larders hold 27 sacks a house. Ulpet said 30 and is on the third step about it. Oddoc knew that the small boat leaked when he lent it to the old warden. Sorvan, who holds Two Ovens, is ill and dies on day 52 unless a healer comes. Thin Acre follows him by his word alone, and Orrel has told Vennick that he would take it in. Ennavar counts your men in month 4. If Orrel does not get Thin Acre by treaty, he comes for it in month 5 with 160 men. The first cut is a poor one.
+*What is so, and nobody has told the leader.* The larders hold 27 sacks a house. Ulpet said 30 and is on the third step about it. Oddoc knew that the small boat leaked when he lent it to the old warden. Sorvan, who holds Two Ovens, is ill and dies on day 52 unless a healer comes. Thin Acre follows him by his word alone, and Orrel has told Vennick that he would take it in. Nobody leaves a dead ruler before the funeral, ten days later. Ennavar counts your men in month 4. If Orrel does not get Thin Acre by treaty, he comes for it in month 5 with 160 men. The first cut is a poor one.
 
 *The first night* is told in [screens.md](plan/screens.md), section 5: sixty people at the gate, a man in the cellar, forty horses on the far bank. On the morning of day 5 three people want the tolls.

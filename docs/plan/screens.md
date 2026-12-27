@@ -89,13 +89,13 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 2. Only parts in `Form.parts` are drawn, in the order of the table. A part the form lacks is not a gap.
 3. An open part is a dashed line with small words: `______ by when`. Its name in the page is "By when, left open". It is never red, counted or called missing.
 4. Choosing a part lists its values below. The first is always *Leave it open*.
-5. Offer, promise, threaten and swear add two lists, *I give* (`goals.give`) and *I want* (`goals.want`), up to three on each side. A stock has a field for the amount (`Goal.n`).
+5. Offer, promise, threaten, swear, share, judge, call and yield add the lists their form has: *I give* (`goals.give`) and *I want* (`goals.want`), up to three on each side. In a judgement the first is what the wronged get, the second what the judged person loses, and an empty one spares them. A stock has a field for the amount (`Goal.n`). A call also asks *For how long?* (`Form.untils`).
 6. Tell adds *I say that* (`goals.claim`). Beside each stands what you have been told about it, or "Nobody has told you this." Either can be said.
 
 | Part | Question | Reads as | Values from |
 |---|---|---|---|
 | `to` | Who? | *Dorrem,* | `Form.to` |
-| `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about` |
+| `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about`. A refusal with a reason, or an oath with a date, is a sentence without an aim |
 | `at` | Where? | *at Cold Kitchen* | known places |
 | `by` | By when? | *before the ford closes* | pegs, then 3, 7, 14, 30 days |
 | `means` | With what? | *with forty hands* | `Form.means` as ceilings |
@@ -192,8 +192,8 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 | 22:20 | Asks how the warden came to drown. A silence about his own mistake, rung 3, one better because he hardly hides bad news. At 2 he tells if asked alone. Patience 1 | "The small boat leaks. I knew, and I lent it to him. Will that have to be said aloud?" He looks at the door |
 | 22:25 | Lets him go. The rest of the watch is gone. The offer is a vow, due on the 4th | the lamp drops, and a peg stands on the 4th |
 | 02:00 | The gate has been open since 23:05. Ulpet has heard who sleeps in her barn. It was asked for, and Nessit promised to make it good, so it leaves no injury | Nessit's line, as in section 4 |
-| 02:00 | Goes to Ulpet, ESI-CNDH, head of one family, for people. Sum 0, and no errand of hers: `asks-for`. Promises her beans back before the sowing: +1, `own-way`. The night is gone | "Thirty. They stand in the yard and not on the bank." |
-| 06:00 | Offers Drusk, SEE-DNCH, the ford by tens and in daylight, for two horses. Patience 4, the least on this night. His want, +1. Thirty-two behind you, forty behind him: neither has half as many more. Sum 1: `own-way`. Alone you would get 0, and he would ask for the ford for good, without a toll | Ulpet, thirty of hers, Nessit. "First ten now. The last are over by noon." |
+| 02:00 | Goes to Ulpet, ESI-CNDH, head of one family, for people. Sum 0, and no errand of hers: `asks-for`. Promises her beans back within the month: +1, `own-way`. The night is gone | "Thirty. They stand in the yard and not on the bank." |
+| 06:00 | Offers Drusk, SEE-DNCH, the ford by tens and in daylight, for twelve silver. Patience 4, the least on this night. His want, +1. Thirty-two behind you, forty behind him: neither has half as many more. Sum 1: `own-way`. Alone you would get 0, and he would ask for the ford for good, without a toll | Ulpet, thirty of hers, Nessit. "First ten now. The last are over by noon." |
 | 06:05 | Answers the heads of both families, Ulpet and Harket: nobody takes this place. Then sleeps. The second night watch was worked, so the one from 10:00 is lost | the same yard. Ulpet looks at Drusk |
 | 14:00 | Dorrem, LSI-DCNH, waited for you and got Nessit. Unless a reason reaches him within three days it counts −1, with load 2 and no injury | he walks in. "Gate's open. Sixty in, one of them carried. I shut it at dusk." |
 | the 17th | A letter came from upriver on the 7th. To Nessit it touched a date of yours, 2, and she wakes for 3. H holds it 10 days | `woken`. "It came on the 7th. You were asleep for once. Should I have?" |
