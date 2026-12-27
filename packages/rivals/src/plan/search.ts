@@ -24,8 +24,10 @@ function glance(p: Plan, i: Idea, wants: readonly Wish[], k: Known, c: C): Int {
   if (p.kind === 'peace' || p.kind === 'league') n += k.fears.has(p.say.about as PowerId) ? 16 : 0;
   if (p.kind === 'shut' || p.kind === 'shelter') n += 8 * Math.min(3, p.hits.filter((at) => { const x = k.of(at); return x && grip(k, x, c) <= 1; }).length);
   if (p.kind !== 'wait' && p.kind !== 'mend' && grip(k, i, c) <= 0) n += 24;
-  return n - price(p);
+  return n + keeps(p, k, c) - price(p);
 }
+/** To do what they have given others their word on. */
+export const keeps = (p: Plan, k: Known, c: C): Int => (p.kind === 'take' && k.word.some((x) => x.at === p.at) ? 8 * c.tune('rivals.word') : 0);
 /** A point for each 30 days, 100 silver, or 100 hands away at the cut. */
 export const price = (p: Plan): Int => Math.floor((8 * (p.ready + p.days)) / 30) + Math.floor((8 * p.silver) / 100) + Math.floor((8 * p.hands) / 100);
 

@@ -150,9 +150,9 @@ function home(k: Known, c: C): Out {
 function blow(w: Power, m: Mood, c: C): Out {
   const { now } = c.s.slices.time, b = m.begun!, kind = kindOf(b), say = c.mine.plans[w.id]?.[0], k = look(c, w), called = b.kind.endsWith(CALLED), asked = b.kind.endsWith(ASKED);
   // Whoever has said yes at night waits for men at the gate. The gate need not be stormed.
-  const p = k && say ? (asked ? opened(say, k, c) : again({ kind, say }, k, c)) : null;
+  const p = k && say ? (asked ? opened(say, k, c) : again({ kind, say }, { ...k, called }, c)) : null;
   const drop = (): Out => { forget(w, m, c); return { ...nothing(c), dues: [due('turn.now', now, w.id)] }; };
-  if (!k || !p || (p.call && called)) return drop();
+  if (!k || !p) return drop();
   const later = (days: Int): Out => { b.on = now + days * DAY; return { ...nothing(c), dues: [due('blow', b.on, { who: w.id, agreed: b.agreed })] }; };
   const wait = (): Out => { if (now - b.agreed <= PATIENCE) return later(3); forget(w, m, c); return nothing(c); };
   if (p.call) {
