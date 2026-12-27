@@ -9,7 +9,7 @@ import { secretly } from '../siege.ts';
 import { hour, starts } from './after.ts';
 import { asksOf, captainsOf, type Step, step } from './breaths.ts';
 import { falls, over, raided, refusal, taken } from './end.ts';
-import { closed, digs, plans, refuses, sits } from './eve.ts';
+import { closed, digs, plans, refuses, sits, wary } from './eve.ts';
 import { fieldOf, hostAt, word } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
 
@@ -65,6 +65,7 @@ export function dawn(m: Meets, c: C): Out {
   }
   const me = leaderOf(c.s), side = sideFor(fresh, c), field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
   b.phase = 'day';
+  wary(field, b, c);
   b.slept = mine ? betweenOf(mine)!.sat ?? standardOf(field, me)?.part ?? null : null;
   c.mine.field = field;
   return { ...nothing(c), dues: [due('field.breath', now + BREATH, m.at)] };
@@ -102,23 +103,29 @@ function gone(m: Meets, hosts: [Host, Host], c: C): Out {
 }
 
 /** The whole day at once, on a copy, for a field the leader does not see. */
-function through(field: Fought, c: C): { field: Fought; breath: Int; holds: Side | null; last: Step } {
-  const b = betweenOf(field)!, ask = asksOf(c, b.how), most = b.how === 'raid' ? 4 : LAST_BREATH;
+function through(field: Fought, c: C): { field: Fought; breath: Int; holds: Side | null; broke: Made[] } {
+  const b = betweenOf(field)!, ask = asksOf(c, b.how), most = b.how === 'raid' ? 4 : LAST_BREATH, broke: Made[] = [], own = new Map<PersonId, Made>();
   b.phase = 'day';
   for (;;) {
     const last = step(c, field, b, ask), { end } = last.out;
-    if (end) return { field, breath: field.breath, holds: end.holds, last };
+    // Of all that nobody sees, only what took the last heart of each part is told.
+    broke.push(...lastBlows(last));
+    for (const f of [...last.facts, ...b.untold.splice(0)]) if (f.kind === 'order.bent' && f.by) own.set(f.by, f);
+    for (const x of last.out.went) { const who = field.parts[x.side][x.part].captain, f = who && own.get(who); if (x.how === 'off' && f) broke.push(f); }
+    if (end) return { field, breath: field.breath, holds: end.holds, broke };
     if (field.breath < most) continue;
     // After four breaths of a raid the side with the higher heart has what it came for.
     const [x, y] = SIDES.map((s) => (inLine(field.parts[s].middle) ? field.parts[s].middle.nerve : 0)) as [Int, Int];
-    return { field, breath: field.breath, holds: x === y ? 1 : x > y ? 0 : 1, last };
+    return { field, breath: field.breath, holds: x === y ? 1 : x > y ? 0 : 1, broke };
   }
 }
+const lastBlows = ({ out, facts }: Step): Made[] => out.went.flatMap((x) => (x.how === 'broken' ? facts.filter((f) => f.kind === 'nerve.lost' && f.data.side === x.side && f.data.part === x.part).slice(-1) : []));
 export function far(m: Meets, c: C): Out {
   const hosts = hostsOf(m, c), field = fieldOf(m, hosts, c);
   if (!field) return gone(m, hosts, c);
-  const { holds, last } = through(field, c);
-  return over(field, betweenOf(field)!, holds, last.facts.filter((f) => f.kind === 'nerve.lost' && holds !== null && f.data.side === other(holds)), c);
+  wary(field, betweenOf(field)!, c);
+  const { holds, broke } = through(field, c);
+  return over(field, betweenOf(field)!, holds, broke.filter((f) => f.kind !== 'nerve.lost' || holds === null || f.data.side === other(holds)), c);
 }
 
 /** The breath the leader is in. */
@@ -166,9 +173,9 @@ function given(field: Fought, b: Between, side: Side, part: Part, c: C): Out {
   const me = leaderOf(c.s), facts = falls(me, opposite(field, side, part, b), field.sides[other(side)], b, c);
   field.standards = field.standards.filter((x) => x.who !== me);
   b.acts = [];
-  const { holds, last } = field.breath >= LAST_BREATH || inLineNone(field, side) ? { holds: other(side) as Side | null, last: null } : through(field, c);
+  const { holds, broke } = field.breath >= LAST_BREATH || inLineNone(field, side) ? { holds: other(side) as Side | null, broke: [] } : through(field, c);
   c.mine.field = null;
-  return over(field, b, holds, [...facts, ...(last?.facts.filter((f) => f.kind === 'nerve.lost') ?? [])], c);
+  return over(field, b, holds, [...facts, ...broke], c);
 }
 const inLineNone = (field: Field, side: Side): boolean => PARTS.every((p) => !inLine(field.parts[side][p]));
 

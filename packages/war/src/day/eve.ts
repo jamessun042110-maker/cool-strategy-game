@@ -1,7 +1,7 @@
 /** The evening before: what a leader can still do for the morning, and what the ground, the men and somebody on the other side make of it. War.md, sections 5 and 6. */
 import type { Act, FactOf, Field, Form, Int, Part, PersonId, PlaceId } from '@holds/contracts';
 import { friendsOf } from '../call.ts';
-import { FRONTS, inLine, isFront, isSmall, other, PARTS, partOf, sentence, type Side, sideOf, standardOf } from '../field/shape.ts';
+import { facing, FRONTS, inLine, isFront, isSmall, other, PARTS, partOf, sentence, type Side, sideOf, standardOf } from '../field/shape.ts';
 import { home } from '../road.ts';
 import { act, bandsOf, base, type C, DAY, form, here, isFree, leaderOf, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, standsAt } from '../world.ts';
 import { captainsOf } from './breaths.ts';
@@ -79,6 +79,14 @@ export function digs(field: Field, b: Between, side: Side, part: Part | null): v
   if (!p || b.dug !== null || b.how !== 'field' || p.men < DIGGERS || p.ground >= BANK) return;
   b.dug = part;
   Object.assign(p, { ground: BANK, told: sentence('hold'), nerve: Math.max(2, p.nerve - 1) });
+}
+/** Whoever comes on and sees a bank in the morning goes against it with three men to two, and otherwise waits there. If nobody touches anybody, his host goes home. */
+export function wary(field: Field, b: Between, c: C): void {
+  if (b.how !== 'field' || b.leads[0] === leaderOf(c.s)) return;
+  for (const p of FRONTS) {
+    const mine = field.parts[0][p], foe = facing(field, 0, p);
+    if (inLine(mine) && inLine(foe) && foe.ground >= BANK && 100 * mine.men < 150 * foe.men && mine.told?.aim === 'take') mine.told = sentence('hold');
+  }
 }
 /** You have walked the ground by the last light. You know every front, and the part you named gets the best of it. */
 export function walks(f: FactOf<'order.done'>, c: C): Out {

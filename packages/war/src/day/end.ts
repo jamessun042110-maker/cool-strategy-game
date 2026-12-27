@@ -33,7 +33,10 @@ function undoing(field: Field, b: Between, side: Side, now: readonly Made[], c: 
   const at = b.after?.since ?? c.s.slices.time.now, breaths = b.after?.ended ?? field.breath, found: Made['cause'] = [];
   const last = (part: Part): boolean => field.parts[side][part].state === 'broken', then = (part: Part): number => at - BREATH * (breaths - field.parts[side][part].memo.moves.length);
   for (const f of lately(c.s, field.at, at - LAST_BREATH * BREATH, 'nerve.lost')) if (f.data.side === side && last(f.data.part) && f.at === then(f.data.part)) found.push(f.id);
-  now.forEach((f, i) => { if (f.kind === 'nerve.lost' && f.data.side === side && last(f.data.part)) found.push(i); });
+  // Whoever went back of his own accord has said so himself.
+  const off = PARTS.filter((p) => field.parts[side][p].state === 'off').flatMap((p) => field.parts[side][p].captain ?? []);
+  for (const who of off) for (const f of lately(c.s, who, at - LAST_BREATH * BREATH, 'order.bent')) if (f.by === who && f.where === field.at) { found.push(f.id); break; }
+  now.forEach((f, i) => { if (f.kind === 'nerve.lost' ? f.data.side === side && last(f.data.part) : f.kind === 'order.bent' && f.by && off.includes(f.by)) found.push(i); });
   return found;
 }
 const why0 = why('because.they-held', 1), known = (of: PowerId): PowerId | null => (of === NOBODY ? null : of);

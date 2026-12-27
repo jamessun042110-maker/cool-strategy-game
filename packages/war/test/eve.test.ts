@@ -2,6 +2,7 @@
 import type { Decision, FieldPart, Form, Make, Part, PersonId, PlaceId } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
+import { closed, wary } from '../src/day/eve.ts';
 import { betweenOf } from '../src/day/kept.ts';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
@@ -60,11 +61,29 @@ describe('The evening', () => {
       expect(Object.values(r.s.slices.war.bands).filter((b) => b.of === 'w:grey-stairs' && b.at === MARSH).reduce((n, b) => n + b.men, 0)).toBe(men);
     }
   });
+  it('shows whoever comes on a bank, and he waits there with less than three men to two', () => {
+    const r = evening(), field = r.s.slices.war.field!, b = betweenOf(field)!;
+    // For once it is he who comes, with a few men more.
+    b.leads.reverse(); field.parts.reverse();
+    Object.assign(field.parts[0].middle, { men: 300, told: say({ aim: 'take' }) });
+    Object.assign(field.parts[1].middle, { men: 250, ground: 125 });
+    const ctx = { s: r.s, mine: r.s.slices.war } as unknown as Parameters<typeof wary>[2];
+    wary(field, b, ctx);
+    expect(field.parts[0].middle.told!.aim).toBe('take');
+    field.parts[1].middle.ground = 150;
+    wary(field, b, ctx);
+    expect(field.parts[0].middle.told!.aim).toBe('hold');
+  });
   it('has a way back, unless you would starve on it', () => {
     const r = evening();
     expect(r.form('break-off').blocked).toBeUndefined();
     r.do('break-off', { about: HOME });
     expect(r.made('field.refused')).toHaveLength(1);
+    const far = evening(), { places } = far.s.slices.land;
+    // Nothing within half a day, and everything answers to them.
+    Object.values(places).forEach((p) => { if (p.id !== MARSH) p.answersTo = 'w:grey-stairs'; });
+    const field = far.s.slices.war.field!;
+    expect(closed(field, betweenOf(field)!, { s: far.s, mine: far.s.slices.war, ask: { land: { travel: () => ({ minutes: 1440 }) } } } as unknown as Parameters<typeof closed>[2])).toBe('bread');
   });
 });
 
