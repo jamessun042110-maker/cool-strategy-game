@@ -42,7 +42,7 @@ export function stool(w: number, h: number): Work {
     { form: lathe([[0.5, 0], [30, -1], [54, 0], [58, -3], [58, -11], [53, -14], [1, -14]], [0, seat, -20], up, STUFF.metal, 1, 44), cloth: wood }, leg(-58, 4, 2), leg(56, 8, 3), leg(6, -44, 4),
     ...thing({ what: 'cup', x: 84, up: 44, z: 60, lean: [0.03, 0.95, -0.3] }, 1, table, 200).parts,
   ];
-  const grain = Math.min(1.9, Math.sqrt(240_000 / (w * h))), place = { scale, x: w / 2, y: h - table * scale }, s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), w, h, grain, place), work: Work = { felt: [], stitches: [], shape: shade(palette.grey, -100) };
+  const grain = Math.min(1.9, Math.sqrt(240_000 / (w * h))), place = { scale, x: w / 2, y: h - table * scale }, s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), w, h, grain, place), work: Work = { felt: [], stitches: [] };
   const of = (m: number): Cloth => parts[s.stuff[m]! - 1]!.cloth;
   for (const e of edges(s, s.stuff)) work.felt.push({ outline: smooth(e.points, 1.1 * grain, true), colour: parts[e.label - 1]!.cloth.dyes[0]![1]! });
   work.stitches.push(...satin(s, {

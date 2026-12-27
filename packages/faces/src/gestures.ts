@@ -39,6 +39,15 @@ const both = (r: Reach): Pick<Hands, 'lead' | 'other'> => ({ lead: r, other: { .
 const folded: Hands = { lead: lying(16, { up: 24, z: 104, to: [-0.97, 0.2, 0.25], curl: LOOSE }), other: lying(24, { up: 10, z: 96, to: [-0.97, 0, 0.3], curl: LOOSE }), things: [] };
 const lap: Hands = { lead: null, other: null, things: [] };
 
+/** Hands that do nothing, for seven who sit in one row. They say nothing about anybody, and stay the same for life. */
+const IDLE: readonly Hands[] = [
+  folded, { ...both(lying(50, { to: [-0.72, 0.16, 0.68], z: 92, spread: 0.45 })), things: [] }, lap,
+  { lead: lying(8, { up: 14, z: 104, curl: LOOSE, to: [-0.9, 0.16, 0.4] }), other: null, things: [] },
+  { lead: lying(46, { curl: HOLD, up: 17, to: [-0.5, 0.12, 0.86] }), other: lying(34, { to: [-0.9, 0.08, 0.42] }), things: [] },
+  // Forearms crossed on the table.
+  { lead: lying(-26, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-18, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [] },
+];
+
 /** How somebody sits who shows nothing else. */
 const REST: Record<NonNullable<Bearing['habit']>, Hands> = {
   square: { ...both(lying(50, { to: [-0.72, 0.16, 0.68], z: 92, spread: 0.45 })), things: [] },
@@ -128,7 +137,7 @@ export function hands(b: Bearing, seed: number): Hands & { side: -1 | 1 } {
   const side = chance(seed, 'hand')() < 0.11 ? 1 : -1, own = POSE[b.pose], many = b.hands ? GESTURES[b.hands.slice(b.hands.lastIndexOf('.') + 1)] : undefined;
   const busy = b.pose === 'face-in-hands' || b.pose === 'turned-away' || b.pose === 'laughing' || b.pose === 'slumped';
   const pick = many?.[Math.floor(chance(seed, b.pose, b.at ?? '-', b.hands ?? '')() * many.length)];
-  const rest = b.habit ? REST[b.habit] : chance(seed, 'rest')() < 0.5 ? folded : REST.square;
+  const rest = b.habit ? REST[b.habit] : IDLE[Math.floor(chance(seed, 'rest')() * IDLE.length)]!;
   const chosen = busy ? own! : pick ?? own ?? rest;
   return { ...chosen, bare: b.habit === 'sleeves-up', side };
 }

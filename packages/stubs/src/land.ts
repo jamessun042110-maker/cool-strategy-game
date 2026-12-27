@@ -1,5 +1,5 @@
 import type { Act, Aim, Claim, Ctx, Int, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
-import { base, byId, DAY, due, MONTH, nothing, present, seatOf, under, YEAR, type S } from './common.ts';
+import { base, byId, DAY, due, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
 
 /** Six places on one river and one road. You hold the first. Two answer to nobody, two to the neighbour. */
 const PLACES: [id: string, x: Int, y: Int, kind: Place['kind'], households: Int, to: PowerId | null][] = [
@@ -35,7 +35,7 @@ export const land: Make<'land'> = () => {
         PLACES.forEach(([id, x, y, kind, households, to], i) => {
           const here = ids[i]!, holder = heads[here] ?? person(here);
           c.mine.places[here] = {
-            id: here, name: `place.${id}`, people: 'n:river', x, y, kind, households, larder: households * 27,
+            id: here, name: title(id), people: 'n:river', x, y, kind, households, larder: households * 27,
             stock: { grain: households * 3, silver: Math.floor(households / 2), hands: households }, wall: kind === 'fort' ? 1 : 0, gift: null,
             holder, voice: holder, answersTo: to, works: [],
           };
@@ -113,7 +113,7 @@ export const land: Make<'land'> = () => {
         const mine = seatOf(who, c.s), store = c.mine.places[mine], { now } = c.s.slices.time;
         const own = <T>(value: T): Claim<T> => ({ value, saidBy: null, asOf: now, how: 'counted' });
         return {
-          places: Object.values(c.mine.places).sort(byId).map((p) => known(p, who, c.s, (key) => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s))),
+          places: Object.values(c.mine.places).sort(byId).map((p) => known(p, who, c.s)),
           roads: c.mine.roads,
           stocks: { grain: store ? own(store.stock.grain) : null, silver: store ? own(store.stock.silver) : null, hands: store ? own(store.stock.hands) : null },
         };
@@ -143,14 +143,14 @@ function moved(a: Act, c: Ctx<'land'>, stock: 'grain' | 'silver', from: PlaceId,
 }
 
 /** What somebody has heard of a place. Until they hear that it has changed its ruler, it has not. */
-function known(p: Place, who: PersonId, s: S, text: (key: string) => string): KnownPlace {
+function known(p: Place, who: PersonId, s: S): KnownPlace {
   const { now } = s.slices.time, heard = s.slices.court.heard[who] ?? [], own = p.answersTo === under(who, s);
   const changes = (s.slices.land.kept[p.id] ?? []).map((id) => s.facts[id]).filter((f) => f?.kind === 'place.left' || f?.kind === 'place.joined');
   const last = changes.filter((f) => heard.some((h) => h.fact === f?.id)).at(-1), first = changes[0];
   const whose = last?.data ? (last.data as { to: PowerId | null }).to : first?.data ? (first.data as { from: PowerId | null }).from : p.answersTo;
   const claim = <T>(value: T): Claim<T> => ({ value, saidBy: null, asOf: last?.at ?? now, how: 'told' });
   return {
-    id: p.id, name: text(p.name), kind: p.kind, people: p.people, x: p.x, y: p.y, whose: claim(whose), proven: own, garrisoned: claim(own && p.wall > 0),
+    id: p.id, name: p.name, kind: p.kind, people: p.people, x: p.x, y: p.y, whose: claim(whose), proven: own, garrisoned: claim(own && p.wall > 0),
     households: claim(p.households), wall: claim(p.wall), works: p.works.length > 0 ? claim(p.works.map((w) => w.what)) : null,
     holder: p.holder ? claim(p.holder) : null, voice: p.voice ? claim(p.voice) : null,
   };

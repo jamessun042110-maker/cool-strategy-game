@@ -99,7 +99,8 @@ export type Kin = 'parent' | 'child' | 'sibling' | 'spouse' | 'foster';
 
 export interface Person {
   id: PersonId;
-  name: LineKey;
+  /** The short name itself, such as "Ulpet", from `PeopleKind.names`. No line has to be looked up for it. */
+  name: string;
   sex: 'f' | 'm';
   people: PeopleId;
   born: Minute;
@@ -405,6 +406,10 @@ export interface FactData {
   'band.left': { band: BandId; of?: PowerId; men?: Int };
   'enemy-in-sight': { of: PowerId | null; men: Int };
   'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
+  'league.made': { against: PowerId; vows: VowId[]; leads: PersonId; until: Minute };
+  'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
+  'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
+  'claim.made': { of: PowerId; as: PowerId };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
   'field.breath': { breath: Int };
   /** `men`: their own and the enemy's when it began. */
@@ -493,7 +498,8 @@ export interface Work {
 }
 export interface Place {
   id: PlaceId;
-  name: LineKey;
+  /** The name itself, such as "Two Ovens", from `PlaceName.name`. */
+  name: string;
   people: PeopleId;
   x: Int;
   y: Int;
@@ -536,13 +542,18 @@ export interface Post {
 }
 export interface Power {
   id: PowerId;
-  name: LineKey;
+  /** The name itself. It may be the name of its seat. */
+  name: string;
   head: PersonId | null;
   seat: PlaceId;
   council: PersonId[];
   heir: PersonId | null;
   under: PowerId | null;
   custom: LineKey;
+  /** Somebody lays claim to that power and heads this one until it is settled. For its places this power is a door. */
+  claims?: PowerId;
+  /** Dealt once: which ruler's thread (0 is the player's) and which house mark. `see` hands it to `KnownPower`. */
+  sewn?: { thread: Int; mark: Int };
 }
 /** What a ruler believes about a place. Never the truth, and always with a source. */
 export interface Belief {
@@ -554,6 +565,17 @@ export interface Belief {
   men: Int;
   asOf: Minute;
   from: PersonId | null;
+}
+/**
+ * What a ruler keeps between two turns. `turns`: when they sat down to think within the last year. `begun`: what was agreed and has not happened yet,
+ * `on` its day, null once somebody has been sent.
+ */
+export interface Mood {
+  head: PersonId;
+  turns: Minute[];
+  overruled: Minute | null;
+  scouted: Minute | null;
+  begun: { kind: string; carrier: PersonId; agreed: Minute; on: Minute | null; rests: FactId[] } | null;
 }
 
 export interface Band {
@@ -702,6 +724,12 @@ export interface Queued {
 export interface Said { at: Minute; who: PersonId | null; key: LineKey; slots: Record<string, string>; fact: FactId | null; because: Reason | null }
 export type EndStage = 'last-words' | 'they-come' | 'years-after' | 'the-back';
 
+/**
+ * A deed people talk about, until it is sewn or a year has passed. `among`: in each people, how many heard of it, and how many of those were told by
+ * somebody. `known`: as whoever sews the hem has it. Missing: she has not heard.
+ */
+export interface Talk { fact: FactId; heard: Int; among: Partial<Record<PeopleId, [heard: Int, retold: Int]>>; known?: Heard }
+
 /** A system changes its own slice in place and returns the same object. It never writes into another. */
 export interface Slices {
   /** Keel. Only the leader works nights. */
@@ -764,6 +792,9 @@ export interface Slices {
     powers: Record<PowerId, Power>;
     beliefs: Record<PowerId, Belief[]>;
     plans: Record<PowerId, Sentence[]>;
+    moods?: Partial<Record<PowerId, Mood>>;
+    /** From the setup: how good their councils are and how fast their news. */
+    level?: Setup['rivals'];
   };
   war: {
     bands: Record<BandId, Band>;
@@ -792,12 +823,15 @@ export interface Slices {
     stones?: string[];
   };
   chronicle: {
-    pictures: Omit<Picture, 'caption' | 'back'>[];
-    byNames: { who: PersonId; people: PeopleId; line: LineKey; from: FactId }[];
+    /** `said`: the caption, chosen once from what whoever sewed it knew that day. */
+    pictures: (Omit<Picture, 'caption' | 'back'> & { said?: Said })[];
+    /** `told`: how many had heard the deed when the name was given. It gives way only to one told half as much again. */
+    byNames: { who: PersonId; people: PeopleId; line: LineKey; from: FactId; slots?: Record<string, string>; told?: Int }[];
+    talk?: Talk[];
     /** The old woman, and the child who later takes over. */
     sewer: PersonId;
     child: PersonId;
-    end: { stage: EndStage; visitors: PersonId[]; gone: Int } | null;
+    end: { stage: EndStage; visitors: PersonId[]; gone: Int; did?: EndScene['did'] } | null;
   };
   voice: { said: Said[] };
 }
@@ -1006,6 +1040,8 @@ export interface Casting {
   of?: PowerId;
   /** For a head: the power above theirs. */
   under?: PowerId;
+  /** For a council: the `id` of the PostKind they hold there. Court makes the post. */
+  job?: string;
 }
 
 export interface Ctx<K extends SliceName> {
