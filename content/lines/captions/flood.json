@@ -2,13 +2,13 @@
   {"key": "caption.flood.flat", "text": "THE SALT WAS ON THE LOWEST SHELF.", "when": {}, "slots": []},
   {"key": "caption.flood.flat", "text": "A CRADLE WENT PAST AND IT WAS EMPTY.", "when": {}, "slots": []},
   {"key": "caption.flood.flat", "text": "EELS IN THE GRAIN PITS AT {place}.", "when": {}, "slots": ["place"]},
-  {"key": "caption.flood.flat.spring", "text": "THE SEED WAS IN THE GROUND AND THEN IT WAS NOT.", "when": {}, "slots": []},
+  {"key": "caption.flood.flat.spring", "text": "A PLOUGH WAS FOUND IN A TREE.", "when": {}, "slots": []},
   {"key": "caption.flood.flat.harvest", "text": "SHEAVES WENT DOWN THE RIVER STILL TIED.", "when": {}, "slots": []},
-  {"key": "caption.flood.flat.night", "text": "THE DOGS KNEW IT BEFORE ANYBODY WAS UP.", "when": {}, "slots": []},
+  {"key": "caption.flood.flat.night", "text": "THE OXEN KNEW IT BEFORE ANYBODY WAS UP.", "when": {}, "slots": []},
   {"key": "caption.flood.fond", "text": "THEY CARRIED THE OLD PEOPLE OUT ON DOORS.", "when": {}, "slots": []},
-  {"key": "caption.flood.fond", "text": "SOMEBODY WENT BACK FOR A NEIGHBOUR'S CALF.", "when": {}, "slots": []},
+  {"key": "caption.flood.fond", "text": "A GIRL WADED OVER WITH EMBERS IN A POT.", "when": {}, "slots": []},
   {"key": "caption.flood.fond", "text": "{a} HAD WET PEOPLE ASLEEP ON EVERY BENCH.", "when": {}, "slots": ["a"]},
   {"key": "caption.flood.sour", "text": "THOSE WHO LIVE UPHILL CAME DOWN TO LOOK.", "when": {}, "slots": []},
   {"key": "caption.flood.sour", "text": "THE BEASTS THAT WERE TIED UP STAYED THERE.", "when": {}, "slots": []},
-  {"key": "caption.flood.sour", "text": "{a} ASKED FIRST WHETHER THE GRAIN WAS DRY.", "when": {}, "slots": ["a"]}
+  {"key": "caption.flood.sour", "text": "{a} HAD THE ONLY BOAT LOADED WITH SACKS.", "when": {}, "slots": ["a"]}
 ]
