@@ -1,0 +1,14 @@
+{
+  "id": "thing.cart",
+  "strokes": [
+    {"path": "M60 430L900 430L860 650L110 650Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M60 430L900 430L860 650L110 650Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M870 560L1000 480", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M330 595C421 595 495 669 495 760C495 851 421 925 330 925C239 925 165 851 165 760C165 669 239 595 330 595Z", "stitch": "satin", "thread": "clay", "angle": 45},
+    {"path": "M330 595C421 595 495 669 495 760C495 851 421 925 330 925C239 925 165 851 165 760C165 669 239 595 330 595Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M330 600L330 920M170 760L490 760", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M330 726C349 726 364 741 364 760C364 779 349 794 330 794C311 794 296 779 296 760C296 741 311 726 330 726Z", "stitch": "satin", "thread": "oak", "angle": 0},
+    {"path": "M80 430L60 300M330 430L330 300M600 430L610 300M860 430L890 300M50 310L900 310", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [800, 1000]}
+}

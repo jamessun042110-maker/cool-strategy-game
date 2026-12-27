@@ -1,0 +1,34 @@
+/** One person. The canvas lies behind, and name and posture stand on the page as text, so nothing is lost without the picture. */
+import { useEffect, useRef, useState } from 'react';
+import type { Face as FaceData, PersonId, Venue, View } from '@holds/contracts';
+import type { FaceCanvas } from '@holds/faces';
+import { drawn } from '../draw.ts';
+import { noteError } from '../game/clicks.ts';
+import { still } from '../game/motion.ts';
+import { useDesk } from '../game/store.ts';
+import { GreyFace } from '../grey/Face.tsx';
+
+/** Where somebody looks, seen from this seat: -1 far left, 1 far right, 0 or null at the player. */
+export function lookOf(v: View, face: FaceData | null, seat: number, speaker: PersonId | null): number | null {
+  if (!face) return null;
+  const at = face.bearing.at ?? (speaker !== face.id ? speaker : null);
+  if (!at || at === v.me.id) return face.bearing.at === v.me.id ? 0 : null;
+  const other = v.table.findIndex((f) => f?.id === at);
+  return other < 0 || seat < 0 ? null : Math.max(-1, Math.min(1, (other - seat) / 3));
+}
+export function Portrait({ face, w, h, venue, look = null, unknown = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean }) {
+  const canvas = useRef<HTMLCanvasElement>(null), open = useRef<FaceCanvas | null>(null);
+  const [broken, setBroken] = useState(false);
+  const { plain, motion } = useDesk().settings;
+  const real = face !== null && !plain && !broken;
+  useEffect(() => {
+    if (!real || !canvas.current) return undefined;
+    try { open.current = drawn.openFace(canvas.current); } catch (e) { noteError(e, true); setBroken(true); }
+    return () => { open.current?.close(); open.current = null; };
+  }, [real]);
+  useEffect(() => {
+    try { open.current?.show(face, { w, h, venue, look, still: still(), ...(unknown ? { unknown } : {}) }); } catch (e) { noteError(e, true); setBroken(true); }
+  }, [face, w, h, venue, look, unknown, real, motion]);
+  if (plain) return null;
+  return real ? <canvas ref={canvas} className="portrait" style={{ width: w, height: h }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown} />;
+}

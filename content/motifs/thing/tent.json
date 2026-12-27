@@ -1,0 +1,11 @@
+{
+  "id": "thing.tent",
+  "strokes": [
+    {"path": "M500 120L960 920L40 920Z", "stitch": "satin", "thread": "bone", "angle": 75},
+    {"path": "M500 120L960 920L40 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 420L650 920L350 920Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M500 420L650 920L350 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 120L470 40M500 120L530 40", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [950, 1000]}
+}
