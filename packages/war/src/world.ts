@@ -57,6 +57,10 @@ export function bandsOf(c: { mine: C['mine'] }, fits: (b: Band) => boolean): Ban
   for (const id in c.mine.bands) { const b = c.mine.bands[id as BandId]!; if (fits(b)) found.push(b); }
   return found.sort(byId);
 }
+/** The band of hands that go along with one person's errand. */
+export const withYou = (who: PersonId): BandId => `b:with-${who.slice(2)}`;
+/** Everybody under arms who goes with somebody: the bands in the sentence, and the hands of an errand. */
+export const bandsIn = (a: Act, c: { mine: C['mine'] }): Band[] => [...new Set([...(a.say?.means.bands ?? []), withYou(a.by)])].flatMap((id) => c.mine.bands[id] ?? []);
 export const menIn = (list: readonly { men: Int }[]): Int => list.reduce((n, b) => n + b.men, 0);
 /** One hand for each household, less those who are away under arms. */
 export function handsAt(place: Place, bands: C['mine']['bands']): Int {

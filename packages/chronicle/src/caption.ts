@@ -70,16 +70,20 @@ export function captions(lines: readonly VoiceLine[]): Captions {
     return Object.fromEntries(Object.entries(all).filter((x): x is [string, string] => !!x[1]));
   }
 
-  /** The first of the heaviest deeds is said plainly. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others. */
+  /** The first of the heaviest deeds is said plainly. A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others, and after that those come first that were said longest ago. */
   function choose(d: Deed, tone: Tone, f: Fact, c: C, on?: Cloth): Said {
     const { pictures, sewer } = on ?? c.mine, slots = slotsOf(d, f, c.s, on), used = new Set(pictures.map((p) => p.said?.key)), last = pictures.at(-1)?.said, dice: Dice = c.dice;
     const did: (string | undefined)[] = [f.kind, f.act?.verb];
+    // A by-name is half a sentence, and nothing belongs to half a sentence.
+    const theirs = on?.leader ? 'abc'[d.cast.indexOf(leaderOf(c.s))] : undefined;
     const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && (!x.mark || d.marks.includes(x.mark))
-      && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)));
+      && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)) && !(theirs && x.line.text.includes(`{${theirs}}'S`)));
     const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Caption['tone']): Caption[] => can.filter((x) => x.tone === t);
     const short = (all: Caption[]): Caption[] => { const one = isTwo(text(last)) ? all.filter((x) => !isTwo(x.line.text)) : all; return one.length > 0 ? one : all; };
-    const plain = fresh(of('plain')), hers = [fresh(of(tone)), fresh(of('flat')), of(tone), of('flat')].find((all) => all.length > 0) ?? [];
-    const from = isHeavy(d.shows) && plain.length > 0 && !pictures.some((p) => p.shows === d.shows) ? plain : short([...hers, ...plain]);
+    /** Of those that have all been said before, the half that has rested longest. */
+    const rested = (all: Caption[]): Caption[] => { const said = (x: Caption): Int => pictures.findLastIndex((p) => p.said?.key === x.id); return [...all].sort((a, b) => said(a) - said(b)).slice(0, Math.ceil(all.length / 2)); };
+    const plain = fresh(of('plain')), first = fresh(of(tone)), hers = first.length > 0 ? first : fresh(of('flat')), said = [...hers, ...plain];
+    const from = isHeavy(d.shows) && plain.length > 0 && !pictures.some((p) => p.shows === d.shows) ? plain : short(said.length > 0 ? said : rested(can.filter((x) => x.tone === tone || x.tone === 'flat' || x.tone === 'plain')));
     const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + (y.mark ? 2 : 0) + y.line.slots.length).fill(y)), 'caption', f.id) : null;
     const { now } = c.s.slices.time;
     return { at: now, who: sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };

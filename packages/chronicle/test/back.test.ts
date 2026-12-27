@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Fact, FactId, PersonId, Said } from '@holds/contracts';
 import { back, type Asks } from '../src/back.ts';
 import type { Sewn } from '../src/look.ts';
-import { AWAY, bench, YOU, type Bench } from './bench.ts';
+import { act, AWAY, bench, YOU, type Bench } from './bench.ts';
 
 const [KIT, MARSH] = AWAY as [PersonId, PersonId], STEWARD: PersonId = 'p:steward';
 const asks = (b: Bench): Asks => ({
@@ -56,6 +56,12 @@ describe('the back of a picture', () => {
     expect(facts(b, p)).toEqual([letter.id, burned.id]);
     b.hears('p:priest', drawn);
     expect(facts(b, p)).toHaveLength(3);
+  });
+  it('does not say of a wedding that the two of them meant to marry', () => {
+    const b = bench(), asked = b.fact('asked', null, { by: KIT, who: [MARSH], act: act('offer', KIT, [MARSH], { give: [{ that: 'marries', who: KIT, what: MARSH }], want: [{ that: 'marries', who: MARSH, what: KIT }] }) }), gift = b.fact('shared', null, { by: KIT, who: [MARSH], act: act('share', KIT, [MARSH]) });
+    const wed = b.fact('person.married', null, { who: [KIT, MARSH] }), { p } = story(b);
+    known(b, asked, gift, wed);
+    expect(facts(b, { ...p, shows: 'marriage', behind: [wed.id, asked.id, gift.id] })).toEqual([gift.id]);
   });
   it('says what was done if there are no words for the reason, and nothing if there are none for that either', () => {
     const b = bench(), { all, p, letter } = story(b);
