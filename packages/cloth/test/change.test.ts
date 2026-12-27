@@ -5,7 +5,7 @@ import { view as wave } from '@holds/contracts/canned/wave';
 import { country } from '../bench/region.ts';
 import { change, ends, progress, PULL } from '../src/change.ts';
 import { items, points } from '../src/items.ts';
-import { lay } from '../src/lay.ts';
+import { CLOTH, inside, lay } from '../src/lay.ts';
 import { names } from '../src/spots.ts';
 
 const DAY = 1440, all = (v: View) => new Map(items(v).map((i) => [i.id, i]));
@@ -50,6 +50,15 @@ describe('when one View follows another', () => {
 });
 
 describe('what Screens lays over the map', () => {
+  it.each(['a', 'b', 'c', 'd'])('writes no name across somebody else\'s town, even from far off, in country %s', (seed) => {
+    const v = country(seed), l = lay(v), zoom = 1;
+    for (const s of names(v, l, zoom, items(v, l))) {
+      const w = (v.places.find((p) => p.id === s.id)!.name.length * 7.4) / zoom, left = s.name.align === 'left' ? s.name.x : s.name.align === 'right' ? s.name.x - w : s.name.x - w / 2;
+      const on = [...l.patches.values()].filter((q) => q.id !== s.id && Array.from({ length: 9 }, (_, i) => i / 8).some((t) => inside([left + w * t, s.name.y], q.edge))).map((q) => q.id);
+      expect(on, s.id).toEqual([]);
+      expect(left).toBeGreaterThan(CLOTH.left); expect(left + w).toBeLessThan(CLOTH.right);
+    }
+  });
   it.each([['a wave', wave], ['a winter', winter], ['a whole country', country('c')]] as const)('gives every place its spot, and names that do not cover one another, in %s', (_, v: View) => {
     const l = lay(v), all = names(v, l, 1.5, items(v, l));
     expect(all.map((s) => s.id).sort()).toEqual(v.places.map((p) => p.id).sort());

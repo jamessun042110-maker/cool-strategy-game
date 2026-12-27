@@ -280,6 +280,8 @@ It decides while time runs, while you sleep, and at your seat while you are away
 
 A standing word "wake me for this" is always obeyed. "Hold this" takes off 3. The kinds of news that a word can name are `fire`, `raid.done`, `person.died`, `place.left`, `place.joined`, `war.called`, `store.short` and `post.empty`. Your own seat and you yourself are no thing to name, because three such words would switch the door off.
 
+**The door gathers.** About 25 matters a year stand alone, and a stop for each would mean a run of two or three seconds. So whatever would stop the clock but can wait (it closes in more than three days, and none of the protections holds) is kept for a second one: two days at most with D, three with C, five with N or H. Then the leader hears both at once, or the one alone when the days are over. *"Two things. Which first?"* Such a matter still has two days or more when it is told, is no `held` and leaves no signs. A standing word *wake me at once* turns gathering off. Tempo measures whether the knots bear it.
+
 **A held matter** (`held`) stays at least two days. The doorkeeper tells you (`told-late`) after 7 days (D), on the first of the month (N), after 10 (H) or 21 (C), and never later than 30. You hear it sooner if you ask them alone, or if the bearer is still there when you leave a watch open. If it closes while held, its `unattended` fact names the doorkeeper.
 
 **The protections, as tests over all robot campaigns:**
@@ -322,6 +324,7 @@ The first four rows are *dawn*, all others close at 02:00. A star means from out
 - **The second watch belongs to the dawn.** What you send somebody to do inside the town before 02:00 is over by then, whatever their skill. At 02:00 they are back, and three things are offered, each a watch: see somebody who knows the people of the dawn (their want, fear or line, as a claim), ask the head of one family for people at your back (a `see` at their house, with the `ask` in it, and nobody else opens before dawn), or sleep and keep the morning.
 - **Who stands in the yard at dawn.** Behind the other side: forty in `far-bank`, thirty in `chair`, twelve in `lender`, forty-five in `unpaid`. Behind you: the lamp-bearer, and whoever you won that night. The head of a family who agrees brings thirty people, fifty if the answer was `as-you-would`, ten if it was `says-yes-does-little`. The sixty paid guards keep the wall and the crossing until the morning is over. No form offers them before that, and they count on neither side. The lender is owed 90 silver, half of what is in the chest, and the levy 60.
 - **The morning.** The dawn meeting is over about seven, and one act of a watch fits before ten. If you worked the second watch, you then sleep until 14:00. At 14:00 whoever you left waiting walks in, and a reason still counts.
+- **Whoever is held can be met.** The man in `cellar` and the rider in `rider-taken` have a name, a face, something they want and something they know. They are in the room or one door away, can be taken aside in the same watch, and can be set free. Strangers went to the cellar for that man, and he was not there.
 - **`ridge-fire`.** The fire is a raid of that noon (`raid.done`), and the forty are hands of the town ([war.md](war.md), section 4). Sent before 02:00 they leave at once, are there after one marching day and home by day 5. That you came is a firm Need for Thin Acre ([land-and-rivals.md](land-and-rivals.md), section 5).
 - **`fever`.** The `body.turn` is at 06:00. By then the healer must have been there for a watch, and the boat takes 60 minutes each way.
 - **The first letter** from outside is an ordinary affair, `chief-counts` or `test-you`, and arrives between days 4 and 20. If `Setup.first` is true, `Kernel.begin` deals the lamp-bearer and the letter again, up to 40 times, until the doorkeeper's own rules hold it for 6 to 12 days and it can still be answered for at least three days after you are told. Every later reign takes what the deal gives.
@@ -354,7 +357,7 @@ Do honest collisions of forty kinds give a rhythm? With timers in place of peopl
 | Demands where somebody has done something and not only asks | 50 per cent | under 35 |
 | Campaigns with more than two dull stretches running | 5 per cent at most | over 15 |
 | Knots longer than six days | 5 per cent at most | over 15 |
-| Stops in Run outside knots, a year | 6 to 8 | under 3, over 14 |
+| Stops in Run outside knots, a year | 12 to 18, half of them with more than one matter | under 8, over 28 |
 | Watches played in watch gear, a year | 14 to 30 | over 45 |
 | Largest share of one kind among demands | 8 per cent | over 15 |
 | Lead of the fourth author over the one who goes to whatever closes first | at most a tenth | over a quarter |

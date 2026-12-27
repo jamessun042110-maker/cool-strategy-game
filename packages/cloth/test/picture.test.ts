@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Picture, View } from '@holds/contracts';
 import { view as wave } from '@holds/contracts/canned/wave';
-import { figure, letters, motif, motifs, palette, pictureSize, poses, scene, width } from '@holds/cloth';
+import { figure, letters, motif, motifs, palette, pictureSize, poses, scene, unroll, width } from '@holds/cloth';
 import { lines } from '../src/picture.ts';
 import { compositions } from '../src/stand-in.ts';
 
@@ -71,11 +71,32 @@ describe('a deed on the hem', () => {
     for (let n = 1; n <= 7; n++) expect(scene({ ...hem[0]!, shows: 'nothing-like-it', cast: Array.from({ length: n }, (_, i) => `p:${i}` as const) }).length).toBeGreaterThan(500);
     expect(scene({ ...hem[0]!, cast: [] }).length).toBeGreaterThan(300);
   });
+  it('makes a child two thirds as tall as whoever stands beside it', () => {
+    const tall = (how: string) => { compositions['one'] = { id: 'hem.one', strokes: [], anchors: { [`cast-1.stands${how}`]: [500, 900] } }; const ys = scene({ ...hem[0]!, cast: ['p:tam'], sizes: [10], shows: 'one' }).flatMap((s) => [s.y1, s.y2]); delete compositions['one']; return Math.max(...ys) - Math.min(...ys); };
+    expect(tall('.small') / tall('')).toBeCloseTo(0.66, 1);
+    expect(tall('.left.small')).toBeCloseTo(tall('.small.left'), 0);
+  });
   it('knows every pose, thing and object it names', () => {
     for (const m of [...Object.values(compositions), ...[...motifs.values()].filter((x) => x.id.startsWith('hem.'))]) for (const name of Object.keys(m.anchors)) {
       const [who, what] = name.split('.') as [string, string?];
       if (what) expect(motifs.has(`${who.startsWith('put') ? 'thing' : 'body'}.${what}`), `${m.id} ${name}`).toBe(true);
     }
     for (const p of hem) if (p.margin) expect(motif(`margin.${p.margin.replace(/ /g, '-')}`)).toBeDefined();
+  });
+});
+
+describe('the whole reign as one cloth', () => {
+  it.each([0, 1, 2, 7, 23, 60, 63, 140])('finds room for %i pictures that no browser refuses', (many) => {
+    const { w, h, px, columns, at } = unroll(many, 156), size = pictureSize(px);
+    expect(at.length).toBe(many);
+    expect(px).toBeGreaterThanOrEqual(300);
+    if (many <= 63) expect(w * h).toBeLessThanOrEqual(16_000_000);
+    expect(Math.max(w, h)).toBeLessThan(16_384);
+    at.forEach(([x, y], i) => {
+      expect(x + size.w).toBeLessThanOrEqual(w); expect(y + size.h).toBeLessThanOrEqual(h);
+      const right = at[i + 1], under = at[i + columns];
+      if (right && (i + 1) % columns !== 0) expect(right[0]).toBeGreaterThanOrEqual(x + size.w);
+      if (under) expect(under[1]).toBeGreaterThanOrEqual(y + size.h);
+    });
   });
 });
