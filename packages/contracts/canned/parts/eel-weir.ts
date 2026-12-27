@@ -20,9 +20,9 @@ export const dorrem: Face = {
 };
 export const oddoc: Face = { id: 'p:oddoc', name: 'Oddoc', they: 'he', seed: 2093, age: 46, people: river, bearing: pose('still'), wears: [] };
 export const ulpet: Face = { id: 'p:ulpet', name: 'Ulpet', they: 'she', seed: 5120, age: 57, people: river, bearing: pose('eyes-shut'), wears: [] };
-export const harket: Face = { id: 'p:harket', name: 'Harket', they: 'he', seed: 7745, age: 63, people: river, bearing: pose('still'), wears: [] };
-export const drusk: Face = { id: 'p:drusk', name: 'Drusk', they: 'he', seed: 6618, age: 38, people: walkers, bearing: pose('still'), wears: [] };
-export const caught: Face = { id: 'p:caught', name: 'the man they caught', they: 'he', seed: 8802, age: 24, people: river, bearing: pose('looking-down'), wears: [] };
+export const harket: Face = { id: 'p:harket', name: 'Harket', they: 'he', seed: 7743, age: 63, people: river, bearing: pose('still'), wears: [] };
+export const drusk: Face = { id: 'p:drusk', name: 'Drusk', they: 'he', seed: 6608, age: 38, people: walkers, bearing: pose('still'), wears: [] };
+export const caught: Face = { id: 'p:caught', name: 'the man they caught', they: 'he', seed: 8801, age: 24, people: river, bearing: pose('looking-down'), wears: [] };
 
 export const names: View['names'] = {
   'p:you': 'the Warden',

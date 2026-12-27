@@ -20,6 +20,9 @@ export function inWords(v: VoiceApi, s: Readonly<State>, key: LineKey, who: Pers
 }
 export const noRider = (v: VoiceApi, s: Readonly<State>, back: string): Line => inWords(v, s, 'blocked.no-rider', s.slices.court.doorkeeper, null, { when: back });
 
+/** Who does not have a word can hand over an id. `who` also fills {he}, {him} and {his}. */
+export const atTheDoor = (v: VoiceApi, s: Readonly<State>, kind: string, visitor: PersonId): Line => inWords(v, s, 'door.' + kind, null, null, { who: visitor });
+
 /**
  * The words stand in content/lines/phrase. No package reads content by itself, so a screen hands them over: `const phrase = phraser(content.lines)`.
  * Names come out of the View, and a View with `me` in it makes the leader say "I".

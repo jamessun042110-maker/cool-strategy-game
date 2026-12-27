@@ -1,0 +1,12 @@
+{
+  "id": "thing.spade",
+  "strokes": [
+    {"path": "M465 60L535 60L535 560L465 560Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M465 60L535 60L535 560L465 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M340 540C447 540 553 540 660 540C657 620 688 686 650 780C612 874 550 880 500 930C450 880 388 874 350 780C312 686 343 620 340 540Z", "stitch": "satin", "thread": "grey", "angle": 90},
+    {"path": "M340 540C447 540 553 540 660 540C657 620 688 686 650 780C612 874 550 880 500 930C450 880 388 874 350 780C312 686 343 620 340 540Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M370 40L630 40L630 100L370 100Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M370 40L630 40L630 100L370 100Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [780, 1000]}
+}

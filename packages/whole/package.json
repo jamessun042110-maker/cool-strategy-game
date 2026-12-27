@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "scripts": {
+    "campaigns": "node bin/campaigns.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./robot": "./src/robot.ts"
+  },
   "dependencies": {
     "@holds/contracts": "*",
     "@holds/kernel": "*",

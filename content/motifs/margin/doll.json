@@ -1,0 +1,12 @@
+{
+  "id": "margin.doll",
+  "strokes": [
+    {"path": "M500 110C566 110 620 164 620 230C620 296 566 350 500 350C434 350 380 296 380 230C380 164 434 110 500 110Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M500 110C566 110 620 164 620 230C620 296 566 350 500 350C434 350 380 296 380 230C380 164 434 110 500 110Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M380 380L620 380L730 900L270 900Z", "stitch": "satin", "thread": "mallow", "angle": 90},
+    {"path": "M380 380L620 380L730 900L270 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M390 420L200 600M610 420L800 600", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M455 215L455 240M545 215L545 240", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}

@@ -1,0 +1,12 @@
+{
+  "id": "thing.table",
+  "strokes": [
+    {"path": "M30 350L970 350L985 440L15 440Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M30 350L970 350L985 440L15 440Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M130 440L210 440L170 915L90 915Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M130 440L210 440L170 915L90 915Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M790 440L870 440L910 915L830 915Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M790 440L870 440L910 915L830 915Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [480, 1000]}
+}

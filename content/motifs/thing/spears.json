@@ -1,0 +1,21 @@
+{
+  "id": "thing.spears",
+  "strokes": [
+    {"path": "M300 170L300 940", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M300 30L336 120L300 190L264 120Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M300 30L336 120L300 190L264 120Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M410 170L410 940", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M410 30L446 120L410 190L374 120Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M410 30L446 120L410 190L374 120Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M520 170L520 940", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M520 30L556 120L520 190L484 120Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M520 30L556 120L520 190L484 120Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M630 170L630 940", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M630 30L666 120L630 190L594 120Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M630 30L666 120L630 190L594 120Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M740 170L740 940", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M740 30L776 120L740 190L704 120Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M740 30L776 120L740 190L704 120Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1250, 1000]}
+}

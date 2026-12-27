@@ -1,0 +1,7 @@
+{
+  "id": "letter.comma",
+  "strokes": [
+    {"path": "M120 770C120 792 137 814 120 860C103 906 67 936 50 960", "stitch": "stem", "thread": "mark", "angle": -1}
+  ],
+  "anchors": {"foot": [0, 850], "next": [220, 850]}
+}
