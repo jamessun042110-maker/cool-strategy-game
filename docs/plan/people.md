@@ -151,6 +151,8 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 | shown | `sign-of-you` | the code part is not 0 | sentence |
 | all else | `nothing` | | only the picture moves |
 
+**Asking is no injury.** An `order`, `ask`, `offer`, `call`, `send-rider`, `see`, `show` or `name` without a charge marked *harm* never fits `insult`, `wrong` or `ownership`, however badly it lands. It is `sign-of-you`, and leaves a bad sentence. The player has to be able to ask, and somebody for whom an injury is final would otherwise be lost through one question. What is then done, taken or said to shame them can injure.
+
 **The sentence** is rebuilt from the loudest noticed function whose shown step is not 0: +1 makes a good sentence, −1 a bad one. If the act is what they hope for in a leader (`Card.goodLeader`), the sentence is good, and if it is what they cannot respect (`cannotRespect`), bad, whatever the step. Such a row fits an act with its verb and with a charge in its function and half, and a row with half 0 fits both. A row of `cannotRespect` with `wait` fits an `unattended` demand for something in its function. A row of `goodLeader` with `wait` is never dealt, because nobody reads a `wait`: take the next one. The verb alone is not enough, or some people would be won by any `tell`. The sentence keeps its last two facts, and so does `seenDoneToOthers`. **The picture** moves by `observe()`: one step for every noticed charge except what was only asked, two for size 3, in `far` for hall, letter and hearsay, otherwise in `near`. At midwinter a function nobody saw all year loses one step.
 
 ## 6. When something is asked: `decide`
