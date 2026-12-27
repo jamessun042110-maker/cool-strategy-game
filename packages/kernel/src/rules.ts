@@ -5,7 +5,7 @@ import type {
 import { diceOf } from './dice.ts';
 import { guard } from './guard.ts';
 import { time } from './time.ts';
-import { viewOf } from './view.ts';
+import { glance } from './view.ts';
 
 type Ctxs = { [K in SliceName]: Ctx<K> };
 /** One system without its type parameter. Built once for each, so the types are checked here and nowhere else has to forget them. */
@@ -31,7 +31,8 @@ export interface Rules {
 export const HEARS: readonly SliceName[] = ['time', 'court', 'mind', 'land', 'war', 'rivals', 'affairs', 'chronicle', 'voice'];
 export const DEALS: readonly SliceName[] = ['land', 'rivals', 'war', 'court', 'mind', 'affairs', 'chronicle', 'voice', 'time'];
 
-export function rulesOf(content: Content, parts: Parts, watched: boolean): Rules {
+/** `silent`: Voice finds no words. A player who reads none saves half the time, and the same things happen. */
+export function rulesOf(content: Content, parts: Parts, watched: boolean, silent = false): Rules {
   const knobs = new Map(content.knobs.map((k) => [k.id, k.value]));
   const tune = (id: string): number => {
     const value = knobs.get(id);
@@ -42,21 +43,21 @@ export function rulesOf(content: Content, parts: Parts, watched: boolean): Rules
   const ask = {} as Services;
   const kit: Kit = { ask, content, tune };
   const court = parts.court(kit), mind = parts.mind(kit), land = parts.land(kit), war = parts.war(kit), voice = parts.voice(kit);
-  Object.assign(ask, { court: court.api, mind: mind.api, land: land.api, war: war.api, voice: voice.api } satisfies Services);
+  Object.assign(ask, { court: court.api, mind: mind.api, land: land.api, war: war.api, voice: silent ? { ...voice.api, text: () => '' } : voice.api } satisfies Services);
   const sys: Systems = {
     time: time(), court: court.system, mind: mind.system, land: land.system, war: war.system, rivals: parts.rivals(kit).system,
     affairs: parts.affairs(kit).system, chronicle: parts.chronicle(kit).system, voice: voice.system,
   };
-  const each = HEARS.map((k) => partOf(sys[k] as System<SliceName>, k));
-
   const only = new Map(HEARS.map((k) => [k, watched ? guard(k) : <T extends object>(x: T): T => x]));
+  const each = HEARS.map((k) => partOf(sys[k] as System<SliceName>, k, watched ? only.get(k)! : null));
+
   const known = new WeakMap<State, Ctxs>();
   const ctxOf = (s: State): Ctxs => {
     const old = known.get(s);
     if (old) return old;
     const dice = diceOf(s.seed);
     const ctx = <K extends SliceName>(k: K): Ctx<K> => ({
-      s: only.get(k)!(s), get mine() { return s.slices[k]; }, ask, dice, content, tune, view: (who) => viewOf(rules, s, who),
+      s: only.get(k)!(s), get mine() { return s.slices[k]; }, ask, dice, content, tune, view: (who) => only.get(k)!(glance(rules, s, who)),
     });
     const all: Ctxs = {
       time: ctx('time'), court: ctx('court'), mind: ctx('mind'), land: ctx('land'), war: ctx('war'), rivals: ctx('rivals'), affairs: ctx('affairs'),
@@ -69,21 +70,23 @@ export function rulesOf(content: Content, parts: Parts, watched: boolean): Rules
   return rules;
 }
 
-function partOf<K extends SliceName>(system: System<K>, name: K): Part {
+/** `only`: for tests. What comes in is for reading, and whoever is only asked may not even change what is theirs. */
+function partOf<K extends SliceName>(system: System<K>, name: K, only: (<T extends object>(x: T) => T) | null): Part {
   type Verbs = Partial<Record<Verb, (a: Act, c: Ctx<K>) => Outcome<K>>>;
   const verbs = (system.act ?? {}) as Partial<Record<AnswersVerb[K], unknown>> as Verbs;
   const aims = (system.aim ?? {}) as Partial<Record<AnswersAim[K], unknown>> as Partial<Record<string, (a: Act, c: Ctx<K>) => Outcome<K>>>;
-  const mine = (c: Ctxs): Ctx<K> => c[name];
+  const mine = (c: Ctxs): Ctx<K> => c[name], read = <T extends object>(x: T): T => (only ? only(x) : x);
+  const asked = (c: Ctxs): Ctx<K> => (only ? { ...mine(c), mine: only(c[name].mine) } : mine(c));
   const wide = (o: Outcome<K> | undefined): Outcome<SliceName> | null => (o as Outcome<SliceName> | undefined) ?? null;
   return {
     name,
-    due: (d, c) => wide(system.due(d, mine(c)))!,
-    hear: (f, c) => wide(system.hear(f, mine(c)))!,
-    news: (who, h, c) => wide(system.news?.(who, h, mine(c))),
-    see: (who, c) => system.see?.(who, mine(c)) ?? {},
-    can: (who, c) => system.can?.(who, mine(c)) ?? [],
-    act: (a, c) => wide(verbs[a.verb]?.(a, mine(c))),
-    aim: (a, c) => wide(a.say ? aims[a.say.aim]?.(a, mine(c)) : undefined),
-    letter: (a, c) => wide(system.letter?.(a, mine(c))),
+    due: (d, c) => wide(system.due(read(d), mine(c)))!,
+    hear: (f, c) => wide(system.hear(read(f), mine(c)))!,
+    news: (who, h, c) => wide(system.news?.(who, read(h), mine(c))),
+    see: (who, c) => system.see?.(who, asked(c)) ?? {},
+    can: (who, c) => system.can?.(who, asked(c)) ?? [],
+    act: (a, c) => wide(verbs[a.verb]?.(read(a), mine(c))),
+    aim: (a, c) => wide(a.say ? aims[a.say.aim]?.(read(a), mine(c)) : undefined),
+    letter: (a, c) => wide(system.letter?.(read(a), mine(c))),
   };
 }
