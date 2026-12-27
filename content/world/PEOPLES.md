@@ -35,7 +35,7 @@ A campaign deals two of the three that stay and two of the three that move. A pe
 - **The oven** has a number, like a person of rank. On a baking night nobody in the twelve houses sleeps, because the fire wants watching, and that is when everything gets said. When an oven cracks beyond mending it is buried, with everybody there.
 - **The loaf.** Every house presses its mark into its bread. Nobody brings you a complaint. They leave you a loaf without a mark, and the whole yard has seen it before you have.
 - **Dress.** A belted coat whose sleeves are held on with pins, so that they come off for the oven. A lent sleeve says *this one is with me*. A cloth round the hair, knotted in front at work and behind when there is time to talk. An apron over everything, on judges too, and a clean one for a burial.
-- **Voice.** Everybody's aunt, man or woman, young or old. Question after question, half of them answered on the spot. They fuss, they push food at you, they mind your boots. Hurt, they go quiet.
+- **Voice.** Bossy, warm and nosy, man or woman, young or old. Question after question, half of them answered on the spot, about your boots, your coat, how you slept and who else was there. Hurt, they go quiet.
 - **Habit. †** *Somebody* is you, and *nobody* is me. "Somebody left the gate open" means that you did, and "nobody's angry" that I am. When one of them says *you* and *I*, it is serious. Ways are measured in loaves, time in bakings.
 - **Funny:** weighing a gift. **Rude:** refusing bread. **They swear** by the crust.
 - **They argue whether** whoever feeds a stranger answers for what the stranger does.
