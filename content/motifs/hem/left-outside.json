@@ -1,0 +1,7 @@
+{
+  "id": "hem.left-outside",
+  "strokes": [
+    {"path": "M30 925C240 936 480 918 700 930C800 934 900 922 970 928", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"person": [500, 0], "cast-2.points.left": [720, 548], "put-1.gate-shut": [590, 925], "cast-1.raises": [130, 940]}
+}

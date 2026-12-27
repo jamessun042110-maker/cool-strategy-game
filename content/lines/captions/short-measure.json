@@ -1,0 +1,15 @@
+[
+  {"key":"caption.short-measure.flat","text":"THERE WERE NOTCHES LEFT OVER ON THE TALLY.","when":{},"slots":[]},
+  {"key":"caption.short-measure.flat","text":"A BIGGER CORNER HAD BEEN SWEPT FOR IT.","when":{},"slots":[]},
+  {"key":"caption.short-measure.flat","text":"{a} SPOKE ABOUT THE ROAD FOR A LONG TIME.","when":{"did":"vow.broken"},"slots":["a"]},
+  {"key":"caption.short-measure.flat","text":"{m} CAME OF {n} SACKS.","when":{"did":"vow.broken"},"slots":["m","n"]},
+  {"key":"caption.short-measure.flat.none","text":"THE YARD GATE STOOD OPEN FOR NOTHING.","when":{},"slots":[]},
+  {"key":"caption.short-measure.flat","text":"{place} SENT ITS YOUNGEST CARTER.","when":{"did":"tenth.paid"},"slots":["place"]},
+  {"key":"caption.short-measure.flat.winter","text":"THEY KEPT THEIR CLOAKS ON FOR THE TALK.","when":{},"slots":[]},
+  {"key":"caption.short-measure.fond","text":"{a} LOOKED IN EVERY JAR AT HOME FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.short-measure.fond","text":"{a} WOULD NOT SIT DOWN TO EAT.","when":{},"slots":["a"]},
+  {"key":"caption.short-measure.fond.again","text":"THIS TIME {a} CAME IN BY THE FRONT GATE.","when":{},"slots":["a"]},
+  {"key":"caption.short-measure.sour","text":"{b} HAD ALREADY TOLD THE COOK A NUMBER.","when":{},"slots":["b"]},
+  {"key":"caption.short-measure.sour.you","text":"{a} HAD SUPPER AS USUAL.","when":{},"slots":["a"]},
+  {"key":"caption.short-measure.sour.again","text":"LAST TIME TOO, {a} BLAMED THE ROAD.","when":{},"slots":["a"]}
+]

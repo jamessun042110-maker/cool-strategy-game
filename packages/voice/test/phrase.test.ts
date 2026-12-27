@@ -24,7 +24,7 @@ describe('the parts of a sentence', () => {
     expect(say('day', on(-80, 6))).toMatch(/^the 10th.*(?:year|months) ago|last year$/);
   });
   it('speaks as the leader', () => {
-    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('I hold Eel Weir');
+    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir stays mine');
     expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eel Weir learns what Nessit promised Ulpet');
     expect(phrase({ ...night, names: { ...night.names, 'f:what-for': 'what you came for' } }, 'claim', { that: 'learns', who: 'l:eel-weir', what: 'f:what-for' }))
       .toBe('Eel Weir learns what I came for');
@@ -37,7 +37,7 @@ describe('the parts of a sentence', () => {
       goal('moves', 'p:drusk', 'l:eel-weir', { n: 10 }), goal('returns', 's:grain', 'p:ulpet'), goal('gets', 'p:you', 'b:drusk', { n: 2 }), goal('gets', 'p:nessit', 't:rest'),
     ]).toEqual([
       'the man they caught pays thirty weights of silver', 'the man they caught stays alive', 'the gate is open', 'the gate stays shut',
-      'the river people are asked in the yard', 'the man they caught is gone from Eel Weir', 'Drusk of Tave goes to Eel Weir, ten at a time', 'Ulpet gets grain back',
+      'the river people have a say in the yard', 'the man they caught is gone from Eel Weir', 'Drusk comes over, ten at a time', 'Ulpet gets grain back',
       'I get two of some men', 'Nessit gets some rest',
     ]);
   });
@@ -48,8 +48,8 @@ describe('the parts of a sentence', () => {
       say('tellMe', 'when-changed'), say('why', 'f:shut-gate'), say('why', { that: 'holds', who: 'l:eel-weir', what: 's:grain' }), say('means', means),
       say('means', { stock: {}, bands: [], people: [] }), say('aim', 'find-out'),
     ]).toEqual([
-      'Do not open the gate.', 'Do not promise anything.', 'If Drusk of Tave comes, come back.', 'Tell me when it changes.', 'It is because of the people at the gate.',
-      'It is so that Eel Weir has grain.', 'with Dorrem, forty hands and one sack', 'with whatever is there', 'find out about',
+      'And don\'t open the gate.', 'And don\'t promise anything.', 'If Drusk comes, come back.', 'Tell me when it changes.', 'Because of the people at the gate.',
+      'So that nobody at Eel Weir goes hungry.', 'with Dorrem, forty hands and one sack', 'with whatever is there', 'find out about',
     ]);
   });
   it('tells what a body shows, the strongest thing first', () => {
