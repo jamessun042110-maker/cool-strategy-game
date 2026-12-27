@@ -138,10 +138,11 @@ function bound(k: Kit, who: PersonId, asked: Act, s: S): boolean {
   const to = Object.values(s.slices.rivals.powers).find((p) => p.head === asked.by)?.id;
   return !!to && k.ask.mind.hold(who, to, k.ask.land.ties(who, to, s), k.ask.land.burdens(who, to, s), k.ask.land.doors(who, s), [], s).margin >= 1;
 }
-export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, aim: Aim | undefined, s: S): boolean {
+/** Whether this is their work anyway: that of their post, or of a captain for whoever they ride for. */
+export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, by: PersonId, aim: Aim | undefined, s: S): boolean {
   if (!aim) return false;
   const jobs = postsOf(who, s).map((p) => p.job);
-  return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, leaderOf(s), s));
+  return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, by, s));
 }
 
 /** Rung 1 and 2 say it. Before others, or in a letter, 2 is not enough. */
@@ -177,7 +178,7 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const { double } = doubles(code, card.rolls.pro, card.rolls.con), w = weigh(kinds, { double }, lands.step, load, place);
   const weighed = on.map((r, i) => ({ ...r, weight: w.parts[i]!.weight })), caps = (kinds.includes('fear') ? 1 : 0) + (kinds.includes('hurts-loved') ? 1 : 0);
   const plus = (parts: readonly Reason[], manner: Int): Int => { const n = parts.reduce((x, r) => x + r.weight, manner); return caps ? Math.min(n, 2 - caps) : n; };
-  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.say?.aim, s), near = errand(who, asked, s) || bound(k, who, asked, s);
+  const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.by, asked.say?.aim, s), near = errand(who, asked, s) || bound(k, who, asked, s);
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
   let does = doesAt(sum);
   if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
