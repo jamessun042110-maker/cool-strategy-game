@@ -395,7 +395,7 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `content/motifs/**`, `content/heads/**` | Cloth (`hem/**`, the compositions: Chronicle), Faces | |
 | `tuning/<team>.json` | that team, from stage 3 Balance alone | |
 | `tools/**` except `tools/play`, root files, lockfile, `OWNERS.json` | Harbour | |
-| `PLAN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
+| `PLAN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
 | `docs/taste/**`, with `things.md` and `banned.json` | Taste (`notes/**`: anybody) | |
 
 Tests, experiments and benches inside a rules package may import `stubs` and `whole`. Its `src` may not.
@@ -450,7 +450,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 
 ### 1. Direction (one worker, to the end)
 **For:** one game, and not nineteen. Holds the design, decides disputes, cuts things, and says when a stage is over.
-**Needs:** this plan. **Gives:** `docs/GAME.md` (the living design, at most twelve pages), numbered decisions in `VERDICTS.md`, `CUTS.md`.
+**Needs:** this plan. **Gives:** `docs/GAME.md` (the living design, at most twelve pages), `docs/HOLDER.md` (the other chair of the paper game), numbered decisions in `VERDICTS.md`, `CUTS.md`.
 **First:** 1. `GAME.md`, written so that a newcomer could play the first year with pencil and paper. 2. One year of the game worked through by hand with six people, before the code exists, to find rules that do not fit together. 3. The eight situations of section 7 described from the player's chair.
 **Done when** three fresh readers describe the same game after reading `GAME.md`.
 
