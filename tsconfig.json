@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ES2022",
+    "target": "ES2024",
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "WebWorker"],
     "types": ["node"],
     "jsx": "react-jsx",
     "strict": true,
@@ -14,24 +14,20 @@
     "verbatimModuleSyntax": true,
     "resolveJsonModule": true,
     "allowImportingTsExtensions": true,
+    "allowJs": true,
     "noEmit": true,
     "skipLibCheck": true
   },
   "include": [
-    "packages/*/src",
-    "packages/*/lab",
-    "packages/*/bench",
-    "packages/*/build",
-    "packages/*/test",
-    "packages/*/usages",
-    "packages/contracts/uses",
-    "packages/contracts/canned",
+    "packages/*/**/*.ts",
+    "packages/*/**/*.tsx",
     "packages/contracts/.cache/*.ts",
-    "apps/*/src",
-    "apps/*/vite.config.ts",
-    "accept",
-    "content",
-    "e2e",
-    "tools"
-  ]
+    "apps/*/**/*.ts",
+    "apps/*/**/*.tsx",
+    "accept/**/*.ts",
+    "content/**/*.ts",
+    "e2e/**/*.ts",
+    "tools/**/*.ts"
+  ],
+  "exclude": ["**/node_modules", "**/dist"]
 }

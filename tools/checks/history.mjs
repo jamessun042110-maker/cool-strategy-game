@@ -29,7 +29,8 @@ export function pastFiles(from, to = 'HEAD') {
 /** Messages and authors of commits are as public as files. */
 export function words(from, to = 'HEAD') {
   return [
-    { file: 'the messages of your commits', text: git('log', '--no-merges', '--format=%B', `${from}..${to}`) ?? '' },
+    { file: 'the name of your branch', text: git('branch', '--show-current') ?? '' },
+    { file: 'the messages of your commits', text: git('log', '--format=%B', `${from}..${to}`) ?? '' },
     { file: 'the authors of your commits', text: git('log', '--format=%an <%ae>, %cn <%ce>', `${from}..${to}`) ?? '' },
   ];
 }
