@@ -19,6 +19,7 @@ export const affairs: Make<'affairs'> = () => ({
 
     due(d, c) {
       const { now } = c.s.slices.time, me = c.s.slices.court.leader, door = c.s.slices.court.doorkeeper;
+      if (c.s.slices.chronicle.end) return nothing(c);
       if (d.what === 'first-night') {
         // Somebody of your own house stands in the yard and will not wait until the morning is over.
         const who = present(seatOf(me, c.s), c.s).find((p) => p !== me && p !== door), at = seatOf(me, c.s);
@@ -45,16 +46,17 @@ export const affairs: Make<'affairs'> = () => ({
 
     hear(f, c) {
       const me = c.s.slices.court.leader, { now } = c.s.slices.time;
+      if (c.s.slices.chronicle.end) return nothing(c);
       const visit = f.by ? c.mine.open[`a:${f.by.slice(2)}`] : undefined, seat = seatOf(me, c.s);
       if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, DAY + 600);
       if (f.kind === 'came' && f.by && visit && f.where === seat) return opens(c, f, f.by, now + STAYS);
       if (f.kind === 'person.died') for (const who of f.who) { c.mine.waiting = c.mine.waiting.filter((x) => x.who !== who); delete c.mine.open[`a:${who.slice(2)}`]; }
-      // Each thing said to somebody in the room is a breath, and uses up some of their patience.
+      // Each thing said is a breath, and uses up some of everybody's patience, twice as much if it is said to somebody else.
       const talk = c.mine.meeting;
       if (talk && f.act?.by === me && f.by === me && f.act.venue !== 'letter' && f.kind !== 'met' && f.at === now) {
         talk.breath += 1;
         talk.said.push(f.id);
-        for (const p of f.act.to) if (p in talk.patience) talk.patience[p] = talk.patience[p]! - 1;
+        for (const p of talk.who) talk.patience[p] = (talk.patience[p] ?? 1) - (f.act.to.some((x) => talk.who.includes(x)) ? 1 : 2);
         const gone = talk.who.filter((p) => (talk.patience[p] ?? 1) <= 0), acts = gone.flatMap((p) => leaves(p, c));
         talk.who = talk.who.filter((p) => !gone.includes(p));
         if (talk.who.length === 0) c.mine.meeting = null;
@@ -66,6 +68,7 @@ export const affairs: Make<'affairs'> = () => ({
     /** Whatever the doorkeeper hears, the leader hears in the same minute, or as soon as a rider is there. */
     news(who, h, c) {
       const f = c.s.facts[h.fact], me = c.s.slices.court.leader, door = c.s.slices.court.doorkeeper;
+      if (who === me) for (const d of c.mine.demands) if (d.id === h.fact) d.told = d.closes;
       if (!f || who !== door || (QUIET.includes(f.kind) && !(f.kind === 'sign' && c.mine.demands.some((d) => d.id === f.id))) || c.ask.court.knows(me, f.id, c.s)) return nothing(c);
       if (f.kind === 'came' && c.s.slices.court.people[f.by ?? 'p:']?.home === seatOf(me, c.s)) return nothing(c);
       // That your own letter was read, or that somebody has left, is no reason to stop.
@@ -88,7 +91,7 @@ export const affairs: Make<'affairs'> = () => ({
         const came = c.mine.demands.filter((d) => d.state === 'open' && ((d.who !== null && here.includes(d.who)) || d.id === a.about));
         for (const d of came) d.state = 'went';
         c.mine.waiting = c.mine.waiting.filter((x) => !here.includes(x.who));
-        return { ...nothing(c), facts: [{ ...plain(c.s, base(a.at), me, came.map((d) => d.id), here), kind: 'met', who: here, act: a, data: null }] };
+        return { ...nothing(c), facts: [{ ...plain(c.s, base(a.at), me, came.map((d) => d.id), here), kind: 'met', who: here, act: a, data: { evening: c.s.slices.time.bodies[me]?.doing?.evening === true } }] };
       },
     },
     aim: {
@@ -99,7 +102,7 @@ export const affairs: Make<'affairs'> = () => ({
     see(who, c) {
       const me = c.s.slices.court.leader, { now } = c.s.slices.time, door = c.s.slices.court.doorkeeper;
       if (who !== me) return {};
-      const open = c.mine.demands.filter((d) => d.state === 'open').sort((a, b) => a.closes - b.closes || byId(a, b)), talk = c.mine.meeting;
+      const open = c.mine.demands.filter((d) => d.state === 'open' && d.told !== null).sort((a, b) => a.closes - b.closes || byId(a, b)), talk = c.mine.meeting;
       const last = (c.s.about[me] ?? []).slice(-6).map((id) => c.s.facts[id]).filter((f) => f?.kind === 'wake' && f.at === now).at(-1), news = last?.cause.map((id) => c.s.facts[id]).find((f) => f);
       return {
         ...(talk ? { scene: { kind: 'meeting' as const, venue: talk.venue, who: talk.who, leaving: talk.who.some((p) => talk.patience[p] === 1), said: talk.said.slice(-6).map((id) => line(c, `tell.${c.s.facts[id]?.kind ?? 'old'}`, { fact: id, who: c.s.facts[id]?.by ?? null })) } } : {}),
@@ -116,7 +119,7 @@ export const affairs: Make<'affairs'> = () => ({
       if (who !== me || here === null || c.s.slices.chronicle.end) return [];
       const waits = c.mine.waiting.map((x) => x.who).filter((p) => placeOf(p, c.s) === here && !talk?.who.includes(p));
       if (talk) return waits.length > 0 ? [form({ verb: 'see', at: talk.at, venue: talk.venue, to: waits, upTo: 6 })] : [];
-      const about = c.mine.demands.filter((d) => d.state === 'open').map((d) => d.id), room = present(here, c.s).filter((p) => p !== me), list: Form[] = [];
+      const about = c.mine.demands.filter((d) => d.state === 'open' && d.told !== null).map((d) => d.id), room = present(here, c.s).filter((p) => p !== me), list: Form[] = [];
       if (waits.length > 0) list.push(form({ verb: 'see', at: here, venue: 'hall', to: waits, upTo: 6, about }));
       if (room.length > waits.length) list.push(form({ verb: 'see', at: here, venue: 'table', to: room.filter((p) => !waits.includes(p)), upTo: 6 }));
       list.push(form({ verb: 'see', at: here, venue: 'hall' }));
@@ -132,7 +135,7 @@ const busy = (who: PersonId, c: C): boolean => c.mine.open[`a:${who.slice(2)}`] 
 
 function opens(c: C, f: Fact, who: PersonId, closes: number): Outcome<'affairs'> {
   const at = seatOf(c.s.slices.court.leader, c.s), nearest = present(at, c.s).find((p) => p !== c.s.slices.court.leader && p !== who) ?? null;
-  const d: Demand = { id: f.id, from: null, who, at, about: who, hurts: 'person', opens: f.at, closes, nearest, state: 'open', say: `demand.${f.kind === 'came' ? 'visitor' : 'first-night'}` };
+  const d: Demand = { id: f.id, from: null, who, at, about: who, hurts: 'person', opens: f.at, closes, told: null, nearest, state: 'open', say: `demand.${f.kind === 'came' ? 'visitor' : 'first-night'}` };
   c.mine.demands = [...c.mine.demands.filter((x) => x.state === 'open' || x.closes > f.at - 30 * DAY), d];
   c.mine.waiting.push({ who, since: f.at, about: who });
   return { ...nothing(c), dues: [due('affairs', 'close', closes, d.id)] };

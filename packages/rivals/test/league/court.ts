@@ -119,9 +119,15 @@ function words(who: PersonId, c: C): Form[] {
         ],
         want: [...people.map((p) => goal('stays', p, me.id)), ...open.flatMap((v) => people.filter((p) => v.by === p || v.to.includes(p)).map((p) => goal('breaks', p, v.id)))],
       },
-    }, { ...blank, verb: 'refuse', venue, to: people, about });
-    const asked = (c.mine.heard[who] ?? []).map((h) => s.facts[h.fact]).filter((f): f is Fact => isTreaty(f?.act, c) && f?.kind === 'asked' && people.includes(f.act.by)).map((f) => f.id);
+    }, { ...blank, verb: 'refuse', venue, to: people, about },
+      // Somebody without land asks to stay, and anybody who heads a power can say that another one is theirs.
+      { ...blank, verb: 'ask', venue, to: people, about: [who], goals: { want: to.map((w) => goal('stays', who, w.seat)) } });
+    const asked = (c.mine.heard[who] ?? []).map((h) => s.facts[h.fact]).filter((f): f is Fact => f?.kind === 'asked' && !!f.act && people.includes(f.act.by) && (f.act.want.some((g) => g.that === 'stays' && g.what?.startsWith('l:')) || isTreaty(f.act, c))).map((f) => f.id);
     if (asked.length > 0) out.push({ ...blank, verb: 'promise', venue, to: people, about: asked });
+  }
+  for (const venue of ['letter', 'table'] as const) {
+    const to = [...new Set(Object.values(s.slices.land.places).flatMap((p) => p.holder ?? []))].filter((p) => p !== who && alive(c, p) && (placeOf(c, p) === here) === (venue === 'table')).sort();
+    if (to.length > 0) out.push({ ...blank, verb: 'tell', venue, to, about: heads.map((w) => w.id), goals: { claim: heads.map((w) => ({ that: 'holds', who, what: w.id })) } });
   }
   const house = Object.keys(c.mine.people).filter((p) => p !== who && alive(c, p as PersonId) && placeOf(c, p as PersonId) === here) as PersonId[];
   if (house.length > 0) out.push({ ...blank, verb: 'name', venue: 'hall', to: house, about: [me.id], seenBy: house });
