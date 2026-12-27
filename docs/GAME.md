@@ -4,6 +4,8 @@
 
 ## 1. The game in one page
 
+> *"It's a game about being a leader whose orders never arrive quite the way you gave them. You have to get to know your people, and live with what they do in your name."* (a stranger, after one picture)
+
 You are the warden of a river town in an invented country, about two thousand years ago. You have just been chosen, because nobody could agree on anybody else. You take more towns, by war, marriage, bargain or fear, and you try to keep them. Eight to ten other rulers want the same land and play by the same rules. If you are very good, all 48 places on the map can be yours before you die.
 
 You never move a unit and never press a button that says *build*. **Everything you do is one sentence, spoken to one person.** "Dorrem, hold the mill road. Do not cross the river." Dorrem then does it in Dorrem's way. Whatever you left out, Dorrem fills in. So the game asks one question all the time: whom do you send, and what do you tell them?
@@ -60,7 +62,7 @@ You put it together from parts that you pick, and it reads as one sentence in yo
 - A bare order, with no word on what it is for, is taken as a push. Some people like that.
 - A limit that somebody did not need is heard as distrust.
 - What they borrow, promise or take to get it done, they do in your name.
-- It comes back with the gaps filled in their hand: what they did, and why. A gap they say nothing about stays a gap, and you can ask.
+- It comes back with the gaps filled in their hand: what they did, and why. If they keep something back you see that too, and you can ask.
 
 The other things you can do are sentences too: see, ask, tell, offer, promise, swear, threaten, refuse, appoint, dismiss, seat, judge, share out, say what a thing means, call the men, yield. You may say what is not true.
 
