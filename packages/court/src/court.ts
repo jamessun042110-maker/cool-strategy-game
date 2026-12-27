@@ -17,14 +17,14 @@ import { begins, step } from './deal/candidates.ts';
 import { asksInMarriage, childBorn, comesHome, dies, fallsIll, fosters, takesTheSeat, turns, weds, yearBegins } from './life/house.ts';
 import { related } from './life/person.ts';
 import { face } from './show/face.ts';
-import { see } from './show/see.ts';
+import { type Named, see } from './show/see.ts';
 import { forms } from './show/forms.ts';
 
 /** The doorkeeper brings these to the leader, with the news they are about. */
 const FROM_THE_DOOR: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['wake', 'met', 'told', 'told-late']);
 
 export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
-  const n = numbers(kit.tune);
+  const n = numbers(kit.tune), named: Named = { words: new Map(), things: new WeakMap() };
   const api: CourtApi = {
     knows: (who, fact, s) => lastHeard(who, fact, s),
     under,
@@ -119,7 +119,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
       const out = add(endedBy(who, h, c, n.keepHeard), belied(who, f, c));
       return f.kind === 'person.died' ? add(out, diedWith(who, f.who, f, c)) : out;
     },
-    see: (who, c) => see(who, c, n),
+    see: (who, c) => see(who, c, n, named),
     can: (who, c) => forms(who, c, n),
   };
   return { api, system };

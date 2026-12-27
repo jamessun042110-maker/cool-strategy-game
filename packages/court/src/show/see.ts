@@ -51,14 +51,15 @@ const knowsOf = (m: Fact | null, who: PersonId, s: S, keep: number): boolean => 
 const THING = 'thing.band.arrived';
 /** What somebody could wish to have built, open or watched, before anything has happened there. */
 const SPOTS: readonly string[] = ['gate', 'wall', 'granary', 'bridge', 'bank', 'store', 'market'];
-export function see(who: PersonId, c: C, n: Numbers): Partial<Pick<View, 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders'>> {
+/** What has been put into words already. A fact never changes, so what it is called does not either, and a plain word is the same all through. */
+export interface Named { words: Map<string, string>; things: WeakMap<object, string> }
+export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<View, 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders'>> {
   const s = c.s, t = now(s), me = who === leaderOf(s), here = placeOf(who, s), roof = seatOf(who, s), talk = me ? s.slices.affairs.meeting : null;
   const seen = (x: PersonId): KnownPerson['who'] => face(x, who, talk?.who.includes(x) ? talk.venue : 'hall', s, c.ask, c.content);
   const text = (key: string, slots: Record<string, string> = {}, fact: Fact['id'] | null = null): string => c.ask.voice.text({ at: t, who: null, key, slots, fact, because: null }, s);
-  const weight = weighty(s), { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>(), said = new Map<string, string>();
+  const weight = weighty(s), { people, posts } = c.mine, known: KnownPerson[] = [], names: Partial<Record<Ref, string>> = {}, job = new Map<PersonId, string>();
   for (const id in posts) { const p = posts[id as PostId]!; if (p.who && !job.has(p.who)) job.set(p.who, p.job); }
-  /** The same words for the same key, so they are looked up once. */
-  const words = (key: string): string => { let x = said.get(key); if (x === undefined) said.set(key, x = text(key)); return x; };
+  const words = (key: string): string => { let x = had.words.get(key); if (x === undefined) had.words.set(key, x = text(key)); return x; };
   for (const id in people) {
     const p = people[id as PersonId]!;
     names[p.id] = p.name;
@@ -88,12 +89,13 @@ export function see(who: PersonId, c: C, n: Numbers): Partial<Pick<View, 'me' | 
   }).sort(byId);
   /** What people call a thing that has happened, in the middle of a sentence. Something nobody has words for goes by whom or where it is about. */
   const small = (x: string): string => x.replace(/^(?:The|What|You|Your|Those|A) /, (w) => w.toLowerCase());
+  const once = (x: object, put: () => string): string => { let y = had.things.get(x); if (y === undefined) had.things.set(x, y = put()); return y; };
   const called = (f: Fact): string => (text(`thing.${f.kind}`, {}, f.id).startsWith('(') ? names[f.who.find((p) => p !== who) ?? f.by ?? f.where ?? who] ?? words(`tell.${f.kind}`) : small(text(THING, { thing: f.id })));
   if (me) {
     const spoken = here === null && !talk ? [] : speaksOf(who, mindOf(who, talk?.who ?? present(here ?? roof, s), c, n), s);
-    for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) { const f = s.facts[id]; if (f && names[id] === undefined && lastHeard(who, id, s)) names[id] = called(f); }
+    for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) { const f = s.facts[id]; if (f && names[id] === undefined && lastHeard(who, id, s)) names[id] = f.kind.startsWith('band.') ? called(f) : once(f, () => called(f)); }
   }
-  for (const v of vows) names[v.id] = small(text(THING, { thing: v.id }));
+  for (const v of vows) names[v.id] = once(v, () => small(text(THING, { thing: v.id })));
   if (me) {
     const wishes = { now: t, names, people: known, places: [], powers: [] };
     for (const a of Object.values(s.slices.affairs.open)) if (a.kind === 'undertaking' && a.of === who) names[a.id] = c.ask.voice.phrase(wishes, 'want', a.wish);
