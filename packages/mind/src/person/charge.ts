@@ -15,7 +15,7 @@
 import type { Act, Aim, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
 import { cardOf, codeOf, DAY, holds, isFact, isPerson, isPlace, leaderOf, placeAt, placeIn, type S, some, within } from '../who.ts';
 import { threats } from '../past.ts';
-import { isWrong, nearerSeat, ownerOf } from './goals.ts';
+import { isWrong, nearerSeat, ownerOf, refused, toward } from './goals.ts';
 
 type Thing = [Fn, 1 | 0 | -1];
 type Size = 1 | 2 | 3;
@@ -185,8 +185,8 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     }
     case 'refuse': {
-      const g = act.want[0], what = g ? ofGoal(g, s) : thing(act.about, s);
-      const dear = !!g && to.some((who) => { const c = cardOf(who, s); return [c.want, c.settlesFor].some((x) => x.what === g.what && x.that === g.that); });
+      const g = refused(act, s)[0], what = g ? ofGoal(g, s) : thing(act.about, s);
+      const dear = !!g && to.some((who) => { const c = cardOf(who, s); return [c.want, c.settlesFor].some((x) => toward(x, g) === 1); });
       const bare = !why && !act.claims;
       put(what, dear ? 2 : 1, 'pressed', to, bare ? { harm: true } : {});
       wounds = bare;

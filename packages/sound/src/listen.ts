@@ -48,7 +48,7 @@ export function listener(before?: unknown): Listener {
   let { reign, brings, gone } = whole(before);
   /** Who has sat at the table, and where they sat last. Whoever is gone, but not heard to be gone yet. */
   const sat = new Map<PersonId, number>((Object.keys(brings) as PersonId[]).map((id) => [id, -1])), going = new Set<PersonId>();
-  let last: View | null = null, cloth: View | null = null, door = 0, needle = 0, after: { from: Minute; seats: (PersonId | null)[] } | null = null;
+  let last: View | null = null, cloth: View | null = null, door = 0, needle = 0, pull = 0, hem = 0, after: { from: Minute; seats: (PersonId | null)[] } | null = null;
 
   function next(v: View | null, running: boolean, clock: number): Heard {
     const out: Heard = { piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], waits: {} };
@@ -59,7 +59,7 @@ export function listener(before?: unknown): Listener {
     // Another reign has other people, even if some have the same names.
     const tag = `${v.me.seed}/${v.look.root}`;
     if (tag !== reign) { reign = tag; brings = {}; gone = {}; sat.clear(); }
-    if (was === null) going.clear();
+    if (was === null) { going.clear(); hem = v.hem.length; }
     out.piece = { key: tag, look: { root: 110 + ((((v.look.root - 110) % 38) + 38) % 38), scale: v.look.scale >= 0 && v.look.scale <= 2 ? v.look.scale : 0 } };
     deal(v);
     const quiet = isDark(v) || v.scene.kind === 'field' || v.scene.kind === 'muster';
@@ -130,33 +130,36 @@ export function listener(before?: unknown): Listener {
     for (const id of Object.keys(gone) as PersonId[]) if (v.now - gone[id]! >= YEAR && id in brings) { out.remember.push(id); delete brings[id]; }
   }
 
-  /** While somebody speaks, the needle rests. What has changed meanwhile is heard when the map lies open again. */
+  /** While somebody speaks, the needle rests. What has changed meanwhile is heard when the map lies open again. After the reign the days fly by, and the needle goes on when all the parts have fallen silent. */
   function needles(v: View, was: View | null, running: boolean, clock: number, out: Heard): void {
-    if (v.scene.kind !== 'map') return;
+    const years = v.scene.kind === 'end' && v.scene.stage === 'years-after';
+    if (v.scene.kind !== 'map' && !years) { if (v.scene.kind === 'end') { cloth = v; hem = v.hem.length; } return; }
     const then = cloth ?? v;
     cloth = v;
     const of = new Map(then.places.map((p) => [p.id, p])), wasOf = (p: KnownPlace) => of.get(p.id)?.whose.value ?? null;
     const torn = v.places.filter((p) => wasOf(p) !== null && wasOf(p) !== p.whose.value).sort((a, b) => a.whose.asOf - b.whose.asOf || (a.id < b.id ? -1 : 1));
     const step = torn.length < 2 ? 0 : Math.min(PULL.next, (PULL.wave - PULL.town * PULL.tail) / (torn.length - 1)), less = torn.length < 2 ? 0 : 10 * Math.log10(step / PULL.next);
     torn.forEach((p, i) => {
-      const at = i * step, pan = panOf(p), key = `${p.id}/${p.whose.asOf}`;
+      // On days that fly by they come one after the other as well, and what would come too late is only seen.
+      const at = Math.max(i * step, pull - clock), pan = panOf(p), key = `${p.id}/${p.whose.asOf}`;
+      if (at > i * step + PATIENCE) return;
+      pull = clock + at + PULL.next / 2;
+      needle = clock + at + PULL.town * PULL.tail + 0.3;
       out.things.push(one({ does: 'unpick', key }, at, LOUD.unpick + less, pan, 'cloth'));
       // The new thread follows the old one out.
-      if (p.whose.value !== null && (torn.length < 2 || step > 0.4)) out.things.push(one({ does: 'stitch', tight: p.proven, key: `${key}/new` }, at + PULL.town * 0.75, LOUD.stitch + less, pan, 'cloth'));
+      if (p.whose.value !== null && !running && (torn.length < 2 || step > 0.4)) out.things.push(one({ does: 'stitch', tight: p.proven, key: `${key}/new` }, at + PULL.town * 0.75, LOUD.stitch + less, pan, 'cloth'));
     });
-    if (torn.length > 0) { needle = clock + (torn.length - 1) * step + PULL.town * PULL.tail + 0.3; return; }
-    if (was === null || v.woken !== null || clock < needle) return;
-    const sewn = v.places.filter((p) => p.whose.value !== null && (wasOf(p) === null || of.get(p.id)!.proven !== p.proven)).slice(0, 2);
-    const hem = v.hem.length > then.hem.length ? v.hem[v.hem.length - 1]! : null;
-    let end = 0;
+    if (was === null || v.woken !== null) return;
     const row = (tight: boolean, from: number, apart: number, pan: number, key: string): void => {
       for (let i = 0; i < 3; i++) out.things.push(one({ does: 'stitch', tight, key: `${key}/${i}` }, from + apart * (i + 0.06 * (hash(`${key}/${i}`) % 3)), LOUD.stitch, pan, 'cloth'));
-      end = Math.max(end, from + 3 * apart);
+      needle = Math.max(needle, clock + from + 3 * apart + (running ? 2.5 : 0.3));
     };
-    // A deed on the hem is sewn slowly, by somebody who sits with it. Places are sewn side by side.
-    if (hem && !running) row(!hem.loose, 0.3, 0.85, -0.2, `hem/${hem.at}`);
-    else sewn.forEach((p, i) => row(p.proven, i * 0.17, 0.36, panOf(p), `${p.id}/${v.now}`));
-    needle = clock + end + (running ? 2.5 : 0.3);
+    // A deed on the hem is sewn slowly, by somebody who sits with it, and never while days fly by in a reign. Places are sewn side by side.
+    const picture = v.hem.length > hem ? v.hem[v.hem.length - 1]! : null;
+    if (!running || years) hem = v.hem.length;
+    if (picture && (!running || years)) return row(!picture.loose, Math.max(0.3, needle - clock), 0.85, -0.2, `hem/${picture.at}`);
+    if (torn.length > 0 || clock < needle) return;
+    v.places.filter((p) => p.whose.value !== null && (wasOf(p) === null || of.get(p.id)!.proven !== p.proven)).slice(0, 2).forEach((p, i) => row(p.proven, i * 0.17, 0.36, panOf(p), `${p.id}/${v.now}`));
   }
 
   /** At the end each visitor does one thing to the cloth, some time after they have come in. */
