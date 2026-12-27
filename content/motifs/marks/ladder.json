@@ -1,7 +1,11 @@
 {
   "id": "mark.ladder",
   "strokes": [
-    {"path": "M300 900V100M700 900V100M300 300H700M300 500H700M300 700H700", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M290 90L290 910", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M710 90L710 910", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M300 270L700 270", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M300 500L700 500", "stitch": "stem", "thread": "mark", "angle": -1},
+    {"path": "M300 730L700 730", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }
