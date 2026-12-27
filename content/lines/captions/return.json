@@ -1,4 +1,5 @@
 [
+  {"key":"caption.return.plain","text":"{a} KEPT THE PROMISE TO {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.return.flat","text":"THE TALLY STICK WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.return.flat","text":"TWO WOMEN HAD BET AGAINST {a}.","when":{},"slots":["a"]},
   {"key":"caption.return.flat","text":"{n} SACKS OWED, {n} BROUGHT.","when":{},"slots":["n"]},
