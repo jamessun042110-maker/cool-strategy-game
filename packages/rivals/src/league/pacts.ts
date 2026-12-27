@@ -2,7 +2,7 @@
  * Treaties, read from the vows. A league is nothing but one treaty for each member, by the same convener and about the same enemy, so whoever
  * offers one has begun a league, and whoever is offered something better can leave it. Nothing about a league is kept anywhere else.
  */
-import type { Act, Fact, FactId, Minute, PersonId, PlaceId, Power, PowerId, VowId } from '@holds/contracts';
+import type { Act, Fact, FactId, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, VowId } from '@holds/contracts';
 import { DAY, headed, YEAR, type C } from '../half.ts';
 import { alive, asKnown, knows, lately, NUMBERS, powerOf, row } from './words.ts';
 
@@ -102,6 +102,15 @@ export function heardOf(c: C, who: PersonId, sits: PersonId): { fact: FactId; al
 }
 /** What a member was promised out of the prize. */
 export const shareOf = (p: Pact): PlaceId | null => (p.act.give.find((g) => g.that === 'gets' && g.who === p.with && g.what?.startsWith('l:'))?.what ?? null) as PlaceId | null;
+/** The goods a member was promised for coming and has not had yet. */
+export function price(c: S, p: Pact): Goal[] {
+  const from = madeBy(c, p)?.at ?? c.s.slices.time.now;
+  return p.act.give.filter((g) => g.that === 'gets' && g.what?.startsWith('s:') && came(c, p, g, from) < (g.n ?? 1));
+}
+const came = (c: S, p: Pact, g: Goal, from: Minute): Int =>
+  [...lately(c, p.by, from)].reduce((n, f) => n + (f.kind === 'shared' && f.act?.by === p.by && f.act.to.includes(p.with) ? f.act.give.reduce((m, x) => m + (x.what === g.what && x.who === g.who ? x.n ?? 0 : 0), 0) : 0), 0);
+/** Everything somebody still has to send to those they called. */
+export const unpaid = (c: S, who: PersonId): Goal[] => pacts(c).filter((p) => p.by === who && !isPeace(c, p)).flatMap((p) => price(c, p));
 /** What somebody has bound themselves to take, with whom, and by when. Once the prize is won, it is what the others were promised and the enemy still has. */
 export function bound(c: S, me: Power): { foe: PowerId; at: PlaceId; by: Minute; leads: PersonId }[] {
   const { places } = c.s.slices.land;

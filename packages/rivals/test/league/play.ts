@@ -10,11 +10,11 @@ import { DAY, withRulers, World } from '../play.ts';
 import { country } from './country.ts';
 import { court } from './court.ts';
 
-export type Answers = (who: PersonId, asked: Act, s: Readonly<State>) => Decision['does'] | null;
+export type Answers = (who: PersonId, asked: Act, s: Readonly<State>) => Decision['does'] | Partial<Decision> | null;
 /** The mild person of the stand-in, except where the test knows better. */
 export const mindful = (answers: Answers, more: Partial<ReturnType<Make<'mind'>>['api']> = {}): Make<'mind'> => (kit) => {
   const { api, system } = stubs.mind(kit);
-  const decide: typeof api.decide = (who, asked, s) => { const does = answers(who, asked, s), usual = api.decide(who, asked, s); return does ? { ...usual, does } : usual; };
+  const decide: typeof api.decide = (who, asked, s) => { const does = answers(who, asked, s), usual = api.decide(who, asked, s); return typeof does === 'string' ? { ...usual, does } : { ...usual, ...does }; };
   return { api: { ...api, decide, ...more }, system };
 };
 /** Rulers who only call a league when the test tells them to. */
