@@ -1,0 +1,31 @@
+{
+  "id": "n:salt",
+  "moves": null,
+  "full": "{second} {name}",
+  "seconds": [
+    "Anchor", "Ladle", "Rope", "Bell", "Kettle", "Hook", "Rudder", "Stair", "Basket", "Barrel", "Bucket", "Needle",
+    "Comb", "Pitcher", "Shell", "Shuttle", "Candle", "Mallet", "Trough", "Sieve", "Whetstone", "Yoke", "Thimble", "Cradle",
+    "Wheel", "Broom", "Tongs", "Razor", "Spindle", "Horn"
+  ],
+  "wears": ["high-collar", "knotted-cord"],
+  "funny": ["funny.salt"],
+  "rude": ["rude.salt"],
+  "names": [
+    "Adrozi", "Andelze", "Anzolvi", "Avolze", "Azeluri", "Bardulzi", "Bazelme", "Bendolze", "Bevoze", "Bezmoli", "Bilzovi", "Blezuni",
+    "Bruvalze", "Bulzire", "Cazulmi", "Clavozi", "Corluze", "Dalzeve", "Demorvi", "Dezandi", "Dilzeni", "Dorzeli", "Dremoze", "Edzuli",
+    "Elzarve", "Erzavi", "Ezorle", "Faveze", "Fazuldi", "Feldezi", "Feluvi", "Fenalze", "Ferzuli", "Filzomi", "Fozale", "Fravuzi",
+    "Galzemi", "Gladuzi", "Golzave", "Govezi", "Gralmeze", "Grenuzi", "Gudeze", "Halune", "Haverni", "Hemuze", "Hezmili", "Hilzuvi",
+    "Huleve", "Hulmazi", "Huzelni", "Imzeli", "Irzule", "Izboli", "Jazelmi", "Jelave", "Jilvoze", "Jolzeri", "Jorvuze", "Kamulze",
+    "Kavoze", "Kazlivi", "Keluzi", "Kelzande", "Kevoli", "Kezardi", "Klevuze", "Kormezi", "Laduvi", "Lanzumi", "Lavuzen", "Lemzule",
+    "Lerezi", "Lirzoli", "Lodemi", "Loruve", "Lorzame", "Luvelze", "Luzeme", "Melzidi", "Mezorde", "Mezuli", "Mirlazi", "Miruve",
+    "Molzuve", "Moruzeli", "Mozeri", "Mulzari", "Mundeze", "Muzelde", "Nalduze", "Naluvi", "Nelzami", "Nemuli", "Nerzume", "Nevolzi",
+    "Nezulde", "Nizlore", "Nolezi", "Norlumi", "Novundi", "Nuzlevi", "Oluzeni", "Oravelzi", "Orvande", "Ozeve", "Ozlani", "Paluve",
+    "Pavulzi", "Pazorli", "Peldazi", "Pelorze", "Pezlomi", "Pluvori", "Pomelze", "Quorluzi", "Razmoni", "Relmuzi", "Relzude", "Revondi",
+    "Rezlumi", "Rulzani", "Runezi", "Samurne", "Sandulze", "Sarzeme", "Sazleni", "Selzavi", "Seruldi", "Shalzume", "Shezluri", "Silmaze",
+    "Silzune", "Sonuze", "Sozelve", "Sozmelu", "Stelzuni", "Svelzori", "Taluze", "Tazmeri", "Tenozi", "Tervuzi", "Tezluve", "Thelzuri",
+    "Tilzodi", "Trelzave", "Turlezi", "Uldavi", "Ulvezi", "Uzdelve", "Vadezi", "Varoze", "Varzulen", "Veduzli", "Vezlune", "Vezolmi",
+    "Vintuzi", "Virzale", "Voluni", "Volzame", "Vuleme", "Wandezi", "Weldozi", "Welzumi", "Wezlori", "Yanduze", "Yeruze", "Yevole",
+    "Yezalde", "Yezeni", "Yolumi", "Yoveze", "Yozali", "Zaldure", "Zalvenu", "Zanolve", "Zavomi", "Zelumi", "Zelvori", "Zemolvi",
+    "Zevidi", "Zilore", "Zolfeni", "Zolmere", "Zoluve", "Zorunde", "Zorvi", "Zovali", "Zuldemi", "Zunovi", "Zuvelde"
+  ]
+}

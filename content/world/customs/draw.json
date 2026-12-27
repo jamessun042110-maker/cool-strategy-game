@@ -1,0 +1,5 @@
+[
+  {"id": "field-tenth", "hook": "draw", "rule": "field-tenth", "told": ["custom.field-tenth.told"], "broken": ["custom.field-tenth.broken"], "of": "settled"},
+  {"id": "own-scales", "hook": "draw", "rule": "own-scales", "told": ["custom.own-scales.told"], "broken": ["custom.own-scales.broken"]},
+  {"id": "seed-jar", "hook": "draw", "rule": "seed-jar", "told": ["custom.seed-jar.told"], "broken": ["custom.seed-jar.broken"]}
+]

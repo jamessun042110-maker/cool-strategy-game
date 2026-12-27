@@ -8,7 +8,7 @@ Every number is a first guess and belongs in `tuning/land.json` or `tuning/rival
 
 **Calendar.** Spring is months 1 to 3, then summer, harvest, winter. Sowing is month 1, first hay month 4, the cut month 7. Accounts are drawn at midwinter, day 315. Facts dealt beforehand have negative minutes.
 
-**People decide on what they have heard** (`CourtApi.knows`), and Land lets them reckon in the minute they hear it (`System.news`). A tie stands in their mind until news of its end arrives. False news works like true news once it is believed. News from somebody who gains by it is held as `guessed`. It ends no tie and changes no belief until a second person who does not serve the teller says the same. If it proves false, whoever was told holds a broken word against the teller.
+**People decide on what they have heard** (`CourtApi.knows`), and Land lets them reckon in the minute they hear it (`System.news`). A tie stands in their mind until news of its end arrives. False news works like true news once it is believed. News from somebody who gains by it is held as `guessed`. It ends no tie and changes no belief until a second person who does not serve the teller says the same. If it proves false, whoever was told holds a broken word against the teller ([people.md](people.md), section 4, `tell`).
 
 | Matter | Type that carries it | Note |
 |---|---|---|
@@ -19,7 +19,7 @@ Every number is a first guess and belongs in `tuning/land.json` or `tuning/rival
 | A place that answers to nobody | `answersTo: null` | as a door, `w:own:<place>`. Rivals makes a real `Power` when it is taken |
 | What a ruler believes, and can see | `Belief`, `View` | `Ctx.view(head)`, and nothing else |
 
-Land answers the verb `share` and the aims `feed`, `spend`, `collect` and `build`. It emits `place.left`, `place.joined`, `place.split`, `moved-house`, `starved`, `fire`, `shared`, `tenth.paid`, `store.short`, `stock.drawn`, `work.done`, `work.stopped`, `tie.ending`, `office` and the facts of the sky. The full list is `Emits` in the contracts. What people read in `store.short`, `starved`, `fire`, a flood, a good harvest and a `tenth.paid` above custom are their `charges`, and [people.md](people.md), section 4, gives them. It hears `came`, `stock.drawn`, `band.arrived`, `band.left`, `field.won`, `field.lost`, `raid.done`, `siege.set`, `gate.opened`, `place.burned`, `war.called`, `waited`, `person.taken`, `named`, `vow.made`, `vow.kept`, `vow.broken`, `person.died`, `person.married`, `person.fostered`, `post.given`, `post.taken`. Only Land changes a stock: it takes every `stock.drawn` out at `from` and adds it at `to`.
+Land answers the verb `share` and the aims `feed`, `spend`, `collect` and `build`. It emits `place.left`, `place.joined`, `place.split`, `moved-house`, `starved`, `fire`, `shared`, `tenth.paid`, `store.short`, `stock.drawn`, `work.done`, `work.stopped`, `tie.ending`, `office` and the facts of the sky. The full list is `Emits` in the contracts. What people read in `store.short`, `starved`, `fire`, a flood, a good harvest and a `tenth.paid` above custom are their `charges`, and [people.md](people.md), section 4, gives them. It hears `came`, `stock.drawn`, `band.arrived`, `band.left`, `field.won`, `field.lost`, `raid.done`, `siege.set`, `gate.opened`, `place.burned`, `war.called`, `yielded`, `waited`, `person.taken`, `named`, `vow.made`, `vow.kept`, `vow.broken`, `person.died`, `person.married`, `person.fostered`, `post.given`, `post.taken`. Only Land changes a stock: it takes every `stock.drawn` out at `from` and adds it at `to`.
 
 ## 2. The region maker
 
@@ -31,8 +31,8 @@ The frame is 1,100 by 900 units, 100 to a day on foot.
 4. **Households.** Camp 60 to 120, fort or shrine 80 to 200, town 250 to 900, harbour 400 to 1,400, the two great seats 1,500 to 2,400.
 5. **14 gifts.** Two horses, two iron, three timber, two salt, three crossings, two shrines.
 6. **Peoples.** Two settled peoples spread along roads from four seeds, two seeds each and never side by side at the start, one place in seven mixed. Two moving peoples have a head, bands and a yearly round of four stops: Walkers by the camps, Low Boats by the harbours and river mouths, Twice-Housed between a hill camp in summer and a valley place in winter.
-7. **8 to 10 powers besides the player.** Two of 10 to 12 places with seats 7 days apart, the rest of 1 to 4. Four places or more answer to nobody.
-8. **Start.** A river town of 380 to 460 households with three links, four places under three masters within 3 days, and both great seats at least 4 days off. The player is its holder, and in two worlds of three stands under a great power. Its larders hold 27 sacks a household, and the old steward's count says 30. The master who holds two of the four places is ill when the game begins, and Land puts his `body.turn` on Court's calendar for a day between 30 and 70. His second place has his word as its only tie, one burden against him, and another door than you within 4 days. Unless somebody brings him a healer or wins the place first, it changes its ruler in the first season.
+7. **8 to 10 powers besides the player.** Two of 10 to 12 places with seats 7 days apart, the rest of 1 to 4. Four places or more answer to nobody. Every place begins with 27 to 36 sacks a household in the larders and 3 to 6 in the store, and a ruler's seat with silver, a great one with 900 to 1,500. Every ruler but you begins with one paid guard for each silver that comes in in a month and at least six months of their pay in the chest. War makes the band at the seat.
+8. **Start.** A river town of 380 to 460 households with three links and the gift *crossing*, used by at least 8 places, four places under three masters within 3 days, and both great seats at least 4 days off. The player always heads a power of their own with its seat here, and every place that comes over answers to it. In two worlds of three this power stands under a great one (`Power.under`), which may draw from the seat what section 4 says and may call its men. The warden is confirmed when `post.given` arrives from above. Until then one refusal counts as two. Its larders hold 27 sacks a household, and the old steward's count says 30. The master who holds two of the four places is ill when the game begins, and Land puts his `body.turn` on Court's calendar for a day between 30 and 70. His second place has his word as its only tie, one burden against him, and another door than you within 4 days. Unless somebody brings him a healer or wins the place first, it changes its ruler in the first season.
 9. **Holder and voice.** The voice is kin of the holder in one place of four, a rival family in one of four, the holder in person in one of twelve, otherwise of another trade. Land asks for them and for the heads of powers in `Outcome.cast`, with `kinOf` where they are kin, and Court makes them.
 10. **Reasons.** Every tie rests on a dated fact with names, or does not exist.
 
@@ -58,19 +58,19 @@ A rider covers three foot-days a day, and so does the leader with ten companions
 
 ## 4. The economy
 
-A sack feeds one mouth for a month. A household is five people and one hand. A hand is at home (`stock.hands`), on a work or under arms.
+A sack feeds one mouth for a month. A household is five people and one hand. A hand is at home (`stock.hands`), on a work or under arms. *Away* means under arms, or on a work in another place. A hand on a work in its own place eats at home, and is not at home for a call.
 
 **On the last day of each month,** place by place in order of id:
 
-1. Pay goes first, out of the stocks at a power's seat, by `stock.drawn`: War draws a sack and a silver for each paid guard, and Court 2 silver for each post held elsewhere, the oldest first. What is not there is counted in `Band.unpaid` and `Post.unpaid`. Posts at the seat cost nothing.
-2. Larders lose 4 sacks a household (6 in month 11), less 1 for each hand away. Grain gets from the store, `stock.grain`, into the larders only by `share` or `feed`.
-3. Both lose `floor(stock × 15 / 1000)`, about a sixth in a year.
-4. Silver gains dues and tolls.
-5. In month 7: `grown = floor(households × 66 × harvest / 100) − 40 × hands away now − 15 × hands away in month 1`. A tenth goes to the store, the rest to larders. A place under siege that day brings in nothing.
+1. Silver gains dues and tolls.
+2. Pay goes out of the stocks at a power's seat, by `stock.drawn`: War draws a sack and a silver for each paid guard, and Court 2 silver for each post held elsewhere, the oldest first. `Band.unpaid` and `Post.unpaid` go up by 1 in a month in which more than a tenth of what is due is missing, and back to 0 after a month without such a gap. What was missing is not paid later. Posts at the seat cost nothing.
+3. Larders lose 4 sacks a household (6 in month 11), less 1 for each hand away. Grain gets from the store, `stock.grain`, into the larders only by `share` or `feed`. A place under siege is left out here. Every five days Land takes a sixth of a month's food for its households and its garrison, from the larders and then from the store ([war.md](war.md), section 13).
+4. Both lose `floor(stock × 15 / 1000)`, about a sixth in a year.
+5. In month 7: `grown = floor(households × 66 × harvest / 100) − 40` for each hand away the whole of month 7 `− 15` for each away the whole of month 1, and for fewer days in proportion (hands × days / 30). Each day of month 7 under siege takes a thirtieth of the cut. A tenth goes to the store, the rest to larders.
 
-`sky.harvest` is 60 in one year of four, 100 in two and 129 in one, for the whole region. In the first year 80 takes the place of 60. Monthly dues are a twelfth of the households at a market (harbour, crossing, or 600 households) and a forty-eighth elsewhere. A crossing earns 2 silver a month, in months 1 to 9, for each place whose shortest way to market uses it. One silver buys 4 sacks, 2 after a bad cut, 6 after a good one, and only a place that is short, or a host, buys. A ruler may by custom draw half of a place's tenth and half its dues. Grain moves only when somebody moves it.
+`sky.harvest` is 60 in one year of four, 100 in two and 129 in one, for the whole region. In the first year 80 takes the place of 60. Monthly dues are a twelfth of the households at a market (harbour, crossing, or 600 households) and a forty-eighth elsewhere. A crossing earns 3 silver a month, in months 1 to 9, for each place whose shortest way to market uses it. One silver buys 4 sacks, 2 after a bad cut, 6 after a good one, and only a place that is short, or a host, buys. A ruler may by custom draw half of a place's tenth and half its dues. The place brings them itself, with its own hands and carts: its dues on the last day of each month, its tenth in month 8, less what carts and boats lose on the way. Nobody is ordered to fetch them. All other grain moves only when somebody moves it. From the seat of a ruler who stands under another, the one above draws half the tenth and no silver, and its growth stays there.
 
-**One town: 420 households, 60 guards, a crossing used by 12 places. Whenever the larders run short, somebody shares out of the store.**
+**One town: 420 households, 60 guards, a crossing used by 8 places. Whenever the larders run short, somebody shares out of the store.**
 
 | End of | Grown | Larders | Store | Silver |
 |---|---|---|---|---|
@@ -83,11 +83,11 @@ A sack feeds one mouth for a month. A household is five people and one hand. A h
 | Month 3 of year 3 | | 1,505 | 2,503 | 9 |
 | Month 6 of year 3 | | 0 | 0 | 6 |
 
-In month 7 households need 1,680 sacks before the cut comes in, and in the first year they have 796. The guard eats 60, and the store can give the other 880. If 400 sacks have left it in spring it can give 516, and 8 households go. After the bad cut the town is short 1,253 sacks in month 6 of the third year and 1,680 in month 7, and people starve, as the keeper of the store could reckon in winter. An ordinary cut with 100 hands under arms brings 23,720. The guard costs 84 silver a year more than the town earns, so the chest is empty in the third winter.
+In month 7 households need 1,680 sacks before the cut comes in, and in the first year they have 796. The guard eats 60, and the store can give the other 880. If 400 sacks have left it in spring it can give about 500, and 9 households go. Under a great power the store holds 1,001 at the end of the first year, and not 2,286. After the bad cut the town is short 1,253 sacks in month 6 of the third year and everything in month 7: some seventy families go in the two months and some twenty die, as the keeper of the store could reckon in winter. An ordinary cut with 100 hands under arms brings 23,720. The guard costs 84 silver a year more than the town earns, so the chest is empty in the third winter.
 
-**Hunger.** When one household in ten still goes short (`store.short`), 2 per cent leave that month for the nearest place within 6 days that has food (`moved-house`), and somebody speaks for them there. If the same place is short a second month running, or nobody within 6 days will take its people in, one household in fifty is lost that month. The fact `starved` names two adults who died, and Court makes `person.died` for them. Inside a siege Land takes this step every five days ([war.md](war.md), section 13).
+**Hunger.** When one household in ten still goes short (`store.short`), one in ten of those that go short leave that month for the nearest place within 6 days that has food (`moved-house`), and somebody speaks for them there. If the same place is short a second month running, or nobody within 6 days will take its people in, one in twenty of those that go short is lost that month as well. The fact `starved` names two adults who died, and Court makes `person.died` for them. Inside a siege nobody can leave, and Land takes the step of [war.md](war.md), section 13, every five days.
 
-**Fire.** On the last day of a month one place in 200 burns in part, by the dice (`fire`): the larders lose a twentieth, the store a quarter. In 48 places that is about three a year. Its cause is empty, like that of the weather.
+**Fire.** On the last day of a month one place in 200 burns in part, by the dice (`fire`): the larders lose a twentieth, the store a quarter. In 48 places that is about three a year. It is rolled a month ahead, and then somebody there says that the thatch is dry (`sign`). Its cause is empty, like that of the weather.
 
 **Growth.** A place never short grows by 2 per cent a year. If it answers in full and lies within 5 days of its ruler's seat, this growth moves to the seat, unless the seat went short that year. The same holds for every ruler. If a realm grows evenly to 14 such places of 500 households by year 14, a seat of 420 has 1,875 in year 15, as many as a great seat at the start. With 7 such places by year 10 it has 1,380, as many as a large harbour.
 
@@ -106,21 +106,21 @@ In month 7 households need 1,680 sacks before the cut comes in, and in the first
 
 | Tie | Firm (2) | Thin (1) | Carrier | Ended by news of |
 |---|---|---|---|---|
-| **Force** | bands within 2 days, their men allotted to the nearest places first at one for 8 households, and this place filled | bands within 5 days that could fill it | nearest captain | the band gone, beaten or turned |
+| **Force** | bands within 2 days, their men allotted to the nearest places first at one for 8 households, and this place filled | bands within 5 days whose men, allotted in the same way, would fill it | nearest captain | the band gone, beaten or turned |
 | **Need** | a firm row below | a thin row below | the supplier | the need over, or met by another |
-| **Word** | a living marriage or fostering between the houses, or an oath under which the ruler still owes something, renewed face to face within 3 years | any other oath. A promise kept within 3 years | whoever gave it on the ruler's side | a death, a broken vow |
+| **Word** | a living marriage or fostering between the houses, or an oath under which the ruler still owes something, renewed face to face within 3 years | any other oath. A promise kept within 3 years. The joining itself, for 90 days after `place.joined` | whoever gave it on the ruler's side | a death, a broken vow |
 | **Office** | `who`, or two people from here, hold posts of this power for 7 years | `who` or one such person, for 3 | the post-holder | a post taken without judgement or given to a stranger, a month without pay |
 | **Name** | two deeds in 3 years for something `who` shares: people, god, declared cause, or a victory their men were in | one deed | whoever embodies it | a field lost by the carrier, the enemy gone, a better bearer |
 
 | Need | Firm | Thin |
 |---|---|---|
-| Safety | raided here or next door within 12 months, and this power came | within 24 months, or raiders within 6 days and a promise |
+| Safety | raided, stormed or besieged, or a field fought against somebody who came to take it, here or next door within 12 months, and this power came. Whoever attacked the place themselves has not saved it | within 24 months, or raiders within 6 days and a promise |
 | Passage | the way to market without this power's places is 4 days longer, or none | 2 or 3 days longer |
 | Bread | its grain came in a short month since the last cut | since the cut before |
-| Pay | it paid one hand in ten here in each of the last 3 months | in one of them |
+| Pay | silver for one hand in ten came here from its chest in each of the last 3 months | in one of them |
 | Spoils | a share within 12 months | within 24 |
 
-**What counts.** An oath or a promise is Word only if what the ruler owes or gave serves this person's `want`, `settlesFor`, `fear` or `protects`. What is owed has a date within two years. Once given, the oath is thin until something new is owed. Fostering is firm only while the child lives under the ruler's roof and has had an evening with the ruler in the last 60 days, otherwise thin. A post is Office only from the day it was handed over face to face, by the ruler or a deputy, and only while it is paid: 2 silver a month from the ruler's own chest, so that `Post.unpaid` is 0. Two posts cost 48 silver a year, and an inland town of 500 households yields its ruler about 62. Spoils are a `share` of what a field, a raid or a taken place brought in within the last 12 months. Bread and spoils count only from a silver, or 4 sacks, for every 8 households.
+**What counts.** An oath or a promise is Word only if what the ruler owes or gave serves this person's `want`, `settlesFor`, `fear` or `protects`. What is owed is something given or done, with a date within two years. Once given, the oath is thin until something new is owed. An oath that something stays as it is, or that something will not happen, is always thin, however it is worded. Fostering is firm only while the child lives under the ruler's roof and has had an evening with the ruler in the last 60 days, otherwise thin. A post is Office only from the day it was handed over face to face, by the ruler or a deputy, and only while it is paid: 2 silver a month from the ruler's own chest, so that `Post.unpaid` is 0. Two posts cost 48 silver a year, and an inland town of 500 households yields its ruler about 62. Spoils are a `share` of what a field, a raid or a taken place brought in within the last 12 months. Bread and spoils count only from a silver, or 4 sacks, for every 8 households.
 
 **Promised posts.** Office counts one lower while `who` knows that a door has promised to leave the posts alone.
 
@@ -138,6 +138,7 @@ In month 7 households need 1,680 sacks before the cut comes in, and in the first
 
 > margin = ties as this person weighs them − burdens − others gone + presence
 
+- **No tie at all.** Whoever has no tie that counts for them stands at −1 at best, before presence is added.
 - **Which tie is loud.** F hears Force, S and P Need, R Word, L Office, E Name. At Mind's top weight a tie counts double, at 0 one less. An open injury weighs 2.
 - **Who moves first.** T feels endings and I doors. Those whom Mind marks 2 or 3 lose 1 more when a door is open and one of their ties has an end in sight: a carrier ill, absent, beaten or over 62, `homeBy` within 60 days, 9 months without a raid, talk of peace. Land shows this in `Tie.ending`.
 
@@ -156,12 +157,12 @@ In a split place, a holder below 0 goes away within 30 days. A voice below 0 ope
 Each place **watches** the nearest two places within 4 days and the largest of the nearest six. Compute this, never store it. People reckon on news of an ending or a door, at a call and at the accounts.
 
 1. Work out ties, burdens and doors as holder and voice now know them.
-2. **Others gone** looks back 360 days: 1 if one watched place is known to have left this ruler, 3 if two have, or if the only one has.
+2. **Others gone** looks back 360 days, at the watched places that answered to this ruler: 1 if one is known to have left, 3 if two have, or if the only one has and the ruler held four places or more.
 3. **Presence** answers one piece of bad news. If the ruler came to the market after that news set out and kept a watch open there, it counts 2 for both people there (a deputy or captain 1), and 1 for watchers once they hear of it, in the reckonings that this news set off. Those include every `place.left` whose `cause` leads back to it. It lasts 10 days beyond the stay, then both reckon again. It never counts for a visit made before the news, at a call or at the accounts.
 4. **Delay** is `Hold.after`. Where it is 5,760, Land ends it early once two watched places are known to have gone. Then reckon again and act. Whichever of the two is ready first acts for the place.
 5. A place that leaves emits `place.left`, caused by the news. Everyone who hears starts at 1.
 
-**Coming in without a war.** *By oath:* Land hears `vow.made` for an oath to the holder or the voice of a place that answers to nobody, with `gets` and that place in its `want`. A head with one place counts as such a holder. Both then reckon toward the giver as if the place answered already, less 1 for the freedom they give up. If both are at least 1, the place comes in (`place.joined`), so an oath to the holder alone is seldom enough. The holder stays, and a head who comes in is a head no longer. *By terms:* at the accounts, a place that answers to nobody, or a ruler of up to four places, comes in to the only power that is a door for them, if that power has three times their armed men within 4 days. The ruler keeps the seat as its holder, under an oath. Their other places follow or stay behind as under a deputy (section 10), and those that stay behind answer to nobody. Rulers come in to each other in the same way.
+**Coming in without a war.** *By oath:* Land hears `vow.made` for an oath to the holder or the voice of any place, with `gets` and that place in its `want`, once they have answered it with `as-you-would` or `own-way`. Both then reckon toward the giver as if the place answered already, less 1 for the freedom they give up, or less their margin toward their present ruler if that is more. If both are at least 1, the place comes in (`place.joined`), so an oath to the holder alone is seldom enough. A place that answers in full to its ruler (section 6) does not come in by oath. Look for one where somebody wavers. A head with one place counts as such a holder. The holder stays, and a head who comes in is a head no longer. *By terms:* at the accounts, a place that answers to nobody, or a ruler of up to four places, comes in to the only power that is a door for them, if that power's paid guard has been three times theirs since the cut (men under a call do not count) and one man for every eight households of theirs and the ruler, asked through `decide`, does not refuse. The player is asked by an envoy, and answers. The ruler keeps the seat as its holder, under an oath. Their other places follow or stay behind as under a deputy (section 10), and those that stay behind answer to nobody. Rulers come in to each other in the same way. Whoever takes a place in has the joining itself as a thin Word for 90 days, and must have found a better reason by then.
 
 ## 8. One loss followed through
 
@@ -278,7 +279,7 @@ A **league** (`league.made`) is a `treaty` vow with an aim, a commander, a divis
 | The shrine names | whoever the priest's `Card` favours | when the priest is bought |
 | The ruler names | the named heir, if two witnesses live | when nobody was named |
 
-Oaths and promises end as the news arrives. Each captain answers for their own band. The funeral is on day 10, and custom gives a name (`ruler.named`). Anyone custom could have named, or who has Word with two holders, may claim (`claim.made`). Holders and voices answer to the claimant with the best margin of 1 or more. Two claimants with three places each are two powers. An attack within 40 days of the funeral gives the attacked heir one deed for Name.
+Oaths and promises end as the news arrives. From that news until the funeral nobody in this ruler's places acts on a margin below 0, so there are some days in which to ride. Each captain answers for their own band. The funeral is on day 10, and custom gives a name (`ruler.named`). Anyone custom could have named, or who has Word with two holders, may claim (`claim.made`). Then everybody reckons again. Holders and voices answer to the claimant with the best margin of 1 or more, and whoever has none goes by the table of section 6. Two claimants with three places each are two powers. An attack within 40 days of the funeral gives the attacked heir one deed for Name.
 
 **Beaten rulers live.** The victor may keep, release or resettle them, or they flee to another court. They get a new want, and their children and council look for a place.
 
@@ -288,7 +289,7 @@ Oaths and promises end as the news arrives. Each captain answers for their own b
 |---|---|---|---|
 | Conqueror | a ruler within 4 days who has a wavering captain or an injured holder, and no treaty with a great power | Force, Name | the first field lost, or no neighbour left who fights alone |
 | Shield | 3 places within 3 days raided in 2 years, their ruler 5 days off | Need | 24 months pass without a raid |
-| Gate | your crossing on 10 places' way to market | Need, silver | another bridge, or users unite |
+| Gate | your crossing on 8 places' way to market | Need, silver | another bridge, or users unite |
 | Sharer | 2 powers within 5 days with under 1 armed man for 20 households | Need, Name | none such within 8 days |
 | Arbiter | 5 small masters within 4 days, 2 open injuries, oaths that bind strangers | Word, Office | a verdict against the strongest |
 | Loyal hand | a great power over you, its ruler past 50 or without heir | their Office and Force | you are likeliest heir and suspect |
@@ -357,13 +358,13 @@ The last act is one `wait` of thirty years. The same systems run without a playe
 | Holder and voice are one person | reckoned once, never split. A death empties both seats |
 | Holder dies without an heir, flees or is sent away | `holder` is null until the ruler names somebody, within 30 days, by `appoint` with the post `governor` for this one place. Whoever has that post is its holder. If nobody is named, the voice takes the seat, or else the oldest post-holder. Meanwhile the voice alone reckons |
 | No door | it stays and hides, watchers hear nothing, and it reckons again the day a door opens |
-| Two powers claim it | `answersTo` follows the holder's higher margin. On a draw it stays, and each gets half |
+| Two claimants of one succession (`claim.made`) want it | `answersTo` follows the holder's higher margin. On a draw it stays, and each gets half |
 | A garrison sits in a place that wants to leave | with a man for 8 households inside, it stays, sends 6 tenths and hides the rest. A smaller garrison is put out at night: the place leaves, and the captain fills the gap about where to march |
 | A place is taken | once `gate.opened` is made and a band is inside, it answers to that band's power ([war.md](war.md), section 13) |
 | A place is burned | larder, stocks, works and households are 0. One household in ten is lost, the others move as in hunger, but never to a place that answers to whoever burned it. The place is empty land |
 | The player holds nothing | the power lives while its head does and one person has Word with it. Its seat is where the head stands |
-| The leader is the holder | only the voice reckons. Below 0 is a move against your office (`office`) |
-| Dismissed from above while the voice answers to you | the place is split, and you may stay as holder of a power of your own, with the old one as an open enemy |
+| The leader is the holder | only the voice reckons. Below 0, once `Hold.after` is over, is a move against your office (`office`): the voice stands in your yard at the next 06:00 with thirty hands, and as many more for each other family at your table whose head is below 0. It is a meeting before others, as at the first dawn, and hands behind you count. If the voice is still below 0 at its end and has more people there than you, the post goes to whom they name, and you hold nothing. Otherwise the place is split |
+| Dismissed from above while the voice answers to you | you may stay. Your power then stands under nobody (`Power.under` is null), and the old one is an open enemy |
 
 ## 20. Order of building
 

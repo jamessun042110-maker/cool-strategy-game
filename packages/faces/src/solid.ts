@@ -98,7 +98,8 @@ export function look(forms: readonly Form[], w: number, h: number, grain: number
     nx: new Float32Array(n), ny: new Float32Array(n), nz: new Float32Array(n), dx: new Float32Array(n), dy: new Float32Array(n),
     u: new Float32Array(n), v: new Float32Array(n),
   };
-  for (const f of forms) paint(f, s, at.scale * grain, at.x * grain, at.y * grain);
+  // What is put on last lies in front most of the time, and whatever it hides costs nothing.
+  for (let i = forms.length - 1; i >= 0; i--) paint(forms[i]!, s, at.scale * grain, at.x * grain, at.y * grain);
   return s;
 }
 

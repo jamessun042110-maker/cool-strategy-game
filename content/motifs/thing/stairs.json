@@ -1,0 +1,18 @@
+{
+  "id": "thing.stairs",
+  "strokes": [
+    {"path": "M60 920L950 920L950 780L60 780Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M60 920L950 920L950 780L60 780Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M210 780L950 780L950 640L210 640Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M210 780L950 780L950 640L210 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M360 640L950 640L950 500L360 500Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M360 640L950 640L950 500L360 500Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M510 500L950 500L950 360L510 360Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M510 500L950 500L950 360L510 360Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M660 360L950 360L950 220L660 220Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M660 360L950 360L950 220L660 220Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M810 220L950 220L950 80L810 80Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M810 220L950 220L950 80L810 80Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1100, 1000]}
+}

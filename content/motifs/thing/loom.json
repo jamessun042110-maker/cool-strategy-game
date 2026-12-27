@@ -1,0 +1,24 @@
+{
+  "id": "thing.loom",
+  "strokes": [
+    {"path": "M200 80L140 920M800 80L860 920M160 130L840 130", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M225 80L165 920M825 80L885 920M160 155L840 155", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M240 170L760 170L765 470L235 470Z", "stitch": "satin", "thread": "rose", "angle": 0},
+    {"path": "M240 170L760 170L765 470L235 470Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M260 480L255 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M340 480L337 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M420 480L419 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M500 480L501 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M580 480L583 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M660 480L665 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M740 480L747 780", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M255 776C269 776 281 791 281 810C281 829 269 844 255 844C241 844 229 829 229 810C229 791 241 776 255 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M337 776C351 776 363 791 363 810C363 829 351 844 337 844C323 844 311 829 311 810C311 791 323 776 337 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M419 776C433 776 445 791 445 810C445 829 433 844 419 844C405 844 393 829 393 810C393 791 405 776 419 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M501 776C515 776 527 791 527 810C527 829 515 844 501 844C487 844 475 829 475 810C475 791 487 776 501 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M583 776C597 776 609 791 609 810C609 829 597 844 583 844C569 844 557 829 557 810C557 791 569 776 583 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M665 776C679 776 691 791 691 810C691 829 679 844 665 844C651 844 639 829 639 810C639 791 651 776 665 776Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M747 776C761 776 773 791 773 810C773 829 761 844 747 844C733 844 721 829 721 810C721 791 733 776 747 776Z", "stitch": "satin", "thread": "grey", "angle": 0}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1050, 1000]}
+}

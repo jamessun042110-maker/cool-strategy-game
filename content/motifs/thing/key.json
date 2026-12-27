@@ -1,0 +1,13 @@
+{
+  "id": "thing.key",
+  "strokes": [
+    {"path": "M500 70C583 70 650 133 650 210C650 287 583 350 500 350C417 350 350 287 350 210C350 133 417 70 500 70Z", "stitch": "satin", "thread": "grey", "angle": 45},
+    {"path": "M500 70C583 70 650 133 650 210C650 287 583 350 500 350C417 350 350 287 350 210C350 133 417 70 500 70Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 152C534 152 562 178 562 210C562 242 534 268 500 268C466 268 438 242 438 210C438 178 466 152 500 152Z", "stitch": "satin", "thread": "oak", "angle": 0},
+    {"path": "M465 340L535 340L535 900L465 900Z", "stitch": "satin", "thread": "grey", "angle": 90},
+    {"path": "M465 340L535 340L535 900L465 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M535 690L720 690L720 760L610 760L610 800L720 800L720 880L535 880Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M535 690L720 690L720 760L610 760L610 800L720 800L720 880L535 880Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [300, 1000]}
+}

@@ -11,13 +11,16 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { git, json, matches, options, run, shared } from './lib.mjs';
 import { isTeam, teamOf } from './checks/owners.mjs';
+import { privateText, readLists } from './checks/private.mjs';
 
-const o = options(process.argv.slice(2), ['go']);
+let o;
+try { o = options(process.argv.slice(2), ['go']); } catch (e) { stop(e.message); }
 const number = o._[0];
 if (o._.length !== 1 || !/^\d+$/.test(number)) stop('Say the number of the pull request: npm run land -- 41');
 const go = o.go === true;
+if (o.go !== undefined && !go) stop('--go takes no value.');
 const owners = json('OWNERS.json');
-const ROUNDS = 6;
+const ROUNDS = 20;
 
 // ------------------------------------------------------------------ is it ready?
 
@@ -28,14 +31,20 @@ const branch = git('branch', '--show-current');
 const [, tag, rest] = pull.title.match(/^\[([a-z0-9-]+)\]\s*(.*)$/i) ?? [];
 const team = tag?.toLowerCase() === 'revert' ? 'harbour' : tag?.toLowerCase();
 
-if (pull.merged || pull.state !== 'open') stop(`Pull request ${number} is ${pull.merged ? 'already merged' : pull.state}.`);
+if (pull.merged || pull.state !== 'open') stop(`Pull request ${number} is ${pull.merged ? 'already merged. If your branch is behind: git fetch origin main && git merge origin/main && git push' : pull.state}.`);
 if (pull.draft) stop(`Pull request ${number} is still a draft.`);
 if (pull.base.ref !== 'main') stop(`It goes to ${pull.base.ref}, not to main.`);
 if (!team || !isTeam(team, owners) || !rest) stop(`The title must be "[<team>] what it does". It is "${pull.title}".`);
 if (pull.head.ref !== branch) stop(`It comes from the branch ${pull.head.ref}, and you are on ${branch || 'no branch'}.`);
 if (git('status', '--porcelain')) stop('Something here is not committed.');
+if (git('rev-parse', '--verify', '--quiet', 'MERGE_HEAD')) stop('A merge is half finished here. End it with git merge --abort. A commit now would throw away what main holds.');
 fetch();
-if (pull.head.sha !== git('rev-parse', 'HEAD')) stop('Your last commit is not in the pull request. Push first.');
+/** The commit that lands. Whatever is committed here while this runs is not part of it. */
+let head = git('rev-parse', 'HEAD');
+if (pull.head.sha !== head) stop(`Your last commit is not in the pull request. Push first: git push origin HEAD:refs/heads/${branch}`);
+const lists = readLists();
+if (lists.missing) stop(`The private lists cannot be read. ${lists.missing}`);
+if (privateText([{ file: 'the title', text: pull.title }], lists).length > 0) stop('The title holds something from the private lists, and it would stand in the public history. Change it on GitHub, and tell Harbour.');
 
 const line = [...(pull.body ?? '').matchAll(/gate ok (\S+) ([0-9a-f]{7,40}) on main ([0-9a-f]{7,40})((?: [a-z-]+)*)/g)].at(-1);
 if (!line) stop('The text holds no line "gate ok <team> <commit> on main <commit>". Run npm run gate and put its last line there.');
@@ -45,34 +54,43 @@ for (const word of ['quick', 'only-some-checks', 'without-private']) if (how.spl
 const since = git('log', '--no-merges', '--format=%h %s', `${gated}..HEAD`, '^origin/main');
 if (since === null) stop(`The gate ran for ${gated}, which is not part of this branch.`);
 if (since) stop(`There are commits the gate has not seen:\n${since}`);
+// Main comes into a branch by itself, or by hand where two people changed the same lines. What a hand did, only the whole gate has a right to pass.
+const byHand = (git('rev-list', '--merges', `${gated}..HEAD`, '^origin/main') ?? '').split('\n').filter(Boolean).filter((m) => !byItself(m));
+if (byHand.length > 0) stop(`Main was merged by hand after the gate ran (${byHand.map((m) => m.slice(0, 9)).join(', ')}). Run npm run propose, which runs the whole gate again and brings the pull request up to date.`);
 
-const touched = () => (git('diff', '--name-only', '--no-renames', 'origin/main...HEAD') ?? '').split('\n').filter(Boolean);
+const touched = () => (git('diff', '--name-only', '--no-renames', '-z', 'origin/main...HEAD') ?? '').split('\0').filter(Boolean);
 const heavy = touched().filter((f) => matches(f, owners.shared));
-if (heavy.length > 0 && !how.split(' ').includes('heavy')) stop(`A shared path needs the gate with --heavy: ${heavy.slice(0, 5).join(', ')}`);
+if (heavy.length > 0 && tag.toLowerCase() !== 'revert' && !how.split(' ').includes('heavy')) stop(`A shared path needs the gate with --heavy: ${heavy.slice(0, 5).join(', ')}`);
 if (touched().length === 0) stop('It changes nothing that is not on main already.');
 
 console.log(`${pull.title}\n${touched().length} files, gated at ${gated} on main ${onMain}`);
 
 // ------------------------------------------------------------------ until main stands still
 
+let landed = '';
 let passed = same(gated, 'HEAD') && same(onMain, 'origin/main');
 for (let round = 1; ; round++) {
   if (round > ROUNDS) stop(`Main moved ${ROUNDS} times while this was trying. Run it again.`);
   const behind = Number(git('rev-list', '--count', 'HEAD..origin/main'));
   if (behind > 0) {
     step(`merge main into ${branch}, ${behind} ${behind === 1 ? 'commit' : 'commits'}`, () => {
+      unmoved();
       const r = run('git', ['merge', '--no-edit', 'origin/main']);
-      if (r.code === 0) return;
+      if (r.code === 0) { head = git('rev-parse', 'HEAD'); return; }
       const both = git('diff', '--name-only', '--diff-filter=U');
       git('merge', '--abort');
-      stop(`Main and your branch do not fit together. Merge by hand, run the gate, and start again:\n${both}`);
+      if (!both) stop(`Git could not merge: ${(r.err || r.out).trim()}\nNothing was merged. Look at git status, and start again.`);
+      stop(`Main and your branch do not fit together. Merge by hand, run npm run propose, and start again:\n${both}`);
     });
+    if (go && touched().length === 0) stop(`Somebody has landed pull request ${number} already.`);
   }
   if (behind > 0 || !passed) step('run the quick gate and push', () => {
     const r = run('node', ['tools/gate.mjs', `--team=${team}`, '--quick', `--title=${pull.title}`], { stdio: ['ignore', 'pipe', 'inherit'] });
     if (r.code !== 0) stop(`${r.out}\nThe gate refuses this together with the main of now. Nothing was merged.`);
+    unmoved();
     passed = true;
-    if (run('git', ['push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`]).code !== 0) stop('The branch could not be pushed.');
+    const pushed = run('git', ['push', '--quiet', 'origin', `${head}:refs/heads/${branch}`]);
+    if (pushed.code !== 0) stop(`The branch could not be pushed. Push it yourself and start again: git push origin HEAD:refs/heads/${branch}\n${pushed.err.trim()}`);
   });
   if (go) {
     fetch();
@@ -82,15 +100,16 @@ for (let round = 1; ; round++) {
 }
 step(`bring ${branch} up to main and push it`, () => {
   fetch();
-  const r = run('git', ['merge', '--ff-only', '--quiet', 'origin/main']);
+  // If somebody committed here in the meantime, this is a merge of its own, and otherwise it only moves the branch forward.
+  const r = run('git', ['merge', '--no-edit', '--quiet', 'origin/main']);
   if (r.code !== 0) stop(`It is merged, but your branch could not follow main: ${r.err}`);
   if (run('git', ['push', '--quiet', 'origin', `HEAD:refs/heads/${branch}`]).code !== 0) stop('It is merged, but your branch could not be pushed.');
 });
 
 // ------------------------------------------------------------------ who waits for it?
 
-const commit = go ? git('rev-parse', '--short=9', 'HEAD') : '<commit>';
-console.log(go ? `\nLanded at ${commit}.` : '\nNothing was changed. Do it with --go.');
+const commit = go ? landed.slice(0, 9) : '<commit>';
+console.log(go ? `\nLanded at ${commit}.` : `\nNothing was changed. Do it with: npm run land -- ${number} --go`);
 const waiting = needs();
 if (waiting.length > 0) {
   console.log(`These boards name ${teamOf(team)}. If yours is what they wait for, write to them: LANDED <thing> at ${commit}. Use it like this: <file>.`);
@@ -104,18 +123,26 @@ if (waiting.length > 0) {
  * GitHub marks the pull request as merged when its last commit is on main.
  */
 function merge() {
-  const trailers = git('log', '-1', '--no-merges', '--format=%(trailers:only,unfold)', 'HEAD')?.trim();
+  const trailers = git('log', '-1', '--no-merges', '--format=%(trailers:only,unfold)', head, '^origin/main')?.trim();
   const sign = git('config', '--type=bool', 'commit.gpgsign') === 'true' ? ['-S'] : [];
   const message = `${pull.title} (#${number})${trailers ? `\n\n${trailers}` : ''}`;
-  const made = run('git', ['commit-tree', ...sign, 'HEAD^{tree}', '-p', 'origin/main', '-p', 'HEAD', '-m', message]);
+  const made = run('git', ['commit-tree', ...sign, `${head}^{tree}`, '-p', 'origin/main', '-p', head, '-m', message]);
   if (made.code !== 0) stop(`The merge commit could not be made: ${made.err.trim()}`);
   const pushed = run('git', ['push', '--quiet', 'origin', `${made.out.trim()}:refs/heads/main`]);
-  if (pushed.code === 0) return 'merged';
+  if (pushed.code === 0) { landed = made.out.trim(); return 'merged'; }
   fetch();
   if (!holdsMain()) return 'again';
   return stop(`Main could not be pushed: ${pushed.err.trim()}`);
 }
-function holdsMain() { return run('git', ['merge-base', '--is-ancestor', 'origin/main', 'HEAD']).code === 0; }
+function holdsMain() { return run('git', ['merge-base', '--is-ancestor', 'origin/main', head]).code === 0; }
+/** Git joins the two sides of this merge in the same way without anybody's help. */
+function byItself(merged) {
+  const r = run('git', ['merge-tree', '--write-tree', `${merged}^1`, `${merged}^2`]);
+  return r.code === 0 && r.out.split('\n')[0] === git('rev-parse', `${merged}^{tree}`);
+}
+function unmoved() {
+  if (git('rev-parse', 'HEAD') !== head) stop('Something was committed here while this was running, and the gate has not seen it. Nothing was merged. Run npm run propose, and start again.');
+}
 function same(a, b) { return git('rev-parse', a) === git('rev-parse', b); }
 function fetch() {
   if (run('git', ['fetch', '--quiet', 'origin', 'main']).code !== 0) stop('Main could not be fetched.');

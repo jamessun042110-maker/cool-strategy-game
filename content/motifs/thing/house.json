@@ -1,0 +1,12 @@
+{
+  "id": "thing.house",
+  "strokes": [
+    {"path": "M180 520h640v400h-640Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M180 520h640v400h-640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M60 560L290 180L710 180L940 560Z", "stitch": "satin", "thread": "clay", "angle": 60},
+    {"path": "M60 560L290 180L710 180L940 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M420 660h170v260h-170Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M420 660h170v260h-170Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1150, 1000]}
+}

@@ -17,7 +17,7 @@ export { phraser } from './phrase.ts';
 
 const MONTH = 43200, KEPT = 60;
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done|bent|tell)\./;
+const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
 
 export const make: Make<'voice'> = (kit: Kit) => {
   const lines = index(kit.content.lines), know = knows(lines, () => kit.ask);
@@ -53,7 +53,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
     if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
     const answers = family.startsWith('answer.');
-    if (because) {
+    // A line that asks for a reason by itself has it in its words already.
+    if (because && !(answers && x.reason && lines.one(parts[0] as string)?.line.when.reason)) {
       const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
       if (answers) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
       else add('why', pick(because.line, why, 30), why);
@@ -77,8 +78,9 @@ export const make: Make<'voice'> = (kit: Kit) => {
       case 'answered': {
         const asked = f.act?.by === f.by ? null : f.act;
         const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
-        // Somebody who means to do little says yes like everybody else, and so gives no reason either.
-        speak(c, { ...base, asked, asksFor }, `answer.${does}.${of}`, f, does === 'as-you-would' || does === 'says-yes-does-little' ? null : reason);
+        // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
+        const yes = does === 'as-you-would' || does === 'says-yes-does-little';
+        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : reason);
         return;
       }
       case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;
@@ -109,7 +111,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null;
     const x = speaks({ who: said.who, to: s.slices.court.leader, venue: 'hall', fact, asked: null, asksFor: null, reason: said.because }, s);
     const letter = (said.who && s.slices.court.people[said.who]?.code?.slice(4, 5)) as Letter | null;
-    const always = { ...x, slots: { ...x.slots, ...own }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
+    const always = { ...x, slots: { ...x.slots, ...know.named(own, said.who, s) }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
     const m = choose(lines, family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
     // Whoever plays before the words are written sees what is missing.
     return m ? polish(fill(m.line.text, always.slots)) : `(${family})`;

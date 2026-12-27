@@ -1,0 +1,12 @@
+{
+  "id": "thing.door",
+  "strokes": [
+    {"path": "M220 80L780 80L780 920L220 920Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M220 80L780 80L780 920L220 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M400 90L400 910", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M600 90L600 910", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M230 260L770 260M230 730L770 730", "stitch": "stem", "thread": "oak", "angle": -1},
+    {"path": "M690 470C704 470 716 483 716 500C716 517 704 530 690 530C676 530 664 517 664 500C664 483 676 470 690 470Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1150, 1000]}
+}

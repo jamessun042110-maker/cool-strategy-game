@@ -1,0 +1,5 @@
+[
+  {"id": "walks-bounds", "hook": "heir", "rule": "walks-bounds", "told": ["custom.walks-bounds.told"], "broken": ["custom.walks-bounds.broken"], "of": "settled"},
+  {"id": "at-the-bier", "hook": "heir", "rule": "at-the-bier", "told": ["custom.at-the-bier.told"], "broken": ["custom.at-the-bier.broken"]},
+  {"id": "year-of-two", "hook": "heir", "rule": "year-of-two", "told": ["custom.year-of-two.told"], "broken": ["custom.year-of-two.broken"]}
+]

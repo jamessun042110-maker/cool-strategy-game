@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./stage": "./src/stage.ts",
+    "./scenes": "./src/scenes.ts",
+    "./life": "./src/life.ts",
+    "./words": "./src/words.ts",
+    "./fake": "./bench/fake.ts"
+  },
   "dependencies": {
     "@holds/contracts": "*",
     "@holds/whole": "*",
@@ -10,6 +17,8 @@
     "@holds/cloth": "*",
     "@holds/game": "*",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@fontsource/alegreya-sans": "5.3.1",
+    "@fontsource/vollkorn": "5.3.1"
   }
 }

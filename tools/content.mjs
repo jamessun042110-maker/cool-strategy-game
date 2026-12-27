@@ -2,9 +2,9 @@
  * Reads every file in content/ and tuning/ and writes two modules that Node and the browser both import:
  * `@holds/contracts/content` for the rules and `@holds/contracts/drawn` for motifs and heads. Runs before check, test, dev and e2e.
  * Nobody keeps a list: one file is one thing (or a list of things of one kind), and the folder says which kind.
- * The modules end in `satisfies`, so `npm run check` refuses a field that a kind does not have.
+ * Every list says what it holds, so `npm run check` refuses a field that a kind does not have.
  */
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { read, root } from './lib.mjs';
 
@@ -32,7 +32,10 @@ const seen = new Map();
 
 for (const top of ['content', 'tuning']) for (const name of readdirSync(path.join(root, top), { recursive: true }).sort()) {
   const file = path.posix.join(top, name.split(path.sep).join('/'));
-  if (!file.endsWith('.json')) continue;
+  if (!file.endsWith('.json')) {
+    if (statSync(path.join(root, file)).isFile() && !/(?:^|\/)\.gitkeep$|\.md$/.test(file)) wrong.push(`${file}: content is JSON, one thing or a list of things. Nothing would ever read this file`);
+    continue;
+  }
   const folder = folders.find((f) => file.startsWith(`${f}/`));
   if (!folder) { wrong.push(`${file}: this folder is not in the table of tools/content.mjs`); continue; }
   let value;
@@ -44,7 +47,7 @@ for (const top of ['content', 'tuning']) for (const name of readdirSync(path.joi
     // Lines of one key are variants of one another, everything else exists once.
     if (KINDS[folder] !== 'lines' && seen.has(key)) wrong.push(`${file}: "${id}" also stands in ${seen.get(key)}`);
     seen.set(key, file);
-    found[KINDS[folder]].push(`    /* ${file} */ ${JSON.stringify(item)},`);
+    found[KINDS[folder]].push({ file, text: JSON.stringify(item) });
   }
 }
 if (wrong.length > 0) {
@@ -52,19 +55,38 @@ if (wrong.length > 0) {
   process.exit(1);
 }
 
-const list = (kind) => (found[kind].length > 0 ? `[\n${found[kind].join('\n')}\n  ]` : '[]');
+/** Each content file becomes a list of its own, because the compiler gives up on one list of some thousand lines. */
+const lists = [];
+function list(kind, type) {
+  const byFile = Map.groupBy(found[kind], (item) => item.file);
+  const names = [...byFile].map(([file, items], i) => {
+    lists.push(`// ${file}\nconst ${kind}${i}: ${type} = [\n${items.map((item) => `  /* ${file} */ ${item.text},`).join('\n')}\n];`);
+    return `...${kind}${i}`;
+  });
+  return `[${names.join(', ')}]`;
+}
 const head = '// Written by tools/content.mjs. Do not edit it. The file named on a line is the one to repair.\n';
 const folder = path.join(root, 'packages/contracts/.cache');
 mkdirSync(folder, { recursive: true });
 
 const rules = [...new Set(Object.values(KINDS))].filter((k) => !DRAWN[k]).sort();
-writeFileSync(path.join(folder, 'content.ts'), `${head}import type { Content } from '@holds/contracts';
+const fields = rules.map((k) => `  ${k}: ${list(k, `Content['${k}']`)},`);
+write('content.ts', `${head}import type { Content } from '@holds/contracts';
 
-export const content = {
-${rules.map((k) => `  ${k}: ${list(k)},`).join('\n')}
-} satisfies Content as Content;
+${lists.splice(0).join('\n')}
+export const content: Content = {
+${fields.join('\n')}
+};
 `);
-writeFileSync(path.join(folder, 'drawn.ts'), `${head}import type { Json, Motif } from '@holds/contracts';
+const drawn = Object.entries(DRAWN).map(([k, type]) => `export const ${k}: ${type} = ${list(k, type)};`);
+write('drawn.ts', `${head}import type { Json, Motif } from '@holds/contracts';
 
-${Object.entries(DRAWN).map(([k, type]) => `export const ${k} = ${list(k)} satisfies ${type} as ${type};`).join('\n')}
+${lists.splice(0).join('\n')}
+${drawn.join('\n')}
 `);
+
+/** Leaves the file alone if nothing changed, so that an open page and the tests do not start again. */
+function write(name, text) {
+  const file = path.join(folder, name);
+  if (!existsSync(file) || readFileSync(file, 'utf8') !== text) writeFileSync(file, text);
+}

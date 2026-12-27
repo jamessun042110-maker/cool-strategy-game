@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
 import { make } from '@holds/voice';
 import type { Fact, Said, VoiceLine } from '@holds/contracts';
+import { wider } from '../src/lines.ts';
 import { DAY, NOW, act, ctx, fact, heard, kit, line, reason, world } from './cast.ts';
 
 /** The words for deeds and days are real, the lines are made up here. */
@@ -26,9 +27,14 @@ describe('from a fact to a line', () => {
   it('joins an answer and its reason, and says what the oath was', () => {
     const lines = [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', '{deed}. Where are they?')];
     const { text, said, why } = when([oath, refusal()], lines);
-    expect(text).toEqual(['Not the gate. You gave me your word that Cold Kitchen gets forty sacks. Where are they?']);
+    expect(text).toEqual(['Not the gate. You gave me your word that Cold Kitchen would get forty sacks. Where are they?']);
     expect(said[0]!.key).toMatch(/^answer\.refuses\.open#\w+\+because\.owed\.R3#\w+$/);
     expect(why).toEqual([undefined]);
+  });
+  it('lets one line hold both the answer and its reason', () => {
+    const lines = [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You swore.'), line('answer.refuses', 'You said that {word}. So no.', { reason: 'owed' })];
+    expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
+    expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
   it('gives no reason to somebody it is kept from', () => {
     const s = world(oath, refusal()), k = kit([...WORDS, line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You swore.')]), voice = make(k);
@@ -37,7 +43,7 @@ describe('from a fact to a line', () => {
     expect(voice.api.text(s.slices.voice.said[0]!, s)).toBe('Not the gate.');
   });
   it('makes a yes that means little sound like any other', () => {
-    const yes = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], [line(`answer.${does}.open`, 'It will be open.'), line('because.owed.R3', 'You swore.')]);
+    const yes = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], [line('answer.as-you-would.open', 'It will be open.'), line('because.owed.R3', 'You swore.')]);
     for (const does of ['as-you-would', 'says-yes-does-little']) {
       const { see, said } = yes(does);
       expect([see[0]!.text, see[0]!.because, said[0]!.because, Object.keys(said[0]!.slots)]).toEqual(['It will be open.', undefined, null, []]);
@@ -103,5 +109,25 @@ describe('text for others', () => {
     expect(text).toMatch(/four/);
     expect(api.text(said('blocked.no-rider', { slots: { n: 'four' } }), s)).toBe(text);
     expect(api.text(said('blocked.unwritten'), s)).toBe('(blocked.unwritten)');
+  });
+});
+
+describe('a caller that knows only ids', () => {
+  it('hands them over, and Voice makes names, he and his of them', () => {
+    const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));
+    expect(api.text({ at: NOW, who: null, key: 'door.debt-due', slots: { who: 'p:harl', at: 'l:cold-kitchen' }, fact: null, because: null }, s))
+      .toBe('He owes somebody at Cold Kitchen, and Harl has his cloak shut.');
+  });
+});
+
+describe('where a line is looked for when nobody has written one for this', () => {
+  it('goes from the place to the function to the kind, and keeps good and bad', () => {
+    expect(wider('because.owed.R4')).toEqual(['because.owed.R4', 'because.owed.R', 'because.owed']);
+    expect(wider('sentence.F5.bad')).toEqual(['sentence.F5.bad', 'sentence.F.bad', 'sentence.bad']);
+    expect(wider('answer.refuses.open')).toEqual(['answer.refuses.open', 'answer.refuses']);
+  });
+  it('ends at a line for any news, because news has to be told', () => {
+    expect(wider('tell.vow.broken')).toEqual(['tell.vow.broken', 'tell.vow', 'tell.any']);
+    expect(wider('tell.any')).toEqual(['tell.any']);
   });
 });
