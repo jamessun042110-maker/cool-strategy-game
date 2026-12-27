@@ -150,8 +150,9 @@ export function putGoal(g: Goal, r: Roles): Goal | null {
   return who === null || (g.what !== null && what === null) ? null : { ...g, who, what };
 }
 
-/** Finds names for all roles so that the conditions hold, or null. At most a few hundred looks: each role tries its first eight. */
-export function bind(kind: Pick<AffairKind, 'id' | 'who' | 'wish' | 'ways'>, me: PersonId, start: Roles, l: Look, dice: C['dice']): Roles | null {
+/** Finds names for all roles so that the conditions hold, or null. At most a few hundred looks: each role tries its first eight.
+ * `first`: what has just happened to whom, where and by whom. */
+export function bind(kind: Pick<AffairKind, 'id' | 'who' | 'wish' | 'ways'>, me: PersonId, start: Roles, l: Look, dice: C['dice'], first?: ReadonlySet<Ref>): Roles | null {
   const must = new Set(['p:$me', ...rolesOf([...kind.who, kind.wish])]);
   must.delete('j:$any');
   for (let grew = true; grew;) { grew = false; for (const x of [...must]) for (const y of LEANS[x] ?? []) if (!must.has(y)) { must.add(y); grew = true; } }
@@ -164,8 +165,10 @@ export function bind(kind: Pick<AffairKind, 'id' | 'who' | 'wish' | 'ways'>, me:
     const role = order[n];
     if (!role) return true;
     if (start[role]) return step(n + 1);
-    const found = [...new Set((FIND[role] as Find)(me, roles, l, kind).filter((x): x is Ref => !!x))].slice(0, 8);
-    const from = found.length > 1 && l.s ? dice.int(0, Math.min(2, found.length - 1), 'role', me, kind.id, role, String(month)) : 0;
+    const all = [...new Set((FIND[role] as Find)(me, roles, l, kind).filter((x): x is Ref => !!x))];
+    // Whoever and whatever is on their mind comes first.
+    const here = first ? all.filter((x) => first.has(x)) : [], found = [...here, ...all.filter((x) => !here.includes(x))].slice(0, 8);
+    const from = found.length > 1 && here.length === 0 ? dice.int(0, Math.min(2, found.length - 1), 'role', me, kind.id, role, String(month)) : 0;
     for (let i = 0; i < found.length; i++) {
       roles[role] = found[(i + from) % found.length] as Ref;
       if (step(n + 1)) return true;

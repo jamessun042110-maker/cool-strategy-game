@@ -103,3 +103,14 @@ export const sentence = (aim: Aim, about: Ref | null, at: PlaceId | null): Sente
   ({ aim, about, at, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] });
 export const act = (a: Partial<Act> & Pick<Act, 'by' | 'verb' | 'at'>): Act =>
   ({ to: [], venue: 'hall', before: [], about: null, say: null, give: [], want: [], until: null, ...a });
+
+/**
+ * Three days a year on which people come to a seat from everywhere: in spring, after harvest, and at midwinter when the accounts are read. Each
+ * realm has its own days, dealt once. Whoever has a way to go and something to ask keeps it for one of them.
+ */
+export const gatherings = (seat: PlaceId, year: number, dice: C['dice']): Minute[] =>
+  [dice.int(12, 45, 'gathering', seat, 'spring'), dice.int(188, 222, 'gathering', seat, 'harvest'), 315].map((d) => (year * 360 + d) * DAY);
+export function nextGathering(seat: PlaceId, after: Minute, dice: C['dice']): Minute {
+  const year = Math.floor(after / YEAR);
+  return [...gatherings(seat, year, dice), ...gatherings(seat, year + 1, dice)].find((x) => x >= after - DAY) as Minute;
+}

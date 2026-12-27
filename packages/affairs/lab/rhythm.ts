@@ -3,7 +3,7 @@
  * (docs/plan/time-and-trouble.md, section 11).   npm run rhythm -w @holds/affairs -- --worlds=20 --years=12
  */
 import { content } from '@holds/contracts/content';
-import type { FactId, Goal, PlaceId } from '@holds/contracts';
+import type { Demand, FactId, Goal, PersonId, PlaceId } from '@holds/contracts';
 import { make } from '../src/index.ts';
 import { act, base, DAY, sentence, whereIs, YEAR } from '../src/look.ts';
 import { Little } from './little.ts';
@@ -12,47 +12,56 @@ import { type Lived, print, table } from './measure.ts';
 export type AuthorName = 'waits' | 'goes' | 'sends' | 'fills';
 const word = (name: string, or: number) => Number(process.argv.find((x) => x.startsWith(`--${name}=`))?.split('=')[1] ?? or);
 
-export function live(seed: number, author: AuthorName, years: number, knobs: Record<string, number> = {}): { life: Lived; world: Little } {
+export function live(seed: number, author: AuthorName, years: number, knobs: Record<string, number> = {}): { life: Lived; world: Little; matters: Demand[] } {
   if (!make) throw new Error('No affairs.');
   const { system } = make({} as never), w = new Little(seed, system, { content, knobs });
   const me = w.leader, seat = 'l:3-2' as PlaceId, end = years * YEAR, watches: number[] = Array.from({ length: years }, () => 0);
-  const seen = new Set<string>(), felt: Lived['demands'] = [];
+  const seen = new Set<string>(), felt: Lived['demands'] = [], matters: Demand[] = [];
   while (w.now < end) {
     const { now } = w, mine = w.c.mine, home = w.home;
     for (const d of mine.demands) if (!seen.has(d.id) && w.c.ask.court.knows(me, d.id, w.s)) {
       seen.add(d.id);
       const f = w.s.facts[d.id];
+      matters.push(d);
       felt.push({ kind: d.from ? (d.from.split('.')[1] as string) : (f?.kind ?? '?'), hurts: d.hurts, deed: !['asked', 'vow.made', 'said', 'shown', 'war.called'].includes(f?.kind ?? ''), opens: now, closes: Math.max(now + 60, d.closes) });
     }
     const known = mine.demands.filter((d) => (d.state === 'open' || d.state === 'sent') && d.closes > now && w.c.ask.court.knows(me, d.id, w.s)).sort((a, b) => a.closes - b.closes);
     const y = Math.min(years - 1, Math.floor(now / YEAR));
-    const watch = () => { watches[y] = (watches[y] ?? 0) + 1; };
+    const one = (a: Parameters<typeof act>[0], until: number) => { watches[y] = (watches[y] ?? 0) + 1; w.play(act(a), until); };
+    /** Some get what they came for, some are refused, and some are put off. */
+    const settle = (d: Demand | undefined, who: PersonId, at: PlaceId, venue: 'hall' | 'letter') => {
+      const x = w.affair(d?.from ?? null), how = seen.size % 5;
+      w.play(act({ by: me, verb: how < 2 ? 'promise' : how < 4 ? 'refuse' : 'tell', to: [who], at, venue, about: d?.about ?? null }), now + 5);
+      if (x && how < 2 && d) w.grant(x.wish, d.id);
+    };
     if (mine.meeting) {
-      // Something is said to whoever came, and that is that.
-      const who = mine.meeting.who[0], d = mine.demands.find((x) => x.who === who);
-      if (who) w.play(act({ by: me, verb: (['tell', 'promise', 'refuse', 'offer'] as const)[seen.size % 4] ?? 'tell', to: [who], at: seat, venue: 'hall', about: d?.about ?? null }), now + 5, 'watch');
-      w.play(act({ by: me, verb: 'wait', at: seat }), now + 60, 'watch');
+      const who = mine.meeting.who[0];
+      if (who) settle(mine.demands.find((x) => x.who === who && x.closes > now - DAY), who, seat, 'hall');
+      w.play(act({ by: me, verb: 'wait', at: seat }), now + 60);
       continue;
     }
-    const next = known[0];
-    if (!home) { w.play(act({ by: me, verb: 'go', at: seat, venue: 'road' }), now + DAY, 'watch'); continue; }
+    if (!home) { w.play(act({ by: me, verb: 'go', at: seat, venue: 'road' }), now + DAY); continue; }
+    const next = known.find((d) => d.state === 'open');
     if (next && (author === 'goes' || author === 'fills')) {
-      const here = base(next.at) === seat && next.who && whereIs(next.who, w.s) === seat;
-      if (here && next.who) { watch(); w.play(act({ by: me, verb: 'see', to: [next.who], at: seat, venue: 'hall' }), now + 240, 'watch'); continue; }
-      const way = base(next.at) === seat ? null : w.c.ask.land.travel(seat, base(next.at), 'rider', now, w.s);
-      if (way && way.minutes < Math.min(3 * DAY, next.closes - now)) { watch(); w.play(act({ by: me, verb: 'go', at: base(next.at), venue: 'road' }), now + way.minutes, 'watch'); continue; }
-      if (next.who) { watch(); w.play(act({ by: me, verb: 'tell', to: [next.who], at: seat, venue: 'letter', about: next.about }), now, 'watch'); next.state = 'sent'; }
+      const here = base(next.at) === seat;
+      if (here && next.who && whereIs(next.who, w.s) === seat) { one({ by: me, verb: 'see', to: [next.who], at: seat, venue: 'hall' }, now + 240); continue; }
+      const way = here ? null : w.c.ask.land.travel(seat, base(next.at), 'rider', now, w.s);
+      if (way && way.minutes < Math.min(3 * DAY, next.closes - now)) { one({ by: me, verb: 'go', at: base(next.at), venue: 'road' }, now + way.minutes); if (next.who) settle(next, next.who, base(next.at), 'hall'); continue; }
+      if (next.who) { one({ by: me, verb: 'wait', at: seat }, now + 1); settle(next, next.who, seat, 'letter'); }
+      if (next.state === 'open') next.state = 'sent';
+      continue;
     }
-    if (next && author === 'sends' && next.nearest && next.state === 'open') {
-      watch();
-      w.play(act({ by: me, verb: 'order', to: [next.nearest], at: seat, venue: 'table', about: next.about, say: sentence('settle', next.about, base(next.at)) }), now, 'watch');
+    if (next && author === 'sends' && next.nearest) {
+      one({ by: me, verb: 'order', to: [next.nearest], at: seat, venue: 'table', about: next.about, say: sentence('settle', next.about, base(next.at)) }, now);
+      const x = w.affair(next.from);
+      if (x && seen.size % 5 < 2) w.grant(x.wish, next.id);
       next.state = 'sent';
+      continue;
     }
-    const soon = known.length > 0 && (known[0]?.closes ?? 0) < now + 3 * DAY && known.length > 1;
-    if (author === 'fills' && Math.floor(now / DAY) % 7 === 0) { watch(); w.play(act({ by: me, verb: 'see', to: ['p:steward-0'], at: seat, venue: 'table' }), now + 240, 'watch'); w.play(act({ by: me, verb: 'wait', at: seat }), now + 1, 'watch'); }
-    if (soon && author !== 'waits') { watch(); w.play(act({ by: me, verb: 'wait', at: seat }), now + 240, 'watch'); } else w.play(act({ by: me, verb: 'wait', at: seat }), Math.min(end, now + 7 * DAY), 'run');
+    if (author === 'fills' && Math.floor(now / DAY) % 7 === 0) { one({ by: me, verb: 'see', to: ['p:steward-0'], at: seat, venue: 'table' }, now + 240); w.play(act({ by: me, verb: 'wait', at: seat }), now + 1); }
+    if (w.gear() === 'watch' && author !== 'waits') one({ by: me, verb: 'wait', at: seat }, now + 240); else w.play(act({ by: me, verb: 'wait', at: seat }), Math.min(end, now + 7 * DAY));
   }
-  return { life: { years, demands: felt, stops: w.stops, watches }, world: w };
+  return { life: { years, demands: felt, stops: w.stops, watches }, world: w, matters };
 }
 export const goalOf = (g: Goal): string => `${g.who} ${g.that} ${g.what}`;
 export type { FactId };

@@ -1,10 +1,11 @@
 /** Tempo: what people are up to, what reaches the leader, and when (docs/plan/time-and-trouble.md). */
-import type { Act, AnswersAim, Due, Fact, FactId, Heard, Json, Make, Outcome, PersonId, Slices, System } from '@holds/contracts';
+import type { Act, AnswersAim, Due, Fact, FactId, FactKind, Heard, Json, Make, Outcome, PersonId, Ref, Slices, System } from '@holds/contracts';
+import { isHostile } from './act.ts';
 import { birth, seasonOf, theirDay } from './birth.ts';
-import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isOpen, touches, went } from './demand.ts';
+import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isOpen, theirs, touches, went } from './demand.ts';
 import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
-import { base, type C, DAY, day, isPerson, isPlace } from './look.ts';
+import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
 import { due, fact, type Out, out } from './out.ts';
 import { shape } from './shape.ts';
@@ -23,6 +24,8 @@ function morning(c: C, o: Out): void {
   for (const me of (Object.keys(c.s.slices.mind.cards) as PersonId[]).sort()) if (theirDay(me, today, c)) birth(me, c, o);
   if (today % 30 === 0) loosen(c, o);
   rhythm(c, o);
+  // Whoever lives here sees for themselves how many people stand at the door.
+  for (const a of Object.values(c.mine.open)) if (a.patientUntil && now >= a.notBefore) take(a, c, o);
   forget(c); fall(c); handOver(c, o); assign(c); again(c, o);
 }
 /** The one place that may move a step. It sees dates and what they would touch, nothing else. */
@@ -54,6 +57,32 @@ function hurt(me: PersonId, f: Fact, c: C): boolean {
     || (f.kind === 'order.given' && f.act?.by === boss(c) && f.act.want.some((g) => isPlace(g.what) && c.s.slices.land.places[base(g.what)]?.holder === me));
 }
 
+const DEEDS: readonly FactKind[] = [
+  'raid.done', 'place.burned', 'person.taken', 'person.died', 'post.taken', 'post.given', 'place.left', 'place.joined', 'stock.drawn', 'order.done', 'order.bent', 'vow.broken', 'fire', 'store.short', 'war.called',
+  'person.married', 'judged', 'named', 'came', 'unattended', 'quarrel', 'siege.set', 'tie.ending', 'field.lost', 'field.won', 'ruler.named', 'league.made',
+];
+/**
+ * One thing happens, and several people want something because of it. Whoever was hurt does not wait for their own day of the month. Whoever only
+ * hears of it may begin something in which whoever did it, or where it was done, has a part. This, and no timer, is what crowds demands together.
+ */
+function stir(me: PersonId, f: Fact, c: C, o: Out): void {
+  if (!DEEDS.includes(f.kind) || !c.s.slices.mind.cards[me] || f.by === me || (f.kind === 'came' && !isHostile(f.act))) return;
+  const sore = hurt(me, f, c), near = (f.act !== null && touches(f.act, c) !== null) || theirs(f.where, c) || f.who.some((x) => theirs(x, c));
+  if (!sore && !near) return;
+  if (!c.dice.chance(c.tune(sore ? 'affairs.soon' : 'affairs.stirred') * 10, 'soon', me, f.id) || (sore && hurry(me, f, c, o))) return;
+  const power = f.by && powerOf(f.by, { s: c.s, ask: c.ask }), parties = new Set<Ref>([f.by, f.where && base(f.where), f.act?.about, power, ...f.who].filter((x): x is Ref => !!x && x !== me));
+  birth(me, c, o, { since: f.id, soon: true, parties, ...(sore ? {} : { heard: true as const }) });
+}
+/** Somebody who has had enough: what they were preparing against the same person, or for the same thing, they do now. */
+function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
+  const { now } = c.s.slices.time, hit = [f.by, f.where && base(f.where), f.act?.about, f.act?.by].filter((x) => x && x !== me);
+  const a = Object.values(c.mine.open).find((x) => carrier(x) === me && !begun(x) && x.kind !== 'undertaking' && Object.values(x.roles ?? {}).some((r) => r && r !== me && hit.includes(r)));
+  if (!a) return false;
+  if (!a.next) plan(a, c, o, { soon: true });
+  else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, f.id) * DAY; set(a, c, o); }
+  return true;
+}
+
 function heard(f: Fact, c: C, o: Out): void {
   const leader = boss(c);
   breath(f, c, o);
@@ -83,7 +112,7 @@ function told(who: PersonId, h: Heard, c: C, o: Out): void {
   arrives(who, h, c, o);
   if (who === boss(c)) { dates(h, c); return; }
   for (const a of Object.values(c.mine.open)) if (a.patientUntil && carrier(a) === who && !begun(a) && a.needs.some((g) => isPerson(g.who) && isBusyNews(f, g.who))) take(a, c, o);
-  if (hurt(who, f, c) && c.dice.chance(c.tune('affairs.soon') * 10, 'soon', who, f.id)) birth(who, c, o, { since: f.id, soon: true });
+  stir(who, f, c, o);
 }
 
 type Data = { [key: string]: Json };

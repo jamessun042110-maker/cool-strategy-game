@@ -3,7 +3,7 @@ import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } fro
 import { isHostile, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, DAY, isPerson, isPlace, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, DAY, isPerson, isPlace, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
 import { ways as undertaken } from './undertaking.ts';
@@ -54,17 +54,20 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   const { now } = c.s.slices.time, by = carrier(a), life = c.s.slices.mind.cards[by];
   a.next = null; a.needs = []; a.moved = now;
   delete a.way; delete a.signed; delete a.patientUntil; delete a.shifted;
-  const open: { act: Act; way: Try; n: number; patient: boolean }[] = [];
+  const open: { act: Act; way: Try; n: number; patient: boolean; failed: number }[] = [];
   let spent = 0;
   const all = waysOf(a, c);
   for (const [n, way] of all.entries()) {
-    if (failures(a, way, c) >= 2) { spent++; continue; }
+    const failed = failures(a, way, c);
+    if (failed >= c.tune('affairs.tries')) { spent++; continue; }
     const patient = way.needs.some(needsAway);
     if (!way.needs.every((g) => holds(g, a, c) || needsAway(g))) continue;
     const act = toAct(a, way, by, c);
-    if (act && !(life && crosses(life.line, act, c))) open.push({ act, way, n, patient });
+    if (act && !(life && crosses(life.line, act, c))) open.push({ act, way, n, patient, failed });
   }
   if (all.length > 0 && spent === all.length) { giveUp(a, c, o); return; }
+  // What has not been tried yet comes first, otherwise the order of the file.
+  open.sort((x, y) => x.failed - y.failed || x.n - y.n);
   const own = open.length > 0 ? c.ask.mind.own(by, c.s, open.map((x) => x.act)) : null;
   const drawn = own && (open.find((x) => x.act === own.does) ?? open.find((x) => sameAct(x.act, own.does)));
   if (!drawn) { due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); return; }
@@ -75,6 +78,12 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   a.next = drawn.act; a.way = drawn.n; a.signs = [drawn.way.sign];
   a.needs = drawn.way.needs.map((g) => putGoal(g, (a.roles ?? {}) as Roles)).filter((g): g is Goal => g !== null);
   a.notBefore = now + wait * DAY + c.dice.int(0, 8, 'hour', ...key) * 60;
+  const seat = how.soon || a.next.verb === 'go' || a.next.venue === 'letter' ? null : seatOf(a.next.to[0] as PersonId, c.s);
+  if (seat && whereIs(by, c.s) !== base(seat)) {
+    const all = nextGathering(seat, a.notBefore, c.dice);
+    // A day or two late is no shame, and nobody travels at midnight.
+    if (all - a.notBefore <= c.tune('affairs.gathers') * DAY) a.notBefore = Math.max(a.notBefore, all - DAY) + c.dice.int(0, 30, 'comes', ...key) * 60;
+  }
   // In the deal nobody waits for a better day: everybody knows that the leader has just arrived.
   if (drawn.patient && how.dealt === undefined) a.patientUntil = a.notBefore + c.tune('affairs.patience') * DAY;
   if (how.dealt === undefined) set(a, c, o);
@@ -138,11 +147,11 @@ export const isBusyNews = (f: Fact, who: PersonId): boolean =>
 
 /** What became of a step: `done` if it was carried out, `no` if it was refused, could not be done or was left unanswered. */
 export function result(a: Affair, how: 'done' | 'no' | 'wait', f: Fact | null, c: C, o: Out): void {
-  // One fact for each attempt, the first that shows it: two of them, and the way is closed to them.
+  // One fact for each attempt, the first that shows it: after `affairs.tries` of them the way is closed.
   if (f?.act && !a.tried.some((id) => { const x = c.s.facts[id]; return !!x && x.at >= a.moved && sameAct(x.act, f.act); })) a.tried.push(f.id);
   if (how === 'wait' || check(a, c, o)) return;
   a.next = null; a.moved = c.s.slices.time.now;
-  due(o, a.moved + c.dice.int(2, 10, 'rest', a.id, String(a.moved)) * DAY, 'affair.think', { id: a.id, at: a.moved });
+  due(o, a.moved + c.dice.int(c.tune('affairs.rest-least'), c.tune('affairs.rest-most'), 'rest', a.id, String(a.moved)) * DAY, 'affair.think', { id: a.id, at: a.moved });
 }
 
 /** Whether it has ended: the wish is so, or it cannot be so any more. Looked at every morning. */

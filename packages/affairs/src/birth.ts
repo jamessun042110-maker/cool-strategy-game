@@ -65,7 +65,7 @@ export function theirDay(me: PersonId, today: number, c: C): boolean {
   return today % often === c.dice.int(0, often - 1, 'own-day', me);
 }
 
-export interface How { /** What has just happened to them. */ since?: FactId; soon?: boolean; /** Only what serves this wish. */ only?: Goal; /** Dealt before the game began: nobody waits for anything yet. */ dealt?: number }
+export interface How { /** What has just happened. */ since?: FactId; soon?: boolean; /** Who, where and what was part of that. */ parties?: ReadonlySet<Ref>; /** They were not hurt themselves, so they begin only what one of the parties is part of. */ heard?: true; /** Only what serves this wish. */ only?: Goal; /** Dealt before the game began: nobody waits for anything yet. */ dealt?: number }
 /** Looks through the forty kinds for this person and begins at most one affair. */
 export function birth(me: PersonId, c: C, o: Out, how: How = {}): Affair | null {
   const { now } = c.s.slices.time;
@@ -74,6 +74,8 @@ export function birth(me: PersonId, c: C, o: Out, how: How = {}): Affair | null 
   if (all.length >= c.tune('affairs.most') || !room(me, c)) return null;
   const count = new Map<string, number>();
   for (const a of all) count.set(a.kind, (count.get(a.kind) ?? 0) + 1);
+  /** The same trouble in one house after the other tires. Each time it was seen within a year makes it rarer. */
+  const seen = (kind: string) => (count.get(kind) ?? 0) + (c.mine.ended ?? []).filter((e) => e.kind === kind && e.at > now - YEAR).length;
   const look: Look = { s: c.s, ask: c.ask, since: now - YEAR, memo: new Map() };
   const found: { kind: AffairKind; roles: Roles; wish: Goal; odds: number }[] = [];
   const season = seasonOf(now), by = how.since ? c.s.facts[how.since]?.by : null;
@@ -82,10 +84,11 @@ export function birth(me: PersonId, c: C, o: Out, how: How = {}): Affair | null 
     if (kind.season && !kind.season.includes(season)) continue;
     if ((count.get(kind.id) ?? 0) >= c.tune('affairs.of-one-kind')) continue;
     if (c.mine.ended?.some((e) => e.kind === kind.id && e.of === me && e.at > now - YEAR) || all.some((a) => a.kind === kind.id && a.of === me)) continue;
-    const roles = bind(kind, me, start, look, c.dice);
+    const roles = bind(kind, me, start, look, c.dice, how.parties);
     const wish = roles && putGoal(kind.wish, roles);
     if (!roles || !wish || isTrue(wish, { ...look, since: now }) || (how.only && !alike(wish, how.only))) continue;
-    const odds = scoreOf(wish, me, roles, c) * kind.weight;
+    if (how.heard && !Object.entries(roles).some(([role, x]) => x && x !== me && role !== 'w:$mine' && role !== 'p:$leader' && role !== 'l:$seat' && how.parties?.has(x))) continue;
+    const odds = Math.floor((scoreOf(wish, me, roles, c) * kind.weight * 12) / (1 + seen(kind.id)));
     if (odds > 0) found.push({ kind, roles, wish, odds });
   }
   let left = found.length > 0 ? c.dice.int(0, found.reduce((n, x) => n + x.odds, 0) - 1, 'begins', me, String(now), String(how.dealt ?? 0)) : 0;

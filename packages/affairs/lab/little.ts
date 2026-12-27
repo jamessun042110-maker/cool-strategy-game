@@ -135,8 +135,8 @@ export class Little {
     const ask = {
       mind: {
         own: (_w: PersonId, _s: State, could?: Act[]) => (could && could.length > 0 ? { does: could[d.int(0, 3, 'own', String(s.slices.time.now), could[0]?.by ?? '') % could.length] as Act, because: [{ kind: 'want', weight: 1, fact: null, fn: null, line: 'x' }] } : null),
-        wake: (door: PersonId, h: Heard) => ({ wake: d.chance(600, 'wake', h.fact), tellBy: s.slices.time.now + d.pick([7, 10, 21, 30], 'tell', door) * DAY, because: [{ kind: 'door', weight: 1, fact: h.fact, fn: null, line: 'x' }] }),
-        when: (_w: PersonId, due: number) => ({ says: due, because: [] }), charge: () => [], contact: () => 0, pace: () => 100,
+        wake: (door: PersonId, h: Heard) => ({ wake: d.chance(700, 'wake', h.fact), tellBy: s.slices.time.now + d.pick([7, 10, 15, 21], 'tell', door) * DAY, because: [{ kind: 'door', weight: 1, fact: h.fact, fn: null, line: 'x' }] }),
+        when: (_w: PersonId, due: number) => ({ says: due, because: [] }), charge: (a: Act) => this.charge(a), contact: () => 0, pace: () => 100,
         manner: (who: PersonId) => ({ letter: d.pick(letters, 'letter', who) }), decide: () => ({ does: 'stalls' }),
       },
       land: {
@@ -146,7 +146,7 @@ export class Little {
       court: {
         knows: (who: PersonId, id: FactId) => this.ear.get(who)?.get(id) ?? (s.facts[id]?.seenBy.includes(who) ? { fact: id, as: null, from: null, at: 0, how: 'saw' } : null),
         under: (roof: PlaceId) => { const seen: PersonId[] = []; for (const [p, x] of Object.entries(s.slices.court.people)) if (x.dead === null && base(x.home) === base(roof)) seen.push(p as PersonId); return seen.sort((a, b) => (a === 'p:lamp' ? -1 : b === 'p:lamp' ? 1 : byId(a, b))); },
-        post: (who: PersonId) => Object.values(s.slices.court.posts).filter((j) => j.who === who), face: () => ({}),
+        post: (who: PersonId) => { const own: Post[] = [], all = s.slices.court.posts; for (const id in all) if (all[id as Post['id']]?.who === who) own.push(all[id as Post['id']] as Post); return own; }, face: () => ({}),
       },
       war: {}, voice: {},
     } as unknown as Services;
@@ -173,6 +173,11 @@ export class Little {
     this.s.facts[id] = f; this.todo.push(f);
     for (const ref of new Set([f.by, f.where && base(f.where), ...f.who, ...(f.act?.to ?? []), f.act?.about].filter((x): x is Ref => !!x && 'plw'.includes(x.slice(0, 1))))) (this.s.about[ref] ??= []).push(id);
     this.count.set(kind, (this.count.get(kind) ?? 0) + 1);
+    for (const x of f.charges) if (x.harm && f.by && kind !== 'person.died' && kind !== 'unattended') for (const who of x.on) {
+      const all = (this.s.slices.mind.stances[who] ??= []), one = all.find((y) => y.about === f.by) ?? all[all.push({ about: f.by, sentence: { line: 'x', from: [] }, owes: [], injuries: [], seenDoneToOthers: [], picture: {} as never, pleased: {} }) - 1];
+      one?.injuries.push({ fact: id, repairedBy: null });
+      if (one && one.injuries.length > 3) one.injuries.shift();
+    }
     return id;
   }
   private keep(x: Outcome<'affairs'>): void {
@@ -219,12 +224,29 @@ export class Little {
     for (const p of [land?.holder, land?.answersTo ? powers[land.answersTo]?.head : null, ...f.who, ...(f.act?.to ?? [])]) if (p) to.add(p);
     if (f.kind === 'set-out' || f.kind === 'war.called') for (const p of Object.values(places)) if (p.holder) to.add(p.holder);
     for (const p of [...to]) if (p === this.leader) { to.delete(p); if (this.home) to.add('p:lamp'); else to.add('p:lamp'); }
+    // A yard hears everything, and so does the next village.
+    if (['raid.done', 'fire', 'person.died', 'place.left', 'store.short', 'person.married', 'place.burned', 'order.done', 'came', 'stock.drawn', 'post.given'].includes(f.kind) && (this.touching(f) || land?.answersTo === 'w:0')) {
+      for (const p of this.present(seat)) to.add(p);
+      if (f.kind !== 'came') for (const x of near(here, 3, this.s, this.close)) { const p = places[x]?.holder; if (p) to.add(p); }
+    }
     for (const p of to) {
+      if (p === this.leader) continue;
       const there = p === 'p:lamp' ? seat : whereIs(p, this.s), way = there ? this.c.ask.land.travel(here, there, 'rider', this.now, this.s) : null;
       if (way) this.at(this.now + way.minutes, 1, () => { this.tell(p, f.id, f.by); this.settle(); });
     }
   }
+  private readonly close = new Map<string, PlaceId[]>();
+  private touching(f: Fact): boolean { return !!f.act && (f.act.to.includes(this.leader) || (f.act.about !== null && this.s.slices.land.places[f.act.about as PlaceId]?.answersTo === 'w:0')); }
   get home(): boolean { const b = this.s.slices.time.bodies[this.leader]; return b?.at === 'l:3-2'; }
+
+  /** Whom a deed takes something from: whoever holds the place, has the thing, or answers for the person. A few lines of the table in people.md. */
+  charge(a: Act): Fact['charges'] {
+    const s = this.s.slices, aim = a.say?.aim ?? '', at = s.land.places[base(a.at)], about = a.about;
+    const on = ['take', 'raid', 'burn', 'collect', 'hold', 'chase'].includes(aim) ? [at?.holder] : aim === 'bring' && about?.startsWith('p:') ? [at?.holder, about as PersonId] : aim === 'govern' && about?.startsWith('j:') ? [s.court.posts[about as `j:${string}`]?.who]
+      : ['refuse', 'threaten', 'name'].includes(a.verb) ? a.to : [];
+    const hit = on.filter((x): x is PersonId => !!x && x !== a.by);
+    return hit.length > 0 ? [{ fn: 'F', size: 2, sign: -1, mode: 'pressed', on: hit, harm: true }] : [];
+  }
 
   // -------------------------------------------------------------- acts
   private present(at: PlaceId): PersonId[] {
@@ -260,10 +282,10 @@ export class Little {
       if (ok && say.aim === 'take' && place && base(place.id) === place.id && !place.id.endsWith('3-2')) { place.holder = a.by; }
       if (say.aim === 'raid') this.fact('raid.done', { by: a.by, where: here, act: a, data: { of: null, took: { grain: 40 } } as never, cause, seenBy: seen });
       if (say.aim === 'collect' && here) this.fact('stock.drawn', { by: a.by, where: here, act: a, data: { from: here, stock: 'grain', n: 40, to: null } as never, cause, seenBy: seen });
-      this.fact(ok ? 'order.done' : 'order.bent', { by: a.by, where: here, act: a, data: { aim: say.aim } as never, cause, seenBy: seen });
+      this.fact(ok ? 'order.done' : 'order.bent', { by: a.by, where: here, act: a, data: { aim: say.aim } as never, charges: this.charge(a), cause, seenBy: seen });
       return;
     }
-    const kind = SAYS[a.verb] ?? 'said', id = this.fact(kind, { by: a.by, where: here ?? base(a.at), who: a.to, act: a, data: (kind === 'vow.made' ? { vow: 'v:x' } : null) as never, cause, seenBy: a.to.includes(this.leader) && this.c.mine.meeting?.who.includes(a.by) ? [...seen, this.leader] : seen });
+    const kind = SAYS[a.verb] ?? 'said', id = this.fact(kind, { by: a.by, where: here ?? base(a.at), who: a.to, act: a, data: (kind === 'vow.made' ? { vow: 'v:x' } : null) as never, charges: this.charge(a), cause, seenBy: a.to.includes(this.leader) && this.c.mine.meeting?.who.includes(a.by) ? [...seen, this.leader] : seen });
     for (const x of a.to) {
       if (x === this.leader) { if (!here) this.tell('p:lamp', id, a.by); continue; }
       if (a.by === this.leader && !here) this.tell(x, id, a.by);
@@ -291,13 +313,11 @@ export class Little {
     const { places } = this.s.slices.land, t = String(Math.floor(this.now / DAY));
     this.at(this.now + DAY, 3, () => this.sky());
     if (this.d.chance(25, 'sky', t)) {
-      const p = this.d.pick(Object.values(places), 'where', t), kind = this.d.pick(['raid.done', 'store.short', 'fire', 'place.left', 'quarrel'] as const, 'what', t), lord = p.answersTo ? this.s.slices.rivals.powers[p.answersTo]?.head : null;
+      const p = this.d.pick(Object.values(places), 'where', t), kind = this.d.pick(['raid.done', 'store.short', 'fire', 'place.left', 'quarrel'] as const, 'what', t);
       const by = kind === 'raid.done' ? this.d.pick(Object.values(this.s.slices.rivals.powers).filter((w) => w.id !== p.answersTo), 'raider', t).head : null;
       const data = kind === 'raid.done' ? { of: null, took: { grain: 60 } } : kind === 'store.short' ? { sacks: 100 } : kind === 'place.left' ? { from: p.answersTo, to: null } : null;
       const on = p.holder ? [p.holder] : [];
-      const id = this.fact(kind, { by, where: p.id, who: on, data: data as never, charges: [{ fn: 'F', size: 2, sign: -1, mode: 'pressed', on, harm: true }], seenBy: [...on, ...this.present(p.id)] });
-      if (by && p.holder) (this.s.slices.mind.stances[p.holder] ??= []).push({ about: by, sentence: { line: 'x', from: [] }, owes: [], injuries: [{ fact: id, repairedBy: null }], seenDoneToOthers: [], picture: {} as never, pleased: {} });
-      void lord;
+      this.fact(kind, { by, where: p.id, who: on, data: data as never, charges: [{ fn: 'F', size: 2, sign: -1, mode: 'pressed', on, harm: true }], seenBy: [...on, ...this.present(p.id)] });
     }
     if (this.d.chance(12, 'death', t)) this.dies(this.d.pick((Object.keys(this.s.slices.mind.cards) as PersonId[]).filter((x) => this.s.slices.court.people[x]?.dead === null), 'dies', t));
     this.settle();
@@ -314,22 +334,29 @@ export class Little {
   }
 
   // -------------------------------------------------------------- the leader
+  private mark(): void { const g = this.gear(); this.s.slices.time.gear = g; this.gearRun = g === 'run'; }
   /** One act, and the clock runs until something needs the leader or the time is over. */
-  play(a: Act, until: Minute, gear: 'run' | 'watch'): void {
+  play(a: Act, until: Minute): void {
     const b = this.s.slices.time.bodies[this.leader];
     if (!b || this.s.slices.court.people[this.leader]?.dead !== null) return;
-    this.woke = false; this.gearRun = gear === 'run'; this.s.slices.time.gear = gear;
+    this.woke = false; this.mark();
     if (a.verb === 'wait') { if (this.c.mine.meeting) { this.keep(this.sys.due({ at: this.now, to: 'affairs', what: 'door.close', data: null }, this.c)); } b.doing = { act: a, began: this.now, ends: until }; }
     else { if (a.verb === 'see') { b.doing = { act: a, began: this.now, ends: until }; } this.begin(a); this.settle(); }
     const goes = a.verb === 'go';
     while (!this.woke && (this.now < until || (goes && b.doing))) {
       const next = this.queue[0];
       if (!next || (!goes && next.at > until)) { this.s.slices.time.now = until; break; }
-      const item = this.pop(); this.s.slices.time.now = item.at; item.run(); this.settle();
+      const item = this.pop(); this.s.slices.time.now = item.at; this.mark(); item.run(); this.settle();
       if (this.c.mine.meeting && a.verb === 'wait') break;
     }
     if (b.doing && !goes) b.doing = null;
     this.gearRun = false;
+  }
+  /** Section 4, as far as this country knows it: two dates close together, somebody known to be at the door, or something that has just come. */
+  gear(): 'run' | 'watch' {
+    const open = this.c.mine.demands.filter((x) => (x.state === 'open' || x.state === 'sent') && x.closes > this.now && this.ear.get(this.leader)?.has(x.id)).map((x) => x.closes).sort((a, b) => a - b);
+    const near = open.some((at, i) => at - this.now <= 3 * DAY && (open[i + 1] ?? 1e12) - at <= 3 * DAY);
+    return near || this.c.mine.waiting.some((x) => this.ear.get(this.leader)?.has(x.about as FactId)) ? 'watch' : 'run';
   }
   affair(id: string | null): Affair | undefined { return id ? this.c.mine.open[id as `a:${string}`] : undefined; }
 }
