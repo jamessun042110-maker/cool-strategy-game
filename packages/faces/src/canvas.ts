@@ -3,6 +3,7 @@ import { draw, felt } from '@holds/cloth';
 import type { Face, Venue } from '@holds/contracts';
 import { portrait, type Portrait } from './portrait.ts';
 import { chance } from './sew.ts';
+import { stool } from './things.ts';
 
 export interface How {
   /** CSS pixels. */
@@ -50,10 +51,10 @@ function later(key: string, make: () => Sheet, done: (s: Sheet) => void, soon: b
   if (!running) { running = true; setTimeout(next, 0); }
 }
 
-function sewn(face: Face, o: Portrait, ratio: number, unknown: boolean): Sheet {
+function sewn(face: Face | null, o: Portrait, ratio: number, unknown: boolean): Sheet {
   const s = new OffscreenCanvas(Math.max(1, Math.round(o.w * ratio)), Math.max(1, Math.round(o.h * ratio))), g = s.getContext('2d')!;
   g.scale(ratio, ratio);
-  const work = portrait(face, o);
+  const work = face ? portrait(face, o) : stool(o.w, o.h);
   for (const f of work.felt) felt(g, f.outline, unknown ? work.shape : f.colour);
   if (!unknown) draw(g, work.stitches);
   return s;
@@ -75,7 +76,7 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
       if (key === now) return;
       now = key;
       rest();
-      const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => (face ? sewn(face, { w, h, venue, look, ...more }, ratio, unknown) : new OffscreenCanvas(Math.round(w * ratio), Math.round(h * ratio)))];
+      const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => sewn(face, { w, h, venue, look, ...more }, ratio, unknown)];
       const [first, make] = picture({}), mine = beat = beat + 1, current = (): boolean => open && mine === beat;
       const alive = (s: Sheet): void => {
         if (!face || !b || still || unknown || b.pose === 'eyes-shut' || b.pose === 'face-in-hands') return;
