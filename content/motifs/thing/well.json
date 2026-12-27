@@ -1,0 +1,13 @@
+{
+  "id": "thing.well",
+  "strokes": [
+    {"path": "M180 600C393 600 607 600 820 600C813 700 807 800 800 900C600 900 400 900 200 900C193 800 187 700 180 600Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M180 600C393 600 607 600 820 600C813 700 807 800 800 900C600 900 400 900 200 900C193 800 187 700 180 600Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M240 600L240 170M760 600L760 170M200 180L800 180", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M500 190L500 470", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M430 450L570 450L550 560L450 560Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M430 450L570 450L550 560L450 560Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M210 740L790 740", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [800, 1000]}
+}

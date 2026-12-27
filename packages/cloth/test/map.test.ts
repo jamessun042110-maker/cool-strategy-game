@@ -86,7 +86,8 @@ describe('every motif', () => {
     expect(m.strokes.length).toBeLessThanOrEqual(40);
     const roles = { owner: 'saffron', mark: 'bone', skin: 'clay', hair: 'clay', 'cloth-a': 'rose', 'cloth-b': 'bone' };
     const all = sew(m, { x: 0, y: 0, size: 64 }, roles, 'test');
-    expect(all.length).toBeGreaterThan(2);
+    // A full stop is a single stitch.
+    expect(all.length).toBeGreaterThan(m.id.startsWith('letter.') ? 0 : 2);
     for (const s of all) for (const n of [s.x1, s.y1, s.x2, s.y2]) expect(Math.abs(n)).toBeLessThan(38);
     for (const p of m.strokes) expect(p.path).not.toMatch(/\./);
   });

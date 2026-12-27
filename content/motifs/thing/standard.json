@@ -1,0 +1,10 @@
+{
+  "id": "thing.standard",
+  "strokes": [
+    {"path": "M290 40L340 40L340 940L290 940Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M290 40L340 40L340 940L290 940Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M340 80L760 80L670 200L760 320L340 320Z", "stitch": "satin", "thread": "owner", "angle": 0},
+    {"path": "M340 80L760 80L670 200L760 320L340 320Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1300, 1000]}
+}

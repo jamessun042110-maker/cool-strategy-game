@@ -1,0 +1,9 @@
+{
+  "id": "margin.stool",
+  "strokes": [
+    {"path": "M150 320L850 320L870 430L130 430Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M150 320L850 320L870 430L130 430Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M250 440L190 900M750 440L810 900M500 440L500 860", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920]}
+}
