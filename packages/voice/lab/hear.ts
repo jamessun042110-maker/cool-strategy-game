@@ -50,7 +50,7 @@ export const DAYS: [string, (type: string) => Fact, boolean?][] = [
   ['You ask for the gate. No: they saw Hesk judged for it.', answers('refuses', ['others-punished', 'f:other'])],
   ['They bring news: Cold Kitchen has gone over to Long Table.', news('place.left', { where: 'l:cold-kitchen', data: { from: 'w:you', to: 'w:long-table' } }), true],
   ['They bring news: Hesk has died.', news('person.died', { who: ['p:hesk'], where: 'l:cold-kitchen', data: { of: 'illness' } }), true],
-  ['They bring news: your word to Harl is broken.', () => ({ ...broken, id: 'f:now' }) as Fact, true],
+  ['They bring news: your word to Luzeme is broken.', () => ({ ...broken, id: 'f:now', act: act('p:you', 'swear', { to: ['p:luzeme'], give: [COLD] }) }) as Fact, true],
   ['They bring news: nineteen households have starved.', news('starved', { where: 'l:cold-kitchen', data: { households: 19 } }), true],
   ['They come back. It is done.', () => fact('f:now', 'order.done', 'p:harl', { act: order('open', 'l:eel-weir/gate'), data: { aim: 'open' } })],
   ['They come back. It is done otherwise. You ask why: your order left it open.', (t) => fact('f:now', 'order.bent', 'p:harl', { act: order('open', 'l:eel-weir/gate'), data: { aim: 'open' }, because: [because('order', t)] })],

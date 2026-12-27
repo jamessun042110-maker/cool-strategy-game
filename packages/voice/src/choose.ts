@@ -13,6 +13,8 @@ export interface Speaks {
   /** The act or the kind of fact behind it. */
   did: string[];
   slots: Slots;
+  /** Whom the speaker has, as `sibling.m`. A line about a brother is not for somebody whose brother the player may know. */
+  kin: readonly string[];
 }
 export interface Memory { used: ReadonlySet<string>; opens: readonly string[] }
 
@@ -34,7 +36,7 @@ function score(m: Member, x: Speaks, asks: boolean): Int | null {
     [when.people !== undefined, when.people === x.people, WORTH.people],
     [when.did !== undefined, when.did !== undefined && x.did.includes(when.did), WORTH.did],
   ];
-  if (has.some(([asked, holds]) => asked && !holds) || m.line.slots.some((slot) => !(slot in x.slots))) return null;
+  if (has.some(([asked, holds]) => asked && !holds) || m.line.slots.some((slot) => !(slot in x.slots)) || m.mine.some((k) => x.kin.includes(k))) return null;
   let sum = has.reduce((all, [asked, , worth]) => all + (asked ? worth : 0), 0);
   if (manner) {
     const words = length(m, x.slots), [low, high] = manner.speaks.words;
