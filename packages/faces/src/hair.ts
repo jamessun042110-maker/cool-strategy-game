@@ -38,7 +38,7 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
   const line = (a: number): number => {
     const d = Math.abs(a) * deg, [mid, corner, temple] = st.line;
     // Nobody's hair begins in one clean line.
-    const rough = 1.5 * Math.sin(a * 31 + phase) + 1.1 * Math.sin(a * 53 + phase2);
+    const rough = 0.8 * Math.sin(a * 37 + phase) + 0.7 * Math.sin(a * 71 + phase2) + 0.6 * Math.sin(a * 13 - phase);
     if (d < 32) return mix(mid, corner, step(0, 32, d)) + st.peak * bell(d / 9) + rough;
     if (d < 62) return mix(corner, temple, step(32, 62, d)) + rough;
     if (d < 84) return mix(temple, st.fall > 20 ? st.fall : 14, step(66, 80, d));

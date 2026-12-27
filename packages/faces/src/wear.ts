@@ -73,7 +73,7 @@ export type Garment = 'tunic' | 'coat' | 'mantle' | 'cape' | 'layers' | 'apron';
 
 /** The skin of neck and chest. */
 export function chest(at: (y: number) => Level): Form {
-  return shell(at, { from: 98, to: 190, off: -1.5, stuff: STUFF.neck, layer: 5, cols: 48 });
+  return shell(at, { from: 98, to: 190, off: -1.5, stuff: STUFF.neck, layer: 5, cols: 48, folds: (_, y) => -5 * step(114, 132, y) });
 }
 
 export function dress(kind: Garment, at: (y: number) => Level, over: (y: number) => Level, dyes: string[], roll: () => number): Worn {
@@ -102,7 +102,7 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
     tunic(14, one);
     if (kind === 'apron') {
       const bib = (x: number, y: number): boolean => Math.abs(x) < 47 + (y - 165) * 0.12 && y > 165;
-      worn.parts.push({ form: shell(at, { from: 150, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: (a, y) => 0.8 * Math.sin(a * 16 + ph) * step(170, 200, y), keep: bib }), cloth: woven([three]) });
+      worn.parts.push({ form: shell(at, { from: 150, to: 268, off: 5, stuff: STUFF.cloth, layer: 9, folds: (a, y) => soft(a, y) + 0.8 * Math.sin(a * 16 + ph) * step(170, 200, y), keep: bib }), cloth: woven([three]) });
       for (const s of [-1, 1]) worn.seams.push({ points: Array.from({ length: 20 }, (_, i) => onShell(at, s * mix(45, 58, i / 19), mix(166, 116, i / 19), 5)), w: 2.6, thread: shade(three, -10) });
     }
   }
@@ -125,7 +125,7 @@ export function dress(kind: Garment, at: (y: number) => Level, over: (y: number)
     const edge = (y: number): number => mix(66, -128, step(104, 236, y)), fold = (x: number, y: number): number => (x - edge(y)) * 0.62;
     const f = (a: number, y: number): number => 2.6 * Math.sin((Math.sin(a) * 100 - edge(y)) * 0.13 + ph);
     const stripes = woven([one, three], { pick: (u, v) => { const k = fold(u, v); return Math.abs(u) < 300 && k > 7 && k < 12 ? 1 : 0; } });
-    worn.parts.push({ form: shell(over, { from: collar, to: 268, off: 8, stuff: STUFF.cloak, layer: 10, folds: f, along: [-0.95, 0.6], keep: (u, v) => (Math.abs(u) > 300 ? u > 0 : u > edge(v)) }), cloth: stripes });
+    worn.parts.push({ form: shell(over, { from: collar, to: 268, off: 9, stuff: STUFF.cloak, layer: 10, folds: f, along: [-0.95, 0.6], keep: (u, v) => (Math.abs(u) > 300 ? u > 0 : u > edge(v)) }), cloth: stripes });
     worn.seams.push({ points: Array.from({ length: 34 }, (_, i) => { const y = mix(106, 214, i / 33); return onShell(over, edge(y) + 1.5, y, 14); }), w: 1.9, thread: shade(three, 20) });
   }
   if (kind === 'cape' || kind === 'layers') {
