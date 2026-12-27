@@ -1,0 +1,256 @@
+import { describe, expect, it } from 'vitest';
+import type { Face, PersonId, PlaceId, View } from '@holds/contracts';
+import { view as afternoon } from '@holds/contracts/canned/afternoon';
+import { view as battle } from '@holds/contracts/canned/battle-breath-four';
+import { view as winter } from '@holds/contracts/canned/late-winter-no-grain';
+import { view as musterView } from '@holds/contracts/canned/muster';
+import { view as nightDoor } from '@holds/contracts/canned/night-door';
+import { view as nightName } from '@holds/contracts/canned/night-name';
+import { view as supper } from '@holds/contracts/canned/supper';
+import { view as theyCome } from '@holds/contracts/canned/they-come';
+import { view as wave } from '@holds/contracts/canned/wave';
+import { view as woken } from '@holds/contracts/canned/woken';
+import { listener, type Heard } from '../src/listen.ts';
+import { THING_NAMES, materialOf } from '../src/things.ts';
+
+const YEAR = 518400;
+const all: Record<string, View> = { afternoon, battle, winter, muster: musterView, nightDoor, nightName, supper, theyCome, wave, woken };
+const does = (h: Heard) => h.things.map((s) => s.make.does);
+/** What is heard when one View follows another. */
+const then = (a: View, b: View, running = false): Heard => { const l = listener(); l.next(a, false, 0); return l.next(b, running, 30); };
+const calm = (v: View, more: Partial<View> = {}): View => ({ ...v, scene: { kind: 'map' }, woken: null, pause: null, captive: null, ...more });
+const away = (v: View, ...ids: PersonId[]): View => ({ ...v, table: v.table.map((f) => (f && ids.includes(f.id) ? null : f)) });
+/** Nobody can say any more where they are. */
+const without = (v: View, ...ids: PersonId[]): View => ({ ...away(v, ...ids), people: v.people.map((p) => (ids.includes(p.who.id) ? { ...p, at: null } : p)) });
+const lost = (v: View, ids: PlaceId[], to: string | null = 'w:other'): View => ({ ...v, places: v.places.map((p) => (ids.includes(p.id) ? { ...p, whose: { ...p.whose, value: to as never, asOf: v.now } } : p)) });
+
+describe('every View we have', () => {
+  it.each(Object.entries(all))('%s: opening it makes no sound but the hammering, and standing still makes none at all', (name, v) => {
+    const l = listener(), first = l.next(v, false, 0), again = l.next(v, false, 9);
+    expect(does(first)).toEqual(name === 'nightDoor' ? ['hammering'] : []);
+    expect(first.waits).toEqual({});
+    expect(again.things).toEqual([]);
+    expect(again.strokes).toEqual([]);
+    expect(again.wake).toBeNull();
+  });
+  it('any View may follow any other, and no sound begins in the past or later than ten seconds', () => {
+    for (const a of Object.values(all)) for (const b of Object.values(all)) for (const running of [false, true]) {
+      const h = then(a, b, running);
+      for (const s of [...h.things, ...h.strokes]) { expect(s.at).toBeGreaterThanOrEqual(0); expect(s.at).toBeLessThan(14); expect(s.gain).toBeGreaterThan(0); expect(Math.abs(s.pan)).toBeLessThan(0.5); }
+      for (const w of Object.values(h.waits)) { expect(w).toBeGreaterThan(0.9); expect(w).toBeLessThan(5); }
+      expect(h.piece!.look.root).toBeGreaterThanOrEqual(110);
+      expect(h.piece!.look.root).toBeLessThan(148);
+    }
+  });
+  it('the title is silent', () => {
+    const h = listener().next(null, false, 0);
+    expect(h).toEqual({ piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], waits: {} });
+  });
+});
+
+describe('somebody comes in', () => {
+  it('whoever hammered is let in, and is heard before she is seen', () => {
+    const h = then(nightDoor, nightName);
+    expect(does(h)).toEqual(['arrival']);
+    expect(Object.keys(h.waits)).toEqual(['p:nessit']);
+    expect(h.waits['p:nessit']).toBeGreaterThanOrEqual(h.things[0]!.at + 1);
+  });
+  it('a stranger brings nothing but the latch', () => {
+    const at = { ...supper.table[1]!, id: 'p:stranger' as PersonId, name: 'a carter' }, quiet = calm(supper, { door: [] });
+    const h = then(quiet, { ...quiet, door: [{ who: at, since: quiet.now }] });
+    expect(h.things[0]!.make).toMatchObject({ does: 'arrival', thing: null, latch: true });
+  });
+  it('whoever was at the door already does not come in twice', () => {
+    const one = supper.table[1]!, quiet = calm(supper, { door: [{ who: one, since: supper.now }] });
+    const talk: View = { ...quiet, scene: { kind: 'meeting', venue: 'hall', who: [one.id], leaving: false, said: [] } };
+    expect(does(then(quiet, talk))).toEqual([]);
+    expect(does(then({ ...quiet, door: [] }, talk))).toEqual(['arrival']);
+  });
+  it('on a road there is no door, and a letter brings nobody', () => {
+    const one = supper.table[1]!, quiet = calm(supper, { door: [] }), meet = (venue: 'road' | 'letter'): View => ({ ...quiet, scene: { kind: 'meeting', venue, who: [one.id], leaving: false, said: [] } });
+    expect(then(quiet, meet('road')).things[0]!.make).toMatchObject({ latch: false });
+    expect(does(then(quiet, meet('letter')))).toEqual([]);
+  });
+  it('when the whole table is called, three are heard, one after the other, and the rest come in behind them', () => {
+    const h = then(calm(supper, { door: [] }), supper), at = h.things.map((s) => s.at);
+    expect(does(h)).toEqual(['arrival', 'arrival', 'arrival']);
+    expect(at[1]! - at[0]!).toBeGreaterThan(0.7);
+    expect(Object.keys(h.waits)).toHaveLength(supper.scene.kind === 'meeting' ? supper.scene.who.length : 0);
+    expect(Math.max(...Object.values(h.waits))).toBeLessThan(3.2);
+  });
+  it('while days fly by, nobody comes in on top of somebody else', () => {
+    const l = listener(), quiet = calm(supper, { door: [] }), begins: number[] = [];
+    l.next(quiet, true, 0);
+    for (let i = 0; i < 40; i++) {
+      const who: Face = { ...supper.table[1]!, id: `p:guest${i}` as PersonId };
+      begins.push(...l.next({ ...quiet, now: quiet.now + i * 1440, door: [{ who, since: quiet.now }] }, true, 1 + i * 0.166).things.map((s) => 1 + i * 0.166 + s.at));
+    }
+    begins.forEach((b, i) => { if (i > 0) expect(b - begins[i - 1]!).toBeGreaterThanOrEqual(0.79); });
+    expect(begins.length).toBeGreaterThan(3);
+  });
+});
+
+describe('what everybody brings', () => {
+  it('no two at one table have the same material, whoever they are', () => {
+    for (let n = 0; n < 300; n++) {
+      const l = listener(), v = calm(supper, { table: Array.from({ length: 7 }, (_, i) => ({ ...supper.table[0]!, id: `p:${n}-${i}` as PersonId })) });
+      l.next(v, false, 0);
+      const b = Object.values(l.kept().brings);
+      expect(new Set(b.map(materialOf)).size).toBe(7);
+    }
+  });
+  it('is theirs for life, over a new page, a new seat and new neighbours', () => {
+    const l = listener(), v = calm(supper);
+    l.next(v, false, 0);
+    const { brings } = l.kept(), again = listener(JSON.parse(JSON.stringify(l.kept())));
+    const moved: View = { ...v, table: [...v.table].reverse() };
+    again.next({ ...moved, table: moved.table.map((f, i) => f ?? { ...supper.table[0]!, id: `p:new${i}` as PersonId }) }, false, 0);
+    expect(again.kept().brings).toMatchObject(brings);
+  });
+  it('things are dealt evenly, so that no reign begins with keys', () => {
+    const many: Record<string, number> = {};
+    for (let n = 0; n < 1200; n++) { const l = listener(); l.next(calm(supper, { table: [{ ...supper.table[0]!, id: `p:${n}` as PersonId }] }), false, 0); const t = Object.values(l.kept().brings)[0]!; many[t] = (many[t] ?? 0) + 1; }
+    expect(Object.keys(many)).toHaveLength(THING_NAMES.length);
+    for (const c of Object.values(many)) { expect(c).toBeGreaterThan(60); expect(c).toBeLessThan(150); }
+  });
+  it.each([null, 7, 'x', [], { brings: { 'p:a': 'trumpet' }, gone: 'x' }, { brings: null }])('nonsense that was kept does no harm: %j', (x) => {
+    const l = listener(x);
+    l.next(supper, false, 0);
+    expect(Object.values(l.kept().brings).every((t) => THING_NAMES.includes(t))).toBe(true);
+  });
+});
+
+describe('somebody goes', () => {
+  const v = calm(supper, { door: [] }), who = supper.table[1]!.id;
+  it('the shears are heard once, and nothing else is heard with them', () => {
+    const h = then(v, without(v, who));
+    expect(does(h)).toEqual(['cut']);
+    expect(h.wake).toBe('going');
+  });
+  it('whoever only rides out is not gone, and whoever dies on that road is, when the news arrives', () => {
+    const l = listener();
+    l.next(v, false, 0);
+    expect(does(l.next(away(v, who), false, 9))).toEqual([]);
+    expect(l.next(v, false, 19)).toMatchObject({ things: [], wake: null });
+    l.next(away(v, who), false, 29);
+    expect(does(l.next(without(v, who), false, 39))).toEqual(['cut']);
+    expect(does(l.next(without(v, who), false, 49))).toEqual([]);
+  });
+  it('whoever loses their post leaves, too', () => {
+    const post = (p: string | null): View => ({ ...away(v, who), people: v.people.map((x) => (x.who.id === who ? { ...x, post: p } : x)) });
+    expect(does(then(v, post(null)))).toEqual(['cut']);
+    expect(does(then(v, post('keeps the stores')))).toEqual([]);
+  });
+  it('a whole table that is not there is another place, and no massacre', () => expect(does(then(v, { ...v, people: [], table: v.table.map(() => null) }))).toEqual([]));
+  it('whoever only takes another stool is not gone', () => {
+    const h = then(v, { ...v, table: [...v.table].reverse() });
+    expect(does(h)).toEqual([]);
+    expect(h.wake).toBeNull();
+  });
+  it('whoever brings the news comes in first', () => {
+    const rider: Face = { ...supper.table[0]!, id: 'p:rider' }, h = then(v, { ...without(v, who), door: [{ who: rider, since: v.now }] }), at = Object.fromEntries(h.things.map((s) => [s.make.does, s.at]));
+    expect(at.cut).toBeGreaterThan(at.arrival! + 1.2);
+  });
+  it('a year later, and once, their notes come back', () => {
+    const l = listener(), after = without(v, who);
+    l.next(v, false, 0);
+    l.next(after, false, 9);
+    expect(l.next({ ...after, now: v.now + YEAR - 1 }, false, 99).remember).toEqual([]);
+    const later = listener(JSON.parse(JSON.stringify(l.kept())));
+    later.next({ ...after, now: v.now + YEAR - 1 }, false, 0);
+    expect(later.next({ ...after, now: v.now + YEAR }, false, 9).remember).toEqual([who]);
+    expect(later.next({ ...after, now: v.now + YEAR + 9 }, false, 19).remember).toEqual([]);
+  });
+  it('an older copy brings them back without a sound', () => {
+    const h = then({ ...without(v, who), now: v.now + 1440 }, v);
+    expect(h.things).toEqual([]);
+    expect(h.wake).toBeNull();
+  });
+  it('a stool that is filled wakes the music', () => {
+    const l = listener(), guest: Face = { ...supper.table[0]!, id: 'p:new' };
+    l.next(v, false, 0);
+    expect(l.next({ ...v, table: v.table.map((f) => f ?? guest) }, false, 9).wake).toBe('coming');
+    expect(l.next(v, false, 19).wake).not.toBe('coming');
+  });
+});
+
+describe('thread', () => {
+  const v = calm(wave, { door: [] }), mine = v.places.filter((p) => p.whose.value !== null).map((p) => p.id);
+  it('a town that is lost is unpicked, and the new thread follows', () => {
+    const h = then(v, lost(v, mine.slice(0, 1)));
+    expect(does(h)).toEqual(['unpick', 'stitch']);
+    expect(does(then(v, lost(v, mine.slice(0, 1), null)))).toEqual(['unpick']);
+  });
+  it('a wave goes town by town, no nearer than the eye can follow, and is over in six seconds', () => {
+    const h = then(v, lost(v, mine)), at = h.things.filter((s) => s.make.does === 'unpick').map((s) => s.at);
+    expect(at).toHaveLength(mine.length);
+    at.forEach((t, i) => { if (i > 0) expect(t - at[i - 1]!).toBeGreaterThan(0.3); });
+    expect(Math.max(...h.things.map((s) => s.at))).toBeLessThan(5);
+  });
+  it('rests while somebody speaks, and what has changed is heard when the map lies open again', () => {
+    const l = listener(), talk: View = { ...lost(v, mine.slice(0, 2)), scene: { kind: 'meeting', venue: 'hall', who: [], leaving: false, said: [] } };
+    l.next(v, false, 0);
+    expect(does(l.next(talk, false, 5))).toEqual([]);
+    expect(does(l.next(lost(v, mine.slice(0, 2)), false, 9)).filter((d) => d === 'unpick')).toHaveLength(2);
+  });
+  it('sews what is new, tight if somebody saw it and loose if it was only said', () => {
+    const first = v.places.find((p) => p.whose.value !== null)!;
+    for (const proven of [true, false]) {
+      const h = then({ ...v, places: v.places.filter((p) => p.id !== first.id) }, { ...v, places: v.places.map((p) => (p.id === first.id ? { ...p, proven } : p)) });
+      expect(h.things).toHaveLength(3);
+      for (const s of h.things) expect(s.make).toMatchObject({ does: 'stitch', tight: proven });
+    }
+  });
+  it('does not rattle while days fly by', () => {
+    const l = listener();
+    let heard = 0;
+    l.next({ ...v, places: [] }, true, 0);
+    v.places.forEach((_, i) => { heard += l.next({ ...v, now: v.now + i * 1440, places: v.places.slice(0, i + 1) }, true, 0.166 * (i + 1)).things.length; });
+    expect(heard).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('what the music is told', () => {
+  it('nobody plays in a talk who is not in the room', () => {
+    const h = listener().next(afternoon, false, 0);
+    expect(h.mood.how).toBe('talk');
+    expect(h.mood.here).toContain('p:dorrem');
+    expect(h.mood.here).not.toContain(afternoon.me.id);
+  });
+  it('the table, the days, the winter, the dark', () => {
+    const l = listener(), v = calm(winter);
+    expect(l.next(v, false, 0).mood).toMatchObject({ how: 'table', winter: true });
+    expect(l.next(v, true, 0).mood.how).toBe('run');
+    expect(listener().next(nightDoor, false, 0).mood.how).toBe('still');
+  });
+  it('a muster: a stroke for each standard, a silent beat for each that is missing, and a stroke at the end', () => {
+    const s = musterView.scene, h = then(calm(musterView), musterView);
+    if (s.kind !== 'muster') throw new Error('no muster');
+    expect(h.strokes).toHaveLength(s.came.length);
+    const beats = (h.strokes.at(-1)!.at - 0.5) / (60 / 66) + 1;
+    expect(Math.round(beats)).toBe(s.came.length + s.missing.length);
+  });
+  it('at the end those who come bring their part back, and whoever cuts does not', () => {
+    const h = listener().next(theyCome, false, 0);
+    expect(h.mood.how).toBe('vigil');
+    expect(h.mood.seats[1]).toBe('p:teske');
+    expect(h.mood.seats).toContain('p:pell');
+    expect(h.mood.seats).not.toContain('p:oslet-son');
+    expect(h.mood.seats).not.toContain('p:nessit');
+  });
+  it('a visitor comes in, and only then touches the cloth', () => {
+    if (theyCome.scene.kind !== 'end') throw new Error('no end');
+    const before: View = { ...theyCome, scene: { ...theyCome.scene, who: [], did: theyCome.scene.did.slice(0, 2) } }, h = then(before, theyCome);
+    expect(does(h)).toEqual(['arrival', 'stitch', 'stitch', 'stitch', 'stitch']);
+    expect(h.things[1]!.at).toBeGreaterThan(h.waits['p:teske']!);
+  });
+  it('in thirty years one after the other falls silent', () => {
+    if (theyCome.scene.kind !== 'end') throw new Error('no end');
+    const l = listener(), { scene } = theyCome;
+    l.next(theyCome, false, 0);
+    const many = Array.from({ length: 121 }, (_, i) => l.next({ ...theyCome, now: theyCome.now + i * (YEAR / 4), scene: { ...scene, stage: 'years-after', who: [], did: [] } }, true, i * 0.166).mood.seats.filter((x) => x !== null).length);
+    expect(many[0]).toBe(2);
+    expect(many.at(-1)).toBe(0);
+    many.forEach((m, i) => { if (i > 0) expect(m).toBeLessThanOrEqual(many[i - 1]!); });
+  });
+});

@@ -385,9 +385,9 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `packages/faces` (portraits, bearing, ageing) | Faces | contracts, cloth |
 | `packages/sound` | Sound | contracts |
 | `packages/robots`, `apps/league` | Robots | contracts, whole, and robots for the league |
-| `apps/game` | Screens | contracts, voice, cloth, faces, sound. Its worker alone imports whole. Never `State` |
+| `apps/game` | Screens (`src/plain`, the plain page: Keel) | contracts, voice, cloth, faces, sound. Its workers alone import whole. Never `State` |
 | `apps/lab`, `e2e`, `tools/play` | Proving (Keel writes `e2e/skeleton.spec.ts`) | contracts, whole, faces, cloth, apps/game |
-| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. In stage 1 `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's | contracts, whole, and robots for the rules |
+| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. In stage 1 `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's | contracts, whole and the Lab, and robots for the rules |
 | `content/lines/**` | Voice (`world/**`, with the names of the months: World. `captions/**`: Chronicle) | |
 | `content/world/**` (peoples, customs, place names, and *loose stones*: rare events set loose by conditions, run by Tempo once a month) | World | |
 | `content/affairs/**`, with `first-night/**` | Tempo | |
@@ -398,7 +398,7 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `PLAN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
 | `docs/taste/**`, with `things.md` and `banned.json` | Taste (`notes/**`: anybody) | |
 
-Tests, experiments and benches inside a rules package may import `stubs` and `whole`. Its `src` may not.
+Tests, experiments and benches inside a rules package may import `stubs` and `whole`. Its `src` may not. Tests of content lie beside it in `content/`, as `*.test.ts`. From outside, the game and the Lab use React and the two typefaces, Vollkorn and Alegreya Sans, and nothing else.
 
 **There are no lists kept by hand.** Index files and registries are where parallel branches collide. An affair, a line, a motif, a custom, a post or a robot is one file in a folder. A script checks every content file and writes one module that Node and the browser both read. No package reads content files itself.
 
@@ -519,7 +519,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **For:** a country no history contains.
 **Needs:** `docs/taste/things.md`, and the hooks for customs in Land, War, Court, Mind and Rivals. **Gives:** `content/world/`, and in `content/lines/world/` the words that its files only name by key: the months, by-names, what is rude or funny, why a place has its name, how a custom is told. Voice's editor says which of them must go.
 **First:** 1. Six peoples: names, manners, clothes, what they find rude or funny. Names first, because Voice waits for them, and names for the twelve months. 2. Forty customs, each with a real effect. 3. 300 place names with a reason, at most one in eight of them funny. 4. Fifteen loose stones (a mine giving out, a river about to move, a hidden claimant) set loose by conditions and never by dates.
-**Done when** names are checked against real ones, a reader can tell the peoples apart by their talk, and three readers asked which real people each one reminds them of do not agree on any answer.
+**Done when** names are checked against real ones, a reader can tell the peoples apart by their talk, and three readers asked which real people each one reminds them of, and how strongly from 0 to 3, do not agree on any answer at 2 or more, and none says 3.
 
 ### 13. Proving (one worker)
 **For:** strangers' eyes, from the first day.
@@ -667,7 +667,7 @@ A replacement merges the old worker's branch into its own first, closes the old 
 
 **Main is playable from the first merge.** Every team begins by replacing a stupid part that already works. So there is never a moment when twenty parts are put together for the first time.
 
-**Releases.** Harbour tags a numbered release whenever something a player would notice has landed, puts a built copy in the shared folder, and makes the comparison sheet. Taste compares it with the last one, blind. Direction and Taste answer with at most five verdicts between them, each with one owner.
+**Releases.** Harbour numbers a release whenever something a player would notice has landed, writes it down in `build/releases.json` in the shared folder, puts a built copy in the shared folder, and makes the comparison sheet. Taste compares it with the last one, blind. Direction and Taste answer with at most five verdicts between them, each with one owner.
 
 **In the third stage the work turns.** Teams keep their folders, but their missions become eight *situations*, each held by two or three workers from different teams and finished from beginning to end:
 
