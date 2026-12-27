@@ -17,6 +17,9 @@
 .page.whole > .room.brought { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 42%; align-items: center; gap: 2rem; padding: 2rem 3rem 0 9%; }
 .room.brought > .portrait, .room.brought > .grey-face { align-self: end; justify-self: start; }
 .telling h1 { font: 700 1.125rem/1.2 var(--plain); color: var(--quiet); } .telling .said p { font: 400 1.75rem/1.36 var(--said); } .telling .said { margin: 0.4rem 0 1.6rem; } .telling .because .said p { font-size: 1.25rem; } .telling .verb { font-size: 1.1875rem; padding: 0.4rem 1.6rem 0.4rem 0; }
+/* In the room as well, a little further off, with their names beneath. */
+.there { grid-area: 1 / 2; align-self: end; justify-self: center; display: flex; z-index: 1; pointer-events: none; } .there figcaption { position: absolute; left: 0; right: 0; bottom: 100%; text-align: center; } .there figure { position: relative; margin: 0; }
+.page.whole:has(.leaf.wide) .there { display: none; } .page.whole:has(.hall.out) .seat.empty { visibility: hidden; }
 /* Several at one table. You sit on this side of it. */
 .close-room .room.board { display: grid; grid-template: auto 5.6rem minmax(0, 1fr) / minmax(0, 1fr); gap: 0; align-items: stretch; padding: 1rem var(--lamp) 0; position: relative; }
 .sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 1; } .sitting li { flex: none; }
@@ -30,7 +33,7 @@
 .board .verbs.two { display: block; } .board .of-this { margin: 0 1rem 0.5rem 0; }
 .room.board > .leaf { grid-area: 2 / 1 / 4 / 2; justify-self: center; align-self: end; width: min(100%, 54rem); height: calc(100% - 2rem); max-height: none; }
 .page.close-room { display: grid; grid-template-rows: minmax(0, 1fr) var(--strip); }
-.close-room .lamp { position: absolute; right: 0; top: 0; width: var(--lamp); height: 192px; z-index: 1; }
+.close-room .lamp { position: absolute; right: 0; bottom: calc(var(--strip) + var(--frame)); width: var(--lamp); z-index: 1; }
 .close-room .strip { grid-area: 2 / 1; }
 .room.broken { grid-area: 1 / 1 / -1 / -1; } .room.broken .verb { width: 20rem; }
 .room { min-height: 0; padding: 2rem 3rem; background: var(--soot); }

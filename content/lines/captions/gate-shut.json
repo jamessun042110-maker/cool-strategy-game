@@ -1,14 +1,15 @@
 [
-  {"key": "caption.gate-shut.flat", "text": "THE WELL IS INSIDE. THE FIELDS ARE NOT.", "when": {}, "slots": []},
-  {"key": "caption.gate-shut.flat", "text": "{place} FILLED EVERY POT WITH WATER.", "when": {}, "slots": ["place"]},
-  {"key": "caption.gate-shut.flat", "text": "A RED COW WAS STILL OUTSIDE.", "when": {}, "slots": []},
-  {"key": "caption.gate-shut.flat.harvest", "text": "NOBODY COULD GET OUT TO THE BARLEY.", "when": {}, "slots": []},
-  {"key": "caption.gate-shut.flat.yours", "text": "{b} WENT DOWN TO COUNT THE SACKS.", "when": {}, "slots": ["b"]},
-  {"key": "caption.gate-shut.fond", "text": "{a} SLEPT ON THE GROUND WITH THE REST.", "when": {}, "slots": ["a"]},
-  {"key": "caption.gate-shut.fond", "text": "{a} LET THE SHEEP BE DRIVEN IN FIRST.", "when": {}, "slots": ["a"]},
-  {"key": "caption.gate-shut.fond.you", "text": "{a} TOOK THE WATCH NOBODY WANTED.", "when": {}, "slots": ["a"]},
-  {"key": "caption.gate-shut.sour", "text": "INSIDE THEY COULD SMELL {a}'S SUPPER.", "when": {}, "slots": ["a"]},
-  {"key": "caption.gate-shut.sour", "text": "{a} BURNED THE APPLE TREES.", "when": {}, "slots": ["a"]},
-  {"key": "caption.gate-shut.sour", "text": "{place} TOLD ITS CHILDREN TO BE QUIET.", "when": {}, "slots": ["place"]},
-  {"key": "caption.gate-shut.sour.again", "text": "NOT THE FIRST GATE {a} SAT DOWN AT.", "when": {}, "slots": ["a"]}
+  {"key":"caption.gate-shut.plain","text":"{a} BESIEGED {place}.","when":{},"slots":["a","place"]},
+  {"key":"caption.gate-shut.flat","text":"THE WELL IS INSIDE. THE FIELDS ARE NOT.","when":{},"slots":[]},
+  {"key":"caption.gate-shut.flat","text":"{place} FILLED EVERY POT WITH WATER.","when":{},"slots":["place"]},
+  {"key":"caption.gate-shut.flat","text":"A RED COW WAS STILL OUTSIDE.","when":{},"slots":[]},
+  {"key":"caption.gate-shut.flat.harvest","text":"NOBODY COULD GET OUT TO THE BARLEY.","when":{},"slots":[]},
+  {"key":"caption.gate-shut.flat.yours","text":"{b} WENT DOWN TO COUNT THE SACKS.","when":{},"slots":["b"]},
+  {"key":"caption.gate-shut.fond","text":"{a} SLEPT ON THE GROUND WITH THE REST.","when":{},"slots":["a"]},
+  {"key":"caption.gate-shut.fond","text":"{a} LET THE SHEEP BE DRIVEN IN FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.gate-shut.fond.you","text":"{a} TOOK THE WATCH NOBODY WANTED.","when":{},"slots":["a"]},
+  {"key":"caption.gate-shut.sour","text":"INSIDE THEY COULD SMELL {a}'S SUPPER.","when":{},"slots":["a"]},
+  {"key":"caption.gate-shut.sour","text":"{a} BURNED THE APPLE TREES.","when":{},"slots":["a"]},
+  {"key":"caption.gate-shut.sour","text":"{place} TOLD ITS CHILDREN TO BE QUIET.","when":{},"slots":["place"]},
+  {"key":"caption.gate-shut.sour.again","text":"NOT THE FIRST GATE {a} SAT DOWN AT.","when":{},"slots":["a"]}
 ]

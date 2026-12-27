@@ -1,4 +1,5 @@
 [
+  {"key":"caption.captive.plain","text":"{a} WAS TAKEN PRISONER.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat","text":"A BOWL WAS KEPT BY THE ASHES AT HOME.","when":{},"slots":[]},
   {"key":"caption.captive.flat","text":"{a} SLEPT UNDER {b}'S BLANKETS.","when":{},"slots":["a","b"]},
   {"key":"caption.captive.flat","text":"{a}'S KNIFE LAY ON A SHELF IN PLAIN SIGHT.","when":{},"slots":["a"]},

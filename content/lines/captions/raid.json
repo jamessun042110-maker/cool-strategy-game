@@ -1,4 +1,8 @@
 [
+  {"key":"caption.raid.plain","text":"{a} ROBBED {place}.","when":{},"slots":["a","place"]},
+  {"key":"caption.raid.plain","text":"{a} TOOK {n} SACKS FROM {b}.","when":{},"slots":["a","n","b"]},
+  {"key":"caption.raid.plain","text":"{place} WAS ROBBED IN {month}.","when":{},"slots":["place","month"]},
+  {"key":"caption.raid.plain","text":"{a} CAME TO {place} WITH EMPTY SACKS.","when":{},"slots":["a","place"]},
   {"key":"caption.raid.flat","text":"THE STORE DOOR WAS LIFTED OFF, NOT BROKEN.","when":{},"slots":[]},
   {"key":"caption.raid.flat","text":"{place} PUT A BAR ON EVERY DOOR.","when":{},"slots":["place"]},
   {"key":"caption.raid.flat","text":"{n} SACKS WENT. THE SPILT GRAIN WAS SIEVED.","when":{},"slots":["n"]},

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.oath.plain","text":"{a} SWORE AN OATH TO {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.oath.flat","text":"THEY FETCHED A CHILD TO HEAR IT.","when":{},"slots":[]},
   {"key":"caption.oath.flat","text":"{a} SAID IT AGAIN FOR THE DEAF UNCLE.","when":{},"slots":["a"]},
   {"key":"caption.oath.flat.summer","text":"THE BEES WERE LOUD. {a} SPOKE UP.","when":{},"slots":["a"]},

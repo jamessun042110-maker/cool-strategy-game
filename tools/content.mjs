@@ -18,6 +18,8 @@ const KINDS = {
   'content/world/peoples': 'peoples',
   'content/world/places': 'placeNames',
   'content/world/stones': 'stones',
+  'content/world/omens': 'omens',
+  'content/world/nuisances': 'nuisances',
   tuning: 'knobs',
   // Not part of the rules. Cloth and Faces import these.
   'content/motifs': 'motifs',
@@ -70,7 +72,7 @@ const folder = path.join(root, 'packages/contracts/.cache');
 mkdirSync(folder, { recursive: true });
 
 const rules = [...new Set(Object.values(KINDS))].filter((k) => !DRAWN[k]).sort();
-const fields = rules.map((k) => `  ${k}: ${list(k, `Content['${k}']`)},`);
+const fields = rules.map((k) => `  ${k}: ${list(k, `NonNullable<Content['${k}']>`)},`);
 write('content.ts', `${head}import type { Content } from '@holds/contracts';
 
 ${lists.splice(0).join('\n')}

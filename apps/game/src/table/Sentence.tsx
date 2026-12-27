@@ -2,13 +2,13 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { Aim, Form, Goal, PersonId, PhrasePart, Phrased, PlaceId, Ref, Stock, View } from '@holds/contracts';
 import {
-  PIECES, TELL_ME, begin, byWhens, clear, explained, findForm, isOpen, keyOf, lacks, mayStayOpen, mend, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, type Piece,
+  PIECES, TELL_ME, begin, byWhens, clear, explained, findForm, isOpen, keyOf, lacks, mayStayOpen, mend, notsFor, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, type Piece,
 } from '../game/draft.ts';
 import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
 import { aimOf, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
-import { COMMITS, GUESS, PRESS_AGAIN, PRICE, SAY, SEND_IT, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
+import { COMMITS, GUESS, PRESS_AGAIN, PRICE, REPLY, SAY, SEND_IT, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
 import { isFixed, reads } from '../read.ts';
 import { Said, after, sayer, stockWords } from './bits.tsx';
 import { LeafSheet } from './Leaf.tsx';
@@ -31,11 +31,15 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   const start = useMemo(() => mend(v, form, stored ? { ...stored, ...leaf.with } : begin(form, leaf.with ?? {})), [v, form]);  // eslint-disable-line
   const [d, setD] = useState(start.draft), [went] = useState(start.went);
   const past = useRef<Draft[]>([]);
-  const [open, setOpen] = useState<Piece | null>(() => lacks(form, start.draft) ?? PIECES.find((p) => offers(form, p) && isOpen(start.draft, p) && !SENTENCES.includes(p)) ?? null);
+  const [open, setOpen] = useState<Piece | null>(() => lacks(form, start.draft) ?? PIECES.find((p) => offers(form, p) && isOpen(start.draft, p) && (!SENTENCES.includes(p) || (form.verb === 'refuse' && p === 'why'))) ?? null);
   const lines = useId(), text = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const focusList = useRef(false);
 
-  const change = (next: Draft) => { past.current.push(d); setD(next); putDraft(leaf.draft, next); };
+  const change = (to: Draft) => {
+    // A ban that no longer fits what is to be done falls away with it.
+    const next = to.parts.doNot && !notsFor(form, to).some((n) => same(n, to.parts.doNot)) ? clear(to, 'doNot') : to;
+    past.current.push(d); setD(next); putDraft(leaf.draft, next);
+  };
   const undo = () => { const b = past.current.pop(); if (!b) return; setD(b); if (past.current.length === 0 && !stored) dropDraft(leaf.draft); else putDraft(leaf.draft, b); };
   const back = (p: Piece) => requestAnimationFrame(() => text.current?.querySelector<HTMLElement>(`[data-piece="${p}"]`)?.focus());
   /** After a choice the list closes, unless something still has to be chosen. */
@@ -149,6 +153,7 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
     case 'claim': return <>{f.goals!.claim!.map((g) => <Option key={JSON.stringify(g)} on={same(d.claims, g)} say={phrase(v, 'claim', g)} beside={toldOf(v, g)} onPick={() => pick(p, { ...d, claims: g })} />)}</>;
     case 'give': case 'want': return (
       <>
+        {f.verb === 'judge' && p === 'want' && <Option on={d.want?.length === 0} say={REPLY.free(judged(v, f, d) === d.to?.[0] ? null : nameOf(v, judged(v, f, d)))} onPick={() => pick(p, { ...d, want: [] })} />}
         {f.goals![p]!.map((g) => {
           const mine = d[p]?.find((x) => sameGoal(x, g));
           return (
@@ -163,7 +168,7 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
     case 'at': return <>{[...v.places].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((x) => <Option key={x.id} on={d.parts.at === x.id} say={phrase(v, 'at', x.id as PlaceId)} onPick={() => again(d.parts.at === x.id, part({ at: x.id }))} />)}</>;
     case 'by': return <>{byWhens(v).map((m) => <Option key={m} on={d.parts.by === m} say={phrase(v, 'by', m)} beside={v.strip.find((s) => s.at === m)?.label.text} onPick={() => again(d.parts.by === m, part({ by: m }))} />)}</>;
     case 'means': return <><Means v={v} f={f} d={d} set={(means) => pick(p, part({ means }), true)} /></>;
-    case 'doNot': return <>{f.nots!.map((n) => <Option key={JSON.stringify(n)} on={same(d.parts.doNot, n)} say={phrase(v, 'doNot', n)} onPick={() => again(same(d.parts.doNot, n), part({ doNot: n }))} />)}</>;
+    case 'doNot': return <>{notsFor(f, d).map((n) => <Option key={JSON.stringify(n)} on={same(d.parts.doNot, n)} say={phrase(v, 'doNot', n)} onPick={() => again(same(d.parts.doNot, n), part({ doNot: n }))} />)}</>;
     case 'ifThen': {
       const signs = f.goals!.sign!, first = d.parts.ifThen;
       const choose = (sign: Goal, then: Aim, stay: boolean) => pick(p, part({ ifThen: { sign, then } }), stay);
@@ -188,6 +193,8 @@ function Option({ on, say, beside, onPick, children }: { on: boolean; say: strin
     </div>
   );
 }
+/** Whoever is judged: the one it is about, or the one it is said to. */
+const judged = (v: View, f: Form, d: Draft): PersonId | undefined => [d.about, f.about[0], d.to?.[0]].find((r): r is PersonId => !!r && r.startsWith('p:') && r !== v.me.id);
 function Amount({ say, most, n, set }: { say: string; most: number; n: number; set: (n: number) => void }) {
   return <label className="amount">{say} <input type="number" min={1} max={most} value={n} aria-label={say} onChange={(e) => set(Math.max(1, Math.min(most, Math.round(Number(e.target.value)) || 1)))} /></label>;
 }
@@ -223,13 +230,18 @@ function toldOf(v: View, g: Goal): string | undefined {
 
 /** Only what is certain: time, what leaves you, who hears. Never how anybody will take it. */
 function Lines({ v, form: f, d, cost, full, sent }: { v: View; form: Form; d: Draft; cost: number; full: boolean; sent: readonly string[] }) {
-  const ride = rideOf(v, f, sent, d);
+  const ride = rideOf(v, f, sent, d), ledger = usePage((p) => p.ledger);
   const to = d.to?.[0], there = to ? f.arrives?.[to] : undefined;
   const hearers = f.seenBy.filter((p) => !(d.to ?? []).includes(p));
   const visit = f.verb === 'see' && cost >= WATCH / 2;
   const beside = visit ? (d.to ?? []).slice(1) : [];
   const out: string[] = [price(v, cost, { explained: full, visit, field: v.scene.kind === 'field', whose: to && nameOf(v, to), company: beside.length > 0 ? PRICE.company(names(v, beside), beside.length) : undefined })];
-  if (f.verb === 'judge' && offers(f, 'want') && isOpen(d, 'want')) out.push(PRICE.spared);
+  if (f.verb === 'judge') {
+    if (d.want?.length === 0) out.push(PRICE.spared);
+    const it = judged(v, f, d);
+    // To judge somebody unheard is allowed, and it is said before it is done.
+    if (it && !ledger.some((l) => l.who === it)) out.push(PRICE.unheard(nameOf(v, it)));
+  }
   if (there) out.push(`${cap(PRICE.thereOn(when(v.now, there.value)))}. ${source(v, there)}`);
   // The rules may have said it already, and then they know better.
   const said = (f.also ?? []).some((l) => l.key.startsWith('also.rider'));

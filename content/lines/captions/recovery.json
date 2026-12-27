@@ -1,4 +1,5 @@
 [
+  {"key":"caption.recovery.plain","text":"{a} IS WELL AGAIN.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"THE STRAW FROM THE BED WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.recovery.flat","text":"{a} ATE AN ONION STANDING UP.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"{a}'S BOOTS HAD ALREADY BEEN LENT OUT.","when":{},"slots":["a"]},

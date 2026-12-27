@@ -1,4 +1,5 @@
 [
+  {"key":"caption.gift.plain","text":"{b} GOT {n} SACKS FROM {a}.","when":{"did":"shared"},"slots":["b","n","a"]},
   {"key":"caption.gift.flat","text":"THE CART LEFT A RUT THAT IS STILL THERE.","when":{},"slots":[]},
   {"key":"caption.gift.flat","text":"THE CHILDREN OF {place} HELD THE OX.","when":{},"slots":["place"]},
   {"key":"caption.gift.flat","text":"{place} BOILED IT THAT SAME EVENING.","when":{"did":"order.done"},"slots":["place"]},
