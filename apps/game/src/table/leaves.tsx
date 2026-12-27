@@ -257,10 +257,11 @@ function BegunLeaf() {
 
 function Corner({ at, shows }: { at: number; shows: string }) {
   const v = useView(), p = v.hem.find((x) => x.at === at && x.shows === shows), large = useLarge();
-  const [lifted, setLifted] = useState(false);
+  const [lifted, setLifted] = useState(false), words = useDesk().settings.plain;
   if (!p) return <LeafSheet heading={CORNER.heading}><p>{CORNER.none}</p></LeafSheet>;
   return (
-    <LeafSheet heading={p.caption.text} sub={`${cap(when(v.now, p.at))}${p.places.length ? `, ${names(v, p.places)}` : ''}`}>
+    <LeafSheet heading={`${cap(when(v.now, p.at))}${p.places.length ? `, ${names(v, p.places)}` : ''}`} wide="two">
+      <Scrap p={p} px={large ? 340 : 300} plain />
       {lifted ? (
         <div className="lifted">
           <h3>{CORNER.behind}</h3>
@@ -269,11 +270,11 @@ function Corner({ at, shows }: { at: number; shows: string }) {
           <button type="button" className="verb" onClick={() => setLifted(false)}>{CORNER.turnBack}</button>
         </div>
       ) : (
-        <>
-          <Scrap p={p} px={large ? 380 : 336} plain />
+        <div className="lifted">
+          {words && <p>{p.caption.text}</p>}
           <p>{CORNER.sewnBy(nameOf(v, p.sewnBy))} {p.loose ? CORNER.hearsay : CORNER.asSeen}</p>
           {p.finished ? <button type="button" className="verb" onClick={() => setLifted(true)}>{CORNER.lift}</button> : <p>{CORNER.notYet}</p>}
-        </>
+        </div>
       )}
     </LeafSheet>
   );

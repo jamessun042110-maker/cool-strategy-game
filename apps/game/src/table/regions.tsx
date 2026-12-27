@@ -1,10 +1,9 @@
 /** The regions round the map. They never move. One that has held nothing yet is bare oak without a frame. */
 import { useEffect, useRef, useState } from 'react';
-import type { Line, Minute, Picture, Stock, View } from '@holds/contracts';
+import type { Line, Minute, PersonId, Picture, Stock, View } from '@holds/contracts';
 import { sewn } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { openLeaf, useDesk, usePage, useView } from '../game/store.ts';
-import { still } from '../game/motion.ts';
 import { DAY, MEANWHILE, PICTURES, STRIP_DAYS, STRIP_DAYS_RUN, YEAR } from '../numbers.ts';
 import { dayOf, isNight, partOfDay } from '../game/time.ts';
 import { fullName, nameOf, pose, source } from '../say.ts';
@@ -22,6 +21,8 @@ export function useLarge(): boolean {
 
 export function Table() {
   const v = useView(), large = useLarge(), { entered } = useDesk();
+  /** Pointing at somebody also shows whom they look at: that name turns bright. */
+  const [pointed, setPointed] = useState<PersonId | null>(null), seen = v.table.find((f) => f?.id === pointed)?.bearing.at ?? null;
   const speaker = v.scene.kind === 'meeting' ? v.scene.who[0] ?? null : null;
   const [w, h] = large ? [170, 202] : [152, 152];
   return (
@@ -32,7 +33,7 @@ export function Table() {
           return (
             <li key={i} style={{ width: w }}>
               {f ? (
-                <button type="button" className="seat" data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
+                <button type="button" className={`seat${seen === f.id ? ' seen' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
                   <Portrait face={f} w={w} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} />
                   <b>{f.name}</b><em>{pose(v, f.id)}</em>
                 </button>
@@ -88,19 +89,22 @@ const lineKey = (l: Line) => `${l.at}|${l.who}|${l.text}`;
 export function Meanwhile({ fresh = false }: { fresh?: boolean }) {
   const v = useView();
   const lines = v.meanwhile.filter((l) => !fresh || (!stood.has(lineKey(l)) && dayOf(l.at ?? v.now) === dayOf(v.now))).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+  // Three lines if they are short, two if they are not, so that the cloth above them stays in sight.
+  const shown = lines.slice(0, lines.slice(0, MEANWHILE).reduce((n, l) => n + l.text.length + 12, 0) > MEANWHILE * 72 ? MEANWHILE - 1 : MEANWHILE);
   useEffect(() => { if (!fresh) for (const l of v.meanwhile) stood.add(lineKey(l)); }, [v, fresh]);
   if (lines.length === 0) return null;
   return (
     <section className="meanwhile" aria-label={REGION.meanwhile}>
-      <div className="lines">{lines.slice(0, MEANWHILE).map((l, i) => <Said key={`${l.at}${l.text}${i}`} v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />)}</div>
-      {lines.length > (fresh ? MEANWHILE : 1) && <button type="button" className="word" onClick={() => openLeaf({ kind: 'said', only: 'meanwhile' })}>{MEAN.earlier}</button>}
+      <div className="lines">{shown.map((l, i) => <Said key={`${l.at}${l.text}${i}`} v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />)}</div>
+      {lines.length > (fresh ? shown.length : 1) && <button type="button" className="word" onClick={() => openLeaf({ kind: 'said', only: 'meanwhile' })}>{MEAN.earlier}</button>}
     </section>
   );
 }
 
 export function Door() {
   const v = useView(), { entered } = useDesk(), large = useLarge();
-  const home = typeof v.at === 'string' && nameOf(v, v.at);
+  // Nobody waits at a door on a field.
+  const home = typeof v.at === 'string' && v.scene.kind !== 'field' && v.scene.kind !== 'muster';
   if (!entered.includes('door') && !entered.includes('riders')) return <div className="door bare" />;
   // Whoever you speak to has come in, and waits no longer.
   const { scene } = v, all = v.door.filter((d) => scene.kind !== 'meeting' || !scene.who.includes(d.who.id)), shown = all.slice(0, 5);
@@ -187,7 +191,7 @@ export function Strip({ heading }: { heading: boolean }) {
 }
 
 export function Hem() {
-  const v = useView(), { entered } = useDesk(), opened = usePage((p) => p.opened), large = useLarge();
+  const v = useView(), { entered, settings } = useDesk(), opened = usePage((p) => p.opened), large = useLarge();
   const [back, setBack] = useState(0);
   if (!entered.includes('hem')) return <div className="hem bare" />;
   const all = [...v.hem].sort((a, b) => a.at - b.at);
@@ -202,7 +206,7 @@ export function Hem() {
       <ol>
         {shown.map((p, i) => (
           <li key={`${p.at}${p.shows}`} style={{ marginTop: (p.at * 7 + i * 5) % 13 }}>
-            {opened.filter((o) => o < p.at && (i === 0 || o >= shown[i - 1]!.at)).map((o) => <span key={o} className="seam" title={CORNER.seam(when(v.now, o))} />)}
+            {opened.filter((o) => o < p.at && (i === 0 || o >= shown[i - 1]!.at)).map((o) => <Seam key={o} at={o} h={large ? 120 : 92} plain={settings.plain} />)}
             <Scrap p={p} px={large ? 104 : 80} />
           </li>
         ))}
@@ -211,15 +215,22 @@ export function Hem() {
     </section>
   );
 }
+/** Where an older copy of the reign was opened, the cloth was unpicked. */
+function Seam({ at, h, plain }: { at: Minute; h: number; plain: boolean }) {
+  const v = useView(), canvas = useRef<HTMLCanvasElement>(null), say = CORNER.seam(when(v.now, at));
+  useEffect(() => { if (canvas.current) try { sewn.drawSeam(canvas.current, h, { ground: v.look.ground, key: String(at) }); } catch (e) { noteError(e, true); } }, [at, h, v.look.ground, plain]);
+  return <span className="seam" tabIndex={0} role="img" aria-label={say}>{plain ? null : <canvas ref={canvas} aria-hidden="true" />}<span className="tag" aria-hidden="true">{say}</span></span>;
+}
+/** `plain`: opened, with its words sewn beneath it. Then whoever listens hears them, and nobody reads them twice. */
 export function Scrap({ p, px, plain = false }: { p: Picture; px: number; plain?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [broken, setBroken] = useState(false);
-  const words = useDesk().settings.plain;
-  const real = !!sewn.drawPicture && !broken && !words;
+  const words = useDesk().settings.plain, ground = usePage((s) => s.view?.look.ground), size = sewn.pictureSize(px);
+  const real = !broken && !words;
   useEffect(() => {
-    if (real && canvas.current) try { sewn.drawPicture!(canvas.current, p, px, { still: still() }); } catch (e) { noteError(e, true); setBroken(true); }
-  }, [p, px, real]);
-  const picture = real ? <canvas ref={canvas} style={{ width: px, height: px }} aria-hidden="true" /> : <span className={`grey-scrap${p.loose ? ' loose' : ''}`} style={{ width: px, height: Math.round(px * 0.82) }} aria-hidden="true">{p.cast.slice(0, 4).map((c, i) => <i key={c} style={{ height: `${30 + (p.sizes[i] ?? 10) * 3}%` }} />)}</span>;
+    if (real && canvas.current) try { sewn.drawPicture(canvas.current, p, px, plain && ground ? { ground } : {}); } catch (e) { noteError(e, true); setBroken(true); }
+  }, [p, px, real, plain, ground]);
+  const picture = real ? <canvas ref={canvas} style={{ width: size.w, height: size.h }} {...(plain ? { role: 'img', 'aria-label': p.caption.text } : { 'aria-hidden': true })} /> : <span className={`grey-scrap${p.loose ? ' loose' : ''}`} style={{ width: px, height: Math.round(px * 0.82) }} aria-hidden="true">{p.cast.slice(0, 4).map((c, i) => <i key={c} style={{ height: `${30 + (p.sizes[i] ?? 10) * 3}%` }} />)}</span>;
   if (plain) return picture;
   return (
     <button type="button" className="scrap" aria-label={`${p.caption.text} ${cap(theDay(p.at))}`} onClick={() => openLeaf({ kind: 'corner', at: p.at, shows: p.shows })}>

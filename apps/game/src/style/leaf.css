@@ -41,6 +41,8 @@ textarea { resize: vertical; display: block; }
 .leaf.wide { width: calc(var(--sheet) * 1.5); }
 .leaf.two .body { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; gap: 0 1rem; overflow: hidden; padding-bottom: 0; } .leaf.two .heard { grid-column: 1 / -1; } .leaf.two .saying, .leaf.two .values { grid-row: 2; }
 .leaf.two .saying, .leaf.two .values { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 0.6rem; }
+.leaf.two .body:has(.lifted) { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
+.lifted { min-height: 0; overflow: auto; } .lifted .verb { width: auto; margin-top: 0.6rem; }
 .heard { padding-bottom: 0.3rem; border-bottom: 1px solid var(--birch-bark); margin-bottom: 0.5rem; } .heard .said { margin-bottom: 0.2rem; }
 .sentence { font: 400 1.25rem/1.55 var(--said); }
 .piece { display: inline; font: inherit; line-height: 1.35; padding: 0 0.1rem; } .piece .words { padding-bottom: 0.05rem; border-bottom: 2px solid var(--ink); }

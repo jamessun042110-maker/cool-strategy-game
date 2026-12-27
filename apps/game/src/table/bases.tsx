@@ -73,13 +73,16 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
 /** Nobody else is here. The table is gone, the lamp stands beside one face, and the words are larger. */
 export function CloseBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
   const v = useView(), m = meeting(v), large = useLarge();
-  const px = large ? 420 : 360, first = m.who[0] ?? null;
+  // Whoever spoke last sits in the light.
+  const spoke = [...m.said].reverse().find((l) => l.who !== null && m.who.includes(l.who))?.who, first = spoke ?? m.who[0] ?? null, others = m.who.filter((p) => p !== first).slice(0, 6);
+  // With company the first face gives way, and the others sit in one row beneath.
+  const px = others.length > 0 ? (large ? 340 : 280) : large ? 420 : 360, seat = Math.min(large ? 170 : 132, Math.floor((large ? 600 : 520) / Math.max(1, others.length)) - 8);
   return (
     <>
       <div className={`room${road ? ` road ground-${v.look.ground}` : ' lamplit'}`}>
         <div className="near">
-          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} />
-          {m.who.length > 1 && <ul className="beside">{m.who.slice(1, 7).map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={large ? 170 : 132} h={large ? 170 : 132} venue={road ? 'road' : 'table'} /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
+          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} />{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
+          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
         </div>
         {leaf ?? <Talk v={v} />}
       </div>

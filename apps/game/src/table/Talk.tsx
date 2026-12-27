@@ -58,7 +58,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
   return (
     <section className="talk" aria-labelledby="who">
       <header>
-        <h1 id="who" tabIndex={-1}>{one ? fullName(v, one) : names(v, m.who)}</h1>
+        <h1 id="who" tabIndex={-1} className={m.who.length > 2 ? 'many' : undefined}>{one ? fullName(v, one) : names(v, m.who)}</h1>
         {one && <p className="sub">{cap(post ? `${post}, ${pose(v, one)}` : pose(v, one))}.</p>}
       </header>
       {children}

@@ -141,6 +141,11 @@ export function AfterBase({ leaf }: { leaf: ReactNode }) {
   );
 }
 
+/** Everybody who came, one dash for ten. */
+function Host({ men, w }: { men: number; w: number }) {
+  const n = Math.min(120, Math.max(1, Math.round(men / 10))), wide = Math.max(1, Math.floor((w - 24) / 12));
+  return <span className="host" aria-hidden="true" style={{ width: wide * 12, height: Math.ceil(n / wide) * 13 }}>{Array.from({ length: n }, (_, i) => <i key={i} style={{ left: (i % wide) * 12 + ((i * 7) % 3), top: Math.floor(i / wide) * 13 + ((i * 5) % 3) }} />)}</span>;
+}
 /** Standards in a row, and a gap with a name for each who has not come. */
 export function MusterBase({ leaf }: { leaf: ReactNode }) {
   const v = useView(), m = v.scene as Extract<Scene, { kind: 'muster' }>, large = useLarge();
@@ -156,7 +161,7 @@ export function MusterBase({ leaf }: { leaf: ReactNode }) {
                 <Portrait face={person(c.standard)?.who ?? null} w={w} h={Math.round(w * 1.1)} venue="road" />
                 <b>{nameOf(v, c.standard)}</b><span>{MUSTER.men(c.men.value)}</span><small>{source(v, c.men)}</small>
               </button>
-              <i className="host" aria-hidden="true" style={{ height: `${Math.min(90, 12 + Math.sqrt(c.men.value) * 4)}px` }} />
+              <Host men={c.men.value} w={w} />
             </li>
           ))}
           {m.missing.map((p) => (

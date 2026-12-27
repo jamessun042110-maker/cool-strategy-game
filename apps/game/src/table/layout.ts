@@ -13,7 +13,7 @@ function crossed(a: { x: number; y: number }, b: { x: number; y: number }, taken
   return n;
 }
 
-export function layOut(anchors: readonly { x: number; y: number }[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[]): Box[] {
+export function layOut(anchors: readonly { x: number; y: number }[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[], shut: readonly Box[] = []): Box[] {
   const laid: Box[] = [];
   anchors.forEach((a, i) => {
     const { w, h } = sizes[i]!;
@@ -25,7 +25,7 @@ export function layOut(anchors: readonly { x: number; y: number }[], sizes: read
         x: Math.round(Math.max(within.x, Math.min(within.x + within.w - w, cx - w / 2))),
         y: Math.round(Math.max(within.y, Math.min(within.y + within.h - h, cy - h / 2))), w, h,
       };
-      const cost = far + crossed(a, { x: Math.max(box.x, Math.min(box.x + w, a.x)), y: Math.max(box.y, Math.min(box.y + h, a.y)) }, taken) * 60 + (laid.some((b) => over(box, b, 8)) ? 100_000 : 0) + taken.reduce((sum, t) => sum + covers(box, t), 0) + Math.hypot(box.x + w / 2 - cx, box.y + h / 2 - cy);
+      const cost = far + crossed(a, { x: Math.max(box.x, Math.min(box.x + w, a.x)), y: Math.max(box.y, Math.min(box.y + h, a.y)) }, taken) * 60 + (laid.some((b) => over(box, b, 8)) ? 100_000 : 0) + (shut.some((b) => over(box, b, 4)) ? 50_000 : 0) + taken.reduce((sum, t) => sum + covers(box, t), 0) + Math.hypot(box.x + w / 2 - cx, box.y + h / 2 - cy);
       if (cost < bestCost) { best = box; bestCost = cost; }
     }
     laid.push(best!);

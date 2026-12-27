@@ -26,16 +26,23 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   const [size, setSize] = useState<Size>(large ? { w: 1256, h: 440 } : { w: 1120, h: 356 });
   const [zoom, setZoom] = useState(0), [shift, setShift] = useState({ x: 0, y: 0 }), [broken, setBroken] = useState(false);
   const [spots, setSpots] = useState<Spot[] | null>(null);
-  const leafW = (large ? 420 : 380) * (leaf?.kind === 'sentence' ? 1.5 : 1), low = !quiet && v.meanwhile.length > 0 ? 64 : 0;
+  const leafW = (large ? 420 : 380) * (leaf?.kind === 'sentence' ? 1.5 : 1);
+  /** What the lines of *Meanwhile* cover, at the lower left. */
+  const [covered, setCovered] = useState<Size>({ w: 0, h: 0 }), low = quiet ? 0 : Math.min(150, covered.h);
 
   useLayoutEffect(() => {
     const el = box.current!;
-    const read = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
+    const read = () => {
+      const lines = el.querySelector<HTMLElement>('.meanwhile'), w = lines?.offsetWidth ?? 0, h = lines?.offsetHeight ?? 0;
+      setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
+      setCovered((s) => (s.w === w && s.h === h ? s : { w, h }));
+    };
     read();
     const o = new ResizeObserver(read);
     o.observe(el);
+    for (const x of el.querySelectorAll('.meanwhile')) o.observe(x);
     return () => o.disconnect();
-  }, []);
+  }, [v.meanwhile, settings.text, large]);
 
   // Your own seat stands in the middle of the part that no leaf covers. A place whose leaf is open is brought there.
   const seat = typeof v.at === 'string' ? placeOf(v.at) : placeOf(v.at.road[1]);
@@ -88,7 +95,7 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   const waiting = [...v.matters].filter((m) => !folded.includes(m.about)).sort((a, b) => (a.due?.value ?? Infinity) - (b.due?.value ?? Infinity));
   const marks = waiting.slice(0, MARKS);
   const first = v.places.length <= 4 && !leaf;
-  const bounds: Box = { x: 8, y: 8, w: (leaf || quiet || waiting.length > 0 ? size.w - (leaf ? leafW : 0) : size.w) - 16, h: size.h - (v.meanwhile.length > 0 ? 96 : 8) - 8 };
+  const bounds: Box = { x: 8, y: 8, w: (leaf || quiet || waiting.length > 0 ? size.w - (leaf ? leafW : 0) : size.w) - 16, h: size.h - 16 }, under: Box = { x: 0, y: size.h - covered.h, ...covered };
   const anchors = marks.map((m) => {
     const w = map.current?.where(m.about) ?? null;
     const at = v.places.find((p) => p.id === placeOf(m.at ?? seat)) ?? v.places.find((p) => p.id === seat);
@@ -99,7 +106,7 @@ export function MapRegion({ children, quiet = false }: { children?: React.ReactN
   const patches = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.x, s.y), r = Math.max(34, s.r * camera.zoom); return { x: at.x - r, y: at.y - r, w: r * 2, h: r * 2 }; });
   const big = 1 + settings.text * 0.12;
   const sizes = marks.map((m) => (first ? { w: Math.round(244 * big), h: Math.round((36 + Math.ceil(m.line.text.length / 29) * 23) * big) } : { w: Math.round(Math.min(250, 26 + nameOf(v, m.about).length * 8.8) * big), h: Math.round(32 * big) }));
-  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches]);
+  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches], covered.h > 0 ? [under] : []);
 
   return (
     <section ref={box} className={`map ground-${v.look.ground}${quiet ? ' quiet' : ''}`} aria-label={REGION.map} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>

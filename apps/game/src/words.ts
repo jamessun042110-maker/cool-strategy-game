@@ -193,7 +193,7 @@ export const SHORT: Record<Verb, (whom: string) => string> = {
   call: () => 'Call them to the field', yield: (w) => `Yield to ${w}`,
   stand: () => 'Stand here', ride: () => 'Ride somewhere', 'send-rider': () => 'Send a rider', loose: () => 'Loose the reserve', shout: (w) => `Shout to ${w}`, 'break-off': () => 'Break off',
 };
-export const WHOM = { he: 'him', she: 'her', them: 'them' } as const;
+export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them' } as const;
 
 // ------------------------------------------------------------------ regions, headings and what can be pressed
 
@@ -257,7 +257,7 @@ export const MATTER = {
 export const TALK = {
   aside: (who: string) => `Take ${who} aside`,
   door: (who: string) => `${who} is looking at the door.`,
-  go: (who: string) => `Let ${who} go`, leave: 'Leave', nobodyBehind: 'Nobody stands behind you.',
+  go: (who: string) => `Let ${who} go`, leave: 'Leave', leaveTable: 'Leave the table', nobodyBehind: 'Nobody stands behind you.',
   alsoHere: 'Also here', stage: 'Who stands here', men: (n: number) => some(n, 'person', 'people'), with: (who: string, men: string) => `${who} with ${men}`,
   stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
 };
@@ -290,7 +290,7 @@ export const STANCE = { straight: 'standing straight', leaning: 'leaning', bunch
 export const TENT = { heading: (who: string) => `Held by ${who}`, map: 'Your cloth, as it was that day', since: (day: string) => `Since ${day}.` };
 export const END = {
   words: 'The last words', what: 'What is sewn at the end', did0: 'Who has been', nobodyYet: 'Nobody has been here yet.', sew: 'Sew this', leave: 'Leave it to her', left: (n: number) => `${n} letters left`, letters: 'Only capitals can be sewn, with . , \' - ? & and figures.',
-  tooLong: 'It must fit on three lines of eighteen letters.', come: 'They come', next: 'Let the next one in', did: { sewed: 'sewed a stitch', mended: 'mended a hole', cut: 'cut a town out of the cloth', unpicked: 'unpicked a caption', stood: 'stood there for a while' },
+  tooLong: 'It must fit on three lines of eighteen letters.', come: 'They come', next: 'Let the next one in', did: { sewed: 'sewed a stitch', mended: 'mended a hole', cut: 'cut a town out of the cloth', unpicked: 'unpicked a caption', stood: 'stood there for a while' }, where: (place: string) => `at ${place}`, cutOut: (place: string) => `cut ${place} out of the cloth`,
   years: 'The years after', goOn: 'Go on', back: 'The back of the cloth', codes: 'Who they were', nearest: 'You came nearest to', yourCode: 'You', again: 'New reign', put: 'Turn it over',
   didNot: 'has not touched the cloth yet', write: 'What shall be sewn?', fits: (lines: number) => (lines === 0 ? 'Three lines of eighteen letters.' : lines === 1 ? 'It fits on one line.' : `It fits on ${count(lines)} lines.`), asSewn: 'As it will be sewn', stop: 'Stop',
 };
@@ -308,6 +308,8 @@ export const GUESS = { ask: 'How will they take it?', open: 'Write down how they
 export const SAID: Record<SaidFilter, string> = {
   all: 'Everything', promised: 'Promised', threatened: 'Threatened', dated: 'With a date', meanwhile: 'Meanwhile', 'left-alone': 'Left alone',
 };
+/** Said once under a list when it is so of everything in it. */
+export const EACH = (what: string) => (what.startsWith('Then ') ? `After any of these ${what.slice(5)}` : what.startsWith('Takes ') ? `Each of these takes ${what.slice(6)}` : what);
 export const LEDGER = { find: 'Find', which: 'Which of it', none: 'Nobody said that.', nothingYet: 'Nothing has been said yet.', noPromise: 'Nothing has been promised yet.', due: (day: string) => `Due ${day}.`, open: 'Still open', kept: 'Kept', broken: 'Broken', released: 'Let go' };
 export const BEGUN = {
   none: 'You have begun nothing.', begin: 'Begin something', beginHere: 'Begin something here', before: (who: string) => `Said before ${who}.`, charge: (who: string) => `In charge: ${who}.`, nobody: 'Nobody is in charge, so it stands still.',

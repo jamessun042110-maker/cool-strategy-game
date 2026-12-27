@@ -7,7 +7,7 @@ import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
 import { goes } from './find.ts';
 import { doables, nameOf, names, onDay, shortOf, source, typeset } from '../say.ts';
-import { GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, price } from '../words.ts';
+import { EACH, GUESS, MATTER, NOTE, NOTES, STOCK, WHY, WHY_NAMES, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -77,18 +77,23 @@ export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form
   const list = doables(v, forms);
   if (list.length === 0) return null;
   const short = to ? list.map((d) => shortOf(v, d.form, to)) : [];
+  // What is so of everything in the list is said once.
+  const prices = list.map((d) => (d.form.blocked ? null : priceOf(v, d.form))), same = list.length > 2 && prices[0] !== null && prices.every((p) => p === prices[0]) ? prices[0]! : null;
   return (
+    <>
     <ul className={to ? 'verbs two' : 'verbs'}>
       {list.map((d, i) => {
         const brief = short[i] !== undefined && short.indexOf(short[i]) === short.lastIndexOf(short[i]) ? short[i] : undefined;
-        return <Verb key={keyOf(d.form) + d.label} v={v} form={d.form} name={brief ?? d.label} full={brief && to!.length === 1 && / (him|her)( |$)/.test(brief) ? `${brief}, ${nameOf(v, to![0])}` : undefined} known={known} />;
+        return <Verb key={keyOf(d.form) + d.label} v={v} form={d.form} name={brief ?? d.label} full={brief && to!.length === 1 && / (him|her)( |$)/.test(brief) ? `${brief}, ${nameOf(v, to![0])}` : undefined} known={known} quiet={same !== null} />;
       })}
     </ul>
+    {same && <p className="note">{EACH(same)}</p>}
+    </>
   );
 }
-function Verb({ v, form, name, full, known }: { v: View; form: Form; name: string; full: string | undefined; known: Parameters<typeof begin>[1] | undefined }) {
+function Verb({ v, form, name, full, known, quiet }: { quiet: boolean; v: View; form: Form; name: string; full: string | undefined; known: Parameters<typeof begin>[1] | undefined }) {
   const id = useId(), doing = usePage((p) => p.doing !== null);
-  const takes = priceOf(v, form);
+  const takes = quiet ? null : priceOf(v, form);
   if (form.blocked) {
     return <li className="blocked"><b>{name}</b> <span>{form.blocked.text}{form.blocked.who ? ` ${sayer(v, form.blocked.who)}` : ''}</span></li>;
   }

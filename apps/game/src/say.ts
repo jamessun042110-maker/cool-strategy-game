@@ -54,7 +54,7 @@ export function labelOf(v: View, f: Form): string {
   if (v.woken?.by === null && f.verb === 'ask') return DARK.ask;
   if (f.verb === 'wait') {
     if (v.woken) return WOKEN.sleep;
-    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : TALK.go(names(v, v.scene.who));
+    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : v.scene.who.length > 2 ? TALK.leaveTable : TALK.go(names(v, v.scene.who));
     return `${OPENS.wait('', null)}${f.untils?.length === 1 ? ` ${phrase(v, 'until', f.untils[0]!)}` : ''}`;
   }
   if (f.verb === 'see') {
@@ -70,7 +70,10 @@ export function labelOf(v: View, f: Form): string {
 export const whom = (v: View, of: readonly PersonId[]): string => { const f = of.length === 1 ? face(v, of[0]!) : null; return WHOM[f ? f.they : 'them']; };
 /** In a talk, where it is plain whom you speak to. */
 export const shortOf = (v: View, f: Form, of: readonly PersonId[]): string =>
-  (f.verb === 'wait' || (f.verb === 'see' && !f.to.some((p) => of.includes(p))) || (f.verb === 'judge' && f.about.length === 1) || v.woken?.by === null ? labelOf(v, f) : SHORT[f.verb](whom(v, f.verb === 'shout' ? f.to : of)));
+  // Of several who are there a form may take only one, or only some.
+  (of.length > 1 && f.to.length > 1 && f.to.length === of.length && (f.upTo ?? 1) === 1 && f.verb !== 'wait' ? SHORT[f.verb](WHOM.one)
+    : of.length > 1 && f.to.length > 0 && f.to.length < of.length ? labelOf(v, f)
+    : f.verb === 'wait' || (f.verb === 'see' && !f.to.some((p) => of.includes(p))) || (f.verb === 'judge' && f.about.length === 1) || v.woken?.by === null ? labelOf(v, f) : SHORT[f.verb](whom(v, f.verb === 'shout' ? f.to : of)));
 
 export interface Doable { form: Form; label: string }
 /** Labels for a list of forms. If two would read alike, whatever sets them apart is said behind them. */
