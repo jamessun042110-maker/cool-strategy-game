@@ -119,7 +119,8 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const sizes = marks.map((m) => (first ? { w: Math.round(286 * big), h: Math.round((52 + Math.ceil(m.line.text.length / 29) * 24) * big) } : tagSize(nameOf(v, m.about), big)));
   const zoomed: Box[] = v.places.length > 4 ? [{ x: 0, y: EDGE, w: 170, h: waiting.length > MARKS ? 62 : 34 }] : [];
   const icons = marks.flatMap((m) => { const w = map.current?.where(m.about); if (!w) return []; const at = toScreen(w[0], w[1]), r = 20 * camera.zoom; return [{ x: at.x - r, y: at.y - r * 1.3, w: r * 2, h: r * 2 }]; });
-  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed]);
+  const ways = marks.length === 0 ? [] : (map.current?.lines() ?? []).flatMap((l) => pieces(l.map(([x, y]) => toScreen(x, y))));
+  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed], ways);
 
   return (
     <section ref={box} className={`map ground-${v.look.ground}${quiet ? ' quiet' : ''}`} aria-label={REGION.map} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
@@ -146,6 +147,13 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   );
 }
 
+/** A road or a river as a row of small boxes. */
+function pieces(line: readonly { x: number; y: number }[]): Box[] {
+  const out: Box[] = [], side = 22;
+  let last: { x: number; y: number } | null = null;
+  for (const p of line) if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= side) { out.push({ x: p.x - side / 2, y: p.y - side / 2, w: side, h: side }); last = p; }
+  return out;
+}
 function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean }) {
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);

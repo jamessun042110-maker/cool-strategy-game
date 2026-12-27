@@ -8,6 +8,7 @@ import { DAY, MEANWHILE, PICTURES, STRIP_DAYS, STRIP_DAYS_RUN, YEAR } from '../n
 import { dayOf, isNight, partOfDay } from '../game/time.ts';
 import { fullName, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, lamp, moment, season, theDay, when } from '../words.ts';
+import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
 import { Said } from './bits.tsx';
 import { besidePegs } from './layout.ts';
@@ -24,6 +25,8 @@ export function useLarge(): boolean {
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
 /** Nobody sits at the table any more: all of them have gone out into the yard, and the yard has the room. */
 export const allOut = (v: View): boolean => v.table.every((f) => !f || standing(v).includes(f.id));
+/** How far shoulders and elbows reach over into the next seat, on each side. */
+export const ELBOW = 28;
 export function Table() {
   const v = useView(), large = useLarge(), { entered } = useDesk();
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
@@ -41,8 +44,8 @@ export function Table() {
           return (
             <li key={i} style={{ width: w }}>
               {f ? (
-                <button type="button" className={`seat${seen === f.id ? ' seen' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
-                  <Portrait face={f} w={w} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} />
+                <button type="button" className={`seat${seen === f.id ? ' seen' : ''}${speaker === f.id ? ' speaks' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
+                  <Portrait face={f} w={w + 2 * ELBOW} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} />
                   <b>{f.name}</b><span className="tag" aria-hidden="true">{cap(pose(v, f.id))}.</span>
                 </button>
               ) : <div className="seat empty"><Portrait face={null} w={w} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
@@ -54,6 +57,8 @@ export function Table() {
   );
 }
 
+/** How much of the candle is left. At night it is another one, for the two halves of the night. */
+const LEFT = { morning: 1, midday: 0.75, afternoon: 0.5, evening: 0.25, night: 1, late: 0.5 } as const;
 const LEVEL = { morning: 4, midday: 3, afternoon: 2, evening: 1, night: 2, late: 1 } as const;
 export function Lamp({ after }: { after?: number }) {
   const v = useView();
@@ -63,7 +68,7 @@ export function Lamp({ after }: { after?: number }) {
   const night = isNight(v.now);
   return (
     <section className="lamp" aria-label={REGION.lamp} data-level={quiet ? 'quiet' : night ? `night-${LEVEL[part]}` : LEVEL[part]} data-after={after}>
-      <div className="flame" aria-hidden="true"><i /></div>
+      <Candle left={LEFT[part]} now={v.now} />
       <p>{lamp(v, free ? 'free' : 'spent', spent?.text)}</p>
     </section>
   );
@@ -125,6 +130,7 @@ export function Door() {
           <span className="tag" aria-hidden="true">{riders}</span>
         </div>
       )}
+      {(home || all.length > 0) && <Doorway who={all[0]?.who ?? null} met={!!all[0] && v.people.some((p) => p.who.id === all[0]!.who.id)} />}
       <ul>
         {shown.map((d) => {
           const met = v.people.some((p) => p.who.id === d.who.id);
@@ -132,7 +138,6 @@ export function Door() {
           return (
             <li key={d.who.id}>
               <button type="button" className="waiting" data-door aria-label={DOOR.waits(who, moment(v.now, d.since))} onClick={() => openLeaf({ kind: 'person', id: d.who.id })}>
-                <Portrait face={d.who} w={large ? 92 : 76} h={large ? 84 : 66} venue="hall" unknown={!met} quiet />
                 <span>{met ? d.who.name : DOOR.stranger}</span>
               </button>
             </li>
@@ -220,12 +225,18 @@ export function Hem() {
   useEffect(() => {
     const el = band.current, c = cloth.current;
     if (!el || !c) return undefined;
-    const lay = () => { try { sewn.drawCloth(c, { w: el.clientWidth, h: el.clientHeight }, v.look.ground); } catch (e) { noteError(e, true); } };
+    const px = large ? 124 : 96;
+    const lay = () => {
+      // The place of the next picture is basted already, after the last one that is there.
+      const last = el.querySelector('ol li:last-child')?.getBoundingClientRect().right, x = last === undefined ? null : last - el.getBoundingClientRect().left + 40 + px / 2;
+      try { sewn.drawHem(c, { w: el.clientWidth, h: el.clientHeight }, v.look.ground, { key: v.look.ground, ...(x !== null && back === 0 && x + px / 2 < el.clientWidth ? { next: { x, px } } : {}) }); } catch (e) { noteError(e, true); }
+    };
     lay();
-    const o = new ResizeObserver(lay);
+    const o = new ResizeObserver(lay), list = el.querySelector('ol');
     o.observe(el);
+    if (list) o.observe(list);
     return () => o.disconnect();
-  }, [bare, v.look.ground, settings.plain]);
+  }, [bare, v.look.ground, v.hem.length, back, large, settings.plain]);
   if (!entered.includes('hem')) return <div className="hem bare" />;
   const all = [...v.hem].sort((a, b) => a.at - b.at);
   const end = Math.max(0, all.length - back), shown = all.slice(Math.max(0, end - PICTURES), end);
@@ -261,16 +272,16 @@ const HELD = 250;
 export function Scrap({ p, px, plain = false }: { p: Picture; px: number; plain?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [broken, setBroken] = useState(false), [near, setNear] = useState(false);
-  const words = useDesk().settings.plain, ground = usePage((s) => s.view?.look.ground), size = sewn.pictureSize(px);
+  const words = useDesk().settings.plain, view = usePage((s) => s.view), ground = view?.look.ground, size = sewn.pictureSize(px);
   const real = !broken && !words;
   useEffect(() => {
-    if (real && canvas.current) try { sewn.drawPicture(canvas.current, p, px, plain && ground ? { ground } : {}); } catch (e) { noteError(e, true); setBroken(true); }
-  }, [p, px, real, plain, ground]);
-  const picture = real ? <canvas ref={canvas} style={{ width: size.w, height: size.h }} {...(plain ? { role: 'img', 'aria-label': p.caption.text } : { 'aria-hidden': true })} /> : <span className={`grey-scrap${p.loose ? ' loose' : ''}`} style={{ width: px, height: Math.round(px * 0.82) }} aria-hidden="true">{p.cast.slice(0, 4).map((c, i) => <i key={c} style={{ height: `${30 + (p.sizes[i] ?? 10) * 3}%` }} />)}</span>;
+    if (real && canvas.current) try { sewn.drawPicture(canvas.current, p, px, { ...(plain && ground ? { ground } : {}), ...(view ? { dress: dressOf(view) } : {}) }); } catch (e) { noteError(e, true); setBroken(true); }
+  }, [p.at, p.shows, p.loose, p.finished, px, real, plain, ground]);  // eslint-disable-line
+  const picture = real ? <canvas ref={canvas} style={{ width: size.w, height: size.h }} {...(plain ? { role: 'img', 'aria-label': p.caption.text || CORNER.wordsGone } : { 'aria-hidden': true })} /> : <span className={`grey-scrap${p.loose ? ' loose' : ''}`} style={{ width: px, height: Math.round(px * 0.82) }} aria-hidden="true">{p.cast.slice(0, 4).map((c, i) => <i key={c} style={{ height: `${30 + (p.sizes[i] ?? 10) * 3}%` }} />)}</span>;
   if (plain) return picture;
   return (
-    <button type="button" className="scrap" onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onFocus={() => setNear(true)} onBlur={() => setNear(false)} aria-label={`${p.caption.text} ${cap(theDay(p.at))}`} onClick={() => openLeaf({ kind: 'corner', at: p.at, shows: p.shows })}>
-      {picture}<span className={`tag${real ? ' held' : ''}`} aria-hidden="true">{near && real && <Scrap p={p} px={HELD} plain />}{p.caption.text}</span>
+    <button type="button" className="scrap" onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onFocus={() => setNear(true)} onBlur={() => setNear(false)} aria-label={`${p.caption.text || CORNER.wordsGone} ${cap(theDay(p.at))}`} onClick={() => openLeaf({ kind: 'corner', at: p.at, shows: p.shows })}>
+      {picture}<span className={`tag${real ? ' held' : ''}`} aria-hidden="true">{near && real && <Scrap p={p} px={HELD} plain />}{p.caption.text || CORNER.wordsGone}</span>
     </button>
   );
 }

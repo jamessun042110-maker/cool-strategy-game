@@ -324,6 +324,7 @@ export const BEGUN = {
 };
 export const LISTS = { noPlaces: 'You have been told of no place.', noPeople: 'You have met nobody.', nearest: 'Nearest first', lastSeen: 'Last seen first' };
 export const CORNER = {
+  wordsGone: 'The words are gone.',
   heading: 'A piece of the hem', sewnBy: (who: string) => `Sewn by ${who}.`, lift: 'Lift the corner', turnBack: 'Lay it down', notYet: 'It is not finished. Whoever sews it is still at it.', behind: 'Behind it', end: 'This is what has come out.',
   earlier: 'Earlier', later: 'Later', seam: (day: string) => `An unpicked seam, ${day}`, hearsay: 'Sewn from hearsay.', asSeen: 'Sewn by somebody who knew.', none: 'Nothing has been sewn yet.',
 };

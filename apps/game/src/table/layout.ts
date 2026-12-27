@@ -18,9 +18,10 @@ const meet = (a: At, b: At, c: At, d: At) => side(a, b, c) !== side(a, b, d) && 
 
 /**
  * `taken` is what a tag must not cover: places, names, rivers. If there is no bare cloth nearby the tag lies further off and its thread is
- * longer. Threads do not cross, and none runs under another tag.
+ * longer. Threads do not cross, and none runs under another tag. `lines` are roads and rivers in short pieces: a thread may cross them, a tag
+ * does better to leave them free.
  */
-export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[]): Box[] {
+export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: number }[], within: Box, taken: readonly Box[], lines: readonly Box[] = []): Box[] {
   interface Try { box: Box; from: At; cost: number }
   const tries = anchors.map((a, i): Try[] => {
     const { w, h } = sizes[i]!, out: Try[] = [], seen = new Set<string>();
@@ -31,7 +32,7 @@ export function layOut(anchors: readonly At[], sizes: readonly { w: number; h: n
       if (seen.has(`${x} ${y}`)) continue;
       seen.add(`${x} ${y}`);
       const box = { x, y, w, h }, from = knot(box, a);
-      out.push({ box, from, cost: Math.hypot(from.x - a.x, from.y - a.y) + taken.reduce((n, t) => n + covers(box, t) * 2 + (through(from, a, t) ? 60 : 0), 0) + (holds(box, a, 6) ? 4000 : 0) });
+      out.push({ box, from, cost: Math.hypot(from.x - a.x, from.y - a.y) + taken.reduce((n, t) => n + covers(box, t) * 2 + (through(from, a, t) ? 60 : 0), 0) + lines.reduce((n, t) => n + covers(box, t), 0) * 0.6 + (holds(box, a, 6) ? 4000 : 0) });
     }
     return out.sort((p, q) => p.cost - q.cost);
   });

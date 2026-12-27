@@ -20,7 +20,9 @@
 /* Several at one table. You sit on this side of it. */
 .close-room .room.board { display: grid; grid-template: auto 5.6rem minmax(0, 1fr) / minmax(0, 1fr); gap: 0; align-items: stretch; padding: 1rem var(--lamp) 0; position: relative; }
 .sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 1; } .sitting li { flex: none; }
-.sitting .seat { height: auto; } .sitting .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 0.25rem); } .sitting .seat .tag { left: 50%; top: calc(100% + 1.7rem); transform: translateX(-50%); }
+.sitting .seat { height: auto; } .sitting .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 50px); } .sitting .seat .tag { left: 50%; top: calc(100% + 50px + 1.5rem); transform: translateX(-50%); }
+/* The laid table. People sit behind it, and their names stand on its front edge. */
+.laid { grid-area: 2 / 1; margin: -38px calc(-1 * var(--lamp)) 0; height: 90px; z-index: 1; position: relative; pointer-events: none; }
 .wood { grid-area: 2 / 1 / 4 / 2; margin: 0 calc(-1 * var(--lamp)); border-top: 4px solid var(--clay); }
 .near > .wood { position: absolute; top: 100%; left: -4rem; right: -4rem; height: 50vh; margin: 0; pointer-events: none; } .close-room .room, .plain-room .room.lamplit { overflow: hidden; }
 .room.board > .talk { grid-area: 3 / 1; position: relative; display: grid; grid-template-columns: minmax(0, 40rem) 20rem; justify-content: center; gap: 3rem; max-width: none; margin: 0; padding: 0; }

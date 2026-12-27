@@ -1,5 +1,5 @@
 /** What fills the page, one for each thing the View can ask for. The regions round the map stay where they are. */
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { PersonId } from '@holds/contracts';
 import { broughtBy, namingForm } from '../game/base.ts';
 import { toAct } from '../game/draft.ts';
@@ -10,9 +10,10 @@ import { face, fullName, nameOf, onDay, pose, source } from '../say.ts';
 import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
+import { Board, NightDoor } from './Drawn.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
-import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, allOut, useLarge } from './regions.tsx';
+import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, allOut, useLarge, ELBOW } from './regions.tsx';
 import { Behind, Counts, Lines, Talk, TalkVerbs, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
@@ -100,9 +101,9 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
 export function BoardBase({ leaf }: { leaf: ReactNode }) {
   const v = useView(), m = meeting(v), large = useLarge(), [turned, setTurned] = useState<PersonId | null>(null), [more, setMore] = useState(false);
   const who = m.who.slice(0, 7), spoke = [...m.said].reverse().find((l) => l.who !== null && who.includes(l.who))?.who ?? null;
-  const size = Math.min(large ? 196 : 160, Math.floor((large ? 1180 : 1030) / (who.length + 0.3))), near = Math.round(size * 1.2);
+  const size = Math.min(large ? 230 : 160, Math.floor((large ? 1180 : 1030) / (who.length + 0.3))), near = Math.round(size * 1.2);
   const { rest, of, beside } = inCompany(v, who, m.said), to = turned && who.includes(turned) ? turned : null;
-  const speaker = spoke ? who.indexOf(spoke) : (who.length - 1) / 2, at = 50 + ((speaker - (who.length - 1) / 2) * size * 100) / (large ? 1440 : 1280);
+  const wide = useWide(), speaker = spoke ? who.indexOf(spoke) : (who.length - 1) / 2, at = 50 + ((speaker - (who.length - 1) / 2) * size * 100) / wide;
   const evening = ['evening', 'night', 'late'].includes(partOfDay(v.now)), day = theDay(v.now);
   const shown = more || rest.length <= 5 ? rest : [...rest.slice(0, 3), ...rest.filter((f) => f.verb === 'wait').slice(0, 1)];
   const look = (p: PersonId, i: number): number | null => {
@@ -114,15 +115,15 @@ export function BoardBase({ leaf }: { leaf: ReactNode }) {
       <div className="room board" style={{ '--at': `${at}%` } as CSSProperties}>
         <ol className="sitting" aria-label={REGION.table}>
           {who.map((p, i) => (
-            <li key={p}>
+            <li key={p} style={{ width: size }}>
               <button type="button" className={`seat${p === spoke ? ' speaks' : ''}${p === to ? ' seen' : ''}`} data-seat={i + 1} aria-pressed={p === to} aria-label={`${COMPANY.turn(fullName(v, p))}, ${pose(v, p)}`} onClick={() => setTurned(p === to ? null : p)}>
-                <Portrait face={face(v, p)} w={p === spoke ? near : size} h={p === spoke ? near : size} venue="table" look={look(p, i)} quiet={p !== spoke} />
+                <Portrait face={face(v, p)} w={(p === spoke ? near : size) + 2 * ELBOW} h={p === spoke ? near : size} venue="table" look={look(p, i)} quiet={p !== spoke} />
                 <b>{nameOf(v, p)}</b><span className="tag" aria-hidden="true">{cap(pose(v, p))}.</span>
               </button>
             </li>
           ))}
         </ol>
-        <div className="wood" aria-hidden="true" />
+        <Board places={who.map((_, i) => 0.5 + ((i - (who.length - 1) / 2) * size) / wide)} />
         {leaf ?? (
           <section className="talk" aria-labelledby="who">
             <div className="spoken">
@@ -153,6 +154,12 @@ export function BoardBase({ leaf }: { leaf: ReactNode }) {
   );
 }
 
+/** How wide the window is. The table goes from one end of the room to the other. */
+function useWide(): number {
+  const [wide, setWide] = useState(() => Math.max(1280, document.documentElement.clientWidth));
+  useEffect(() => { const on = () => setWide(Math.max(1280, document.documentElement.clientWidth)); addEventListener('resize', on); return () => removeEventListener('resize', on); }, []);
+  return wide;
+}
 /** Nobody else is here. The table is gone, the lamp stands beside one face, and the words are larger. */
 export function CloseBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
   const company = meeting(useView()).who.length > 1 && !road;
@@ -200,6 +207,7 @@ export function DarkBase() {
   const v = useView(), m = meeting(v), news = v.woken!.news;
   return (
     <div className="room dark">
+      <NightDoor />
       <h1 tabIndex={-1}>{DARK.outside}</h1>
       <div className="voices"><Said v={v} line={news} alone keep={false} />{m.said.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}</div>
       <Doables v={v} forms={v.can} />
