@@ -38,10 +38,12 @@ export const toStorm = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): I
   Math.floor((onWall(c, i, men) * c.tune(i.wall === 2 ? 'rivals.storm.stone' : i.wall === 1 ? 'rivals.storm.bank' : 'rivals.storm.open')) / 100) + 1;
 /** A raid only has to reach the store. */
 export const toRaid = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int => Math.floor(toStorm(c, i, men) / 2) + 1;
-/** Bands of their own that stand at the seat, and the men in them. */
+/** Bands of their own that stand at the seat, and the men in them. With an enemy at the gate who is not much weaker, nobody can be spared. */
 export function atHome(k: Known): { bands: BandId[]; men: Int } {
+  const others = k.v.bands.filter((b) => b.whose !== k.power.id && !k.friends.has(b.whose) && base(b.at.value) === k.power.seat && b.at.asOf > k.now - DAY).reduce((n, b) => n + b.men.value, 0);
   const here = k.troops.filter((t) => t.whose === k.power.id && t.at === k.power.seat && t.id.startsWith('b:') && k.v.bands.some((b) => b.id === t.id)).sort(byId);
-  return { bands: here.map((t) => t.id as BandId), men: here.reduce((n, t) => n + t.men, 0) };
+  const men = here.reduce((n, t) => n + t.men, 0);
+  return 2 * others >= men ? { bands: [], men: 0 } : { bands: here.map((t) => t.id as BandId), men };
 }
 /** Who of those at home would carry it: whoever has the post for it, or else the first who is there. A war needs a captain. */
 export function carrierOf(say: Sentence, k: Known, c: C): PersonId | null {
@@ -73,10 +75,10 @@ const about = (aim: Sentence['aim'], i: Idea, what: Ref = i.id, means: Partial<S
 const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too. */
   take({ i, k, c, mine, guard }) {
-    if (mine || k.friends.has(i.whose)) return [];
+    if (mine || k.friends.has(i.whose) || guard.men === 0) return [];
     const need = toStorm(c, i, i.men), least = onWall(c, i, i.men) + 1, others = k.word.find((x) => x.at === i.id)?.men ?? 0, say = about('take', i, i.id, { bands: guard.bands }), notice = c.tune('rivals.notice');
     if (guard.men >= need) return [{ say, men: guard.men }];
-    const more = k.called ? 0 : c.ask.war.wouldCome(k.power.id, say, c.s).reduce((n, x) => n + x.men, 0), men = guard.men + more, called = { men, others, call: more > 0, ready: notice + (more > 0 ? 10 : 0) };
+    const more = k.called ? 0 : k.levy, men = guard.men + more, called = { men, others, call: more > 0, ready: notice + (more > 0 ? 10 : 0) };
     if (men >= need) return [{ ...called, say, hands: atTheCut(k.now, i.days! + 40) ? men - guard.men : 0 }];
     return men + others >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (notice + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: atTheCut(k.now, i.days! + 100) ? men - guard.men : 0 }] : [];
   },
@@ -106,24 +108,27 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
     return [{ say: about('open', i), men: guard.men, silver: 20, odds: yes }];
   },
   marry({ i, k, c }) {
-    if (tried(k, 'marry', i.id, 360)) return [];
+    const pair = couple(i, k, c);
+    if (!pair || tried(k, 'marry', pair[1], 360)) return [];
     // One wedding a year is as much as a house can bear, unless they have set their heart on this one.
-    const pair = couple(i, k, c), feast = [...k.tried].some(([x, at]) => x.startsWith('marry ') && at > k.now - YEAR);
-    if (feast && ![k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'marries' && g.who === pair?.[0])) return [];
-    return pair ? [{ say: about('marry', i, pair[1], { people: pair[0] === k.head ? [] : [pair[0]] }), brings: [goal('marries', pair[0], pair[1]), goal('marries', pair[1], pair[0])], silver: 30, odds: c.tune('rivals.odds.treaty') }] : [];
+    const feast = [...k.tried].some(([x, at]) => x.startsWith('marry ') && at > k.now - YEAR);
+    if (feast && ![k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'marries' && g.who === pair[0])) return [];
+    return [{ say: about('marry', i, pair[1], { people: pair[0] === k.head ? [] : [pair[0]] }), brings: [goal('marries', pair[0], pair[1]), goal('marries', pair[1], pair[0])], silver: 30, odds: c.tune('rivals.odds.treaty') }];
   },
   /** Whoever lost this place still has people there who speak their name. */
-  shelter({ i, k, mine }) {
+  shelter({ i, k, c, mine }) {
     const lost = mine || i.whose === null || k.friends.has(i.whose) ? undefined : k.lost.get(i.id);
-    if (!lost || tried(k, 'bring', lost.who, 360) || tried(k, 'guard', lost.who, 360)) return [];
-    const here = k.here.includes(lost.who), hits = [...k.lost].filter(([at, x]) => x.who === lost.who && k.of(at)?.whose === i.whose).map(([at]) => at);
-    return hits[0] === i.id ? [{ say: sentence({ aim: here ? 'guard' : 'bring', about: lost.who, at: here ? k.power.seat : lost.home, tellMe: 'when-done' }), hits, rests: [lost.fact, ...i.rests].slice(0, 4), silver: 20 }] : [];
+    if (!lost) return [];
+    // Only whoever is at home sees who sits at their table.
+    const at = c.s.slices.time.bodies[lost.who]?.at, here = k.home && typeof at === 'string' && base(at) === k.power.seat, hits = [...k.lost].filter(([at, x]) => x.who === lost.who && k.of(at)?.whose === i.whose).map(([at]) => at);
+    return hits[0] === i.id && !tried(k, here ? 'guard' : 'bring', lost.who, here ? 1080 : 360) ? [{ say: sentence({ aim: here ? 'guard' : 'bring', about: lost.who, at: here ? k.power.seat : lost.home, tellMe: 'when-done' }), hits, rests: [lost.fact, ...i.rests].slice(0, 4), silver: 20 }] : [];
   },
   need({ i, k, mine, loose, hungry, guard, has, yes }) {
     const grain = Math.min(Math.floor(has('grain') / 4), i.households), raided = i.raided !== null && i.raided.at > k.now - YEAR;
     if (i.id === k.power.seat) return [];
+    const wish = mine && [k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'gets' && !g.not && g.who === i.id && g.what === 's:grain');
     return [
-      hungry && grain >= Math.floor(i.households / 2) && !tried(k, 'feed', i.id, 60) ? { say: about('feed', i, i.id, { stock: { grain } }), ready: 2, silver: Math.floor(grain / 4), odds: yes } : null,
+      (hungry && grain >= Math.floor(i.households / 2) && !tried(k, 'feed', i.id, 60)) || (wish && grain > 0 && !tried(k, 'feed', i.id, 180)) ? { say: about('feed', i, i.id, { stock: { grain } }), ready: 2, silver: Math.floor(grain / 4), odds: yes, brings: mine ? [{ ...goal('gets', i.id, 's:grain'), n: grain }] : [] } : null,
       raided && (mine || i.whose === null || loose <= 0) && guard.men > 0 && !tried(k, 'guard', i.id, 180) ? { say: about('guard', i, i.id, { bands: guard.bands }), men: guard.men, odds: yes } : null,
     ];
   },
@@ -131,9 +136,9 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   league({ i, k, c, guard }) {
     const foe = k.at(i.id);
     if (!foe || foe === k.power.id || k.friends.has(foe) || k.leagued || tried(k, 'bring', foe, 240)) return [];
-    const wish = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g?.what?.startsWith('l:') ? [base(g.what as PlaceId)] : [])).find((at) => k.of(at)?.whose === foe) ?? null, prize = wish ? k.of(wish)! : null, fear = k.fears.get(foe);
+    const wish = k.wished.find((at) => k.of(at)?.whose === foe) ?? null, prize = wish ? k.of(wish)! : null, fear = k.fears.get(foe);
     if (!fear && !prize) return [];
-    const mine = guard.men + c.ask.war.wouldCome(k.power.id, about('take', i), c.s).reduce((n, x) => n + x.men, 0), others = k.others(foe), men = mine + Math.floor(others.men / 2);
+    const mine = guard.men + k.levy, others = k.others(foe), men = mine + Math.floor(others.men / 2);
     if (others.of.length === 0 || (!fear && (!prize || mine >= toStorm(c, prize, prize.men)))) return [];
     return [{ say: sentence({ aim: 'bring', about: foe, at: wish, by: k.now + 240 * DAY, tellMe: 'when-done' }), at: wish ?? i.id, men, odds: c.tune('rivals.odds.treaty'), rests: [...(fear ?? []), ...(prize?.rests ?? [])].slice(0, 4), silver: 20 }];
   },
@@ -146,12 +151,12 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   mend({ i, k, c, mine, has }) {
     const seat = i.id === k.power.seat, wall: PlaceId = `${i.id}/${i.wall === 0 ? 'bank' : 'wall'}`, named = [k.card?.want, k.card?.settlesFor].some((g) => g?.what === `${i.id}/wall`);
     // Every place brings what custom says by itself. More is asked for only if the chest is empty or somebody has set their heart on it.
-    const short = has('grain') < Math.floor(k.of(k.power.seat)!.households / 2) || [k.card?.want, k.card?.settlesFor].some((g) => g?.that === 'gets' && !g.not && (g.what === 's:grain' || g.what === 's:silver') && [k.head, k.power.seat].includes(g.who as never));
-    const lately = [...k.tried].some(([x, at]) => x.startsWith('collect ') && at > k.now - 180 * DAY);
-    const away = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g && (g.that === 'returns' || g.that === 'comes') && g.who.startsWith('p:') ? [g] : [])).find((g) => homeOf(g.who as PersonId, c) === i.id && base((g.what ?? k.power.seat) as PlaceId) !== i.id);
+    const wish = [k.card?.want, k.card?.settlesFor].find((g) => g?.that === 'gets' && !g.not && (g.what === 's:grain' || g.what === 's:silver') && [k.head, k.power.seat].includes(g.who as never)), short = has('grain') < Math.floor(k.of(k.power.seat)!.households / 2) || wish;
+    const silver = !!wish && wish.what === 's:silver', much = Math.floor(i.households / (silver ? 6 : 2)), lately = [...k.tried].some(([x, at]) => x.startsWith('collect ') && at > k.now - 180 * DAY);
+    const away = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g && (g.that === 'returns' || g.that === 'comes') && g.who.startsWith('p:') ? [g] : [])).find((g) => homeOf(g.who as PersonId, k, c) === i.id && base((g.what ?? k.power.seat) as PlaceId) !== i.id);
     return [
-      mine && i.wall < 2 && (seat || named) && !tried(k, 'build', wall, 360) && (i.wall === 0 || has('silver') > 500) ? { say: about('build', i, wall), ready: 2, days: i.days! + 60, silver: i.wall === 0 ? 0 : 400, brings: [goal('gets', k.head, `${i.id}/wall`)] } : null,
-      mine && !seat && short && !lately && !tried(k, 'collect', i.id, 360) ? { say: about('collect', i, i.id, { stock: { grain: Math.floor(i.households / 2) } }), ready: 2, brings: loot(k, 200) } : null,
+      mine && i.wall < 2 && (seat || named) && !tried(k, 'build', wall, 360) && !tried(k, 'build', i.id, 360) && (i.wall === 0 || has('silver') > 500) ? { say: about('build', i, wall), ready: 2, days: i.days! + 60, silver: i.wall === 0 ? 0 : 400, brings: [goal('gets', k.head, `${i.id}/wall`)] } : null,
+      mine && !seat && short && !lately && !tried(k, 'collect', i.id, 360) ? { say: about('collect', i, i.id, { stock: silver ? { silver: much } : { grain: much } }), ready: 2, brings: loot(k, much, [silver ? 's:silver' : 's:grain']) } : null,
       away && !tried(k, 'bring', away.who, 360) ? { say: about('bring', i, away.who), ready: 2, brings: [away] } : null,
     ];
   },
@@ -164,7 +169,7 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   wait: ({ i, mine }) => (mine ? [] : [{ say: about('find-out', i), ready: 0 }]),
 };
 /** What a raid or a cart brings home. */
-const loot = (k: Known, n: Int): Goal[] => [goal('gets', k.power.seat, 's:grain'), goal('gets', k.head, 's:grain'), goal('gets', k.head, 's:silver')].map((g) => ({ ...g, n }));
+const loot = (k: Known, n: Int, what: Ref[] = ['s:grain', 's:silver']): Goal[] => what.flatMap((x) => [k.power.seat, k.head].map((who) => ({ ...goal('gets', who, x), n })));
 
 /** What begins with a letter to somebody who has to say yes. */
 export const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', league: 'guard', peace: 'guard' };
@@ -173,9 +178,11 @@ export const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', le
 export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {
   if (i.days === null || (LETTER[kind] && !k.says('offer', LETTER[kind]))) return [];
   const mine = i.whose === k.power.id, loose = grip(k, i, c), x: At = { i, k, c, mine, loose, yes: c.tune(loose <= 0 ? 'rivals.odds.loose' : 'rivals.odds.firm'), hungry: i.short !== null && i.short > k.now - 8 * MONTH, guard: atHome(k), has: (s) => k.v.stocks[s]?.value ?? 0 };
+  // What has come to nothing before is less likely to come off now.
+  const wiser = (p: Plan): Plan => ({ ...p, odds: Math.floor(p.odds / (1 + (k.often.get(`${p.say.aim} ${p.say.about}`) ?? 0))) });
   return MAKE[kind](x).flatMap((d) => {
     const carrier = d && (d.carrier ?? carrierOf(d.say, k, c));
-    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [{ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier }] : [];
+    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [wiser({ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier })] : [];
   });
 }
 /** Those plans are about a whole power, so they are looked for at its seat. */
@@ -184,16 +191,16 @@ export const same = (a: Pick<Plan, 'kind' | 'say'>, b: Pick<Plan, 'kind' | 'say'
 
 // ------------------------------------------------------------------ houses
 
-const homeOf = (who: PersonId, c: C): PlaceId | null => { const p = c.s.slices.court.people[who]; return p && p.dead === null ? base(p.home) : null; };
-const free = (p: Person | undefined, now: Minute): p is Person => !!p && p.dead === null && p.born <= now - 18 * YEAR && p.born > now - 45 * YEAR && !p.kin.some((x) => x.as === 'spouse');
+const homeOf = (who: PersonId, k: Known, c: C): PlaceId | null => { const p = c.s.slices.court.people[who]; return p && !k.dead(who) ? base(p.home) : null; };
+const free = (p: Person | undefined, k: Known, now = k.now): p is Person => !!p && !k.dead(p.id) && p.born <= now - 18 * YEAR && p.born > now - 45 * YEAR && !p.kin.some((x) => x.as === 'spouse');
 /** Who of theirs could marry whom of that house. Who is whose kin is known to everybody. What somebody has on their card goes first. */
 function couple(i: Idea, k: Known, c: C): [PersonId, PersonId] | null {
-  const { people } = c.s.slices.court, { seat } = k.power, abroad = (g: Goal): PlaceId | null | undefined => { const homes = [g.who, g.what].map((p) => homeOf(p as PersonId, c)); return homes.find((x) => x !== seat) ?? homes[0]; };
+  const { people } = c.s.slices.court, { seat } = k.power, abroad = (g: Goal): PlaceId | null | undefined => { const homes = [g.who, g.what].map((p) => homeOf(p as PersonId, k, c)); return homes.find((x) => x !== seat) ?? homes[0]; };
   const wish = [k.card?.want, k.card?.settlesFor].find((g) => g?.that === 'marries' && g.what?.startsWith('p:') && abroad(g) === i.id);
-  if (wish) { const [a, b] = [wish.who as PersonId, wish.what as PersonId]; return free(people[a], k.now) && free(people[b], k.now) ? [a, b] : null; }
+  if (wish) { const [a, b] = [wish.who as PersonId, wish.what as PersonId]; return free(people[a], k) && free(people[b], k) ? [a, b] : null; }
   const head = i.holder ?? i.voice;
   if (!head || head === k.head || i.id === k.power.seat) return null;
-  const house = (who: PersonId): Person[] => [people[who], ...(people[who]?.kin ?? []).filter((x) => x.as !== 'spouse').map((x) => people[x.who])].filter((p) => free(p, k.now)).sort(byId);
+  const house = (who: PersonId): Person[] => [people[who], ...(people[who]?.kin ?? []).filter((x) => x.as !== 'spouse').map((x) => people[x.who])].filter((p) => free(p, k)).sort(byId);
   for (const a of house(k.head)) for (const b of house(head)) if (a.sex !== b.sex && Math.abs(a.born - b.born) < 12 * YEAR && !a.kin.some((x) => x.who === b.id)) return [a.id, b.id];
   return null;
 }

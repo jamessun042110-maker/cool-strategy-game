@@ -68,7 +68,7 @@ export const country: Make<'land'> = (kit) => {
 
 /**
  * Councils sit in their posts. Court makes them from `Casting.job`, and its stand-in does not yet. It also has every word a ruler needs and Court has been
- * asked for: treaties, an envoy who asks for somebody's hand, and letters to somebody inside a town and to their own people wherever they are.
+ * asked for: treaties, an envoy who asks for somebody's hand, and letters to somebody inside a town and to their own people wherever they are, who can bring their men home.
  */
 export const posts: Make<'court'> = (kit) => {
   const p = court(kit);
@@ -84,10 +84,10 @@ export const posts: Make<'court'> = (kit) => {
       can(who, c) {
         const own = Object.values(c.s.slices.rivals.powers).find((w) => w.head === who), list = p.system.can!(who, c);
         if (!own || who === c.mine.leader) return list;
-        const away = [...own.council, ...Object.values(c.s.slices.war.bands).filter((b) => b.of === own.id && b.from === null).map((b) => b.captain)].filter((x) => c.mine.people[x]?.dead === null && c.s.slices.time.bodies[x]?.at !== own.seat);
+        const guards = Object.values(c.s.slices.war.bands).filter((b) => b.of === own.id && b.from === null), away = [...own.council, ...guards.map((b) => b.captain)].filter((x) => c.mine.people[x]?.dead === null && c.s.slices.time.bodies[x]?.at !== own.seat);
         const { places } = c.s.slices.land, voices = Object.values(places).flatMap((x) => (x.answersTo !== own.id ? [x.voice, x.holder] : [])).filter((x): x is PersonId => x !== null && x !== who && c.mine.people[x]?.dead === null), inside = [...new Set(voices)];
         const letter: Form = { verb: 'offer', venue: 'letter', at: own.seat, to: inside, about: Object.keys(places) as PlaceId[], aims: ['open'], parts: ['about'], costs: 0, full: null, seenBy: [], goals: { give: inside.map((x) => ({ that: 'gets', who: x, what: 's:silver', n: 30 })), want: [] } };
-        return [...list.map((f) => (f.verb !== 'order' ? f : f.venue === 'letter' ? { ...f, to: [...new Set([...f.to, ...away])] } : { ...f, aims: [...f.aims, 'marry' as const] })), letter];
+        return [...list.map((f) => (f.verb !== 'order' ? f : f.venue === 'letter' ? { ...f, to: [...new Set([...f.to, ...away])], means: { stock: {}, people: [], ...f.means, bands: guards.filter((b) => away.includes(b.captain)).map((b) => b.id) } } : { ...f, aims: [...f.aims, 'marry' as const] })), letter];
       },
     },
   };
