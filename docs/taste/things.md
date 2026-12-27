@@ -51,6 +51,7 @@ Wardens, holders, stewards, clerks, healers, priests, judges, captains, envoys, 
 - **How people speak to the leader:** mostly with no name at all, sometimes *Warden*, sometimes a by-name. Nobody says *sir*, *sire*, *my lord* or *Your* anything. A by-name that hurts is said to your face only by somebody who wants it to hurt.
 - **Peoples have names.** Nobody, in any mouth, calls them tribes, clans, savages, barbarians or natives.
 - **Nobody is owned,** bought, sold or made to work as a prisoner. A debt is paid in goods, or carried, or forgiven, and never worked off by a person. Writers slide into that without noticing. Captives are ransomed, released or, if they agree, settled. Nobody sits in a prison for years: *they have him in the cellar* is a matter of days.
+- **Cats are new.** They came over the sea a lifetime ago, one or two to a store, and people have opinions about them ([DNA of old cats](https://www.lmu.de/en/newsroom/news-overview/news/later-than-expected-domestic-cats-arrived-in-europe-only-2000-years-ago.html)). A cat is an animal with a job, never a joke or a comfort. Dogs have always been there.
 - **Adults marry,** both may refuse, and nobody marries a minor. Two houses give each other presents at a wedding, and nobody pays for a person.
 - **People do starve,** burn, drown and get killed, and some of them have names.
 - **Women and men** do every kind of work here, and nobody remarks on it.

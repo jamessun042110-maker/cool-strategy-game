@@ -20,5 +20,5 @@ export const rulers = (halves: { plan: Half; league: Half } = { plan, league }):
   },
 });
 
-/** Rivals's part of the game. Null until the real one exists: packages/whole then takes the stub. */
-export const make: Make<'rivals'> | null = null;
+/** Rivals's part of the game. */
+export const make: Make<'rivals'> | null = rulers();

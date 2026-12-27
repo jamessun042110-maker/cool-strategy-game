@@ -13,7 +13,7 @@ function home(file) {
   const [top, name, part] = file.split('/');
   if (top === 'packages' || top === 'apps') return { unit: `${top}/${name}`, ships: part === 'src' || part === 'usages' };
   if (top === 'accept') return { unit: `accept/${name}`, ships: false };
-  return { unit: top, ships: top === 'content' };
+  return { unit: top, ships: top === 'content' && !file.endsWith('.test.ts') };
 }
 /** The outside name without its inner path: "react/jsx-runtime" is react. */
 const library = (from) => from.split('/').slice(0, from.startsWith('@') ? 2 : 1).join('/');

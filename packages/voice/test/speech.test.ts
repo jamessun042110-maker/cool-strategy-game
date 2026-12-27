@@ -17,7 +17,7 @@ const NINTH = 8 * 1440 + 600, bank = goal('gets', 'p:drusk', 'l:eel-weir/far-ban
 describe('what the leader says', () => {
   it('speaks to somebody, and says what stays the same once', () => {
     expect([
-      said('offer', ['p:drusk'], { give: [bank], want: [riders], say: does('hold', null, { by: NINTH }) }),
+      said('offer', ['p:drusk'], { give: [bank], want: [riders], say: does('hold', 'l:eel-weir/far-bank', { by: NINTH }) }),
       said('offer', ['p:drusk'], { give: [bank, goal('gets', 'p:drusk', 's:grain', { n: 40 })] }),
       said('offer', ['p:oddoc'], { give: [goal('is-asked', CAUGHT, 'f:drowned')], want: [goal('dies', CAUGHT, null, { not: true })] }),
       said('promise', ['p:harket'], { give: [goal('holds', 'l:eel-weir', 's:grain')] }),

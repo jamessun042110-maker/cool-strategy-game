@@ -1,0 +1,90 @@
+/** Arrivals, thread and the room. Whether keys sound like keys only an ear can say. That no two things are alike, and that all are short and equally loud, a test can. */
+import { describe, expect, it } from 'vitest';
+import { room } from '../src/room.ts';
+import { cut, stitch, unpick } from '../src/thread.ts';
+import { arrival, hammering, made, materialOf, THING_NAMES, type Somebody, type Thing } from '../src/things.ts';
+import { peak, RATE, type Samples } from '../src/tone.ts';
+import { hull, loudest, middle, spectrum } from './measure.ts';
+
+const PEOPLE: Somebody[] = [{ seed: 1207, they: 'she', age: 34 }, { seed: 3310, they: 'he', age: 51 }, { seed: 7743, they: 'he', age: 63 }, { seed: 88, they: 'she', age: 19 }];
+
+describe('arrivals', () => {
+  it('are twelve things of eleven materials, so seven people never have to share one', () => {
+    expect(THING_NAMES).toHaveLength(12);
+    expect(new Set(THING_NAMES.map(materialOf)).size).toBeGreaterThanOrEqual(9);
+  });
+  it.each([...THING_NAMES, null])('%s: under 1.2 seconds, neither loud nor lost, and no click', (thing) => {
+    for (const who of PEOPLE) for (const key of ['one', 'two']) {
+      const s = arrival(thing, who, key);
+      expect(s.length / RATE).toBeLessThan(1.2);
+      expect(peak(s)).toBeLessThan(0.95);
+      expect(Math.abs(s[0]!)).toBeLessThan(0.02);
+      expect(Math.abs(s.at(-1)!)).toBeLessThan(0.001);
+      expect(loudest(s)).toBeGreaterThan(-29.5);
+      expect(loudest(s)).toBeLessThan(-21);
+    }
+  });
+  it('one person sounds much the same every time, and two things never do', () => {
+    // How the strength lies in eight bands and how it comes and goes, as rows of numbers.
+    const seen = THING_NAMES.map((t) => PEOPLE.map((who) => ['a', 'b'].map((key) => shape(made(t, who, key)))));
+    for (const [i, own] of seen.entries()) {
+      const again = Math.max(...own.map(([a, b]) => apart(a!, b!)));
+      for (const [j, other] of seen.entries()) if (i !== j) {
+        const nearest = Math.min(...own.map(([a], k) => apart(a!, other[k]![0]!)));
+        expect(nearest, `${THING_NAMES[i]} and ${THING_NAMES[j]}`).toBeGreaterThan(again);
+      }
+    }
+  });
+  it('the latch comes last', () => {
+    for (const thing of ['knock', 'whistle', 'keys'] as Thing[]) {
+      const line = hull(arrival(thing, PEOPLE[0]!, 'x'), 0.02), alone = hull(made(thing, PEOPLE[0]!, 'x'), 0.02), ends = alone.findLastIndex((x) => x > Math.max(...alone) * 0.1);
+      expect(Math.max(...line.slice(ends + 1))).toBeGreaterThan(Math.max(...line) * 0.04);
+    }
+  });
+});
+/** Eight bands of the spectrum and twelve moments, in dB below the strongest, 30 at most. */
+function shape(s: Samples): number[] {
+  const { at, wide } = spectrum(s), edges = [60, 160, 350, 700, 1200, 1900, 2900, 4500, 8000];
+  const bands = edges.slice(1).map((to, i) => { let e = 0; for (let k = Math.ceil(edges[i]! / wide); k * wide < to; k++) e += at[k]! ** 2; return e; });
+  const line = hull(s, 0.095).slice(0, 12).map((x) => x * x);
+  return [...inDb(bands), ...inDb(line)];
+}
+/** All of one length, so that they can be compared. */
+const long = (s: Samples): Samples => { const all = new Float32Array(Math.round(1.4 * RATE)); all.set(s.subarray(0, all.length)); return all; };
+const inDb = (x: number[]): number[] => { const top = Math.max(...x); return x.map((y) => Math.max(-30, 10 * Math.log10(y / top + 1e-9))); };
+const apart = (a: number[], b: number[]): number => Math.sqrt(a.reduce((sum, x, i) => sum + (x - b[i]!) ** 2, 0) / a.length);
+
+describe('thread', () => {
+  const tight = Array.from({ length: 8 }, (_, i) => stitch(true, `t${i}`)), loose = Array.from({ length: 8 }, (_, i) => stitch(false, `l${i}`));
+  it('a tight stitch is louder and higher than a loose one, and no two are the same', () => {
+    const mean = (x: Samples[], f: (s: Samples) => number) => x.reduce((sum, s) => sum + f(s), 0) / x.length;
+    expect(mean(tight, loudest)).toBeGreaterThan(mean(loose, loudest) + 2);
+    expect(mean(tight, (s) => middle(s, 0, 0.6))).toBeGreaterThan(mean(loose, (s) => middle(s, 0, 0.6)) * 1.1);
+    expect(new Set([...tight, ...loose].map((s) => s.length)).size).toBeGreaterThanOrEqual(12);
+    for (const s of [...tight, ...loose]) expect(s.length / RATE).toBeLessThan(0.8);
+  });
+  it('unpicking runs faster towards the end, as the picture does', () => {
+    const line = hull(unpick('u'), 0.05), half = line.length >> 1;
+    expect(Math.max(...line.slice(half - 4, half + 6))).toBeGreaterThan(Math.max(...line.slice(0, 5)));
+    expect(unpick('u').length / RATE).toBeLessThan(1.4);
+  });
+  it('the shears are like nothing else that thread does', () => {
+    const s = shape(long(cut('c')));
+    for (const other of [...tight, ...loose, unpick('u')]) expect(apart(s, shape(long(other)))).toBeGreaterThan(5);
+  });
+  it('the hammering is low, loud and over in three seconds', () => {
+    expect(hammering('h').length / RATE).toBeLessThan(3);
+    expect(middle(hammering('h'), 0, 1)).toBeLessThan(600);
+    expect(peak(hammering('h'))).toBeLessThan(0.98);
+  });
+});
+
+describe('the room', () => {
+  const [left, right] = room();
+  const falls = (s: Samples, by: number): number => { let all = 0; for (const x of s) all += x * x; let e = all, i = 0; while (10 * Math.log10(e / all) > by) e -= s[i++]! ** 2; return i / RATE; };
+  it('is small: a sound is gone in 0.4 to 0.8 seconds', () => {
+    for (const s of [left, right]) { const t = (falls(s, -25) - falls(s, -5)) * 3; expect(t).toBeGreaterThan(0.4); expect(t).toBeLessThan(0.8); }
+  });
+  it('is dull: high tones go first', () => expect(middle(left, 0.15, 0.35)).toBeLessThan(middle(left, 0, 0.05)));
+  it('has two sides', () => { let both = 0, l = 0, r = 0; left.forEach((x, i) => { both += x * right[i]!; l += x * x; r += right[i]! ** 2; }); expect(Math.abs(both / Math.sqrt(l * r))).toBeLessThan(0.6); });
+});
