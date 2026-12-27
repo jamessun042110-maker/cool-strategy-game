@@ -1,0 +1,19 @@
+{
+  "id": "n:twice-housed",
+  "moves": "two-homes",
+  "wears": ["turned-coat", "door-peg"],
+  "funny": ["funny.twice-housed"],
+  "rude": ["rude.twice-housed"],
+  "names": [
+    "Amblu", "Artmu", "Averlu", "Balvru", "Bemdu", "Beslu", "Bintru", "Birvu", "Blimsu", "Bosvu", "Brolmu", "Daltru",
+    "Dasvu", "Dimorlu", "Dimru", "Dovlu", "Drelmu", "Drusnu", "Eldru", "Enklu", "Esolmu", "Faldru", "Felmu", "Flesnu",
+    "Flimdu", "Frestlu", "Frolvu", "Glondru", "Goslu", "Grestu", "Grilmu", "Hasplu", "Heltru", "Hemsu", "Hesdru", "Holvu",
+    "Imarlu", "Imslu", "Isplu", "Jarsu", "Jilstu", "Jivlu", "Jostru", "Kavnu", "Kesplu", "Kilvru", "Klastu", "Kolsu",
+    "Krelvu", "Krondu", "Laspru", "Lervu", "Limstu", "Lodmu", "Lomsu", "Losku", "Mavdu", "Melstu", "Midru", "Moltru",
+    "Mosnu", "Nalstu", "Nesvu", "Nilmu", "Nisklu", "Nodru", "Olbru", "Omplu", "Orstu", "Pelbru", "Pemslu", "Pevlu",
+    "Pralsu", "Prelku", "Pridmu", "Rilsu", "Rispru", "Rolstu", "Rostlu", "Rudvu", "Samistu", "Sarplu", "Silpru", "Skelvu",
+    "Skostru", "Slestu", "Sondlu", "Spondru", "Stravlu", "Tarelmu", "Taslu", "Telvu", "Thalku", "Tovru", "Tremsu", "Trindu",
+    "Trosmu", "Twilmu", "Undlu", "Usilvu", "Uspru", "Vemblu", "Venstu", "Vistru", "Volmu", "Vosplu", "Wespru", "Woldru",
+    "Yandvu", "Yendu", "Yesklu", "Yimdru", "Yistu", "Yornu", "Zildru"
+  ]
+}

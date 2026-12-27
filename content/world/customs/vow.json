@@ -1,0 +1,6 @@
+[
+  {"id": "bread-oath", "hook": "vow", "rule": "bread-oath", "told": ["custom.bread-oath.told"], "broken": ["custom.bread-oath.broken"], "set": "oath"},
+  {"id": "cord", "hook": "vow", "rule": "cord", "told": ["custom.cord.told"], "broken": ["custom.cord.broken"], "set": "oath"},
+  {"id": "until-when", "hook": "vow", "rule": "until-when", "told": ["custom.until-when.told"], "broken": ["custom.until-when.broken"]},
+  {"id": "young-witness", "hook": "vow", "rule": "young-witness", "told": ["custom.young-witness.told"], "broken": ["custom.young-witness.broken"]}
+]
