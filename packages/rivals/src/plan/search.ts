@@ -32,9 +32,9 @@ export const keeps = (p: Plan, k: Known, c: C): Int => (p.kind === 'take' && k.w
 export const price = (p: Plan): Int => Math.floor((8 * (p.ready + p.days)) / 30) + Math.floor((8 * p.silver) / 100) + Math.floor((8 * p.hands) / 100);
 
 /** The `keep` best at first sight, no more than two of one kind. To wait and look is always among them. */
-export function search(k: Known, c: C, keep: Int): { plans: Plan[]; wants: Wish[] } {
+export function search(k: Known, c: C, keep: Int, not: (p: Plan) => boolean): { plans: Plan[]; wants: Wish[] } {
   const wants = wishes(k, c), all: Plan[] = [], seats = [...k.seats.values()].flatMap((at) => k.of(at) ?? []);
-  for (const kind of KINDS) for (const i of ABROAD.has(kind) ? seats : k.near) for (const p of plans(kind, i, k, c)) all.push({ ...p, points: glance(p, k.of(p.at)!, wants, k, c) });
+  for (const kind of KINDS) for (const i of ABROAD.has(kind) ? seats : k.near) for (const p of plans(kind, i, k, c)) if (!not(p)) all.push({ ...p, points: glance(p, k.of(p.at)!, wants, k, c) });
   all.sort(best);
   const wait = all.find((p) => p.kind === 'wait'), of = new Map<Kind, Int>(), few = all.filter((p) => { const n = (of.get(p.kind) ?? 0) + 1; of.set(p.kind, n); return p.kind !== 'wait' && n <= 2; }), top = few.slice(0, wait ? keep - 1 : keep);
   return { plans: wait ? [...top, wait] : top, wants };

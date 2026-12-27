@@ -128,6 +128,7 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
     const foe = k.at(i.id);
     if (!foe || foe === k.power.id || k.friends.has(foe) || k.leagued || tried(k, 'bring', foe, 240)) return [];
     const wish = [k.card?.want, k.card?.settlesFor].flatMap((g) => (g?.what?.startsWith('l:') ? [base(g.what as PlaceId)] : [])).find((at) => k.of(at)?.whose === foe) ?? null, prize = wish ? k.of(wish)! : null, fear = k.fears.get(foe);
+    if (!fear && !prize) return [];
     const mine = guard.men + c.ask.war.wouldCome(k.power.id, about('take', i), c.s).reduce((n, x) => n + x.men, 0), others = k.others(foe), men = mine + Math.floor(others.men / 2);
     if (others.of.length === 0 || (!fear && (!prize || mine >= toStorm(c, prize, prize.men)))) return [];
     return [{ say: sentence({ aim: 'bring', about: foe, at: wish, by: k.now + 240 * DAY, tellMe: 'when-done' }), at: wish ?? i.id, men, odds: c.tune('rivals.odds.treaty'), rests: [...(fear ?? []), ...(prize?.rests ?? [])].slice(0, 4), silver: 20 }];
@@ -162,7 +163,7 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
 const loot = (k: Known, n: Int): Goal[] => [goal('gets', k.power.seat, 's:grain'), goal('gets', k.head, 's:grain'), goal('gets', k.head, 's:silver')].map((g) => ({ ...g, n }));
 
 /** What begins with a letter to somebody who has to say yes. */
-const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', league: 'guard', peace: 'guard' };
+export const LETTER: Partial<Record<Kind, Sentence['aim']>> = { open: 'open', league: 'guard', peace: 'guard' };
 
 /** All plans of one kind about one place, as far as somebody at home could carry them. */
 export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {

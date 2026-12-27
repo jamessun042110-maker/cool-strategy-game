@@ -4,7 +4,7 @@ import { byId, headed, nothing, type C, type Out } from '../half.ts';
 
 /** The jobs in a council, in the order in which a ruler fills them. What somebody can carry follows from their job. */
 const JOBS = ['envoy', 'steward', 'listener', 'judge', 'horse_master', 'factor'] as const;
-const MARKS = ['bar', 'ring', 'fork', 'two dots', 'ladder', 'hook', 'cross-stitch', 'comb', 'arrowhead', 'split ring'] as const;
+const MARKS = ['bar', 'ring', 'fork', 'two dots', 'ladder', 'hook', 'stair', 'comb', 'arrowhead', 'split ring'] as const;
 /** Thread 0 is the player's. The two largest and the player's neighbours get one of their own, as far as there are any. */
 const THREADS = 5;
 
