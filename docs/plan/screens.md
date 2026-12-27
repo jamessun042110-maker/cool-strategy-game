@@ -26,6 +26,8 @@ Regions never move. One with nothing in it yet is bare oak without a frame.
 | **Hem**, by-name and latest eight pictures | 0, 728, 1440, 140. Pictures 104 wide | 0, 588, 1280, 104. Pictures 80 | `myByNames`, `hem` |
 | **Foot**, a row of words | 0, 868, 1440, 32 | 0, 692, 1280, 28 | *Places, People, What was said, What you began, Notebook, Settings, Keys, Report,* build number |
 
+**Three pictures from Taste come before these numbers** (`build/taste` in the shared folder: `belong/table.png`, `hall/then.png`, `field/then.png`). Map and hem are one cloth with a wooden edge, on which the people lean. The door stands up beside them and the candle below it. A talk before others is the same page as a talk alone, with people standing behind, and no sheet lies between what somebody says and what can be answered. The field is sewn. Where a picture and the table differ, Screens follows the picture and corrects the table's numbers in `numbers.ts`.
+
 - **Strip:** date and place at the left (200 px), the days ahead, *Let time run* at the right (150 px), which also offers *Keep the morning open for whoever comes*. It shows ten days, and forty in gear run. A peg reads its label, its date and who said it. Overlapping pegs become one button, "3 things on the 14th".
 - **Lamp:** "Midday. The afternoon and the evening are left." "Night. Half of it is left." In every gear: "Your evening this week is free." Once it is spent: "The next free evening is on the 12th." In gear run it begins "A quiet week."
 - **Meanwhile:** each line has its day. The three newest show. *Earlier lines* opens the rest, with every sign of the last thirty days.
@@ -224,7 +226,7 @@ An element appears in its final place when its View field first holds something,
 
 ## 7. The field
 
-The map gives way to the ground as seen from where you stand. Left, middle, right and reserve are four large buttons, or front and reserve on a small field, where *Loose* asks whether they go into the front or round the left or the right side. A part in sight is described by its stance: standing straight, leaning, bunching, leaking from the back, running. A part out of sight says so and gives the last word you had: "The right cannot be seen from here. A breath ago: standing."
+The map gives way to the ground as seen from where you stand. Left, middle, right and reserve are four large buttons, or front and reserve on a small field, where *Loose* asks whether they go into the front or round the left or the right side. What you see is sewn. What you only heard of is an outline in basting. Over the cloth sits only whoever stands beside you, never a captain who has a place in the line, and the strip counts breaths, ten at most, and no days. A part in sight is described by its stance: standing straight, leaning, bunching, leaking from the back, running. A part out of sight says so and gives the last word you had: "The right cannot be seen from here. A breath ago: standing."
 
 Below are **one** rider with his news, the riders left as a word, and the acts in `can`. One act, then everybody moves. Opening a part shows the sentence its captain was given. Weight, nerve and odds never appear. After the last breath *Ask what happened* gives one line from somebody who was there.
 

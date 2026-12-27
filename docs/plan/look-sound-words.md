@@ -144,7 +144,7 @@ Vary skin, hair, weight and spacing. Left and right differ by at least 3 per cen
 
 On the road `state` and `tired` outweigh both letters. In state `bare` neither holds: pin undone, public posture gone. Accentuation shows in the hands everywhere: F closes on things, S feels the cloth, E paints the air, R finds a neighbour's sleeve, I turns objects over, T goes still while the eyes find the window, P taps out sums, L lines up crumbs. Draw at least four gestures for each, so none becomes a label.
 
-**Clothes remember** (`Face.wears`): a cloak you gave, the keys of a post, a mourning thread. One day they come without your cloak, and nothing points it out. You are never shown at the table. In the hem you wear saffron and are seen from behind.
+**Clothes remember** (`Face.wears`): a cloak you gave, the keys of a post, a mourning thread. Yellow cuffs mean a post from your own hand, because that is what you know. They go with the post, and never tell who is loyal. One day they come without your cloak, and nothing points it out. You are never shown at the table. In the hem you wear saffron and are seen from behind.
 
 ## 7. The hem
 
