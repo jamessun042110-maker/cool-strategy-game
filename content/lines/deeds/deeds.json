@@ -89,6 +89,7 @@
   {"key":"deed.told-late","text":"{who} kept it back","when":{},"slots":["who"]},
   {"key":"deed.unattended","text":"{sent} came in your place","when":{},"slots":["sent"]},
   {"key":"deed.unattended","text":"nobody came","when":{},"slots":[]},
+  {"key":"deed.vow.broken","text":"{who} gave {to} {his} word that {word}, and it came otherwise","when":{},"slots":["who","to","his","word"]},
   {"key":"deed.vow.broken","text":"{who} broke {his} word to {to}","when":{},"slots":["who","his","to"]},
   {"key":"deed.vow.kept","text":"{who} kept {his} word to {to}","when":{},"slots":["who","his","to"]},
   {"key":"deed.vow.made","text":"{who} gave {to} {his} word that {word}","when":{},"slots":["who","to","his","word"]},

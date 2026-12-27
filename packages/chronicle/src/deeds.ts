@@ -97,7 +97,7 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'person.married': return show('marriage', uniq([by, ...who]).slice(0, 2));
     case 'person.fostered': return show('fostering', [others[0], by ?? who[1]]);
     case 'person.born': { const born = who.find((p) => s.slices.court.people[p]?.born === f.at); return show('birth', [uniq([by, ...who]).find((p) => p && p !== born), born]); }
-    case 'person.died': { const dead = who[0]; return dead ? show(f.data.of === 'battle' ? 'the-dead' : 'burial', [dead, near(dead, s)], { marks: [f.data.of] }) : null; }
+    case 'person.died': { const dead = who[0], { of } = as as typeof f.data; return dead ? show(of === 'battle' ? 'the-dead' : 'burial', [dead, near(dead, s)], { marks: [of] }) : null; }
     case 'person.taken': return show('captive', [who[0], headOf(f.data.by, s)]);
     case 'starved': return show('starving', who.slice(0, 2), counted((as as typeof f.data).households));
     // ---- work, the sky
@@ -119,10 +119,10 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'mustered': return show('muster', [by, others[0]]);
     case 'war.over': return f.data.how === 'aim-met' ? show('feast', [by ?? who[0], others[0]]) : f.data.how === 'treaty' ? show('treaty', [by, ...others]) : show('turning-back', [by ?? who[0]], { marks: [f.data.how] });
     case 'field.refused': case 'field.none': return show('turning-back', [by ?? who[0]]);
-    case 'field.won': return show('line', [by ?? headOf(f.data.of, s), headOf(f.data.over, s)], counted(f.data.lost));
+    case 'field.won': return show('line', [by ?? headOf(f.data.of, s), headOf(f.data.over, s)], counted((as as typeof f.data).lost));
     case 'field.lost': {
       const went = caused(f, s, 'nerve.lost'), standard = went?.kind === 'nerve.lost' && went.data.why === 'standard-went';
-      return show(standard ? 'standard-leaving' : 'rout', [by ?? headOf(f.data.of, s), ...others], counted(f.data.lost));
+      return show(standard ? 'standard-leaving' : 'rout', [by ?? headOf(f.data.of, s), ...others], counted((as as typeof f.data).lost));
     }
     case 'raid.done': return show('raid', [by ?? headOf(f.data.of, s), holderOf(f.where, s)], counted((as as typeof f.data).took.grain ?? 0));
     case 'place.burned': return show('burning-town', [by], counted((as as typeof f.data).households));
