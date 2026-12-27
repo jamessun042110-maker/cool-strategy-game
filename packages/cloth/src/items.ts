@@ -62,7 +62,7 @@ function stand(m: Motif, foot: Point, size: number, roles: Roles, key: string, m
 
 export function items(v: MapView, l: Lay = lay(v)): Item[] {
   const ground = groundOf(v), powers = new Map(v.powers.map((p) => [p.id, p]));
-  const done: Item[] = [selvedge(ground), ...water(l), ...v.places.flatMap((p) => fields(p, l))];
+  const done: Item[] = [selvedge(ground), ...worn(v, l, ground), ...water(l), ...v.places.flatMap((p) => fields(p, l))];
   done.push(...roads(l, v, ground, done.filter((i) => i.id.startsWith('field ')).map((i) => i.box)));
   for (const p of v.places) done.push(...crossing(p, l));
   const taken: Taken[] = done.filter((i) => /^(field|tree|hill) /.test(i.id)).map(({ box: b }) => ({ at: [(b.left + b.right) / 2, (b.top + b.bottom) / 2], room: (b.right - b.left) / 2 }));
@@ -111,6 +111,41 @@ function selvedge(ground: string): Item {
     id: 'selvedge', sig: ground, layer: 'land', z: -1, box: CLOTH,
     make: () => ({ stitches: [...stem(line(4), 3.4, shade(ground, 45), 'selvedge', 1.7), ...stem(line(8), 2.2, shade(ground, -45), 'selvedge b', 1.7)] }),
   };
+}
+
+/**
+ * This cloth is older than the reign. Here a few rows are rubbed thin, there somebody has let in a piece whose rows run the other way, and in one corner the red
+ * has gone browner. The spots are dealt once for each reign, and only those on bare ground show, so that none is taken for a sign.
+ */
+function worn(v: MapView, l: Lay, ground: string): Item[] {
+  const h = hand(`worn ${v.look.ground} ${v.look.scale} ${v.look.root}`), { left, top, right, bottom } = CLOTH;
+  return Array.from({ length: 9 }, (_, i): Item | null => {
+    const at: Point = [left + 60 + h() * (right - left - 120), top + 50 + h() * (bottom - top - 100)], key = `worn ${i}`, kind = i % 3, room = [30, 24, 40][kind]!;
+    if (!free(at, l, room)) return null;
+    const [x, y] = at, sew = hand(`${key} ${v.look.root}`);
+    return {
+      id: key, sig: `${ground} ${Math.round(x)}`, layer: 'land', z: -0.5, box: round(at, room + 14),
+      make: () => {
+        const stitches: Stitch[] = [];
+        if (kind === 0) for (let row = -4; row <= 4; row++) {
+          // The upper threads are gone, and one sees the pale ones that run beneath.
+          const half = 34 * Math.sqrt(1 - (row / 5) ** 2) * (0.75 + sew() * 0.35);
+          for (let u = -half; u < half; u += 7 + sew() * 6) if (sew() < 0.78) stitches.push({ x1: x + u, y1: y + row * 2.7, x2: x + u + 4 + sew() * 4, y2: y + row * 2.7 + about(sew, 0.5), w: 1.1, thread: shade(ground, 28 + Math.round(sew() * 3) * 9) });
+        }
+        if (kind === 1) {
+          const turn = about(sew, 0.12), c = Math.cos(turn), s = Math.sin(turn), at2 = (u: number, w: number): Point => [x + u * c - w * s, y + u * s + w * c], area = [at2(-17, -14), at2(16, -15), at2(18, 13), at2(-16, 15)];
+          stitches.push(...rows(area, 90, shade(ground, 16), key, 'rows', 1.1, 0.75), ...basting([...area, area[0]!], shade(ground, 62), `${key} edge`, 0.42));
+        }
+        if (kind === 2) for (let n = 0; n < 420; n++) {
+          // Thick in the middle and thin at the rim, like a stain.
+          const t = sew() * 6.3, r = Math.sqrt(sew()) * 44, u = Math.cos(t) * r, w = Math.sin(t) * r * 0.72;
+          if (sew() > 1.25 - r / 44) continue;
+          stitches.push({ x1: x + u - 3, y1: y + w, x2: x + u + 3, y2: y + w + about(sew, 0.4), w: 1.3, thread: fade(ground, palette.clay, n % 3 ? 90 : 83) });
+        }
+        return { stitches };
+      },
+    };
+  }).filter((i) => i !== null);
 }
 
 function water(l: Lay): Item[] {
@@ -175,7 +210,7 @@ function roads(l: Lay, v: MapView, ground: string, ploughed: readonly Box[]): It
       make: () => ({
         stitches: dry(
           kind === 'road' ? stem(w.line, 2.8, palette.bone, w.id, 1.25)
-          : kind === 'track' ? stem(w.line, 1.7, fade(palette.bone, ground, 38), w.id, 0.95)
+          : kind === 'track' ? stem(w.line, 1.7, fade(palette.bone, ground, 10), w.id, 0.95)
           : stem(w.line, 2, fade(palette.bone, ground, shut ? 70 : 20), w.id),
         ),
       }),
@@ -286,8 +321,9 @@ export function patchwork(id: PlaceId, patch: Patch, as: Sewing, thread: string,
   const key = `patch ${id}`, line = [...patch.edge, patch.edge[0]!], fill = fade(thread, ground, old);
   switch (as) {
     case 'proven': return [...rows(patch.edge, angleOf(id), fill, key, 'field'), ...chain(line, thread, `${key} edge`)];
-    case 'proven-guarded': return [...rows(patch.edge, 0, fill, key, 'field'), ...chain(line, thread, `${key} edge`)];
-    case 'guarded': return rows(patch.edge, 0, fill, key, 'field');
+    case 'proven-guarded': return [...rows(patch.edge, 0, fill, key, 'level'), ...chain(line, thread, `${key} edge`)];
+    // Nothing but the soldiers holds it, so one corner has come loose.
+    case 'guarded': return rows(patch.loose.edge, 0, fill, key, 'level');
     case 'said': {
       const [cx, cy] = patch.at, clear = (x: number, y: number) => ((x - cx) / (patch.radius * 0.72)) ** 2 + ((y - cy - patch.radius * 0.08) / (patch.radius * 0.5)) ** 2 > 1;
       return [...rows(patch.edge, angleOf(id), fill, key, 'field', (patch.radius * 2) / 4.2 / 4.6).filter((s) => clear((s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2)), ...basting(line, thread, `${key} edge`)];
@@ -312,16 +348,16 @@ function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>
   const y = patch.at[1] / 10_000, solid = as === 'proven' || as === 'guarded' || as === 'proven-guarded', held = { place: p.id, whose: p.whose.value, as, asOf: p.whose.asOf };
   const done: Item[] = [{
     id: `patch ${p.id}`, sig: `${as} ${thread} ${old} ${form} ${ground}`, layer: 'hold', z: 1, box: round(patch.at, patch.radius * 1.35 + 6), held,
-    make: () => ({ stitches: [...patchwork(p.id, patch, as, thread, old, ground), ...(solid && patch.fold ? turned(p.id, patch.fold, fade(thread, ground, old)) : [])], ...(as === 'burned' && { holes: holes(patchwork(p.id, patch, 'proven', thread, 0, ground)) }) }),
+    make: () => ({ stitches: [...patchwork(p.id, patch, as, thread, old, ground), ...(as === 'guarded' ? turned(p.id, patch.loose.fold, fade(thread, ground, old)) : [])], ...(as === 'burned' && { holes: holes(patchwork(p.id, patch, 'proven', thread, 0, ground)) }) }),
   }, {
     id: `houses ${p.id}`, sig: `${solid} ${as === 'burned'} ${as === 'free'} ${p.kind} ${roofs(p)} ${wall} ${seat} ${extras(p)} ${form}`, layer: 'hold', z: 2 + y, box: round(patch.at, patch.radius * 1.3 + 8),
     make: () => ({ stitches: houses(p, patch, as, seat, wall) }),
   }];
   if (power && as !== 'burned') {
-    // It stands behind the houses on the left, or on the right if a corner is turned over there or a neighbour lies behind it.
+    // It stands behind the houses on the left, or on the right if the loose corner is there or a neighbour lies behind it.
     const [foot] = [-0.66, 0.44].map((k): [Point, number] => {
       const at: Point = [patch.at[0] + patch.radius * k, patch.at[1] - patch.radius * 0.24], cloth: Point = [at[0] + 6, at[1] - 36];
-      return [at, (patch.fold?.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0)];
+      return [at, (as === 'guarded' && patch.loose.fold.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0)];
     }).reduce((a, b) => (b[1] < a[1] ? b : a));
     const mark = markSpot(p, l, p.garrisoned.value ? [...taken, { at: [foot[0] + 6, foot[1] - 32], room: 13 }] : taken);
     done.push({
@@ -330,8 +366,12 @@ function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>
     });
     if (p.garrisoned.value) {
       done.push({
-        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 15, top: foot[1] - 56, right: foot[0] + 18, bottom: foot[1] + 5 },
-        make: () => ({ stitches: stand(motif(standardOf(power)), foot, 47, { owner: thread }, `standard ${p.id}`, { yarn: 0.6 }) }),
+        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 20, top: foot[1] - 56, right: foot[0] + 22, bottom: foot[1] + 12 },
+        make: () => ({ stitches: [
+          ...stand(motif(standardOf(power)), foot, 47, { owner: thread }, `standard ${p.id}`, { yarn: 0.6 }),
+          // Two of those who hold it stand by the pole.
+          ...[-7.5, 7].flatMap((x, i) => stand(motif('map.spearman'), [foot[0] + x, foot[1] + 6 + i], 22, { owner: thread, 'cloth-b': palette.skin[2]! }, `guard ${p.id} ${i}`, { yarn: 0.56 })),
+        ] }),
       });
     }
   }
