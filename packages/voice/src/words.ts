@@ -134,7 +134,8 @@ export function words(lines: Lines): Words {
   const subject: Words['subject'] = (ref, e) => {
     const text = ref === e.i ? 'I' : ref === e.you ? 'you' : plain(ref, e);
     const many = ['people', 'band'].includes(kind(ref)) || (!['place', 'spot', 'power'].includes(kind(ref)) && MANY.test(text));
-    const they = ref === e.i ? 'i' : ref === e.you ? 'you' : many ? 'they' : kind(ref) === 'person' ? e.they(ref as PersonId) ?? 'they' : 'it';
+    // Somebody may be called "you" without being listed as the listener, and the verb follows the word.
+    const they = ref === e.i || text === 'I' ? 'i' : ref === e.you || text === 'you' ? 'you' : many ? 'they' : kind(ref) === 'person' ? e.they(ref as PersonId) ?? 'they' : 'it';
     const [he, him, his] = PRONOUNS[they];
     return { slots: { who: text, whom: name(ref, e), he, him, his }, form: they === 'i' ? 2 : they === 'you' || many ? 1 : 0 };
   };
@@ -156,7 +157,7 @@ export function words(lines: Lines): Words {
     slots.n = number(n);
     const base = `phrase.goal.${g.that}`, not = g.not ? '.not' : '', stock = what === 'stock';
     // "Eel Weir stays mine", "there are forty sacks at Eel Weir", "Drusk comes over": what a table would say in the same words every time.
-    const near = form === 2 ? 'me' : g.who === e.you ? 'you' : null;
+    const near = form === 2 ? 'me' : slots.who === 'you' ? 'you' : null;
     const own = [...(near ? [`${base}.${near}-${what}`] : []), ...(g.what && e.here && g.what === e.here.split('/')[0] ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
     const counted = n > 0 && !stock && what !== 'band' ? '.n' : '';
     const keys = [
