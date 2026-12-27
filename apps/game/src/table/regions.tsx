@@ -10,6 +10,7 @@ import { fullName, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, goesHere, lamp, moment, season, theDay, when } from '../words.ts';
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
+import { Hands } from './Hands.tsx';
 import { Replies, Said } from './bits.tsx';
 import { grown } from '../style/grow.ts';
 import { besidePegs } from './layout.ts';
@@ -109,7 +110,7 @@ export function Meanwhile({ fresh = false }: { fresh?: boolean }) {
   if (lines.length === 0) return null;
   return (
     <section className="meanwhile" aria-label={REGION.meanwhile}>
-      <div className="lines">{shown.map((l, i) => <div key={`${l.at}${l.text}${i}`}><Said v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />{!fresh && <Replies v={v} line={l} />}</div>)}</div>
+      <div className="lines">{shown.map((l, i) => <div key={`${l.at}${l.text}${i}`}><Said v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />{!fresh && <><Hands v={v} line={l} /><Replies v={v} line={l} /></>}</div>)}</div>
       {lines.length > (fresh ? shown.length : 1) && <button type="button" className="word" onClick={() => openLeaf({ kind: 'said', only: 'meanwhile' })}>{MEAN.earlier}</button>}
     </section>
   );

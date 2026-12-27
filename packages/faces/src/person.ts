@@ -179,10 +179,12 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   const own = weighed(STYLES, (t) => (she ? t.she : t.braid && of('beard') < 0.62 ? 0 : t.he), 'style'), style = age < 32 && /receding|crownless/.test(own.id) ? STYLES[1]! : own;
   const { he: _he, she: _she, ...hair } = style;
   if (!she) { const back = 7 * step(30, 65, age) * of('recede'); hair.line = [hair.line[0] - back, hair.line[1] - 1.7 * back, hair.line[2] - back]; }
-  const bearded = !she && of('beard') < 0.62 && age >= 19, bearded2 = weighed(BEARDS, (b) => (age < 26 ? (b.long < 10 ? b.often : 0) : b.often), 'beard-style'), { often: _often, ...beard } = bearded2;
+  const bearded = !she && of('beard') < 0.62 && age >= 19, { often: _often, ...beard } = weighed(BEARDS, (b) => b.often, 'beard-style'), ripe = step(17, 30, age);
+  // One style for life, and it has to grow first.
+  if (beard.long > 10) { beard.long = 8 + (beard.long - 8) * ripe; beard.thick = 3 + (beard.thick - 3) * ripe; }
 
   // Felt hoods are for the road, and lie on the shoulders in a hall. A cloth knotted round the hair belongs to the River Towns, or somebody gave it to them.
-  const hooded = f.people !== 'n:river' && of('hood') < 0.3, wrapped = (f.people === 'n:river' && age >= 16 && of('wrap') < 0.4) || f.wears.some((w) => /headcloth/.test(w.what)), up = hooded && road, linen = pick(LINEN, 'linen');
+  const hooded = f.people !== 'n:river' && of('hood') < 0.3, wrapped = (f.people === 'n:river' && age >= 16 && of('wrap') < 0.4) || f.wears.some((w) => /headcloth|knotted-cloth/.test(w.what)), up = hooded && road, linen = pick(LINEN, 'linen');
   const covered: Cover | null = up ? { kind: 'hood', dyes: [pick(FELT, 'felt'), dull(pick(DYED, 'dye'), 20)] } : wrapped ? { kind: 'knotted', before: !near, dyes: [f.people === 'n:river' && of('undyed') < 0.6 ? dull(pick(DYED, 'knot'), 30, 10) : linen, dull(pick(f.people === 'n:river' ? [palette.bone, palette.birch, palette.clay] : DYED.filter((d) => !BLUE.includes(d)), 'edge'), 30)] } : null;
   if (covered) { hair.top = Math.min(hair.top, 4); hair.side = Math.min(hair.side, 5); hair.back = Math.min(hair.back, 6); hair.curl = Math.min(hair.curl, 1); delete hair.bun; if (hair.braid === 'crown' || up) delete hair.braid; if (up) { hair.fall = 0; hair.nape = 34; } }
   const scarred = age > 15 && of('scar') < 0.1 + 0.1 * step(20, 60, age), scar = Math.floor(of('scar-where') * SCARS.length), hit = of('scar-side') < 0.5 ? -1 : 1, scars = [...(scarred ? [SCARS[scar]!.map(([x, y]) => [x * hit, y] as [number, number])] : []), ...(f.wears.some((w) => /scar/.test(w.what)) ? [SCARS[(scar + 3) % SCARS.length]!] : [])];
@@ -206,7 +208,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     ...(!near && !given && hooded && { hood: [pick(FELT, 'felt'), dyed] as [string, string] }),
     ...(covered && { cover: covered }),
     ...(serves && { cuff: palette[rulers[Number(serves) % rulers.length]!] }),
-    keeps: [...f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), ...(f.wears.every((w) => /^cuff/.test(w.what)) ? carries : [])], scars,
+    keeps: [...f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), ...(f.wears.some((w) => /key|cord|knot|peg|bridle|scale|cloak/.test(w.what)) ? [] : carries)], scars,
     uneven: { eye: [between(-1.4, 1.4, 'ue1'), between(-1.4, 1.4, 'ue2')], brow: [between(-2, 2, 'ub1'), between(-2, 2, 'ub2')], mouth: (of('um') < 0.5 ? -1 : 1) * between(0.6, 1.8, 'um2'), side: (of('us') < 0.5 ? -1 : 1) * between(0.03, 0.045, 'us2'), lean: between(-0.02, 0.02, 'ul') },
     grown: 1 + 0.16 * step(50, 85, age), small: 1 - 0.2 * child,
   };

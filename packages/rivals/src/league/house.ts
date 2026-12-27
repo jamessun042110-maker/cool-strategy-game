@@ -102,7 +102,7 @@ export const isFree = (c: C, who: PersonId): boolean => { const own = powerOf(c,
 
 /** A seat that somebody keeps for a child: for whom, whose child, who keeps it, and the fact in which that was said. It stands on the calendar until they are grown. */
 export interface Ward { of: PowerId; child: PersonId; after: PersonId; guard: PersonId; fact: FactId }
-export const wardOf = (c: C, w: Power, guard: PersonId | null = w.head): Ward | null => waits<Ward>(c, 'heir.grown').find((x) => x.of === w.id && x.guard === guard && alive(c, x.child)) ?? null;
+export const wardOf = (c: C, w: Power, guard: PersonId | null = w.head): Ward | null => waits<Ward>(c, 'heir.grown').find((x) => x.of === w.id && x.guard === guard && people(c)[x.child]?.dead === null) ?? null;
 /** What this half has put on the calendar under a name. */
 export const waits = <T>(c: C, what: string): T[] => c.s.slices.time.queue.flatMap((q) => ('due' in q.what && q.what.due.what === what ? [q.what.due.data as unknown as T] : []));
 /** A people on the move: it had no place when the game began, and nobody has taken one from it. */

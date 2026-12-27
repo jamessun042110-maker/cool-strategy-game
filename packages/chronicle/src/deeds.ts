@@ -55,6 +55,8 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'vow.kept': case 'vow.broken': {
       const v = vowOf(f, s), kept = f.kind === 'vow.kept';
       if (!v || v.kind === 'threat' || v.kind === 'forecast') return null;
+      // The wedding is the picture of it.
+      if (kept && v.words.give.some((g) => g.that === 'marries')) return null;
       const cast = [v.by, ...v.to], stock = v.words.give.some(isStock), n = grain(v.words);
       if (kept) return stock ? show('return', owed(v), counted(n)) : show('kept-word', cast);
       if (v.words.give.some((g) => g.that === 'comes' && g.who === v.by)) return show('arriving-late', cast);
@@ -94,7 +96,7 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'judged': return to[0] ? show('judgement', [by, to[0]]) : null;
     case 'ruler.named': return show('council', [others[0] ?? by]);
     // ---- births, deaths, bodies
-    case 'person.married': return show('marriage', uniq([by, ...who]).slice(0, 2));
+    case 'person.married': return show('marriage', uniq([by, ...who].filter((p) => p !== null)).slice(0, 2));
     case 'person.fostered': return show('fostering', [others[0], by ?? who[1]]);
     case 'person.born': { const born = who.find((p) => s.slices.court.people[p]?.born === f.at); return show('birth', [uniq([by, ...who]).find((p) => p && p !== born), born]); }
     case 'person.died': { const dead = who[0], { of } = as as typeof f.data; return dead ? show(of === 'battle' ? 'the-dead' : 'burial', [dead, near(dead, s)], { marks: [of] }) : null; }

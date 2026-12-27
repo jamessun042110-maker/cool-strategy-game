@@ -1,7 +1,7 @@
 /** What has happened between two people, looked up in the facts that name them. */
 import type { Act, Fact, Int, PersonId } from '@holds/contracts';
 import { relate } from './shs/rules.ts';
-import { outcome, toward } from './person/goals.ts';
+import { nearer, outcome } from './person/goals.ts';
 import { between, codeOf, DAY, type S, YEAR } from './who.ts';
 
 /** They saw this person keep a word when it hurt, within two years. */
@@ -67,15 +67,28 @@ export function carriesOn(who: PersonId, by: PersonId, asked: Act | null, s: S):
   return true;
 }
 
-/** What the threats of one person are still worth to another. `fresh`: one came within thirty days. `empty`: one has run out, and nothing they threaten with was done since. */
+/**
+ * What the threats of one person are still worth to another. `fresh`: one came within thirty days. `empty`: one has run out, and what they threatened
+ * with was done neither by them nor on their orders, and nobody gave way to it.
+ */
 export function threats(who: PersonId, by: PersonId, s: S, but?: Fact): { fresh: boolean; empty: boolean } {
-  const now = but?.at ?? s.slices.time.now, later: Fact[] = [];
+  const now = but?.at ?? s.slices.time.now, mine = s.about[who] ?? [];
   let fresh = false;
+  const came = (f: Fact): boolean => {
+    for (let i = mine.length - 1; i >= 0; i--) {
+      const x = s.facts[mine[i]!];
+      if (!x || x.at < f.at) return false;
+      if (x.act?.verb === 'threaten' || x.at > now) continue;
+      const does = outcome(x, s), theirs = x.by === by || x.cause.some((id) => s.facts[id]?.by === by);
+      if ((theirs && f.act!.give.some((g) => nearer(g, does))) || f.act!.want.some((g) => nearer(g, does))) return true;
+    }
+    return false;
+  };
   for (const f of between(who, by, s)) {
     if (f === but || f.id === but?.id || f.at > now || (f.at === now && f.kind === 'vow.made')) continue;
-    if (f.kind === 'vow.kept' && f.by === by && s.slices.court.vows[f.data.vow]?.words.verb === 'threaten') return { fresh, empty: false };
-    if (f.act?.verb !== 'threaten' || f.by !== by || !f.act.to.includes(who) || f.kind === 'vow.broken' || f.kind === 'vow.released') { later.push(f); continue; }
-    if (later.some((x) => x.by === by && f.act!.give.some((g) => outcome(x, s).some((y) => toward(g, y) === 1)))) return { fresh, empty: false };
+    if ((f.kind === 'vow.released' || (f.kind === 'vow.kept' && f.by === by)) && s.slices.court.vows[f.data.vow]?.words.verb === 'threaten') return { fresh, empty: false };
+    if (f.act?.verb !== 'threaten' || f.by !== by || !f.act.to.includes(who) || f.kind === 'vow.broken' || f.kind === 'vow.released') continue;
+    if (came(f)) return { fresh, empty: false };
     if (now - f.at < 30 * DAY) fresh = true;
     if (now > (f.act.say?.by ?? f.at + 30 * DAY)) return { fresh, empty: true };
   }
