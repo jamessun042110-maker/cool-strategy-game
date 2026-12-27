@@ -1,6 +1,6 @@
 /** A fixed player is one habit. Whatever the habit has nothing to say about, somebody sensible and without ideas takes care of. */
 import type { Act, Aim, PersonId, Ref } from '@holds/contracts';
-import { Look, Memory } from './look.ts';
+import { Look, Memory, type Never } from './look.ts';
 import type { Player, Robot } from './player.ts';
 
 /** Null: this is not its business now. */
@@ -25,21 +25,22 @@ export const DUTIES = {
   bread: (l: Look): Act | null => (l.v.date.month === 6 && l.stock('grain') > 2 * l.month ? l.every(25, 'bread', () => l.do('share', { give: { what: 's:grain', n: l.month } })) : null),
   home: (l: Look): Act | null => (l.here && l.seat && !l.home ? l.do('go', { at: l.seat }) : null),
 } satisfies Record<string, Habit>;
-type Duty = keyof typeof DUTIES;
+export type Duty = keyof typeof DUTIES;
 /** A new sitting begins whenever somebody has been seen, so the number of visits is part of the key. */
 const asked = (l: Look, who: PersonId): string => `asked ${who} ${l.times('see')}`;
 
-export function plays(id: string, says: string, habit: Habit, without: readonly Duty[] = []): Player {
+/** `without`: duties that would undo the habit. `never`: acts that would, also for whoever takes the habit on beside others of their own. */
+export function plays(id: string, says: string, habit: Habit, { without = [], never = [] }: { without?: readonly Duty[]; never?: readonly Never[] } = {}): Player {
   const duties = (Object.keys(DUTIES) as Duty[]).filter((d) => !without.includes(d));
   return {
-    id, says, habit,
+    id, says, habit, without, never,
     make(): Robot {
       const mem = new Memory();
       return {
         name: id,
         did: (act) => mem.did(act),
         choose(v, dice) {
-          const l = new Look(v, dice, mem);
+          const l = new Look(v, dice, mem, never);
           let act = habit(l);
           for (const d of duties) act ??= DUTIES[d](l);
           act ??= l.wait();

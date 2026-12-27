@@ -17,6 +17,9 @@ const base = (at: PlaceId): PlaceId => (at.includes('/') ? (at.slice(0, at.index
 const meant = (f: Form, a: Act): boolean =>
   f.verb === a.verb && f.at === a.at && f.venue === a.venue && f.aims[0] === a.say?.aim && f.about[0] === (a.about ?? undefined) && a.to.length === f.to.length && a.to.every((p) => f.to.includes(p));
 
+/** What somebody never does, whatever else they do. Such an act is no way to carry out an idea, so the next one is tried. */
+export type Never = (a: Act, l: Look) => boolean;
+
 export class Look {
   readonly v: View;
   readonly dice: Dice;
@@ -26,7 +29,9 @@ export class Look {
   /** The place I stand in, or null on the road. */
   readonly here: PlaceId | null;
   readonly power: PowerId | null;
-  constructor(v: View, dice: Dice, mem: Memory) {
+  private readonly never: readonly Never[];
+  constructor(v: View, dice: Dice, mem: Memory, never: readonly Never[] = []) {
+    this.never = never;
     this.v = v;
     this.dice = dice;
     this.mem = mem;
@@ -40,8 +45,12 @@ export class Look {
 
   /** The first form that covers the idea, filled in. Null if there is none, so that ideas can be tried one after the other. */
   do(verb: Verb, idea: Idea = {}): Act | null {
-    for (const f of this.v.can) if (f.verb === verb) { const act = fit(f, idea, this.me, this.now); if (act) return act; }
+    for (const f of this.v.can) if (f.verb === verb) { const act = this.fit(f, idea); if (act) return act; }
     return null;
+  }
+  fit(f: Form, idea: Idea): Act | null {
+    const act = fit(f, idea, this.me, this.now);
+    return act && !this.never.some((n) => n(act, this)) ? act : null;
   }
   /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
   again(): Act | null {

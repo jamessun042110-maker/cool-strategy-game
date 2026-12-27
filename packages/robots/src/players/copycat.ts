@@ -15,4 +15,4 @@ export const player = plays('copycat', "repeats a winner's acts from another wor
     if (act) return act;
   }
   return null;
-}, ['home']);
+}, { without: ['home'] });

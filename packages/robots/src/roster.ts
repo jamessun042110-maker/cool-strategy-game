@@ -1,8 +1,9 @@
 /** Who there is to play: the files in players/, and any of them with one more habit or under one more rule. */
 import { readdirSync } from 'node:fs';
-import type { Aim, Form, PersonId } from '@holds/contracts';
+import type { Aim, PersonId } from '@holds/contracts';
+import { DAY } from './campaign.ts';
 import { plays, type Habit } from './habit.ts';
-import type { Look } from './look.ts';
+import type { Look, Never } from './look.ts';
 import type { Player } from './player.ts';
 
 /** The habits of PLAN.md, section 8, and four that Direction added after playing a year by hand. */
@@ -25,23 +26,19 @@ export async function players(): Promise<Player[]> {
 }
 
 const ATTACKS: readonly Aim[] = ['take', 'raid', 'burn'];
-/** Fills its evenings with whoever is there, and writes to everybody. */
-const fills = (days: number): Habit => (l: Look) => {
+/** Fills its evenings with whoever is there, and writes to everybody, every week. */
+const fills: Habit = (l) => {
   if (!l.home || l.talk) return null;
   const all: PersonId[] = [...new Set([...l.holders, ...l.neighbours, ...l.rulers])], guest = l.company[l.times('evening') % Math.max(1, l.company.length)];
-  return (guest ? l.every(days, 'evening', () => l.do('see', { to: guest, venue: 'table' })) : null) ?? l.each(days, 'post', all, (p) => l.do('tell', { to: p, venue: 'letter' }) ?? l.do('promise', { to: p, venue: 'letter' }));
+  return (guest ? l.every(7, 'evening', () => l.do('see', { to: guest, venue: 'table' })) : null) ?? l.each(7, 'post', all, (p) => l.do('tell', { to: p, venue: 'letter' }) ?? l.do('promise', { to: p, venue: 'letter' }));
 };
+/** Every second week it sits with nobody and writes to nobody. This holds back what it does by itself as well, so it is truly half of the busy one. */
+const rests: Never = (a, l) => Math.floor(l.now / (7 * DAY)) % 2 === 1 && (a.venue === 'letter' || (a.verb === 'see' && a.venue === 'table'));
 /** What can stand behind a stroke. */
-const UNDER: Record<string, (p: Player, habit: Habit) => Player> = {
-  busy: (p, habit) => plays(`${p.id}/busy`, `${p.says}, fills every evening and writes to everybody every week`, (l) => habit(l) ?? fills(7)(l)),
-  half: (p, habit) => plays(`${p.id}/half`, `${p.says}, fills every second evening and writes half as often`, (l) => habit(l) ?? fills(14)(l)),
-  peaceful: (p) => ({
-    id: `${p.id}/peaceful`, says: `${p.says}, but never attacks`,
-    make() {
-      const inner = p.make(), aims = (f: Form): Form => ({ ...f, aims: f.aims.filter((a) => !ATTACKS.includes(a)) });
-      return { ...inner, choose: (v, dice) => inner.choose({ ...v, can: v.can.map(aims).filter((f, i) => f.aims.length > 0 || v.can[i]!.aims.length === 0) }, dice) };
-    },
-  }),
+const UNDER: Record<string, { says: string; more?: Habit; never?: Never }> = {
+  busy: { says: 'fills every evening and writes to everybody every week', more: fills },
+  half: { says: 'does so only every second week', more: fills, never: rests },
+  peaceful: { says: 'never attacks', never: (a) => ATTACKS.includes(a.say?.aim as Aim) },
 };
 
 /** "attentive", "attentive+asks-alone" (with one habit more, which comes first), or "attentive/peaceful". */
@@ -57,8 +54,10 @@ export function canPlay(id: string, ids: readonly string[]): boolean {
 export async function playerCalled(id: string): Promise<Player> {
   const all = await players(), { base, more, under } = parts(id), found = all.find((p) => p.id === base), extra = all.find((p) => p.id === more);
   if (!found || (extra === undefined && more) || (under && !Object.hasOwn(UNDER, under))) throw new Error(`No player is called "${id}". There are: ${all.map((p) => p.id).join(', ')}, each also with +habit, or with /${Object.keys(UNDER).join(', /')}.`);
-  const { habit } = found;
   if (!more && !under) return found;
-  if (!habit || (extra && !extra.habit)) throw new Error(`"${id}" cannot be put together, because one of the two is no habit.`);
-  return extra ? plays(id, `${found.says}, and ${extra.says}`, (l) => extra.habit!(l) ?? habit(l)) : UNDER[under!]!(found, habit);
+  const rule = under ? UNDER[under]! : null, own = found.habit;
+  if (!own || (extra && !extra.habit)) throw new Error(`"${id}" cannot be put together, because one of the two is no habit.`);
+  return plays(id, `${found.says}, and ${extra?.says ?? rule!.says}`, (l) => extra?.habit?.(l) ?? own(l) ?? rule?.more?.(l) ?? null, {
+    without: [...(found.without ?? []), ...(extra?.without ?? [])], never: [...(found.never ?? []), ...(extra?.never ?? []), ...(rule?.never ? [rule.never] : [])],
+  });
 }

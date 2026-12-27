@@ -7,4 +7,4 @@ export const player = plays('goes-in-person', 'always goes in person and never s
   if (l.here && !l.home) return l.every(10, `look ${l.here}`, () => l.do('go', { at: l.here!, aim: 'find-out' }));
   const to = next(l, 'ride', l.v.places.filter((p) => p.id !== l.here));
   return to ? l.every(12, 'ride', () => l.do('go', { at: to.id })) : null;
-});
+}, { never: [(a) => a.verb === 'order'] });
