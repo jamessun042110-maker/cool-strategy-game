@@ -420,7 +420,8 @@ export interface FactData {
   'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
   /** `who` names whoever carried the dead one, where a custom asks for it. */
   'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
-  'claim.made': { of: PowerId; as: PowerId };
+  /** `places`: where custom divides a realm, the places nearest to this child. */
+  'claim.made': { of: PowerId; as: PowerId; places?: PlaceId[] };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
   'field.breath': { breath: Int };
   /** `men`: their own and the enemy's when it began. */
@@ -648,6 +649,11 @@ export interface Field {
   fronts: { wet: boolean; width: Int | null; met: Int }[];
   riders: [Int, Int];
   standards: { who: PersonId; part: Part | null }[];
+  /** What War keeps between two breaths. Nobody else reads it. `leads`: who commands each side today. */
+  between?: {
+    acts: Act[]; coming: { side: 0 | 1; act: Act }[]; heart: { side: 0 | 1; part: Part; by: Int }[]; gone: [Part[], Part[]]; shaken: [Part[], Part[]];
+    leads: [PersonId | null, PersonId | null];
+  };
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
 export interface Siege { at: PlaceId; by: PowerId; since: Minute; halfRations: boolean; offer: Act | null }
