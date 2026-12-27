@@ -10,7 +10,7 @@ dist/play/play click "the gate"
 dist/play/play help
 ```
 
-`--at='?canned=dawn' --dev` freezes one canned view. `--build=0.1.7` makes a numbered build, whose reports go to `/mnt/project-files/play/reports/`. The folder can be copied anywhere and needs only Node and the browser of our containers.
+`--at='?canned=dawn' --dev` freezes one canned view. `--build=0.1.7` makes a numbered build, whose reports go to `/mnt/project-files/play/reports/`. `--size=1536x864@1.25` gives the folder a window of its own: width, height, and how many dots of the screen make one point. Fewer than one player in a hundred has 1280x720 with one dot a point, so try another now and then: `play open --size 1920x1080`, `play open --size 1440x900@2`. The folder can be copied anywhere and needs only Node and the browser of our containers.
 
 ## What it promises
 
