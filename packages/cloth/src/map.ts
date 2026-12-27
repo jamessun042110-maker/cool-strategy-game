@@ -3,19 +3,20 @@
  * working on is painted stitch by stitch.
  */
 import type { FactId, PlaceId } from '@holds/contracts';
+import { about, hand } from './chance.ts';
 import { change, ends, over, progress, TAIL, type Job } from './change.ts';
-import { cord, draw, felt, punch, type Canvas2D } from './draw.ts';
-import { groundOf, holes, items, patchwork, points, threadOf, type Item, type MapView, type Sewing, type Sewn } from './items.ts';
+import { cord, dent, draw, felt, punch, type Canvas2D } from './draw.ts';
+import { faded, groundOf, holes, items, patchwork, points, threadOf, type Item, type MapView, type Sewing, type Sewn } from './items.ts';
 import { CLOTH, lay, type Box, type Lay } from './lay.ts';
 import { far, long, walk, type Point } from './path.ts';
-import { palette, shade } from './palette.ts';
+import { aged, fade, palette, shade } from './palette.ts';
 import { names, type Spot } from './spots.ts';
 import type { Stitch } from './sew.ts';
 import { lie, surface, weave, type Weave } from './weave.ts';
 
 /** The map point in the middle of the canvas. At zoom 1 a map unit is a CSS pixel. */
 export interface Camera { x: number; y: number; zoom: number }
-/** Sewing that has been pulled out, for each place, the oldest first. Keep it with the reign and hand it in again: the holes stay. */
+/** Sewing that has been pulled out, for each place, the oldest first: how it was sewn, and its thread. Keep it with the reign and hand it in again: the holes stay. */
 export type Holes = Partial<Record<PlaceId, string[]>>;
 export interface How {
   /** Nothing moves: thread is there or gone. */
@@ -38,12 +39,16 @@ export interface ClothMap {
   /** Where a matter stands, in map units. Null if it has no place on the map. */
   where(about: FactId): Point | null;
   holes(): Holes;
+  /** The roads and rivers as they are sewn, in map units, so that nothing is laid on them. */
+  lines(): Point[][];
 }
 
 const TILE = 512, TILES = 64;
 /** While the hand still turns the wheel the old pictures are stretched. They are sewn anew this many milliseconds after it stops. */
 const REST = 140;
 type Sheet = ReturnType<typeof surface>;
+/** A picture of one thing at one size. */
+interface Kept { sheet: Sheet; x: number; y: number; scale: number }
 const pen = (sheet: Sheet): Canvas2D => sheet.getContext('2d') as Canvas2D;
 const meets = (a: Box, b: Box): boolean => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
@@ -53,11 +58,11 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
   const g = canvas.getContext('2d')!;
   let view: MapView | null = null, layout: Lay | null = null, camera: Camera = { x: 550, y: 450, zoom: 1 }, size = { w: 0, h: 0 }, ratio = 1, how: How = {};
   let now = new Map<string, Item>(), order: Item[] = [], jobs: Job[] = [], began = 0, asked = 0, told = true;
-  const sewn = new Map<string, Sewn>(), tiles = new Map<string, Sheet>(), sprites = new Map<string, { sheet: Sheet; x: number; y: number; scale: number }>();
-  const pulled = new Map<string, { stitches: Stitch[]; thread: string; way: Point[] }>(), past = new Map<PlaceId, string[]>();
+  const sewn = new Map<string, Sewn>(), tiles = new Map<string, Sheet>(), sprites = new Map<string, Kept>();
+  const pulled = new Map<string, { stitches: Stitch[]; thread: string; way: Point[]; as?: Kept }>(), past = new Map<PlaceId, string[]>();
   /** What a place looked like, until its turn comes. */
   let ghosts: { id: string; old: Item | null; until: number }[] = [];
-  let pattern: { weave: Weave; key: string } | null = null;
+  let pattern: { weave: Weave; key: string } | null = null, named: { view: MapView; zoom: number; spots: Spot[] } | null = null;
   /** The size at which the pictures are kept: that of the last camera that stood still. */
   let kept = 0, sharpen: ReturnType<typeof setTimeout> | undefined;
 
@@ -93,40 +98,65 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
     if (tiles.size > TILES) tiles.delete(tiles.keys().next().value!);
     return sheet;
   }
-  function sprite(item: Item, at: number) {
-    const had = sprites.get(item.id);
+  const sprite = (item: Item, at: number): Kept => keep(item.id, item.box, at, (s) => whole(s, item));
+  /** What lies under the needle while it works: the marks of what was there before. */
+  const bare = (item: Item, at: number): Kept => keep(`bare ${item.id}`, item.box, at, (s) => scar(s, item.held!));
+  function keep(id: string, box: Box, at: number, paint: (s: Canvas2D) => void): Kept {
+    const had = sprites.get(id);
     if (had?.scale === at) return had;
-    const x = Math.floor(item.box.left * at), y = Math.floor(item.box.top * at);
-    const sheet = surface(Math.ceil(item.box.right * at) - x, Math.ceil(item.box.bottom * at) - y), s = pen(sheet);
+    const x = Math.floor(box.left * at), y = Math.floor(box.top * at);
+    const sheet = surface(Math.ceil(box.right * at) - x, Math.ceil(box.bottom * at) - y), s = pen(sheet);
     s.setTransform(at, 0, 0, at, -x, -y);
-    whole(s, item);
+    paint(s);
     const fresh = { sheet, x, y, scale: at };
-    sprites.set(item.id, fresh);
+    sprites.set(id, fresh);
     return fresh;
   }
   function whole(s: Canvas2D, item: Item): void {
     const { felts, stitches, holes: gone } = made(item);
-    if (item.held) scar(s, item.held.place);
+    if (item.held) scar(s, item.held);
     if (gone) punch(s, gone, ground());
     for (const f of felts ?? []) felt(s, f.shape, f.colour);
     draw(s, stitches);
   }
-  /** Where thread has lain the cloth has not faded, and the holes are still there. */
-  function scar(s: Canvas2D, id: PlaceId): void {
-    const patch = layout?.patches.get(id), was = past.get(id);
+  /**
+   * Where thread has lain the cloth has not faded, the rows have left dents, and the holes are still there. For the first months one also sees who
+   * held the place last: stubs in his colour, a little of the edge that nobody bothered to cut, and an end that hangs loose and keeps the zigzag of its stitches.
+   */
+  function scar(s: Canvas2D, { place, asOf }: NonNullable<Item['held']>): void {
+    const patch = layout?.patches.get(place), was = past.get(place);
     if (!patch || !was) return;
-    if (was.some((key) => key !== 'said')) felt(s, patch.edge, shade(ground(), 11));
-    for (const key of was) punch(s, holes(before(id, key)), ground());
+    const kinds = [...new Set(was.map((key) => key.split(' ')[0]!))], [last, colour] = was[was.length - 1]!.split(' '), gone = before(place, last!), old = faded(asOf, view!.now);
+    if (kinds.some((kind) => kind !== 'said')) felt(s, patch.edge, shade(ground(), 11));
+    dent(s, gone.filter((t) => !t.loop && t.w > 2.5), ground());
+    for (const kind of kinds) punch(s, holes(before(place, kind)), ground());
+    if (!colour || old === 60) return;
+    // It lay in the light for years, so it is never as bright as thread that still holds.
+    const thread = fade(aged(colour, ground(), 60), ground(), old), h = hand(`left ${place}`), edge = gone.filter((t) => t.loop || t.w < 2.5), from = edge.length > 12 ? edge : gone;
+    const stubs = gone.filter((_, i) => i % 3 === 0).map((t): Stitch => { const d = far([t.x1, t.y1], [t.x2, t.y2]) || 1, reach = 2.4 + h() * 1.6; return { x1: t.x1, y1: t.y1, x2: t.x1 + ((t.x2 - t.x1) / d) * reach + about(h, 0.8), y2: t.y1 + ((t.y2 - t.y1) / d) * reach + about(h, 0.8), w: 1.9, thread }; });
+    // Three stitches that run on, and two somewhere else.
+    const at = Math.floor(h() * from.length), kept = [0, 1, 2, Math.floor(from.length * 0.44), Math.floor(from.length * 0.44) + 1].map((i) => ({ ...from[(at + i) % from.length]!, thread }));
+    draw(s, [...stubs, ...kept]);
+    const { x2, y2 } = kept[2]!, away = Math.atan2(y2 - patch.at[1], x2 - patch.at[0]) + about(h, 0.7), zig: Point[] = [];
+    for (let i = 0; i < 11; i++) { const u = i * 2.6, v = i === 0 ? 0 : (i % 2 ? 1 : -1) * (2.3 - i * 0.07); zig.push([x2 + Math.cos(away) * u - Math.sin(away) * v, y2 + Math.sin(away) * u + Math.cos(away) * v + (i * i) * 0.05]); }
+    cord(s, zig, 1.7, thread);
   }
-  /** The stitches that were once there, worked out again from how they were sewn. */
-  const before = (id: PlaceId, key: string): Stitch[] => {
+  /** The stitches that were once there, worked out again from how they were sewn, and kept as long as the place has this shape. */
+  const before = (id: PlaceId, kind: string): Stitch[] => {
     const patch = layout?.patches.get(id);
-    return patch ? patchwork(id, patch, key as Sewing, palette.bone, 0, palette.oak) : [];
+    if (!patch) return [];
+    const key = `${id} ${kind}`, shape = `${patch.at} ${patch.edge[0]} ${patch.edge[36]} ${patch.loose.edge.length}`, had = once.get(key);
+    if (had?.shape === shape) return had.stitches;
+    const stitches = patchwork(id, patch, kind as Sewing, palette.bone, 0, palette.oak);
+    once.set(key, { shape, stitches });
+    return stitches;
   };
+  const once = new Map<string, { shape: string; stitches: Stitch[] }>();
   function forget(id: string): void {
     const box = now.get(id)?.box;
     sewn.delete(id);
     sprites.delete(id);
+    sprites.delete(`bare ${id}`);
     if (box && now.get(id)!.layer === 'land') loosen(box);
   }
   const loosen = (box: Box): void => {
@@ -154,18 +184,20 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
     const waiting = ghosts.filter((w) => w.until > seconds), hidden = new Set(waiting.map((w) => w.id));
     const list = waiting.length === 0 ? order : [...order.filter((i) => !hidden.has(i.id)), ...waiting.flatMap((w) => w.old ?? [])].sort(above);
     const byHand = () => g.setTransform(stretch * at, 0, 0, stretch * at, -ox * stretch, -oy * stretch);
+    const putDown = (s: Kept): void => { g.setTransform(stretch, 0, 0, stretch, 0, 0); g.drawImage(s.sheet, s.x - ox, s.y - oy); };
     for (const item of list) {
       if (!meets(item.box, seen)) continue;
       const mine = jobs.filter((j) => j.id === item.id);
       if (mine.length === 0) {
         if (item.layer === 'land') continue;
-        const s = sprite(item, at);
-        g.setTransform(stretch, 0, 0, stretch, 0, 0);
-        g.drawImage(s.sheet, s.x - ox, s.y - oy);
+        putDown(sprite(item, at));
         continue;
       }
+      // As long as nobody has touched it, a place that will be pulled out lies there as it was.
+      const was = pulled.get(item.id);
+      if (was?.as?.scale === at && mine.every((j) => seconds <= j.from)) { putDown(was.as); continue; }
+      if (item.held && past.has(item.held.place)) putDown(bare(item, at));
       byHand();
-      if (item.held) scar(g, item.held.place);
       for (const job of mine) {
         const done = progress(job, seconds);
         if (job.does === 'unpick') {
@@ -203,6 +235,7 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
       const item = now.get(job.id);
       if (item?.layer === 'land') loosen(item.box);
       if (job.does === 'unpick') pulled.delete(job.id);
+      if (!live(job.id)) sprites.delete(`bare ${job.id}`);
     }
     paint(seconds);
     if (jobs.length > 0) asked = requestAnimationFrame(frame);
@@ -243,9 +276,9 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
         // Keep the old thread of whatever leaves, and the holes it will make.
         for (const place of diff.leaving) {
           const id = `patch ${place}`, was = now.get(id)!, thread = threadOf(old!.powers.find((p) => p.id === was.held!.whose));
-          pulled.set(id, { stitches: toPull(made(was).stitches, plan, place, diff.leaving), thread, way: wayOut(plan, place, diff.leaving) });
-          const list = past.get(place) ?? [];
-          if (!list.includes(was.held!.as)) past.set(place, [...list, was.held!.as]);
+          pulled.set(id, { stitches: toPull(made(was).stitches, plan, place, diff.leaving), thread, way: wayOut(plan, place, diff.leaving), ...(sprites.has(id) && { as: sprites.get(id)! }) });
+          const key = `${was.held!.as} ${thread}`;
+          past.set(place, [...(past.get(place) ?? []).filter((k) => k !== key), key]);
         }
         for (const w of ghosts) if (w.old) forget(w.old.id);
         ghosts = first || more.still ? [] : [...diff.waits].map(([id, until]) => ({ id, until, old: now.has(id) ? { ...now.get(id)!, id: `was ${id}` } : null }));
@@ -277,9 +310,14 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
       tiles.clear(); sprites.clear(); sewn.clear();
       [view, jobs] = [null, []];
     },
-    spots: () => (view && layout ? names(view, layout, camera.zoom, order) : []),
+    spots() {
+      if (!view || !layout) return [];
+      if (named?.view !== view || named.zoom !== camera.zoom) named = { view, zoom: camera.zoom, spots: names(view, layout, camera.zoom, order) };
+      return named.spots;
+    },
     where: (about) => (view && layout ? points(view, layout).get(about) ?? null : null),
     holes: () => Object.fromEntries(past) as Holes,
+    lines: () => (layout ? [...layout.ways.map((w) => w.line), ...layout.rivers.map((r) => r.line)] : []),
   };
 }
 

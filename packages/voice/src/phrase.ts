@@ -1,26 +1,32 @@
-/** What Screens calls to put a part of a sentence into words. The leader speaks here, so the leader is "I". */
-import type { Aim, Bearing, Goal, Int, PlaceId, Ref, Sentence, Stock, View, VoiceApi, VoiceLine } from '@holds/contracts';
+/** What Screens calls to put a part of a sentence into words. The leader speaks here, so the leader is "I", and whom they speak to is "you". */
+import type { Aim, Bearing, Goal, Int, PersonId, PhrasePart, Phrased, PlaceId, Ref, Sentence, Stock, View, VoiceApi, VoiceLine } from '@holds/contracts';
 import { index } from './lines.ts';
 import type { Lines } from './lines.ts';
 import { words } from './words.ts';
 import type { Eyes, Words } from './words.ts';
 
-type Seen = Parameters<VoiceApi['phrase']>[0];
-/** `phraser(content.lines)` is `VoiceApi.phrase`. Lines whose key begins with phrase or month are enough. */
-export const phraser = (lines: readonly VoiceLine[]): VoiceApi['phrase'] => phraseWith(index(lines));
+export type Seen = Parameters<VoiceApi['phrase']>[0];
+/** `VoiceApi.phrase`, and whoever knows the listeners names them last: one listener is "you". */
+export type Phrase = (v: Seen, part: PhrasePart, value: Phrased, to?: readonly PersonId[]) => string;
+/** `phraser(content.lines)`. Lines whose key begins with phrase or month are enough. */
+export const phraser = (lines: readonly VoiceLine[]): Phrase => phraseWith(index(lines));
 
-export function phraseWith(lines: Lines): VoiceApi['phrase'] {
+export function phraseWith(lines: Lines): Phrase {
+  const part = parts(lines);
+  return (v, name, value, to) => part(eyes(v, to), name, value);
+}
+/** The same for anybody who knows whose eyes it is seen with. */
+export function parts(lines: Lines): (e: Eyes, part: PhrasePart, value: Phrased) => string {
   const w = words(lines);
   const aim = (x: Aim): string => w.say('phrase.aim.' + x);
-  return (v, part, value) => {
-    const e = eyes(v);
+  return (e, part, value) => {
     switch (part) {
       case 'to': case 'about': return w.name(value as Ref, e);
       case 'at': return w.at(value as PlaceId, e);
       case 'aim': return aim(value as Aim);
-      case 'by': return w.say('phrase.by', { when: w.time(value as Int, v.now) });
-      case 'day': return w.day(value as Int, v.now);
-      case 'until': return w.say('phrase.until', { when: typeof value === 'number' ? w.time(value, v.now) : w.goal(value as Goal, e) });
+      case 'by': return w.say('phrase.by', { when: w.time(value as Int, e.now) });
+      case 'day': return w.day(value as Int, e.now);
+      case 'until': return w.say('phrase.until', { when: typeof value === 'number' ? w.time(value, e.now) : w.goal(value as Goal, e) });
       case 'means': return means(w, value as Sentence['means'], e);
       case 'doNot': return not(w, value as Sentence['doNot'], e);
       case 'ifThen': {
@@ -35,22 +41,32 @@ export function phraseWith(lines: Lines): VoiceApi['phrase'] {
   };
 }
 
-function eyes(v: Seen): Eyes {
-  const me = (v as Partial<View>).me ?? null;
+/** Names are told to the leader: "what you promised Ulpet". When the leader speaks to Ulpet it is "what I promised you". */
+export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
+  const { me = null, at } = v as Partial<View>, you = to.length === 1 ? to[0] as PersonId : null;
+  const known = (ref: Ref): string | undefined =>
+    v.names[ref] ?? v.people.find((p) => p.who.id === ref)?.who.name ?? v.places.find((p) => p.id === ref)?.name ?? v.powers.find((p) => p.id === ref)?.name;
+  const called = you && known(you);
   return {
-    now: v.now, i: me?.id ?? null, you: null,
-    name: (ref) => v.names[ref] ?? v.people.find((p) => p.who.id === ref)?.who.name ?? v.places.find((p) => p.id === ref)?.name ?? v.powers.find((p) => p.id === ref)?.name,
+    now: v.now, i: me?.id ?? null, you, here: typeof at === 'string' ? at as PlaceId : null,
+    name: (ref) => {
+      const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me') : own;
+      if (ref.startsWith('p:')) return mine?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
+      if (!called) return mine;
+      const theirs = mine?.endsWith(` of ${called}`) ? mine.slice(0, -called.length - 4).replace(/^the /, 'your ') : mine;
+      return theirs?.replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
+    },
     they: (who) => v.people.find((p) => p.who.id === who)?.who.they,
   };
 }
-function means(w: Words, m: Sentence['means'], e: Eyes): string {
+export function means(w: Words, m: Sentence['means'], e: Eyes): string {
   const stock = (['hands', 'grain', 'silver'] as Stock[]).flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
   const all = [...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock];
   if (all.length === 0) return w.say('phrase.means.none');
   const last = all.pop() as string;
   return w.say('phrase.means', { what: all.length > 0 ? w.say('phrase.and', { all: all.join(', '), last }) : last });
 }
-const not = (w: Words, x: Sentence['doNot'], e: Eyes): string =>
+export const not = (w: Words, x: Sentence['doNot'], e: Eyes): string =>
   !x ? '' : x.about ? w.say('phrase.not', { aim: w.say(`phrase.aim.${x.aim}`), what: w.name(x.about, e) }) : w.say(`phrase.not.${x.aim}`);
 /** The strongest thing one can see. Somebody who shows nothing shows how tired they are, then how they always stand. */
 function pose(w: Words, b: Bearing, e: Eyes, lines: Lines): string {

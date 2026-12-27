@@ -1,0 +1,15 @@
+[
+  {"key":"caption.oath.flat","text":"THEY FETCHED A CHILD TO HEAR IT.","when":{},"slots":[]},
+  {"key":"caption.oath.flat","text":"{a} SAID IT AGAIN FOR THE DEAF UNCLE.","when":{},"slots":["a"]},
+  {"key":"caption.oath.flat.summer","text":"THE BEES WERE LOUD. {a} SPOKE UP.","when":{},"slots":["a"]},
+  {"key":"caption.oath.flat.winter","text":"{a}'S BREATH SMOKED WITH EVERY WORD.","when":{},"slots":["a"]},
+  {"key":"caption.oath.flat.yours","text":"THERE WERE CRUMBS ON {b}'S KNEE.","when":{},"slots":["b"]},
+  {"key":"caption.oath.flat.again","text":"LAST TIME'S CHILD CORRECTED {a}.","when":{},"slots":["a"]},
+  {"key":"caption.oath.fond","text":"{a} LEFT THE SMALL KNIFE ON THE STONE.","when":{},"slots":["a"]},
+  {"key":"caption.oath.fond","text":"NOBODY HAD TO GIVE {a} THE WORDS.","when":{},"slots":["a"]},
+  {"key":"caption.oath.fond.winter","text":"{a} TOOK THE HOOD OFF TO SAY IT.","when":{},"slots":["a"]},
+  {"key":"caption.oath.sour","text":"{a} SAID THE LAST PART VERY QUIETLY.","when":{},"slots":["a"]},
+  {"key":"caption.oath.sour","text":"{b} ASKED FOR IT IN PLAINER WORDS.","when":{},"slots":["b"]},
+  {"key":"caption.oath.sour.you","text":"AFTERWARDS {a} TOLD US WHAT WE HAD SWORN.","when":{},"slots":["a"]},
+  {"key":"caption.oath.sour.night","text":"IT WAS DARK. NOBODY SAW {a}'S FACE.","when":{},"slots":["a"]}
+]

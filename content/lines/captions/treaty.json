@@ -1,0 +1,15 @@
+[
+  {"key":"caption.treaty.flat","text":"IT WAS READ OUT TO THE MEN HOLDING THE HORSES.","when":{},"slots":[]},
+  {"key":"caption.treaty.flat","text":"EVERYBODY WIPED THEIR HANDS FIRST.","when":{},"slots":[]},
+  {"key":"caption.treaty.flat","text":"{c} SAID THE SAME, WITH A COUGH.","when":{},"slots":["c"]},
+  {"key":"caption.treaty.flat","text":"THE SPEARS WERE USED TO DRY THE WASHING.","when":{"did":"war.over"},"slots":[]},
+  {"key":"caption.treaty.flat","text":"THEY TOLD EACH OTHER HOW MANY SPEARS THEY HAVE.","when":{"did":"league.made"},"slots":[]},
+  {"key":"caption.treaty.flat.yours","text":"{b} HAD INK ON ONE THUMB.","when":{},"slots":["b"]},
+  {"key":"caption.treaty.fond","text":"{a} SAT ON THE WET END OF THE LOG.","when":{},"slots":["a"]},
+  {"key":"caption.treaty.fond","text":"{a} HAD THE SENTRIES TOLD FIRST.","when":{"did":"war.over"},"slots":["a"]},
+  {"key":"caption.treaty.fond","text":"{a} ASKED WHICH ROAD IS THE SHORTEST.","when":{"did":"league.made"},"slots":["a"]},
+  {"key":"caption.treaty.sour","text":"{a} KEPT A KNIFE IN THE BOOT.","when":{},"slots":["a"]},
+  {"key":"caption.treaty.sour","text":"{a}'S MEN HEARD OF IT FROM {b}'S MEN.","when":{},"slots":["a","b"]},
+  {"key":"caption.treaty.sour","text":"NOTHING WAS SAID ABOUT THE TRAMPLED FIELDS.","when":{"did":"war.over"},"slots":[]},
+  {"key":"caption.treaty.sour.again","text":"{a} HAD SHAKEN HANDS LIKE THIS BEFORE.","when":{},"slots":["a"]}
+]

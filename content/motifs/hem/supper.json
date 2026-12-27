@@ -1,0 +1,17 @@
+{
+  "id": "hem.supper",
+  "strokes": [
+    {"path": "M0 945C250 950 480 940 720 945C830 948 910 942 1000 946", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [620, 0],
+    "cast-1.gives": [88, 900],
+    "cast-2.stands.left": [385, 900],
+    "cast-3.holds.left": [895, 900],
+    "put-1.hen": [735, 942],
+    "put-2.table": [272, 930],
+    "put-3.table": [738, 930],
+    "put-4.soup": [258, 634],
+    "put-5.loaf": [590, 634]
+  }
+}

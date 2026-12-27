@@ -1,0 +1,12 @@
+[
+  { "id": "chronicle.sew.points", "value": 12, "min": 8, "max": 16, "unit": "points", "why": "How much a deed must be talked about before it is sewn. One point for each outsider who has heard of it, twelve at most." },
+  { "id": "chronicle.sew.word", "value": 4, "min": 0, "max": 6, "unit": "points", "why": "What a kept or a broken word is talked about more than anything else." },
+  { "id": "chronicle.sew.first", "value": 3, "min": 0, "max": 5, "unit": "points", "why": "The first marriage, the first field, the first burial of a reign." },
+  { "id": "chronicle.sew.table", "value": 2, "min": 0, "max": 4, "unit": "points", "why": "Somebody from the table or the leader stands in the picture." },
+  { "id": "chronicle.sew.window", "value": 60, "min": 30, "max": 90, "unit": "days", "why": "How long after the deed somebody who hears of it still counts." },
+  { "id": "chronicle.sew.year", "value": 6, "min": 4, "max": 8, "unit": "pictures", "why": "Most pictures from one midwinter to the next. More, and nobody could retell the year." },
+  { "id": "chronicle.sew.days", "value": 50, "min": 30, "max": 80, "unit": "days", "why": "How long she works on one picture. The next most talked-of deed waits until then." },
+  { "id": "chronicle.sew.look", "value": 5, "min": 1, "max": 15, "unit": "days", "why": "How often she looks up whether something is worth sewing." },
+  { "id": "chronicle.name.heard", "value": 8, "min": 5, "max": 12, "unit": "people", "why": "How many of one people must have heard of a deed before somebody is called after it there." },
+  { "id": "chronicle.name.retold", "value": 2, "min": 1, "max": 4, "unit": "people", "why": "How many of those must have it from somebody else. What everybody saw for themselves needs no name." }
+]

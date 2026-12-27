@@ -1,0 +1,11 @@
+{
+  "id": "hem.recovery",
+  "strokes": [
+    {"path":"M-25 330L470 300L470 915L-25 915Z","stitch":"satin","thread":"oak","angle":90},
+    {"path":"M-70 335C60 210 170 120 240 40C350 120 470 210 570 300L540 350C330 335 120 350 -65 370Z","stitch":"satin","thread":"clay","angle":65},
+    {"path":"M-70 335C60 210 170 120 240 40C350 120 470 210 570 300L540 350C330 335 120 350 -65 370Z","stitch":"stem","thread":"ink","angle":-1},
+    {"path":"M-50 918C260 905 480 925 700 912C800 905 900 920 1050 915","stitch":"stem","thread":"clay","angle":-1},
+    {"path":"M905 545L923 543L945 912L927 914Z","stitch":"satin","thread":"oak","angle":90}
+  ],
+  "anchors": {"person":[620,0],"put-1.bed":[205,905],"cast-1.walks":[735,918]}
+}

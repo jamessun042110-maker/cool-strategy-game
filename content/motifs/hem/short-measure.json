@@ -1,0 +1,16 @@
+{
+  "id": "hem.short-measure",
+  "strokes": [
+    {"path": "M-20 914C240 902 420 916 640 908C780 904 900 914 1030 908", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M770 780L1010 780L1010 905L770 905Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M416 790C470 772 520 800 570 786C610 776 640 790 674 782L672 850L418 850Z", "stitch": "satin", "thread": "saffron", "angle": 20},
+    {"path": "M345 440L402 440L418 850L672 850L688 440L745 440L725 905L365 905Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M345 440L402 440L418 850L672 850L688 440L745 440L725 905L365 905ZM770 780L1010 780L1010 905M770 780L770 905M416 790C470 772 520 800 570 786C610 776 640 790 674 782", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M425 500L490 500M428 570L470 570M430 640L490 640M433 710L470 710", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [560, 0],
+    "cast-1.walks.left": [135, 918],
+    "cast-2.bows.left": [838, 782]
+  }
+}

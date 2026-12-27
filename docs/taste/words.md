@@ -126,6 +126,6 @@ Everybody in this world talks. The sentence the player puts together is the only
 
 - **The game** gives a place, a date, a quantity and who said so. It has no opinion, no humour and no "you feel".
 - **A button** is what your hand does: *Send it, Take him aside, Put it down.* Never *Confirm, Continue, OK, Dismiss.*
-- **A caption** says what happened and lets us find out what it meant. FORTY PROMISED. ELEVEN CAME. If it could be the title of a chapter, it is wrong. Most captions are one sentence without a number.
+- **A caption** says what happened and lets us find out what it meant. FORTY SACKS PROMISED. ELEVEN CAME. If it could be the title of a chapter, it is wrong. A number stands beside its thing, or people ask "forty what?". Most captions are one sentence without a number. **Of the heaviest things one caption in three says the deed itself,** with a name or a place and the cause, as flat as a tally: a town burned, a town gone, an oath broken, a death. The others look past it at the hens. After three years somebody has to be able to read the cloth.
 - **An empty place** says what is so: "Nobody sits here." It never invites.
 - **An error** is the only place where the machine speaks as a machine: what broke, and what can be done.

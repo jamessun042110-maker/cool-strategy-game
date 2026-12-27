@@ -1,0 +1,16 @@
+{
+  "id": "hem.moved-seat",
+  "strokes": [
+    {"path": "M-50 915C200 905 480 922 700 910C820 905 940 915 1050 908", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [540, 0],
+    "cast-2.points": [90, 890],
+    "crowd-1.sits.left": [885, 890],
+    "put-1.table": [190, 905],
+    "put-2.table": [815, 905],
+    "put-3.loaf": [715, 652],
+    "cast-1.raises": [450, 935],
+    "put-4.stool": [655, 452]
+  }
+}

@@ -5,17 +5,18 @@
  * in the order in which they are sewn, each point being where the feet are:
  *   `cast-1.gives`, `cast-2.kneels.left`   the first and the second of `Picture.cast`, in a pose of content/motifs/body
  *   `crowd-1.walks`                        somebody nobody named
- *   `put-1.gate-open`, `put-2.sack.left`   a thing of content/motifs/thing, as large as it is beside a person
+ *   `cast-1.sits.small`                    a child; `left` and `small` go in any order
+ *   `put-1.gate-open`, `put-2.sack.left`   a thing of content/motifs/thing, as large as it is beside a person. If there is a second drawing of it, `<thing>-b`, the deed decides which
  *   `person`                               how tall a grown person is, in thousandths of the picture; 620 if it is not said
  */
 import type { Motif, Picture } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
-import { cord, draw, felt, punch, within, type Canvas2D } from './draw.ts';
+import { cord, draw, felt, punch, within, type Canvas2D, sized } from './draw.ts';
 import { motif, motifs } from './motifs.ts';
 import type { Point } from './path.ts';
 import { fade, isGround, palette, rulers, shade } from './palette.ts';
 import { dresses, figure, type Looks } from './people.ts';
-import { place, sew, stem, type Roles, type Stitch } from './sew.ts';
+import { basting, place, sew, stem, type Roles, type Stitch } from './sew.ts';
 import { compositions } from './stand-in.ts';
 import { lie, weave } from './weave.ts';
 
@@ -48,18 +49,10 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   }
   const words = plan.words ? caption(p.caption.text, plan.words, plan.scrap[2] - plan.words[0], 'bone') : [];
   draw(g, words);
+  if (plan.words && p.caption.key.endsWith('.unpicked')) unpicked(g, plan.words, dyeOf(how.ground ?? 'ox-red'), key);
   if (p.margin) draw(g, childish(p.margin, beside(plan, words), key));
 }
 
-function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }, ratio = globalThis.devicePixelRatio ?? 1): CanvasRenderingContext2D {
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
-  canvas.style.width = `${w}px`;
-  canvas.style.height = `${h}px`;
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return g;
-}
 const dyeOf = (ground: string): string => palette[isGround(ground) ? ground : 'ox-red'];
 
 // ------------------------------------------------------------------ the scrap
@@ -139,18 +132,18 @@ export function scene(p: Picture, plan: Plan = large, dress: PictureHow['dress']
   const drawn = (l: Looks): Looks => (p.loose ? ({ ...l, ink: shade(palette.birch, -45) } as Looks) : l);
   const all = sew(m, at, drawn(guessed('ground')), key);
   for (const [name, point] of Object.entries(m.anchors)) {
-    const [who, what, turned] = name.split('.') as [string, string?, string?], [kind, n] = who.split('-') as [string, string?], more = { yarn: plan.yarn, loose: p.loose, ...(turned === 'left' && { mirrored: true }) };
+    const [who, what, ...how] = name.split('.') as [string, ...string[]], [kind, n] = who.split('-') as [string, string?], more = { yarn: plan.yarn, loose: p.loose, ...(how.includes('left') && { mirrored: true }) };
     if (!what || !n) continue;
     const foot = put(point), i = Number(n) - 1;
     if (kind === 'put') {
-      const thing = motif(`thing.${what}`), size = (grown * (thing.anchors['size']?.[0] ?? 500)) / 1000 / tall(thing), [fx, fy] = place({ x: 0, y: 0, size, ...more })(thing.anchors['foot']!);
+      const twin = motifs.get(`thing.${what}-b`), thing = twin && hash(`${key} ${name} which`) % 2 ? twin : motif(`thing.${what}`), size = (grown * (thing.anchors['size']?.[0] ?? 500)) / 1000 / tall(thing), [fx, fy] = place({ x: 0, y: 0, size, ...more })(thing.anchors['foot']!);
       all.push(...sew(thing, { x: foot[0] - fx, y: foot[1] - fy, size, ...more }, drawn(guessed(p.cast[0] ?? 'ground')), `${key} ${name}`));
       continue;
     }
     const id = kind === 'cast' ? p.cast[i] : `${key} ${name}`;
     if (!id) continue;
     // The old woman makes those she likes a tenth larger, and those she does not a fifth smaller.
-    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1), l = drawn(looks(id));
+    const size = grown * (kind === 'cast' ? (p.sizes[i] ?? 10) / 10 : 0.96) * (what === 'rides' ? 1.3 : 1) * (how.includes('small') ? 0.66 : 1), l = drawn(looks(id));
     all.push(...figure(what, foot, size, what === 'lies' ? { ...l, head: 'asleep' } : kind === 'cast' ? l : { ...l, 'cloth-a': shade(palette[(['clay', 'birch', 'bone'] as const)[hash(id) % 3]!], -30) }, `${key} ${name}`, more));
   }
   return all;
@@ -221,6 +214,12 @@ function caption(text: string, [x, y]: Point, room: number, thread: string): Sti
   const all = lines(text), high = Math.min(22, ...all.map((l) => (22 * room) / Math.max(1, width(l, 22))));
   return all.flatMap((l, i) => letters(l, [x, y + i * 33], high, thread, `caption ${l}`));
 }
+/** Somebody has taken the words out again. The holes stay, and nobody can read them. */
+function unpicked(g: Canvas2D, [x, y]: Point, ground: string, key: string): void {
+  const h = hand(`gone ${key}`), any = (n: number): string => Array.from({ length: n }, () => 'NEAHROTSIMDL'[Math.floor(h() * 12)]!).join('');
+  const all = Array.from({ length: h() < 0.5 ? 2 : 3 }, (_, i) => letters([any(3 + Math.floor(h() * 3)), any(4 + Math.floor(h() * 4)), any(2 + Math.floor(h() * 3))].join(' '), [x, y + i * 33], 20, 'bone', `gone ${i}`)).flat();
+  punch(g, all.filter(() => h() < 0.62).map((s): Point => [s.x1 + about(h, 1.5), s.y1 + about(h, 1.5)]), ground);
+}
 
 // ------------------------------------------------------------------ the cloth of the hem
 
@@ -228,6 +227,21 @@ function caption(text: string, [x, y]: Point, room: number, thread: string): Sti
 export function drawCloth(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, ratio?: number): void {
   const g = sized(canvas, size, ratio), k = g.getTransform().a, dye = dyeOf(ground);
   lie(g, weave(g, dye, k), dye, { left: 0, top: 0, right: size.w, bottom: size.h }, k);
+}
+/** The long strip for the pictures: turned under and hemmed along the foot, a running thread along the top. `next` is the middle and the width of the picture that comes next: its place is basted already, and the needle waits there. */
+export function drawHem(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, how: { next?: { x: number; px: number }; ratio?: number; key?: string } = {}): void {
+  drawCloth(canvas, size, ground, how.ratio);
+  const g = canvas.getContext('2d')!, dye = dyeOf(ground), roll = hand(`hem ${how.key ?? ''}`), low = size.h - 11, run = (y: number, long: number, gap: number, w: number, thread: string): Stitch[] => {
+    const done: Stitch[] = [];
+    for (let x = -roll() * long; x < size.w; x += long + gap + about(roll, 1.2)) done.push({ x1: x, y1: y + about(roll, 0.7), x2: x + long + about(roll, 1), y2: y + about(roll, 0.7), w, thread });
+    return done;
+  };
+  felt(g, [[0, low], [size.w, low], [size.w, size.h], [0, size.h]], shade(dye, 10));
+  felt(g, [[0, low], [size.w, low], [size.w, low + 1.4], [0, low + 1.4]], shade(dye, -46));
+  draw(g, [...run(low + 5, 7, 7, 1.7, fade(palette.clay, dye, 25)), ...run(5, 11, 9, 1.7, fade(palette.clay, dye, 45))]);
+  if (!how.next) return;
+  const { x, px } = how.next, plan = planOf(px), k = px / plan.unit, [l, t, r, b] = plan.scrap, at = (px0: number, py: number): Point => [x - px / 2 + px0 * k, (size.h - 8 - pictureSize(px).h) / 2 + py * k];
+  draw(g, [...basting([at(l, t), at(r, t), at(r, b), at(l, b), at(l, t)], fade(palette.bone, dye, 35), 'next'), ...sew(motif('map.needle'), { x: at((l + r) / 2, 0)[0], y: at(0, (t + b) / 2)[1], size: px * 0.3, yarn: 0.8 }, {}, 'next needle')]);
 }
 /** Where an older copy of the reign was opened: a seam, 26 px wide, that somebody has unpicked. The cloth under it has not faded, and one end of the thread still hangs there. */
 export function drawSeam(canvas: HTMLCanvasElement, h: number, how: { ground?: string; ratio?: number; key?: string } = {}): void {

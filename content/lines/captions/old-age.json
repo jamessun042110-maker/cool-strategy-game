@@ -1,0 +1,15 @@
+[
+  {"key":"caption.old-age.flat","text":"A STOOL WAS PUT IN THE SUN AND STAYED THERE.","when":{},"slots":[]},
+  {"key":"caption.old-age.flat","text":"{a}'S BOOTS LASTED THE WHOLE YEAR.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.flat","text":"PEOPLE BEGAN TO SPEAK LOUDER TO {a}.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.flat.you","text":"{a} ASKED WHOSE CHILD THAT WAS.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.flat.harvest","text":"{a} SHELLED THE BEANS THIS HARVEST.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.flat.winter","text":"OTHERS SPLIT {a}'S WOOD NOW.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.flat.again","text":"{a}'S STAFF HAD BEEN CUT SHORTER.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.fond","text":"{a} STILL KNEW WHO HAD DUG THE WELL.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.fond.you","text":"THE CHILD SHOWED {a} A LOOSE TOOTH.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.fond.winter","text":"{a} CARVED THE CHILD A SPOON THIS WINTER.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.sour","text":"{a} SAID IT USED TO BE DONE BETTER.","when":{},"slots":["a"]},
+  {"key":"caption.old-age.sour","text":"THE CHILD WAS CALLED BY THE WRONG NAME.","when":{},"slots":[]},
+  {"key":"caption.old-age.sour.you","text":"SOMEBODY FINISHED {a}'S SENTENCES.","when":{},"slots":["a"]}
+]

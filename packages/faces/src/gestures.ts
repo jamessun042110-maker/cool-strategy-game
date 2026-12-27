@@ -25,7 +25,11 @@ export interface Hands {
   things: Thing[];
   gaze?: [number, number];
   bare?: boolean;
+  /** How the rest of somebody sits who holds the hands like this. */
+  sits?: Sits;
 }
+/** Degrees and units, towards the side of the hand that leads. `tilt`: the line of the shoulders. */
+export interface Sits { tilt?: number; roll?: number; body?: number; across?: number; down?: number; pitch?: number; hang?: number }
 
 const FLAT: Curl = [0.25, 0.1, 0.08, 0.1, 0.14], LOOSE: Curl = [0.35, 0.3, 0.36, 0.42, 0.48], FIST: Curl = [0.95, 1, 1, 1, 1], ONE: Curl = [0.8, 0.06, 0.92, 0.96, 1], TWO: Curl = [0.9, 0.06, 0.08, 0.95, 1];
 const OPEN: Curl = [0.05, 0.08, 0.05, 0.08, 0.12], PINCH: Curl = [0.6, 0.52, 0.5, 0.62, 0.7], HOLD: Curl = [0.45, 0.5, 0.5, 0.52, 0.55], LIMP: Curl = [0.4, 0.42, 0.5, 0.55, 0.6];
@@ -39,25 +43,72 @@ const both = (r: Reach): Pick<Hands, 'lead' | 'other'> => ({ lead: r, other: { .
 const folded: Hands = { lead: lying(16, { up: 24, z: 104, to: [-0.97, 0.2, 0.25], curl: LOOSE }), other: lying(24, { up: 10, z: 96, to: [-0.97, 0, 0.3], curl: LOOSE }), things: [] };
 const lap: Hands = { lead: null, other: null, things: [] };
 
-/** Hands that do nothing, for seven who sit in one row. They say nothing about anybody, and stay the same for life. */
+/**
+ * Ways to sit and do nothing, for seven in one row. They say nothing about anybody, and stay the same for life. Strangers took seven people with
+ * folded hands for puppets, so each of these has another outline.
+ */
 const IDLE: readonly Hands[] = [
-  folded, { ...both(lying(50, { to: [-0.72, 0.16, 0.68], z: 92, spread: 0.45 })), things: [] }, lap,
-  { lead: lying(8, { up: 14, z: 104, curl: LOOSE, to: [-0.9, 0.16, 0.4] }), other: null, things: [] },
-  { lead: lying(46, { curl: HOLD, up: 17, to: [-0.5, 0.12, 0.86] }), other: lying(34, { to: [-0.9, 0.08, 0.42] }), things: [] },
+  { ...folded, sits: { tilt: 2, roll: -2 } },
+  { ...both(lying(56, { to: [-0.66, 0.16, 0.74], z: 92, spread: 0.45 })), things: [], sits: { down: 4, pitch: 2 } },
+  { ...lap, sits: { body: 16, roll: -4, tilt: -3 } },
+  // Chin on the knuckles.
+  { lead: { x: 13, up: 113, z: 60, face: true, to: [-0.86, -0.3, 0.42], back: [0.1, 0.62, 0.78], curl: [0.4, 0.62, 0.66, 0.7, 0.74], spread: 0, elbow: [58, 4, 78] }, other: lying(10, { up: 11, z: 100, curl: LOOSE, to: [-0.97, 0.05, 0.22] }), things: [], sits: { roll: 7, tilt: 6, down: 8, across: 6 } },
+  // Arms folded.
+  { lead: held(-44, 66, { to: [-0.95, 0.12, -0.28], back: [-0.2, 0.1, 0.97], curl: LOOSE, spread: 0.1, z: 74, elbow: [104, 46, 46] }), other: held(-22, 50, { to: [-0.95, -0.1, -0.2], back: [0, 0.1, 1], curl: LOOSE, spread: 0.1, z: 54, elbow: [104, 38, 24] }), things: [], sits: { tilt: -3, pitch: -3, down: -2 } },
   // Forearms crossed on the table.
-  { lead: lying(-26, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-18, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [] },
+  { lead: lying(-26, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-18, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [], sits: { down: 8, tilt: 3 } },
+  // Elbows on the table and one hand in the other.
+  { lead: held(17, 50, { to: [-0.93, -0.2, 0.3], back: [0.2, -0.45, 0.87], curl: HOLD, spread: 0, z: 112, elbow: [78, 5, 66] }), other: held(17, 42, { to: [-0.93, -0.2, 0.3], back: [0.2, 0.2, 0.95], curl: FIST, spread: 0, z: 96, elbow: [78, 5, 60] }), things: [], sits: { down: 7, pitch: 2 } },
+  // Leaning on one arm.
+  { lead: lying(30, { up: 13, z: 92, to: [-0.95, 0.1, 0.3], curl: LOOSE }), other: null, things: [], sits: { tilt: 8, across: 12, roll: -5, body: -12 } },
+  // A cup within reach.
+  { lead: held(46, 26, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: null, things: [{ what: 'cup', x: 32, up: 5, z: 112 }], sits: { body: 12, tilt: 3, roll: 3 } },
+  // One hand holds the other arm.
+  { lead: held(-58, 58, { to: [-0.72, -0.42, -0.55], back: [-0.5, 0.1, 0.86], curl: LOOSE, spread: 0.15, z: 78, elbow: [92, 18, 74] }), other: null, things: [], sits: { tilt: -5, roll: 3, body: 8 } },
 ];
 
-/** How somebody sits who shows nothing else. */
-const REST: Record<NonNullable<Bearing['habit']>, Hands> = {
-  square: { ...both(lying(50, { to: [-0.72, 0.16, 0.68], z: 92, spread: 0.45 })), things: [] },
-  sideways: { lead: lying(30, { curl: LIMP, to: [-0.8, 0.35, 0.5], up: 14 }), other: null, things: [] },
-  upright: folded,
-  'set-back': lap,
-  'good-seat': { lead: held(58, 38, { to: [-0.5, -0.1, 0.85], back: [0.86, -0.25, 0.45], curl: HOLD, spread: 0 }), other: lying(52), things: [{ what: 'jug', x: 40, up: 0, z: 112 }] },
-  'feet-up': { lead: held(24, 62, { to: [-0.6, -0.45, 0.65], back: [0.5, 0.75, 0.2], curl: HOLD }), other: null, things: [{ what: 'bird', x: 8, up: 86, z: 124 }] },
-  'sleeves-up': { ...both(lying(38, { curl: LOOSE, up: 13 })), things: [], bare: true },
-  'cup-in-hands': { ...both(held(25, 32, { to: [-0.62, -0.28, 0.72], back: [0.9, 0, 0.42], curl: HOLD, spread: 0.1, z: 100 })), things: [{ what: 'cup', x: 0, up: 12, z: 112 }] },
+/** Which way belongs to which head. People at one table have different heads, so never more than two of them hold their hands alike. */
+const WAY = [0, 4, 2, 6, 8, 3, 5, 9, 1, 7, 2, 8, 6, 4] as const;
+
+/** These hide what hangs on a chest. */
+const COVERS: ReadonlySet<Hands> = new Set([IDLE[4]!, IDLE[6]!, IDLE[9]!]);
+const idle = (seed: number, shows: boolean): Hands => { const way = IDLE[WAY[((seed % 14) + 14) % 14]!]!; return shows && COVERS.has(way) ? IDLE[1]! : way; };
+
+/** How somebody sits who shows nothing else, several ways for each habit. */
+const REST: Record<NonNullable<Bearing['habit']>, readonly Hands[]> = {
+  // Both forearms on the cloth.
+  square: [
+    IDLE[1]!, IDLE[5]!,
+    { lead: lying(42, { curl: FIST, up: 20, to: [-0.6, 0.1, 0.8], back: [0, -0.92, 0.4] }), other: lying(48, { spread: 0.5 }), things: [], sits: { tilt: 3 } },
+    { lead: lying(10, { up: 25, z: 106, to: [-0.96, 0.22, 0.2], curl: HOLD }), other: lying(34, { up: 11, z: 94, curl: FIST }), things: [], sits: { tilt: -2, roll: 2 } },
+  ],
+  // A new angle each time.
+  sideways: [IDLE[7]!, IDLE[3]!, IDLE[9]!, { lead: lying(30, { curl: LIMP, to: [-0.8, 0.35, 0.5], up: 14 }), other: null, things: [], sits: { tilt: 5, roll: -3 } }],
+  // Fastened.
+  upright: [folded, lap, IDLE[6]!, { lead: lying(24, { up: 12, z: 100, curl: FLAT, to: [-0.9, 0.1, 0.42] }), other: null, things: [] }],
+  'set-back': [lap, IDLE[4]!, IDLE[8]!, { lead: null, other: lying(62, { curl: LOOSE, z: 84 }), things: [], sits: { tilt: -4 } }],
+  'good-seat': [
+    { lead: held(58, 38, { to: [-0.5, -0.1, 0.85], back: [0.86, -0.25, 0.45], curl: HOLD, spread: 0 }), other: lying(52), things: [{ what: 'jug', x: 40, up: 0, z: 112 }] },
+    { lead: lying(56, { spread: 0.5 }), other: held(56, 38, { to: [-0.5, -0.1, 0.85], back: [0.86, -0.25, 0.45], curl: HOLD, spread: 0 }), things: [{ what: 'jug', x: -38, up: 0, z: 112 }, { what: 'cup', x: 12, up: 5, z: 118 }] },
+    { lead: held(38, 52, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: null, things: [{ what: 'cup', x: 24, up: 32, z: 116 }, { what: 'jug', x: -44, up: 0, z: 104 }], sits: { tilt: 4 } },
+  ],
+  // Something off your shelf.
+  'feet-up': [
+    { lead: held(24, 62, { to: [-0.6, -0.45, 0.65], back: [0.5, 0.75, 0.2], curl: HOLD }), other: null, things: [{ what: 'bird', x: 8, up: 86, z: 124 }] },
+    { lead: held(30, 60, { to: [-0.62, -0.62, 0.45], back: [0.45, 0.6, 0.45], curl: PINCH, spread: 0.1 }), other: lying(40, { curl: LIMP }), things: [{ what: 'stone', x: 0, up: 90, z: 124 }] },
+    { lead: held(40, 44, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 26, up: 60, z: 122 }] },
+  ],
+  'sleeves-up': [
+    { ...both(lying(38, { curl: LOOSE, up: 13 })), things: [] },
+    { lead: lying(-22, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-14, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [], sits: { down: 6, tilt: 3 } },
+    { lead: IDLE[3]!.lead, other: IDLE[3]!.other, things: [], sits: { roll: 5, tilt: 5, down: 6, across: 4 } },
+    { lead: lying(26, { up: 13, z: 104, curl: HOLD, to: [-0.86, 0.14, 0.5] }), other: lying(62, { curl: FIST, up: 18, z: 86, to: [-0.5, 0.1, 0.86] }), things: [], sits: { tilt: -3 } },
+  ],
+  'cup-in-hands': [
+    { ...both(held(25, 32, { to: [-0.62, -0.28, 0.72], back: [0.9, 0, 0.42], curl: HOLD, spread: 0.1, z: 100 })), things: [{ what: 'cup', x: 0, up: 12, z: 112 }] },
+    { ...both(held(25, 74, { to: [-0.62, -0.3, 0.72], back: [0.9, 0.1, 0.42], curl: HOLD, spread: 0.1, z: 100, elbow: [84, 8, 64] })), things: [{ what: 'cup', x: 0, up: 54, z: 112 }], sits: { down: 5 } },
+    { lead: held(26, 30, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: lying(26, { up: 12, z: 92, curl: LOOSE }), things: [{ what: 'cup', x: 10, up: 10, z: 114 }] },
+  ],
 };
 
 /** Accentuation shows in the hands. At least four for each, so that none becomes a label. */
@@ -132,13 +183,15 @@ const POSE: Partial<Record<Bearing['pose'], Hands>> = {
   'hands-busy': { lead: held(38, 56, { to: [-0.72, 0.1, 0.68], back: [0.45, -0.75, 0.48], curl: PINCH }), other: held(30, 34, { to: [-0.85, -0.1, 0.5], back: [0.3, 0.7, 0.6], curl: PINCH }), things: [{ what: 'cloth', x: -8, up: 16, z: 112, size: 1.5 }, { what: 'needle', x: 6, up: 62, z: 126, lean: [-0.8, 0.5, 0.2] }] },
 };
 
-/** The hand somebody uses, and what both of them do now. The same View gives the same hands. */
-export function hands(b: Bearing, seed: number): Hands & { side: -1 | 1 } {
+/** The hand somebody uses, and what both of them do now. The same View gives the same hands. `shows`: something hangs on the chest, and idle hands leave it free. */
+export function hands(b: Bearing, seed: number, shows = false): Hands & { side: -1 | 1 } {
   const side = chance(seed, 'hand')() < 0.11 ? 1 : -1, own = POSE[b.pose], many = b.hands ? GESTURES[b.hands.slice(b.hands.lastIndexOf('.') + 1)] : undefined;
   const busy = b.pose === 'face-in-hands' || b.pose === 'turned-away' || b.pose === 'laughing' || b.pose === 'slumped';
   const pick = many?.[Math.floor(chance(seed, b.pose, b.at ?? '-', b.hands ?? '')() * many.length)];
-  const rest = b.habit ? REST[b.habit] : IDLE[Math.floor(chance(seed, 'rest')() * IDLE.length)]!;
-  const chosen = busy ? own! : pick ?? own ?? rest;
+  const ways = b.habit ? REST[b.habit].filter((h) => !shows || !COVERS.has(h)) : null, rest = ways ? ways[(((seed % 14) + 14) % 14) % ways.length]! : idle(seed, shows);
+  // Half of the people talk with their hands even when they are silent. The others wait until something happens.
+  const quiet = b.pose === 'still' && chance(seed, 'calm')() < 0.5;
+  const chosen = busy ? own! : quiet ? rest : pick ?? own ?? rest;
   return { ...chosen, bare: b.habit === 'sleeves-up', side };
 }
 /** Whoever keeps the lamp holds it in the hand that is free. */

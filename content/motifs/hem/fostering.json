@@ -1,0 +1,17 @@
+{
+  "id": "hem.fostering",
+  "strokes": [
+    {"path": "M-20 925C240 912 480 930 740 912C850 900 880 660 1050 590", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M890 440L990 434L990 600L890 652Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M890 440L990 434L990 600L890 652ZM918 618L918 540L950 538L950 600", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M856 448L896 356L986 350L1028 438Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M856 448L896 356L986 350L1028 438Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [490, 0],
+    "crowd-1.weeps": [75, 925],
+    "cast-1.sits.left": [370, 772],
+    "put-1.ox": [410, 920],
+    "cast-2.walks": [735, 915]
+  }
+}
