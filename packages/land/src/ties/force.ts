@@ -38,13 +38,15 @@ export function force(x: Asking): Tie | null {
     kind: 'force', to: x.to, carrier: b.captain, firm, rests: b.fact ? [b.fact] : [],
     ending: b.homeBy !== null && b.homeBy < x.now + x.n.endingDays * DAY ? b.fact : null,
   });
-  if (near[0]!.days <= x.n.forceFirmDays) {
+  /** Is there a man for every eight houses here, once the places that lie nearer have had theirs? */
+  const filled = (within: Int): boolean => {
+    if (near[0]!.days > within) return false;
     const open = new Map<PlaceId, Int>(), { places } = x.s.slices.land, pairs: { b: Stand; at: PlaceId; days: Int }[] = [];
     for (const id in places) {
       const p = places[id as PlaceId]!;
       if (p.answersTo !== x.to && p.id !== x.at.id) continue;
       open.set(p.id, need(p.households));
-      for (const b of bands) { const days = daysBetween(w, b.at, p.id); if (days <= x.n.forceFirmDays) pairs.push({ b, at: p.id, days }); }
+      for (const b of bands) { const days = daysBetween(w, b.at, p.id); if (days <= within) pairs.push({ b, at: p.id, days }); }
     }
     pairs.sort((p, q) => p.days - q.days || (p.at < q.at ? -1 : p.at > q.at ? 1 : 0) || (p.b.band < q.b.band ? -1 : 1));
     const left = new Map(bands.map((b) => [b.band, b.men]));
@@ -53,8 +55,7 @@ export function force(x: Asking): Tie | null {
       left.set(b.band, left.get(b.band)! - men);
       open.set(at, open.get(at)! - men);
     }
-    if (open.get(x.at.id) === 0) return tie(2, near[0]!.b);
-  }
-  const able = near.find(({ b, days }) => days <= x.n.forceThinDays && b.men >= need(x.at.households));
-  return able ? tie(1, able.b) : null;
+    return open.get(x.at.id) === 0;
+  };
+  return filled(x.n.forceFirmDays) ? tie(2, near[0]!.b) : filled(x.n.forceThinDays) ? tie(1, near[0]!.b) : null;
 }
