@@ -1,0 +1,15 @@
+[
+  {"key":"caption.burial.flat","text":"THE SPADE WAS BORROWED AND WENT BACK CLEAN.","when":{},"slots":[]},
+  {"key":"caption.burial.flat","text":"{a}'S SPOON WAS STILL ON ITS NAIL.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat.age","text":"{a} HAD PICKED THE SLOPE YEARS AGO.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat.illness","text":"{a}'S BEDDING WAS BURNED BEHIND THE HOUSE.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat.hunger","text":"ONE MAN CARRIED {a} UP ALONE.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat.violence","text":"THE STAIN DID NOT WASH OUT OF {a}'S COAT.","when":{},"slots":["a"]},
+  {"key":"caption.burial.flat.accident","text":"SOMEBODY WENT BACK FOR {a}'S OTHER BOOT.","when":{},"slots":["a"]},
+  {"key":"caption.burial.fond","text":"THE LINE OF PEOPLE REACHED DOWN TO THE WELL.","when":{},"slots":[]},
+  {"key":"caption.burial.fond","text":"{a}'S GOOD CUP WENT INTO THE GROUND TOO.","when":{},"slots":["a"]},
+  {"key":"caption.burial.fond","text":"{b} CAME BACK LATER WITH A BLANKET.","when":{},"slots":["b"]},
+  {"key":"caption.burial.sour","text":"NOBODY KNEW A SONG THAT {a} HAD LIKED.","when":{},"slots":["a"]},
+  {"key":"caption.burial.sour","text":"{a}'S NAME WAS SAID WRONG AT THE GRAVE.","when":{},"slots":["a"]},
+  {"key":"caption.burial.sour.hunger","text":"THERE WAS BREAD AT {a}'S BURIAL.","when":{},"slots":["a"]}
+]

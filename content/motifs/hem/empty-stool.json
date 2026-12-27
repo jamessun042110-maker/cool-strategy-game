@@ -1,0 +1,16 @@
+{
+  "id": "hem.empty-stool",
+  "strokes": [
+    {"path": "M20 912C260 902 480 920 1000 908", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M118 702L78 914M130 702L92 914M142 702L104 914M300 698L338 912M312 698L350 912M324 698L362 912M212 702L214 900M222 702L224 900M104 812L336 808", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M95 640L345 634L362 694L78 700Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M95 640L345 634L362 694L78 700Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [600, 0],
+    "crowd-1.sits.left": [895, 905],
+    "cast-2.sits.left": [675, 900],
+    "put-1.table": [755, 915],
+    "put-2.bowl": [595, 640]
+  }
+}

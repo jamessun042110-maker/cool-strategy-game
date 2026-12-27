@@ -1,0 +1,15 @@
+[
+  {"key":"caption.gift.flat","text":"THE CART LEFT A RUT THAT IS STILL THERE.","when":{},"slots":[]},
+  {"key":"caption.gift.flat","text":"THE CHILDREN OF {place} HELD THE OX.","when":{},"slots":["place"]},
+  {"key":"caption.gift.flat","text":"{place} BOILED IT THAT SAME EVENING.","when":{"did":"order.done"},"slots":["place"]},
+  {"key":"caption.gift.flat","text":"{b} SENT THE SACKS BACK WASHED.","when":{"did":"shared"},"slots":["b"]},
+  {"key":"caption.gift.flat.winter","text":"{a} CAME WITH STRAW IN BOTH BOOTS.","when":{},"slots":["a"]},
+  {"key":"caption.gift.flat.again","text":"{a} CAME AGAIN, WITH THE SAME OX.","when":{},"slots":["a"]},
+  {"key":"caption.gift.fond","text":"{a} HAD PUT A HAM UNDER THE LAST SACK.","when":{},"slots":["a"]},
+  {"key":"caption.gift.fond","text":"{a}'S STORE WAS {n} SACKS LIGHTER.","when":{"did":"shared"},"slots":["a","n"]},
+  {"key":"caption.gift.fond.you","text":"{a} FELT EVERY SACK FOR DAMP.","when":{},"slots":["a"]},
+  {"key":"caption.gift.sour","text":"NOBODY HAD ASKED {a}'S COOK.","when":{},"slots":["a"]},
+  {"key":"caption.gift.sour","text":"EVERY HOUSE IN {place} HEARD WHO SENT IT.","when":{},"slots":["place"]},
+  {"key":"caption.gift.sour","text":"THERE WERE MOUSE DROPPINGS IN ONE SACK.","when":{"did":"order.done"},"slots":[]},
+  {"key":"caption.gift.sour.yours","text":"{b}'S PEOPLE COUNTED IT BEHIND THE DOOR.","when":{},"slots":["b"]}
+]

@@ -1,0 +1,16 @@
+{
+  "id": "hem.letter",
+  "strokes": [
+    {"path": "M-20 934C140 922 280 938 470 918", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M470 916C560 890 610 660 740 606C820 574 900 580 960 640C1010 700 1030 830 1050 912C900 922 660 908 470 916Z", "stitch": "satin", "thread": "leaf", "angle": 0},
+    {"path": "M392 490L690 460L712 815L415 838Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M392 490L690 460L712 815L415 838Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M440 555C500 548 580 546 645 536M444 615C510 610 560 606 620 598M448 675C520 670 590 666 655 658M452 735C500 732 540 728 585 724", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M640 732C660 732 676 748 676 768C676 788 660 804 640 804C620 804 604 788 604 768C604 748 620 732 640 732Z", "stitch": "satin", "thread": "clay", "angle": 0}
+  ],
+  "anchors": {
+    "person": [530, 0],
+    "cast-1.points.left": [840, 596],
+    "cast-2.gives": [180, 932]
+  }
+}

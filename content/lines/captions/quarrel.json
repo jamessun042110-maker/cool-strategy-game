@@ -1,0 +1,14 @@
+[
+  {"key":"caption.quarrel.flat","text":"THE DOG HAD THE SOUP.","when":{},"slots":[]},
+  {"key":"caption.quarrel.flat","text":"THEY HEARD IT AS FAR AS THE GOAT SHED.","when":{},"slots":[]},
+  {"key":"caption.quarrel.flat","text":"{a} WAS STILL HOLDING A LADLE.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.flat","text":"{b}'S CLOAK WAS STILL ON THE BENCH.","when":{},"slots":["b"]},
+  {"key":"caption.quarrel.flat.night","text":"A NEIGHBOUR CAME OVER WITH A LAMP TO ASK.","when":{},"slots":[]},
+  {"key":"caption.quarrel.flat.again","text":"BY NOW PEOPLE MOVE THE BOWLS FIRST.","when":{},"slots":[]},
+  {"key":"caption.quarrel.fond","text":"{a} PICKED THE TABLE UP AFTERWARDS.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.fond","text":"{a} STOPPED WHEN THE CHILD CAME IN.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.fond.yours","text":"{a} SAID IT TO THE WARDEN'S FACE.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.sour","text":"{a} BROUGHT UP THE BORROWED AXE AGAIN.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.sour","text":"{a} HAD THE LAST WORD, FROM THE YARD.","when":{},"slots":["a"]},
+  {"key":"caption.quarrel.sour.you","text":"THE WARDEN BROKE MY BROWN JUG.","when":{},"slots":[]}
+]

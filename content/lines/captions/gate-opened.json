@@ -1,0 +1,15 @@
+[
+  {"key":"caption.gate-opened.flat","text":"THE HINGES WANTED GOOSE FAT.","when":{},"slots":[]},
+  {"key":"caption.gate-opened.flat","text":"{place} PUT THEM IN WITH THE GOATS.","when":{},"slots":["place"]},
+  {"key":"caption.gate-opened.flat.night","text":"{b} HAD TO LOOK FOR THE KEY IN THE DARK.","when":{},"slots":["b"]},
+  {"key":"caption.gate-opened.flat.winter","text":"THEY CAME IN WITH SACKING ROUND THEIR FEET.","when":{},"slots":[]},
+  {"key":"caption.gate-opened.flat.harvest","text":"THE FIRST ONE IN ASKED IF THERE WAS REAPING.","when":{},"slots":[]},
+  {"key":"caption.gate-opened.flat.again","text":"NOW {a} HAS STRAW CUT BEFOREHAND.","when":{},"slots":["a"]},
+  {"key":"caption.gate-opened.fond","text":"{a} GAVE THEM THE FLOOR BY THE HEARTH.","when":{},"slots":["a"]},
+  {"key":"caption.gate-opened.fond","text":"{a} STOOD IN THE GATE UNTIL THE LAST CAME IN.","when":{},"slots":["a"]},
+  {"key":"caption.gate-opened.fond.you","text":"STRANGERS' CHILDREN SLEPT IN {a}'S BED.","when":{},"slots":["a"]},
+  {"key":"caption.gate-opened.sour","text":"{place} WAS ASKED AFTERWARDS.","when":{},"slots":["place"]},
+  {"key":"caption.gate-opened.sour","text":"{b} WAS TOLD IN FRONT OF EVERYBODY.","when":{},"slots":["b"]},
+  {"key":"caption.gate-opened.sour","text":"WHAT THEY ATE WAS CUT ON A TALLY.","when":{},"slots":[]},
+  {"key":"caption.gate-opened.sour.night","text":"BY MORNING THERE WERE STRANGERS AT THE WELL.","when":{},"slots":[]}
+]

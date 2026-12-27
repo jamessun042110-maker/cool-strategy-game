@@ -1,0 +1,17 @@
+{
+  "id": "hem.line",
+  "strokes": [
+    {"path": "M-60 900C200 885 480 912 700 896C820 890 940 902 1060 894", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [480, 0],
+    "crowd-1.spear": [82, 895],
+    "crowd-2.spear": [205, 900],
+    "cast-1.spear": [332, 905],
+    "put-1.shield": [130, 905],
+    "put-2.shield": [255, 910],
+    "put-3.shield": [387, 915],
+    "crowd-3.lies": [722, 940],
+    "cast-2.runs": [840, 868]
+  }
+}

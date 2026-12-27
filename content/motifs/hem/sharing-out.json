@@ -1,0 +1,12 @@
+{
+  "id": "hem.sharing-out",
+  "strokes": [
+    {"path": "M372 322L372 253L488 253L488 322ZM592 252L592 183L708 183L708 252ZM812 195L812 126L928 126L928 195Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M350 259L384 184L476 184L510 259ZM570 189L604 114L696 114L730 189ZM790 132L824 57L916 57L950 132Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M372 322L372 253L488 253L488 322ZM350 259L384 184L476 184L510 259ZM592 252L592 183L708 183L708 252ZM570 189L604 114L696 114L730 189ZM812 195L812 126L928 126L928 195ZM790 132L824 57L916 57L950 132Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M416 322L416 278L446 278L446 322ZM636 252L636 208L666 208L666 252ZM856 195L856 151L886 151L886 195Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M30 925C260 930 420 900 600 840C760 790 880 740 985 690", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M355 336C520 312 720 254 950 200", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"person": [490, 0], "put-1.sack": [45, 918], "put-2.sack": [165, 938], "cast-1.gives": [280, 928], "cast-2.carries": [608, 846], "crowd-1.carries": [896, 716]}
+}

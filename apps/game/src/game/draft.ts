@@ -99,6 +99,8 @@ export function isOpen(d: Draft, p: Piece): boolean {
 export function lacks(f: Form, d: Draft): Piece | null {
   for (const p of PIECES) if (offers(f, p) && !mayStayOpen(f, p) && isOpen(d, p)) return p;
   const goals = (['give', 'want'] as const).filter((p) => offers(f, p));
+  // Whoever takes nothing from somebody they judge has spared them.
+  if (f.verb === 'judge' && goals.includes('want')) return null;
   if (goals.length > 0 && goals.every((p) => isOpen(d, p))) return goals.includes('want') && f.verb === 'order' ? 'want' : goals[0]!;
   return null;
 }
@@ -117,9 +119,10 @@ export const price = (f: Form, d: Draft): Minute => (explained(d) ? f.full ?? f.
 
 export function toAct(v: View, f: Form, d: Draft, more: Partial<Act> = {}): Act {
   const left = f.parts.filter((p): p is Gap => p !== 'aim' && isOpen(d, p));
-  const hasSentence = d.aim !== undefined;
-  const say: Sentence | null = hasSentence ? {
-    aim: d.aim!, about: d.about ?? null, at: null, by: null, means: { stock: {}, bands: [], people: [] },
+  // A form that does not offer the part has one aim, and the sentence has it. A refusal keeps its reason this way.
+  const aim = d.aim ?? (f.parts.includes('aim') ? undefined : f.aims[0]);
+  const say: Sentence | null = aim !== undefined ? {
+    aim, about: d.about ?? null, at: null, by: null, means: { stock: {}, bands: [], people: [] },
     doNot: null, ifThen: null, tellMe: null, why: null, ...d.parts, left,
   } : null;
   return {

@@ -3,18 +3,18 @@
  * Testers and tests wait for it, so it turns false in the instant of a commit.
  */
 const holding = new Set<string>();
-const waiting: (() => void)[] = [];
 
+/** One thing often ends just before the next begins, so the page is settled only when nothing has begun for this long. */
+const QUIET_MS = 50;
+let soon: ReturnType<typeof setTimeout> | undefined;
 function write() {
-  const settled = holding.size === 0;
-  document.documentElement.dataset.settled = String(settled);
-  if (settled) for (const go of waiting.splice(0)) go();
+  clearTimeout(soon);
+  if (holding.size > 0) { document.documentElement.dataset.settled = 'false'; return; }
+  soon = setTimeout(() => { document.documentElement.dataset.settled = 'true'; }, QUIET_MS);
 }
 /** Something is under way. The name says what, and is let go of once. */
 export function hold(what: string): void { holding.add(what); write(); }
 export function letGo(what: string): void { if (holding.delete(what)) write(); }
-export const isSettled = (): boolean => holding.size === 0;
-export const settled = (): Promise<void> => (isSettled() ? Promise.resolve() : new Promise((ok) => waiting.push(ok)));
 
 export function watchFonts(): void {
   hold('fonts');

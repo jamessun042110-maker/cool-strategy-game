@@ -1,0 +1,14 @@
+[
+  {"key":"caption.dismissal.flat","text":"THOSE WITH A QUESTION STOOD ABOUT IN THE YARD.","when":{},"slots":[]},
+  {"key":"caption.dismissal.flat","text":"{b} LEFT BY WAY OF THE STABLE.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.flat","text":"THE LAMP WAS LEFT ON THE BENCH.","when":{},"slots":[]},
+  {"key":"caption.dismissal.flat.winter","text":"{b} WENT BACK IN FOR A CLOAK.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.flat.harvest","text":"THE BARLEY CARTS WENT ON PASSING THE DOOR.","when":{},"slots":[]},
+  {"key":"caption.dismissal.fond","text":"{a} LENT {b} A MULE TO CARRY IT ALL.","when":{},"slots":["a","b"]},
+  {"key":"caption.dismissal.fond","text":"{a} SAID THE CLOAK NEED NOT COME BACK.","when":{},"slots":["a"]},
+  {"key":"caption.dismissal.fond.you","text":"{a} HAD WALKED ROUND THE YARD TWICE BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.dismissal.sour","text":"THE COOK HAD SEEN IT COMING.","when":{},"slots":[]},
+  {"key":"caption.dismissal.sour","text":"{b} HAD TO ASK WHETHER TO FINISH THE DAY.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.sour","text":"{b}'S THINGS WERE IN THE YARD ALREADY.","when":{},"slots":["b"]},
+  {"key":"caption.dismissal.sour.again","text":"{a} HAD THE WORDS READY FROM LAST TIME.","when":{},"slots":["a"]}
+]

@@ -24,6 +24,8 @@ export interface Telling {
 }
 export interface Knows {
   w: Words;
+  /** The world as `i` would speak of it to `you`. */
+  eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>): Eyes;
   slots(t: Telling, s: Readonly<State>): Slots;
   /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
   named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
@@ -37,9 +39,9 @@ export function knows(lines: Lines, ask: () => Services): Knows {
   const called = (key: LineKey): string | undefined => lines.of(key)[0]?.line.text ?? (/^[a-z][a-z-]*\.[a-z0-9.-]+$/.test(key) ? undefined : key);
 
   function eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>, deep = false): Eyes {
-    const { court, land, rivals, war } = s.slices;
+    const { court, land, rivals, war } = s.slices, at = i ? s.slices.time.bodies[i]?.at : null;
     const e: Eyes = {
-      now: s.slices.time.now, i, you,
+      now: s.slices.time.now, i, you, here: typeof at === 'string' ? at : null,
       they: (who) => ({ f: 'she', m: 'he' } as const)[court.people[who]?.sex ?? 'm'],
       name(ref) {
         const id = ref as never;
@@ -102,8 +104,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     const say = a.say;
     if (say?.about) out.thing = w.name(say.about, e);
     if (say) {
-      const aim = w.say('phrase.aim.' + say.aim);
-      if (say.about) out.do = [aim, w.name(say.about, e)].join(' ');
+      if (say.about) out.do = w.task(say.aim, say.about, e);
       else if (w.has('phrase.alone.' + say.aim)) out.do = w.say('phrase.alone.' + say.aim);
       if (say.at) out.at = w.at(say.at, e);
       if (say.by !== null) out.by = w.time(say.by, e.now);
@@ -125,7 +126,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
   const heard = (who: PersonId | null, f: Fact, s: Readonly<State>): Fact['data'] => (who && ask().court.knows(who, f.id, s)?.as) ?? f.data;
 
   return {
-    w,
+    w, eyes,
     named(given, speaker, s) {
       const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
       for (const [slot, word] of Object.entries(given)) {

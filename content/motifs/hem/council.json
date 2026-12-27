@@ -1,0 +1,15 @@
+{
+  "id": "hem.council",
+  "strokes": [
+    {"path": "M30 912C260 904 480 918 700 909C800 906 900 914 970 910", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M20 610L400 610L400 908L20 908Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M20 160L95 160L95 610L20 610Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M20 610L400 610L400 908L20 908ZM20 160L95 160L95 610L20 610ZM20 760L400 760", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [520, 0],
+    "cast-1.sits": [215, 610],
+    "cast-2.sits.left": [640, 915],
+    "cast-3.sits.left": [915, 910]
+  }
+}

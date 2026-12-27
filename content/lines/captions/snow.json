@@ -1,0 +1,15 @@
+[
+  {"key":"caption.snow.flat","text":"THE JARS BURST ON THE SHELF.","when":{},"slots":[]},
+  {"key":"caption.snow.flat","text":"AT {place} THEY SLEPT AMONG THE COWS.","when":{},"slots":["place"]},
+  {"key":"caption.snow.flat","text":"THE SALT CARRIER TURNED BACK BELOW THE PASS.","when":{},"slots":[]},
+  {"key":"caption.snow.flat.spring","text":"THE BEANS CAME UP BLACK.","when":{},"slots":[]},
+  {"key":"caption.snow.flat.summer","text":"IN {month} PEOPLE WORE BOTH CLOAKS.","when":{},"slots":["month"]},
+  {"key":"caption.snow.flat.harvest","text":"THE APPLES FROZE ON THE TREES.","when":{},"slots":[]},
+  {"key":"caption.snow.flat.winter","text":"THE WELL ROPE STOOD UP BY ITSELF.","when":{},"slots":[]},
+  {"key":"caption.snow.fond","text":"THE HOUSE WITH THE WOOD LET THE WHOLE LANE IN.","when":{},"slots":[]},
+  {"key":"caption.snow.fond","text":"{a} TOOK TWO CALVES INTO THE BED.","when":{},"slots":["a"]},
+  {"key":"caption.snow.fond.winter","text":"BREAD WENT DOWN THE LANE UNDER A CLOAK.","when":{},"slots":[]},
+  {"key":"caption.snow.sour","text":"WOOD WAS LENT BY THE STICK, AND COUNTED.","when":{},"slots":[]},
+  {"key":"caption.snow.sour","text":"{a}'S HOUSE HAD SMOKE. THE NEXT ONE DID NOT.","when":{},"slots":["a"]},
+  {"key":"caption.snow.sour.spring","text":"THOSE WHO HAD SOWN LATE TOLD EVERYBODY.","when":{},"slots":[]}
+]

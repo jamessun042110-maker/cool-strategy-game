@@ -1,12 +1,12 @@
 /* Birch: the sheet over the right side of the map, and the words of a talk in the hall. */
-.leaf, .page.whole .talk, .letter {
+.leaf, .page.whole .talk, .letter, .page.whole > .meanwhile {
   --fg: var(--ink); --quiet: var(--ink-quiet); --line: var(--birch-line); --focus: var(--deep-woad); --press: var(--birch-worn);
   color: var(--ink); background: var(--birch); position: relative; z-index: 3; font-weight: 400;
   clip-path: polygon(0 5px, 22% 1px, 61% 4px, 100% 0, 100% 100%, 74% calc(100% - 3px), 31% 100%, 2px calc(100% - 4px), 4px 60%, 1px 28%);
 }
-.leaf, .page.whole .talk { grid-area: map; justify-self: end; width: var(--sheet); height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.leaf, .page.whole .talk { grid-area: map; justify-self: end; align-self: end; width: var(--sheet); height: calc(100% - var(--edge)); min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 /* Lenticels, the short dark dashes in the bark. */
-.leaf::before, .page.whole .talk::before, .letter::before { content: '\2013\2003\2003\2003\2003\2003\2013\2013\2003\2003\2003\2003\2003\2003\2003\2013'; position: absolute; right: 14px; top: 2px; font: 700 1rem/1 var(--plain); color: var(--birch-bark); pointer-events: none; }
+.leaf::before, .page.whole .talk::before, .letter::before, .page.whole > .meanwhile::before { content: '\2013\2003\2003\2003\2003\2003\2013\2013\2003\2003\2003\2003\2003\2003\2003\2013'; position: absolute; right: 14px; top: 2px; font: 700 1rem/1 var(--plain); color: var(--birch-bark); pointer-events: none; }
 .leaf header, .page.whole .talk header { flex: none; padding: 0.7rem 1.1rem 0.35rem; }
 .leaf header h2, .page.whole .talk h1 { font-size: 1.4375rem; }
 .leaf .body { flex: 1; min-height: 0; overflow: auto; padding: 0.2rem 1.1rem 0.8rem; overscroll-behavior: contain; }
@@ -41,6 +41,8 @@ textarea { resize: vertical; display: block; }
 .leaf.wide { width: calc(var(--sheet) * 1.5); }
 .leaf.two .body { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; gap: 0 1rem; overflow: hidden; padding-bottom: 0; } .leaf.two .heard { grid-column: 1 / -1; } .leaf.two .saying, .leaf.two .values { grid-row: 2; }
 .leaf.two .saying, .leaf.two .values { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 0.6rem; }
+.leaf.two .body:has(.lifted) { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
+.lifted { min-height: 0; overflow: auto; } .lifted .verb { width: auto; margin-top: 0.6rem; }
 .heard { padding-bottom: 0.3rem; border-bottom: 1px solid var(--birch-bark); margin-bottom: 0.5rem; } .heard .said { margin-bottom: 0.2rem; }
 .sentence { font: 400 1.25rem/1.55 var(--said); }
 .piece { display: inline; font: inherit; line-height: 1.35; padding: 0 0.1rem; } .piece .words { padding-bottom: 0.05rem; border-bottom: 2px solid var(--ink); }

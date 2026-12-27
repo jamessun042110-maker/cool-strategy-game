@@ -1,0 +1,14 @@
+[
+  {"key":"caption.broken-oath.flat","text":"THE OLD ONES COULD STILL SAY THE WORDS.","when":{},"slots":[]},
+  {"key":"caption.broken-oath.flat","text":"{a} WAS ASKED ABOUT IT AT THE WELL.","when":{},"slots":["a"]},
+  {"key":"caption.broken-oath.flat","text":"THE KNOT WAS STILL IN {b}'S CORD.","when":{"did":"vow.broken"},"slots":["b"]},
+  {"key":"caption.broken-oath.flat","text":"{a} SENT {b} THE CUPS BACK.","when":{"did":"league.ended"},"slots":["a","b"]},
+  {"key":"caption.broken-oath.flat.again","text":"PEOPLE BROUGHT UP THE OTHER TIME.","when":{},"slots":[]},
+  {"key":"caption.broken-oath.fond","text":"{a} DID NOT BLAME THE WEATHER.","when":{},"slots":["a"]},
+  {"key":"caption.broken-oath.fond","text":"{a} SENT {b}'S MEN HOME WITH BREAD.","when":{"did":"league.ended"},"slots":["a","b"]},
+  {"key":"caption.broken-oath.fond.you","text":"THE WARDEN TOLD US BEFORE THE NEIGHBOURS DID.","when":{},"slots":[]},
+  {"key":"caption.broken-oath.sour","text":"{a} HAD BEEN THE ONE TO SPEAK LOUDEST.","when":{},"slots":["a"]},
+  {"key":"caption.broken-oath.sour","text":"{b} HAD TOLD EVERYBODY IT WAS SETTLED.","when":{},"slots":["b"]},
+  {"key":"caption.broken-oath.sour","text":"{a} KEPT {b}'S PRESENTS.","when":{"did":"league.ended"},"slots":["a","b"]},
+  {"key":"caption.broken-oath.sour.you","text":"WE HEARD OF IT FROM A MULE DRIVER.","when":{},"slots":[]}
+]

@@ -1,0 +1,15 @@
+[
+  {"key":"caption.starving.flat","text":"NO SMOKE HAD COME OUT OF THE THATCH.","when":{},"slots":[]},
+  {"key":"caption.starving.flat","text":"THE POT HAD BEEN SCRAPED WITH A STONE.","when":{},"slots":[]},
+  {"key":"caption.starving.flat","text":"THE EEL SELLER FOUND THEM.","when":{},"slots":[]},
+  {"key":"caption.starving.flat","text":"{place} HAD {n} COLD HEARTHS.","when":{},"slots":["place","n"]},
+  {"key":"caption.starving.flat.spring","text":"THE NETTLES BY THE DOOR WERE PICKED BARE.","when":{},"slots":[]},
+  {"key":"caption.starving.flat.summer","text":"THE BARLEY WAS STILL GREEN.","when":{},"slots":[]},
+  {"key":"caption.starving.flat.winter","text":"THE BENCH HAD BEEN BURNED BEFORE THAT.","when":{},"slots":[]},
+  {"key":"caption.starving.fond","text":"{a} HAD SWEPT THE FLOOR.","when":{},"slots":["a"]},
+  {"key":"caption.starving.fond","text":"{a} GAVE {b} THE LAST BEANS.","when":{},"slots":["a","b"]},
+  {"key":"caption.starving.fond","text":"THE SEED BARLEY WAS FOUND UNTOUCHED.","when":{},"slots":[]},
+  {"key":"caption.starving.sour","text":"THE NEIGHBOURS SAID THEY HAD WONDERED.","when":{},"slots":[]},
+  {"key":"caption.starving.sour","text":"NOBODY HAD KNOCKED AT {a}'S FOR A WHILE.","when":{},"slots":["a"]},
+  {"key":"caption.starving.sour","text":"SACKS HAD GONE PAST THE DOOR BY CART.","when":{},"slots":[]}
+]

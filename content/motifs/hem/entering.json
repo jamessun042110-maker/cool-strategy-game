@@ -1,0 +1,14 @@
+{
+  "id": "hem.entering",
+  "strokes": [
+    {"path": "M-40 905C260 899 480 912 700 903C800 900 900 909 1040 905", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [430, 0],
+    "put-1.spears": [738, 800],
+    "put-2.gate-open": [738, 885],
+    "crowd-1.spear.left": [745, 900],
+    "cast-1.rides.left": [390, 905],
+    "cast-2.stands": [38, 915]
+  }
+}

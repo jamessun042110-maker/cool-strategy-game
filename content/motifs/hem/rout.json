@@ -1,0 +1,14 @@
+{
+  "id": "hem.rout",
+  "strokes": [
+    {"path": "M-20 960C180 935 320 890 480 800C640 720 800 690 1020 680L1020 890C1010 940 970 975 900 975L80 975C20 975 -10 970 -20 960Z", "stitch": "satin", "thread": "willow", "angle": 0},
+    {"path": "M-20 960C180 935 320 890 480 800C640 720 800 690 1020 680", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [480, 0],
+    "put-1.spears": [880, 690],
+    "put-2.fallen-standard": [800, 765],
+    "cast-1.runs.left": [385, 865],
+    "cast-2.runs.left": [150, 945]
+  }
+}

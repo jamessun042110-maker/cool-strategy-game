@@ -40,8 +40,8 @@ export const court: Make<'court'> = (kit) => {
       due(d, c) {
         const a = d.act;
         if (d.what === 'vow.ends') {
-          const { vow, state, cause } = d.data as unknown as { vow: VowId; state: 'kept' | 'broken' | 'released'; cause: FactId[] }, v = c.mine.vows[vow];
-          return v?.state === 'open' ? close(c, v, state, cause) : none(c);
+          const { vow, state, cause, by } = d.data as unknown as { vow: VowId; state: 'kept' | 'broken' | 'released'; cause: FactId[]; by: PersonId | null }, v = c.mine.vows[vow];
+          return v?.state === 'open' ? close(c, v, state, cause, by) : none(c);
         }
         if (d.what === 'test.dies') {
           const who = d.data as PersonId, where = placeOf(c, who);
@@ -87,12 +87,13 @@ function treaty(c: C, offer: Act, who: PersonId, cause: NewFact['cause']): NewFa
   c.mine.vows[vow.id] = vow;
   return { kind: 'vow.made', at: now, where: placeOf(c, who), by: offer.by, who: [who], act: offer, data: { vow: vow.id }, charges: [], cause, seenBy: [who] };
 }
-function close(c: C, v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[]): Out {
+function close(c: C, v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[], who: PersonId | null = null): Out {
   v.state = state;
   const kind = state === 'kept' ? 'vow.kept' : state === 'broken' ? 'vow.broken' : 'vow.released';
-  // Whoever left has broken it, which is the one who gave the reason.
-  const by = cause.map((id) => c.s.facts[id]?.by).find((x) => x === v.by || v.to.includes(x!)) ?? v.by;
-  return { ...none(c), facts: [{ kind, at: c.s.slices.time.now, where: placeOf(c, by), by, who: [v.by, ...v.to].filter((x) => x !== by), act: v.words, data: { vow: v.id }, charges: [], cause, seenBy: [v.by, ...v.to].filter((x) => alive(c, x)) } as NewFact<'vow.kept'>] };
+  // Rivals says who broke it. Everybody else learns of it from people, the other side too.
+  const by = who ?? cause.map((id) => c.s.facts[id]?.by).find((x) => x === v.by || v.to.includes(x!)) ?? v.by, where = placeOf(c, by);
+  const seenBy = (Object.keys(c.mine.people) as PersonId[]).filter((x) => alive(c, x) && placeOf(c, x) === where);
+  return { ...none(c), facts: [{ kind, at: c.s.slices.time.now, where, by, who: [v.by, ...v.to].filter((x) => x !== by), act: v.words, data: { vow: v.id }, charges: [], cause, seenBy } as NewFact<'vow.kept'>] };
 }
 
 /** What one head of a power can write or say to another about a power, how an heir is named, and how the leader says yes. */
@@ -112,7 +113,10 @@ function words(who: PersonId, c: C): Form[] {
       ...blank, verb: 'offer', venue, to: people, about, aims: ['take', 'guard'], parts: ['aim', 'about', 'by', 'means', 'why'],
       means: { stock: {}, bands: [], people: [who, ...heads.map((w) => w.head!)] },
       goals: {
-        give: [...people.flatMap((p) => places.map((x) => goal('gets', p, x))), ...to.map((w) => goal('stays', who, w.id))],
+        give: [
+          ...people.flatMap((p) => places.map((x) => goal('gets', p, x))), ...to.map((w) => goal('stays', who, w.id)),
+          ...to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['silver', 'grain'] as const).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: s.slices.land.places[me.seat]?.stock[g] ?? 0 })))),
+        ],
         want: [...people.map((p) => goal('stays', p, me.id)), ...open.flatMap((v) => people.filter((p) => v.by === p || v.to.includes(p)).map((p) => goal('breaks', p, v.id)))],
       },
     }, { ...blank, verb: 'refuse', venue, to: people, about });

@@ -1,0 +1,8 @@
+{
+  "id": "hem.old-age",
+  "strokes": [
+    {"path":"M-50 910C200 900 480 918 700 908C820 902 920 912 1040 908","stitch":"stem","thread":"grey","angle":-1},
+    {"path":"M362 535L380 538L352 908L334 906Z","stitch":"satin","thread":"oak","angle":90}
+  ],
+  "anchors": {"person":[515,0],"put-1.stairs":[715,905],"cast-2.carries":[770,527],"cast-1.sits":[195,915]}
+}

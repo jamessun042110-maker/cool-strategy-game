@@ -1,0 +1,16 @@
+[
+  {"key":"caption.supper.flat","text":"SOMEBODY'S CHILD WAS ASLEEP UNDER THE TABLE.","when":{},"slots":[]},
+  {"key":"caption.supper.flat","text":"THE HEN WAS PUT OUT TWICE.","when":{},"slots":[]},
+  {"key":"caption.supper.flat","text":"{a} ATE THE ONIONS OUT OF {b}'S BOWL.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.flat","text":"{c} HAD THE END OF THE BENCH AND SAID LITTLE.","when":{},"slots":["c"]},
+  {"key":"caption.supper.flat.night","text":"THE LAMP WAS FILLED A SECOND TIME.","when":{},"slots":[]},
+  {"key":"caption.supper.flat.winter","text":"THE BEER HAD ICE ON IT.","when":{},"slots":[]},
+  {"key":"caption.supper.flat.again","text":"THE SALT WAS PUT NEAR {a} UNASKED.","when":{},"slots":["a"]},
+  {"key":"caption.supper.fond","text":"{a} CUT THE BREAD AND TOOK THE HEEL.","when":{},"slots":["a"]},
+  {"key":"caption.supper.fond","text":"{a} POURED FOR {b} AND DRANK WATER.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.fond.yours","text":"{a} SAVED {b} THE MIDDLE OF THE EEL.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.sour","text":"{a} TALKED AND LET THE SOUP GO COLD.","when":{},"slots":["a"]},
+  {"key":"caption.supper.sour","text":"ONE BOWL WAS TAKEN OFF THE TABLE AGAIN.","when":{},"slots":[]},
+  {"key":"caption.supper.sour","text":"{c}'S CHEESE WENT BACK HOME UNCUT.","when":{},"slots":["c"]},
+  {"key":"caption.supper.sour.you","text":"{a} NEVER NOTICED WHO BROUGHT THE BREAD.","when":{},"slots":["a"]}
+]

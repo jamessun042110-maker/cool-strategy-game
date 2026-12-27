@@ -1,0 +1,14 @@
+[
+  {"key": "caption.pardon.flat", "text": "IT WAS SAID ONCE, AND NOT LOUDLY.", "when": {}, "slots": []},
+  {"key": "caption.pardon.flat", "text": "{a} WENT TO SEE ABOUT SUPPER.", "when": {}, "slots": ["a"]},
+  {"key": "caption.pardon.flat", "text": "WHAT {b} PROMISED NEED NOT BE DONE.", "when": {"did": "vow.released"}, "slots": ["b"]},
+  {"key": "caption.pardon.flat", "text": "{b} WALKED OFF THE FIELD WITHOUT A CLOAK.", "when": {"did": "after.quarter"}, "slots": ["b"]},
+  {"key": "caption.pardon.flat.yours", "text": "{b} FORGOT A HOOD AND HAD TO COME BACK FOR IT.", "when": {"did": "vow.released"}, "slots": ["b"]},
+  {"key": "caption.pardon.flat.again", "text": "THE SAME ANSWER AS THE LAST ONE GOT.", "when": {}, "slots": []},
+  {"key": "caption.pardon.fond", "text": "{a} TOLD THE OTHERS TO STAND ASIDE.", "when": {}, "slots": ["a"]},
+  {"key": "caption.pardon.fond", "text": "{a} COULD HAVE ASKED FOR IT AND DID NOT.", "when": {"did": "vow.released"}, "slots": ["a"]},
+  {"key": "caption.pardon.fond", "text": "WATER FIRST, SAID {a}, AND THEN THE ROAD.", "when": {"did": "after.quarter"}, "slots": ["a"]},
+  {"key": "caption.pardon.sour", "text": "{a} TOOK A LONG TIME TO SAY IT.", "when": {}, "slots": ["a"]},
+  {"key": "caption.pardon.sour", "text": "{a} DID NOT ASK WHO ELSE WAS COUNTING ON IT.", "when": {"did": "vow.released"}, "slots": ["a"]},
+  {"key": "caption.pardon.sour", "text": "{a} KEPT THE CLOAK PIN AND LET {b} GO.", "when": {"did": "after.quarter"}, "slots": ["a", "b"]}
+]

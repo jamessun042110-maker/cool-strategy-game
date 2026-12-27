@@ -3,7 +3,7 @@
  * "loses the toll" and "does not lose the toll" are one state seen from two sides.
  */
 import type { Act, Fact, Goal, Int, PersonId, Ref, Sentence } from '@holds/contracts';
-import { bandsOf, cardOf, isFact, isKin, isPerson, isPlace, leaderOf, type S, serves as belongs, some, thinksWell, whereIs, within } from '../who.ts';
+import { bandsOf, cardOf, isFact, isKin, isPerson, isPlace, leaderOf, type S, serves as belongs, some, thinksWell, whereIs, within, YEAR } from '../who.ts';
 
 type State = 'has' | 'at' | 'lives' | 'knows' | 'wed' | 'pays' | 'shamed' | 'asked' | 'breaks';
 const STATE: Record<Goal['that'], [State, 1 | -1]> = {
@@ -152,6 +152,30 @@ export function outcome(f: Fact, s: S): Goal[] {
   }
   return out;
 }
+const DONE = new Set<Fact['kind']>(['shared', 'post.given', 'person.married', 'vow.kept', 'came', 'place.joined', 'place.left', 'person.died']);
+/** Whether it is so by now: read from the world where the world shows it, and otherwise from a deed within a year. A promise is not yet a deed. */
+export function isSo(g: Goal, s: S): boolean {
+  const { people, posts } = s.slices.court, { who, what } = g, [state, sign] = STATE[g.that], here = isPerson(who) ? whereIs(who, s) : null;
+  if (g.not) return false;
+  if (state === 'lives') return isPerson(who) && people[who]?.dead !== null && people[who] !== undefined;
+  if (state === 'wed') return isPerson(who) && !!people[who]?.kin.some((k) => k.as === 'spouse' && (what === null || k.who === what));
+  if (state === 'at') return isPlace(what) && here !== null && within(here, what) === (sign > 0);
+  if (state !== 'has' || sign < 0) return false;
+  if (what?.startsWith('j:seat')) return s.slices.court.seats[Number(what.slice(7)) - 1] === who;
+  if (what?.startsWith('j:')) return posts[what as `j:${string}`]?.who === who;
+  if (what === 't:seat') return isPerson(who) && s.slices.court.seats.includes(who);
+  if (what?.startsWith('b:')) return s.slices.war.bands[what as `b:${string}`]?.captain === who;
+  if (isPlace(what) && !what.includes('/')) return s.slices.land.places[what]?.holder === who;
+  const mine = s.about[who] ?? [];
+  for (let i = mine.length - 1; i >= 0; i--) {
+    const f = s.facts[mine[i]!];
+    if (!f || s.slices.time.now - f.at > YEAR || f.at <= 0) return false;
+    if (DONE.has(f.kind) && nearer(g, outcome(f, s))) return true;
+  }
+  return false;
+}
+/** Whoever it was about is dead. */
+export const isVain = (g: Goal, s: S): boolean => g.that !== 'dies' && [g.who, g.what].some((x) => isPerson(x) && s.slices.court.people[x]?.dead !== null && s.slices.court.people[x] !== undefined);
 /** Whether somebody could bring this about for another: a post of theirs, goods they have, a seat that is empty, a person in their hands. */
 export function couldGive(by: PersonId, g: Goal, s: S): boolean {
   const what = g.what, places = s.slices.land.places, seat = by === leaderOf(s);

@@ -5,12 +5,24 @@ import { shade } from './palette.ts';
 
 export type Canvas2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
+/** Gives a canvas its size in CSS pixels and in dots, and hands back its pen. */
+export function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }, ratio = globalThis.devicePixelRatio ?? 1): CanvasRenderingContext2D {
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  canvas.style.width = `${w}px`;
+  canvas.style.height = `${h}px`;
+  const g = canvas.getContext('2d')!;
+  g.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return g;
+}
+
 /** The tones of one thread: its own shade, the furrow between its strands, and the light on top. */
 interface Tones { dark: string; furrow: string; light: string }
 const known = new Map<string, Tones>();
-const tones = (thread: string): Tones => {
-  let t = known.get(thread);
-  if (!t) known.set(thread, (t = { dark: shade(thread, -130), furrow: shade(thread, -62), light: shade(thread, 55) }));
+const tones = (thread: string, under = 130): Tones => {
+  const key = under === 130 ? thread : `${thread} ${under}`;
+  let t = known.get(key);
+  if (!t) known.set(key, (t = { dark: shade(thread, -under), furrow: shade(thread, -62), light: shade(thread, 55) }));
   return t;
 };
 
@@ -24,7 +36,7 @@ export function draw(g: Canvas2D, stitches: readonly Stitch[], from = 0, to = st
   g.lineCap = 'round';
   g.lineJoin = 'round';
   for (let i = Math.max(0, from); i < Math.min(to, stitches.length); i++) {
-    const s = stitches[i]!, t = tones(s.thread), up = s.w * 0.13;
+    const s = stitches[i]!, t = tones(s.thread, s.shade), up = s.w * 0.13;
     line(g, s, 0);
     g.lineWidth = s.w * 1.08;
     g.strokeStyle = t.dark;
@@ -96,6 +108,18 @@ export function punch(g: Canvas2D, holes: readonly Point[], ground: string): voi
   for (const [off, wide, colour] of [[0.5, 1.5, shade(ground, 62)], [0, 1.1, shade(ground, -230)]] as const) {
     g.beginPath();
     for (const [x, y] of holes) { g.moveTo(x + off, y + off); g.lineTo(x + off + 0.01, y + off); }
+    g.lineWidth = wide;
+    g.strokeStyle = colour;
+    g.stroke();
+  }
+}
+
+/** The furrows where stitches lay for a long time. */
+export function dent(g: Canvas2D, stitches: readonly Stitch[], ground: string): void {
+  g.lineCap = 'round';
+  for (const [off, wide, colour] of [[0.8, 1, shade(ground, 34)], [0, 1.5, shade(ground, -58)]] as const) {
+    g.beginPath();
+    for (const s of stitches) { g.moveTo(s.x1 + off, s.y1 + off); g.lineTo(s.x2 + off, s.y2 + off); }
     g.lineWidth = wide;
     g.strokeStyle = colour;
     g.stroke();

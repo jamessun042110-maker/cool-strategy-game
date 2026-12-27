@@ -1,0 +1,249 @@
+/** What becomes of a league: envoys are seen, the answers come in, members think again, and one day it is over, for one of five reasons. */
+import type { Act, Band, Due, Fact, FactId, FactKind, Json, Minute, NewFact, PersonId, PlaceId, PowerId, Reason, VowId } from '@holds/contracts';
+import { base, DAY, due, join, MONTH, nothing, sentence, turnNow, type C, type Out } from '../half.ts';
+import { convene, haggle } from './convene.ts';
+import { everybody, isPeace, leagueFact, leagues, madeBy, pacts, price, shareOf, type League, type Pact } from './pacts.ts';
+import { alive, because, knows, lately, made, may, NUMBERS, openDays, powerOf, present, row, rules, turned, YES, type Ended } from './words.ts';
+
+interface Of { by: PersonId; against: PowerId }
+const find = (c: C, x: Of): League | undefined => leagues(c).find((l) => l.convener === x.by && l.against === x.against);
+const as = <T>(d: Json): T => d as unknown as T;
+const json = (x: object): Json => x as unknown as Json;
+type State = 'kept' | 'broken' | 'released';
+/** `by` is whoever left, or did not hand over what was promised. */
+const ends = (c: C, vow: VowId, state: State, cause: FactId[], by: PersonId | null = null): Due => ({ at: c.s.slices.time.now, to: 'court', what: 'vow.ends', data: { vow, state, cause, by } });
+
+// ------------------------------------------------------------------ on the calendar
+
+export function onDue(d: Due, c: C): Out {
+  switch (d.what) {
+    case 'league.seen': return seen(as(d.data), c);
+    case 'league.gather': return gather(as(d.data), c);
+    case 'league.look': return look(as<{ league: FactId }>(d.data).league, c);
+    case 'league.over': return isOver(as<{ league: FactId; cause: FactId }>(d.data), c);
+    case 'league.leave': {
+      const { vow, who, cause } = as<Leaving>(d.data), p = pacts(c).find((x) => x.vow === vow);
+      return p && alive(c, who) ? leave(c, p, who, cause) : nothing(c);
+    }
+    case 'league.pay': return pay(as<{ vow: VowId }>(d.data).vow, c);
+    case 'league.rest': return { ...nothing(c), dues: rest(c, as<{ league: FactId }>(d.data).league, null) };
+    default: return nothing(c);
+  }
+}
+
+/** Two or three riders on the same road within some days: whoever lives there puts it together. */
+function seen(x: Of, c: C): Out {
+  const asked = [...lately(c, x.by, c.s.slices.time.now - 10 * DAY)].filter((f) => isOffer(f) && f.by === x.by && f.act!.about === x.against), at = powerOf(c, x.by)?.seat;
+  return asked.length < 2 || !at ? nothing(c) : { ...nothing(c), facts: [sign(c, 'sign.league.envoys', at, asked.map((f) => f.id), x.by)] };
+}
+const sign = (c: C, line: string, at: PlaceId, cause: FactId[], not: PersonId): NewFact<'sign'> =>
+  ({ kind: 'sign', at: c.s.slices.time.now, where: at, by: null, who: [], act: null, data: { line }, charges: [], cause, seenBy: present(c, at).filter((p) => p !== not) });
+
+/** The first yes came ten days ago. Whoever the convener has heard from by now is in it, and from here on people speak of a league. */
+function gather(x: Of, c: C): Out {
+  const l = find(c, x), { now } = c.s.slices.time;
+  if (!l || l.made) return nothing(c);
+  const again = { ...nothing(c), dues: [due('league.gather', now + 5 * DAY, json(x))] };
+  if (c.s.slices.war.taken[x.by]) return again;
+  // Nothing is left to be done, or there is nobody to do it for. Then the promises lapse without a word.
+  if (!rules(c, x.by) || isMet(c, l) || now >= l.until) return { ...nothing(c), dues: l.members.map((m) => ends(c, m.vow, 'released', [])) };
+  const there = l.members.flatMap((m) => { const f = madeBy(c, m); return f && knows(c, x.by, f) ? [{ m, f }] : []; });
+  if (there.length === 0) return again;
+  const seat = powerOf(c, x.by)!.seat, lead = there.some(({ m }) => m.with === l.leads) ? l.leads : x.by;
+  return {
+    ...nothing(c),
+    // What each was promised stays between the two of them, so no act stands here.
+    facts: [made('league.made', { against: l.against, vows: there.map(({ m }) => m.vow), leads: lead, until: l.until }, {
+      at: now, where: seat, by: x.by, who: there.map(({ m }) => m.with), cause: there.map(({ f }) => f.id), because: [why(c, there[0]!.m.act)], seenBy: [...new Set([x.by, ...present(c, seat)])],
+    })],
+  };
+}
+/** What the convener would say if somebody asked why: the newest thing the enemy did that moved them to it. */
+const why = (c: C, act: Act): Reason => because('fear', 3, act.cause?.find((id) => c.s.facts[id]) ?? null);
+
+// ------------------------------------------------------------------ every month
+
+function look(id: FactId, c: C): Out {
+  const f = c.s.facts[id], data = row(f, 'league.made'), { now } = c.s.slices.time;
+  if (!f?.by || !data || leagueFact(c, f.by, data.against) !== id) return nothing(c);
+  const how = ending(c, f);
+  if (how) return end(c, id, how, null);
+  const l = find(c, { by: f.by, against: data.against })!, out = { ...nothing(c), dues: [due('league.look', now + MONTH, { league: id }), ...lapsed(c, l, [])] };
+  return join(c, [out, Math.floor((now - f.at) / MONTH) % 3 === 0 ? thinkAgain(c, l) : undefined]);
+}
+/** Something has happened that may have ended it. Several dues can come in one minute, and only the first finds it still open. */
+function isOver(x: { league: FactId; cause: FactId }, c: C): Out {
+  const f = c.s.facts[x.league], data = row(f, 'league.made');
+  if (!f?.by || !data || leagueFact(c, f.by, data.against) !== x.league) return nothing(c);
+  const how = ending(c, f), l = find(c, { by: f.by, against: data.against });
+  return how ? end(c, x.league, how, x.cause) : { ...nothing(c), dues: l ? lapsed(c, l, [x.cause]) : [] };
+}
+/** Whether it is over, and why. */
+function ending(c: C, f: Fact): Ended | null {
+  const data = row(f, 'league.made')!, by = f.by!, { now } = c.s.slices.time, l = find(c, { by, against: data.against }), { vows } = c.s.slices.court;
+  // A commander who left has given the command back. One who died has not.
+  const left = data.vows.some((v) => vows[v]?.to.includes(data.leads) && vows[v].state === 'broken');
+  if (!rules(c, by) || (!left && !rules(c, data.leads))) return 'leader-gone';
+  if (!l) return 'split';
+  const open = l.members.map((m) => owed(c, l, m)), idle = l.aim === 'take' && openDays(Math.max(f.at, lastStir(c, l)), now) >= NUMBERS.idleDays;
+  if (isMet(c, l)) {
+    if (open.every((x) => x === null) || now >= l.until || idle) return 'aim-met';
+    return open.includes('foe') || now < metAt(c, l) + NUMBERS.sharesDays * DAY ? null : 'aim-met';
+  }
+  return now >= l.until ? 'date' : idle ? 'idle' : null;
+}
+const holds = (c: C, at: PlaceId): PowerId | null => c.s.slices.land.places[at]?.answersTo ?? null;
+/** The enemy has lost what the league was for, or everything. A seat that waits for an heir is no victory. */
+export function isMet(c: C, l: League): boolean {
+  if (!Object.values(c.s.slices.land.places).some((p) => p.answersTo === l.against)) return true;
+  return l.aim === 'take' && l.place !== null && holds(c, l.place) !== l.against;
+}
+/** What a member was promised and has not got: the enemy still has it, or somebody in the league does. */
+function owed(c: C, l: League, p: Pact): 'foe' | PersonId | null {
+  const at = shareOf(p), now = at && holds(c, at);
+  if (!now || now === powerOf(c, p.with)?.id) return null;
+  return now === l.against ? 'foe' : everybody(l).find((x) => powerOf(c, x)?.id === now) ?? null;
+}
+const metAt = (c: C, l: League): Minute => { for (const f of l.place ? lately(c, l.place, l.since) : []) if (turned(f)) return f.at; return l.since; };
+/** Members who rule nothing any more or have come under the enemy cannot keep their word. */
+const lapsed = (c: C, l: League, cause: FactId[]): Due[] => l.members.filter((m) => !c.s.slices.war.taken[m.with] && (!rules(c, m.with) || powerOf(c, m.with)?.under === l.against)).map((m) => ends(c, m.vow, 'released', cause));
+
+const STIRS: readonly FactKind[] = ['band.arrived', 'raid.done', 'siege.set', 'gate.opened', 'field.won', 'field.lost', 'place.burned', 'place.left', 'place.joined'];
+/** When one of them last did something against the enemy: called for it, or stood where the enemy is or was. */
+function lastStir(c: C, l: League): Minute {
+  let last = l.since;
+  const all = everybody(l), ids: (string | null | undefined)[] = all.flatMap((x) => powerOf(c, x)?.id ?? []);
+  const theirs = new Set(Object.values(c.s.slices.land.places).filter((p) => p.answersTo === l.against).map((p) => p.id));
+  for (const at of [l.place, ...l.members.map(shareOf)]) if (at) theirs.add(at);
+  // Whoever lies before a town or stands in the enemy's country is not idle, however long it takes.
+  const { bands, sieges } = c.s.slices.war, lies = (at: Band['at']): boolean => typeof at === 'string' && holds(c, base(at)) === l.against;
+  if (sieges.some((x) => ids.includes(x.by) && lies(x.at)) || Object.values(bands).some((b) => ids.includes(b.of) && lies(b.at))) return c.s.slices.time.now;
+  for (const x of all) for (const f of lately(c, x, last + 1)) {
+    const goal = f.kind === 'war.called' && f.by === x ? f.act?.say?.at ?? f.act?.say?.about : null;
+    if (goal === l.against || (goal?.startsWith('l:') && theirs.has(base(goal as PlaceId)))) { last = f.at; break; }
+  }
+  for (const at of theirs) for (const f of lately(c, at, last + 1)) {
+    if (!STIRS.includes(f.kind)) continue;
+    const captain = f.by && Object.values(bands).find((b) => b.captain === f.by)?.of;
+    if ([...Object.values(f.data ?? {}), captain, f.by && powerOf(c, f.by)?.id].some((x) => typeof x === 'string' && ids.includes(x))) { last = f.at; break; }
+  }
+  return last;
+}
+
+/** Each season the members ask themselves whether they would still say yes. Whoever would not writes and says so. */
+function thinkAgain(c: C, l: League): Out {
+  const parts: Out[] = [];
+  for (const p of l.members) {
+    if (p.with === c.s.slices.court.leader || !alive(c, p.with)) continue;
+    // Nobody marches for silver that never came.
+    if (inVain(c, p)) { parts.push(leave(c, p, p.with, [madeBy(c, p)!.id])); continue; }
+    const now = c.ask.mind.decide(p.with, p.act, c.s);
+    if (now.does === 'refuses' || now.does === 'leaves') parts.push(leave(c, p, p.with, now.because.flatMap((r) => r.fact ?? [])));
+  }
+  return join(c, parts);
+}
+/** What was promised for coming is sent as soon as they hear of the yes. The player sends theirs, or does not. */
+function pay(vow: VowId, c: C): Out {
+  const p = pacts(c).find((x) => x.vow === vow), due_ = p ? price(c, p) : [];
+  if (!p || due_.length === 0 || p.by === c.s.slices.court.leader || !alive(c, p.by)) return nothing(c);
+  const yes = madeBy(c, p)!, knew = knows(c, p.by, yes), again = { ...nothing(c), dues: [due('league.pay', c.s.slices.time.now + (knew ? 10 : 1) * DAY, { vow })] };
+  if (!knew) return again;
+  const v = c.view(p.by);
+  const f = may(v, 'share', 'letter', p.with, null) ?? may(v, 'share', 'table', p.with, null);
+  return f ? { ...again, acts: [{ by: p.by, verb: 'share', to: [p.with], venue: f.venue, at: f.at, before: [], about: null, say: null, give: due_, want: [], until: null, cause: [yes.id] }] } : again;
+}
+/** They were promised goods for coming and have waited long enough. The word was broken by whoever did not send them. */
+const inVain = (c: C, p: Pact): boolean => (madeBy(c, p)?.at ?? c.s.slices.time.now) < c.s.slices.time.now - NUMBERS.sharesDays * DAY && price(c, p).length > 0;
+interface Leaving { vow: VowId; who: PersonId; cause: FactId[] }
+/** Leaving is said to somebody's face or written to them, like everything else. Whoever is on the road or has no rider left does it as soon as they can. */
+function leave(c: C, p: Pact, who: PersonId, cause: FactId[]): Out {
+  if (who === c.s.slices.court.leader) return nothing(c);
+  const other = who === p.by ? p.with : p.by, v = c.view(who), f = may(v, 'refuse', 'table', other, p.about) ?? may(v, 'refuse', 'letter', other, p.about);
+  if (!f) return { ...nothing(c), dues: [due('league.leave', c.s.slices.time.now + DAY, json({ vow: p.vow, who, cause } satisfies Leaving))] };
+  return { ...nothing(c), acts: [{ by: who, verb: 'refuse', to: [other], venue: f.venue, at: f.at, before: [], about: p.about, say: null, give: [], want: [], until: null, cause }] };
+}
+
+// ------------------------------------------------------------------ what others do
+
+const isOffer = (f: Fact): boolean => f.kind === 'asked' && f.act?.verb === 'offer' && (f.act.about?.startsWith('w:') ?? false);
+
+export function onFact(f: Fact, c: C): Out {
+  switch (f.kind) {
+    case 'asked': return { ...nothing(c), facts: received(f, c) };
+    case 'vow.made': return agreed(f, c);
+    case 'said': return f.act?.verb === 'refuse' && f.by ? { ...nothing(c), dues: between(c, f.by, f.act.to, f.act.about).map((p) => ends(c, p.vow, 'broken', [f.id], inVain(c, p) ? p.by : f.by)) } : nothing(c);
+    case 'answered': {
+      // Somebody was offered something for breaking a treaty, and has taken it.
+      const vow = f.act?.want.find((g) => g.that === 'breaks' && g.who === f.by)?.what, p = vow && f.by && YES.includes(f.data.does) ? pacts(c).find((x) => x.vow === vow && (x.by === f.by || x.with === f.by)) : null;
+      return p ? leave(c, p, f.by!, [f.id]) : nothing(c);
+    }
+    case 'league.made': return { ...nothing(c), dues: [due('league.look', f.at + MONTH, { league: f.id }), due('league.look', row(f, 'league.made')!.until, { league: f.id })] };
+    case 'vow.broken': case 'vow.released': case 'person.died': case 'person.taken': case 'place.left': case 'place.joined': return touched(f, c);
+    default: return nothing(c);
+  }
+}
+/** A letter has come to a ruler. Whoever is there sees the horses, and the horses are from somewhere. */
+function received(f: Fact, c: C): NewFact<'sign'>[] {
+  const to = f.act?.to[0], home = to && powerOf(c, to), from = f.by && powerOf(c, f.by), at = to === c.s.slices.court.leader ? home?.seat : to && c.s.slices.time.bodies[to]?.at;
+  if (!isOffer(f) || f.act!.venue !== 'letter' || !home || !from || f.act!.about === home.id || f.act!.about === from.id || typeof at !== 'string') return [];
+  return [sign(c, 'sign.league.received', base(at), [f.id], to)];
+}
+/** Two have given each other their word. Nobody can be sworn to somebody and to their enemy at once, so whatever stood against it before is broken by whoever has just agreed. */
+function agreed(f: Extract<Fact, { kind: 'vow.made' }>, c: C): Out {
+  const all = pacts(c), p = all.find((x) => x.vow === f.data.vow);
+  if (!p) return nothing(c);
+  const dues: Due[] = [], peace = isPeace(c, p), foe = peace ? null : c.s.slices.rivals.powers[p.about]?.head;
+  for (const x of all) {
+    if (x.vow === p.vow) continue;
+    const breaks = ([[p.by, p.with], [p.with, p.by]] as const).find(([me, other]) => (x.by === me || x.with === me) && ((!isPeace(c, x) && x.about === powerOf(c, other)?.id) || (foe && (x.by === foe || x.with === foe))))?.[0];
+    if (breaks) dues.push(ends(c, x.vow, 'broken', [f.id], breaks));
+  }
+  if (!peace && price(c, p).length > 0) dues.push(due('league.pay', f.at, { vow: p.vow }));
+  if (!peace) dues.push(due('league.gather', f.at + NUMBERS.gatherDays * DAY, json({ by: p.by, against: p.about } satisfies Of)));
+  return { ...nothing(c), dues };
+}
+const between = (c: C, a: PersonId, to: readonly PersonId[], about: string | null): Pact[] => pacts(c).filter((p) => p.about === about && ((p.by === a && to.includes(p.with)) || (p.with === a && to.includes(p.by))));
+
+/** Which leagues this may have ended. They are looked at one after the other in the same minute, so none ends twice. */
+function touched(f: Fact, c: C): Out {
+  const vow = f.kind === 'vow.broken' || f.kind === 'vow.released' ? c.s.slices.court.vows[f.data.vow] : null, people = f.kind.startsWith('person.') ? f.who : [];
+  const place = turned(f), foes = place ? [place.from, place.to] : vow?.kind === 'treaty' ? [vow.words.about as PowerId] : [], out = new Set<FactId>();
+  const open = (id: FactId): void => { const x = c.s.facts[id], data = row(x, 'league.made'); if (x?.by && data && leagueFact(c, x.by, data.against) === id) out.add(id); };
+  for (const x of [...foes, ...people]) for (const id of x ? c.s.about[x] ?? [] : []) if (c.s.facts[id]?.kind === 'league.made') open(id);
+  // A place lost can also have been the last one of somebody who sits in one.
+  const loser = place?.from ? c.s.slices.rivals.powers[place.from]?.head : null;
+  for (const id of loser ? c.s.about[loser] ?? [] : []) if (c.s.facts[id]?.kind === 'league.made') open(id);
+  return { ...nothing(c), dues: [...out].map((league) => due('league.over', f.at, { league, cause: f.id })) };
+}
+
+/** People speak of the end where it happened, and each member is free once they have heard of it. */
+function end(c: C, id: FactId, how: Ended, cause: FactId | null): Out {
+  const f = c.s.facts[id]!, { now } = c.s.slices.time, at = (cause && c.s.facts[cause]?.where) ?? powerOf(c, f.by!)?.seat ?? f.where, why = cause ? [cause] : [];
+  const kind = how === 'leader-gone' ? 'cannot' : how === 'split' ? 'broken-word' : how === 'aim-met' ? 'kept-word' : 'season';
+  return {
+    ...nothing(c),
+    facts: [made('league.ended', { league: id, how }, { at: now, where: at, by: null, who: [...new Set([f.by!, ...f.who])], cause: [id, ...why], because: [because(kind, 1, cause ?? id)], seenBy: at ? present(c, base(at)) : [] })],
+    dues: [due('league.rest', now + 2 * MONTH, { league: id })],
+  };
+}
+/** The vows that a league leaves behind, all of them or those of one member. */
+function rest(c: C, id: FactId, who: PersonId | null): Due[] {
+  const f = c.s.facts[id], data = row(f, 'league.made'), over = f?.by ? [...lately(c, f.by, f.at)].find((x) => row(x, 'league.ended')?.league === id) : undefined, how = row(over, 'league.ended')?.how;
+  if (!f?.by || !data || !over || leagueFact(c, f.by, data.against)) return [];
+  const mine = pacts(c).filter((p) => p.by === f.by && p.about === data.against && (who === null || p.with === who)), l = { against: data.against, convener: f.by, members: mine } as League;
+  return mine.map((p) => {
+    const x = price(c, p).length > 0 ? p.by : how === 'aim-met' ? owed(c, l, p) : 'foe';
+    return x === null ? ends(c, p.vow, 'kept', [over.id]) : x === 'foe' ? ends(c, p.vow, 'released', [over.id]) : ends(c, p.vow, 'broken', [over.id], x);
+  });
+}
+
+// ------------------------------------------------------------------ what is heard
+
+export function onNews(who: PersonId, f: Fact, c: C): Out {
+  const { now } = c.s.slices.time, isLeader = who === c.s.slices.court.leader, me = powerOf(c, who);
+  if (f.kind === 'league.ended') return f.who.includes(who) && me ? { ...nothing(c), dues: [...rest(c, f.data.league, who), ...(isLeader ? [] : [turnNow(now + DAY, me.id)])] } : nothing(c);
+  if (f.kind === 'answered') return me && !isLeader && f.act?.by === who ? haggle(c, me, f) : nothing(c);
+  // Whoever follows a member is asked again. Nobody inherits a promise.
+  if (f.kind !== 'ruler.named' || isLeader || !me || !f.data.after) return nothing(c);
+  return join(c, leagues(c).filter((l) => l.convener === who && l.made && c.s.facts[l.made]!.who.includes(f.data.after!)).map((l) => convene(c, me, sentence({ aim: 'bring', about: l.against }))));
+}

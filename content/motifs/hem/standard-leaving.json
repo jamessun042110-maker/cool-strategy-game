@@ -1,0 +1,14 @@
+{
+  "id": "hem.standard-leaving",
+  "strokes": [
+    {"path": "M-30 630C120 610 230 630 370 720C500 806 620 890 760 915C860 925 940 915 1030 920", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [410, 0],
+    "put-1.standard": [428, 556],
+    "cast-1.rides.left": [225, 628],
+    "cast-2.raises.left": [582, 845],
+    "crowd-1.runs": [728, 918],
+    "crowd-2.runs": [882, 940]
+  }
+}

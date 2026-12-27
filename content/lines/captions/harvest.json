@@ -1,0 +1,15 @@
+[
+  {"key":"caption.harvest.flat","text":"WHEN THE SACKS RAN OUT THEY USED BLANKETS.","when":{},"slots":[]},
+  {"key":"caption.harvest.flat","text":"BARLEY WAS STANDING IN THE BOAT SHED.","when":{},"slots":[]},
+  {"key":"caption.harvest.flat","text":"THE GEESE AT {place} GREW FAT ON IT.","when":{},"slots":["place"]},
+  {"key":"caption.harvest.flat","text":"EVERY SCYTHE IN THE PLACE WAS WORN THIN.","when":{},"slots":[]},
+  {"key":"caption.harvest.flat","text":"EVERYBODY TALKED ABOUT THEIR BACK.","when":{},"slots":[]},
+  {"key":"caption.harvest.flat.night","text":"THEY WERE STILL CARTING BY TORCHLIGHT.","when":{},"slots":[]},
+  {"key":"caption.harvest.flat.you","text":"WE FOUND BARLEY IN THE WARDEN'S BOOTS.","when":{},"slots":[]},
+  {"key":"caption.harvest.fond","text":"THE WIDOWS WERE LET IN TO GLEAN FIRST.","when":{},"slots":[]},
+  {"key":"caption.harvest.fond","text":"BEGGARS WERE GIVEN THE WHOLE LOAF.","when":{},"slots":[]},
+  {"key":"caption.harvest.fond","text":"THE CHILDREN CARRIED AND WERE PAID IN PLUMS.","when":{},"slots":[]},
+  {"key":"caption.harvest.sour","text":"A REAPER LOST A FINGER AND WENT ON.","when":{},"slots":[]},
+  {"key":"caption.harvest.sour","text":"THE OXEN WERE WORKED UNTIL ONE LAY DOWN.","when":{},"slots":[]},
+  {"key":"caption.harvest.sour","text":"WHAT NO ONE COULD CUT WENT TO THE CROWS.","when":{},"slots":[]}
+]

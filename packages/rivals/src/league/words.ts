@@ -31,6 +31,8 @@ export const NUMBERS = {
   unseatedYears: 5,
   /** Four at most are asked, and nobody whose seat is further off than this. */
   asked: 4, askedDays: 12,
+  /** Whoever has not answered may be asked again after so many days. */
+  waitsDays: 40,
   /** The convener waits so long for the others after the first has said yes. */
   gatherDays: 10,
   /** So long a league lasts if nobody named a day. */
@@ -43,6 +45,9 @@ export const NUMBERS = {
   commonDays: 120,
 } as const;
 
+/** The answers that are a yes. */
+export const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];
+
 /** Facts that name something, the newest first, back to a minute. */
 export function* lately(c: Pick<C, 's'>, ref: Ref, since: Minute): Generator<Fact> {
   const list = c.s.about[ref] ?? [];
@@ -53,17 +58,27 @@ export function* lately(c: Pick<C, 's'>, ref: Ref, since: Minute): Generator<Fac
     yield f;
   }
 }
-const COMMON: readonly FactKind[] = ['place.left', 'place.joined', 'place.burned', 'raid.done', 'field.won', 'field.lost', 'person.died', 'vow.broken', 'vow.kept', 'league.made', 'league.ended', 'ruler.named', 'claim.made'];
-/** Whether somebody has heard of it. */
-export function knows(c: C, who: PersonId, f: Fact): boolean {
-  if (f.by === who || f.who.includes(who) || f.seenBy.includes(who)) return true;
-  if (COMMON.includes(f.kind) && f.at < c.s.slices.time.now - NUMBERS.commonDays * DAY) return true;
+const COMMON: readonly FactKind[] = ['place.left', 'place.joined', 'place.burned', 'raid.done', 'field.won', 'field.lost', 'person.died', 'vow.broken', 'league.made', 'league.ended', 'ruler.named', 'claim.made'];
+/** Between two people who may be days apart. The other one learns of these when a rider comes, like everybody else. */
+const RIDES: readonly FactKind[] = ['vow.made', 'vow.broken', 'vow.kept', 'vow.released', 'answered', 'league.made', 'league.ended'];
+/** The fact as somebody knows it. What they were told may differ from what was done. Null if they have heard nothing. */
+export function asKnown(c: C, who: PersonId, f: Fact): Fact | null {
+  if (f.seenBy.includes(who) || (RIDES.includes(f.kind) ? f.by === who && f.kind !== 'vow.made' : f.by === who || f.who.includes(who))) return f;
   const heard = c.ask.court.knows(who, f.id, c.s);
-  return heard !== null && heard.how !== 'guessed';
+  if (heard !== null && heard.how !== 'guessed') return heard.as === null ? f : ({ ...f, data: heard.as } as Fact);
+  return COMMON.includes(f.kind) && f.at < c.s.slices.time.now - NUMBERS.commonDays * DAY ? f : null;
 }
+/** A place has another ruler. Land says so once, as `place.left`, or as `place.joined` where nobody lost it. */
+export const turned = (f: Fact | null | undefined): { from: PowerId | null; to: PowerId | null } | null => (f?.kind === 'place.left' || f?.kind === 'place.joined' ? f.data : null);
+export const knows = (c: C, who: PersonId, f: Fact): boolean => asKnown(c, who, f) !== null;
 
 export const powerOf = (c: Pick<C, 's'>, who: PersonId): Power | null => headed(c.s.slices.rivals.powers, who);
 export const alive = (c: Pick<C, 's'>, who: PersonId | null): boolean => who !== null && c.s.slices.court.people[who]?.dead === null && c.s.slices.war.taken[who] === undefined;
+/** Heads a power that still has land. The player rules as long as they head one. */
+export const rules = (c: Pick<C, 's'>, who: PersonId): boolean => {
+  const w = alive(c, who) ? powerOf(c, who) : null;
+  return w !== null && (who === c.s.slices.court.leader || Object.values(c.s.slices.land.places).some((p) => p.answersTo === w.id));
+};
 export const days = (c: C, from: PlaceId, to: PlaceId): Int => {
   const way = c.ask.land.travel(from, to, 'foot', c.s.slices.time.now, c.s);
   return way ? Math.floor(way.minutes / DAY) : 999;
