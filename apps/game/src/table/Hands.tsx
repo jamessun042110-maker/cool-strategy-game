@@ -4,7 +4,7 @@
  */
 import type { CSSProperties } from 'react';
 import type { Form, Line, View } from '@holds/contracts';
-import { drawn, sewn } from '../draw.ts';
+import { drawn, sewn, threadUnder } from '../draw.ts';
 import { inTwoHands, speech } from '../read.ts';
 import { face, onDay, typeset } from '../say.ts';
 import { HANDS } from '../words.ts';
@@ -15,7 +15,7 @@ function dyeOf(v: View, line: Line): CSSProperties {
   const f = line.who && face(v, line.who), thread = (f && drawn.threads(f)['cloth-a']) || sewn.palette.clay;
   let ink: string = thread;
   for (let n = 0; n < 24 && sewn.contrast(ink, sewn.palette.birch) < 4.6; n++) ink = sewn.shade(ink, -12);
-  return { '--dye': thread, '--dye-ink': ink } as CSSProperties;
+  return { '--dye-ink': ink, '--closed': threadUnder(thread, 'closed'), '--broken': threadUnder(thread, 'broken') } as CSSProperties;
 }
 /** The question that goes back to whoever reported, about what they reported. */
 const askBack = (v: View, line: Line): Form | undefined => v.can.find((f) => f.verb === 'ask' && !f.blocked && line.who !== null && f.to.includes(line.who) && line.fact !== null && f.about.includes(line.fact));

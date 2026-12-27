@@ -2,7 +2,7 @@
 import type { Aim, Claim, Form, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { phraser } from '@holds/voice';
-import { dayOf } from './game/time.ts';
+import { dayOf, isNight } from './game/time.ts';
 import { WATCH } from './numbers.ts';
 import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, some, theDay, when } from './words.ts';
 
@@ -61,7 +61,7 @@ export function labelOf(v: View, f: Form): string {
   if (v.woken?.by === null && f.verb === 'ask') return DARK.ask;
   if (f.verb === 'wait') {
     if (v.woken) return WOKEN.sleep;
-    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : v.scene.who.length > 2 ? TALK.leaveTable : TALK.go(names(v, v.scene.who));
+    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : v.scene.who.length > 2 ? TALK.leaveTable : TALK.enough(isNight(v.now));
     return `${OPENS.wait('', null)}${f.untils?.length === 1 ? ` ${phrase(v, 'until', f.untils[0]!)}` : ''}`;
   }
   if (f.verb === 'see') {

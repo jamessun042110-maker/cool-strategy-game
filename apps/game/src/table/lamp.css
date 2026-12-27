@@ -34,7 +34,5 @@ html[data-motion='less'] .lamp .burns .tongue { animation: none; transform: skew
 .room.yard { background: radial-gradient(ellipse 46% 82% at 24% 66%, color-mix(in oklab, var(--clay) 30%, var(--soot)), var(--soot) 92%); }
 .page[data-light='day'] .room.yard { background: radial-gradient(ellipse 56% 96% at 24% 60%, color-mix(in oklab, var(--clay) 46%, color-mix(in oklab, var(--sky) 34%, var(--oak))), var(--soot) 94%); }
 /* Their words are underlined with a closed row of stem stitches, what went against yours is sewn through, and what is not known is the only dashed line. */
-.hands { --stem: repeating-linear-gradient(105deg, var(--dye) 0 5px, color-mix(in oklab, var(--dye) 62%, var(--cream)) 5px 6px, var(--dye) 6px 8px, color-mix(in oklab, var(--dye) 70%, var(--soot)) 8px 9px); }
-.hands ins, .hands del, .hands .done { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: var(--stem) 0 100% / 100% 4px no-repeat; } .hands del { background-position: 0 58%; }
-.hands { --gap: repeating-linear-gradient(to right, var(--dye) 0 12px, transparent 12px 20px); } .hands .gap { background: var(--gap) 0 50% / 100% 3px no-repeat; }
-.hands .unsaid { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: var(--gap) 0 100% / 100% 3px no-repeat; }
+.hands ins, .hands del, .hands .done, .hands .unsaid { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: var(--closed) 0 100% / 62px 9px repeat-x; } .hands del { background-position: 0 58%; }
+.hands .unsaid, .hands .gap { background: var(--broken) 0 100% / 20px 9px round no-repeat; }

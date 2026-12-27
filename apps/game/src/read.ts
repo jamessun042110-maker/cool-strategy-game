@@ -66,7 +66,18 @@ export function inTwoHands(v: View, { given, did, silent }: NonNullable<Line['or
   }
   // What they promised for it, they promised in your name.
   const word = did.give.length > 0 && given.give.length === 0 ? speech(v, { ...did, verb: 'promise', to: [], say: null, about: null }).find((x) => x.piece === 'give')?.text : undefined;
-  return (word ? [...out, yours(' '), { how: 'theirs' as const, text: REPLY.word(cap(word)) }] : out).filter((x) => x.text !== '');
+  return joined((word ? [...out, yours(' '), { how: 'theirs' as const, text: REPLY.word(cap(word)) }] : out).filter((x) => x.text !== ''));
+}
+/** Neighbours with the same thread under them have one thread, and the space between them is sewn as well. */
+function joined(of: readonly Hand[]): Hand[] {
+  const out: Hand[] = [];
+  for (const x of of) {
+    const last = out.at(-1), before = out.at(-2);
+    if (last?.how === x.how) last.text += x.text;
+    else if (last?.how === 'yours' && last.text.trim() === '' && before?.how === x.how) { before.text += last.text + x.text; out.pop(); }
+    else out.push({ ...x });
+  }
+  return out;
 }
 /** What somebody was told to do, as it was said to them. */
 export const toldTo = (v: View, to: PersonId | null, s: Sentence): string =>

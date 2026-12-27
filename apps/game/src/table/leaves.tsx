@@ -9,8 +9,10 @@ import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
 import { face, fullName, here, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
-import { BEGUN, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
-import { Doables, Figure, Said, doIt, nearestWord } from './bits.tsx';
+import { BEGUN, COMPANY, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
+import { Doables, Figure, Folded, Replies, Said, doIt, nearestWord } from './bits.tsx';
+import { Hands } from './Hands.tsx';
+import { Lines, lastSaid } from './Talk.tsx';
 import { Portrait } from './Face.tsx';
 import { goes, ofMatter, ofPerson, ofPlace, senders } from './find.ts';
 import { LeafSheet } from './Leaf.tsx';
@@ -159,10 +161,14 @@ function Person({ id }: { id: PersonId }) {
   const keeper = forms.some((x) => x.verb === 'order' && (x.aims.includes('wake-me') || x.aims.includes('keep-from-me')));
   // Whoever is before you has just spoken, and what they said is in the record even if nobody has put it on their card.
   const own = [...(k?.heard ?? []), ...ledger].filter((l) => l.who === id), said = own.filter((l, i) => own.findIndex((x) => x.text === l.text) === i).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, SAID_LATELY), others = (k?.heard ?? []).filter((l) => l.who !== id);
+  // Whoever you are speaking to: first the talk, then what you can say next, and what you know of them after that.
+  const talk = usePage((p) => p.talk), talking = talk?.with === id ? [...ledger].filter((l) => (l.at ?? 0) >= talk.since && (l.who === id || l.who === v.me.id)).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)) : [];
   const between = v.vows.filter((w) => (w.vow.by === id && w.vow.to.includes(v.me.id)) || (w.vow.by === v.me.id && w.vow.to.includes(id)));
   const [w, h] = large ? [150, 170] : [120, 130];
+  const able = forms.length === 0 ? <p>{PERSON.none}</p> : <Folded v={v} forms={forms} known={{ to: [id] }} to={[id]} />;
   return (
     <LeafSheet heading={fullName(v, id)} sub={k?.post ? cap(k.post) : undefined}>
+      {talking.length > 0 && <><div className="talking"><Lines v={v} lines={talking} alone={id} /><Hands v={v} line={lastSaid(v, talking)} /><Replies v={v} line={lastSaid(v, talking)} /></div>{able}<h3>{COMPANY.know(nameOf(v, id))}</h3></>}
       <div className="person">
         <Portrait face={f} w={w} h={h} venue="hall" />
         <div>
@@ -172,8 +178,7 @@ function Person({ id }: { id: PersonId }) {
           {f.wears.length > 0 && <p>{PERSON.has(and(f.wears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
         </div>
       </div>
-      <h3>{PERSON.verbs}</h3>
-      {forms.length === 0 ? <p>{PERSON.none}</p> : <Doables v={v} forms={forms} known={{ to: [id] }} to={[id]} />}
+      {talking.length === 0 && <><h3>{PERSON.verbs}</h3>{able}</>}
       {keeper && <><h3>{PERSON.door}</h3>{v.standing.length === 0 ? <p>{PERSON.noDoor}</p> : v.standing.map((l) => <p key={l.key + l.text}>{l.text}</p>)}</>}
       <h3>{PERSON.saidLately}</h3>
       {said.length === 0 ? <p>{PERSON.nothing}</p> : said.map((l, i) => <Said key={i + l.text} v={v} line={l} alone day />)}

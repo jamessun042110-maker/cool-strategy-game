@@ -26,6 +26,8 @@ export interface Page {
   /** Whoever came with news and has been heard out. */
   met: string | null;
   leaf: Leaf | null;
+  /** Whom you have been speaking to on the map, and since when. */
+  talk: { with: PersonId; since: Minute } | null;
   doing: 'act' | 'run' | null;
   /** The world has been moving for a while, and then for too long. */
   moving: boolean;
@@ -46,7 +48,7 @@ export interface Page {
 }
 
 let page: Page = {
-  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, doing: null, moving: false, slow: false,
+  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, talk: null, doing: null, moving: false, slow: false,
   broken: null, desk: emptyDesk(), head: null, keeps: true, elsewhere: false, sent: [], news: [], opened: [],
 };
 const listeners = new Set<() => void>();
@@ -167,13 +169,14 @@ export async function commit(act: Act, draft?: string, then?: Leaf): Promise<voi
   stopping = false;
   set({ doing: 'act', news: [] });
   const timers = watch();
+  const with0 = then?.kind === 'person' ? then.id : null, talk = with0 ? { with: with0, since: page.talk?.with === with0 ? page.talk.since : page.view.now } : null;
   const letter = act.venue === 'letter' ? `${page.view.now}|${act.at}` : null;
   try {
     tried = act;
     const turn = await player.act(act, eachDay);
     tried = null;
     if (draft) dropDraft(draft);
-    if (letter) set({ sent: [...page.sent, letter] });
+    set({ talk, ...(letter ? { sent: [...page.sent, letter] } : {}) });
     take(turn, page.kind!, then ?? null);
   } catch (e) { fail(e); } finally { timers(); set({ doing: null, moving: false, slow: false }); letGo('act'); }
 }

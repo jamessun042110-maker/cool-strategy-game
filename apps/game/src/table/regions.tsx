@@ -27,6 +27,8 @@ export function useLarge(): boolean {
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
 /** How far shoulders and elbows reach over into the next seat, on each side. */
 export const ELBOW = 28;
+/** How far hands and sleeves reach down over the wood. */
+export const REACH = 20;
 export function Table() {
   const v = useView(), large = useLarge(), { entered } = useDesk();
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
@@ -45,10 +47,10 @@ export function Table() {
             <li key={i} style={{ width: w }}>
               {f ? (
                 <button type="button" className={`seat${seen === f.id ? ' seen' : ''}${speaker === f.id ? ' speaks' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
-                  <Portrait face={f} w={w + 2 * ELBOW} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} />
+                  <Portrait face={f} w={w + 2 * ELBOW} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} {...(v.scene.kind === 'muster' || v.scene.kind === 'field' ? { loose: true } : { over: 14 })} />
                   <b>{f.name}</b><span className="tag" aria-hidden="true">{cap(pose(v, f.id))}.</span>
                 </button>
-              ) : <div className="seat empty"><Portrait face={null} w={w} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
+              ) : <div className="seat empty"><Portrait face={null} w={w + 2 * ELBOW} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
             </li>
           );
         })}

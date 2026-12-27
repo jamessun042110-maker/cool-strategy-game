@@ -4,11 +4,11 @@ import type { Act, Claim, Form, Line, PersonId, Stock, View } from '@holds/contr
 import { begin, draftKey, isBare, isBreath, isOpen, keyOf, lacks, toAct } from '../game/draft.ts';
 import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
 import type { Leaf, NoteLine } from '../game/types.ts';
-import { NOTES_TO_A_LINE } from '../numbers.ts';
+import { NOTES_TO_A_LINE, VERBS_AT_REST } from '../numbers.ts';
 import { goes } from './find.ts';
 import { repliesTo } from './reply.ts';
 import { doables, nameOf, names, onDay, postOf, shortOf, source, typeset } from '../say.ts';
-import { EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
+import { COMPANY, EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -93,7 +93,8 @@ export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}):
 /** On the map, whoever you speak to stays before you, because the talk goes on there. */
 export const after = (v: View, a: Act): Leaf | undefined =>
   v.scene.kind === 'map' && !SILENT.has(a.verb) && a.venue !== 'letter' && a.to.length === 1 ? { kind: 'person', id: a.to[0]! } : undefined;
-const SILENT = new Set<Act['verb']>(['go', 'see', 'wait', 'call']);
+/** An order ends the talk: whoever got it goes and does it. */
+const SILENT = new Set<Act['verb']>(['go', 'see', 'wait', 'call', 'order']);
 
 /** What can be done, as a list. With `to` it stands in a talk with these people, and the words are shorter. */
 export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {
@@ -111,6 +112,16 @@ export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form
       })}
     </ul>
     {same && <p className="note">{EACH(same)}</p>}
+    </>
+  );
+}
+/** The same, but a long list is a list again: what is left out is one press away. `out` is how it ends, and always stands there. */
+export function Folded({ v, forms, out = [], known, to }: { v: View; forms: readonly Form[]; out?: readonly Form[]; known?: Parameters<typeof begin>[1]; to: readonly PersonId[] }) {
+  const [more, setMore] = useState(false), many = forms.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
+  return (
+    <>
+      <Doables v={v} forms={fold ? [...forms.slice(0, VERBS_AT_REST - out.length), ...out] : [...forms, ...out]} known={known} to={to} />
+      {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
     </>
   );
 }

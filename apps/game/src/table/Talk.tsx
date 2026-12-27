@@ -1,10 +1,9 @@
 /** A talk: who stands there, what was said, and what you can do. The same panel on birch in the hall and on bare oak alone. */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
 import { face, fullName, nameOf, names, onDay, pose, postOf, present, source } from '../say.ts';
-import { VERBS_AT_REST } from '../numbers.ts';
-import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
-import { Doables, Replies, Said } from './bits.tsx';
+import { TALK, WOKEN, and, cap } from '../words.ts';
+import { Doables, Folded, Replies, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 import { Hands } from './Hands.tsx';
 
@@ -49,12 +48,9 @@ export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
   const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!));
   const first = main.filter((f) => !WAY_OUT.has(f.verb)), out = main.filter((f) => WAY_OUT.has(f.verb)).sort((a, b) => order(a) - order(b));
-  // A long list is a list again. What is left out is one press away.
-  const [more, setMore] = useState(false), many = first.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
   return (
     <div className="can" role="group" aria-label={TALK.verbs}>
-      <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} known={who.length === 1 ? { to: [...who] } : undefined} to={who} />
-      {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
+      <Folded v={v} forms={first} out={out} known={who.length === 1 ? { to: [...who] } : undefined} to={who} />
       {[...present(v)].map((p) => { const of = rest.filter((f) => f.to.length === 1 && f.to[0] === p); return of.length > 0 && <div key={p}><h3>{cap(nameOf(v, p))}</h3><Doables v={v} forms={of} to={[p]} /></div>; })}
       {others.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={others} /></>}
     </div>
@@ -69,7 +65,8 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
     <section className="talk" aria-labelledby="who">
       <header>
         <h1 id="who" tabIndex={-1} className={m.who.length > 2 ? 'many' : undefined}>{one ? fullName(v, one) : names(v, m.who)}</h1>
-        {one && <p className="sub">{cap(post ? `${post}, ${pose(v, one)}` : pose(v, one))}.</p>}
+        {one ? <p className="sub">{cap(post ? `${post}, ${pose(v, one)}` : pose(v, one))}.</p>
+          : m.who.length > 1 && <p className="sub">{m.who.map((p) => `${cap(nameOf(v, p))} ${pose(v, p)}.`).join(' ')}</p>}
       </header>
       {children}
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}

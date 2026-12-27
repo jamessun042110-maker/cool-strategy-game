@@ -272,7 +272,7 @@ export const TALK = {
   you: 'You',
   aside: (who: string) => `Take ${who} aside`,
   door: (who: string) => `${who} is looking at the door.`,
-  go: (who: string) => `Let ${who} go`, leave: 'Leave', leaveTable: 'Leave the table', nobodyBehind: 'Nobody stands behind you.',
+  enough: (night: boolean) => `That is all for ${night ? 'tonight' : 'now'}`, leave: 'Leave', leaveTable: 'Leave the table', nobodyBehind: 'Nobody stands behind you.',
   alsoHere: 'Also here', stage: 'Who stands here', men: (n: number) => some(n, 'person', 'people'), with: (who: string, men: string) => `${who} with ${men}`,
   stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
 };
