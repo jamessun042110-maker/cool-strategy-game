@@ -159,7 +159,7 @@ describe('a plain question', () => {
       const w = town(`${type}-NHDC` as Code);
       Object.assign(w.kit.ask.mind, { charge: (x: Parameters<typeof charge>[0]) => charge(x, w.s) });
       const d = decide(w.kit, ANN, w.act('ask', [ANN], { about: 'l:ferry/store', venue: 'table' }), w.s).does;
-      if (d === 'asks-for' || d === 'refuses') priced++;
+      if (d === 'asks-for') priced++;
       if (d === 'usual' || d === 'as-you-would' || d === 'own-way') plain++;
     }
     expect([priced, plain]).toEqual([0, 16]);

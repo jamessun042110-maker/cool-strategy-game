@@ -238,14 +238,12 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
   let does = doesAt(sum);
   if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
-  // How it was asked alone makes nobody refuse a mere question. They step around it, and it has no price.
-  if (does === 'refuses' && merelyTalk(asked) && on.length + extra.length === 0) does = 'stalls';
   if (load >= 7 && place === 7) does = 'says-yes-does-little';
   const tipped = w.manner !== 0 && doesAt(plus([...weighed, ...extra], 0)) !== does;
   const all = [...weighed, ...extra], manner = w.manner === 0 ? [] : [reason(who, 'manner', w.manner, lands.fact, s, lands.fn)];
   const why = because(tipped ? [...manner, ...all] : [...all, ...manner], theirs ? reason(who, 'habit', 0, null, s) : plain);
   if (tipped && !why.some((r) => r.kind === 'manner')) why[why.length - 1] = manner[0]!;
-  const wounded = kinds.includes('injury'), names = !merelyTalk(asked) && (does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded)));
+  const wounded = kinds.includes('injury'), names = does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded));
   const asks = names ? asksOf(who, asked, s) : [], asksFor = asks.find((g) => couldGive(asked.by, g, s)) ?? null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
   return customs.turned(k, who, asked, says(does, why, asksFor, hides), s);

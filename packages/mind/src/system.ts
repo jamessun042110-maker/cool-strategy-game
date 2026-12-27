@@ -4,9 +4,7 @@ import { fnAt, fresh } from './shs/rules.ts';
 import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
-import { aloud } from './between/pairs.ts';
-import { falls, strife } from './between/quarrels.ts';
-import { behind, beside, company, fades, present, seasonOf, spent, WEEK, weekOf, yearOf } from './between/seasons.ts';
+import { behind, beside, company, fades, lately, present, quarrels, seasonOf, spent, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
 import { makeCard, renew } from './person/card.ts';
 import { decide, gather } from './person/decide.ts';
@@ -108,8 +106,7 @@ function take(k: Kit, who: PersonId, h: Heard, c: C, out: Out, late: boolean = f
     // Old news read late says what they think of somebody. It has long since stopped weighing on them.
     if (!late) settle(c, who, { ...r.inner, load: clamp(was + load, 0, 10) });
     keep(c, who, r.stance);
-    // A sign seen in between is no word to them. What was said last still stands when they answer.
-    if (!late && f.kind !== 'sign') c.mine.landed[who] = { fact: f.id, step: r.step, load: had + load };
+    if (!late) c.mine.landed[who] = { fact: f.id, step: r.step, load: had + load };
     const order = f.act && f.by ? f.cause.map((id) => c.s.facts[id]).find((x) => x?.kind === 'order.given' && x.by !== f.by && x.by !== who && x.who.includes(f.by!)) : undefined;
     if (order?.by && c.s.slices.court.heard[who]?.some((x) => x.fact === order.id)) keep(c, who, read(k, who, seen, c.s, !first, order.by).stance);
     if (!late) turning(who, f, c, out);
@@ -189,7 +186,7 @@ function sign(t: Trace, c: C): Made | null {
   return { kind: 'sign', at: now, where: here, by: null, who: [t.who], act: null, data: { line }, charges: [], cause: x ? [x.fact] : behind(t.who, null, c.s), seenBy: [you] };
 }
 /** One such thing in two weeks is as much as anybody notices about one person. */
-const noted = (who: PersonId, now: Int, s: S): boolean => (s.about[who] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.kind === 'sign' && (f.data as { line: string }).line.startsWith('sign.quiet.') && now - f.at < 14 * DAY; });
+const noted = (who: PersonId, now: Int, s: S): boolean => (s.about[who] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.kind === 'sign' && now - f.at < 14 * DAY; });
 const store = (c: C, who: PersonId, list: Slices['mind']['silences'][PersonId]): void => { if (list.length > 0) c.mine.silences[who] = list.slice(-6); else delete c.mine.silences[who]; };
 
 /** The type stops at its brake: one sharp push at whoever stands nearest, and then nothing more for anybody. */
@@ -210,9 +207,12 @@ function touched(who: PersonId, brake: Fn, s: S): FactId | null {
   }
   return null;
 }
-/** Some things between two people pass by themselves. */
-function passes(who: PersonId, gone: readonly FactId[], c: C): void {
-  if (gone.length > 0) c.mine.stances[who] = c.mine.stances[who]!.map((x) => ({ ...x, injuries: x.injuries.map((i) => (gone.includes(i.fact) && !i.repairedBy ? { ...i, repairedBy: i.fact } : i)) }));
+function falling(a: PersonId, b: PersonId, c: C, began?: PersonId): Made {
+  const [from, to] = began === a ? [a, b] : starts(a, b, c.s), at = whereIs(from, c.s);
+  return {
+    kind: 'quarrel', at: c.s.slices.time.now, where: at, by: from, who: [to], act: null, data: null, cause: behind(from, to, c.s), seenBy: [...new Set([from, to, ...present(at, c.s)])],
+    because: [reason(from, began ? 'load' : 'habit', -1, null, c.s)], charges: [{ fn: 'R', size: 2, sign: -1, mode: 'pressed', on: [to], harm: true }],
+  };
 }
 
 export function system(k: Kit): System<'mind'> {
@@ -226,20 +226,17 @@ export function system(k: Kit): System<'mind'> {
         return next;
       }));
     }
-    for (const who of Object.keys(c.mine.stances) as PersonId[]) if (lives(who, c.s)) passes(who, fades(who, c.s), c);
-    for (const who of Object.keys(c.mine.cards) as PersonId[]) {
-      if (!lives(who, c.s) || n % 4 !== c.dice.int(0, 3, 'strife', who)) continue;
-      const { facts, acts, ends } = strife(k, who, c.s);
-      out.facts.push(...facts);
-      out.acts.push(...acts);
-      passes(who, ends, c);
+    for (const who of Object.keys(c.mine.stances) as PersonId[]) {
+      const gone = lives(who, c.s) ? fades(who, c.s) : [];
+      if (gone.length > 0) c.mine.stances[who] = c.mine.stances[who]!.map((x) => ({ ...x, injuries: x.injuries.map((i) => (gone.includes(i.fact) ? { ...i, repairedBy: i.fact } : i)) }));
     }
     for (const who of Object.keys(c.mine.cards) as PersonId[]) {
       const near = first.includes(who), every = near ? 4 : 13;
       if (!lives(who, c.s) || n % every !== c.dice.int(0, every - 1, 'own', who)) continue;
-      const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s);
+      if (near) for (const x of company(k, who, c.s)) if (who < x || !first.includes(x)) if (quarrels(k, who, x, c.s) && !lately(who, x, c.s)) out.facts.push(falling(who, x, c));
+      const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(who, c.s);
       if (did) out.acts.push(did.does);
-      if (foe) out.facts.push(falls(who, foe, c.s, 'load'));
+      if (foe) out.facts.push(falling(who, foe, c, who));
     }
     customs.week(c, out, c.s.slices.time.now + WEEK);
     return { ...out, dues: [...out.dues, next('week', c.s.slices.time.now + WEEK)] };
@@ -338,8 +335,7 @@ export function system(k: Kit): System<'mind'> {
       if (!f) return out;
       if (who === leader) {
         for (const id of Object.keys(c.mine.silences) as PersonId[]) store(c, id, c.mine.silences[id]!.filter((x) => x.about !== leader || x.fact !== h.fact));
-        const adds = aloud(f, c.s);
-        return adds ? { ...out, facts: [adds] } : out;
+        return out;
       }
       if (!lives(who, c.s)) return out;
       if (!c.mine.cards[who]) {
