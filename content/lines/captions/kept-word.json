@@ -1,4 +1,5 @@
 [
+  {"key":"caption.kept-word.plain","text":"{a} KEPT A PROMISE TO {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.kept-word.flat","text":"{b} UNTIED THE KNOT AND KEPT THE CORD.","when":{},"slots":["b"]},
   {"key":"caption.kept-word.flat","text":"NOBODY AT THE WELL COULD FIND A FAULT.","when":{},"slots":[]},
   {"key":"caption.kept-word.flat","text":"{b} HAD PUT TWO EGGS ON IT.","when":{},"slots":["b"]},

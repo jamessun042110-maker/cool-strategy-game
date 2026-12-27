@@ -1,13 +1,14 @@
 [
-  {"key": "caption.crossing.flat", "text": "A GOAT WOULD NOT GO AND HAD TO BE CARRIED.", "when": {}, "slots": []},
-  {"key": "caption.crossing.flat", "text": "THE BREAD WAS LEFT ON THE OTHER SIDE.", "when": {}, "slots": []},
-  {"key": "caption.crossing.flat", "text": "A PIG WENT IN AND CAME OUT BELOW THE BEND.", "when": {"did": "order.done"}, "slots": []},
-  {"key": "caption.crossing.flat", "text": "THE FIRST CART OVER CARRIED ONIONS.", "when": {"did": "work.done"}, "slots": []},
-  {"key": "caption.crossing.flat.yours", "text": "{b} CAME OVER WITH ONE WET FOOT.", "when": {}, "slots": ["b"]},
-  {"key": "caption.crossing.fond", "text": "{a} CANNOT SWIM, AND SAID SO ON THE FAR SIDE.", "when": {}, "slots": ["a"]},
-  {"key": "caption.crossing.fond", "text": "{a} WADED BACK IN FOR SOMEBODY'S BUNDLE.", "when": {"did": "order.done"}, "slots": ["a"]},
-  {"key": "caption.crossing.fond", "text": "{a} CARRIED PLANKS WITH THE REST.", "when": {"did": "work.done"}, "slots": ["a"]},
-  {"key": "caption.crossing.sour", "text": "SOMEBODY ELSE'S BOOTS GOT WET FOR {a}.", "when": {}, "slots": ["a"]},
-  {"key": "caption.crossing.sour", "text": "THE LAME WENT OVER LAST.", "when": {"did": "order.done"}, "slots": []},
-  {"key": "caption.crossing.sour", "text": "THE FERRYMAN CAME TO LOOK AT IT AND SAID NOTHING.", "when": {"did": "work.done"}, "slots": []}
+  {"key":"caption.crossing.plain.bridge","text":"{place} HAS A BRIDGE NOW.","when":{},"slots":["place"]},
+  {"key":"caption.crossing.flat","text":"A GOAT WOULD NOT GO AND HAD TO BE CARRIED.","when":{},"slots":[]},
+  {"key":"caption.crossing.flat","text":"THE BREAD WAS LEFT ON THE OTHER SIDE.","when":{},"slots":[]},
+  {"key":"caption.crossing.flat","text":"A PIG WENT IN AND CAME OUT BELOW THE BEND.","when":{"did":"order.done"},"slots":[]},
+  {"key":"caption.crossing.flat","text":"THE FIRST CART OVER CARRIED ONIONS.","when":{"did":"work.done"},"slots":[]},
+  {"key":"caption.crossing.flat.yours","text":"{b} CAME OVER WITH ONE WET FOOT.","when":{},"slots":["b"]},
+  {"key":"caption.crossing.fond","text":"{a} CANNOT SWIM, AND SAID SO ON THE FAR SIDE.","when":{},"slots":["a"]},
+  {"key":"caption.crossing.fond","text":"{a} WADED BACK IN FOR SOMEBODY'S BUNDLE.","when":{"did":"order.done"},"slots":["a"]},
+  {"key":"caption.crossing.fond","text":"{a} CARRIED PLANKS WITH THE REST.","when":{"did":"work.done"},"slots":["a"]},
+  {"key":"caption.crossing.sour","text":"SOMEBODY ELSE'S BOOTS GOT WET FOR {a}.","when":{},"slots":["a"]},
+  {"key":"caption.crossing.sour","text":"THE LAME WENT OVER LAST.","when":{"did":"order.done"},"slots":[]},
+  {"key":"caption.crossing.sour","text":"THE FERRYMAN CAME TO LOOK AT IT AND SAID NOTHING.","when":{"did":"work.done"},"slots":[]}
 ]
