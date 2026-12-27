@@ -95,8 +95,8 @@ function standing(v: View, of: PersonId, list: Behind): string {
 export function Behind({ v, side, w, h }: { v: View; side: 'theirs' | 'mine'; w: number; h: number }) {
   const list = (meeting(v).behind ?? []).filter((b) => (b.of === v.me.id) === (side === 'mine'));
   if (list.length === 0) return null;
-  // Whoever has a name stands in front of the men they brought.
-  const heads: (PersonId | null)[] = [...list.flatMap((b) => (b.who ? [b.who] : [])), ...Array.from({ length: Math.min(list.reduce((n, b) => n + (b.men?.value ?? 0), 0), 40) }, () => null)];
+  // Whoever has a name stands in front of the men they brought, and on your side they have a picture of their own.
+  const heads: (PersonId | null)[] = [...list.flatMap((b) => (b.who && side === 'theirs' ? [b.who] : [])), ...Array.from({ length: Math.min(list.reduce((n, b) => n + (b.men?.value ?? 0), 0), 40) }, () => null)];
   return (
     <div className={`behind ${side}`}>
       <div className="crowd" aria-hidden="true" style={{ height: side === 'mine' ? h : undefined }}>
