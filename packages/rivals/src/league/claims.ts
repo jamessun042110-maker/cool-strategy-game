@@ -1,10 +1,10 @@
 /** Two for one seat: who says it is theirs, who listens, how a realm is shared out, and what a ruler does who has lost everything. */
-import type { Act, Fact, FactId, Int, Json, Minute, PersonId, PlaceId, Power, PowerId } from '@holds/contracts';
+import type { Act, Due, Fact, FactId, Int, Json, Minute, PersonId, PlaceId, Power, PowerId } from '@holds/contracts';
 import { base, DAY, due, goal, headed, join, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
 import { dress } from '../plan/realm.ts';
 import { could } from './customs.ts';
 import { has, house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
-import { alive, days, knows, lately, made, may, powerOf, present, turned, YES } from './words.ts';
+import { alive, days, knows, lately, made, may, NUMBERS, powerOf, present, turned, YES } from './words.ts';
 
 export const SETTLED = 40;
 const json = (x: object): Json => x as unknown as Json;
@@ -31,9 +31,16 @@ export function whoClaims(x: Open, c: C): Out {
 /** Somebody hears who rules now. Whoever was given a share rides there, whoever could have been named thinks of it, and whoever was beaten by this power sees their hour. */
 export function learns(who: PersonId, f: Fact, c: C): Out {
   const of = f.kind === 'ruler.named' ? f.data.of : f.kind === 'place.left' ? f.data.from : null, w = of ? c.mine.powers[of] : null, { now, bodies } = c.s.slices.time;
-  if (!w?.head || w.head === who || who === c.s.slices.court.leader || !alive(c, who)) return nothing(c);
-  const own = powerOf(c, who), at = bodies[who]?.at, thinks = (days: Int): Out => ({ ...nothing(c), dues: [due('claim.think', now + days * DAY, json({ of: w.id, after: null, also: [who] }))] });
-  if (own?.claims === w.id) return f.kind === 'ruler.named' && typeof at === 'string' && base(at) !== own.seat ? { ...nothing(c), acts: [ride(who, own.seat, f.id)], dues: [turnNow(now + DAY, own.id)] } : nothing(c);
+  if (!w?.head || who === c.s.slices.court.leader || !alive(c, who)) return nothing(c);
+  const own = powerOf(c, who), at = bodies[who]?.at, here = typeof at === 'string' ? base(at) : null;
+  // Their last place fell while they were away, or they were named while they were away.
+  if (own === w) {
+    if (f.seenBy.includes(who)) return nothing(c);
+    if (f.kind === 'place.left') return isBeaten(c, w) && !isGuest(c, w) ? flight(c, w, f.id) : nothing(c);
+    return here !== null && here !== w.seat ? { ...nothing(c), acts: [ride(who, w.seat, f.id)] } : nothing(c);
+  }
+  const thinks = (days: Int): Out => ({ ...nothing(c), dues: [due('claim.think', now + days * DAY, json({ of: w.id, after: null, also: [who] }))] });
+  if (own?.claims === w.id) return f.kind === 'ruler.named' && here !== null && here !== own.seat ? { ...nothing(c), acts: [ride(who, own.seat, f.id)], dues: [turnNow(now + DAY, own.id)] } : nothing(c);
   if (own && isBeaten(c, own)) return returns(c, own, w) ? thinks(5) : nothing(c);
   // Whoever knew it within two days is asked with all the others.
   if (f.kind !== 'ruler.named' || now <= f.at + 2 * DAY || now > f.at + YEAR || !isGrown(c, who)) return nothing(c);
@@ -131,10 +138,14 @@ export function settle(x: { of: PowerId; as: PowerId; since: Minute; places?: Pl
     me.head = null;
   }
   if (land.length === 0) return nothing(c);
-  if (!x.as.startsWith('w:claim-') || waits<{ of: PowerId }>(c, 'heir.year').some((y) => y.of === me.id)) return nothing(c);
-  // A realm like any other now. Those who came over sit at its table.
-  me.council = [...new Set(land.flatMap((p) => (p.holder && p.holder !== me.head ? [p.holder] : [])))].slice(0, 5);
-  return { ...nothing(c), dues: [due('heir.year', now + DAY, { of: me.id })] };
+  return { ...nothing(c), dues: asRealm(c, me) };
+}
+/** A realm like any other from now on: whoever came over sits at its table, and once a year its ruler looks round. */
+export function asRealm(c: C, w: Power): Due[] {
+  const land = realm(c, w);
+  if (!w.id.startsWith('w:claim-') || w.claims || land.length === 0 || waits<{ of: PowerId }>(c, 'heir.year').some((y) => y.of === w.id)) return [];
+  if (w.council.length === 0) w.council = [...new Set(land.flatMap((p) => (p.holder && p.holder !== w.head ? [p.holder] : [])))].slice(0, 5);
+  return [due('heir.year', c.s.slices.time.now + DAY, { of: w.id })];
 }
 
 // ------------------------------------------------------------------ those who have lost everything
@@ -151,16 +162,18 @@ export function lost(c: C, who: PersonId): PowerId[] {
 export function beaten(f: Fact, c: C): Out {
   const x = turned(f), w = x?.from ? c.mine.powers[x.from] : null, at = f.where, out = nothing(c), to = x?.to ? c.mine.powers[x.to] : null;
   if (!x || !at) return out;
-  if (to) sits(c, to, at);
+  if (to) { sits(c, to, at); if (to.head) out.dues.push(...asRealm(c, to)); }
   // Whoever was a guest there does not wait for the new master.
-  for (const g of Object.values(c.mine.powers)) if (g.seat === at && g.id !== x.from && g.id !== x.to && g.head !== c.s.slices.court.leader && isBeaten(c, g)) out.dues.push(...flight(c, g, f.id).dues);
+  for (const g of Object.values(c.mine.powers)) if (g.seat === at && g.id !== x.from && g.id !== x.to && g.head !== c.s.slices.court.leader && isBeaten(c, g)) out.dues.push(...flees(c, g, f).dues);
   if (!w) return out;
   if (realm(c, w).length > 0) { sits(c, w, at); return out; }
   if (!w.head || w.head === c.s.slices.court.leader || w.claims) return out;
   // Whoever gave over their last place themselves holds it from the other one now, and heads nothing any more.
   if (x.to && f.by === w.head && c.s.slices.land.places[at]?.holder === w.head) { w.head = null; return out; }
-  return { ...out, dues: [...out.dues, ...flight(c, w, f.id).dues] };
+  return { ...out, dues: [...out.dues, ...flees(c, w, f).dues] };
 }
+/** Whoever was away rides when they hear of it, and at the latest when the whole country talks of it. */
+const flees = (c: C, w: Power, f: Fact): Out => flight(c, w, f.id, knows(c, w.head!, f) ? 1 : NUMBERS.commonDays);
 /** The seat of a power with land lies in that land: where it was, or else in the nearest place to there. */
 function sits(c: C, w: Power, from: PlaceId): void {
   const land = realm(c, w);
@@ -168,14 +181,16 @@ function sits(c: C, w: Power, from: PlaceId): void {
   const near = land.map((p) => ({ p, n: days(c, from, p.id) })).sort((a, b) => a.n - b.n || (a.p.id < b.p.id ? -1 : 1))[0]?.p;
   if (near) w.seat = near.id;
 }
-export const flight = (c: C, w: Power, cause: FactId | null): Out => ({ ...nothing(c), dues: [due('claim.flee', c.s.slices.time.now + DAY, json({ who: w.id, asked: [], cause } satisfies Flight))] });
-interface Flight { who: PowerId; asked: PowerId[]; cause: FactId | null }
+export const flight = (c: C, w: Power, cause: FactId | null, days: Int = 1): Out => ({ ...nothing(c), dues: [due('claim.flee', c.s.slices.time.now + days * DAY, json({ who: w.id, asked: [], cause, since: c.s.slices.time.now } satisfies Flight))] });
+/** Only the newest flight of a power counts. */
+interface Flight { who: PowerId; asked: PowerId[]; cause: FactId | null; since: Minute }
 /** Three courts at most. They ride there and ask to stay, and if nobody has them within a month, they ride on. */
 export function flee(x: Flight, c: C): Out {
-  const w = c.mine.powers[x.who], me = w?.head, last = x.asked.at(-1);
+  const w = c.mine.powers[x.who], me = w?.head;
+  if (waits<Flight>(c, 'claim.flee').some((y) => y.who === x.who && y.since >= x.since)) return nothing(c);
   // Whoever is a prisoner rides when they are let go.
   if (me && c.s.slices.war.taken[me]) return { ...nothing(c), dues: [due('claim.flee', c.s.slices.time.now + 10 * DAY, json(x))] };
-  if (!w || !me || w.claims || !alive(c, me) || realm(c, w).length > 0 || (last && w.seat === c.mine.powers[last]?.seat) || x.asked.length >= 3) return nothing(c);
+  if (!w || !me || w.claims || !alive(c, me) || realm(c, w).length > 0 || isGuest(c, w) || x.asked.length >= 3) return nothing(c);
   const victors = lost(c, me);
   const host = Object.values(c.mine.powers).filter((p) => p.head && p.id !== w.id && !x.asked.includes(p.id) && !victors.includes(p.id) && alive(c, p.head) && realm(c, p).length > 0)
     .map((p) => ({ p, n: c.ask.mind.contact(me, p.head!, c.s) + (house(c, me).includes(p.head!) ? 6 : 0) - Math.floor(days(c, w.seat, p.seat) / 3) })).sort((a, b) => b.n - a.n || (a.p.id < b.p.id ? -1 : 1))[0]?.p;

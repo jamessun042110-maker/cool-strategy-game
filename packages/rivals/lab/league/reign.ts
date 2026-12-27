@@ -10,16 +10,19 @@ import type { Act, Fact, FactKind, Int, PowerId, State } from '@holds/contracts'
 import { DAY, nothing, sentence, due, join, type C, type Half, type Out } from '../../src/half.ts';
 import { rulers } from '../../src/index.ts';
 import { league } from '../../src/league/index.ts';
-import { convene } from '../../src/league/convene.ts';
+import { convene, whom } from '../../src/league/convene.ts';
 import { bound } from '../../src/league/pacts.ts';
 import { rated, threats } from '../../src/league/threat.ts';
 import { days } from '../../src/league/words.ts';
 import { plan } from '../../src/plan/index.ts';
-import { choosing, turns } from '../../test/league/country.ts';
+import { choosing, sending, turns } from '../../test/league/country.ts';
 import { court } from '../../test/league/court.ts';
+import { country as large, posts } from '../../test/country.ts';
 
 const arg = (name: string, other: string): string => process.argv.find((x) => x.startsWith(`--${name}=`))?.split('=')[1] ?? other;
 const [from, to] = arg('seeds', '1-4').split('-').map(Number) as [Int, Int], YEARS = Number(arg('years', '20')), TAKES = Number(arg('takes', '60'));
+/** `--real`: the rulers of `src/plan`, in their country of 48 places. */
+const REAL = process.argv.includes('--real'), LARGE = REAL || process.argv.includes('--large');
 const seen = { asked: 0, yes: 0, turns: 0, threat: 0, sizes: new Map<Int, Int>() };
 
 const all = { leagues: [] as Int[], how: [] as string[], named: 0, contested: 0, holders: new Map<string, Int>(), split: [] as [Int, boolean][] };
@@ -51,8 +54,23 @@ const simple: Half = {
   },
 };
 
+/** The real rulers, with a count of how often one who sits down to think is afraid of somebody, and how many there are to call. */
+const watched: Half = {
+  ...plan,
+  due(d, c): Out {
+    const x = d.data as string | { who?: string }, w = d.what.startsWith('turn') ? c.mine.powers[(typeof x === 'string' ? x : x.who) as PowerId] : null, v = w?.head && w.id !== 'w:you' ? c.view(w.head) : null;
+    if (w && v && v.places.some((p) => p.whose.value === w.id)) {
+      const all = rated(c, w, v), afraid = threats(c, w, v);
+      seen.turns++;
+      if (all[0]) seen.sizes.set(all[0].size, (seen.sizes.get(all[0].size) ?? 0) + 1);
+      if (afraid[0]) { seen.threat++; const n = whom(c, w, afraid[0].of, v).length; seen.asked += n > 0 ? 1 : 0; }
+    }
+    return plan.due!(d, c);
+  },
+};
+
 function reign(seed: Int): State {
-  const k = whole(content, PARTS.filter((p) => p !== 'mind'), { instead: { rivals: rulers({ plan: simple, league }), land: choosing, court } });
+  const k = whole(content, PARTS.filter((p) => p !== 'mind'), { instead: { rivals: rulers({ plan: REAL ? watched : simple, league }), land: LARGE ? sending(large) : choosing, court: LARGE ? posts : court } });
   let s = k.begin(seed, { first: false, lastNight: [], rivals: 0 });
   let n = seed * 7919;
   const roll = (m: Int): Int => { n = (n * 1103515245 + 12345) % 2147483648; return Math.floor(n / 65536) % m; };
@@ -68,7 +86,7 @@ function reign(seed: Int): State {
       s = k.play(s, { by: 'p:you', verb: 'wait', to: [], venue: f.venue, at: f.at, before: [], about: null, say: null, give: [], want: [], until: day * DAY } as Act).state;
     }
     for (const f of Object.values(s.facts)) {
-      keep(seed, f);
+      keep(seed, f, s.slices.rivals.powers);
       if (f.kind !== 'ruler.named' || f.at <= (day - 30) * DAY) continue;
       const w = s.slices.rivals.powers[f.data.of], n = Object.values(s.slices.land.places).filter((p) => p.answersTo === f.data.of && p.holder !== w?.head).length;
       all.holders.set(f.id, n);
@@ -78,8 +96,8 @@ function reign(seed: Int): State {
 }
 const kept = new Map<string, Fact>();
 /** Letters that call for a league, their answers, and what came of them. */
-const keep = (seed: Int, f: Fact): void => {
-  if ((f.kind === 'asked' || f.kind === 'answered') && !(f.act?.verb === 'offer' && f.act.about?.startsWith('w:'))) return;
+const keep = (seed: Int, f: Fact, powers: State['slices']['rivals']['powers']): void => {
+  if ((f.kind === 'asked' || f.kind === 'answered') && !(f.act?.verb === 'offer' && f.act.about?.startsWith('w:') && powers[f.act.about as PowerId]?.head !== f.act.to[0])) return;
   if (['league.made', 'league.ended', 'ruler.named', 'claim.made', 'person.died', 'asked', 'answered'].includes(f.kind)) kept.set(`${seed} ${f.id}`, f);
 };
 
@@ -103,4 +121,4 @@ for (let seed = from; seed <= to; seed++) {
   const mine = s.slices.time.queue.filter((q) => 'due' in q.what && /^(league|heir|claim)\./.test(q.what.due.what)).length;
   console.log(`${seed}: leagues ${made.length} (${count(ended.map((f) => f.data.how))}), offers ${offers.length} (${count(yes.map((f) => f.data.does))}), named ${named.length}, contested ${contested}, claims ${claims.length}, powers ${powers.length}, with land ${powers.filter((p) => land(p.id) > 0).length}, dues ${mine}, ${Math.round(performance.now() - began)} ms${bad.length > 0 ? `\n   WRONG: ${bad.join('; ')}` : ''}`);
 }
-console.log(`\nleagues in ${YEARS} years: ${all.leagues.join(' ')}. Ends: ${count(all.how)}\nsuccessions ${all.named}, contested ${all.contested}, by how many holders there were beside the ruler: ${[0, 1, 2, 3, 4, 5, 6].map((n) => `${n}: ${all.split.filter(([m, x]) => m === n && x).length}/${all.split.filter(([m]) => m === n).length}`).join(', ')}\nturns ${seen.turns}, with a threat ${seen.threat}. Largest rating: ${[...seen.sizes].sort((a, b) => a[0] - b[0]).map(([x, n]) => `${x}:${n}`).join(' ')}`);
+console.log(`\nleagues in ${YEARS} years: ${all.leagues.join(' ')}. Ends: ${count(all.how)}\nsuccessions ${all.named}, contested ${all.contested}, by how many holders there were beside the ruler: ${[0, 1, 2, 3, 4, 5, 6].map((n) => `${n}: ${all.split.filter(([m, x]) => m === n && x).length}/${all.split.filter(([m]) => m === n).length}`).join(', ')}\nturns ${seen.turns}, with a threat ${seen.threat}, with somebody to call ${seen.asked}. Largest rating: ${[...seen.sizes].sort((a, b) => a[0] - b[0]).map(([x, n]) => `${x}:${n}`).join(' ')}`);
