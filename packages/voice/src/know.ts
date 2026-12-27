@@ -32,7 +32,8 @@ export interface Knows {
 
 export function knows(lines: Lines, ask: () => Services): Knows {
   const w = words(lines);
-  const called = (key: LineKey): string => lines.of(key)[0]?.line.text ?? key;
+  /** A name is a key, or in a state made by hand the name itself. A key without words is no name: then it is "a town", and never the key. */
+  const called = (key: LineKey): string | undefined => lines.of(key)[0]?.line.text ?? (/^[a-z][a-z-]*\.[a-z0-9.-]+$/.test(key) ? undefined : key);
 
   function eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>, deep = false): Eyes {
     const { court, land, rivals, war } = s.slices;
