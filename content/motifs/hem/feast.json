@@ -1,0 +1,8 @@
+{
+  "id": "hem.feast",
+  "strokes": [
+    {"path":"M-50 950C120 950 230 940 340 890C480 830 560 820 680 760C800 700 900 690 1050 685","stitch":"stem","thread":"grey","angle":-1},
+    {"path":"M330 950C520 935 760 955 1040 945","stitch":"stem","thread":"grey","angle":-1}
+  ],
+  "anchors": {"person":[430,0],"crowd-1.holds.left":[770,625],"crowd-2.stands":[940,625],"put-1.table":[855,700],"put-2.fish":[850,495],"crowd-3.stands.left":[500,755],"put-3.table":[500,830],"put-4.jug":[590,625],"put-5.pot":[405,625],"cast-1.raises":[40,875],"cast-2.gives.left":[250,875],"put-6.table":[145,950],"put-7.loaf":[150,745],"put-8.barrel":[830,945],"put-9.hen.left":[620,948]}
+}

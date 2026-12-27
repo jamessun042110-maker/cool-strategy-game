@@ -1,0 +1,15 @@
+{
+  "id": "hem.gift",
+  "strokes": [
+    {"path": "M20 912C240 904 470 922 690 908C800 902 900 914 990 906", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [560, 0],
+    "put-1.sack": [135, 690],
+    "put-2.sack": [270, 680],
+    "cast-1.gives": [425, 680],
+    "put-3.cart": [335, 900],
+    "put-4.sack": [705, 914],
+    "cast-2.carries": [855, 920]
+  }
+}

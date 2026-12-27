@@ -1,0 +1,15 @@
+[
+  {"key":"caption.building.flat","text":"SOMEBODY'S HAMMER IS STILL IN THERE.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"THE GOATS OF {place} USED TO LIE THERE.","when":{},"slots":["place"]},
+  {"key":"caption.building.flat","text":"IN {month} THE LADDER WENT BACK TO ITS OWNER.","when":{},"slots":["month"]},
+  {"key":"caption.building.flat.granary","text":"THE MICE WERE IN BEFORE THE BARLEY.","when":{},"slots":[]},
+  {"key":"caption.building.flat.stone-wall","text":"AN OLD DOORSTEP IS BUILT INTO IT.","when":{},"slots":[]},
+  {"key":"caption.building.flat.again","text":"{a} ASKED FOR THE SAME LADDER AGAIN.","when":{},"slots":["a"]},
+  {"key":"caption.building.fond","text":"{a} ATE WHAT THE CARRIERS ATE.","when":{},"slots":["a"]},
+  {"key":"caption.building.fond","text":"{a} KNEW WHICH STONE HAD BROKEN WHOSE TOE.","when":{},"slots":["a"]},
+  {"key":"caption.building.fond.stone-wall","text":"{a}'S HANDS WERE NOT FIT TO SHOW AT TABLE.","when":{},"slots":["a"]},
+  {"key":"caption.building.sour","text":"{a} THANKED THE SMITH AND NOT THE CARRIERS.","when":{},"slots":["a"]},
+  {"key":"caption.building.sour","text":"THERE HAD BEEN PLUM TREES THERE.","when":{},"slots":[]},
+  {"key":"caption.building.sour.granary","text":"{place} ASKED WHO WOULD KEEP THE KEY.","when":{},"slots":["place"]},
+  {"key":"caption.building.sour.stone-wall","text":"THE TANNER'S YARD IS ON THE OUTSIDE.","when":{},"slots":[]}
+]

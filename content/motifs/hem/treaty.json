@@ -1,0 +1,12 @@
+{
+  "id": "hem.treaty",
+  "strokes": [
+    {"path": "M30 915C260 903 480 925 700 911C800 905 900 919 970 913", "stitch": "stem", "thread": "leaf", "angle": -1}
+  ],
+  "anchors": {
+    "put-1.spears": [405, 890],
+    "cast-3.stands.left": [935, 880],
+    "cast-1.gives": [195, 920],
+    "cast-2.gives.left": [615, 920]
+  }
+}
