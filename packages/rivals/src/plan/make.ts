@@ -1,7 +1,7 @@
 /** The thirteen things a ruler can plan, and what each takes. Whether a plan is worth it is asked elsewhere: here it only has to be possible, as this ruler sees things. */
 import type { Aim, BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
 import { base, byId, DAY, goal, MONTH, sentence, YEAR, type C } from '../half.ts';
-import { grip, might, type Idea, type Known } from './know.ts';
+import { grip, might, tryOf, type Idea, type Known } from './know.ts';
 
 export const KINDS = ['take', 'raid', 'shut', 'win', 'open', 'marry', 'shelter', 'need', 'league', 'peace', 'mend', 'holder', 'wait'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -60,7 +60,7 @@ function atTheCut(now: Minute, days: Int): boolean {
   return day < 210 && day + days > 180;
 }
 /** Whether they have tried just this lately. Nobody asks the same again as long as the answer is still in the air. */
-const tried = (k: Known, aim: Sentence['aim'], about: Ref, days: Int): boolean => (k.tried.get(`${aim} ${about}`) ?? -9 * YEAR) > k.now - days * DAY;
+const tried = (k: Known, aim: Sentence['aim'], about: Ref, days: Int): boolean => (k.tried.get(tryOf(aim, about)) ?? -9 * YEAR) > k.now - days * DAY;
 
 type Draft = Pick<Plan, 'say'> & Partial<Plan>;
 interface At {
@@ -179,7 +179,7 @@ export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {
   if (i.days === null || (LETTER[kind] && !k.says('offer', LETTER[kind]))) return [];
   const mine = i.whose === k.power.id, loose = grip(k, i, c), x: At = { i, k, c, mine, loose, yes: c.tune(loose <= 0 ? 'rivals.odds.loose' : 'rivals.odds.firm'), hungry: i.short !== null && i.short > k.now - 8 * MONTH, guard: atHome(k), has: (s) => k.v.stocks[s]?.value ?? 0 };
   // What has come to nothing before is less likely to come off now.
-  const wiser = (p: Plan): Plan => ({ ...p, odds: Math.floor(p.odds / (1 + (k.often.get(`${p.say.aim} ${p.say.about}`) ?? 0))) });
+  const wiser = (p: Plan): Plan => ({ ...p, odds: Math.floor(p.odds / (1 + (k.often.get(tryOf(p.say.aim, p.say.about)) ?? 0))) });
   return MAKE[kind](x).flatMap((d) => {
     const carrier = d && (d.carrier ?? carrierOf(d.say, k, c));
     return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [wiser({ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier })] : [];

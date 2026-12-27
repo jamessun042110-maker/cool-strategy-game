@@ -96,6 +96,8 @@ function together(a: PersonId | null, b: PersonId | null, whose: (at: PlaceId) =
   return x !== null && x === of(b);
 }
 
+/** Under what a ruler remembers what they have tried. */
+export const tryOf = (aim: Aim, about: Ref | null): string => [aim, about].join(' ');
 const sayOf = (g: Goal): string => `${g.not ? 'not ' : ''}${g.that}|${g.who}|${g.what ?? ''}|${g.n ?? ''}`;
 /** What a piece of news says. Two people who say the same thing in two talks make two facts with one key. */
 const HOLDS: ReadonlySet<string> = new Set(['holds', 'gets', 'loses']);

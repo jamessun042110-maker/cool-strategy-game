@@ -7,7 +7,7 @@ import { waits } from '../league/house.ts';
 import { knows, lately } from '../league/words.ts';
 import { asked, callOf, consent, GOES, legal, letterOf, liking, orderOf, showOf } from './council.ts';
 import { tryOut, ways } from './forward.ts';
-import { daysTo, look, table, type Known } from './know.ts';
+import { daysTo, look, table, tryOf, type Known } from './know.ts';
 import { ABROAD, atHome, carrierOf, KINDS, LETTER, plans, same, type Kind, type Plan } from './make.ts';
 import { best, search } from './search.ts';
 
@@ -182,7 +182,7 @@ function home(w: Power, k: Known, c: C): Out {
     const band = bands[t.id as `b:${string}`], i = t.at ? k.of(t.at) : undefined;
     if (!band || band.of !== w.id || band.from !== null || band.captain === k.head || !i || i.id === w.seat || (i.whose === w.id && i.ties.filter((x) => x.kind !== 'force').length <= i.burdens)) continue;
     const say = sentence({ aim: 'come-back', about: w.seat, at: w.seat, means: { stock: {}, bands: [band.id], people: [] } });
-    const told = k.tried.has(`come-back ${w.seat}`) && k.tried.get(`come-back ${w.seat}`)! > k.now - 60 * DAY, order = told ? null : legal(k.v, { by: k.head, verb: 'order', to: [band.captain], venue: 'letter', at: w.seat, before: [], about: w.seat, say, give: [], want: [], until: null, cause: i.rests });
+    const told = (k.tried.get(tryOf('come-back', w.seat)) ?? -YEAR) > k.now - 60 * DAY, order = told ? null : legal(k.v, { by: k.head, verb: 'order', to: [band.captain], venue: 'letter', at: w.seat, before: [], about: w.seat, say, give: [], want: [], until: null, cause: i.rests });
     // Without words for a letter to them, or without a rider, the captain does it unasked, and so does whoever has named a price for it and been left without an answer.
     if (order) out.acts.push(order); else if (idles(band.captain, c) === i.id) out.acts.push({ ...ride(band.captain, w.seat, null), about: w.seat, say });
   }

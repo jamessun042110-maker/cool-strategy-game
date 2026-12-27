@@ -1,7 +1,7 @@
 /** Which of all the things a ruler could do deserve a second thought. The best six are tried forward. */
 import type { Int, PlaceId, PowerId } from '@holds/contracts';
 import { DAY, YEAR, type C } from '../half.ts';
-import { grip, type Idea, type Known } from './know.ts';
+import { grip, tryOf, type Idea, type Known } from './know.ts';
 import { ABROAD, KINDS, plans, type Kind, type Plan } from './make.ts';
 import { names, so, wishes, type Dream, type Wish } from './want.ts';
 
@@ -28,7 +28,7 @@ function glance(p: Plan, i: Idea, wants: readonly Wish[], k: Known, c: C): Int {
   if (p.kind === 'shut' || p.kind === 'shelter') n += 8 * Math.min(3, p.hits.filter((at) => { const x = k.of(at); return x && grip(k, x, c) <= 1; }).length);
   if (p.kind !== 'wait' && p.kind !== 'mend' && grip(k, i, c) <= 0) n += 24;
   // Nobody looks at the same place again soon, and old news makes curious.
-  if (p.kind === 'wait') n += Math.floor(Math.min(YEAR, k.now - i.asOf) / (45 * DAY)) - Math.floor(Math.max(0, YEAR + (k.tried.get(`find-out ${p.at}`) ?? -9 * YEAR) - k.now) / (9 * DAY));
+  if (p.kind === 'wait') n += Math.floor(Math.min(YEAR, k.now - i.asOf) / (45 * DAY)) - Math.floor(Math.max(0, YEAR + (k.tried.get(tryOf('find-out', p.at)) ?? -9 * YEAR) - k.now) / (9 * DAY));
   return n + keeps(p, k, c) - price(p);
 }
 /** To do what they have given others their word on. */
