@@ -32,7 +32,7 @@ export const view = {
     ...cellar.vows,
     {
       vow: {
-        id: 'v:barn', kind: 'promise', by: 'p:you', to: ['p:ulpet'], heard: ['p:nessit'], due: null, state: 'open',
+        id: 'v:barn', kind: 'promise', by: 'p:you', to: ['p:ulpet'], heard: ['p:nessit'], due: null,
         words: {
           by: 'p:nessit', verb: 'promise', to: ['p:ulpet'], venue: 'table', at: 'l:eel-weir/barn', before: [], about: 'l:eel-weir/barn', say: null,
           give: [{ that: 'gets', who: 'p:ulpet', what: 's:grain', n: 4 }], want: [], until: null,
