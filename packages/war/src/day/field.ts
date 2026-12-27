@@ -79,11 +79,15 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
     return fresh;
   }
   const known = betweenOf(old)!.bands[side], there = betweenOf(fresh)!.bands[side], came = there.filter((id) => !known.includes(id)), count = (ids: BandId[]): Int => ids.reduce((n, id) => n + (c.mine.bands[id]?.men ?? 0), 0);
+  const ours = (f: Fought) => f.standards.filter((x) => sideOf(f, betweenOf(f)!.leads, x.who) === side), guests = ours(fresh).filter((x) => !old.standards.some((y) => y.who === x.who)).map((x) => ({ who: x.who, part: 'reserve' as Part }));
   for (const part of PARTS) {
     const p = mine[part], left = p.bands.filter((id) => !there.includes(id)), late = part === 'reserve' ? came : [];
     p.bands = [...p.bands.filter((id) => !left.includes(id)), ...late];
     p.men = Math.max(0, p.men - count(left)) + count(late);
     if (p.captain && !here.includes(p.captain)) p.captain = null;
+    // Whoever rules somewhere and has come in the night has the word for those he stands with.
+    const guest = part === 'reserve' ? guests[0]?.who : undefined;
+    if (guest) p.captain = guest;
     p.captain ??= late.map((id) => c.mine.bands[id]!.captain).find((x) => here.includes(x)) ?? null;
     p.state = p.men > 0 ? 'line' : 'spent';
     if (p.nerve === 0 && p.men > 0) p.nerve = Math.min(...late.map((id) => PARTS.find((q) => now[q].bands.includes(id))).map((q) => (q ? now[q].nerve : 3)));
@@ -91,8 +95,8 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
     // What somebody has dug in the night, or chosen by daylight, stays theirs.
     if (!betweenOf(old)!.walked && betweenOf(old)!.dug === null) p.ground = now[part].ground;
   }
-  const own = old.standards.filter((x) => sideOf(old, betweenOf(old)!.leads, x.who) === side), theirs = fresh.standards.filter((x) => sideOf(fresh, betweenOf(fresh)!.leads, x.who) !== side);
-  return { ...fresh, parts: side === 0 ? [mine, fresh.parts[1]] : [fresh.parts[0], mine], standards: [...own, ...theirs] };
+  const theirs = fresh.standards.filter((x) => sideOf(fresh, betweenOf(fresh)!.leads, x.who) !== side);
+  return { ...fresh, parts: side === 0 ? [mine, fresh.parts[1]] : [fresh.parts[0], mine], standards: [...ours(old), ...guests, ...theirs] };
 }
 /** One of the two has left in the night, or nobody was there. */
 function gone(m: Meets, hosts: [Host, Host], c: C): Out {

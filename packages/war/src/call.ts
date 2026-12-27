@@ -1,5 +1,5 @@
 /** A call, from both ends. It goes out with riders, whoever it reaches decides in that minute, and what they answer is not always what they do. War.md, section 3. */
-import type { Act, BandId, Call, Fact, FactId, FactOf, Form, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
+import type { Act, Band, BandId, Call, Fact, FactId, FactOf, Form, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
 import {
   act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, say, type S, seatOf, standsAt, under, YEAR,
 } from './world.ts';
@@ -133,7 +133,7 @@ export function can(who: PersonId, c: C): Form[] {
   const theirs: Ref[] = places.filter((p) => p.answersTo !== own.id).map((p) => p.id), rulers = Object.values(c.s.slices.rivals.powers).filter((w) => w.id !== own.id && w.head).sort(byId).map((w) => w.id);
   return [
     ...make(to, { about: theirs, aims: ['take', 'raid', 'hold'] }), ...make(to, { about: rulers, aims: ['take'] }), ...make(to, { about: mine.map((p) => p.id), aims: ['hold'] }),
-    ...leaguesOf(who, c).flatMap((l) => make(l.members, { about: l.place ? [l.place] : places.filter((p) => p.answersTo === l.against).map((p) => p.id), aims: [l.aim] })),
+    ...leaguesOf(who, c).flatMap((l) => make([...new Set([...to, ...l.members])], { about: l.place ? [l.place] : places.filter((p) => p.answersTo === l.against).map((p) => p.id), aims: [l.aim] })),
   ];
 }
 interface League { against: PowerId; members: PersonId[]; aim: 'take' | 'hold'; place: PlaceId | null }
@@ -159,6 +159,18 @@ export function friendsOf(power: PowerId, c: C): PowerId[] {
     if (f && f.at > c.s.slices.time.now - 120 * DAY && head && [x.by, ...came].includes(head)) for (const p of [x.by, ...came]) { const w = powerOf(p, c.s); if (w) found.add(w.id); }
   }
   return [...found];
+}
+/** The last call of a power's head, if it was for this and not long ago. */
+function callFor(of: PowerId, goal: Ref, c: C): { x: Call; f: FactOf<'war.called'> } | null {
+  const head = c.s.slices.rivals.powers[of]?.head, x = c.mine.calls.find((y) => y.by === head), f = x && callOf(x, c), about = f?.act!.about;
+  return x && f && f.at > c.s.slices.time.now - 120 * DAY && about && (about === goal || placeAt(goal as PlaceId, c.s)?.answersTo === about) ? { x, f } : null;
+}
+/** Who called them out, on either side. Whoever turns the corner of a lost day wants to read it. */
+export const callsFor = (sides: readonly PowerId[], goal: PlaceId, c: C): FactId[] => sides.flatMap((w) => callFor(w, goal, c)?.f.id ?? []);
+/** Those who have come to a call for this under their own captains and stand here. They go along when the host goes, and nobody has to name them. */
+export function comers(of: PowerId, goal: Ref, at: PlaceId, c: C): Band[] {
+  const x = callFor(of, goal, c)?.x, came = Object.keys(x?.answers ?? {}).filter((p) => x!.answers[p as PersonId] === 'full' || x!.answers[p as PersonId] === 'short').flatMap((p) => powerOf(p as PersonId, c.s)?.id ?? []);
+  return bandsOf(c, (b) => b.of !== of && came.includes(b.of) && standsAt(b) === base(at));
 }
 /** What a ruler expects: a third of the hands of every place that has somebody to lead them, and less from whoever did not come the last time. */
 export function wouldCome(power: PowerId, s: S): { who: PersonId; men: Int }[] {

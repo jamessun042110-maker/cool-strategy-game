@@ -1,5 +1,6 @@
 /** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
 import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Form, Json, PersonId, PlaceId } from '@holds/contracts';
+import { comers } from './call.ts';
 import { feeds } from './food.ts';
 import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, under, withYou } from './world.ts';
 
@@ -20,7 +21,13 @@ export function setOut(f: FactOf<'set-out'>, c: C): Out {
     if (body && typeof body !== 'string') b.at = { ...body, road: [...body.road] };
     out.facts.push(moves('band.left', b, by, f.where, f, c));
   }
-  for (const [who, bands] of others) out.acts.push(act({ by: who, verb: 'go', venue: 'road', at: a.at, about: a.say?.about ?? a.about, cause: [f.id], say: say({ aim: 'escort', about: a.say?.about ?? a.about, at: base(a.at), by: a.say?.by ?? null, means: { stock: {}, bands, people: [] } }) }));
+  const own = under(by, c.s), start = f.where && base(f.where);
+  if (own && start && a.say?.aim === 'take' && a.say.means.bands.length > 0) for (const b of comers(own, a.say.about ?? a.at, start, c)) if (b.captain !== leaderOf(c.s) && walks(b, by, c)) others.set(b.captain, [...(others.get(b.captain) ?? []), b.id]);
+  for (const [who, bands] of others) {
+    const goes = act({ by: who, verb: 'go', venue: 'road', at: a.at, about: a.say?.about ?? a.about, cause: [f.id], say: say({ aim: 'escort', about: a.say?.about ?? a.about, by: a.say?.by ?? null, means: { stock: {}, bands, people: [] } }) }), busy = c.s.slices.time.bodies[who]?.doing;
+    // Whoever has only just come catches up as soon as his men are settled.
+    if (busy && powerOf(who, c.s)) out.dues.push(due('leaves', busy.ends, bands[0]!, goes)); else out.acts.push(goes);
+  }
   return out;
 }
 const moves = (kind: 'band.left' | 'band.arrived', b: Band, by: PersonId, where: PlaceId | null, f: Fact, c: C): Made => ({ ...here(c.s, where, by, [f.id], { seenBy: f.seenBy }), kind, data: { band: b.id, of: b.of, men: b.men } });
@@ -64,7 +71,7 @@ export function leads(who: PersonId, c: C): Form[] {
   if (!own || !at || who === leaderOf(c.s)) return [];
   const bands = bandsOf(c, (b) => (b.captain === who || b.of === own.id) && standsAt(b) === at).map((b) => b.id);
   return bands.length === 0 ? [] : Object.values(c.s.slices.land.places).filter((p) => p.id !== at).sort(byId)
-    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'come-back'], parts: ['aim', 'about', 'means'], means: { stock: {}, bands, people: [] } }));
+    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'escort', 'come-back'], parts: ['aim', 'about', 'by', 'means'], means: { stock: {}, bands, people: [] } }));
 }
 /** Where a band belongs: where its men come from, or else the seat, or else the nearest place that is still theirs. */
 export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | null {

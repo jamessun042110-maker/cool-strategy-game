@@ -1,6 +1,6 @@
 /** War as the kernel sees it: who answers which act, and what follows from what happens elsewhere. */
 import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
-import { call, called, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
+import { call, called, callsFor, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
 import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { crosses, strangers } from './near.ts';
 import { boards, can as canFree, deal, gives, month, overWith, rescues } from './held.ts';
@@ -39,7 +39,7 @@ function begin(c: C): Out & { cast: Casting[] } {
 function attack(a: Act, c: C, how: Meets['how']): Out {
   const place = placeAt(a.at, c.s), ours = bandsIn(a, c), of = ours[0]?.of ?? under(a.by, c.s);
   // It follows from their coming, whoever sent them.
-  const cause = coming(a, c);
+  const cause = [...coming(a, c), ...(place && of ? callsFor([of, place.answersTo ?? NOBODY], place.id, c) : [])];
   if (!place || !of || ours.length === 0) return done(a, c);
   if (a.say?.aim === 'burn' && placeOf(a.by, c.s) === place.id && place.answersTo === of) return { ...done(a, c), facts: [burns(place.id, a.by, a, c, cause), order(a, c, 'burn', [0])] };
   if (place.answersTo === of) return siegeAt(place.id, c) && a.say?.aim === 'take' ? sallies(a, of, cause, c) : done(a, c);

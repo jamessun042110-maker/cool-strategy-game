@@ -93,6 +93,11 @@ export function* lately<K extends FactKind>(s: S, about: PersonId | PlaceId | Po
     if ((kinds as FactKind[]).includes(f.kind)) yield f as Extract<Fact, { kind: K }>;
   }
 }
-/** A sentence has been carried out, or it was not possible and here is why. */
+/** A sentence has been carried out, or it was not possible and here is why. It always names what it answers, or nobody would bring word of it to whoever gave the order. */
 export const order = (a: Act, c: C, aim: NonNullable<Act['say']>['aim'], cause: Made['cause'], because?: Because): Made =>
-  ({ ...here(c.s, placeOf(a.by, c.s) ?? a.at, a.by, cause, { act: a, seenBy: [a.by] }), kind: because ? 'order.bent' : 'order.done', data: { aim }, ...(because ? { because } : {}) });
+  ({ ...here(c.s, placeOf(a.by, c.s) ?? a.at, a.by, [...new Set([...cause, ...(a.cause ?? [])])], { act: a, seenBy: [a.by] }), kind: because ? 'order.bent' : 'order.done', data: { aim }, ...(because ? { because } : {}) });
+/** Whether they set out for this against what they had been told. They have said so when they left, and an order is answered once. */
+export function strayed(a: Act, c: C): boolean {
+  for (const f of lately(c.s, a.by, c.s.slices.time.now - 60 * DAY, 'order.bent')) if (f.by === a.by && f.act?.at === a.at && f.act.say?.aim === a.say?.aim && f.data.aim !== a.say?.aim && f.cause.some((x) => a.cause?.includes(x))) return true;
+  return false;
+}
