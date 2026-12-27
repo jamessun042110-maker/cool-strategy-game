@@ -1,21 +1,20 @@
 /** The sentence builder. It draws itself from one form and gives one act. No verb has code of its own. */
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import type { Aim, Form, Goal, PersonId, PhrasePart, Phrased, PlaceId, Ref, Stock, View } from '@holds/contracts';
+import type { Aim, Form, Gap, Goal, PersonId, PhrasePart, Phrased, PlaceId, Ref, Sentence, Stock, View } from '@holds/contracts';
 import {
-  PIECES, TELL_ME, begin, byWhens, clear, explained, findForm, isOpen, keyOf, lacks, mayStayOpen, mend, notsFor, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, type Piece,
+  TELL_ME, aimsFor, begin, byWhens, clear, explained, findForm, isOpen, isTold, keyOf, leftTo, mattersFor, mayStayOpen, mend, needs, notsFor, offers, price as priceOf, rideOf, same, sameGoal, toAct, toggleGoal, unsaid, type Piece,
 } from '../game/draft.ts';
 import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, takesPointing, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
-import { aimOf, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
-import { COMMITS, GUESS, PRESS_AGAIN, PRICE, REPLY, SAY, SEND_IT, cap, leftOpen, makesDearer, pieceOf, price, when } from '../words.ts';
-import { isFixed, reads } from '../read.ts';
+import { aimOf, face, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
+import { COMMITS, GUESS, PRICE, REPLY, SAY, SEND_IT, WHOM, cap, leftWords, makesDearer, pieceOf, price, when } from '../words.ts';
+import { isFixed, reads, wholeOf } from '../read.ts';
 import { Said, after, sayer, stockWords } from './bits.tsx';
+import { dyeOf } from './Hands.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
 const GUESSED = new Set(['promise', 'swear', 'threaten', 'refuse', 'judge', 'appoint', 'dismiss', 'share', 'yield']);
-/** These are sentences of their own and follow the first. */
-const SENTENCES: readonly Piece[] = ['doNot', 'ifThen', 'tellMe', 'why'];
 const BRIEFING: readonly Piece[] = ['doNot', 'ifThen', 'why'];
 
 export function SentenceLeaf({ leaf }: { leaf: Extract<Leaf, { kind: 'sentence' }> }) {
@@ -31,7 +30,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   const start = useMemo(() => mend(v, form, stored ? { ...stored, ...leaf.with } : begin(form, leaf.with ?? {})), [v, form]);  // eslint-disable-line
   const [d, setD] = useState(start.draft), [went] = useState(start.went);
   const past = useRef<Draft[]>([]);
-  const [open, setOpen] = useState<Piece | null>(() => lacks(form, start.draft) ?? PIECES.find((p) => offers(form, p) && isOpen(start.draft, p) && (!SENTENCES.includes(p) || (form.verb === 'refuse' && p === 'why'))) ?? null);
+  const [open, setOpen] = useState<Piece | null>(() => ((form.fits?.length ?? 0) > 0 && !start.draft.aim && !start.draft.about ? null : needs(form, start.draft) ?? (form.verb === 'refuse' && offers(form, 'why') && isOpen(start.draft, 'why') ? 'why' : null)));
   const lines = useId(), text = useRef<HTMLDivElement>(null), list = useRef<HTMLDivElement>(null);
   const focusList = useRef(false);
 
@@ -46,7 +45,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   const pick = (p: Piece, next: Draft, stay = false) => {
     change(next);
     if (stay) return;
-    const must = lacks(form, next);
+    const must = needs(form, next);
     setOpen(must && must !== p ? must : null);
     back(p);
   };
@@ -68,65 +67,98 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     return () => removeEventListener('keydown', on);
   });
 
-  // More than two things to choose need the list beside the sentence. One or two have room above it.
-  const broad = PIECES.filter((p) => offers(form, p) && !isFixed(form, p)).length > 2 || !!form.goals;
-  const must = lacks(form, d), cost = priceOf(form, d), full = explained(d);
+  const must = needs(form, d), cost = priceOf(form, d), full = explained(d), told = isTold(form);
   const show = v.can.find((f) => f.verb === 'show' && !f.blocked);
   const act = () => toAct(v, form, d);
   // A letter is answered with their letter in sight, and a word with the last word.
   const said = v.scene.kind === 'meeting' ? v.scene.said.filter((l) => form.venue !== 'letter' || (l.who !== null && form.to.includes(l.who))) : [], last = said[said.length - 1];
-  const who = form.to.length === 1 ? nameOf(v, form.to[0]) : d.to?.length ? names(v, d.to) : null;
-  const parts = reads(v, form, d), missing = parts.find((x) => x.piece === must)?.text.trim().replace(/[.!?]$/, '');
+  const one = d.to?.length === 1 ? d.to[0]! : form.to.length === 1 ? form.to[0]! : null, they = (one && face(v, one)?.they) || 'he', whom = WHOM[they];
+  const who = one ? nameOf(v, one) : d.to?.length ? names(v, d.to) : null;
+  // The sentence is always a whole one. Only what has to be said stands in it as a gap, and everything else that could be said stands below.
+  const parts = reads(v, form, d, (p) => p === must), missing = parts.find((x) => x.piece === must)?.text.trim().replace(/[.!?]$/, '');
+  const could = must ? { left: [], forbid: false, more: [] } : unsaid(form, d), [more, setMore] = useState(false);
   const deed = form.venue === 'letter' ? SEND_IT : COMMITS[form.verb](form.seenBy.length);
+  const others = form.seenBy.filter((p) => !(d.to ?? []).includes(p));
+  const press = (p: Piece) => (e: { detail: number }) => { focusList.current = e.detail === 0; setOpen(open === p ? null : p); };
+  const fits = told && !d.aim && !d.about ? (form.fits ?? []) : [];
 
   return (
-    <LeafSheet heading={labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} wide={!broad ? undefined : open ? 'two' : 'one'} close={null} footer={(
+    <LeafSheet heading={told && who ? SAY.heading(who) : labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} sub={told ? (others.length > 0 ? SAY.hear(names(v, others), others.length) : SAY.nobodyHears) : undefined} wide={told || form.goals ? 'one' : undefined} close={null} footer={(
       <>
         <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || must !== null || !!form.blocked} onClick={() => { const a = act(); void commit(a, leaf.draft, after(v, a)); }}>{deed}</button>
-        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(missing ? missing.charAt(0).toLowerCase() + missing.slice(1) : pieceOf(form.verb, must).open)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} />}</div>
+        <div className="price" id={lines}>{must ? <p className="must">{SAY.mustChoose(missing ? missing.charAt(0).toLowerCase() + missing.slice(1) : pieceOf(form.verb, must).open)}</p> : <Lines v={v} form={form} d={d} cost={cost} full={full} sent={sent} left={could.left.length} they={they} />}</div>
         <div className="aside">
           {show && form.verb !== 'show' && !d.shown && must === null && (
             <button type="button" className="verb" disabled={doing} onClick={() => { putDraft(leaf.draft, { ...d, shown: true }); void commit({ ...toAct(v, show, { parts: {}, to: show.to }), to: show.to, about: d.to?.[0] ?? null, say: act().say, give: act().give, want: act().want }, undefined, leaf); }}>{SAY.show}</button>
           )}
-          <button type="button" className="verb" disabled={past.current.length === 0} onClick={undo}>{SAY.undo}</button>
+          {past.current.length > 0 && <button type="button" className="verb" onClick={undo}>{SAY.undo}</button>}
           <button type="button" className="verb" onClick={closeLeaf}>{SAY.away}</button>
         </div>
       </>
     )}>
       {last && <div className="heard"><Said v={v} line={last} keep={false} /></div>}
-      <div className="saying">
-      {went.map((p) => <p key={p} className="note">{PRICE.went(pieceOf(form.verb, p).open)}</p>)}
-      {d.shown && <p className="note">{PRICE.seen}</p>}
-      <div className="sentence" ref={text}>
-        {parts.map((x, i) => {
-          const p = x.piece, next = parts[i + 1];
-          // A stop or a comma belongs to the piece before it, so that no line begins with one.
-          if (p === null) { const before = parts[i - 1]; return <span key={i}>{typeset(before?.piece && !isFixed(form, before.piece) ? x.text.replace(STOPS, '') : x.text)}</span>; }
-          if (isFixed(form, p)) return <span key={p}>{typeset(x.text)}</span>;
-          const sign = next?.piece === null ? STOPS.exec(next.text)?.[0] : undefined;
-          return (
-            <button key={p} type="button" data-piece={p} className={`piece${x.open ? ' open' : ''}${open === p ? ' now' : ''}`} aria-expanded={open === p}
-              aria-label={x.open ? leftOpen(form.verb, p) : `${pieceOf(form.verb, p).name}: ${x.text}`}
-              onClick={(e) => { focusList.current = e.detail === 0; setOpen(open === p ? null : p); }}
-              onKeyDown={(e) => { if (e.key === 'Backspace' && mayStayOpen(form, p)) { e.preventDefault(); change(clear(d, p)); } }}>
-              <span className="words">{typeset(x.text)}</span>{sign && <span aria-hidden="true">{sign}</span>}
-            </button>
-          );
-        })}
+      <div className="saying" style={dyeOf(v, one)}>
+        {went.map((p) => <p key={p} className="note">{PRICE.went(pieceOf(form.verb, p).open)}</p>)}
+        {d.shown && <p className="note">{PRICE.seen}</p>}
+        <div className="sentence" ref={text}>
+          {parts.map((x, i) => {
+            const p = x.piece, next = parts[i + 1];
+            // A stop or a comma belongs to the piece before it, so that no line begins with one.
+            if (p === null) { const before = parts[i - 1]; return <span key={i}>{typeset(before?.piece && !isFixed(form, before.piece) ? x.text.replace(STOPS, '') : x.text)}</span>; }
+            if (isFixed(form, p)) return <span key={p}>{typeset(x.text)}</span>;
+            const sign = next?.piece === null ? STOPS.exec(next.text)?.[0] : undefined;
+            return (
+              <button key={p} type="button" data-piece={p} className={`piece${x.open ? ' open' : ''}${open === p ? ' now' : ''}`} aria-expanded={open === p}
+                aria-label={x.open ? `${x.text.trim()}, ${SAY.open.toLowerCase()}` : `${x.text.trim()}, ${pieceOf(form.verb, p).name.toLowerCase()}`}
+                onClick={press(p)} onKeyDown={(e) => { if (e.key === 'Backspace' && mayStayOpen(form, p)) { e.preventDefault(); change(clear(d, p)); } }}>
+                <span className="words">{typeset(x.text)}</span>{sign && <span aria-hidden="true">{sign}</span>}
+              </button>
+            );
+          })}
+        </div>
+        {told && !must && (could.left.length > 0 || d.aim === 'decide-yourself') && who && (
+          <div className="left" role="group" aria-label={SAY.left(who)}>
+            <h3>{d.aim === 'decide-yourself' ? SAY.all(who) : SAY.left(who)}</h3>
+            {could.left.map(([p, say]) => <button key={p} type="button" data-piece={p} className={`gap-word${open === p ? ' now' : ''}`} aria-expanded={open === p} onClick={press(p)}>{leftWords(say, they)}</button>)}
+          </div>
+        )}
+        {(could.forbid || could.more.length > 0) && (
+          <div className="could">
+            {!told && could.more.length > 0 && <h3>{SAY.add}</h3>}
+            {could.forbid && <button type="button" data-piece="doNot" className="word" aria-expanded={open === 'doNot'} onClick={press('doNot')}>{SAY.forbid(whom)}</button>}
+            {told && could.more.length > 0 && !more && <button type="button" className="word" onClick={() => setMore(true)}>{SAY.more}</button>}
+            {(!told || more) && could.more.map((p) => <button key={p} type="button" data-piece={p} className="word" aria-expanded={open === p} onClick={press(p)}>{cap(pieceOf(form.verb, p).open)}</button>)}
+          </div>
+        )}
+        {GUESSED.has(form.verb) && v.now > 7 * 1440 && <Guess about={form.to[0] ?? null} />}
       </div>
-      {GUESSED.has(form.verb) && v.now > 7 * 1440 && <Guess about={form.to[0] ?? null} />}
-      </div>
-      {open && (
-        <div className="values" ref={list} role="group" aria-label={pieceOf(form.verb, open).ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
-          <h3>{pieceOf(form.verb, open).ask}</h3>
+      {fits.length > 0 && open !== 'aim' ? (
+        <div className="values fits" ref={list} role="group" aria-label={pieceOf(form.verb, 'aim').ask} onKeyDown={(e) => walk(e, () => back('aim'))}>
+          {fits.slice(0, 5).map(({ say, because }) => { const next = drafted(d, say); return <Option key={wholeOf(v, form, next)} on={false} say={wholeOf(v, form, next)} beside={`${because.who ? `${nameOf(v, because.who)}: ` : ''}${because.text}`} onPick={() => { change(next); setOpen(needs(form, next)); }} />; })}
+          <Option on={false} say={SAY.else} beside={SAY.point} onPick={() => { focusList.current = true; setOpen('aim'); }} />
+        </div>
+      ) : open && (
+        <div className={`values${SHORT_LIST.includes(open) ? ' cols' : ''}`} ref={list} role="group" aria-label={pieceOf(form.verb, open).ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
+          {(!told || !could.left.some(([p]) => p === open)) && <h3>{pieceOf(form.verb, open).ask}</h3>}
           {BRIEFING.includes(open) && !full && form.full !== null && form.full > form.costs && <p className="note">{makesDearer(v, form.full)}</p>}
           <Values v={v} form={form} d={d} p={open} pick={pick} />
-          {mayStayOpen(form, open) && !isOpen(d, open) && <p className="note">{PRESS_AGAIN}</p>}
+          {mayStayOpen(form, open) && open !== must && !(told && open === 'about' && !gapped(d)) && (
+            <Option on={isOpen(d, open)} say={told && open !== 'doNot' ? SAY.leave(whom) : SAY.out} beside={told && one ? form.leaves?.[one]?.[open as Gap]?.text : undefined} onPick={() => { change(clear(d, open)); setOpen(null); back(open); }} />
+          )}
         </div>
       )}
     </LeafSheet>
   );
 }
+/** These have many short values, and stand beside each other. */
+const SHORT_LIST: readonly Piece[] = ['aim', 'about', 'at', 'by', 'to'];
+/** Whether what it is about is a decision that may be left to them. */
+const gapped = (d: Draft): boolean => leftTo(d, (p) => p === 'about').length > 0;
+/** A whole sentence that was offered, as if every piece of it had been picked. */
+const drafted = (d: Draft, { aim, about, left: _, ...parts }: Sentence): Draft => ({
+  ...d, aim, ...(about ? { about } : {}),
+  parts: Object.fromEntries(Object.entries(parts).filter(([p, x]) => x !== null && !(p === 'means' && !Object.values(parts.means.stock).some(Boolean) && parts.means.bands.length + parts.means.people.length === 0))) as Draft['parts'],
+});
 const STOPS = /^[.,:!?]/;
 /** Whether something you can point at has a place in this piece. */
 const takes = (f: Form, p: Piece, r: Ref): boolean =>
@@ -158,8 +190,8 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
       const toggle = (id: PersonId) => (most === 1 ? pick(p, { ...d, to: [id] }) : pick(p, { ...d, to: chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-most) }, true));
       return <>{f.to.map((id) => <Option key={id} on={chosen.includes(id)} say={nameOf(v, id)} beside={f.arrives?.[id] ? `${cap(PRICE.thereOn(when(v.now, f.arrives[id]!.value)))}. ${source(v, f.arrives[id]!)}` : undefined} onPick={() => toggle(id)} />)}</>;
     }
-    case 'aim': return <>{f.aims.map((a: Aim) => <Option key={a} on={d.aim === a} say={aimOf(v, a, false)} onPick={() => again(d.aim === a, { ...d, aim: a })} />)}</>;
-    case 'about': return <>{f.about.map((r: Ref) => <Option key={r} on={d.about === r} say={phrase(v, 'about', r)} onPick={() => again(d.about === r, { ...d, about: r })} />)}</>;
+    case 'aim': return <>{aimsFor(f, d).map((a: Aim) => <Option key={a} on={d.aim === a} say={d.about ? wholeOf(v, f, { ...d, aim: a, parts: {} }) : aimOf(v, a, false)} onPick={() => again(d.aim === a, { ...d, aim: a })} />)}</>;
+    case 'about': return <>{mattersFor(f, d).map((r: Ref) => <Option key={r} on={d.about === r} say={isTold(f) && d.aim ? wholeOf(v, f, { ...d, about: r, parts: {} }) : phrase(v, 'about', r)} onPick={() => again(d.about === r, { ...d, about: r })} />)}</>;
     case 'claim': return <>{f.goals!.claim!.map((g) => <Option key={JSON.stringify(g)} on={same(d.claims, g)} say={phrase(v, 'claim', g)} beside={toldOf(v, g)} onPick={() => pick(p, { ...d, claims: g })} />)}</>;
     case 'give': case 'want': return (
       <>
@@ -239,7 +271,7 @@ function toldOf(v: View, g: Goal): string | undefined {
 }
 
 /** Only what is certain: time, what leaves you, who hears. Never how anybody will take it. */
-function Lines({ v, form: f, d, cost, full, sent }: { v: View; form: Form; d: Draft; cost: number; full: boolean; sent: readonly string[] }) {
+function Lines({ v, form: f, d, cost, full, sent, left, they }: { v: View; form: Form; d: Draft; cost: number; full: boolean; sent: readonly string[]; left: number; they: 'he' | 'she' }) {
   const ride = rideOf(v, f, sent, d), ledger = usePage((p) => p.ledger);
   const to = d.to?.[0], there = to ? f.arrives?.[to] : undefined;
   const hearers = f.seenBy.filter((p) => !(d.to ?? []).includes(p));
@@ -257,7 +289,8 @@ function Lines({ v, form: f, d, cost, full, sent }: { v: View; form: Form; d: Dr
   const said = (f.also ?? []).some((l) => l.key.startsWith('also.rider'));
   if (ride.needs && !said) out.push(ride.along ? PRICE.along : PRICE.rider(ride.back ? when(v.now, ride.back) : null, ride.left));
   const speaks = !['go', 'see', 'wait'].includes(f.verb) && f.venue !== 'letter';
-  if (speaks && f.to.length > 0) out.push(hearers.length === 0 ? PRICE.nobodyElse : PRICE.also(names(v, hearers), hearers.length));
+  if (isTold(f)) out.push(SAY.then(they, left));
+  else if (speaks && f.to.length > 0) out.push(hearers.length === 0 ? PRICE.nobodyElse : PRICE.also(names(v, hearers), hearers.length));
   if (f.verb === 'appoint' && d.about?.startsWith('j:warden')) out.push(PRICE.reign);
   return (
     <>

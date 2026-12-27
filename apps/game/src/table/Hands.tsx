@@ -3,7 +3,7 @@
  * of whoever filled them, in the thread of their clothes. What was done otherwise is sewn through. What they keep back stands under a dashed line.
  */
 import type { CSSProperties } from 'react';
-import type { Form, Line, View } from '@holds/contracts';
+import type { Form, Line, PersonId, View } from '@holds/contracts';
 import { drawn, sewn, threadUnder } from '../draw.ts';
 import { inTwoHands, speech } from '../read.ts';
 import { face, onDay, typeset } from '../say.ts';
@@ -11,8 +11,8 @@ import { HANDS } from '../words.ts';
 import { doIt } from './bits.tsx';
 
 /** Their thread, and the same darkened until it can be read on birch. */
-function dyeOf(v: View, line: Line): CSSProperties {
-  const f = line.who && face(v, line.who), thread = (f && drawn.threads(f)['cloth-a']) || sewn.palette.clay;
+export function dyeOf(v: View, who: PersonId | null): CSSProperties {
+  const f = who && face(v, who), thread = (f && drawn.threads(f)['cloth-a']) || sewn.palette.clay;
   let ink: string = thread;
   for (let n = 0; n < 24 && sewn.contrast(ink, sewn.palette.birch) < 4.6; n++) ink = sewn.shade(ink, -12);
   return { '--dye-ink': ink, '--closed': threadUnder(thread, 'closed'), '--broken': threadUnder(thread, 'broken') } as CSSProperties;
@@ -28,7 +28,7 @@ export function Hands({ v, line }: { v: View; line: Line | undefined }) {
   const unsaid = hands.some((x) => x.how === 'unsaid'), mine = speech(v, order.given).map((x): string | null | undefined => x.piece), kept = order.silent.filter((p) => !mine.includes(p));
   const say = (says: string) => (ask ? <button type="button" onClick={() => doIt(v, ask, { to: [line.who!], about: line.fact! })}>{says}</button> : says);
   return (
-    <section className="hands" aria-label={HANDS.heading(they)} style={dyeOf(v, line)}>
+    <section className="hands" aria-label={HANDS.heading(they)} style={dyeOf(v, line.who)}>
       <header><span>{HANDS.heading(they)}</span>{order.at !== undefined && <span>{HANDS.said(onDay(v, order.at))}</span>}</header>
       <p className="both">{hands.map((x, i) => (x.how === 'yours' || x.how === 'done' || x.how === 'unsaid' ? <span key={i} className={x.how === 'yours' ? undefined : x.how}>{typeset(x.text)}</span>
         : x.how === 'crossed' ? <del key={i}>{typeset(x.text)}</del> : <ins key={i}><i className="unseen">{HANDS.theirs(they)} </i>{typeset(x.text)}</ins>))}</p>

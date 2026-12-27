@@ -3,7 +3,7 @@
  * Whatever somebody says, and the words for a goal, a thing or a posture, come from Voice.
  * Rules for this file: docs/plan/screens.md, section 15, and docs/taste/banned.json.
  */
-import type { Minute, PhrasePart, Season, Stock, Verb, View } from '@holds/contracts';
+import type { Aim, Gap, Minute, PhrasePart, Season, Stock, Verb, View } from '@holds/contracts';
 import type { Piece } from './game/draft.ts';
 import type { NoteLine, SaidFilter } from './game/types.ts';
 import { dayOf, dayOfMonth, isNight, monthOf, partOfDay, watchEnd, watchFresh, type PartOfDay } from './game/time.ts';
@@ -126,8 +126,6 @@ export const PRICE = {
 
 // ------------------------------------------------------------------ the sentence
 
-/** Below a list from which something was picked. */
-export const PRESS_AGAIN = 'Press it again to leave this open.';
 /** The question at the head of the list, what stands beside an open part, and what the part is called. */
 export const PIECE: Record<Piece, { ask: string; open: string; name: string }> = {
   to: { ask: 'Who?', open: 'who', name: 'Who' },
@@ -156,7 +154,39 @@ const PIECE_WITH: Partial<Record<Verb, Partial<typeof PIECE>>> = {
   call: { until: { ask: 'For how long?', open: 'for how long', name: 'For how long' } },
 };
 export const pieceOf = (verb: Verb, p: Piece): (typeof PIECE)[Piece] => PIECE_WITH[verb]?.[p] ?? PIECE[p];
-export const leftOpen = (verb: Verb, p: Piece): string => `${pieceOf(verb, p).name}, left open`;
+/**
+ * What stands under *Left to Daro*, for each thing that somebody can be told to do: the decisions that are theirs now, as they read after "Daro decides".
+ * At most three, the weightiest first. A list never gets longer again, so whoever says more is asked less. Taste keeps the table (build/taste/hand/left.md).
+ */
+export const LEFT: Partial<Record<Aim | 'store', [Gap, string][]>> = {
+  take: [['at', 'which way HE goes'], ['means', 'how many go with HIM'], ['ifThen', 'what HE does if they open the gate']],
+  hold: [['by', 'how long HE stays'], ['means', 'who stands there with HIM'], ['ifThen', 'what HE does if too many come']],
+  guard: [['means', 'who stays awake with HIM'], ['ifThen', 'what HE does if somebody comes'], ['by', 'how long']],
+  open: [['at', 'where they sleep'], ['means', 'what they eat'], ['by', 'when it is shut again']],
+  store: [['about', 'who comes first'], ['means', 'how much goes out'], ['by', 'how long']],
+  bring: [['at', 'where HE gets it'], ['means', 'who goes with HIM'], ['by', 'when it is here']],
+  'find-out': [['at', 'where HE looks first'], ['means', 'what HE pays for it'], ['tellMe', 'when you hear of it']],
+  'win-over': [['means', 'what HE offers'], ['ifThen', 'what HE does if they say no'], ['by', 'how long HE tries']],
+  feed: [['about', 'who eats first'], ['means', 'which store it comes from'], ['by', 'how long']],
+  build: [['at', 'where it stands'], ['means', 'who has to work on it'], ['by', 'when it is done']],
+  count: [['why', 'what HE says it is for'], ['at', 'where HE begins'], ['tellMe', 'when you hear of it']],
+  chase: [['ifThen', 'what HE does when HE has them'], ['by', 'how far HE goes'], ['means', 'who rides with HIM']],
+  escort: [['at', 'which way they go'], ['means', 'who goes along'], ['ifThen', 'what HE does if somebody stops them']],
+  collect: [['ifThen', "what HE does if they can't pay"], ['by', 'how long HE waits'], ['means', 'who goes with HIM']],
+  settle: [['ifThen', 'what HE does if neither gives way'], ['means', 'what HE gives them for it'], ['by', 'how long HE lets them talk']],
+  govern: [['means', 'what HE may spend'], ['tellMe', 'when you hear of it'], ['why', 'what HE tells them it is for']],
+  marry: [['means', 'what goes with it'], ['ifThen', 'what HE does if they say no'], ['by', 'when the feast is']],
+  raid: [['at', 'which way HE goes'], ['ifThen', 'when HE turns back'], ['means', 'who rides with HIM']],
+  burn: [['ifThen', 'what happens to the people in it'], ['by', 'when'], ['means', 'who goes with HIM']],
+  cross: [['at', 'where HE crosses'], ['ifThen', 'what HE does if somebody stands on the other side'], ['by', 'when']],
+  leave: [['means', 'what HE takes along'], ['at', 'where HE goes'], ['by', 'when HE is gone']],
+  spend: [['about', 'what it goes on'], ['means', 'how much'], ['tellMe', 'when you hear of it']],
+  promise: [['means', 'what HE promises'], ['by', 'how long it holds'], ['tellMe', 'when you hear of it']],
+  'come-back': [['at', 'which way HE comes'], ['means', 'who stays there'], ['by', 'when']],
+  'send-word': [['means', 'whom HE sends'], ['by', 'when']],
+  'decide-yourself': [['tellMe', 'when you hear of it']],
+};
+export const leftWords = (say: string, they: 'he' | 'she'): string => say.replace(/\bHE\b/g, they).replace(/\bHIM\b/g, they === 'he' ? 'him' : 'her');
 export const SAY = {
   mustChoose: (what: string) => `First choose: ${what}.`,
   thenDo: 'Then',
@@ -170,6 +200,10 @@ export const SAY = {
   toldBy: (who: string, day: string) => `${who} says so, ${day}.`,
   seenBy: (day: string) => `You saw it, ${day}.`,
   pickedAll: 'Three are enough.',
+  heading: (name: string) => `What you say to ${name}`, nobodyHears: 'Nobody else hears it', hear: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it`,
+  left: (name: string) => `Left to ${name}`, all: (name: string) => `Everything is left to ${name}.`, leave: (whom: string) => `Leave it to ${whom}`, out: 'Leave it out', never: (whom: string) => `You have never left ${whom} that.`,
+  forbid: (whom: string) => `Forbid ${whom} something`, more: 'Say more', add: 'You could add', else: 'Something else', point: 'You can also point at the map, or at somebody.', open: 'Still open',
+  then: (they: 'he' | 'she', left: number) => (left === 0 ? `Then ${they} goes.` : `Then ${they} goes. What is left to ${they === 'he' ? 'him' : 'her'}, ${they} decides.`),
   gone: 'It can no longer be said', goneWhy: 'What it was about has changed since you began.',
 };
 

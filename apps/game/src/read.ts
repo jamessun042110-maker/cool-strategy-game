@@ -17,8 +17,8 @@ export const isFixed = (f: Form, p: Piece): boolean =>
   (p === 'aim' && f.aims.length === 1 && !f.parts.includes('aim')) || (p === 'to' && (f.to.length === 1 || (f.upTo ?? 1) >= f.to.length)) || (p === 'about' && f.about.length <= 1 && !f.parts.includes('about'));
 
 /** The sentence as a row of parts. What is still missing reads along: "what I get for it". */
-export function reads(v: View, f: Form, d: Draft): Spoken[] {
-  const gaps = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && !(p === 'doNot' && notsFor(f, d).length === 0)), noAim = isOpen(d, 'aim') && f.aims.length > 0;
+export function reads(v: View, f: Form, d: Draft, shown: (p: Piece) => boolean = () => true): Spoken[] {
+  const gaps = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && shown(p) && !(p === 'doNot' && notsFor(f, d).length === 0)), noAim = isOpen(d, 'aim') && f.aims.length > 0;
   // Without an aim there is no sentence to hang the other parts on, so the first one stands in and is shown as missing.
   const act = toAct(v, f, noAim ? { ...d, aim: f.aims[0]! } : d), out = speech(v, isFixed(f, 'about') ? plain(act) : act, gaps).map((x): Spoken => (noAim && x.piece === 'aim' ? { ...x, text: pieceOf(f.verb, 'aim').open, open: true }
     // Nothing is taken: that is said as well.
@@ -26,6 +26,10 @@ export function reads(v: View, f: Form, d: Draft): Spoken[] {
   // Nobody is spoken to as "the man they caught". Where somebody else could be chosen, the name stands there all the same.
   return offers(f, 'to') && !isFixed(f, 'to') && !out.some((x) => x.piece === 'to') ? [{ piece: 'to', text: cap(names(v, d.to ?? [])), open: false }, { piece: null, text: ': ', open: false }, ...out] : out;
 }
+
+/** The whole sentence with nothing open in it and without a name before it, as it stands in a list: "Open the gate." */
+export const wholeOf = (v: View, f: Form, d: Draft): string =>
+  cap(reads(v, f, d, () => false).filter((x) => x.piece !== 'to').map((x) => x.text).join('').replace(/^[\s,:]+/, '')).replace(/[.!]?$/, '.');
 
 /** Deeds that are not words, so nothing of them stands in a talk. */
 const SILENT = new Set<Act['verb']>(['go', 'wait', 'see', 'seat', 'name', 'stand', 'ride', 'send-rider', 'loose', 'break-off']);
