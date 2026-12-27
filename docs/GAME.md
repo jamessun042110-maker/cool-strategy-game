@@ -88,7 +88,7 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 
 > force · comfort and food · open feeling · bonds between people · openings and choices · timing and foreboding · work and gain · rule and measure
 
-**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
+**How somebody takes a deed.** Everybody who sees it or hears of it asks two things. Does it touch one of my four lines? Does it help or hurt what I want, what I fear, or somebody I love? Out of this comes a sentence about you in their own words ("Same measure for everyone"), sometimes a debt, sometimes an injury. A no with a reason stings and injures nobody. Whoever sees what they wanted go to somebody else is injured, unless you told them first, alone and why. With some people an injury passes in time, with others it stays until you make it good. The same kindness again within a season adds nothing.
 
 **How somebody answers.** Reasons for and against are added up, and each person's code makes one of each count double.
 
@@ -100,6 +100,7 @@ About 300 people live in a campaign, and some 40 you will know by name. Each is 
 | somebody they trust agrees | it hurts somebody they love |
 | others they watch will go along | they saw somebody punished for this |
 | they think well of you | they think ill of you |
+| | it puts what they want out of reach |
 
 When two sides face each other, whoever has half as many more people behind them gets a point. Two or more: they do it as you would. One: they do it their own way. Nought: they do it if it is everyday work of their post or a short errand, they answer if it is only a question, and otherwise they name what they would settle for. Below nought they refuse to your face if they have somewhere else to go or are brave, and otherwise they say yes and do little. **The strongest reason is always one that somebody can say aloud.** Ask why.
 

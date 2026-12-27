@@ -131,7 +131,7 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 
    **Once is enough.** Within 90 days one person can lighten or please another only once through each function (`Stance.pleased`). After that the act still does its work, but its good step and its relief count 0. What weighs on them always counts. Nothing by letter and no order without a `why` takes load off. What an order asks within their own post moves no load, because the post has already cost it. After any relief nothing else relieves them until `eased` is back at 0, four weeks at most.
    **Words wear out.** A threat from the same person puts load on somebody once in 30 days, unless something they threatened with has been done since. Its step always counts, so it still angers. If the last threat has run out (its date, or 30 days without one) and nothing came of it, the next lands at size 1, until something they threatened with has been done.
-2. **Life.** Take the strongest line on each side. For: +2 if it brings their `want` nearer (+1 for `settlesFor`) or honours what they `protects`. Against: −3 for harm of size 2 or 3 to them or to somebody they `caresFor` (having waited aside), or for a promise to them broken; −2 if it brings their `fear` nearer, or if they heard late; −2 if they waited and you neither came, nor sent, nor said why within three days (−1 if you sent somebody, or word without a reason; 0 with a reason, twice a year for one person, and after that −1).
+2. **Life.** Take the strongest line on each side. For: +2 if it brings their `want` nearer (+1 for `settlesFor`) or honours what they `protects`. Against: −3 for harm of size 2 or 3 to them or to somebody they `caresFor` (having waited aside), or for a promise to them broken; −2 if it brings their `fear` nearer, or if they heard late; −2 if what they `want` is refused them or goes to somebody else (−1 for `settlesFor`); −2 if they waited and you neither came, nor sent, nor said why within three days (−1 if you sent somebody, or word without a reason; 0 with a reason, twice a year for one person, and after that −1).
 3. **Total.** 2 or more is *better* than expected, −2 or less *worse*, the rest *about the same*. Harm of size 2 or 3 is always worse.
 4. **Row.** *On them* means in `on`, or done to somebody they `caresFor`. If the total is worse, what was only given to them (`gave`, not *flat*) does not count for this. Collect all rows that fit. If one belongs to their fear, take it (`is-shamed`: insult or debt; `loses`, `dies`: warning or ownership; `learns`: trap or warning; `pays`, `is-asked`: price). If not, take the first.
 
@@ -153,6 +153,10 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 | all else | `nothing` | | only the picture moves |
 
 **Asking is no injury.** An `order`, `ask`, `offer`, `call`, `send-rider`, `see`, `show` or `name` without a charge marked *harm* never fits `insult`, `wrong` or `ownership`, however badly it lands. It is `sign-of-you`, and leaves a bad sentence. The player has to be able to ask, and somebody for whom an injury is final would otherwise be lost through one question. What is then done, taken or said to shame them can injure.
+
+**A no with a reason is none either.** It is `sign-of-you`, with a bad sentence. A `refuse` without a `why` is harm. It may name in `about` the thing, or the fact of what was asked, without a `want`.
+
+**Tell them first.** Somebody who sees the post or thing they want go to somebody else is `passed_over`. If you refused it to them alone and with a reason within the 30 days before, that is `sign-of-you` as well. Told by nobody, it is `insult` if it was said before others, and otherwise `wrong` or `ownership`.
 
 **A wish that came true** makes room. Within a season they want something else, and dread to lose what they got. A wish about somebody who has died ends as well.
 
@@ -182,6 +186,7 @@ Section 11 answers an `ask` for a fact they are silent about. The rest goes in t
 | `fear` | it brings the fear nearer. The sum cannot exceed 1 | T, S |
 | `injury` | an injury from you is not repaired | F |
 | `broken-word` | you broke your word to them and are not released, or told them something false | L, R |
+| `want` | it puts what they want out of their reach, as when they are to hand it to somebody else | nothing |
 | `hurts-loved` | it hurts somebody they care for. The sum cannot exceed 1, or 0 with `fear` | R, S |
 | `others-punished` | they saw somebody punished for the same | T, S |
 | `sentence-bad` | their sentence about you is bad | F, E, L |

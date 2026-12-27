@@ -38,7 +38,7 @@ A post, a thing, leave or praise is *given*, also when there is work in it. A ta
 
 Then their life. Nearer to what they wish, or done for what they would never let happen: glad. Nearer to what they fear: sour. Harm: sour, whatever else it was. *Glad* or *sour* becomes their sentence about the leader, in their own words, and the newest sentence replaces the last. The same thing pleases or relieves the same person once in 90 days.
 
-- **Harm** is what was done to them or to somebody they love: taken, broken, or shamed before others. Harm leaves an **injury** until it is made good at a cost they can see. A fear that has only come nearer is no harm, and neither is a thing that was only asked, or a post that went to somebody else for a reason they were told.
+- **Harm** is what was done to them or to somebody they love: taken, broken, or shamed before others. Harm leaves an **injury** until it is made good at a cost they can see. A fear that has only come nearer is no harm, and neither is a thing that was only asked, a no with a reason, or a post that went to somebody else if the leader told them first, alone and why.
 - A gift that costs the leader something and asks for nothing leaves a **debt**. It is spent when it has once counted for as much as it was worth.
 - Somebody who waited, and got neither the leader nor a word within three days, takes it badly. The second time in a year is an injury.
 
