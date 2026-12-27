@@ -55,6 +55,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **A scrap is darker than the figures on it,** and bone on it reaches 4.5 to 1. Scraps are 84 to 124 px wide, 104 on average (66 to 94 in a small window), and neighbours differ in width, height and colour.
 - **One thing happens.** A stranger can say who does what to whom. If the picture would be as true under another caption, it goes back.
 - **Hands hold.** Fingers close round the thing, on the side where its weight is.
+- **The leader is seen from behind, and it is a head:** a plait, a knot or a parting that is not straight, a neck, the edge of an ear. A brown oval with one dark line down the middle is a bean.
+- **No sign from a schoolbook:** a wedding under a flowering bow, a court under a pair of scales, a wall with teeth, a flag with two points, a key with a ring and a beard. Two people drink from one bowl, somebody waits at a doorstep, a bank with a fence, a pole with a jawbone, an iron bar with a hook.
 - **Not one dress on everybody.** Two lengths, a cloak, somebody in trousers, belts that sit differently. The brightest garment is on whoever the picture is about.
 - **Nothing floats and nothing hangs in the sky** that is not a bird or weather.
 - An oath is a hand laid **on** a thing. A shrine is a hollow stone in a low bank of stones and turf, with cords tied on a bush.
