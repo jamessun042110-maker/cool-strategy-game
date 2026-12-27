@@ -20,8 +20,9 @@ export interface Idea {
   voice: PersonId | null;
   households: Int;
   wall: Int;
-  /** Armed men inside, those of whoever holds it. */
+  /** Armed men inside, those of whoever holds it, and whether somebody has counted them within the year. */
   men: Int;
+  counted: boolean;
   ties: Tie[];
   /** What weighs on them there, as far as it has been told. */
   burdens: Int;
@@ -146,7 +147,7 @@ export function look(c: C, power: Power): Known | null {
   const ideas = new Map<PlaceId, Idea>();
   for (const p of v.places) ideas.set(p.id, {
     id: p.id, days: daysTo(c, power.seat, p.id, now), whose: own(p.whose.value), holder: p.holder?.value ?? null, voice: p.voice?.value ?? null, households: p.households?.value ?? 200, wall: p.wall?.value ?? 0,
-    men: 0, ties: [], burdens: 0, short: null, raided: null, asOf: p.whose.asOf, from: p.whose.saidBy, rests: [],
+    men: 0, counted: false, ties: [], burdens: 0, short: null, raided: null, asOf: p.whose.asOf, from: p.whose.saidBy, rests: [],
   });
   const troops = new Map<string, Troop>(v.bands.map((b) => [b.id, { id: b.id, whose: b.whose, men: b.men.value, at: base(b.at.value), asOf: b.at.asOf }]));
   /** Places about whose own men somebody has said something, so nobody has to guess. After a year it is as if nobody had. */
@@ -269,7 +270,8 @@ export function look(c: C, power: Power): Known | null {
     // Whoever went hungry holds it against the one whose store stayed shut.
     if (i.short !== null && i.short > now - YEAR) i.burdens += 1;
     const here = [...troops.values()].filter((t) => t.at === i.id && t.whose === i.whose && !stale(t.asOf));
-    i.men = here.length > 0 || !stale(told.get(i.id) ?? -9 * YEAR) || i.whose === power.id || i.whose === null ? here.reduce((n, t) => n + t.men, 0) : isSeat.has(i.id) ? guess : standing.get(i.id) ? garrison : 0;
+    i.counted = here.length > 0 || !stale(told.get(i.id) ?? -9 * YEAR);
+    i.men = i.counted || i.whose === power.id || i.whose === null ? here.reduce((n, t) => n + t.men, 0) : isSeat.has(i.id) ? guess : standing.get(i.id) ? garrison : 0;
   }
   // Where somebody lives is no secret, so a goal about a person names a place too, and one about a ruler's allegiance names their seat.
   const placeIn = (r: Ref | null | undefined): PlaceId[] => { const at = r?.startsWith('l:') ? r : r?.startsWith('w:') && r !== power.id ? seats.get(r as PowerId) : r?.startsWith('p:') && r !== head ? people[r as PersonId]?.home : null; return at ? [base(at as PlaceId)] : []; };

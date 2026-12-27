@@ -57,7 +57,7 @@ const loosen = (p: Plan, r: Run): void => { for (const y of r.board) if (p.hits.
 const DEEDS: Record<Kind, (p: Plan, x: Spot, r: Run) => boolean> = {
   take(p, x, r) { const need = p.say.by === null ? toStorm(r.c, { ...x.i, wall: x.wall }, x.men) : onWall(r.c, x.i, x.men) + 1; if (!fight(x, r, p.men + p.others, need) || !odds(p, r)) return false; comesOver(x, r, 2); garrisoned(x, r); return true; },
   league(p, x, r) { if (!odds(p, r)) return false; if (p.say.at === null) { r.calm.add(p.say.about as PowerId); return true; } if (fight(x, r, p.men, toStorm(r.c, { ...x.i, wall: x.wall }, x.men))) { comesOver(x, r, 2); garrisoned(x, r); } return true; },
-  raid(p, x, r) { if (!fight(x, r, p.men, toRaid(r.c, { ...x.i, wall: x.wall }, x.men))) return false; x.grip--; if (p.say.aim === 'burn') { x.whose = null; x.men = 0; r.angry = new Set(r.strong.keys()); } return true; },
+  raid(p, x, r) { if (!fight(x, r, p.men, toRaid(x.men))) return false; x.grip--; if (p.say.aim === 'burn') { x.whose = null; x.men = 0; r.angry = new Set(r.strong.keys()); } return true; },
   shut(p, _, r) { loosen(p, r); return true; },
   shelter(p, _, r) { loosen(p, r); for (const at of p.hits) r.claims.add(at); return true; },
   win(p, x, r) { if (!odds(p, r)) return false; if (x.whose === r.me) x.grip++; else comesOver(x, r, 2); return true; },

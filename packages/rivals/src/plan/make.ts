@@ -36,8 +36,11 @@ export interface Plan {
 export const onWall = (c: C, i: Pick<Idea, 'households'>, men: Int): Int => men + Math.floor((i.households * c.tune('rivals.onWall')) / 100);
 export const toStorm = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int =>
   Math.floor((onWall(c, i, men) * c.tune(i.wall === 2 ? 'rivals.storm.stone' : i.wall === 1 ? 'rivals.storm.bank' : 'rivals.storm.open')) / 100) + 1;
-/** A raid only has to reach the store. */
-export const toRaid = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int => Math.floor(toStorm(c, i, men) / 2) + 1;
+/** A raid only has to reach the store. It is over before anybody has come from the fields, so it meets the garrison and nobody else. */
+export const toRaid = (men: Int): Int => Math.floor((5 * men) / 4) + 1;
+/** A ruler's seat with a chest in it and nobody at the gate, four days' ride away or less. Somebody will come for it. */
+export const isBare = (k: Known, i: Idea, c: C): boolean =>
+  i.whose !== null && i.whose !== k.power.id && k.at(i.id) === i.whose && i.counted && i.men === 0 && i.days !== null && i.days <= 12 && (c.ask.land.travel(k.power.seat, i.id, 'rider', k.now, c.s)?.minutes ?? Infinity) <= 4 * DAY;
 /** Bands of their own that stand at the seat, and the men in them. With an enemy at the gate who is not much weaker, nobody can be spared. */
 export function atHome(k: Known): { bands: BandId[]; men: Int } {
   const others = k.v.bands.filter((b) => b.whose !== k.power.id && !k.friends.has(b.whose) && base(b.at.value) === k.power.seat && b.at.asOf > k.now - DAY).reduce((n, b) => n + b.men.value, 0);
@@ -84,8 +87,9 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   },
   /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */
   raid({ i, k, c, mine, guard }) {
-    if (mine || i.whose === null || k.friends.has(i.whose) || i.days! > 4 || guard.men < toRaid(c, i, i.men) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
-    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], x = { men: guard.men, brings: [...pays, ...loot(k, guard.men)] };
+    const bare = isBare(k, i, c);
+    if (mine || i.whose === null || k.friends.has(i.whose) || (i.days! > 4 && !bare) || guard.men < toRaid(i.men) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
+    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], chest = bare ? c.tune('rivals.chest') : 0, x = { men: guard.men, silver: -chest, brings: [...pays, ...loot(k, Math.max(guard.men, chest))] };
     return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
   shut({ i, k, mine, guard }) {
