@@ -1,0 +1,11 @@
+{
+  "id": "hem.town-leaving",
+  "strokes": [
+    {"path": "M290 640L290 330L710 330L710 640Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M225 345L330 120L670 120L775 345Z", "stitch": "satin", "thread": "rose", "angle": 0},
+    {"path": "M290 640L290 330M710 330L710 640M225 345L330 120L670 120L775 345Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M450 640L450 430L550 430L550 640Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M30 915C260 925 480 905 700 917C800 921 900 910 970 914", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"person": [500, 0], "put-1.cart.left": [500, 915], "cast-1.walks.left": [118, 920], "cast-2.stands.left": [910, 918]}
+}

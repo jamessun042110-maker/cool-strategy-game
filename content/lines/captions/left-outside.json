@@ -1,0 +1,15 @@
+[
+  {"key":"caption.left-outside.flat","text":"OUT THERE THEY COULD SMELL THE BREAD.","when":{},"slots":[]},
+  {"key":"caption.left-outside.flat","text":"{a} SAT DOWN AND EMPTIED A BOOT.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.flat","text":"THE DOG GOT IN UNDER THE GATE AT {place}.","when":{},"slots":["place"]},
+  {"key":"caption.left-outside.flat.night","text":"THE LAMPS INSIDE WERE PUT OUT ONE BY ONE.","when":{},"slots":[]},
+  {"key":"caption.left-outside.flat.winter","text":"THE GUARD INSIDE HAD A POT OF COALS.","when":{},"slots":[]},
+  {"key":"caption.left-outside.flat.yours","text":"WE HAD THE BEANS ON AND NOBODY GOT UP.","when":{},"slots":[]},
+  {"key":"caption.left-outside.flat.again","text":"{a} HAD BROUGHT A STOOL THIS TIME.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.fond","text":"{a} LAID THE SPEAR DOWN BEFORE ASKING.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.fond.you","text":"THE WARDEN TOOK THE HOOD OFF SO THEY COULD SEE.","when":{},"slots":[]},
+  {"key":"caption.left-outside.sour","text":"{a} NAMED EVERYBODY WHO WOULD HEAR OF IT.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.sour","text":"{a} KICKED THE GATE ONCE.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.sour.night","text":"{a} SHOUTED UNTIL THE CHILDREN WOKE.","when":{},"slots":["a"]},
+  {"key":"caption.left-outside.sour.you","text":"THE WARDEN HAD TOLD US IT WOULD BE OPEN.","when":{},"slots":[]}
+]

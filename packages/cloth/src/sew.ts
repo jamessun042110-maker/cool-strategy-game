@@ -32,6 +32,8 @@ export const GAUGE = {
   rows: { length: 7, every: 4.2, w: 2.4, slant: 9, row: 2.6 },
   /** The filling of a patch on the map: longer and further apart, so that one sees which way it runs. */
   field: { length: 12, every: 8, w: 3.2, slant: 9, row: 4.2 },
+  /** Level rows mean that soldiers hold the place, so they have to look level. */
+  level: { length: 12, every: 8, w: 3.2, slant: 4, row: 4.2 },
   chain: { length: 8, every: 7, w: 1.4, wide: 5 },
   basting: { length: 11, gap: 9, w: 1.8, wander: 1.5 },
   satin: { length: 22, w: 1.4, row: 1.5 },
@@ -65,7 +67,7 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
 }
 
 /** Rows of stem stitch side by side, every second row shifted by half a stitch. No threads run across them. */
-export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' = 'rows', every = 1, size = 1): Stitch[] {
+export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' | 'level' = 'rows', every = 1, size = 1): Stitch[] {
   const g = { ...GAUGE[gauge] }, h = hand(key), done: Stitch[] = [];
   if (size !== 1) for (const k of ['length', 'every', 'w', 'row'] as const) g[k] *= size;
   const { back, outlines } = turned(cut(area, true), angle);

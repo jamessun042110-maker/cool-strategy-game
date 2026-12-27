@@ -1,0 +1,15 @@
+{
+  "id": "hem.building",
+  "strokes": [
+    {"path": "M0 915C250 925 480 905 720 912C830 916 910 906 1000 912", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M430 905L430 545L985 545L985 905Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M430 905L430 545L985 545L985 905ZM430 785L985 785M430 665L985 665M610 905L610 785M800 905L800 785M520 785L520 665M710 785L710 665M890 785L890 665M620 665L620 545M800 665L800 545", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {
+    "person": [530, 0],
+    "put-1.frame": [718, 905],
+    "put-2.ladder": [425, 928],
+    "crowd-1.carries": [428, 655],
+    "cast-1.points": [45, 930]
+  }
+}

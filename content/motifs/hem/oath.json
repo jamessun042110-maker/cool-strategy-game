@@ -1,0 +1,12 @@
+{
+  "id": "hem.oath",
+  "strokes": [
+    {"path": "M10 918C200 930 420 900 640 912C800 922 900 905 990 914", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [640, 0],
+    "cast-2.sits": [110, 925],
+    "put-1.stone": [830, 900],
+    "cast-1.raises": [592, 922]
+  }
+}

@@ -1,0 +1,14 @@
+[
+  {"key": "caption.marriage.flat", "text": "THE TWO HOUSES ATE AT TWO ENDS OF THE TABLE.", "when": {}, "slots": []},
+  {"key": "caption.marriage.flat", "text": "{a} CAME TO IT WITH WET HAIR.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.flat", "text": "ONE COUSIN WAS NOT INVITED AND CAME.", "when": {}, "slots": []},
+  {"key": "caption.marriage.flat.harvest", "text": "NOBODY CUT BARLEY THAT DAY.", "when": {}, "slots": []},
+  {"key": "caption.marriage.flat.yours", "text": "{b} SPILLED BEER ON BOTH HOUSES.", "when": {}, "slots": ["b"]},
+  {"key": "caption.marriage.flat", "text": "{a} MARRIED IN {month}. THE HONEY RAN OUT.", "when": {}, "slots": ["a", "month"]},
+  {"key": "caption.marriage.fond", "text": "{a} SAID YES BEFORE THE QUESTION WAS OUT.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.fond", "text": "{a} TOOK THE COLD SIDE OF THE BED.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.fond", "text": "AFTERWARDS {a} CARRIED THE BENCHES BACK.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.sour", "text": "{a} LOOKED AT THE PRESENTS FIRST.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.sour", "text": "NOBODY FROM {a}'S HOUSE WASHED A BOWL.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.sour.you", "text": "{a} TOLD THE COOK LAST.", "when": {}, "slots": ["a"]}
+]
