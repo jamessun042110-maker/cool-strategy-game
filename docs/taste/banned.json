@@ -172,7 +172,7 @@
       ] },
     { "id": "not-ours", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/world/*.md" ], "result": "look", "why": "True of the age or innocent in one meaning, and usually the start of a wrong picture. The editor reads it: things.md says what fits.",
       "list": [
-        "candle", "glass", "mirror", "soap", "silk", "steel", "cat", "kitten", "rat", "carpet", "ale", "mead", "goblet", "tankard", "flagon", "chalice", "mug",
+        "glass", "mirror", "soap", "silk", "steel", "cat", "kitten", "rat", "carpet", "ale", "mead", "goblet", "tankard", "flagon", "chalice", "mug",
         "drinking horn", "bottle", "cork", "desk", "drawer", "cupboard", "hat", "cap", "corn", "cornfield", "scarecrow", "cart horse", "draught horse",
         "chariot", "carriage", "helm", "inkwell", "ledger", "receipt", "signature", "document", "brick", "signpost", "cobblestones", "bell", "harp", "lute",
         "fiddle", "trumpet", "bard", "ballad", "coffin", "graveyard", "bullet", "trigger", "fuse", "miller", "patchwork", "quilt", "quilted", "lace", "velvet",

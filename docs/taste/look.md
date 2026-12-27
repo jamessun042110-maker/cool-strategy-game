@@ -31,6 +31,10 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **Walls** are banks with a level fence. No teeth, no towers.
 - **A standard** is a pole with the house mark in leather, two strips of unequal length and one real thing, a jawbone or a bunch of rushes. A flag with two points belongs to a knight.
 - **An army** is smaller than the town it stands beside, and points somewhere.
+- **Red and gold may be strong, and nothing else.** On the old cloths blue, green and purple are dull and look strong beside them. Yours is the strongest thread on the map.
+- **Something has happened to the cloth itself.** On every screen one can point at it: a row worn thin, a square of nearly the right red whose rows run the wrong way, colour gone in a cloud. A cloth without a fault is new, and new cloth is a toy.
+- **What was lost can still be read.** Dents, stubs of the old thread and four or five stitches of the outline stay. Holes alone are not seen.
+- **No stitch is cut by an edge.** It stops short or it sticks out.
 
 | Mark | How it is drawn, so that it reads at 14 px and means nothing else |
 |---|---|
@@ -81,7 +85,8 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 | Source | About | Take | Leave |
 |---|---|---|---|
-| Paracas mantles, Peru | 100 BC to AD 200 | rows of stem stitch as a filling, one figure repeated in changing colours | the figures |
+| Paracas mantles, Peru | 300 BC to AD 200 | rows of stem stitch as a filling, one figure repeated in changing colours, wide bare ground, dull blue and green beside a strong red | the figures |
+| Woven faces, Roman Egypt | AD 200 to 400 | one red line on the shadow side of the nose, where the eye looks, how a picture survives in bare threads | Greek features |
 | Pazyryk felts, Altai | 250 BC | shapes cut out and sewn on, large areas next to small ones | any proof for corded edges. There is none |
 | Portraits from the Tarim | disputed, 3rd century BC to 4th century AD | large eyes, bands of shade, heads that turn | Greek features |
 | Noin-Ula, Mongolia | about the turn of the era | for faces: fine rows that bend along brow, jaw and ear, dark thread only for brow, eye, nostril and lips | its filling, which is laid and tied like Bayeux |
