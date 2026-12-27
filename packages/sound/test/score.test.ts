@@ -11,10 +11,11 @@ const seated = (set: number) => SEVEN.map((who, i) => ((set >> i) & 1 ? who : nu
 const ALL_SETS = Array.from({ length: 127 }, (_, i) => i + 1);
 const name = (set: number) => SEVEN.map((_, i) => ((set >> i) & 1 ? i + 1 : '-')).join('');
 
-/** What is played in so many seconds, asked for in small steps, as the page asks for it. */
-function play(seconds: number, mood: (t: number) => Mood, key = 'one', scale = 0) {
+/** What is played in so many seconds, asked for in small steps. The page asks every fifth of a second, which is `PAGE`. */
+const PAGE = 0.2 / BEAT;
+function play(seconds: number, mood: (t: number) => Mood, key = 'one', scale = 0, step = 1) {
   const p = piece(key, { root: 110, scale }), notes: Note[] = [], visits: [number, number][] = [];
-  for (let b = 1; b * BEAT < seconds; b += 1) {
+  for (let b = step; b * BEAT < seconds; b += step) {
     notes.push(...p.until(b, mood(b * BEAT)));
     const [from, to] = p.visit();
     if (visits.at(-1)?.[0] !== from) visits.push([from, to]);
@@ -30,6 +31,9 @@ const starts = (notes: readonly Note[]): Start[] => notes.filter((n) => n.seat !
 }).sort((a, b) => a.at - b.at);
 const table = (set: number): ((t: number) => Mood) => { const mood: Mood = { seats: seated(set), how: 'table' }; return () => mood; };
 const hour = play(3600, table(127));
+const firsts = (notes: readonly Note[], from: number, to: number) => PARTS.map((_, i) => notes.find((n) => n.seat === i && n.beat >= from && n.beat < to)?.beat ?? null);
+/** Moments in which more than three notes begin within a second, and hands have no part in it. */
+const crowds = (notes: readonly Note[]) => { const s = starts(notes); return s.filter((x, i) => s[i + 3] !== undefined && s[i + 3]!.at - x.at < 0.9).length; };
 
 describe('an hour with everybody at the table', () => {
   it('has music for 15 to 30 minutes, and every silence is longer than the music before it', () => {
@@ -51,10 +55,20 @@ describe('an hour with everybody at the table', () => {
     const s = starts(hour.notes), by = PARTS.map((_, i) => s.filter((x) => x.seat === i).map((x) => x.at));
     for (const a of by) for (const b of by) if (a !== b) expect(a.filter((x) => b.some((y) => Math.abs(x - y) < 0.04)).length / a.length).toBeLessThan(1 / 3);
   });
-  it('enters by seat', () => {
-    for (const [from, to] of hour.visits) {
-      const firsts = PARTS.map((_, i) => hour.notes.find((n) => n.seat === i && n.beat >= from && n.beat < to)?.beat).filter((b) => b !== undefined);
-      expect(firsts).toEqual([...firsts].sort((a, b) => a - b));
+});
+describe('when the music returns', () => {
+  const nine = ['a', 'b', 'c'].flatMap((key) => [127, 0b1101101, 0b1011110].map((set) => ({ key, set, ...play(3600, table(set), key, 0, PAGE) })));
+  it('everybody enters in the order of the seats, and nobody late, because a gap would say that the stool is empty', () => {
+    for (const { set, notes, visits } of nine) for (const [from, to] of visits.slice(0, -1)) {
+      const all = firsts(notes, from, to);
+      all.forEach((b, i) => { if ((set >> i) & 1) { expect(b).not.toBeNull(); expect(b! - from - 8 - 7 * i).toBeGreaterThan(-0.01); expect(b! - from - 8 - 7 * i).toBeLessThan(2); } else expect(b).toBeNull(); });
+    }
+  });
+  it('and still never more than three notes begin in a second', () => { for (const { notes } of nine) expect(crowds(notes)).toBe(0); });
+  it('the drone is the last that is heard', () => {
+    for (const { notes, visits } of nine) for (const [from, to] of visits.slice(0, -1)) {
+      const mine = notes.filter((n) => n.beat >= from && n.beat < to + 40), drone = Math.max(...mine.filter((n) => n.seat === 'drone').map((n) => n.at + (n.make.does === 'blow' ? n.make.notes[0]!.seconds : 0)));
+      expect(Math.max(...mine.filter((n) => n.seat !== 'drone').map((n) => n.at))).toBeLessThan(drone);
     }
   });
 });
@@ -119,6 +133,15 @@ describe('whoever sits there', () => {
       expect(notes.filter((n) => n.seat === i)[0]!.at).toBeLessThan(when + 6);
     }
   });
+  it('and on the beat that everybody shares, in a later visit too', () => {
+    for (let i = 0; i < 7; i++) {
+      const [from] = play(1500, table(127), `late${i}`).visits[1]!, when = (from + 80.3) * BEAT;
+      const { notes } = play(when + 60, (t) => ({ seats: seated(127).map((w, k) => (k === i ? (t < when ? null : 'p:new') : w)), how: 'table' }), `late${i}`, 0, PAGE);
+      const theirs = notes.filter((n) => n.seat === i && n.beat > from);
+      expect(theirs.length).toBeGreaterThan(0);
+      for (const n of theirs) expect(Math.abs(((n.beat - from) * 2) - Math.round((n.beat - from) * 2))).toBeLessThan(1e-6);
+    }
+  });
   it('silence ends soon after somebody has come, and not before a minute after somebody has gone or the music has ended', () => {
     const p = piece('wake', { root: 110, scale: 0 }), mood: Mood = { seats: seated(127), how: 'table' };
     let b = 0;
@@ -128,6 +151,10 @@ describe('whoever sits there', () => {
     expect(p.visit()[0]).toBe(b + 6);
     p.wake('going');
     expect(p.visit()[0]).toBe(b + 60);
+    // Nor if somebody else takes the empty stool at once.
+    go(b + 5);
+    p.wake('coming');
+    expect(p.visit()[0]).toBe(b + 55);
     go(p.visit()[1] + 10);
     const end = b;
     p.wake('coming');
@@ -140,6 +167,22 @@ describe('what the moment asks', () => {
   it('a talk has the drone, one hand on the drum, and those who are there', () => {
     const { notes } = play(300, () => ({ seats: seated(127), how: 'talk', here: ['p:oddoc', 'p:somebody'] }));
     expect(new Set(notes.map((n) => n.seat))).toEqual(new Set(['drone', 'nobody', 2]));
+  });
+  it('the hand on the drum covers no part, and leaves a full second alone', () => {
+    for (const key of ['a', 'b', 'c', 'd']) for (const here of [SEVEN, [SEVEN[1]!, SEVEN[3]!], [SEVEN[0]!, SEVEN[2]!, SEVEN[3]!]]) {
+      const { notes } = play(600, () => ({ seats: seated(127), how: 'talk', here }), key, 0, PAGE), strokes = notes.filter((n) => n.seat === 'nobody'), drum = notes.filter((n) => n.seat === 1);
+      expect(strokes.length).toBeGreaterThan(12);
+      expect(strokes.filter((s) => drum.some((d) => Math.abs(d.at - s.at) < 0.05)).length / strokes.length).toBeLessThan(0.05);
+      expect(crowds(notes)).toBe(0);
+    }
+  });
+  it('a run is at half strength from its first beat to its last, and somebody plays, whoever is there', () => {
+    const run = (set: number) => play(400, (t) => ({ seats: seated(set), how: t < 130 ? 'table' : 'run' }), 'run', 0, PAGE).notes;
+    const seven = run(127).filter((n) => n.at > 150 && n.seat === 0).map((n) => n.gain);
+    expect(Math.max(...seven) / Math.min(...seven)).toBeLessThan(1.02);
+    const drone = run(127).filter((n) => n.seat === 'drone');
+    expect(drone.at(-1)!.gain / drone[0]!.gain).toBeCloseTo(0.5, 2);
+    expect(new Set(run(0b0100010).filter((n) => n.at > 150).map((n) => n.seat))).toEqual(new Set(['drone', 1]));
   });
   it('while time runs one part plays, more softly', () => {
     const run = play(300, () => ({ seats: seated(0b1111010), how: 'run' })).notes, quiet = run.filter((n) => n.seat !== 'drone');
@@ -157,10 +200,19 @@ describe('what the moment asks', () => {
     expect(Math.max(...s.map((x, i) => (s[i + 1] ?? x) - x))).toBeLessThan(12);
     expect(s.at(-1)).toBeGreaterThan(1480);
   });
+  it('a vigil begins also after a long stillness, as at the end of every reign', () => {
+    for (const quiet of [3, 12, 60, 300]) for (const key of ['a', 'b', 'c']) {
+      const { notes } = play(200 + quiet, (t) => ({ seats: seated(127), how: t < 60 ? 'table' : t < 60 + quiet ? 'still' : 'vigil' }), key, 0, PAGE), s = notes.filter((n) => n.at > 60 + quiet).map((n) => n.at);
+      expect(s[0]).toBeLessThan(60 + quiet + 14);
+      expect(new Set(notes.filter((n) => n.at > 60 + quiet).map((n) => n.seat)).size).toBeGreaterThan(6);
+    }
+  });
   it('stillness comes within seconds and stays', () => {
-    const { notes } = play(900, (t) => ({ seats: seated(127), how: t < 150 ? 'table' : 'still' }));
-    expect(notes.some((n) => n.at > 140)).toBe(true);
-    expect(notes.at(-1)!.at).toBeLessThan(175);
+    for (let begins = 100; begins < 180; begins += 7) {
+      const { notes } = play(400, (t) => ({ seats: seated(127), how: t < begins ? 'table' : 'still' }), 'still', 0, PAGE);
+      expect(notes.some((n) => n.at > begins - 10)).toBe(true);
+      expect(notes.at(-1)!.at).toBeLessThan(begins + 14);
+    }
   });
 });
 
@@ -172,6 +224,17 @@ describe('phrases', () => {
       expect(p.length).toBeLessThanOrEqual(7);
       expect(isHome(p.at(-1)!.note)).toBe(true);
     }
+  });
+  it('have at least three notes, but for a few, and then a rest as long as themselves', () => {
+    let short = 0, hasty = 0, all = 0;
+    for (const notes of long) PARTS.forEach((_, seat) => {
+      const ps = phrases(notes, seat).map((p) => { const { make } = p[0]!; return make.does === 'blow' ? { from: p[0]!.beat, to: p[0]!.beat + make.notes.reduce((s, n) => s + n.seconds, 0) / BEAT, n: make.notes.length } : { from: p[0]!.beat, to: p.at(-1)!.beat, n: p.length }; });
+      all += ps.length;
+      short += ps.filter((p) => p.n < 3).length;
+      hasty += ps.filter((p, i) => ps[i + 1] !== undefined && ps[i + 1]!.from - p.to < p.to - p.from - 0.51).length;
+    });
+    expect(short / all).toBeLessThan(0.02);
+    expect(hasty / all).toBeLessThan(0.02);
   });
   it('go by steps, four times in five', () => {
     const moves = long.flatMap((notes) => [0, 3, 6].flatMap((seat) => phrases(notes, seat).flatMap((p) => p.slice(1).map((n, i) => Math.abs(n.note - p[i]!.note)))));
@@ -214,7 +277,7 @@ describe('somebody who is gone', () => {
   it('comes back once: alone over the drone, on another instrument, before anybody else enters', () => {
     const p = piece('return', look), first = p.until(700, { seats, how: 'table' });
     expect(first.length).toBeGreaterThan(20);
-    p.remember('p:d');
+    p.remember('p:d', 3);
     const [from] = p.visit(), then = p.until(from + 160, { seats: seats.map((x) => (x === 'p:d' ? null : x)), how: 'table' }).filter((n) => n.beat >= from && typeof n.seat === 'number');
     const theirs = then.filter((n) => n.beat < from + 14);
     expect(theirs.length).toBeGreaterThan(0);
