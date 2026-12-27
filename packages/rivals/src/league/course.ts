@@ -1,9 +1,9 @@
 /** What becomes of a league: envoys are seen, the answers come in, members think again, and one day it is over, for one of five reasons. */
 import type { Act, Band, Due, Fact, FactId, FactKind, Json, Minute, NewFact, PersonId, PlaceId, PowerId, Reason, VowId } from '@holds/contracts';
 import { base, DAY, due, join, MONTH, nothing, sentence, turnNow, type C, type Out } from '../half.ts';
-import { convene } from './convene.ts';
-import { everybody, isPeace, leagueFact, leagues, madeBy, pacts, shareOf, type League, type Pact } from './pacts.ts';
-import { alive, because, knows, lately, made, may, NUMBERS, openDays, powerOf, present, row, rules, turned, type Ended } from './words.ts';
+import { convene, haggle } from './convene.ts';
+import { everybody, isPeace, leagueFact, leagues, madeBy, pacts, price, shareOf, type League, type Pact } from './pacts.ts';
+import { alive, because, knows, lately, made, may, NUMBERS, openDays, powerOf, present, row, rules, turned, YES, type Ended } from './words.ts';
 
 interface Of { by: PersonId; against: PowerId }
 const find = (c: C, x: Of): League | undefined => leagues(c).find((l) => l.convener === x.by && l.against === x.against);
@@ -25,6 +25,7 @@ export function onDue(d: Due, c: C): Out {
       const { vow, who, cause } = as<Leaving>(d.data), p = pacts(c).find((x) => x.vow === vow);
       return p && alive(c, who) ? leave(c, p, who, cause) : nothing(c);
     }
+    case 'league.pay': return pay(as<{ vow: VowId }>(d.data).vow, c);
     case 'league.rest': return { ...nothing(c), dues: rest(c, as<{ league: FactId }>(d.data).league, null) };
     default: return nothing(c);
   }
@@ -134,11 +135,25 @@ function thinkAgain(c: C, l: League): Out {
   const parts: Out[] = [];
   for (const p of l.members) {
     if (p.with === c.s.slices.court.leader || !alive(c, p.with)) continue;
+    // Nobody marches for silver that never came.
+    if (inVain(c, p)) { parts.push(leave(c, p, p.with, [madeBy(c, p)!.id])); continue; }
     const now = c.ask.mind.decide(p.with, p.act, c.s);
     if (now.does === 'refuses' || now.does === 'leaves') parts.push(leave(c, p, p.with, now.because.flatMap((r) => r.fact ?? [])));
   }
   return join(c, parts);
 }
+/** What was promised for coming is sent as soon as they hear of the yes. The player sends theirs, or does not. */
+function pay(vow: VowId, c: C): Out {
+  const p = pacts(c).find((x) => x.vow === vow), due_ = p ? price(c, p) : [];
+  if (!p || due_.length === 0 || p.by === c.s.slices.court.leader || !alive(c, p.by)) return nothing(c);
+  const yes = madeBy(c, p)!, knew = knows(c, p.by, yes), again = { ...nothing(c), dues: [due('league.pay', c.s.slices.time.now + (knew ? 10 : 1) * DAY, { vow })] };
+  if (!knew) return again;
+  const v = c.view(p.by);
+  const f = may(v, 'share', 'letter', p.with, null) ?? may(v, 'share', 'table', p.with, null);
+  return f ? { ...again, acts: [{ by: p.by, verb: 'share', to: [p.with], venue: f.venue, at: f.at, before: [], about: null, say: null, give: due_, want: [], until: null, cause: [yes.id] }] } : again;
+}
+/** They were promised goods for coming and have waited long enough. The word was broken by whoever did not send them. */
+const inVain = (c: C, p: Pact): boolean => (madeBy(c, p)?.at ?? c.s.slices.time.now) < c.s.slices.time.now - NUMBERS.sharesDays * DAY && price(c, p).length > 0;
 interface Leaving { vow: VowId; who: PersonId; cause: FactId[] }
 /** Leaving is said to somebody's face or written to them, like everything else. Whoever is on the road or has no rider left does it as soon as they can. */
 function leave(c: C, p: Pact, who: PersonId, cause: FactId[]): Out {
@@ -151,13 +166,12 @@ function leave(c: C, p: Pact, who: PersonId, cause: FactId[]): Out {
 // ------------------------------------------------------------------ what others do
 
 const isOffer = (f: Fact): boolean => f.kind === 'asked' && f.act?.verb === 'offer' && (f.act.about?.startsWith('w:') ?? false);
-const YES = ['as-you-would', 'own-way', 'usual'];
 
 export function onFact(f: Fact, c: C): Out {
   switch (f.kind) {
     case 'asked': return { ...nothing(c), facts: received(f, c) };
     case 'vow.made': return agreed(f, c);
-    case 'said': return f.act?.verb === 'refuse' && f.by ? { ...nothing(c), dues: between(c, f.by, f.act.to, f.act.about).map((p) => ends(c, p.vow, 'broken', [f.id], f.by)) } : nothing(c);
+    case 'said': return f.act?.verb === 'refuse' && f.by ? { ...nothing(c), dues: between(c, f.by, f.act.to, f.act.about).map((p) => ends(c, p.vow, 'broken', [f.id], inVain(c, p) ? p.by : f.by)) } : nothing(c);
     case 'answered': {
       // Somebody was offered something for breaking a treaty, and has taken it.
       const vow = f.act?.want.find((g) => g.that === 'breaks' && g.who === f.by)?.what, p = vow && f.by && YES.includes(f.data.does) ? pacts(c).find((x) => x.vow === vow && (x.by === f.by || x.with === f.by)) : null;
@@ -184,6 +198,7 @@ function agreed(f: Extract<Fact, { kind: 'vow.made' }>, c: C): Out {
     const breaks = ([[p.by, p.with], [p.with, p.by]] as const).find(([me, other]) => (x.by === me || x.with === me) && ((!isPeace(c, x) && x.about === powerOf(c, other)?.id) || (foe && (x.by === foe || x.with === foe))))?.[0];
     if (breaks) dues.push(ends(c, x.vow, 'broken', [f.id], breaks));
   }
+  if (!peace && price(c, p).length > 0) dues.push(due('league.pay', f.at, { vow: p.vow }));
   if (!peace) dues.push(due('league.gather', f.at + NUMBERS.gatherDays * DAY, json({ by: p.by, against: p.about } satisfies Of)));
   return { ...nothing(c), dues };
 }
@@ -217,7 +232,7 @@ function rest(c: C, id: FactId, who: PersonId | null): Due[] {
   if (!f?.by || !data || !over || leagueFact(c, f.by, data.against)) return [];
   const mine = pacts(c).filter((p) => p.by === f.by && p.about === data.against && (who === null || p.with === who)), l = { against: data.against, convener: f.by, members: mine } as League;
   return mine.map((p) => {
-    const x = how === 'aim-met' ? owed(c, l, p) : 'foe';
+    const x = price(c, p).length > 0 ? p.by : how === 'aim-met' ? owed(c, l, p) : 'foe';
     return x === null ? ends(c, p.vow, 'kept', [over.id]) : x === 'foe' ? ends(c, p.vow, 'released', [over.id]) : ends(c, p.vow, 'broken', [over.id], x);
   });
 }
@@ -227,6 +242,7 @@ function rest(c: C, id: FactId, who: PersonId | null): Due[] {
 export function onNews(who: PersonId, f: Fact, c: C): Out {
   const { now } = c.s.slices.time, isLeader = who === c.s.slices.court.leader, me = powerOf(c, who);
   if (f.kind === 'league.ended') return f.who.includes(who) && me ? { ...nothing(c), dues: [...rest(c, f.data.league, who), ...(isLeader ? [] : [turnNow(now + DAY, me.id)])] } : nothing(c);
+  if (f.kind === 'answered') return me && !isLeader && f.act?.by === who ? haggle(c, me, f) : nothing(c);
   // Whoever follows a member is asked again. Nobody inherits a promise.
   if (f.kind !== 'ruler.named' || isLeader || !me || !f.data.after) return nothing(c);
   return join(c, leagues(c).filter((l) => l.convener === who && l.made && c.s.facts[l.made]!.who.includes(f.data.after!)).map((l) => convene(c, me, sentence({ aim: 'bring', about: l.against }))));
