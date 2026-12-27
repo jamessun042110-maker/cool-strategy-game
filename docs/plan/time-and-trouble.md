@@ -188,7 +188,7 @@ Every letter, call and recall needs a rider, and so does an order to somebody el
 
 - **Skill** 0 or 1 doubles the work, 4 or 5 halves it. If `means.people` sends somebody along to work, it takes `MindApi.pace` per cent of that. The way takes everybody the same time.
 - **Somebody objects** if the deed goes against their `want`, `fear` or `protects` and they are there. The first of them, by post, is asked once through `decide`, and whichever of the three the deed goes against counts there as `fear`. If they refuse, the side with more hands present has its way, and on a tie whoever was there first.
-- **The result** is `order.done`, or `order.bent` with the reason in `because`. The sender learns it from whoever brings it.
+- **The result** is `order.done`, or `order.bent` with the reason in `because`. Either carries in `act` the deed as it was done, with every gap filled, and leads back to the order through `cause` (people.md, section 7). The sender learns it from whoever brings it.
 - **An illness** turns at a minute that is dealt when it begins, Court's due `body.turn`. It turns for the better only if somebody with `heal` 3 or more has been there for a watch by then.
 
 ## 4. Gears, patience, nights
