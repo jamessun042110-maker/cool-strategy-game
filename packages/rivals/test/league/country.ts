@@ -76,4 +76,24 @@ export const country: Make<'land'> = (kit) => {
     },
   };
 };
+/** The same country, where holders choose between two who both say that a realm is theirs, as the real Land will let them: whom they like better, and where custom shares a realm out, whom custom gives them to. */
+export const choosing: Make<'land'> = (kit) => {
+  const { api, system } = country(kit);
+  return {
+    api,
+    system: {
+      ...system,
+      hear(f, c) {
+        const out = system.hear(f, c), { powers } = c.s.slices.rivals;
+        if (f.kind !== 'claim.made') return out;
+        const { of, as, places } = f.data as { of: PowerId; as: PowerId; places?: PlaceId[] }, ruler = powers[of]?.head, claims = powers[as]?.head, like = (h: PersonId, x: PersonId): Int => c.ask.mind.contact(h, x, c.s);
+        if (ruler && claims) for (const p of Object.values(c.mine.places)) {
+          const h = p.holder;
+          if (h && h !== ruler && p.answersTo === of && (!places || places.includes(p.id)) && like(h, claims) + (places ? 3 : 0) > like(h, ruler)) out.dues.push(turns(c.s.slices.time.now + 7200, p.id, as, [f.id]));
+        }
+        return out;
+      },
+    },
+  };
+};
 export const turns = (at: number, place: PlaceId, to: PowerId | null, cause: FactId[] = []): Due => ({ at, to: 'land', what: 'test.turns', data: { at: place, to, cause } });

@@ -100,7 +100,7 @@ function stood(c: C, w: Power, who: PersonId, seat: PlaceId, places: PlaceId[] |
     at: now, where: f ? f.where ?? seat : w.seat, by: f ? who : null, who: [...(f ? [] : [who]), ...(w.head ? [w.head] : [])], act: f?.act ?? null, cause: [f?.id ?? (cause as FactId)],
     seenBy: f ? [...new Set([who, ...f.seenBy, ...f.who])] : here,
   });
-  return { ...nothing(c), facts: [fact], dues: [due('claim.settle', now + SETTLED * DAY, json({ of: w.id, as: me.id, since: now })), ...(who === c.s.slices.court.leader || (!f && !here.includes(who)) ? [] : [turnNow(now + DAY, me.id)])] };
+  return { ...nothing(c), facts: [fact], dues: [due('claim.settle', now + SETTLED * DAY, json({ of: w.id, as: me.id, since: now, ...(places ? { places } : {}) })), ...(who === c.s.slices.court.leader || (!f && !here.includes(who)) ? [] : [turnNow(now + DAY, me.id)])] };
 }
 /** Custom shares the realm out. Each child stands for the places nearest to theirs and rides there, or does so as soon as they hear of it. */
 export function divided(c: C, w: Power, others: readonly PersonId[], cause: FactId): Out {
@@ -113,13 +113,14 @@ export const ride = (who: PersonId, at: PlaceId, cause: FactId | null): Act => (
 
 // ------------------------------------------------------------------ how it ends
 
-/** Forty days later, and then each season: nobody came, everybody came, or there are two realms where there was one. */
-export function settle(x: { of: PowerId; as: PowerId; since: Minute }, c: C): Out {
+/** Forty days later, and then each season: nobody came, everybody came, or there are two realms where there was one. Whoever only stood for some places is content with those. */
+export function settle(x: { of: PowerId; as: PowerId; since: Minute; places?: PlaceId[] }, c: C): Out {
   const w = c.mine.powers[x.of], me = c.mine.powers[x.as], { now } = c.s.slices.time;
   if (!me || me.claims !== x.of) return nothing(c);
   // Only what has come over from there counts. A claimant may have had land before.
   const mine = realm(c, me).filter((p) => [...lately(c, p.id, x.since)].some((f) => turned(f)?.from === x.of && turned(f)?.to === x.as)).length, theirs = w ? realm(c, w).length : 0;
-  if (mine > 0 && theirs > 0 && (mine < 3 || theirs < 3) && now < x.since + YEAR) return { ...nothing(c), dues: [due('claim.settle', now + 90 * DAY, json(x))] };
+  const has = x.places?.every((at) => c.s.slices.land.places[at]?.answersTo === x.as) ?? (mine >= 3 && theirs >= 3);
+  if (mine > 0 && theirs > 0 && !has && now < x.since + YEAR) return { ...nothing(c), dues: [due('claim.settle', now + 90 * DAY, json(x))] };
   delete me.claims;
   const land = realm(c, me);
   // Nobody came. Whoever ruled nowhere before is somebody's child again, and no ruler.
