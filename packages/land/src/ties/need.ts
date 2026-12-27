@@ -1,7 +1,7 @@
 import type { FactId, Fact, Int, Place, PlaceId, PowerId, State, Tie } from '@holds/contracts';
 import { DAY, monthOf, YEAR } from '../calendar.ts';
 import { daysBetween, FAR, fromOne, ways } from '../ways.ts';
-import { leastSilver, months, recent, type Asking } from './asking.ts';
+import { forAll, leastSilver, months, recent, type Asking } from './asking.ts';
 
 type Found = Pick<Tie, 'firm' | 'carrier' | 'rests' | 'ending'>;
 
@@ -12,10 +12,17 @@ export function nextTo(s: Readonly<State>, at: PlaceId): PlaceId[] {
   return i === undefined ? [at] : [at, ...w.next[i]!.map((l) => w.ids[l.to]!)];
 }
 
+/** Somebody else came to rob the place or to take it: by a raid, a siege, a storm, or a field against this power's men. */
+function attacker(f: Fact, to: PowerId): boolean {
+  const of = (f.data as { of?: PowerId | null } | null)?.of;
+  if (f.kind === 'field.won' || f.kind === 'field.lost') return of === to;
+  return f.kind === 'gate.opened' ? false : of !== to;
+}
 /** Raided here or next door, and this power came. Or raiders are near, and it has promised. */
 function safety(x: Asking): Found | null {
   const thin = months(x, x.n.safeThinMonths), firm = months(x, x.n.safeFirmMonths), near = nextTo(x.s, x.at.id);
-  const raids = near.flatMap((p) => recent(x.s, p, thin, 'raid.done')).filter((f) => f.data.of !== x.to && x.knows(f)).sort((a, b) => b.at - a.at);
+  // Whoever attacked the place has not saved it.
+  const raids = near.flatMap((p) => recent(x.s, p, thin, 'raid.done', 'siege.set', 'gate.opened', 'field.won', 'field.lost')).filter((f) => attacker(f, x.to) && x.knows(f)).sort((a, b) => b.at - a.at);
   let best: Found | null = null;
   for (const raid of raids) {
     const until = raid.at + x.n.cameWithinDays * DAY;
@@ -55,7 +62,7 @@ function passage(x: Asking): Found | null {
 }
 
 /** Where a share came from: the store it was given out of. */
-const source = (f: Fact): PlaceId | null => {
+export const source = (f: Fact): PlaceId | null => {
   const about = f.act?.say?.about;
   if (f.act?.verb === 'share') return f.act.at;
   return about?.startsWith('l:') ? (about as PlaceId) : null;
@@ -66,7 +73,7 @@ const given = (f: Fact, what: 's:grain' | 's:silver', at: PlaceId): Int =>
 function gifts(x: Asking, since: Int): { f: Fact; silver: Int }[] {
   return recent(x.s, x.at.id, since, 'shared').flatMap((f) => {
     const from = source(f) ?? x.power?.seat;
-    if (!from || from === x.at.id || x.s.slices.land.places[from]?.answersTo !== x.to || !x.knows(f)) return [];
+    if (!from || from === x.at.id || forAll(f) || x.s.slices.land.places[from]?.answersTo !== x.to || !x.knows(f)) return [];
     return [{ f, silver: given(f, 's:silver', x.at.id) + Math.floor(given(f, 's:grain', x.at.id) / x.n.sacksPerSilver) }];
   });
 }

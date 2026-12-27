@@ -40,6 +40,18 @@ describe('what is talked about', () => {
     tell(b, YOU, f);
     expect(waiting(b.c, tune)).toHaveLength(1);
   });
+  it('hears in the kitchen what anybody under the same roof has heard, the surest of them first, and nothing from the leader', () => {
+    const b = bench(), f = b.fact('place.burned', { households: 60 }, { by: MARSH });
+    listen(f, b.c);
+    tell(b, YOU, f);
+    tell(b, KIT, f, 'saw');
+    expect(waiting(b.c, tune), 'who lives elsewhere does not sit in her kitchen').toEqual([]);
+    tell(b, 'p:steward', f, 'told', { households: 200 });
+    expect(waiting(b.c, tune)[0]).toMatchObject({ d: { n: 200 }, t: { known: { from: 'p:steward', how: 'told' } } });
+    tell(b, 'p:doorkeeper', f, 'saw');
+    tell(b, 'p:steward', f, 'told', { households: 300 });
+    expect(waiting(b.c, tune)[0]).toMatchObject({ d: { n: 60 }, t: { known: { from: 'p:doorkeeper', how: 'saw' } } });
+  });
   it('sews what she has heard, and what she saw herself before what she was told', () => {
     const b = bench(), f = b.fact('place.burned', { households: 60 }, { by: MARSH });
     listen(f, b.c);

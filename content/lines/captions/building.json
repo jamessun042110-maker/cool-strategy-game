@@ -12,5 +12,11 @@
   {"key":"caption.building.sour","text":"{a} THANKED THE SMITH AND NOT THE CARRIERS.","when":{},"slots":["a"]},
   {"key":"caption.building.sour","text":"THERE HAD BEEN PLUM TREES THERE.","when":{},"slots":[]},
   {"key":"caption.building.sour.granary","text":"{place} ASKED WHO WOULD KEEP THE KEY.","when":{},"slots":["place"]},
-  {"key":"caption.building.sour.stone-wall","text":"THE TANNER'S YARD IS ON THE OUTSIDE.","when":{},"slots":[]}
+  {"key":"caption.building.sour.stone-wall","text":"THE TANNER'S YARD IS ON THE OUTSIDE.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"THE OLD DOOR WAS USED AGAIN.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"TWO MEN DISAGREED ABOUT LEFT AND RIGHT.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"A CAT MOVED IN BEFORE THE ROOF WAS ON.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"THE LAST NAIL WAS A BENT ONE.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"THE CHILDREN WERE PAID IN APPLES.","when":{},"slots":[]},
+  {"key":"caption.building.flat","text":"ONE BEAM CAME FROM SOMEBODY'S BOAT.","when":{},"slots":[]}
 ]
