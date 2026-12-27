@@ -23,8 +23,9 @@ export function hold(k: Kit, who: PersonId, to: PowerId, ties: Tie[], burdens: F
   for (const id of burdens) all.push(reason(who, wounds.some((i) => i.fact === id && !i.repairedBy) ? 'injury' : 'burden', wounds.some((i) => i.fact === id && !i.repairedBy) ? -2 : -1, id, s));
   const ending = ties.find((t) => t.ending);
   if (c && movesFirst(c) >= 2 && doors.length > 0 && ending) all.push(reason(who, 'door', -1, ending.ending, s));
+  // Where nothing holds somebody, no lack of burdens keeps them. Only what is seen of a ruler can.
+  const adds = (list: readonly Reason[]): Int => list.reduce((n, r) => n + r.weight, 0), own = adds(all), sum = (force + rest > 0 ? own : Math.min(own, -1)) + adds(leans), stuck = !!c && placeOf(c.type, 'F') === 7 && force > rest;
   all.push(...leans);
-  const sum = all.reduce((n, r) => n + r.weight, 0), stuck = !!c && placeOf(c.type, 'F') === 7 && force > rest;
   const liked = [...doors].map((d, i) => ({ d, i, v: thinksWell(stanceOf(who, s.slices.rivals.powers[d]?.head ?? 'p:nobody', s)) })).sort((a, b) => b.v - a.v || a.i - b.i)[0];
   return {
     who, to, margin: stuck ? Math.max(0, sum) : sum, after: patience(k, who, s), ties, burdens, door: liked?.d ?? null, because: because(all.filter((r) => r.weight !== 0), reason(who, 'habit', 0, null, s)),
@@ -68,7 +69,9 @@ export const wake = (k: Kit): MindApi['wake'] => (door, news, standing, s) => {
   if (l === 'C') add('manner', heard.some((h) => s.facts[h.fact]?.kind === f.kind && now - h.at < 60 * DAY) ? -1 : 1);
   if (l === 'N') add('manner', standing.some((w) => covers(w, f)) ? 1 : -1);
   if (l === 'H') { const upset = news.from !== null && (innerOf(news.from, s).load >= 4 || f.charges.some((x) => x.harm && x.on.includes(news.from!))); add('manner', upset ? 1 : f.charges.some((x) => x.mode === 'pressed') && hour < 12 ? -1 : 0); }
-  for (const x of answersToWaking(door, s)) add('kept-word', x.good, x.fact);
+  const last = answersToWaking(door, s);
+  for (const x of last) if (x.good < 0) add('kept-word', -1, x.fact);
+  if (last.length === 2 && last.every((x) => x.good > 0)) add('kept-word', 1, last[0]!.fact);
   if (heldBack(door, s)) add('others-punished', 2, heldBack(door, s));
   if (standing.some((w) => w.does === 'hold' && covers(w, f))) add('order', -3);
   const sum = all.reduce((n, r) => n + r.weight, 0), need = k.tune(asleep(s) ? 'mind.wake.asleep' : 'mind.wake.awake');

@@ -27,7 +27,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
     const person = t.who ? s.slices.court.people[t.who] : undefined;
     return {
       manner: t.who ? kit.ask.mind.manner(t.who, t.venue, s, t.to) : null, venue: t.venue, people: person?.people ?? null,
-      reason: t.reason, did: know.did(t.fact), slots: know.slots(t, s),
+      reason: t.reason, did: know.did(t.fact, t.who), slots: know.slots(t, s),
+      kin: person?.kin.map((k) => `${k.as}.${s.slices.court.people[k.who]?.sex ?? 'f'}`) ?? [],
     };
   }
 

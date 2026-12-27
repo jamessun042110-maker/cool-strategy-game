@@ -6,9 +6,10 @@ import type { FactId, KnownBand, KnownPlace, KnownPower, Minute, Motif, PlaceId,
 import { about, hand, hash } from './chance.ts';
 import { away, beside, CLOTH, free, inside, lay, type Box, type Lay, type Patch } from './lay.ts';
 import { markOf, motif } from './motifs.ts';
+import { figure } from './people.ts';
 import { far, type Point } from './path.ts';
 import { fade, palette, isGround, rulers, shade } from './palette.ts';
-import { basting, chain, place, rows, sew, stem, type Roles, type Shape, type Stitch } from './sew.ts';
+import { basting, chain, place, rows, satin, sew, stem, type Roles, type Shape, type Stitch } from './sew.ts';
 
 export type MapView = Pick<View, 'now' | 'at' | 'date' | 'look' | 'places' | 'roads' | 'powers' | 'bands' | 'matters'>;
 
@@ -34,8 +35,8 @@ export interface Item {
 
 const DAY = 1440;
 export const faded = (asOf: Minute, now: Minute): 0 | 25 | 60 => (now - asOf >= 180 * DAY ? 60 : now - asOf >= 30 * DAY ? 25 : 0);
-/** Slanted, and the same for a place for ever. Level is kept for a garrison. */
-export const angleOf = (id: PlaceId): number => [45, 90, 135][hash(`angle ${id}`) % 3]!;
+/** Slanted, and the same for a place for ever. Level is kept for a garrison. All lean one way: two that touch and lean apart would flicker. */
+export const angleOf = (id: PlaceId): number => [42, 66, 90][hash(`angle ${id}`) % 3]!;
 export const homeOf = (id: PlaceId): PlaceId => id.split('/')[0] as PlaceId;
 
 /** The dye of the whole cloth. A name nobody knows is taken for the first. */
@@ -64,8 +65,12 @@ export function items(v: MapView, l: Lay = lay(v)): Item[] {
   const done: Item[] = [selvedge(ground), ...water(l), ...v.places.flatMap((p) => fields(p, l))];
   done.push(...roads(l, v, ground, done.filter((i) => i.id.startsWith('field ')).map((i) => i.box)));
   for (const p of v.places) done.push(...crossing(p, l));
-  for (const p of v.places) done.push(...holding(p, l.patches.get(p.id)!, powers, v, ground));
   const taken: Taken[] = done.filter((i) => /^(field|tree|hill) /.test(i.id)).map(({ box: b }) => ({ at: [(b.left + b.right) / 2, (b.top + b.bottom) / 2], room: (b.right - b.left) / 2 }));
+  for (const p of v.places) {
+    const own = holding(p, l, powers, v, ground, taken);
+    done.push(...own);
+    for (const { id, box: b } of own) if (id.startsWith('mark ')) taken.push({ at: [(b.left + b.right) / 2, (b.top + b.bottom) / 2], room: 11 });
+  }
   for (const b of v.bands) {
     const home = homeOf(b.at.value), patch = l.patches.get(home);
     if (!patch) continue;
@@ -111,7 +116,7 @@ function selvedge(ground: string): Item {
 function water(l: Lay): Item[] {
   const done: Item[] = [];
   l.rivers.forEach(({ line, wide }, i) => {
-    const key = `river ${i} ${Math.round(line[0]![0])} ${Math.round(line[0]![1])} ${Math.round(line[line.length - 1]![0])}`;
+    const key = `river ${i} ${Math.round(line[0]![0])} ${Math.round(line[0]![1])} ${Math.round(line[line.length - 1]![0])} ${line.length}`;
     done.push({
       id: key, sig: key, layer: 'land', z: 1, box: about2(line, 12),
       make: () => {
@@ -119,11 +124,11 @@ function water(l: Lay): Item[] {
         for (let k = 0; k < n; k++) {
           const across = (k / (n - 1)) * 2 - 1;
           const strand = line.map((p, j): Point => {
-            const a = line[Math.max(0, j - 1)]!, b = line[Math.min(line.length - 1, j + 1)]!, d = far(a, b) || 1, t = j / (line.length - 1);
-            const off = across * ((wide[0] + (wide[1] - wide[0]) * t) / 2) * 0.86;
+            const a = line[Math.max(0, j - 1)]!, b = line[Math.min(line.length - 1, j + 1)]!, d = far(a, b) || 1;
+            const off = across * (wide[j]! / 2) * 0.86;
             return [p[0] - ((b[1] - a[1]) / d) * off, p[1] + ((b[0] - a[0]) / d) * off];
           });
-          const w = (Math.max(wide[0], wide[1]) / n) * 1.12;
+          const w = (Math.max(...wide) / n) * 1.12;
           stitches.push(...stem(strand, w, colours[k]!, `${key}/${k}`, 1.35));
         }
         return { stitches: stitches.filter((s) => towns.every((p) => !inside([s.x1, s.y1], p.edge))) };
@@ -157,9 +162,13 @@ function roads(l: Lay, v: MapView, ground: string, ploughed: readonly Box[]): It
   return l.ways.flatMap((w): Item[] => {
     const { kind, days } = w.road, shut = winter && days.winter === null, key = `${w.id} ${Math.round(w.line[0]![0])} ${Math.round(w.line[0]![1])}`;
     const ends = [l.patches.get(w.road.a)!, l.patches.get(w.road.b)!];
+    // Where it goes through water, one stitch in three is left: stones to step on.
+    let stones = 0;
     const dry = (all: Stitch[]) => all.filter((s) => {
       const m: Point = [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2];
-      return ends.every((e) => !inside(m, e.edge)) && l.rivers.every((r) => away(m, r.line) > Math.max(...r.wide) / 2 + 1);
+      if (ends.some((e) => inside(m, e.edge))) return false;
+      const deep = l.rivers.some((r) => away(m, r.line) <= Math.max(...r.wide) / 2 + 1);
+      return !deep || (stones = (stones + 1) % 3) === 1;
     });
     const road: Item = {
       id: w.id, sig: `${key} ${shut}`, layer: 'land', z: 2, box: about2(w.line, 6),
@@ -193,23 +202,29 @@ function hills(id: string, l: Lay, line: readonly Point[]): Item[] {
   }));
 }
 
-/** Three strips of field beside a town that farms, if there is room for them. */
+/** Those who live from beasts, boats or salt plough nothing. */
+const PLOUGH = /river|immery|hills/;
+/** Fields beside a town that farms, if there is room for them: long strips, terraces that follow the slope, or a few crofts behind a hedge. */
 function fields(p: KnownPlace, l: Lay): Item[] {
-  if (p.kind === 'camp' || p.kind === 'fort' || (p.households?.value ?? 0) < 200) return [];
-  const h = hand(`fields ${p.id}`), patch = l.patches.get(p.id)!, turn = Math.floor(h() * 360);
+  if (p.kind === 'camp' || p.kind === 'fort' || (p.households?.value ?? 0) < 200 || !(PLOUGH.test(p.people) || hash(`${p.id} ploughs`) % 2 === 0)) return [];
+  const h = hand(`fields ${p.id}`), patch = l.patches.get(p.id)!, turn = Math.floor(h() * 360), key = `field ${p.id}`, kind = hash(`${p.id} fields`) % 3;
   for (let i = 0; i < 12; i++) {
-    const t = ((turn + i * 30) * Math.PI) / 180, x = patch.at[0] + Math.cos(t) * (patch.radius + 31) * 1.05, y = patch.at[1] + Math.sin(t) * (patch.radius + 28) * 0.94, lean = about(h, 6);
-    const at = (u: number, v: number): Point => [x + u + v * lean * 0.12, y + v + u * lean * 0.02];
-    const around = [at(-20, -14), at(20, -14), at(20, 14), at(-20, 14), at(0, 0)];
-    if (!around.every((q) => free(q, l, 3, undefined, p.id))) continue;
-    // No two strips are ploughed the same way.
-    const cut = about(h, 5), strips: [Point[], number, number][] = [
-      [[at(-19, -13), at(cut - 1, -13), at(cut - 1, 2), at(-19, 1)], 88, -40], [[at(cut + 1.5, -13), at(19, -12), at(19, 2), at(cut + 1.5, 2)], 0, -75], [[at(-19, 4), at(18, 5), at(18, 13), at(-18, 13)], 178, -12],
+    const t = ((turn + i * 30) * Math.PI) / 180, x = patch.at[0] + Math.cos(t) * (patch.radius * 1.12 + 33), y = patch.at[1] + Math.sin(t) * (patch.radius + 28) * 0.94, by = about(h, 24) * (Math.PI / 180), c = Math.cos(by), s = Math.sin(by);
+    const at = (u: number, v: number): Point => [x + u * c - v * s, y + (u * s + v * c) * 0.92];
+    if (![at(-21, -14), at(21, -14), at(21, 14), at(-21, 14), at(0, 0)].every((q) => free(q, l, 3, undefined, p.id))) continue;
+    const cut = about(h, 6), turned = (by * 180) / Math.PI;
+    // Outline, the way it was ploughed, and how light the thread is. Stubble and fallow lie beside what is green.
+    const strips: [Point[], number, string][] = kind === 0 ? [
+      [[at(-22, -13), at(-3, -14), at(-1, 13), at(-20, 12)], turned + 88, shade(palette.leaf, -40)], [[at(-0.5, -14), at(8, -14), at(10, 13), at(1.5, 13)], turned + 88, shade(palette.birch, -70)], [[at(10.5, -14), at(21, -12), at(22, 11), at(12.5, 13)], turned + 88, shade(palette.leaf, -80)],
+    ] : kind === 1 ? [-1, 0, 1].map((k): [Point[], number, string] => {
+      const wave = (v: number): Point[] => Array.from({ length: 9 }, (_, j) => at((j - 4) * (5.4 - Math.abs(k) * 0.7), v - 5 * Math.cos(((j - 4) / 4) * 1.3) + 3));
+      return [[...wave(k * 9.4 - 3.6), ...wave(k * 9.4 + 3.4).reverse()], turned, shade(palette.leaf, [-85, -30, -60][k + 1]!)];
+    }) : [
+      [[at(-21, -10), at(cut - 1, -13), at(cut - 2, 1), at(-19, 2)], turned + 84, shade(palette.leaf, -45)], [[at(cut + 1.5, -13), at(16, -10), at(21, 1), at(cut + 0.5, 1)], turned + 4, shade(palette.leaf, -85)], [[at(-17, 4.5), at(12, 3.5), at(9, 13), at(-12, 12)], turned + 170, shade(palette.birch, -70)],
     ];
-    const key = `field ${p.id}`;
     return [{
       id: key, sig: `${Math.round(x)} ${Math.round(y)}`, layer: 'land', z: 2.5, box: round([x, y], 28),
-      make: () => ({ stitches: strips.flatMap(([strip, angle, by], k) => rows(strip, angle, shade(palette.leaf, by), `${key} ${k}`, 'rows', 1.2, 0.8)) }),
+      make: () => ({ stitches: strips.flatMap(([strip, angle, thread], k) => rows(strip, angle, thread, `${key} ${k}`, 'rows', 1.2, 0.8)) }),
     }];
   }
   return [];
@@ -226,21 +241,29 @@ function crossing(p: KnownPlace, l: Lay): Item[] {
     const i = Math.min(river.line.length - 2, Math.max(0, near + step)), a = river.line[i]!, b = river.line[i + 1]!, d = far(a, b) || 1;
     return [a[0] - ((b[1] - a[1]) / d) * across, a[1] + ((b[0] - a[0]) / d) * across];
   };
-  const half = river.wide[1] / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
+  // A bridge carries the road that meets the water nearest to the town. Without a road it stands a little upstream.
+  const wet = l.ways.filter((w) => w.road.a === p.id || w.road.b === p.id).flatMap((w) => w.line.filter((q) => far(q, patch.at) < patch.radius * 2.6))
+    .map((q) => ({ q, d: away(q, river.line) })).filter((q) => q.d < 4).sort((a, b) => far(a.q, patch.at) - far(b.q, patch.at))[0];
+  const over = wet ? river.line.reduce((best, q, i) => (far(q, wet.q) < far(river.line[best]!, wet.q) ? i : best), 0) - near : -10;
+  const half = river.wide[near]! / 2 + 4, add = (what: string, steps: number, make: () => Stitch[]): void => {
     const box = about2([on(-steps, -half), on(-steps, half), on(steps, -half), on(steps, half), on(0, -half), on(0, half)], 12);
     done.push({ id: `${what} ${p.id}`, sig: `${box.left.toFixed(1)} ${box.top.toFixed(1)} ${box.right.toFixed(1)}`, layer: 'land', z: 2.2, box, make: () => ({ stitches: make() }) });
   };
   const spread = (n: number): number[] => Array.from({ length: n }, (_, i) => (i / (n - 1)) * 2 - 1);
-  // Stakes in the water, bound by two ropes, that lead the eels to a point.
-  const funnel = (t: number, up = 0): Point => { const q = on(Math.round((1 - Math.abs(t)) * 5), t * half); return [q[0], q[1] - up]; };
-  if (/weir/i.test(p.name)) add('weir', 6, () => [
-    ...spread(11).flatMap((t, i) => stem([funnel(t, -3), funnel(t, 7)], 2.2, palette.oak, `weir ${p.id} ${i}`, 1.2)),
-    ...[1, 4.5].flatMap((y, i) => stem(spread(11).map((t) => funnel(t, y)), 1.4, palette.bone, `weir ${p.id} r${i}`, 0.8)),
+  // A fence of stakes and wattle that slants across the water, and baskets behind it where the eels end up.
+  const weir = works.includes('bridge') && Math.abs(over) < 14 ? over + (over < 0 ? 14 : -14) : 0;
+  // It slants to whichever side shows more of it, because the stakes stand upright.
+  const slant = Math.abs(on(weir + 4, half)[0] - on(weir - 4, -half)[0]) > Math.abs(on(weir - 4, half)[0] - on(weir + 4, -half)[0]) ? 4 : -4;
+  const stake = (t: number, up: number): Point => { const q = on(weir + Math.round(t * slant), t * half * 1.15); return [q[0], q[1] - up]; };
+  if (/weir/i.test(p.name)) add('weir', Math.abs(weir) + 9, () => [
+    ...[-0.45, 0.3].flatMap((t, i) => { const [x, y] = on(weir + Math.round(t * slant) + 4, t * half), oval = Array.from({ length: 12 }, (_, k): Point => [x + Math.cos(k * 0.5236) * 4.2, y + Math.sin(k * 0.5236) * 2.7]); return [...satin(oval, 20, palette.birch, `weir ${p.id} b${i}`, 1.1), ...stem([...oval, oval[0]!], 1.1, palette.ink, `weir ${p.id} e${i}`, 0.7)]; }),
+    ...[1.2, 3.8].flatMap((y, i) => stem(spread(13).map((t) => stake(t, y)), 1.9, i ? shade(palette.clay, 30) : palette.clay, `weir ${p.id} r${i}`, 0.9)),
+    ...spread(8).flatMap((t, i) => stem([stake(t, -2), stake(t, 7.5)], 1.7, palette.ink, `weir ${p.id} ${i}`, 1.2)),
   ]);
   if (/ford/i.test(p.name)) add('ford', 3, () => spread(5).flatMap((t, i) => { const [x, y] = on(i % 2, t * half * 0.8); return stem([[x - 2, y], [x + 2, y]], 3.2, shade(palette.birch, -30), `ford ${p.id} ${i}`, 0.7); }));
-  if (works.includes('bridge')) add('bridge', 14, () => [
-    ...spread(9).flatMap((t, i) => stem([on(-12, t * half * 1.25), on(-9, t * half * 1.25)], 3, palette.bone, `bridge ${p.id} ${i}`, 0.9)),
-    ...[-12, -9].flatMap((s) => stem([on(s, -half * 1.4), on(s, half * 1.4)], 1.8, palette.clay, `bridge ${p.id} s${s}`, 0.9)),
+  if (works.includes('bridge')) add('bridge', Math.abs(over) + 4, () => [
+    ...spread(9).flatMap((t, i) => stem([on(over - 2, t * half * 1.25), on(over + 1, t * half * 1.25)], 3, palette.bone, `bridge ${p.id} ${i}`, 0.9)),
+    ...[-2, 1].flatMap((s) => stem([on(over + s, -half * 1.4), on(over + s, half * 1.4)], 1.8, palette.clay, `bridge ${p.id} s${s}`, 0.9)),
   ]);
   if (works.includes('bank')) add('bank', 12, () => {
     const side = Math.sign((patch.at[0] - on(0, 0)[0]) * (on(0, 1)[0] - on(0, 0)[0]) + (patch.at[1] - on(0, 0)[1]) * (on(0, 1)[1] - on(0, 0)[1])) || 1;
@@ -275,39 +298,57 @@ export function patchwork(id: PlaceId, patch: Patch, as: Sewing, thread: string,
   }
 }
 
+/** The back of a corner that is turned over: the same dye, never washed out by the sun, so it is darker. */
+const turned = (id: PlaceId, fold: Point[], thread: string): Stitch[] => [...satin(fold, angleOf(id) + 71, shade(thread, -70), `fold ${id}`, 1.6), ...stem([...fold, fold[0]!], 1.3, shade(thread, -130), `fold ${id} edge`, 0.8)];
+
 /** Where the needle went through. */
 export const holes = (all: readonly Stitch[]): Point[] => all.flatMap((s): Point[] => [[s.x1, s.y1], [s.x2, s.y2]]);
 
-function holding(p: KnownPlace, patch: Patch, powers: ReadonlyMap<PowerId, KnownPower>, v: MapView, ground: string): Item[] {
+function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>, v: MapView, ground: string, taken: readonly Taken[]): Item[] {
+  const patch = l.patches.get(p.id)!;
   const as = sewing(p), power = p.whose.value ? powers.get(p.whose.value) : undefined, thread = threadOf(power), old = faded(p.whose.asOf, v.now);
   const seat = v.powers.some((w) => w.id === p.whose.value && !w.id.startsWith('w:own:')) && seatOf(v, p), wall = p.wall?.value ?? 0;
   const form = `${patch.edge.length} ${Math.round(patch.radius)} ${Math.round(patch.edge.reduce((sum, q) => sum + far(q, patch.at), 0))}`;
   const y = patch.at[1] / 10_000, solid = as === 'proven' || as === 'guarded' || as === 'proven-guarded', held = { place: p.id, whose: p.whose.value, as, asOf: p.whose.asOf };
   const done: Item[] = [{
     id: `patch ${p.id}`, sig: `${as} ${thread} ${old} ${form} ${ground}`, layer: 'hold', z: 1, box: round(patch.at, patch.radius * 1.35 + 6), held,
-    make: () => ({ stitches: patchwork(p.id, patch, as, thread, old, ground), ...(as === 'burned' && { holes: holes(patchwork(p.id, patch, 'proven', thread, 0, ground)) }) }),
+    make: () => ({ stitches: [...patchwork(p.id, patch, as, thread, old, ground), ...(solid && patch.fold ? turned(p.id, patch.fold, fade(thread, ground, old)) : [])], ...(as === 'burned' && { holes: holes(patchwork(p.id, patch, 'proven', thread, 0, ground)) }) }),
   }, {
     id: `houses ${p.id}`, sig: `${solid} ${as === 'burned'} ${as === 'free'} ${p.kind} ${roofs(p)} ${wall} ${seat} ${extras(p)} ${form}`, layer: 'hold', z: 2 + y, box: round(patch.at, patch.radius * 1.3 + 8),
     make: () => ({ stitches: houses(p, patch, as, seat, wall) }),
   }];
   if (power && as !== 'burned') {
-    const at: Point = [patch.at[0] + patch.radius * 0.74, patch.at[1] + patch.radius * 0.58];
+    // It stands behind the houses on the left, or on the right if a corner is turned over there or a neighbour lies behind it.
+    const [foot] = [-0.66, 0.44].map((k): [Point, number] => {
+      const at: Point = [patch.at[0] + patch.radius * k, patch.at[1] - patch.radius * 0.24], cloth: Point = [at[0] + 6, at[1] - 36];
+      return [at, (patch.fold?.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0)];
+    }).reduce((a, b) => (b[1] < a[1] ? b : a));
+    const mark = markSpot(p, l, p.garrisoned.value ? [...taken, { at: [foot[0] + 6, foot[1] - 32], room: 13 }] : taken);
     done.push({
-      id: `mark ${p.id}`, sig: `${power.mark} ${form} ${ground}`, layer: 'hold', z: 3 + y, box: round(at, 13),
-      make: () => ({
-        felts: [{ shape: ring(at, 9.5), colour: ground }],
-        stitches: [...stem([...ring(at, 9.5), ring(at, 9.5)[0]!], 1.2, shade(ground, 70), `tag ${p.id}`), ...sew(markOf(power.mark), { x: at[0], y: at[1], size: 13, yarn: 0.68 }, { mark: palette.bone }, `mark ${p.id}`)],
-      }),
+      id: `mark ${p.id}`, sig: `${power.mark} ${mark.on && solid} ${mark.at.map(Math.round)}`, layer: 'hold', z: 3 + y, box: round(mark.at, 11),
+      make: () => ({ stitches: sew(markOf(power.mark), { x: mark.at[0], y: mark.at[1], size: 17, yarn: 0.72 }, { mark: mark.on && solid ? palette.ink : palette.bone }, `mark ${p.id}`) }),
     });
     if (p.garrisoned.value) {
-      const foot: Point = [patch.at[0] - patch.radius * 0.62, patch.at[1] - patch.radius * 0.28];
       done.push({
-        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 6, top: foot[1] - 34, right: foot[0] + 28, bottom: foot[1] + 5 },
-        make: () => ({ stitches: stand(motif('map.standard'), foot, 31, { owner: thread }, `standard ${p.id}`, { yarn: 0.75 }) }),
+        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 15, top: foot[1] - 56, right: foot[0] + 18, bottom: foot[1] + 5 },
+        make: () => ({ stitches: stand(motif(standardOf(power)), foot, 47, { owner: thread }, `standard ${p.id}`, { yarn: 0.6 }) }),
       });
     }
   }
   return done;
+}
+/** The mark of the house stands upright on bare cloth close to the edge, above the place if it can, because the name stands below. If no side is free it stands on the patch, in ink. */
+function markSpot(p: KnownPlace, l: Lay, taken: readonly Taken[]): { at: Point; on: boolean } {
+  const patch = l.patches.get(p.id)!;
+  for (const d of [-52, -128, -28, -152, -90, 14, 166, 40, 140]) {
+    const t = (d * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
+    // The corner of the scrap that lies farthest that way.
+    const out = patch.edge.reduce((most, q) => { const u = q[0] - patch.at[0], w = q[1] - patch.at[1], turn = Math.abs(u * s - w * c); return turn < 9 && u * c + w * s > 0 ? Math.max(most, u * c + w * s) : most; }, 0);
+    const at: Point = [patch.at[0] + c * (out + 10), patch.at[1] + s * (out + 10)];
+    const free = [...l.patches.values()].every((o) => o === patch ? !inside(at, o.edge) : far(at, o.at) > o.radius * 1.25 + 8) && l.ways.every((w) => away(at, w.line) > 11) && l.rivers.every((r) => away(at, r.line) > 17) && taken.every((q) => far(at, q.at) > q.room + 9);
+    if (free) return { at, on: false };
+  }
+  return { at: [patch.at[0] + patch.radius * 0.7, patch.at[1] - patch.radius * 0.42], on: true };
 }
 const seatOf = (v: MapView, p: KnownPlace): boolean => {
   const mine = v.places.filter((q) => q.whose.value === p.whose.value && q.households);
@@ -323,7 +364,7 @@ export const roofs = (p: KnownPlace): number => {
 };
 /** Smaller things among the houses: the ovens a place is known for, and the granary somebody had built. */
 const extras = (p: KnownPlace): string[] => [...(/eel weir|kiln|oven|kitchen/i.test(p.name) ? ['map.oven', 'map.oven'] : []), ...(p.works?.value.includes('granary') ? ['map.granary'] : [])];
-const HOMES = { town: ['house', 'gable', 'longhouse', 'hut'], harbour: ['house', 'longhouse', 'gable'], fort: ['longhouse', 'house'], shrine: ['hut', 'house'], camp: ['tent', 'yurt', 'tent'] } as const;
+const HOMES = { town: ['house', 'gable', 'longhouse', 'hut'], harbour: ['house', 'longhouse', 'gable'], fort: ['longhouse', 'house'], shrine: ['hut', 'house'], camp: ['tent', 'hurdle', 'tent'] } as const;
 
 function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 | 1 | 2): Stitch[] {
   const h = hand(`houses ${p.id}`), solid = as !== 'said' && as !== 'heard-of' && as !== 'free';
@@ -362,15 +403,18 @@ function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 
   }
   return stitches;
 }
-/** An earth bank is a rope of clay. A stone wall stands higher and has teeth. What is only said to be there is a line. */
+/** An earth bank is a thick rope of clay. The better wall has a level fence of battens on it, held by one rail. What is only said to be there is a line. */
 function bank(line: Point[], wall: 1 | 2, solid: boolean, key: string): Stitch[] {
   const up = (by: number) => line.map((p): Point => [p[0], p[1] - by]), first = line[0]!, last = line[line.length - 1]!;
-  if (!solid) return wall === 1 ? stem(line, 1.6, palette.clay, key, 1) : [...stem(line, 1.4, palette.bone, key, 0.8), ...stem(up(4.5), 1.4, palette.bone, `${key} b`, 0.8)];
-  if (wall === 1) return [...stem(line, 4.4, palette.ink, `${key} under`, 1.4), ...stem(up(0.7), 2.8, palette.clay, key, 1.1)];
-  const n = Math.round((last[0] - first[0]) / 5.4), teeth = Array.from({ length: n }, (_, i): Point => [first[0] + ((i + 0.5) / n) * (last[0] - first[0]), walkY(line, (i + 0.5) / n)]);
+  if (!solid) return wall === 1 ? stem(line, 1.6, palette.clay, key, 1) : [...stem(line, 1.4, palette.bone, key, 0.8), ...stem(up(5), 1.4, palette.bone, `${key} b`, 0.8)];
+  const earth = [...stem(line, 4.6, palette.ink, `${key} under`, 1.2), ...stem(up(0.7), 3, palette.clay, key, 1.1)];
+  if (wall === 1) return earth;
+  const n = Math.round((last[0] - first[0]) / 2.6), level = Math.min(...line.map((p) => p[1])) - 8;
+  const battens = Array.from({ length: n }, (_, i): Point => [first[0] + ((i + 0.5) / n) * (last[0] - first[0]), walkY(line, (i + 0.5) / n)]);
   return [
-    ...stem(up(2.4), 7.2, palette.ink, `${key} under`, 1.6), ...teeth.flatMap((p, i) => stem([[p[0], p[1] - 2], [p[0], p[1] - 7.4]], 3.6, palette.ink, `${key} i${i}`)),
-    ...stem(up(0.9), 2.2, palette.bone, `${key} a`, 0.8), ...stem(up(3), 2.2, palette.bone, `${key} b`, 0.8), ...teeth.flatMap((p, i) => stem([[p[0], p[1] - 4], [p[0], p[1] - 6.6]], 2, palette.bone, `${key} t${i}`)),
+    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], level - 0.6]], 3.3, palette.ink, `${key} b${i}`, 1.5)),
+    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], level + 0.5]], 1.7, shade(palette.bone, i % 4 === 1 ? -60 : -25), `${key} i${i}`, 1.5)),
+    ...stem([[first[0] + 0.5, level + 3.2], [last[0] - 0.5, level + 3.2]], 1.2, palette.clay, `${key} rail`, 1), ...earth,
   ];
 }
 const walkY = (line: Point[], t: number): number => {
@@ -380,6 +424,8 @@ const walkY = (line: Point[], t: number): number => {
 
 // ------------------------------------------------------------------ people on the road
 
+/** What hangs on the pole beside the strips differs from house to house. */
+const standardOf = (power: KnownPower | undefined): string => (hash(`standard ${power?.id}`) % 2 ? 'map.standard' : 'map.standard-jaw');
 /** Men stand in one or two rows, one for about forty. */
 function ranks(b: KnownBand): { many: number; wide: number } {
   const many = Math.min(12, Math.max(2, Math.round(b.men.value / 40) + 1));
@@ -390,11 +436,12 @@ function band(b: KnownBand, at: Point, powers: ReadonlyMap<PowerId, KnownPower>,
   const { many, wide } = ranks(b);
   return {
     id: `band ${b.id}`, sig: `${thread} ${power?.mark} ${many} ${loose} ${old} ${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 5 + at[1] / 10_000,
-    box: { left: at[0] - wide * 8 - 16, top: at[1] - 56, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
+    box: { left: at[0] - wide * 8 - 16, top: at[1] - 80, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
     make: () => {
       const roles: Roles = { owner: thread, 'cloth-b': palette.skin[2]!, ...(loose && ({ ink: thread } as Roles)) }, h = hand(b.id), stitches: Stitch[] = [];
       const man = motif('map.spearman'), drawn = loose ? { ...man, strokes: man.strokes.filter((s) => s.stitch !== 'satin' && s.thread !== 'bone') } : man;
-      stitches.push(...stand(motif('map.standard'), [at[0] + 1, at[1] - 9], 40, { owner: thread }, `${b.id} standard`, { yarn: 0.75 }));
+      stitches.push(...stand(motif(standardOf(power)), [at[0] + 3, at[1] - 9], 60, { owner: thread }, `${b.id} standard`, { yarn: 0.68 }));
+      if (power) stitches.push(...sew(markOf(power.mark), { x: at[0] + 11.4, y: at[1] - 53, size: 10.5, yarn: 0.5 }, { mark: palette.bone }, `${b.id} mark`));
       for (let i = 0; i < many; i++) {
         const back = many > 4 && i < many - wide, k = back ? i : i - (many - wide), of = back ? many - wide : wide;
         stitches.push(...stand(drawn, [at[0] + (k - (of - 1) / 2) * 14.5 + (back ? 6 : 0) + about(h, 1), at[1] - (back ? 10 : 0) + about(h, 1.5)], 25, roles, `${b.id} ${i}`, { yarn: 0.62 }));
@@ -427,7 +474,7 @@ function me(v: MapView, l: Lay, taken: readonly Taken[]): Item {
   let at: Point;
   if (typeof v.at === 'string') {
     const p = l.patches.get(homeOf(v.at))!;
-    at = open(p, l, 9, [120, 60, 150, 30, 180, 0, 90, 210, 330, 240, 300], taken);
+    at = open(p, l, 9, [120, 60, 150, 30, 180, 0, 90, 210, 330, 240, 300, 270, 135, 45, 165, 15, 195, 345], taken);
   } else {
     const { road: [a, b], left, due } = v.at, way = l.ways.find((w) => (w.road.a === a && w.road.b === b) || (w.road.a === b && w.road.b === a));
     const t = Math.min(1, Math.max(0, (v.now - left) / Math.max(1, due - left)));
@@ -435,7 +482,7 @@ function me(v: MapView, l: Lay, taken: readonly Taken[]): Item {
     at = line[Math.min(line.length - 1, Math.round(t * (line.length - 1)))]!;
   }
   return {
-    id: 'me', sig: `${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 9, box: round(at, 14, 28),
-    make: () => ({ stitches: stand(motif('map.me'), at, 25, { hair: palette.clay }, 'me', { yarn: 0.66 }) }),
+    id: 'me', sig: `${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 9, box: round(at, 18, 36),
+    make: () => ({ stitches: figure('stands', at, 31, { head: 'back', 'cloth-a': 'saffron', 'cloth-b': 'clay', skin: palette.skin[2]!, hair: palette.clay }, 'me', { yarn: 0.42 }) }),
   };
 }

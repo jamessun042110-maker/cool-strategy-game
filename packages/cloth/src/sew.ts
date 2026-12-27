@@ -53,7 +53,9 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
     const lean = ((n < 3 ? 6 : GAUGE.stem.slant) * Math.PI) / 180;
     for (let i = 0; i < n; i++) {
       const a = start(i * step), m = middle(i * step + each / 2), b = stop(i * step + each);
-      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) - lean + about(h, 0.07), half = each / 2 + about(h, 0.35 * size);
+      // Round a tight bend it lies flatter, or a small ring would grow teeth.
+      const round = Math.abs(Math.atan2((m[0] - a[0]) * (b[1] - m[1]) - (m[1] - a[1]) * (b[0] - m[0]), (m[0] - a[0]) * (b[0] - m[0]) + (m[1] - a[1]) * (b[1] - m[1])));
+      const turn = Math.atan2(b[1] - a[1], b[0] - a[0]) - lean * Math.max(0.2, 1 - 1.7 * round) + about(h, 0.07), half = each / 2 + about(h, 0.35 * size);
       const cx = (a[0] + b[0] + 2 * m[0]) / 4, cy = (a[1] + b[1] + 2 * m[1]) / 4;
       const dx = Math.cos(turn) * half, dy = Math.sin(turn) * half;
       done.push({ x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy, w: w * (1 + about(h, 0.1)), thread: uneven(thread, h, 14) });

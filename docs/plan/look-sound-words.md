@@ -313,14 +313,14 @@ Upper Argument lies lower than Lower Argument, because that is what the argument
 
 **Arrivals.** Everyone at the table has one sound under 1.2 seconds, dealt by dice and never by code: keys, a cough before the latch, wet boots, a whistle that stops at the door, a dog's claws. Thread through cloth is sewing, and backwards it is unpicking. The screen shows whatever a sound tells.
 
-**The music** has one pulse, 66 a minute, in a cycle of 48, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
+**The music** has one pulse, 66 a minute, and one scale per campaign, as ratios of a root between 110 and 147 Hz: 1, 9/8, 4/3, 3/2, 16/9; or 1, 6/5, 4/3, 3/2, 9/5; or 1, 9/8, 4/3, 3/2, 5/3. A drone holds root and fifth and belongs to nobody.
 
 | Seat | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|
 | Instrument | low string | frame drum | low reed | middle string | high reed | drum rim | high string |
-| Repeats every | 8 | 6 | 16 | 12 | 24 | 4 | 48 |
+| Repeats every | 8 | 7 | 17 | 13 | 23 | 5 | 45 |
 
-All lengths divide 48, so any set of seats fits. The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
+The lengths share almost no divisor, so the whole does not come round again in a campaign. (With 8, 6, 16, 12, 24, 4 and 48 everything repeated every 43.6 seconds.) The seat gives instrument and rhythm. The person brings five notes dealt at birth, which move with them. A part stops at the close of its repeat. A year after a death, those notes return once on another instrument.
 
 | State, read only from the View | Change |
 |---|---|
@@ -338,16 +338,11 @@ Taste keeps the lists in [`docs/taste/banned.json`](../taste/banned.json), and H
 
 The file is the list. It is not repeated here, because a copy goes stale.
 
-## 14. The three-way look test
+## 14. The look test
 
-Three pictures of the same content: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. Cloth makes the cloth, Faces the plaster and Screens the leaf map, with equal time. The plaster and the leaf map are drawn outside the repository, because the gate refuses lines and colours that do not come from `packages/cloth`. Only their pictures are kept, in `build/look/` in the shared folder. The cloth's two rivals:
+The owner saw the embroidered map on 27 December and chose it, so there are no rivals any more. What strangers still have to show is that it can be read. Twelve fresh judges see one picture without explanation: six places (one truly come over, one garrisoned, one only claimed, one lost), a river, a road, two armies, seven people of whom three look at a fourth, one hem picture. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom?
 
-- **The painted plaster.** Flat figures in mineral colours. Claimed places are underdrawing, lost ones have flaked off. It may win on faces.
-- **The leaf map.** Ink and wash on birch, each part in the hand of whoever reported it. It may win on clarity and cost.
-
-Twelve fresh judges see all three without explanation, four starting with each. They answer in this order: What does this picture remind you of? What would you ask about it? Which town would you trust least? Who looks at whom? Which game would you open first?
-
-The cloth wins if seven of twelve would open it first, nine find the claimed town and ten the gaze. If three of twelve name the Bayeux embroidery, the cloth has not passed. If only the gaze fails, faces become flat dyed shapes with sewn outlines. In every other case Cloth gets one repair and twelve new judges. If it fails again, the winner is drawn from the same `Motif` files.
+It has passed if nine find the claimed town and ten the gaze, and if fewer than three name the Bayeux embroidery. If only the gaze fails, faces become flat dyed shapes with sewn outlines. Otherwise Cloth gets one repair and twelve new judges. [look-test.md](../taste/look-test.md) is Taste's and says how it is done.
 
 ## 15. Contracts, and cases to decide once
 

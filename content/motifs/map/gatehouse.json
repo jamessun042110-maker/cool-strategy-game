@@ -1,12 +1,17 @@
 {
   "id": "map.gatehouse",
   "strokes": [
-    {"path": "M130 900V500H350V900ZM650 900V500H870V900Z", "stitch": "satin", "thread": "cloth-b", "angle": 90},
-    {"path": "M80 500V340H920V500Z", "stitch": "satin", "thread": "clay", "angle": 0},
-    {"path": "M350 900V500H650V900Z", "stitch": "satin", "thread": "ink", "angle": 90},
-    {"path": "M80 500V340H920V500Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M130 520V900H350V520M650 520V900H870V520", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M160 340V220M330 340V220M500 340V220M670 340V220M840 340V220", "stitch": "stem", "thread": "ink", "angle": -1}
+    {"path": "M20 900C37 847 3 790 70 740C137 690 223 707 300 690C300 760 300 830 300 900C207 900 113 900 20 900Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M20 900C37 847 3 790 70 740C137 690 223 707 300 690C300 760 300 830 300 900C207 900 113 900 20 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M980 900C963 847 997 790 930 740C863 690 777 707 700 690C700 760 700 830 700 900C793 900 887 900 980 900Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M980 900C963 847 997 790 930 740C863 690 777 707 700 690C700 760 700 830 700 900C793 900 887 900 980 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M300 380L385 380L385 900L300 900Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M300 380L385 380L385 900L300 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M615 380L700 380L700 900L615 900Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M615 380L700 380L700 900L615 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M385 460L615 460L615 900L385 900Z", "stitch": "satin", "thread": "ink", "angle": 90},
+    {"path": "M210 300L790 290L790 385L210 395Z", "stitch": "satin", "thread": "bone", "angle": 0},
+    {"path": "M210 300L790 290L790 385L210 395Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
   "anchors": {"foot": [500, 900]}
 }
