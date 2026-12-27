@@ -7,7 +7,7 @@ import { asText, fromText, saveFile } from '../game/saves.ts';
 import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
 import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
-import { NOTES_TO_A_LINE } from '../numbers.ts';
+import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
 import { face, fullName, here, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
 import { BEGUN, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
 import { Doables, Figure, Said, doIt, nearestWord } from './bits.tsx';
@@ -48,7 +48,7 @@ function Row({ on, children, name }: { on: () => void; children: ReactNode; name
 
 // ------------------------------------------------------------------ places, and what waits at them
 
-const openFor = (form: Form, who: PersonId, about: Ref): void => openLeaf({ kind: 'sentence', form: keyOf(form), draft: draftKey(form, who), with: { to: [who], about } });
+const openFor = (form: Form, who: PersonId, about: Ref): void => openLeaf({ kind: 'sentence', form: keyOf(form), draft: draftKey(form, who, about), with: { to: [who], about } });
 
 function Place({ id }: { id: PlaceId }) {
   const v = useView(), p = v.places.find((x) => x.id === id);
@@ -149,12 +149,13 @@ function Day({ at }: { at: number }) {
 // ------------------------------------------------------------------ people
 
 function Person({ id }: { id: PersonId }) {
-  const v = useView(), k = v.people.find((p) => p.who.id === id), f = face(v, id), large = useLarge();
+  const v = useView(), k = v.people.find((p) => p.who.id === id), f = face(v, id), large = useLarge(), ledger = usePage((p) => p.ledger);
   const notes = useDesk().notes[id], known = useDesk().entered.includes('notebook') || !!notes;
   if (!f) return <LeafSheet heading={cap(nameOf(v, id))}><p>{PERSON.unknown}</p></LeafSheet>;
   const forms = ofPerson(v, id);
   const keeper = forms.some((x) => x.verb === 'order' && (x.aims.includes('wake-me') || x.aims.includes('keep-from-me')));
-  const said = (k?.heard ?? []).filter((l) => l.who === id), others = (k?.heard ?? []).filter((l) => l.who !== id);
+  // Whoever is before you has just spoken, and what they said is in the record even if nobody has put it on their card.
+  const own = [...(k?.heard ?? []), ...ledger].filter((l) => l.who === id), said = own.filter((l, i) => own.findIndex((x) => x.text === l.text) === i).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, SAID_LATELY), others = (k?.heard ?? []).filter((l) => l.who !== id);
   const between = v.vows.filter((w) => (w.vow.by === id && w.vow.to.includes(v.me.id)) || (w.vow.by === v.me.id && w.vow.to.includes(id)));
   const [w, h] = large ? [150, 170] : [120, 130];
   return (
@@ -165,7 +166,7 @@ function Person({ id }: { id: PersonId }) {
           <p>{cap(pose(v, id))}.</p>
           {k?.at ? <Figure v={v} claim={k.at}>{PERSON.last(nameOf(v, k.at.value))}</Figure> : <p>{PERSON.unknown}</p>}
           <p>{PERSON.age(Math.round(f.age / 5) * 5)}.</p>
-          {f.wears.length > 0 && <p>{PERSON.wears} {and(f.wears.map((x) => (x.from && x.from !== id ? `${x.what} (${nameOf(v, x.from)})` : x.what)))}.</p>}
+          {f.wears.length > 0 && <p>{PERSON.has(and(f.wears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
         </div>
       </div>
       <h3>{PERSON.verbs}</h3>
@@ -301,7 +302,7 @@ function Ledger({ only }: { only: SaidFilter }) {
   const v = useView(), ledger = usePage((p) => p.ledger), { folded } = useDesk();
   const [filter, setFilter] = useState(only), [find, setFind] = useState('');
   const vows = v.vows.filter((w) => filter === 'all' || (filter === 'promised' && w.vow.kind !== 'threat') || (filter === 'threatened' && w.vow.kind === 'threat') || (filter === 'dated' && w.vow.due !== null));
-  const lines: Line[] = filter === 'meanwhile' ? [...v.meanwhile].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)) : filter === 'left-alone' ? v.matters.filter((m) => folded.includes(m.about)).map((m) => m.line) : filter === 'dated' ? v.strip.map((s) => s.label) : filter === 'all' ? ledger : [];
+  const lines: Line[] = filter === 'meanwhile' ? [...v.meanwhile].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)) : filter === 'left-alone' ? v.matters.filter((m) => folded.includes(m.about)).map((m) => m.line) : filter === 'dated' ? v.strip.map((s) => s.label) : filter === 'all' ? [...ledger].sort((a, b) => (a.at ?? 0) - (b.at ?? 0)).reverse() : [];
   const has = (t: string) => t.toLowerCase().includes(find.trim().toLowerCase());
   const seenVows = vows.filter((w) => has(w.text)), seenLines = lines.filter((l) => has(l.text) || (l.who !== null && has(nameOf(v, l.who)))).slice(0, 200);
   return (
@@ -371,10 +372,12 @@ function Copy() {
     </LeafSheet>
   );
 }
+/** Only what is on the table already. A key that does nothing is not promised. */
 function Keys() {
+  const { entered } = useDesk();
   return (
     <LeafSheet heading={KEYS.heading}>
-      <dl className="keys">{KEYS.list.map(([k, what]) => <div key={k}><dt>{k}</dt><dd>{what}</dd></div>)}</dl>
+      <dl className="keys">{KEYS.list.filter(([, , needs]) => !needs || entered.includes(needs)).map(([k, what]) => <div key={k}><dt>{k}</dt><dd>{what}</dd></div>)}</dl>
       <p>{KEYS.note}</p>
     </LeafSheet>
   );

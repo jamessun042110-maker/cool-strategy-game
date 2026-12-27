@@ -6,7 +6,7 @@ import { toAct } from '../game/draft.ts';
 import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
-import { face, fullName, nameOf, onDay, pose, source } from '../say.ts';
+import { face, fullName, nameOf, onDay, pose, present, source } from '../say.ts';
 import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
@@ -67,7 +67,7 @@ export function RunBase() {
 
 /** Whoever stands there, large, over the left of the map, with their people behind and yours in front. */
 export function HallBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), m = meeting(v), large = useLarge(), letter = letterIn(v);
+  const v = useView(), m = meeting(v), large = useLarge(), letter = letterIn(v), there = present(v).slice(0, 2);
   const out = allOut(v), h = out ? (large ? 460 : 390) : large ? 330 : 270, w = Math.round(h * 0.86);
   return (
     <Whole heading={false} middle={(
@@ -76,6 +76,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
         {/* The visitor is drawn first, and the people behind after that. */}
         <div className={`hall${out ? ' out' : ''}`} role="group" aria-label={TALK.stage}>
           <div className="visitors">{m.who.slice(0, 3).map((p) => <Portrait key={p} face={face(v, p)} w={m.who.length > 1 ? Math.round(w * 0.8) : w} h={m.who.length > 1 ? Math.round(h * 0.8) : h} venue="hall" />)}</div>
+          {there.length > 0 && <div className="there">{there.map((p) => <figure key={p}><Portrait face={face(v, p)} w={Math.round(h * 0.6)} h={Math.round(h * 0.68)} venue="hall" quiet /><figcaption>{cap(nameOf(v, p))}</figcaption></figure>)}</div>}
           <Behind v={v} side="theirs" w={large ? 485 : 429} h={h} />
           <Behind v={v} side="mine" w={large ? 335 : 295} h={(large ? 170 : 130) * (out ? 1.35 : 1)} />
           <div className="above"><Counts v={v} /><Meanwhile fresh /></div>

@@ -1,11 +1,11 @@
 /**
  * The first night without rules: the canned views of packages/contracts/canned, joined so that what the player picks leads from one to the next.
- * It stands in until packages/whole can begin a reign, and stays at `?rehearsal` for looking at screens. Nobody here decides anything:
- * a handful of lines answer, and the night goes the same three ways every time.
+ * It stands in until packages/whole can begin a reign that speaks, and stays at `?rehearsal` for looking at screens. Nobody here decides anything:
+ * the night goes the same few ways every time. What the player has done stays done, in the seats, the promises and the days ahead (`truly`).
  */
-import type { Act, Face, Form, Line, MeetingScene, PlaceId, Minute, PersonId, Ref, View } from '@holds/contracts';
+import type { Act, Aim, Face, Form, Goal, Line, MeetingScene, Minute, PersonId, PlaceId, Ref, View } from '@holds/contracts';
 import { as, form, moment, on, pose } from '@holds/contracts/canned/parts/say';
-import { DAWN, TWO, dorrem, harket, nessit, ulpet } from '@holds/contracts/canned/parts/eel-weir';
+import { DAWN, HEARING, TWO, caught, dorrem, hangs, harket, heard, nessit, oddoc, pays, sentAway, ulpet } from '@holds/contracts/canned/parts/eel-weir';
 import { view as door } from '@holds/contracts/canned/night-door';
 import { view as naming } from '@holds/contracts/canned/night-name';
 import { view as night } from '@holds/contracts/canned/night-map';
@@ -19,25 +19,34 @@ import { view as afternoon } from '@holds/contracts/canned/afternoon';
 import { view as woken } from '@holds/contracts/canned/woken';
 import { spoken } from '../read.ts';
 import { ledgerOf, type EachDay, type Player, type Turn } from '../game/player.ts';
+import { CAME_FOR, HEARD, JUDGED, answerOf, type Verdict } from './lines.ts';
 
-type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'gate' | 'gate-close' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'woken' | 'after';
+type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'caught' | 'gate' | 'gate-close' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'hearing' | 'woken' | 'after';
 interface Night {
   step: Step;
   view: View;
   you: string;
   /** Where Nessit was sent before two in the morning, and what for. */
-  nessit: { to: Ref; aim: string } | null;
+  nessit: { to: Ref; aim: Aim } | null;
   went: 'cellar' | 'gate' | null;
+  /** Whoever stands behind you at dawn with people of their own. */
   people: 'ulpet' | 'harket' | null;
-  heardNo: number;
+  /** How Drusk was answered. */
+  let: 'over' | 'not' | null;
+  verdict: Verdict | null;
+  /** What you gave your word on. */
+  hearing: boolean;
+  boat: 'aloud' | 'kept' | null;
+  barn: boolean | null;
+  sworn: View['vows'];
+  asked: string[];
   lines: Line[];
 }
-const GATE = 'l:eel-weir/gate', CELLAR = 'l:eel-weir/cellar', FAR = 'l:eel-weir/far-bank';
+const HOME = 'l:eel-weir', GATE = 'l:eel-weir/gate', CELLAR = 'l:eel-weir/cellar', FAR = 'l:eel-weir/far-bank', YARD = 'l:eel-weir/yard';
 
 export function rehearsal(): Player {
-  let n = opening();
-  let acts: Act[] = [];
-  const turn = (act: Act | null): Turn => ({ view: named(n), ledger: ledgerOf(n.view).concat(n.lines), hash: `${n.step}-${n.view.now}-${acts.length}`, act, acts: acts.length });
+  let n = opening(), acts: Act[] = [];
+  const turn = (act: Act | null): Turn => ({ view: truly(n, n.view), ledger: ledgerOf({ ...n.view, meanwhile: [...n.lines, ...n.view.meanwhile] }), hash: `${n.step}-${n.view.now}-${acts.length}`, act, acts: acts.length });
   const redo = async (list: Act[]) => { n = opening(); acts = []; for (const a of list) { n = await go(n, a, () => Promise.resolve(false)); acts.push(a); } };
   return {
     kind: 'rehearsal',
@@ -48,69 +57,120 @@ export function rehearsal(): Player {
     close: () => {},
   };
 }
-const opening = (): Night => ({ step: 'door', view: door, you: '', nessit: null, went: null, people: null, heardNo: 0, lines: [] });
-/** The name she shouts, in every View after she has heard it. */
-function named({ view, you, step }: Night): View {
-  if (step === 'door' || step === 'name') return view;
-  const name = you || 'the Warden';
-  return { ...view, me: { ...view.me, name }, names: { ...view.names, [view.me.id]: name } };
+const opening = (): Night => ({
+  step: 'door', you: '', nessit: null, went: null, people: null, let: null, verdict: null, hearing: false, boat: null, barn: null, sworn: [], asked: [], lines: [],
+  // Whoever hammers at a door is asked who it is, and nobody picks from a list what to ask.
+  view: { ...door, can: door.can.map((f) => (f.verb === 'ask' ? { ...f, about: [], parts: [] } : f)) },
+});
+
+const opened = (n: Night): boolean => n.went === 'gate' || (n.nessit?.to === GATE && (n.nessit.aim === 'open' || n.nessit.aim === 'decide-yourself'));
+/** A line beside a peg is read on its own, so it names whoever it is about. */
+const PEGS: Record<string, string> = {
+  'night.far-bank.until': 'Drusk brings the horses over at first light.', 'night.cellar.until': 'The ferrymen will not wait longer than that.', 'night.nessit.back': 'I am back when it is done.',
+  'strip.vow': 'The man they caught is heard before everybody.',
+};
+/** A canned View knows one way through the night. This makes it the way that was gone. */
+function truly(n: Night, v: View): View {
+  const name = n.you || 'the Warden', known = n.step !== 'door' && n.step !== 'name';
+  const line = (l: Line): Line => (PEGS[l.key] ? { ...l, text: PEGS[l.key]! } : l);
+  return {
+    ...v,
+    ...(known ? { me: { ...v.me, name }, names: { ...v.names, [v.me.id]: name } } : {}),
+    // Whoever was sent away is not at the table.
+    table: n.nessit && v.now < TWO ? v.table.map(() => null) : v.table,
+    // Whoever keeps a gate shut has something round the town to keep it in.
+    places: v.places.map((p) => (p.id === HOME && p.wall ? { ...p, wall: { ...p.wall, value: 1 } } : p)),
+    people: v.people.filter((p) => p.who.id !== caught.id || n.verdict === null || v.scene.kind === 'meeting').map((p) => (p.who.id === ulpet.id ? { ...p, post: 'head of one family' } : p)),
+    vows: [...v.vows.filter((w) => (w.vow.id === 'v:hearing' ? n.hearing && n.verdict === null : w.vow.id === 'v:barn' ? opened(n) && n.went !== 'gate' && n.barn !== false : false)), ...n.sworn],
+    strip: [...v.strip, ...(v.now < HEARING && !v.strip.some((p) => p.label.key === 'strip.vow') ? [afternoon.strip[0]!] : [])].filter((p) => (p.label.key === 'strip.vow' ? n.hearing && n.verdict === null : p.label.key === 'night.nessit.back' ? n.nessit !== null : p.at > v.now)).map((p) => ({ ...p, label: line(p.label) })),
+  };
 }
 
+type Say = (who: PersonId | null, text: string, more?: Partial<Line>) => Line;
+type Answer = (l: Line, more?: Partial<View>, minutes?: Minute) => Night;
+
+/** A canned View knows its own minute, and whoever talked for longer is later than that. */
 async function go(n: Night, a: Act, day: EachDay): Promise<Night> {
-  const say = (who: PersonId | null, text: string, more: Partial<Line> = {}) => moment(n.view.now).line(who, text, 'rehearsal', more);
+  const next = await does(n, a, day);
+  return next.view.now < n.view.now ? { ...next, view: { ...next.view, now: n.view.now } } : next;
+}
+async function does(n0: Night, a: Act, day: EachDay): Promise<Night> {
+  const say: Say = (who, text, more = {}) => moment(n0.view.now).line(who, text, 'rehearsal', more);
   // What you said yourself is a line of the talk like any other.
-  const own = spoken(n.view, a), said = own === null || n.step === 'door' ? n : withLine(n, moment(n.view.now).line(n.view.me.id, own, 'rehearsal', { at: n.view.now }));
-  const answer = (l: Line, more: Partial<View> = {}, minutes = 5): Night => answers(said, l, more, minutes);
+  const own = n0.step === 'door' || n0.step === 'name' ? null : spoken(n0.view, a);
+  const n = own === null ? n0 : withLine(n0, moment(n0.view.now).line(n0.view.me.id, own, 'rehearsal'));
+  const answer: Answer = (l, more = {}, minutes = 5) => answers(n, l, more, minutes);
+  const to = a.to[0] ?? null;
+  /** A question, answered. Nobody says the same thing twice in the same words. */
+  const told = (venue: Act['venue'] | 'late', more: Partial<Line> = {}, view: Partial<View> = {}): Night => {
+    const key = `${to} ${venue} ${a.about}`;
+    return { ...answer(say(to, answerOf(to!, venue, a.about, n.asked.includes(key)), n.asked.includes(key) ? {} : more), view), asked: [...n.asked, key] };
+  };
   switch (n.step) {
     case 'door':
-      return a.verb === 'ask' ? answer(say('p:nessit', 'Nessit. I keep this door. There is no other warden to wake.')) : { ...n, step: 'name', view: naming };
-    case 'name': return { ...n, step: 'map', you: a.words?.trim() ?? '', view: night };
-    case 'map': return onTheMap(n, a, answer, say);
+      return a.verb === 'ask' ? answer(say('p:nessit', 'Nessit. I keep this door. There is no other warden to wake.'), { can: n.view.can.filter((f) => f.verb !== 'ask') }) : { ...n, step: 'name', view: naming };
+    case 'name': return { ...n, step: 'map', you: a.words?.trim() ?? '', view: { ...night, can: nightCan(n) } };
+    case 'map': return onTheMap(n, a, answer, say, told);
     case 'cellar':
-      if (a.verb === 'offer') return { ...n, view: { ...kept(n, cellarRefused) } };
-      if (a.verb === 'see') return { ...n, step: 'cellar-close', view: { ...kept(n, cellarHall), scene: { ...cellarClose.scene, said: cellarHall.scene.said }, now: n.view.now + 5, can: cellarClose.can, vows: [], strip: cellarHall.strip } };
-      return a.verb === 'wait' || a.verb === 'judge' ? atTwo(n) : answer(oddoc(a, say));
     case 'cellar-close':
-      if (a.verb === 'offer') return { ...n, view: { ...kept(n, cellarClose) } };
-      if (a.verb === 'ask' && a.about === 'f:drowned') return answer(say('p:oddoc', 'The small boat leaks. I knew, and I lent it to him. Will that have to be said aloud?', { because: say('p:oddoc', 'He asked for a boat, and it was the only one tied up.') }), { scene: { ...n.view.scene, leaving: true } as View['scene'] });
-      return a.verb === 'wait' || a.verb === 'judge' ? atTwo(n) : answer(oddoc(a, say));
+    case 'caught': return inTheCellar(n, a, answer, say, told);
     case 'gate':
     case 'gate-close':
       if (a.verb === 'see') return { ...n, step: 'gate-close', view: gate(n, 'table', [say('p:dorrem', 'You came down yourself. The last one never did.')]) };
-      if (a.verb === 'order') return answer(say('p:dorrem', 'You heard. Open it, and count them as they come.', { because: say('p:dorrem', 'You said it in front of the men, so it is said.') }), { matters: n.view.matters.filter((m) => m.about !== 'f:shut-gate') });
-      return a.verb === 'wait' ? atTwo({ ...n, nessit: n.nessit ?? { to: GATE, aim: 'open' } }) : answer(say('p:dorrem', a.verb === 'ask' ? 'Sixty. I counted from the wall. No spears that I could see.' : 'I need an order. Not talk.'));
+      if (a.verb === 'order') {
+        const open = a.say?.aim === 'open';
+        return answer(say('p:dorrem', open ? 'You heard. Open it, and count them as they come.' : 'Then it stays shut tonight, and I stay here with it.', { because: say('p:dorrem', open ? 'You said it in front of the men, so it is said.' : 'Sixty is more than we are.') }), { matters: n.view.matters.filter((m) => m.about !== 'f:shut-gate'), can: n.view.can.filter((f) => f.verb !== 'order') });
+      }
+      return a.verb === 'wait' ? atTwo(n) : told(a.venue);
     case 'two': {
-      const who = a.to[0];
-      if (a.verb === 'ask' || a.verb === 'order' || a.verb === 'tell') return answer(say('p:nessit', a.verb === 'ask' ? 'Drusk is no fool. He asked twice who is warden now.' : 'I will see to it.'));
-      return who && LATE[who] ? late(n, who, a) : atDawn(n);
+      const reply = a.about === 'f:gate-open' && (a.verb === 'promise' || a.verb === 'refuse');
+      if (reply) return { ...answer(say('p:nessit', a.verb === 'promise' ? 'Good. Then I can look at her tomorrow.' : 'Then I go over tonight, and tell her that it was only me who said it.'), { can: n.view.can.filter((f) => f.verb !== 'promise' && f.verb !== 'refuse') }), barn: a.verb === 'promise' };
+      if (a.verb === 'ask') return told('late');
+      if (a.verb === 'order') return answer(say('p:nessit', a.say?.about === FAR ? 'Then I am at the water until it is light.' : a.say?.about === GATE ? 'Dorrem is there. He will ask me why I am.' : 'She will be asleep, or she will say that she is.'), {}, 0);
+      if (a.verb === 'tell') return answer(say('p:nessit', 'I will tell him before it gets light.'), {}, 0);
+      return to && LATE[to] ? late(n, to, a) : atDawn(n);
     }
     case 'late': {
-      const who = (n.view.scene as MeetingScene).who[0]!, known = LATE[who]!;
-      return a.verb === 'wait' ? atDawn({ ...n, people: who === 'p:ulpet' ? 'ulpet' : who === 'p:harket' ? 'harket' : null }) : answer(say(who, (a.about && known.about[a.about]) ?? known.other));
+      const who = (n.view.scene as MeetingScene).who[0]!;
+      if (a.verb === 'promise') return { ...answer(say(who, 'Thirty. They stand in the yard and not on the bank.'), { can: n.view.can.filter((f) => f.verb !== 'promise' && f.verb !== 'refuse') }), people: 'ulpet', sworn: [...n.sworn, vow('v:beans', a, 'Ulpet has her beans back before the sowing.')] };
+      if (a.verb === 'refuse') return answer(say(who, 'Then I come down by myself, because I want to see him. My people stay in bed.'), { can: n.view.can.filter((f) => f.verb !== 'promise' && f.verb !== 'refuse') });
+      return a.verb === 'wait' ? atDawn({ ...n, people: who === 'p:harket' ? 'harket' : n.people }) : told('hall');
     }
-    case 'dawn':
-      if (a.verb === 'offer' || a.verb === 'promise' || a.verb === 'yield' || n.heardNo > 1) return { ...n, step: 'asked', view: { ...asked, scene: { ...asked.scene, behind: behindYou(n).filter((b) => !asked.scene.who.some((p) => p === b.who)) } } };
-      if (a.verb === 'wait') return { ...n, step: 'asked', view: asked };
-      return { ...answer(say('p:drusk', a.verb === 'ask' ? 'My mother is buried on that side. I know where the grass is.' : 'Say that again when they stand in your yard.'), { scene: { ...n.view.scene, leaving: n.heardNo > 0 } as View['scene'] }), heardNo: n.heardNo + 1 };
-    case 'asked': return { ...n, step: 'afternoon', view: { ...afternoon, vows: a.verb === 'promise' ? [...afternoon.vows, sworn(a)] : afternoon.vows } };
+    case 'dawn': {
+      if (a.verb === 'ask') return told('hall');
+      if (a.verb === 'order') return answer(say(to, 'I heard it.'));
+      if (a.verb === 'tell') return answer(say('p:drusk', 'You say so. I came to talk about grass.'));
+      const over = a.verb === 'offer' || a.verb === 'promise' || a.verb === 'yield';
+      const scene = asked.scene, said = scene.said.map((l, i) => (i > 0 ? l : over ? l : { ...l, text: a.verb === 'threaten' ? 'Say that again when we are across. We come over at noon.' : 'They come over at noon. What you do then is yours to choose.' }));
+      return { ...n, step: 'asked', let: over ? 'over' : 'not', lines: [...n.lines, said[0]!], view: { ...asked, scene: { ...scene, said: [...n.view.scene.kind === 'meeting' ? n.view.scene.said.filter((l) => l.who === n.view.me.id).slice(-1) : [], ...said], behind: [...scene.behind.filter((b) => b.of !== 'p:ulpet' || n.people === 'ulpet'), ...behindYou(n).filter((b) => b.who !== nessit.id && !scene.who.some((p) => p === b.who))] } } };
+    }
+    case 'asked': {
+      if (a.verb !== 'promise' && a.verb !== 'tell') return { ...n, step: 'afternoon', view: afterSleep(n) };
+      const g = a.give[0], [who, text] = CAME_FOR[g ? (g.who === 'w:you' || g.who === 'l:eel-weir' || g.who === 'w:long-table' || g.who === 'p:you' ? g.who : 'n:river') : ''] ?? CAME_FOR['']!;
+      return { ...answer(say(who, text), { can: [form('wait', YARD, 'hall', [], 0)] }), sworn: a.verb === 'promise' ? [...n.sworn, vow('v:what-for', a, `You said before both families what you came for: "${own ?? ''}"`)] : n.sworn };
+    }
     case 'afternoon':
-      if (a.verb !== 'wait') return answer(say('p:dorrem', a.verb === 'ask' ? 'Ulpet has them in her barn. She has said nothing. That is not like her.' : 'As you say.'));
-      return run(n, a, day, woken.now, { ...n, step: 'woken', view: { ...woken, vows: n.view.vows } });
+      if (a.verb === 'see') return answer(say('p:dorrem', 'Out there I say what the post says. In here I say that I waited for you.'), { scene: { ...(n.view.scene as MeetingScene), venue: 'table', behind: [] }, can: n.view.can.filter((f) => f.verb !== 'see').map((f) => ({ ...f, venue: f.verb === 'wait' ? f.venue : 'table' as const })) });
+      if (a.verb === 'ask') return told(a.venue);
+      if (a.verb !== 'wait') return answer(say('p:dorrem', a.verb === 'order' ? 'Until you say otherwise.' : 'You could have sent somebody to say so. But now you have said it.'));
+      return onward(n, a, day);
+    case 'hearing':
+      if (a.verb === 'judge') {
+        const v = verdictOf(a), it = HEARD[v][n.boat === 'aloud' ? 0 : 1];
+        return { ...answer(say('p:oddoc', it), { can: [form('wait', YARD, 'hall', [], 0)] }), verdict: v };
+      }
+      return a.verb === 'ask' ? told(to === caught.id ? 'table' : 'hall') : { ...n, step: 'after', view: after(n, n.view.now) };
     case 'woken':
     case 'after': {
-      if (a.verb !== 'wait') return a.venue === 'letter' ? { ...n, view: { ...n.view, riders: { free: 2, back: [on(18, 6), on(19, 12)] }, matters: [] } } : answer(say('p:nessit', 'Next time I wake you.'));
-      const till = typeof a.until === 'number' ? a.until : n.view.now + 20 * 1440;
-      const view: View = { ...n.view, scene: { kind: 'map' }, woken: null, gear: 'run', now: till, door: [], can: waits(till), strip: n.view.strip.filter((p) => p.at > till), matters: n.view.matters.filter((m) => (m.due?.value ?? till + 1) > till) };
-      return run(n, a, day, till, { ...n, step: 'after', view });
+      if (a.venue === 'letter') return { ...answer(say('p:nessit', a.verb === 'refuse' ? 'He will read that twice. Then he will come and look himself.' : 'The boy is on the road before you have washed.'), { riders: { free: 2, back: [on(18, 6), on(19, 12)] }, matters: [], can: n.view.can.filter((f) => f.venue !== 'letter') }) };
+      if (a.verb === 'ask') return told('hall');
+      if (a.verb === 'order') return answer(say('p:nessit', a.say?.aim === 'wake-me' ? 'Then I wake you. You will not like me for it.' : a.say?.aim === 'keep-from-me' ? 'Good. You will not hear me on the stair.' : 'I will see to it.'), { can: n.view.can.filter((f) => f.verb !== 'order') });
+      if (a.verb !== 'wait') return answer(say('p:nessit', 'Then you will have to find somebody who sleeps less than I do.'));
+      return onward(n, a, day);
     }
   }
 }
 
-type Say = (who: PersonId | null, text: string, more?: Partial<Line>) => Line;
-function oddoc(a: Act, say: Say): Line {
-  if (a.verb === 'ask') return a.about === 'p:caught' ? say('p:oddoc', 'He will not say where he is from. He is wet to the neck.') : say('p:oddoc', 'Ask the men who carried him.', { couldSay: ['p:caught'] });
-  return a.verb === 'refuse' ? say('p:oddoc', 'Then you come up with me and tell them that.') : say('p:oddoc', 'They heard you. It does not dry their clothes.', { because: say('p:oddoc', 'They stand behind me, and they have not been asked anything.') });
-}
 function withLine(n: Night, l: Line): Night {
   const { scene } = n.view;
   return { ...n, lines: [...n.lines, l], view: scene.kind === 'meeting' ? { ...n.view, scene: { ...scene, said: [...scene.said, l] } } : n.view };
@@ -122,60 +182,120 @@ function answers(n: Night, l: Line, more: Partial<View>, minutes: Minute): Night
   const scene = v.scene.kind === 'meeting' ? { ...v.scene, said: [...v.scene.said, said] } : v.scene;
   return { ...n, lines: [...n.lines, said], view: { ...v, scene, meanwhile: v.scene.kind === 'map' ? [...v.meanwhile, said] : v.meanwhile } };
 }
+const vow = (id: `v:${string}`, a: Act, text: string): View['vows'][number] =>
+  ({ vow: { id, kind: 'promise', by: 'p:you', to: a.to, words: a, heard: a.before, due: null, state: 'open' }, state: moment(DAWN).saw('open' as const), text });
+const verdictOf = (a: Act): Verdict => { const g = a.want[0] ?? a.give[0]; return g?.that === 'dies' || g?.that === 'pays' || g?.that === 'is-away' ? g.that : 'free'; };
+/** Whoever is judged can also go free: then nothing is taken. */
+const judging = (at: Form['at'], costs: Minute, seenBy: PersonId[]): Form => form('judge', at, 'hall', [caught.id], costs, { about: [caught.id], goals: { want: [hangs, pays, sentAway] }, seenBy });
+
+// ------------------------------------------------------------------ ten in the evening until two
+
+/** Each thing Nessit could be sent about has a sentence of its own, with what can be done there. */
+function nightCan(n: Night): Form[] {
+  const order = night.can.find((f) => f.verb === 'order')!;
+  const to = (about: Ref, aims: Aim[]): Form => ({ ...order, about: [about], aims, parts: order.parts.filter((p) => p !== 'about'), nots: [{ aim: 'promise', about: null }, ...(about === GATE ? [{ aim: 'open' as const, about: GATE as Ref }] : [])] });
+  return night.can.flatMap((f) => (f.verb !== 'order' ? [f] : n.nessit ? [] : [to(GATE, ['open', 'find-out', 'decide-yourself']), to(CELLAR, ['guard', 'find-out', 'decide-yourself']), to(FAR, ['find-out', 'guard', 'decide-yourself'])]));
+}
 /** What the errand of the night has changed stays changed in the next canned View. */
 function kept(n: Night, v: View): View {
-  if (n.nessit) return v;
-  const gate = night.matters.filter((m) => m.about === 'f:shut-gate');
-  return { ...v, table: [nessit, null, null, null, null, null, null], strip: v.strip.filter((p) => p.label.key !== 'night.nessit.back'), matters: [...gate, ...v.matters] };
+  if (n.nessit?.to === GATE) return v;
+  const others = night.matters.filter((m) => m.about === 'f:shut-gate');
+  return { ...v, matters: [...others, ...v.matters].filter((m) => !(m.about === 'f:far-bank' && n.nessit?.to === FAR)) };
 }
 
-function onTheMap(n: Night, a: Act, answer: (l: Line, more?: Partial<View>, minutes?: number) => Night, say: Say): Night {
+function onTheMap(n: Night, a: Act, answer: Answer, say: Say, told: (venue: Act['venue']) => Night): Night {
   const { view } = n;
   if (a.verb === 'see') {
-    if (a.at === CELLAR) return { ...n, step: 'cellar', went: 'cellar', view: kept(n, cellarHall) };
+    if (a.at === CELLAR) return { ...n, step: 'cellar', went: 'cellar', view: cellar(n, cellarHall) };
     return { ...n, step: 'gate', went: 'gate', view: gate(n, 'hall', [say('p:dorrem', 'Sixty, and not one of them from here. I open when somebody says so.')]) };
   }
   if (a.verb === 'order' && a.say) {
-    const to = a.say.about ?? GATE;
-    const about = to === GATE ? 'f:shut-gate' : to === CELLAR ? 'f:cellar' : 'f:far-bank';
-    return {
-      ...n, nessit: { to, aim: a.say.aim },
-      view: {
-        ...view, table: [null, null, null, null, null, null, null],
-        people: view.people.map((p) => (p.who.id === 'p:nessit' ? { ...p, at: moment(view.now).saw(to as PlaceId) } : p)),
-        matters: view.matters.filter((m) => m.about !== about), can: view.can.filter((f) => !f.to.includes('p:nessit')),
-        strip: [{ at: TWO, label: say('p:nessit', 'I am back when it is done.'), sure: 'told' as const }, ...view.strip],
-        meanwhile: [...view.meanwhile, say('p:nessit', 'Then you sit here without a lamp until I am back.')],
-      },
-    };
+    const to = a.say.about ?? a.about ?? GATE, about = to === GATE ? 'f:shut-gate' : to === CELLAR ? 'f:cellar' : 'f:far-bank', sent: Night = { ...n, nessit: { to, aim: a.say.aim } };
+    return answers(sent, say('p:nessit', 'Then you sit here without a lamp until I am back.'), {
+      people: view.people.map((p) => (p.who.id === 'p:nessit' ? { ...p, at: moment(view.now).saw(to as PlaceId) } : p)),
+      matters: view.matters.filter((m) => m.about !== about), can: view.can.filter((f) => !f.to.includes('p:nessit')),
+      strip: [{ at: TWO, label: moment(view.now).line('p:nessit', 'I am back when it is done.', 'night.nessit.back'), sure: 'told' as const }, ...view.strip],
+    }, 0);
   }
-  if (a.verb === 'ask') {
-    const about: Record<string, string> = {
-      'p:dorrem': 'He does what he is told. He has not been told.', 'p:oddoc': 'The ferrymen listen to him. Mostly he does not have to say anything.',
-      'p:drusk': 'He leads the riders. My aunt sold him a goat once and he brought it back.', 'l:long-table': 'Two days upriver. The old warden went there every harvest, and came home quiet.',
-    };
-    return answer(say('p:nessit', about[a.about ?? ''] ?? 'I keep a door. Ask Ulpet.', { couldSay: ['p:ulpet'] }));
-  }
-  return a.verb === 'wait' ? atTwo(n) : answer(say('p:nessit', 'If you say so.'), {}, 0);
+  if (a.verb === 'ask') return told('table');
+  return a.verb === 'wait' ? (typeof a.until === 'number' && a.until >= DAWN ? atDawn(atTwo(n)) : atTwo(n)) : answer(say('p:nessit', 'If you say so.'), {}, 0);
 }
 
 /** Two people who come in with news, and who have no canned face. */
 const second: Face = { ...dorrem, id: 'p:second', name: "Dorrem's second", seed: 9133, age: 31, bearing: pose('looking-down', { tired: 2 }), wears: [] };
 const cook: Face = { ...ulpet, id: 'p:cook', name: 'the cook', seed: 2718, age: 48, bearing: pose('looking-down', { tired: 2 }), wears: [] };
 
+/** The man they caught is in the room, so he can be spoken to, and there is one more thing to do with him than to punish him. */
+function cellar(n: Night, v: View): View {
+  const alone = v.scene.kind === 'meeting' && v.scene.venue === 'table', left = TWO - v.now;
+  const can = v.can.filter((f) => f.verb !== 'judge' && !(alone && f.verb === 'tell'));
+  const out = kept(n, { ...v, can: alone ? can : [
+    ...can.filter((f) => f.verb !== 'wait'), judging(CELLAR, 5, ['p:oddoc', 'p:ferrymen']),
+    form('ask', CELLAR, 'hall', [caught.id], 5, { about: ['f:drowned', 'p:old-warden'], parts: ['about'], seenBy: ['p:oddoc', 'p:ferrymen'] }), form('see', CELLAR, 'table', [caught.id], 5, { about: ['f:cellar'] }),
+    form('wait', CELLAR, 'hall', [], left, { untils: [TWO] }),
+  ] });
+  return out;
+}
+function inTheCellar(n: Night, a: Act, answer: Answer, say: Say, told: (venue: Act['venue'], more?: Partial<Line>, view?: Partial<View>) => Night): Night {
+  const v = n.view, m = moment(v.now), without = (...verbs: Form['verb'][]) => v.can.filter((f) => !verbs.includes(f.verb));
+  const so = v.scene.kind === 'meeting' ? v.scene.said : [];
+  if (a.verb === 'wait') return atTwo(n);
+  if (a.verb === 'judge') {
+    const it = verdictOf(a);
+    return { ...answer(say('p:oddoc', JUDGED[it]), { can: v.can.filter((f) => f.verb === 'wait') }), verdict: it, hearing: false };
+  }
+  if (a.verb === 'see') {
+    // Taken aside, Oddoc comes closer. The other one has a question of his own.
+    if (a.to[0] === caught.id) {
+      const q = m.line(caught.id, 'Are you going to ask me, or is it decided?', 'rehearsal', { fact: 'f:cellar', at: v.now + 5 });
+      return { ...n, step: 'caught', lines: [...n.lines, q], view: { ...kept(n, cellarHall), now: v.now + 5, scene: { kind: 'meeting', venue: 'table', who: [caught.id], leaving: false, said: [q] }, can: [
+        form('promise', CELLAR, 'table', [caught.id], 5, { about: ['f:cellar'], aims: ['promise'], goals: { give: [heard] } }), form('refuse', CELLAR, 'table', [caught.id], 5, { about: ['f:cellar'] }),
+        form('ask', CELLAR, 'table', [caught.id], 5, { about: ['f:drowned', 'p:old-warden', 'f:shut-gate'], parts: ['about'] }), form('wait', CELLAR, 'table', [], TWO - v.now - 5, { untils: [TWO] }),
+      ] } };
+    }
+    const first = m.line(oddoc.id, 'Good. Out there I am six people.', 'rehearsal', { at: v.now + 5 });
+    const close = cellar(n, { ...cellarHall, scene: { ...cellarClose.scene, said: [...so, first] }, can: cellarClose.can, now: v.now + 5 });
+    return { ...n, step: 'cellar-close', lines: [...n.lines, first], view: { ...close, people: cellarClose.people } };
+  }
+  if (a.verb === 'ask') {
+    if (a.to[0] !== oddoc.id || n.step !== 'cellar-close' || a.about !== 'f:drowned' || n.boat) return told(a.venue, a.venue === 'hall' && a.about === 'f:drowned' && a.to[0] === oddoc.id ? { couldSay: ['p:caught'] } : {});
+    // He asks something back, and that can be answered.
+    const learns: Goal = { that: 'learns', who: HOME, what: 'f:drowned' };
+    return told('table', { fact: 'f:drowned', because: say('p:oddoc', 'He asked for a boat, and it was the only one tied up.') }, { can: [form('promise', CELLAR, 'table', [oddoc.id], 5, { about: ['f:drowned'], aims: ['promise'], goals: { give: [learns, { ...learns, not: true }] } }), ...without('promise')] });
+  }
+  if (a.verb === 'offer') {
+    if (n.step === 'cellar') return { ...answer({ ...cellarRefused.scene.said[1]! }) };
+    const yes = cellarClose.scene.said[1]!;
+    return { ...answer(yes, { can: [form('promise', CELLAR, 'table', [oddoc.id], 5, { about: ['f:hearing'] }), form('refuse', CELLAR, 'table', [oddoc.id], 5, { about: ['f:hearing'] }), ...without('promise', 'refuse', 'offer')], names: cellarClose.names, vows: cellarClose.vows }), hearing: a.give.some((g) => g.that === 'is-asked') };
+  }
+  if (a.about === 'f:hearing') return answer(say('p:oddoc', a.verb === 'promise' ? 'Then he sleeps under our roof, and nobody touches him till the 4th.' : 'Then put somebody at that door who does not drink with mine.'), { can: without('promise', 'refuse') });
+  if (a.about === 'f:drowned' && a.verb === 'promise') {
+    const aloud = !a.give[0]?.not;
+    return { ...answer(say('p:oddoc', aloud ? 'Then let me be the one who says it.' : 'Then there are two of us who know.'), { can: without('promise') }), boat: aloud ? 'aloud' : 'kept', sworn: [...n.sworn, vow('v:boat', a, aloud ? 'It is said before everybody that the small boat leaked.' : 'You keep it to yourself that the small boat leaked.')] };
+  }
+  if (a.to[0] === caught.id) {
+    return a.verb === 'promise' ? { ...answer(say(caught.id, 'Then I sleep, if they let me.'), { can: without('promise', 'refuse'), vows: cellarClose.vows, names: cellarClose.names }), hearing: true }
+      : answer(say(caught.id, 'Then be quick. My feet are cold.'), { can: without('promise', 'refuse') });
+  }
+  const text: Partial<Record<Act['verb'], [string, string]>> = {
+    refuse: ['Then you come up with me and tell them that.', 'I had to ask. They will want to know that I asked.'], threaten: ['They heard you. It does not dry their clothes.', 'You do not need that in here.'],
+    promise: ['They heard you. It does not dry their clothes.', 'I will tell them. In my own words.'], tell: ['That is for the families to say.', 'I know who you are.'],
+  };
+  return answer(say('p:oddoc', text[a.verb]?.[n.step === 'cellar' ? 0 : 1] ?? 'As you say.'), { can: without(a.verb) });
+}
+
 /** The gate has no canned view of its own. It borrows the cellar's, with Dorrem and his order. */
 function gate(n: Night, venue: 'hall' | 'table', said: Line[]): View {
-  const now = venue === 'hall' ? 1325 : n.view.now + 5, m = moment(now);
+  const now = venue === 'hall' ? 1325 : n.view.now + 5, m = moment(now), ordered = n.step === 'gate' && !n.view.can.some((f) => f.verb === 'order');
   const talk = (verb: Form['verb'], more: Partial<Form>) => form(verb, GATE, venue, ['p:dorrem'], 5, { seenBy: venue === 'hall' ? ['p:second'] : [], ...more });
-  const face = as(dorrem, pose(venue === 'hall' ? 'jaw-set' : 'hands-busy'));
-  const v = kept(n, cellarHall);
+  const face = as(dorrem, pose(venue === 'hall' ? 'jaw-set' : 'hands-busy')), v = cellarHall;
   return {
     ...v, now, at: GATE,
     people: v.people.map((p) => (p.who.id === 'p:dorrem' ? { ...p, who: face, at: m.saw(GATE as PlaceId) } : p)),
-    matters: [...night.matters.filter((x) => x.about === 'f:cellar' && n.nessit?.to !== CELLAR), ...v.matters.filter((x) => x.about !== 'f:shut-gate')],
+    matters: [...night.matters.filter((x) => x.about === 'f:cellar' && n.nessit?.to !== CELLAR), ...v.matters.filter(() => n.nessit?.to !== FAR)],
     scene: { kind: 'meeting', venue, who: ['p:dorrem'], leaving: false, said: [...(n.view.scene.kind === 'meeting' ? n.view.scene.said : []), ...said], ...(venue === 'hall' ? { behind: [{ of: 'p:dorrem' as const, who: 'p:second' as const, men: m.saw(4) }] } : {}) },
     can: [
-      talk('order', { about: [GATE], aims: ['open', 'hold', 'guard'], parts: ['aim', 'means', 'doNot', 'tellMe'], full: 5, nots: [{ aim: 'take', about: 's:grain' }], means: { stock: { grain: 8 }, bands: [], people: [] } }),
+      ...(ordered ? [] : [talk('order', { about: [GATE], aims: ['open', 'hold', 'guard'], parts: ['aim', 'means', 'doNot', 'tellMe'], full: 5, nots: [{ aim: 'take', about: 's:grain' }], means: { stock: { grain: 8 }, bands: [], people: [] } })]),
       talk('ask', { about: ['f:shut-gate', 'p:ulpet', 'l:nearly-there'], parts: ['about'] }),
       ...(venue === 'hall' ? [form('see', GATE, 'table', ['p:dorrem'], 5)] : []),
       form('wait', GATE, venue, [], TWO - now, { untils: [TWO] }),
@@ -183,58 +303,63 @@ function gate(n: Night, venue: 'hall' | 'table', said: Line[]): View {
   };
 }
 
+// ------------------------------------------------------------------ two in the morning until dawn
+
+/** What Nessit did where she was sent. */
+function errand(n: Night): Line | null {
+  const { line } = moment(TWO), { to, aim } = n.nessit ?? {};
+  if (to === GATE && aim === 'find-out') return line('p:nessit', 'Sixty, and one more since dusk. A woman had her child on the road. Dorrem opens when you say it, and he did not take it from me.', 'rehearsal');
+  if (to === CELLAR) return aim === 'find-out' ? line('p:nessit', 'He says that he went in after him. They did not like me asking, but he is alive.', 'rehearsal') : line('p:nessit', 'I stood between them. He is alive, and I have a cut lip.', 'rehearsal', { because: line('p:nessit', 'You said nothing about how.', 'rehearsal') });
+  if (to === FAR) return line('p:nessit', 'The horses are thin. They have eaten that side bare, and nobody there will say it. He asked me twice who is warden now.', 'rehearsal');
+  return null;
+}
 function atTwo(n: Night): Night {
-  const opened = n.nessit?.to === GATE && n.nessit.aim !== 'hold';
-  const { line } = moment(TWO);
-  const other = n.went === 'cellar' ? null
-    : n.nessit?.to === CELLAR ? line('p:nessit', 'I got between them. He is alive, and I have a cut lip.', 'rehearsal', { because: line('p:nessit', 'You said nothing about how.', 'rehearsal') })
-    : line('p:cook', 'They took him down to the water. I went back in.', 'rehearsal', { because: line('p:cook', 'Six of them, and I had a ladle.', 'rehearsal') });
-  const gateLine = opened ? two.meanwhile
-    : n.went === 'gate' ? [line('p:dorrem', 'Sixty-one. One was born on the road.', 'rehearsal')]
-    : [line('p:second', 'They are still out there. All but two.', 'rehearsal', { because: line('p:second', 'It froze. Dorrem had no order.', 'rehearsal') })];
-  const heard = n.view.vows.some((v) => v.vow.id === 'v:hearing');
+  const { line, saw } = moment(TWO), did = errand(n), open = opened(n) && !(n.went === 'gate' && n.lines.some((l) => l.text.startsWith('Then it stays shut')));
+  // Nobody was there, and nobody who was sent there kept them off him.
+  const drowned = n.went !== 'cellar' && n.nessit?.to !== CELLAR;
+  const dead: Line[] = [
+    ...(!open ? [line('p:second', 'They are still out there. All but two.', 'rehearsal', { because: line('p:second', n.went === 'gate' ? 'It froze, and you had said that it stays shut.' : 'It froze. Dorrem had no order.', 'rehearsal') })] : []),
+    ...(drowned ? [line('p:cook', 'They took him down to the water. I went back in.', 'rehearsal', { because: line('p:cook', 'Six of them, and I had a ladle.', 'rehearsal') })] : []),
+    ...(n.verdict === 'dies' ? [line('p:cook', 'He asked for his mother. Then it was done, as you said.', 'rehearsal', { because: line('p:cook', 'I held the light. Nobody else wanted to.', 'rehearsal') })] : []),
+  ];
+  const gateNews = n.nessit?.to === GATE && open ? two.meanwhile : n.went === 'gate' && open ? [line('p:dorrem', 'Sixty-one. One was born on the road.', 'rehearsal')] : [];
   // Two people are dead, or one is. Somebody comes in and says so. The rest are lines.
-  const worst = !opened && n.went !== 'gate' ? gateLine[0]! : other?.who === 'p:cook' ? other : null, came = worst?.who === 'p:second' ? second : cook;
-  const meanwhile = [...gateLine, ...(other ? [other] : [])].filter((l) => l !== worst);
+  const worst = dead[0] ?? null, came = worst?.who === 'p:second' ? second : cook, meanwhile = [...gateNews, ...(did ? [did] : []), ...dead.slice(1)];
+  const yesNo = n.nessit?.to === GATE && open ? [form('promise', HOME, 'table', ['p:nessit'], 5, { about: ['f:gate-open'] }), form('refuse', HOME, 'table', ['p:nessit'], 5, { about: ['f:gate-open'] })] : [];
   return {
-    ...n, step: 'two', heardNo: 0, lines: [...n.lines, ...meanwhile],
+    ...n, step: 'two', verdict: drowned ? 'dies' : n.verdict, lines: [...n.lines, ...meanwhile, ...(worst ? [worst] : [])],
     view: {
-      ...two, meanwhile, woken: worst ? { by: worst.who, news: worst, came: TWO } : null,
-      people: worst ? [...two.people.filter((p) => p.who.id !== came.id), { who: came, at: moment(TWO).saw('l:eel-weir' as PlaceId), post: null, heard: [] }] : two.people, vows: two.vows.filter((v) => (v.vow.id === 'v:barn' ? opened : heard)), strip: two.strip.filter((p) => heard || p.label.fact !== 'f:hearing'),
-      can: two.can.map((f) => ({ ...f, about: f.about.filter((r) => opened || (r !== 'v:barn' && r !== 'f:gate-open')) })),
+      ...two, meanwhile, woken: worst ? { by: worst.who, news: worst, came: TWO } : null, matters: n.nessit?.to === FAR ? two.matters.map((m) => ({ ...m, line: did! })) : two.matters,
+      people: worst ? [...two.people, { who: came, at: saw(HOME as PlaceId), post: null, heard: [] }] : two.people,
+      names: { ...two.names, 'v:beans': 'what you promised Ulpet' },
+      can: [...two.can.map((f) => ({ ...f, about: f.about.filter((r) => open || (r !== 'v:barn' && r !== 'f:gate-open')) })), ...yesNo],
     },
   };
 }
 /** The one talk there is time for before it gets light. */
-const LATE: Partial<Record<PersonId, { first: string; about: Record<string, string>; other: string }>> = {
-  'p:ulpet': {
-    first: "You want people behind you at first light. I'll stand there, and thirty with me. What else?",
-    about: { [FAR]: 'They came for grass in my mother\u2019s time too. She let them have the low meadow, and nobody died of it.', 'f:far-bank': 'They came for grass in my mother\u2019s time too. She let them have the low meadow, and nobody died of it.', 'v:barn': 'My beans last sixty people nine days. After that they are your beans.' },
-    other: 'Say it to them in the morning, and say it so that my people hear it too.',
-  },
-  'p:ferryman': {
-    first: "I've sold Drusk rope for ten years. He counts it, and he pays. What do you want to know?",
-    about: { 'f:far-bank': "Their grass is finished. He won't say that first, because it shames him. Ask him about it and he will talk." },
-    other: 'I only know the river.',
-  },
-  'p:harket': {
-    first: 'I can bring ten men into the yard. They are old, but nobody sees that from the far bank.',
-    about: { 'f:far-bank': 'I stood beside the old warden when they came six years ago. He gave them one day to graze, and they took one day.' },
-    other: 'Ten men, at first light. I said it, so they will be there.',
-  },
+const LATE: Partial<Record<PersonId, (n: Night) => string>> = {
+  'p:ulpet': (n) => `${n.barn === false ? 'Nessit says it was never you who promised me my beans. So say it now. ' : 'You want people behind you at first light. '}Give me my beans back before the sowing, and thirty of us stand there.`,
+  'p:ferryman': () => 'I have sold Drusk rope for ten years. He counts it, and he pays.',
+  'p:harket': () => 'I can bring ten men into the yard. They are old, but nobody sees that from the far bank.',
 };
 function late(n: Night, who: PersonId, a: Act): Night {
   const now = TWO + 10, m = moment(now), f = two.can.find((x) => x.verb === 'see' && x.to.some((p) => p === who))!;
+  const first = m.line(who, LATE[who]!(n), 'answer.asks-for.settle', { fact: who === 'p:ulpet' ? 'f:far-bank' : null });
+  const asks = who !== 'p:ulpet' ? [] : [
+    form('promise', a.at, 'hall', [who], 5, { about: ['f:far-bank'], aims: ['promise'], goals: { give: [{ that: 'returns', who: 's:grain', what: 'p:ulpet' }] } }),
+    form('refuse', a.at, 'hall', [who], 5, { about: ['f:far-bank'] }),
+  ];
   return {
-    ...n, step: 'late',
+    ...n, step: 'late', lines: [...n.lines, first],
     view: {
-      ...n.view, now, at: a.at, woken: null, meanwhile: n.view.meanwhile, scene: { kind: 'meeting', venue: 'hall', who: [who], leaving: false, said: [m.line(who, LATE[who]!.first, 'rehearsal', { at: now })] },
-      can: [form('ask', a.at, 'hall', [who], 5, { about: f.about.filter((r) => LATE[who]!.about[r]), parts: ['about'] }), form('wait', a.at, 'hall', [], DAWN - now, { untils: [DAWN] })],
+      ...n.view, now, at: a.at, woken: null, scene: { kind: 'meeting', venue: 'hall', who: [who], leaving: false, said: [first] },
+      can: [form('ask', a.at, 'hall', [who], 5, { about: f.about.filter((r) => r !== 'v:barn' || opened(n)), parts: ['about'] }), ...asks, form('wait', a.at, 'hall', [], DAWN - now, { untils: [DAWN] })],
     },
   };
 }
 function atDawn(n: Night): Night {
-  return { ...n, step: 'dawn', view: { ...dawn, scene: { ...dawn.scene, behind: [dawn.scene.behind[0]!, ...behindYou(n)] }, can: dawn.can.map((f) => (n.people === 'ulpet' ? f : { ...f, to: f.to.filter((p) => p !== 'p:ulpet') })) } };
+  const first = dawn.scene.said[0]!;
+  return { ...n, step: 'dawn', lines: [...n.lines, first], view: { ...dawn, scene: { ...dawn.scene, behind: [dawn.scene.behind[0]!, ...behindYou(n)] }, can: dawn.can.map((f) => (n.people === 'ulpet' ? f : { ...f, to: f.to.filter((p) => p !== 'p:ulpet') })) } };
 }
 function behindYou(n: Night) {
   const m = moment(DAWN);
@@ -243,19 +368,56 @@ function behindYou(n: Night) {
     { of: 'p:you' as const, who: nessit.id, men: null },
   ];
 }
-function sworn(a: Act): View['vows'][number] {
-  return { vow: { id: 'v:what-for', kind: 'promise', by: 'p:you', to: a.to, words: a, heard: a.before, due: null, state: 'open' }, state: moment(DAWN).saw('open' as const), text: 'You said before both families what you came for.' };
+
+// ------------------------------------------------------------------ the days after
+
+function afterSleep(n: Night): View {
+  const { line } = moment(afternoon.now), open = opened(n);
+  const said = [
+    ...(open ? afternoon.scene.said : [line('p:dorrem', 'Fifty-eight are in the barn. I opened it when it was light, and nobody had told me to.', 'rehearsal', { fact: 'f:gate-open' })]),
+    ...(n.verdict === 'dies' ? [line('p:dorrem', 'A woman stands at the gate and wants her son. I have told her to ask you.', 'rehearsal')] : []),
+  ];
+  return {
+    ...afternoon, scene: { ...afternoon.scene, said }, names: { ...afternoon.names, 'v:boat': 'the small boat' },
+    // To say what something means you have to have something to say about it.
+    can: [...afternoon.can.filter((f) => f.verb !== 'name' && f.verb !== 'wait' && (f.verb !== 'tell' || n.went !== 'gate')), form('wait', HOME, 'hall', [], 0, { untils: [on(3, 6), HEARING, { that: 'comes', who: 'l:long-table', what: HOME }] })],
+  };
 }
 const waits = (at: Minute): Form[] => [
-  form('wait', 'l:eel-weir', 'hall', [], 0, { untils: [at + 7 * 1440, at + 30 * 1440] }),
-  form('ask', 'l:eel-weir', 'hall', ['p:nessit'], 5, { about: ['p:dorrem', 'p:ulpet', FAR], parts: ['about'] }),
+  form('wait', HOME, 'hall', [], 0, { untils: [at + 7 * 1440, at + 30 * 1440] }),
+  form('ask', HOME, 'hall', ['p:nessit'], 5, { about: ['p:dorrem', 'p:ulpet', FAR], parts: ['about'] }),
 ];
-/** The days go by one at a time, so that the strip and *Stop* have something to do. */
-async function run(n: Night, a: Act, day: EachDay, till: Minute, then: Night): Promise<Night> {
-  const base = named(n);
-  for (let at = (Math.floor(base.now / 1440) + 1) * 1440 + 360; at < till; at += 1440) {
-    const v: View = { ...base, now: at, gear: 'run', scene: { kind: 'map' }, woken: null, door: [], matters: [], can: waits(at), date: { ...base.date, day: (Math.floor(at / 1440) % 30) + 1, month: Math.floor(at / 43200) % 12 + 1 }, strip: base.strip.filter((p) => p.at > at) };
-    if (await day(v)) { a.until = at; return { ...n, step: 'after', view: v }; }
+const after = (n: Night, now: Minute): View => {
+  const base = n.view.table.some(Boolean) ? n.view : { ...n.view, table: woken.table };
+  return { ...base, scene: { kind: 'map' }, at: HOME, woken: null, gear: 'run', now, date: dateOf(now), door: [], can: waits(now), meanwhile: [], strip: later(n).filter((p) => p.at > now), matters: base.matters.filter((m) => (m.due?.value ?? now + 1) > now) };
+};
+const dateOf = (at: Minute): View['date'] => { const day = Math.floor(at / 1440); return { year: 1 + Math.floor(day / 360), season: 'spring', month: (Math.floor(day / 30) % 12) + 1, day: (day % 30) + 1 }; };
+const later = (n: Night): View['strip'] => [...afternoon.strip, ...(n.view.now < woken.now ? [] : woken.strip)];
+
+/** On the 4th, before everybody, if you gave your word that he is heard. */
+function hearing(n: Night): Night {
+  const m = moment(HEARING);
+  const said = [
+    m.line(caught.id, 'His boat filled under him. I went in after him, and the cloak is what I got hold of.', 'rehearsal'),
+    m.line('p:oddoc', n.boat === 'aloud' ? 'It was my boat. It leaks. I knew that, and I lent it to him.' : 'We found him with the cloak. That is what we saw.', 'rehearsal', { because: m.line('p:oddoc', n.boat === 'kept' ? 'You know what I could say. You said that it stays with us.' : 'Six of us saw the same.', 'rehearsal') }),
+  ];
+  return {
+    ...n, step: 'hearing', lines: [...n.lines, ...said],
+    view: {
+      ...after(n, HEARING), at: YARD, gear: 'breath', people: [...afternoon.people.filter((p) => p.who.id !== 'p:oddoc' && p.who.id !== caught.id), { who: oddoc, at: m.saw(YARD as PlaceId), post: 'speaks for the ferrymen', heard: [] }, { who: caught, at: m.saw(YARD as PlaceId), post: null, heard: [] }],
+      scene: { kind: 'meeting', venue: 'hall', who: ['p:oddoc', caught.id], leaving: false, behind: [{ of: 'p:oddoc', who: null, men: m.saw(5) }, { of: 'p:you', who: 'p:ulpet', men: m.saw(20) }], said },
+      can: [judging(YARD, 5, ['p:oddoc', 'p:ulpet', 'p:dorrem']), form('ask', YARD, 'hall', [caught.id], 5, { about: ['f:shut-gate', 'p:old-warden'], parts: ['about'] }), form('ask', YARD, 'hall', ['p:oddoc'], 5, { about: ['p:caught', 'p:old-warden'], parts: ['about'] }), form('wait', YARD, 'hall', [], 0)],
+    },
+  };
+}
+/** The days go by one at a time until something comes, so that the strip and *Stop* have something to do. */
+async function onward(n: Night, a: Act, day: EachDay): Promise<Night> {
+  const from = n.view.now, wish = typeof a.until === 'number' ? a.until : from + 30 * 1440;
+  const comes: [Minute, () => Night][] = [[HEARING, () => hearing(n)], [woken.now, () => ({ ...n, step: 'woken', lines: [...n.lines, woken.scene.said[0]!, woken.woken.news], view: { ...woken, vows: [], can: woken.can.filter((f) => f.verb !== 'name') } })]];
+  const next = comes.find(([at]) => at > from && at <= wish && (at !== HEARING || (n.hearing && n.verdict === null))), till = next?.[0] ?? wish;
+  for (let at = (Math.floor(from / 1440) + 1) * 1440 + 360; at < till; at += 1440) {
+    const v: View = { ...after(n, at), can: waits(at) };
+    if (await day(truly(n, v))) { a.until = at; return { ...n, step: 'after', view: v }; }
   }
-  return { ...then, view: { ...then.view, date: { ...then.view.date, day: (Math.floor(till / 1440) % 30) + 1, month: Math.floor(till / 43200) % 12 + 1 } } };
+  return next ? next[1]() : { ...n, step: 'after', view: after(n, till) };
 }
