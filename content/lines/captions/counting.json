@@ -1,10 +1,10 @@
 [
-  {"key":"caption.counting.flat","text":"BEHIND THE LAST SACK THERE WAS A CAT WITH KITTENS.","when":{},"slots":[]},
+  {"key":"caption.counting.flat","text":"BEHIND THE LAST SACK THERE WAS A HEN ON EGGS.","when":{},"slots":[]},
   {"key":"caption.counting.flat","text":"{a} WAS SPOKEN TO AND HAD TO BEGIN AGAIN.","when":{},"slots":["a"]},
   {"key":"caption.counting.flat","text":"{a} CAME BACK WITH WET FEET AND A LIST.","when":{"did":"order.done"},"slots":["a"]},
   {"key":"caption.counting.flat","text":"{b} GOT {n} SACKS AND A MOUSE.","when":{"did":"tenth.paid"},"slots":["b","n"]},
   {"key":"caption.counting.flat.winter","text":"{a} BLEW ON BOTH HANDS BETWEEN THE NOTCHES.","when":{},"slots":["a"]},
-  {"key":"caption.counting.flat.again","text":"THE SAME DOG BARKED AT {a}.","when":{},"slots":["a"]},
+  {"key":"caption.counting.flat.again","text":"{a} NOW COUNTS IN TENS AND DOES NOT LOOK UP.","when":{},"slots":["a"]},
   {"key":"caption.counting.fond","text":"{a} WENT DOWN INTO THE PIT FOR THE LAST ROW.","when":{},"slots":["a"]},
   {"key":"caption.counting.fond","text":"{a} LET AN OLD MAN DO HIS OWN COUNTING.","when":{"did":"order.done"},"slots":["a"]},
   {"key":"caption.counting.fond","text":"{a} MENDED THE TORN SACKS BEFORE THEY WENT.","when":{"did":"tenth.paid"},"slots":["a"]},

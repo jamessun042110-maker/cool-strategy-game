@@ -7,10 +7,10 @@
   ],
   "anchors": {
     "person": [540, 0],
-    "put-1.door": [870, 800],
-    "crowd-1.kneels": [85, 914],
-    "crowd-2.sits": [262, 910],
-    "cast-1.gives": [458, 910],
-    "cast-2.stands.left": [810, 798]
+    "put-1.door": [862, 800],
+    "crowd-1.sits": [92, 912],
+    "crowd-2.kneels": [292, 914],
+    "cast-1.gives": [490, 910],
+    "cast-2.stands.left": [815, 798]
   }
 }
