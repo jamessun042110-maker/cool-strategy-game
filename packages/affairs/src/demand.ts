@@ -103,6 +103,8 @@ export function open(f: Fact, c: C, o: Out): Demand | null {
       : spoken ? now + roll('demand.least', 'demand.most') * DAY
         : now + ride(t.at, c) + roll('demand.deed-least', 'demand.deed-most') * WATCH;
   const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, nearest: null, state: 'open', say: t.say };
+  // They have gone on to something else, so what they asked for before is over.
+  if (d.from) for (const x of c.mine.demands) if (x.from === d.from && isOpen(x) && x.closes > now) { x.closes = now; due(o, now, 'demand.close', x.id); }
   c.mine.demands.push(d);
   ends(d, c, o);
   assign(c);
@@ -192,6 +194,14 @@ export function lastWatch(id: FactId, c: C, o: Out): void {
   const own = c.ask.mind.own(by, c.s, could);
   if (own) o.acts.push(own.does);
 }
+export const LOOKS: readonly string[] = ['find-out', 'count'];
+/** Something is going on there that one can look into. Whoever has come to ask wants an answer and not an inspection. */
+export const canBeSeen = (d: Demand, c: C): boolean => { const a = c.s.facts[d.id]?.act; return isOpen(d) && (!a || isDeed(a)); };
+/** They have begun to look into it, in the very place. */
+export function looksInto(d: Demand, c: C): boolean {
+  const body = c.s.slices.time.bodies[boss(c)], a = body?.doing?.act;
+  return canBeSeen(d, c) && a?.verb === 'go' && LOOKS.includes(a.say?.aim ?? '') && base(a.at) === base(d.at) && typeof body?.at === 'string' && base(body.at) === base(d.at);
+}
 /** On the way there, or in the same room. */
 function onIt(d: Demand, c: C): boolean {
   const a = c.s.slices.time.bodies[boss(c)]?.doing?.act, meet = c.mine.meeting;
@@ -200,9 +210,11 @@ function onIt(d: Demand, c: C): boolean {
 /** Its time is over. It never closes while the leader sits with them. */
 export function close(id: FactId, c: C, o: Out): void {
   const d = c.mine.demands.find((x) => x.id === id), { now } = c.s.slices.time;
-  if (!d || d.closes > now || d.state === 'past') return;
+  // Its day may have been moved since. Only the last one counts.
+  if (!d || d.closes !== now || d.state === 'past') return;
   const meet = c.mine.meeting;
   if (meet && (base(meet.at) === base(d.at) || (d.who && meet.who.includes(d.who)))) { d.closes = now + WATCH; due(o, d.closes, 'demand.close', id); return; }
+  if (looksInto(d, c)) went(d, c, o);
   home(d, c, o);
   unpeg(d, c);
   if (d.state === 'went') { d.state = 'past'; return; }

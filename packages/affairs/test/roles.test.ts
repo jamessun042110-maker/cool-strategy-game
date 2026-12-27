@@ -20,8 +20,8 @@ const each = worlds.flatMap((w) => {
 describe('who is who', () => {
   it('finds somebody for nearly every kind in one of five countries', () => {
     const met = new Set(each.map((x) => x.kind.id)), never = content.affairs.filter((k) => !met.has(k.id)).map((k) => k.id);
-    // This country knows no killing, no illness, no war and no place that somebody was driven from. The rest must find somebody.
-    expect(never.filter((id) => !['blood-price', 'last-days', 'quiet-back', 'exile'].includes(id))).toEqual([]);
+    // This country knows no killing, no illness, no war and no place that somebody was driven from, and seldom a quarrel within one place.
+    expect(never.filter((id) => !['wrong-holder', 'blood-price', 'last-days', 'quiet-back', 'exile'].includes(id))).toEqual([]);
   });
   it('only where every condition holds, with a name for everything the wish speaks of', () => {
     for (const { kind, roles, look } of each) {

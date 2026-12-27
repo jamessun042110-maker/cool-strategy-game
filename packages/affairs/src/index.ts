@@ -2,7 +2,7 @@
 import type { Act, AnswersAim, Due, Fact, FactId, FactKind, Heard, Json, Make, Outcome, PersonId, Ref, Slices, System } from '@holds/contracts';
 import { isHostile } from './act.ts';
 import { birth, seasonOf, theirDay } from './birth.ts';
-import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isLetter, isOpen, lastWatch, theirs, touches, went } from './demand.ts';
+import { affairOf, answer, assign, boss, canBeSeen, charge, close as closeDemand, forget, isLetter, isOpen, lastWatch, LOOKS, theirs, touches, went } from './demand.ts';
 import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
 import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
@@ -61,7 +61,6 @@ function hurt(me: PersonId, f: Fact, c: C): boolean {
     || (f.kind === 'order.given' && f.act?.by === boss(c) && f.act.want.some((g) => isPlace(g.what) && c.s.slices.land.places[base(g.what)]?.holder === me));
 }
 
-const LOOKS: readonly string[] = ['find-out', 'count'];
 const DEEDS: readonly FactKind[] = [
   'raid.done', 'place.burned', 'person.taken', 'person.died', 'post.taken', 'post.given', 'place.left', 'place.joined', 'stock.drawn', 'order.done', 'order.bent', 'vow.broken', 'fire', 'store.short', 'war.called',
   'person.married', 'judged', 'named', 'came', 'unattended', 'quarrel', 'siege.set', 'tie.ending', 'field.lost', 'field.won', 'ruler.named', 'league.made',
@@ -102,11 +101,9 @@ function heard(f: Fact, c: C, o: Out): void {
   }
   if (f.by === leader) {
     given(f, c, o); answer(f, c, o); askedAlone(f, c, o);
-    if (f.kind === 'came') {
-      if (atHome(c)) again(c, o);
-      // To have been there is to have looked into it, or to have sat down with somebody. Riding through is neither.
-      else if (LOOKS.includes(f.act?.say?.aim ?? '')) for (const d of c.mine.demands) if (isOpen(d) && isPlace(f.where) && base(d.at) === base(f.where)) went(d, c, o);
-    }
+    if (f.kind === 'came' && atHome(c)) again(c, o);
+    // To have been there is to have looked into it, or to have sat down with somebody. Riding through is neither.
+    if ((f.kind === 'came' || f.kind === 'order.done') && LOOKS.includes(f.act?.say?.aim ?? '')) for (const d of c.mine.demands) if (isPlace(f.where) && base(d.at) === base(f.where) && canBeSeen(d, c)) went(d, c, o);
   }
   if (f.kind === 'set-out' && f.by) c.mine.waiting = c.mine.waiting.filter((x) => x.who !== f.by || !c.mine.demands.some((d) => d.id === x.about && d.who === x.who));
   if (['post.given', 'post.taken', 'person.died', 'left-service'].includes(f.kind)) { orphaned(c); handOver(c, o); }

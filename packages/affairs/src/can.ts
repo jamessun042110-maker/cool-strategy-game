@@ -24,7 +24,7 @@ function heardOf(who: PersonId, c: C): PersonId[] {
 }
 
 function seeing(who: PersonId, here: PlaceId, c: C): Form[] {
-  const leader = who === boss(c), m = leader ? c.mine.meeting : null, waits = leader ? c.mine.waiting.filter((x) => whereIs(x.who, c.s) === here && !c.mine.held.some((h) => h.news === x.about)).map((x) => x.who) : [];
+  const leader = who === boss(c), m = leader ? c.mine.meeting : null, waits = leader ? c.mine.waiting.filter((x) => whereIs(x.who, c.s) === here).map((x) => x.who) : [];
   const about = c.mine.demands.filter((d) => isOpen(d) && d.who && waits.includes(d.who) && knows(who, d.id, c)).map((d) => d.id);
   if (m) { const more = waits.filter((x) => !m.who.includes(x)); return more.length > 0 ? [form({ verb: 'see', at: m.at, venue: m.venue, to: more, upTo: SIX, about })] : []; }
   const room = present(here, c).filter((x) => x !== who && !waits.includes(x)), list: Form[] = [];

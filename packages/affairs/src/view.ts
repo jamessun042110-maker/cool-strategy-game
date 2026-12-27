@@ -22,7 +22,7 @@ function words(id: FactId, c: C, who?: PersonId | null): Line | null {
 function meeting(c: C): Partial<View> {
   const m = c.mine.meeting;
   if (!m) return {};
-  const said = m.said.slice(-6).map((id) => words(id, c)).filter((x): x is Line => x !== null);
+  const said = m.said.filter((id) => c.s.facts[id]?.kind !== 'met').slice(-6).map((id) => words(id, c)).filter((x): x is Line => x !== null);
   return { scene: { kind: 'meeting', venue: m.venue, who: m.who, leaving: m.who.some((x) => (m.patience[x] ?? 2) <= 1), said } };
 }
 const slots = (who: PersonId | null, at: Ref): Record<string, string> => ({ ...(who ? { who } : {}), at });
@@ -56,7 +56,8 @@ function woken(c: C): View['woken'] {
   const { now } = c.s.slices.time;
   for (const f of lately(boss(c), { s: c.s, since: now })) if (f.kind === 'wake') {
     const news = f.cause.map((id) => c.s.facts[id]).find((x) => x && x.kind !== 'told-late'), d = c.mine.demands.find((x) => x.id === news?.id);
-    if (!news) continue;
+    // Whoever came in at once needs no announcing.
+    if (!news || (d && !isOpen(d))) continue;
     const told = { who: f.by ?? news.by, fact: news, because: f.because?.[0] ?? null, at: now };
     return { by: f.by, news: d?.say ? line(c, d.say, { ...told, slots: slots(d.who, d.at) }) : line(c, `tell.${news.kind}`, told), came: news.at };
   }
@@ -66,8 +67,7 @@ function woken(c: C): View['woken'] {
 export function view(who: PersonId, c: C): Partial<View> {
   const me = boss(c);
   if (who !== me) return {};
-  // Whoever was turned away is not at the door as far as the leader knows. A sign may say so.
-  const stands = atHome(c) ? c.mine.waiting.filter((x) => !c.mine.held.some((h) => h.news === x.about)) : [];
+  const stands = atHome(c) ? c.mine.waiting : [];
   return {
     ...meeting(c), matters: matters(c), begun: begun(c), woken: woken(c),
     door: stands.map((x) => ({ who: c.ask.court.face(x.who, me, 'hall', c.s), since: x.since })),

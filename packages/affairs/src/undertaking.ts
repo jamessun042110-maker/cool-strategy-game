@@ -2,10 +2,10 @@
  * Something the leader wants and nobody asked for (time-and-trouble.md, section 6, "Undertakings"). An affair like any other, whose `of` is the leader.
  * Whoever is in charge tries one step a season and comes to the leader first for what it takes.
  */
-import type { Act, Affair, AffairId, Aim, Fact, Goal, PersonId, Ref, Stock, Verb } from '@holds/contracts';
+import type { Act, Affair, AffairId, Aim, Fact, Goal, PersonId, PlaceId, Ref, Stock, Verb } from '@holds/contracts';
 import { end } from './birth.ts';
-import { isTrue } from './goals.ts';
-import { act, alive, base, type C, DAY, grown, headed, isPerson, isPlace, lately, near, overPlace, sameGoal, seatOf, sort, whereIs } from './look.ts';
+import { isTrue, works } from './goals.ts';
+import { act, alive, base, type C, DAY, grown, headed, isPerson, isPlace, lately, near, overPlace, sameGoal, seatOf, sort, spotOf, whereIs } from './look.ts';
 import type { Out } from './out.ts';
 import { plan, take, type Try } from './step.ts';
 
@@ -15,8 +15,9 @@ const SERVES: Partial<Record<string, readonly (readonly [Verb, Aim | null])[]>> 
   'comes r': [['go', 'build'], ['ask', null]], 'comes w': [['go', 'settle'], ['offer', null]], 'stays p': [['offer', null], ['go', 'settle'], ['ask', null]],
   'marries p': [['go', 'marry'], ['offer', null], ['ask', null]], 'returns p': [['go', 'bring'], ['ask', null], ['offer', null]], 'moves n': [['go', 'settle'], ['offer', null]],
 };
-/** What each way takes from the leader's store. */
-const COSTS: Partial<Record<Aim | Verb, readonly [Stock, number]>> = { build: ['hands', 20], take: ['hands', 40], offer: ['silver', 10], marry: ['silver', 15], settle: ['grain', 30], 'win-over': ['silver', 5] };
+/** What each way takes from the leader's store. Works by the table in land-and-rivals.md, section 4: Land itself takes the silver when it begins. */
+const WORKS: Record<string, readonly [Stock, number]> = { granary: ['silver', 40], bank: ['hands', 50], bridge: ['silver', 150], wall: ['silver', 400] };
+const COSTS: Partial<Record<Aim | Verb, readonly [Stock, number]>> = { take: ['hands', 40], offer: ['silver', 10], marry: ['silver', 15], settle: ['grain', 30], 'win-over': ['silver', 5] };
 
 const sortOf = (g: Goal): string => sort(g.what ?? g.who);
 /** Who can say yes to it: the person it is about, or whoever rules or holds the place. */
@@ -41,7 +42,7 @@ export const mineOpen = (c: C): Affair[] => Object.values(c.mine.open).filter((a
 
 /** What the next step takes, as whoever is in charge would ask for it. */
 const priceOf = (a: Affair): Goal | null => {
-  const x = COSTS[(a.next?.say?.aim ?? a.next?.verb) as Aim];
+  const about = a.next?.say?.about, x = a.next?.say?.aim === 'build' ? WORKS[isPlace(about) ? spotOf(about) : ''] : COSTS[(a.next?.say?.aim ?? a.next?.verb) as Aim];
   return x && a.inCharge ? { that: 'gets', who: a.inCharge, what: `s:${x[0]}`, n: x[1] } : null;
 };
 /** They have come and asked, and nobody has given it yet. */
@@ -111,6 +112,11 @@ export function orphaned(c: C): void {
   for (const a of mineOpen(c)) if (a.inCharge && (!alive(a.inCharge, c.s) || c.s.slices.war.taken[a.inCharge])) { a.inCharge = null; a.next = null; a.needs = []; }
 }
 
+/** It is being built, and somebody looks after it. Until it stands, or stands still, there is nothing to decide. */
+export function isBuilding(a: Affair, c: C): boolean {
+  const at = a.wish.who, what = isPlace(at) ? works[spotOf(at)] : undefined;
+  return !!what && c.s.slices.land.places[base(at as PlaceId)]?.works.some((w) => w.what === what && w.left > 0 && w.inCharge !== null) === true;
+}
 /** What somebody in the leader's place could want. Only what is not so already, the nearest places first. */
 export function wishes(c: C): Goal[] {
   const me = c.s.slices.court.leader, seat = seatOf(me, c.s), own = headed(me, c.s), { places } = c.s.slices.land, now = c.s.slices.time.now;
@@ -120,8 +126,9 @@ export function wishes(c: C): Goal[] {
   const powers = [...new Set(near(seat, 8, c.s).map((x) => places[x]?.answersTo))].filter((x): x is `w:${string}` => !!x && x !== own).slice(0, 3);
   const all = [
     ...close.filter((x) => places[x]?.answersTo !== own).slice(0, 4).map((x) => wish('gets', me, x)),
-    ...(['bridge', 'granary', 'wall', 'bank'] as const).map((x) => wish('holds', `${seat}/${x}`, null)),
-    ...close.filter((x) => places[x]?.answersTo === own).slice(0, 2).map((x) => wish('holds', `${x}/wall`, null)),
+    ...(c.s.slices.land.roads.some((r) => r.kind === 'river' && (r.a === seat || r.b === seat)) ? (['bridge'] as const) : []).map((x) => wish('holds', `${seat}/${x}`, null)),
+    ...(['granary', 'bank', 'wall'] as const).filter((x) => x !== 'wall' || (places[seat]?.wall ?? 0) > 0).map((x) => wish('holds', `${seat}/${x}`, null)),
+    ...close.filter((x) => places[x]?.answersTo === own).slice(0, 2).map((x) => wish('holds', `${x}/bank`, null)),
     ...powers.map((x) => wish('comes', x, seat, true)),
     ...kin.map((x) => wish('marries', x, null)), ...kin.map((x) => wish('returns', x, seat)),
   ];

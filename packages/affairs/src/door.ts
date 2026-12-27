@@ -83,7 +83,7 @@ export function arrives(who: PersonId, h: Heard, c: C, o: Out): void {
   const d = open(f, c, o), word = c.mine.standing.some((w) => names(f, w));
   if (alarm(f, c)) { ride(f.id, c, o); return; }
   if (!d && !word) { if (ordinary(f, by, c) && atHome(c)) due(o, now, 'door.pass', null); return; }
-  if (d?.who && f.act?.venue !== 'letter' && whereIs(d.who, c.s) === seatOfLeader(c)) c.mine.waiting.push({ who: d.who, since: now, about: d.id });
+  if (d && stillThere(d, c)) c.mine.waiting.push({ who: d.who as PersonId, since: now, about: d.id });
   decide(f, h, by, d, c, o);
 }
 /** A wake, a telling or a meeting has already brought this. */
@@ -92,6 +92,7 @@ const lastly = (f: Fact, c: C): boolean => {
   return false;
 };
 
+const livesHere = (who: PersonId, c: C): boolean => { const x = c.s.slices.court.people[who]; return !!x && base(x.home) === seatOfLeader(c) && whereIs(who, c.s) === seatOfLeader(c); };
 /** Now, or not now. */
 export function decide(f: Fact, h: Heard, by: PersonId, d: Demand | null, c: C, o: Out): void {
   const inside = d?.who && c.mine.waiting.some((x) => x.about === d.id) ? d.who : null;
@@ -102,6 +103,8 @@ export function decide(f: Fact, h: Heard, by: PersonId, d: Demand | null, c: C, 
   }
   // On these days the hall is open, and nobody is turned away.
   if (atHome(c) && isGathering(seatOfLeader(c), c.s.slices.time.now, c.dice)) { wake([f.id], by, undefined, c, o); return; }
+  // Whoever lives under the same roof needs nobody to let them in. They come to breakfast with it.
+  if (atHome(c) && f.by && f.act?.to.includes(boss(c)) && livesHere(f.by, c)) { if (!asleep(c)) wake([f.id], f.by, f.because, c, o); return; }
   const answer = c.ask.mind.wake(by, h, c.mine.standing, c.s);
   if (answer.wake || c.tune('door.decides') === 0) { if (atHome(c)) wake([f.id], by, answer.because, c, o); else ride(f.id, c, o); return; }
   hold(f, by, answer.tellBy, answer.because, c, o);
@@ -119,6 +122,8 @@ function hold(f: Fact, by: PersonId, tellBy: number, because: Held['because'], c
   const { now } = c.s.slices.time, key = (n: string) => ['held', f.id, n] as const;
   const held: Held = { news: f.id, by, since: now, tellBy: Math.max(now + c.tune('door.held-least') * DAY, Math.min(tellBy, now + 30 * DAY)), signs: [], because };
   c.mine.held.push(held);
+  // Turned away. `waiting` holds only those of whom the leader may know, because the clock and the screens go by it.
+  c.mine.waiting = c.mine.waiting.filter((x) => x.about !== f.id);
   putOff(f.id, held.tellBy, c, o);
   fact(o, c, 'held', { where: seatOfLeader(c), by, who: [by], data: { news: f.id }, because, cause: [f.id], seenBy: [by] });
   due(o, now + c.dice.int(4, 14, ...key('1')) * 60, 'door.sign', { news: f.id, n: 1 });
@@ -144,12 +149,15 @@ function innocent(news: FactId, c: C): FactId | null {
   }
   return null;
 }
+/** Whoever brought it was sent away and has not gone. */
+export const stillThere = (d: Demand, c: C): boolean => !!d.who && isOpen(d) && c.s.facts[d.id]?.act?.venue !== 'letter' && !onRoad(d.who, c.s) && whereIs(d.who, c.s) === seatOfLeader(c);
 /** The doorkeeper says it at last. Both signs have been there before, even if the telling comes early. */
 export function tell(news: FactId, c: C, o: Out): void {
-  const x = c.mine.held.find((h) => h.news === news), leader = boss(c), { now } = c.s.slices.time;
+  const x = c.mine.held.find((h) => h.news === news), d = c.mine.demands.find((y) => y.id === news), leader = boss(c), { now } = c.s.slices.time;
   if (!x || !alive(leader, c.s)) return;
   for (let n = x.signs.length; n < 2; n++) doorSign(news, n + 1, { ...c, mine: { ...c.mine, held: [{ ...x, signs: [] }] } }, o);
   c.mine.held = c.mine.held.filter((h) => h !== x);
+  if (d && stillThere(d, c)) c.mine.waiting.push({ who: d.who as PersonId, since: x.since, about: news });
   const i = fact(o, c, 'told-late', { where: whereIs(leader, c.s), by: x.by, who: [leader], data: { news, heldFor: now - x.since }, because: x.because, cause: [news, ...x.signs], seenBy: [leader, x.by] });
   wake([news], x.by, x.because, c, o, [i]);
 }

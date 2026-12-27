@@ -3,10 +3,10 @@ import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } fro
 import { isDeed, isHostile, prepares, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, DAY, isGathering, isPerson, isPlace, lately, near, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, isGathering, isPerson, isPlace, lately, near, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
-import { asksFirst, costs, ways as undertaken, withMeans } from './undertaking.ts';
+import { asksFirst, costs, isBuilding, ways as undertaken, withMeans } from './undertaking.ts';
 
 export type Try = Way & { needs: Goal[]; sign: LineKey };
 export const carrier = (a: Affair): PersonId => a.inCharge ?? a.of;
@@ -70,6 +70,7 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   a.next = null; a.needs = []; a.moved = now;
   delete a.way; delete a.signed; delete a.patientUntil; delete a.shifted;
   if (mine && !a.inCharge) return;
+  if (mine && isBuilding(a, c)) { due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); return; }
   const open: { act: Act; way: Try; n: number; patient: boolean; failed: number }[] = [];
   let spent = 0;
   const all = waysOf(a, c);
@@ -97,18 +98,20 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
       : c.dice.int(c.tune('affairs.prepare-least'), c.tune('affairs.prepare-most'), 'prepares', ...key);
   a.next = drawn.act; a.way = drawn.n; a.signs = [drawn.way.sign];
   a.needs = drawn.way.needs.map((g) => putGoal(g, (a.roles ?? {}) as Roles)).filter((g): g is Goal => g !== null);
-  a.notBefore = now + wait * DAY + c.dice.int(0, 8, 'hour', ...key) * 60;
+  a.notBefore = byDay(now + wait * DAY + c.dice.int(0, 8, 'hour', ...key) * 60);
   if (mine) costs(a);
   const seat = how.soon || mine || a.next.verb === 'go' || a.next.venue === 'letter' ? null : seatOf(a.next.to[0] as PersonId, c.s);
   if (seat && whereIs(by, c.s) !== base(seat)) {
     const all = nextGathering(seat, a.notBefore, c.dice);
     // A day or two late is no shame, and nobody travels at midnight.
-    if (all - a.notBefore <= c.tune('affairs.gathers') * DAY) a.notBefore = Math.max(a.notBefore, all - DAY) + c.dice.int(0, 30, 'comes', ...key) * 60;
+    if (all - a.notBefore <= c.tune('affairs.gathers') * DAY) a.notBefore = byDay(Math.max(a.notBefore, all - DAY) + c.dice.int(0, 30, 'comes', ...key) * 60);
   }
   // In the deal nobody waits for a better day: everybody knows that the leader has just arrived.
   if (drawn.patient && how.dealt === undefined) a.patientUntil = a.notBefore + c.tune('affairs.patience') * DAY;
   if (how.dealt === undefined) set(a, c, o);
 }
+/** Nobody begins anything between ten at night and six in the morning. */
+const byDay = (at: number): number => { const t = clockOf(at); return t < 6 * 60 ? at - t + 7 * 60 : t >= 22 * 60 ? at - t + DAY + 7 * 60 : at; };
 /** Puts the sign and the step on the calendar. Called again when shaping has moved the step: what was there before names another day and is ignored. */
 export function set(a: Affair, c: C, o: Out): void {
   const { now } = c.s.slices.time, days = Math.floor((a.notBefore - now) / DAY);
