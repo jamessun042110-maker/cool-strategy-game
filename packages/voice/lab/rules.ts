@@ -31,7 +31,7 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (/^done\.gap\.(?:aim|who|where|what|means|do-not)$/.test(key)) return [...ALWAYS, ...ASKED, 'is'];
   if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
   if (/^tail\.[FSERITPL]$/.test(key) || /^room\.(?:heat|closure|hearing)\.(?:high|low)$/.test(key)) return ALWAYS;
-  if (/^(?:sign|door|night|blocked|omen|also|strip|standing|vow|margin)\./.test(key)) return ['*'];
+  if (/^(?:sign|door|night|blocked|demand|omen|also|strip|standing|vow|margin)\./.test(key)) return ['*'];
   if (/^custom\.follows-[a-z]+\.(?:plain|told)$/.test(key)) return [];
   return null;
 }
