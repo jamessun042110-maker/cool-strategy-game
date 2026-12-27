@@ -2,7 +2,7 @@
 import type { Act, AnswersAim, Due, Fact, FactId, FactKind, Heard, Json, Make, Outcome, PersonId, Ref, Slices, System } from '@holds/contracts';
 import { isHostile } from './act.ts';
 import { birth, seasonOf, theirDay } from './birth.ts';
-import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isOpen, theirs, touches, went } from './demand.ts';
+import { affairOf, answer, assign, boss, charge, close as closeDemand, forget, isLetter, isOpen, lastWatch, theirs, touches, went } from './demand.ts';
 import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
 import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
@@ -36,7 +36,9 @@ function rhythm(c: C, o: Out): void {
     const t = a.next && touches(a.next, c);
     return t ? [{ id: a.id, at: a.notBefore, hurts: t.hurts, fixed: a.signed === true || a.shifted === true || a.patientUntil !== undefined }] : [];
   });
-  const move = shape(now, c.mine.demands, ahead, c.tune('shape.far'));
+  // An answer to a letter presses only towards the end.
+  const known = c.mine.demands.map((d) => ({ opens: isLetter(d, c) ? Math.max(d.opens, d.closes - 4 * DAY) : d.opens, closes: d.closes, hurts: d.hurts }));
+  const move = shape(now, known, ahead, c.tune('shape.far'));
   const a = move && c.mine.open[move.id as `a:${string}`];
   if (!move || !a) return;
   const kind = c.content.affairs.find((k) => k.id === a.kind);
@@ -124,6 +126,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'affair.sign': if (a && a.notBefore === x['at']) showSign(a, c, o); break;
     case 'affair.step': if (a && a.notBefore === x['at']) take(a, c, o); break;
     case 'affair.look': if (a && begun(a) && a.moved === x['at']) result(a, 'no', null, c, o); break;
+    case 'demand.last': lastWatch(id, c, o); break;
     case 'demand.close': closeDemand(id, c, o); break;
     case 'demand.charge': charge(id, c, o); break;
     case 'door.sign': doorSign(x['news'] as FactId, x['n'] as number, c, o); break;

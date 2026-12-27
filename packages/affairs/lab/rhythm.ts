@@ -24,8 +24,9 @@ export function live(seed: number, author: AuthorName, years: number, knobs: Rec
       seen.add(d.id);
       const f = w.s.facts[d.id];
       matters.push(d);
-      felt.push({ kind: d.from ? (d.from.split('.')[1] as string) : (f?.kind ?? '?'), hurts: d.hurts, deed: !f?.act || isDeed(f.act), opens: now, closes: Math.max(now + 60, d.closes) });
+      felt.push({ kind: d.from ? (d.from.split('.')[1] as string) : (f?.kind ?? '?'), hurts: d.hurts, deed: !f?.act || isDeed(f.act), opens: now, closes: Math.max(now + 60, d.closes), letter: f?.act?.venue === 'letter' });
     }
+    matters.forEach((d, i) => { if (d.state === 'went') (felt[i] as Lived['demands'][number]).went = true; });
     const known = mine.demands.filter((d) => (d.state === 'open' || d.state === 'sent') && d.closes > now && w.c.ask.court.knows(me, d.id, w.s)).sort((a, b) => a.closes - b.closes);
     const y = Math.min(years - 1, Math.floor(now / YEAR));
     const one = (a: Parameters<typeof act>[0], until: number) => { watches[y] = (watches[y] ?? 0) + 1; w.play(act(a), until); };

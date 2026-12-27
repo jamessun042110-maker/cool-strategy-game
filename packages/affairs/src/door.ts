@@ -3,7 +3,7 @@
  * and this file is the only place that makes the fact `wake`, which stops the clock. Court then tells the leader what stands in its `cause`.
  */
 import type { Demand, Fact, FactId, FactKind, Heard, Held, PersonId, PlaceId, Standing } from '@holds/contracts';
-import { boss, isOpen, knows, open, theirs } from './demand.ts';
+import { boss, isOpen, knows, open, putOff, theirs } from './demand.ts';
 import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, onRoad, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
@@ -116,6 +116,7 @@ function hold(f: Fact, by: PersonId, tellBy: number, because: Held['because'], c
   const { now } = c.s.slices.time, key = (n: string) => ['held', f.id, n] as const;
   const held: Held = { news: f.id, by, since: now, tellBy: Math.max(now + c.tune('door.held-least') * DAY, Math.min(tellBy, now + 30 * DAY)), signs: [], because };
   c.mine.held.push(held);
+  putOff(f.id, held.tellBy, c, o);
   fact(o, c, 'held', { where: seatOfLeader(c), by, who: [by], data: { news: f.id }, because, cause: [f.id], seenBy: [by] });
   due(o, now + c.dice.int(4, 14, ...key('1')) * 60, 'door.sign', { news: f.id, n: 1 });
   due(o, now + c.dice.int(20, 40, ...key('2')) * 60, 'door.sign', { news: f.id, n: 2 });

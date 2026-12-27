@@ -1,7 +1,7 @@
 /** From something that has happened to something that needs the leader (time-and-trouble.md, sections 6 and 7). */
 import type { Act, Affair, BandId, Demand, Fact, FactId, FactKind, Goal, PersonId, PlaceId, PostId, Ref, VowId } from '@holds/contracts';
 import { isDeed, isHostile } from './act.ts';
-import { act, alive, base, type C, DAY, headed, isPlace, onRoad, sentence, sort, whereIs } from './look.ts';
+import { act, alive, base, type C, DAY, headed, WATCH, isPlace, onRoad, sentence, sort, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { carrier, isOf, present, result } from './step.ts';
 
@@ -79,19 +79,40 @@ export function opens(f: Fact, c: C): (Touch & { from: AffairIdOrNull; who: Pers
 }
 type AffairIdOrNull = Demand['from'];
 
-/** Opens it. How long it waits depends on who waits: somebody standing in the yard goes sooner than a letter goes stale. */
+/** The leader's way to a place on a horse. */
+const ride = (at: PlaceId, c: C): number => {
+  const from = c.s.slices.time.bodies[boss(c)]?.at ?? seatOfLeader(c);
+  return (typeof from === 'string' && base(from) === base(at) ? 0 : c.ask.land.travel(typeof from === 'string' ? base(from) : from, base(at), 'rider', c.s.slices.time.now, c.s)?.minutes) ?? 2 * DAY;
+};
+export const isLetter = (d: Demand, c: C): boolean => c.s.facts[d.id]?.act?.venue === 'letter';
+/**
+ * Opens it. Somebody who only asks waits for days. Whoever has begun a deed is through with it a watch or two after the leader could be there, so a
+ * crowd of deeds cannot be visited in turn. An answer to a letter has time to come back.
+ */
 export function open(f: Fact, c: C, o: Out): Demand | null {
   if (c.mine.demands.some((d) => d.id === f.id)) return null;
   const t = opens(f, c);
   if (!t) return null;
-  const { now } = c.s.slices.time, letter = f.act?.venue === 'letter';
-  const asked = f.act?.say?.by ?? null, days = c.dice.int(c.tune('demand.least'), c.tune(letter ? 'demand.letter' : 'demand.most'), 'closes', f.id);
-  const closes = asked !== null && asked > now + 240 ? Math.min(asked, now + 30 * DAY) : now + days * DAY;
+  const { now } = c.s.slices.time, a = f.act, asked = a?.say?.by ?? null, spoken = !!a?.to.includes(boss(c)) && !isDeed(a);
+  const roll = (least: string, most: string): number => c.dice.int(c.tune(least), c.tune(most), 'closes', f.id);
+  const closes = asked !== null && asked > now + WATCH ? Math.min(asked, now + 30 * DAY)
+    : a?.venue === 'letter' ? now + ride(t.at, c) + roll('demand.letter-least', 'demand.letter-most') * DAY
+      : spoken ? now + roll('demand.least', 'demand.most') * DAY
+        : now + ride(t.at, c) + roll('demand.deed-least', 'demand.deed-most') * WATCH;
   const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, nearest: null, state: 'open', say: t.say };
   c.mine.demands.push(d);
-  due(o, closes, 'demand.close', d.id);
+  ends(d, c, o);
   assign(c);
   return d;
+}
+function ends(d: Demand, c: C, o: Out): void {
+  due(o, Math.max(c.s.slices.time.now, d.closes - WATCH), 'demand.last', d.id);
+  due(o, d.closes, 'demand.close', d.id);
+}
+/** The doorkeeper keeps a letter back: the days for an answer run from the last day on which it will be handed over. */
+export function putOff(id: FactId, until: number, c: C, o: Out): void {
+  const d = c.mine.demands.find((x) => x.id === id);
+  if (d && isLetter(d, c)) { d.closes += until - c.s.slices.time.now; ends(d, c, o); }
 }
 export const isOpen = (d: Demand): boolean => d.state === 'open' || d.state === 'sent';
 export const knows = (who: PersonId, id: FactId, c: C): boolean => c.ask.court.knows(who, id, c.s) !== null;
@@ -136,36 +157,46 @@ export function done(d: Demand, c: C): { sent: PersonId | null; word: FactId | n
 /** The leader is there: they have opened a meeting, or have ridden to the place. */
 export function went(d: Demand, c: C, o: Out): void { if (isOpen(d)) { d.state = 'went'; c.mine.waiting = c.mine.waiting.filter((x) => x.about !== d.id && x.who !== d.who); assign(c); void o; } }
 
+const ANSWERS = new Set(['promise', 'offer', 'refuse', 'judge', 'share']);
 /** What the leader says to somebody who waits. In the affair behind it, it is the answer. */
 export function answer(f: Fact, c: C, o: Out): void {
   const a = f.act;
   if (!a || a.by !== boss(c) || f.by !== a.by) return;
   for (const d of c.mine.demands) {
     if (!d.who || !a.to.includes(d.who) || d.state === 'past') continue;
-    const asked = c.s.facts[d.id]?.act, byLetter = asked?.venue === 'letter';
-    if (isOpen(d) && (a.venue !== 'letter' || byLetter)) went(d, c, o);
+    if (isOpen(d) && (a.venue !== 'letter' || (isLetter(d, c) && ANSWERS.has(a.verb)))) went(d, c, o);
     const x = d.from ? c.mine.open[d.from] : undefined;
     if (x && x.moved >= x.notBefore && x.next && ['refuse', 'threaten', 'judge', 'dismiss'].includes(a.verb)) result(x, 'no', null, c, o);
   }
 }
 
-const HELP: Record<Demand['hurts'], readonly Goal['that'][]> = { place: ['holds'], person: ['stays'], word: ['is-asked'] };
-/** Its time is over. It never closes while the leader sits with them. Whoever is nearest does what seems right to them, if it was left. */
+const HELP: Record<Demand['hurts'], Goal['that']> = { place: 'holds', person: 'stays', word: 'is-asked' };
+/** The last watch before it closes. If nobody was sent and the leader is not on it, whoever is nearest does what seems right to them. */
+export function lastWatch(id: FactId, c: C, o: Out): void {
+  const d = c.mine.demands.find((x) => x.id === id), { now } = c.s.slices.time;
+  if (!d || d.state !== 'open' || d.closes > now + WATCH || !knows(boss(c), id, c) || onIt(d, c)) return;
+  if (done(d, c).sent) { d.state = 'sent'; return; }
+  assign(c);
+  if (!d.nearest || !alive(d.nearest, c.s)) return;
+  const by = d.nearest, about = d.about, aims = d.hurts === 'place' ? (['hold', 'find-out'] as const) : d.hurts === 'person' ? (['settle', 'find-out'] as const) : (['settle', 'send-word'] as const);
+  const could = aims.map((aim) => act({ by, verb: 'go', at: base(d.at), venue: 'road', about, say: sentence(aim, about, base(d.at)), want: [{ that: HELP[d.hurts], who: boss(c), what: null }], cause: [d.id] }));
+  const own = c.ask.mind.own(by, c.s, could);
+  if (own) o.acts.push(own.does);
+}
+/** On the way there, or in the same room. */
+function onIt(d: Demand, c: C): boolean {
+  const a = c.s.slices.time.bodies[boss(c)]?.doing?.act, meet = c.mine.meeting;
+  return (a?.verb === 'go' && base(a.at) === base(d.at)) || (!!meet && !!d.who && meet.who.includes(d.who));
+}
+/** Its time is over. It never closes while the leader sits with them. */
 export function close(id: FactId, c: C, o: Out): void {
   const d = c.mine.demands.find((x) => x.id === id), { now } = c.s.slices.time;
-  if (!d || d.closes > now) return;
+  if (!d || d.closes > now || d.state === 'past') return;
   const meet = c.mine.meeting;
-  if (meet && (base(meet.at) === base(d.at) || (d.who && meet.who.includes(d.who)))) { d.closes = now + 240; due(o, d.closes, 'demand.close', id); return; }
+  if (meet && (base(meet.at) === base(d.at) || (d.who && meet.who.includes(d.who)))) { d.closes = now + WATCH; due(o, d.closes, 'demand.close', id); return; }
   home(d, c, o);
   if (d.state === 'went') { d.state = 'past'; return; }
-  const left = d.state === 'open';
-  d.state = left ? 'past' : 'sent';
-  if (left && d.nearest && alive(d.nearest, c.s) && !done(d, c).sent) {
-    const by = d.nearest, about = d.about, aims = d.hurts === 'place' ? (['hold', 'find-out'] as const) : d.hurts === 'person' ? (['settle', 'find-out'] as const) : (['settle', 'send-word'] as const);
-    const could = aims.map((aim) => act({ by, verb: 'go', at: base(d.at), venue: 'road', about, say: sentence(aim, about, base(d.at)), want: [{ that: HELP[d.hurts][0] as Goal['that'], who: boss(c), what: null }], cause: [d.id] }));
-    const own = c.ask.mind.own(by, c.s, could);
-    if (own) o.acts.push(own.does);
-  }
+  d.state = d.state === 'open' ? 'past' : 'sent';
   due(o, now + c.tune('demand.word') * DAY, 'demand.charge', id);
 }
 /** Whoever stood in the yard goes home again. */
