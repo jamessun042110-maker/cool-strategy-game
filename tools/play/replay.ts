@@ -44,7 +44,7 @@ const { whole } = await import('@holds/whole');
 const { content } = await import('@holds/contracts/content');
 const got = again(whole(content), found);
 
-if (play) console.log(`${play.tester}, build ${play.build}, ${play.size.join(' x ')}${play.frame ? ', in a frame' : ''}${play.still ? ', without movement' : ''}`);
+if (play) console.log(`${play.tester}, build ${play.build}, ${play.size.slice(0, 2).join(' x ')}${play.frame ? ', in a frame' : ''}${play.still ? ', without movement' : ''}`);
 const said = play?.said ?? page?.said;
 if (said) console.log(`"${said}"`);
 if (play?.save) console.log(`Began from ${play.save}.`);
@@ -76,7 +76,7 @@ if (has('open')) {
   const to = mkdtempSync(path.join(tmpdir(), 'replay-'));
   run('node', ['tools/play/freeze.ts', `--out=${to}`], root);
   writeFileSync(path.join(to, 'saves', 'moment.json'), JSON.stringify(save));
-  const size = (play?.size ?? page?.size ?? [1280, 720]).join('x');
+  const [w, h, ratio = 1] = play?.size ?? page?.size ?? [1280, 720], size = `${w}x${h}@${ratio}`;
   const r = spawnSync('./play', ['open', '--as', 'maker', '--size', size, '--save', 'saves/moment.json', ...(play?.still ? ['--still'] : []), ...(play?.frame ? ['--frame'] : [])], { cwd: to, encoding: 'utf8' });
   console.log(`\n${r.stdout.trim()}\nGo on with ${to}/play look`);
 }

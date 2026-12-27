@@ -10,7 +10,7 @@
   "anchors": {
     "person": [650, 0],
     "cast-1.lies": [650, 650],
-    "cast-2.sits": [75, 910],
+    "cast-2.sits": [115, 910],
     "put-1.bowl": [620, 914],
     "put-2.jug": [800, 914]
   }

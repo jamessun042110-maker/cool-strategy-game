@@ -106,10 +106,11 @@ export const SCENES: readonly Scene[] = [
     stands: 'You eat together, alone. They know that eight sacks are missing from the store at the ford, and that they signed for them. You do not know it.',
     you: 'You ask: "Is anything wrong at the ford?"',
     made: { fn: 'R', mode: 'asked' },
-    set: (code) => {
-      const missing: FactId = 'f:missing-sacks';
-      const s = town(code, { silences: [{ fact: missing, rung: 2, because: 'self' }] });
-      return { s, act: act('ask', { to: WHO, venue: 'table', about: missing, want: [goal('learns', YOU, missing)] }) };
+    set: (code, m) => {
+      // Whether they keep it, and how fast they hold it, is Mind's to say, as it is in the game.
+      const s = town(code), short = fact(s, 'store.short', { by: WHO, where: FORD, seenBy: [WHO], data: { sacks: 8 } });
+      m.system.news?.(WHO, s.slices.court.heard[WHO]!.find((h) => h.fact === short.id)!, ctx(s, m));
+      return { s, act: act('ask', { to: WHO, venue: 'table', about: short.id, want: [goal('learns', YOU, short.id)] }) };
     },
   },
   {

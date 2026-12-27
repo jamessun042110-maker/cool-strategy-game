@@ -23,6 +23,15 @@ describe('the lay of the land', () => {
       expect(l.rivers.flatMap((w) => w.line).filter((p) => inside(p, patch.edge) && Math.hypot(p[0] - patch.at[0], p[1] - patch.at[1]) < patch.radius * 0.6)).toEqual([]);
     }
   });
+  it.each(seeds)('stands every house on the cloth of its own town, in country %s', (seed) => {
+    const v = country(seed), l = lay(v), all = new Map(items(v, l).map((i) => [i.id, i]));
+    for (const p of v.places) {
+      const patch = l.patches.get(p.id)!, houses = all.get(`houses ${p.id}`);
+      if (!houses) continue;
+      const on = houses.make().stitches.filter((s) => inside([s.x1, s.y1], patch.edge)).length, many = houses.make().stitches.length;
+      expect(on / many, p.id).toBeGreaterThan(p.kind === 'harbour' ? 0.6 : 0.75);
+    }
+  });
   it('does not move a road when another place becomes known', () => {
     const v = country('a'), few = { ...v, places: v.places.slice(0, 20) }, more = { ...v, places: v.places.slice(0, 30) };
     const lines = (of: typeof v) => new Map(lay(of).ways.map((w) => [w.id, w.line]));

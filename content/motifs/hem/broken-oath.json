@@ -6,5 +6,8 @@
     {"path": "M324 470L396 443M328 586L443 566M352 698L465 675M531 434L666 469M545 569L666 590M547 680L651 699", "stitch": "stem", "thread": "ink", "angle": -1},
     {"path": "M30 905C260 893 480 916 700 902C800 897 900 910 970 904", "stitch": "stem", "thread": "clay", "angle": -1}
   ],
-  "anchors": {"cast-1.walks.left": [105, 915], "cast-2.raises.left": [878, 915]}
+  "anchors": {
+    "cast-1.walks.left": [145, 915],
+    "cast-2.raises.left": [878, 915]
+  }
 }

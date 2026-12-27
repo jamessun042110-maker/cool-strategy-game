@@ -1,7 +1,7 @@
 [
   {"key":"caption.harvest.flat","text":"WHEN THE SACKS RAN OUT THEY USED BLANKETS.","when":{},"slots":[]},
   {"key":"caption.harvest.flat","text":"BARLEY WAS STANDING IN THE BOAT SHED.","when":{},"slots":[]},
-  {"key":"caption.harvest.flat","text":"THE CATS AT {place} COULD NOT KEEP UP.","when":{},"slots":["place"]},
+  {"key":"caption.harvest.flat","text":"THE GEESE AT {place} GREW FAT ON IT.","when":{},"slots":["place"]},
   {"key":"caption.harvest.flat","text":"EVERY SCYTHE IN THE PLACE WAS WORN THIN.","when":{},"slots":[]},
   {"key":"caption.harvest.flat","text":"EVERYBODY TALKED ABOUT THEIR BACK.","when":{},"slots":[]},
   {"key":"caption.harvest.flat.night","text":"THEY WERE STILL CARTING BY TORCHLIGHT.","when":{},"slots":[]},
