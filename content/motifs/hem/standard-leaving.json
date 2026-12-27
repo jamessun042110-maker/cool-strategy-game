@@ -5,10 +5,10 @@
   ],
   "anchors": {
     "person": [410, 0],
-    "put-1.standard": [368, 556],
-    "cast-1.rides.left": [165, 628],
-    "cast-2.raises.left": [515, 838],
-    "crowd-1.runs": [765, 918],
-    "crowd-2.runs": [945, 940]
+    "put-1.standard": [428, 556],
+    "cast-1.rides.left": [225, 628],
+    "cast-2.raises.left": [582, 845],
+    "crowd-1.runs": [728, 918],
+    "crowd-2.runs": [882, 940]
   }
 }
