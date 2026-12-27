@@ -1,6 +1,6 @@
 /** `play`, the testers' browser, tried on a page that holds everything it must cope with, and once as the frozen folder a tester gets. */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -8,14 +8,13 @@ import { expect, test } from '@playwright/test';
 const root = path.resolve(import.meta.dirname, '..');
 
 /** A folder of its own for each test, with the page as the game. */
-function desk(at = '') {
+function desk(at = '', more: Record<string, string> = {}) {
   const home = mkdtempSync(path.join(tmpdir(), 'play-test-'));
-  mkdirSync(path.join(home, 'game'));
-  copyFileSync(path.join(root, 'tools/play/test/page/index.html'), path.join(home, 'game/index.html'));
+  cpSync(path.join(root, 'tools/play/test/page'), path.join(home, 'game'), { recursive: true });
   writeFileSync(path.join(home, 'build.json'), JSON.stringify({ build: '0.0.1', commit: 'abc', at }));
   const reports = path.join(home, 'shared');
   const run = (...words: string[]) => {
-    const r = spawnSync('node', [path.join(root, 'tools/play/src/main.ts'), ...words], { encoding: 'utf8', env: { ...process.env, PLAY_HOME: home, PLAY_REPORTS: reports } });
+    const r = spawnSync('node', [path.join(root, 'tools/play/src/main.ts'), ...words], { encoding: 'utf8', env: { ...process.env, PLAY_HOME: home, PLAY_REPORTS: reports, ...more } });
     return { text: r.stdout.trimEnd() || r.stderr, code: r.status };
   };
   const play = (...words: string[]) => run(...words).text;
@@ -25,7 +24,7 @@ function desk(at = '') {
   return { home, run, play, kept, number, end };
 }
 type Desk = ReturnType<typeof desk>;
-const it = (name: string, at: string, body: (d: Desk) => void) => { test(name, () => { const d = desk(at); try { body(d); } finally { d.end(); } }); };
+const it = (name: string, at: string, body: (d: Desk) => void, more?: Record<string, string>) => { test(name, () => { const d = desk(at, more); try { body(d); } finally { d.end(); } }); };
 
 it('reads the page as a person would, and nothing that is hidden', '', ({ play }) => {
   expect(play('open')).toBe('Build 0.0.1, 1280 x 720. Settled.');
@@ -133,8 +132,12 @@ it('tells a tester that something broke, and tells only us what', '', ({ play, k
 
 it('finds by itself what a careful eye would find', '?faulty', ({ play, kept }) => {
   play('open');
-  expect(play('read', 'faulty')).toContain('Under something (something lies over it)');
-  expect(play('click', 'under something')).toContain('Something lies over it.');
+  const seen = play('read', 'faulty');
+  expect(seen).toContain('Half under (something lies over it)');
+  expect(seen).toContain('A sheet');
+  expect(seen).toContain('These ...');
+  expect(seen).not.toMatch(/Under something|longer than their place/);
+  expect(play('click', 'half under')).toContain('Something lies over it.');
   expect(play('click', 'twice')).toContain('2 things fit "twice"');
   play('note', 'done');
   const faults = kept(/faults/);
@@ -149,6 +152,110 @@ it('never prints an attribute or an id, and says so when nothing is open', '', (
   expect(all).not.toMatch(/data-|1325|"map"|aria-|<\w+/);
   expect(play('done')).toContain('One last note');
   expect(play('done', 'A gate and a cellar.')).toMatch(/^Closed after 0 minutes\. Transcript: .+s01-transcript\.txt$/);
+});
+
+it('reads what is seen, however it is built, and nothing that is not', 'hard.html', ({ play }) => {
+  play('open');
+  const all = play('read');
+  for (const line of [
+    /CONTENTS\n {2}He wants 40 sacks\.\n {2}\[\d+\] Pay him\n {2}Seen in a hidden house\./, /Words under linen\.\n {2}\[\d+\] Through the linen\n/, /\] Bread \(on\) {3}\[\d+\] Swords \(off\)/,
+    /Grain for the poor, at most 40 sacks \[\d+\] Grain: empty field/, /Your name: empty field \(it suggests "At most 12 letters"\) {3}\[\d+\] Clear it/,
+    /House 1 {3}.*House 9 \(further down\)/, /Send men \(cannot be pressed now\)\n/, /The mill \(cannot be pressed now\)\n/, /A label that lets the mouse through/, /Why\? \(closed\)\n/, /\] Nessit\n/,
+  ]) expect(all).toMatch(line);
+  expect(all).not.toMatch(/Not seen|ferryman|grudge|trait|Scaled|Clipped|secret|Shut the drawer|traitor|betray|CNHD/);
+  expect(play('read', 'matter')).toMatch(/He waits\.\nWHAT YOU KNOW\n {2}He lied twice\.\n {2}\[\d+\] Ask him/);
+  expect(play('read', 'yard')).toContain('The yard is quiet.');
+  expect(play('click', 'why')).toContain('Because the ferryman lied.');
+  expect(play('click', 'go to the yard')).not.toMatch(/traitor|betray|CNHD/);
+});
+
+it('tells every change that an eye would see', 'hard.html', ({ play, number, kept }) => {
+  play('open');
+  expect(play('click', 'swords')).toMatch(/Swords \(on\)/);
+  expect(play('click', 'largest first')).toMatch(/In another order now:\n {2}ORDER\n {4}Nessit owes 40\n {4}Orrin owes 3/);
+  expect(play('click', 'how many men')).toContain('(it says "6 men")');
+  expect(play('click', 'sew a stitch')).toBe(`Clicked [${number('Sew a stitch')}] Sew a stitch.\nNo words changed, but the drawing did. ./play look shows it.`);
+  expect(play('point', 'a heron')).toContain('It stands on one leg.');
+  expect(play('click', 'house 9')).toContain('Went to House 9');
+  expect(play('scroll', 'down')).toContain('Scrolled down.');
+  play('note', 'done');
+  expect(kept(/faults/)).not.toContain('dead-click');
+});
+
+it('keeps the numbers when a page draws its buttons anew, or says which are new', 'hard.html', ({ play, number }) => {
+  play('open');
+  const [mill, twin] = [number('The mill wheel'), number('Twin')];
+  expect(play('click', 'the gate')).toMatch(new RegExp(`Other numbers now: \\[\\d+\\] Twin \\(was ${twin}\\)`));
+  expect(play('click', mill)).toContain('Pressed 2');
+  expect(number('The mill wheel')).toBe(mill);
+});
+
+it('finds what nobody can get to, and presses nothing in its place', 'stuck.html', ({ play, kept }) => {
+  play('open');
+  const leaf = play('read', 'leaf');
+  expect(leaf).toContain('Seven.');
+  expect(leaf).not.toMatch(/answer stands|Agree/);
+  expect(play('click', 'agree')).toContain('Nothing to press');
+  expect(play('click', 'the gate')).toContain('Nothing to press');
+  expect(play('click', '60,240')).toContain('The letters are burnt.');
+  play('note', 'done');
+  expect(kept(/faults/)).toMatch(/"kind":"off-page","what":"\\"Agree/);
+  expect(kept(/faults/)).toMatch(/"kind":"cut","what":"\\"The answer/);
+});
+
+it('tells and keeps what happens while a tester thinks', 'stuck.html', ({ play, kept }) => {
+  play('open');
+  play('click', 'send the rider');
+  play('wait', '1');
+  play('click', 'ask the cook');
+  spawnSync('sleep', ['1']);
+  expect(play('read')).toContain('The browser showed a message: "The cook says no"');
+  play('click', 'send the rider');
+  spawnSync('sleep', ['1']);
+  expect(play('read')).toContain('Something on the page broke.');
+  play('report', 'late');
+  const r = JSON.parse(kept(/^r-0001\.json$/)) as { errors: { after: string; what: string }[] };
+  expect(r.errors.at(-1)).toMatchObject({ after: 'click send the rider' });
+});
+
+it('makes a report of a page that hangs, and opens it again', 'stuck.html', ({ play, kept }) => {
+  play('open');
+  play('click', 'let time run');
+  expect(play('read')).toContain('The page has not answered');
+  expect(play('report', 'It stands still.')).toMatch(/^Saved: .+r-0001\.json\nThe page could not be asked/);
+  expect(JSON.parse(kept(/^r-0001\.json$/))).toMatchObject({ said: 'It stands still.', page: null, stuck: expect.stringContaining('not answered') as unknown, screen: expect.stringContaining('Hall') as unknown });
+  expect(play('open')).toContain('Settled.');
+  expect(play('read')).toContain('Hall');
+}, { PLAY_LIMIT: '6000' });
+
+it('takes every store away in a frame, from the page and from its workers', 'stuck.html', ({ play }) => {
+  play('open');
+  expect(play('click', 'try to remember')).toContain('kept, kept, kept, kept, kept, kept, try: kept');
+  play('open', '--frame');
+  expect(play('click', 'try to remember')).toContain('refused, refused, refused, refused, refused, refused, try: refused');
+});
+
+it('writes down the steps that were taken, and says when a report changed the page', '', ({ play, kept, home }) => {
+  writeFileSync(path.join(home, 'year.json'), '{"seed":33}');
+  play('open', '--save', 'year.json');
+  play('key', 'Tab', '3');
+  play('click', 'the gate');
+  expect(play('report', 'The cook frightens me.')).toMatch(/^Saved: .+\nMaking the report changed the page:\nGone:\n {2}LEAF/);
+  expect(JSON.parse(kept(/^r-0001\.json$/))).toMatchObject({ save: 'year.json', session: 's01', commands: [{ cmd: 'open' }, { cmd: 'key', words: ['Tab', '3'] }, { name: 'The gate' }, { cmd: 'report' }] });
+  expect(kept(/transcript/)).toContain('$ ./play key Tab 3');
+});
+
+it('copies everything as soon as the shared folder is back, and opens again right after the end', '', ({ play, home }) => {
+  const shared = path.join(home, 'shared');
+  writeFileSync(shared, 'in the way');
+  play('open');
+  play('look');
+  expect(play('report', 'away')).toContain(path.join(home, 'kept/tester/r-0001.json'));
+  expect(play('done', 'bye')).toContain('The shared folder could not be reached');
+  expect(play('open')).toContain('Settled.');
+  rmSync(shared);
+  play('note', 'back');
+  expect(readdirSync(path.join(shared, '0.0.1/tester'))).toEqual(expect.arrayContaining(['p-0001.png', 'r-0001.json', 'r-0001.png', 's01-transcript.txt', 's02-notes.jsonl']));
 });
 
 test('the frozen folder plays from anywhere', () => {
