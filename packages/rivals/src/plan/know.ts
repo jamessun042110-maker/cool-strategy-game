@@ -266,7 +266,7 @@ function passing(c: C, places: readonly Idea[], near: readonly Idea[], me: Power
     if (!ways) {
       ways = new Map();
       const { places: map } = c.s.slices.land, markets = places.filter((i) => i.households >= 600 || map[i.id]?.kind === 'harbour');
-      const far = (a: PlaceId, b: PlaceId): Int => (map[a]!.x - map[b]!.x) ** 2 + (map[a]!.y - map[b]!.y) ** 2;
+      const far = (a: PlaceId, b: PlaceId): Int => { const x = map[a]!.x - map[b]!.x, y = map[a]!.y - map[b]!.y; return x * x + y * y; };
       for (const i of near) {
         const market = i.whose === me ? undefined : markets.filter((m) => m !== i).sort((a, b) => far(i.id, a.id) - far(i.id, b.id) || byId(a, b))[0];
         for (const x of (market && c.ask.land.travel(i.id, market.id, 'cart', now, c.s)?.via) ?? []) ways.set(x, [...(ways.get(x) ?? []), i.id]);
