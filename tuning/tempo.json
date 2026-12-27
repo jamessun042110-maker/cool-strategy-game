@@ -6,10 +6,10 @@
   {"id": "affairs.prepare-most", "value": 40, "min": 10, "max": 90, "unit": "days", "why": "The same, at most."},
   {"id": "affairs.soon-most", "value": 4, "min": 1, "max": 15, "unit": "days", "why": "For somebody who has just been hurt by a deed. The timers say that without these there is half a knot a year."},
   {"id": "affairs.soon", "value": 70, "min": 0, "max": 100, "unit": "per cent", "why": "How many of those who were hurt by a deed and could begin something do it at once."},
-  {"id": "affairs.stirred", "value": 25, "min": 0, "max": 100, "unit": "per cent", "why": "How many of those who only hear of a deed near them, and could begin something because of it, do so. One event, several people who want something else: that is where knots come from."},
-  {"id": "affairs.patience", "value": 60, "min": 0, "max": 180, "unit": "days", "why": "How long somebody waits for the leader to be busy."},
+  {"id": "affairs.stirred", "value": 45, "min": 0, "max": 100, "unit": "per cent", "why": "How many of those who only hear of a deed near them, and could begin something because of it, do so. One event, several people who want something else: that is where knots come from."},
+  {"id": "affairs.patience", "value": 90, "min": 0, "max": 180, "unit": "days", "why": "How long somebody waits for the leader to be busy."},
   {"id": "affairs.within", "value": 120, "min": 30, "max": 360, "unit": "days", "why": "A way whose needs cannot be had within this time is not open."},
-  {"id": "affairs.gathers", "value": 70, "min": 0, "max": 120, "unit": "days", "why": "Whoever has to travel to ask something waits up to so long for the day on which everybody comes: the gathering in spring, the one after harvest, the reading of the accounts at midwinter. At 0 nobody waits."},
+  {"id": "affairs.gathers", "value": 90, "min": 0, "max": 120, "unit": "days", "why": "Whoever has to travel to ask something waits up to so long for the day on which everybody comes: the gathering in spring, the one after harvest, the reading of the accounts at midwinter. At 0 nobody waits."},
   {"id": "affairs.look", "value": 45, "min": 15, "max": 120, "unit": "days", "why": "After this long without an answer a step has come to nothing."},
   {"id": "affairs.rest-least", "value": 20, "min": 0, "max": 90, "unit": "days", "why": "After a step has come to nothing nobody tries the next one the same week. Section 6 wants 40 to 110 days between steps."},
   {"id": "affairs.rest-most", "value": 60, "min": 5, "max": 180, "unit": "days", "why": "The same, at most."},
@@ -32,5 +32,6 @@
   {"id": "shape.a-year", "value": 8, "min": 0, "max": 30, "unit": "steps", "why": "How many steps may be moved in a year."},
   {"id": "shape.far", "value": 10, "min": 0, "max": 30, "unit": "days", "why": "How far a step may be moved."},
   {"id": "undertaking.most", "value": 3, "min": 1, "max": 9, "unit": "open at once", "why": "PLAN.md 2.5."},
+  {"id": "undertaking.tries", "value": 2, "min": 1, "max": 6, "unit": "times", "why": "How often whoever is in charge tries the same way."},
   {"id": "undertaking.step", "value": 75, "min": 20, "max": 180, "unit": "days", "why": "Between two steps, about a season."}
 ]

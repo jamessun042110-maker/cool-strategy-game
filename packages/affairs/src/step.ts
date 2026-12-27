@@ -3,10 +3,10 @@ import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } fro
 import { isDeed, isHostile, prepares, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, DAY, isGathering, isPerson, isPlace, lately, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, DAY, isGathering, isPerson, isPlace, lately, near, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
-import { ways as undertaken } from './undertaking.ts';
+import { asksFirst, costs, ways as undertaken, withMeans } from './undertaking.ts';
 
 export type Try = Way & { needs: Goal[]; sign: LineKey };
 export const carrier = (a: Affair): PersonId => a.inCharge ?? a.of;
@@ -66,14 +66,16 @@ const holds = (g: Goal, a: Affair, c: C): boolean => { const so = putGoal(g, (a.
 export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   const { now } = c.s.slices.time, by = carrier(a), life = c.s.slices.mind.cards[by];
   if (isCarriedOut(a, c)) { end(a, c); return; }
+  const mine = a.kind === 'undertaking';
   a.next = null; a.needs = []; a.moved = now;
   delete a.way; delete a.signed; delete a.patientUntil; delete a.shifted;
+  if (mine && !a.inCharge) return;
   const open: { act: Act; way: Try; n: number; patient: boolean; failed: number }[] = [];
   let spent = 0;
   const all = waysOf(a, c);
   for (const [n, way] of all.entries()) {
     const failed = failures(a, way, c);
-    if (failed >= c.tune('affairs.tries')) { spent++; continue; }
+    if (failed >= c.tune(mine ? 'undertaking.tries' : 'affairs.tries')) { spent++; continue; }
     const patient = way.needs.some(needsAway);
     if (!way.needs.every((g) => holds(g, a, c) || needsAway(g))) continue;
     const act = toAct(a, way, by, c);
@@ -91,11 +93,13 @@ export function plan(a: Affair, c: C, o: Out, how: How = {}): void {
   const key = [a.id, String(now)];
   const wait = how.dealt !== undefined ? c.dice.int(3, 75, 'deal', a.id, String(how.dealt))
     : how.soon ? c.dice.int(1, c.tune('affairs.soon-most'), 'soon', ...key)
+      : mine ? (a.tried.length === 0 ? c.dice.int(3, 20, 'first', ...key) : c.tune('undertaking.step') + c.dice.int(0, 15, 'season', ...key))
       : c.dice.int(c.tune('affairs.prepare-least'), c.tune('affairs.prepare-most'), 'prepares', ...key);
   a.next = drawn.act; a.way = drawn.n; a.signs = [drawn.way.sign];
   a.needs = drawn.way.needs.map((g) => putGoal(g, (a.roles ?? {}) as Roles)).filter((g): g is Goal => g !== null);
   a.notBefore = now + wait * DAY + c.dice.int(0, 8, 'hour', ...key) * 60;
-  const seat = how.soon || a.next.verb === 'go' || a.next.venue === 'letter' ? null : seatOf(a.next.to[0] as PersonId, c.s);
+  if (mine) costs(a);
+  const seat = how.soon || mine || a.next.verb === 'go' || a.next.venue === 'letter' ? null : seatOf(a.next.to[0] as PersonId, c.s);
   if (seat && whereIs(by, c.s) !== base(seat)) {
     const all = nextGathering(seat, a.notBefore, c.dice);
     // A day or two late is no shame, and nobody travels at midnight.
@@ -136,11 +140,12 @@ export function take(a: Affair, c: C, o: Out): void {
   const { now } = c.s.slices.time, by = carrier(a);
   if (!a.next || begun(a) || now < a.notBefore) return;
   if (!alive(by, c.s) || c.s.slices.war.taken[by]) { a.moved = now; due(o, now + 30 * DAY, 'affair.think', { id: a.id, at: now }); a.next = null; return; }
+  if (a.kind === 'undertaking' && asksFirst(a, c, o)) return;
   const away = a.needs.filter(needsAway), other = a.needs.filter((g) => !needsAway(g));
   if (!other.every((g) => isTrue(g, { s: c.s, ask: c.ask, since: born(a) }))) { plan(a, c, o); return; }
   if (a.patientUntil && now < a.patientUntil && !away.every((g) => heardBusy(by, g.who as PersonId, c))) return;
   const way = a.way === undefined ? undefined : waysOf(a, c)[a.way];
-  const act = way ? toAct(a, way, by, c) : a.next;
+  const made = way ? toAct(a, way, by, c) : a.next, act = made && a.kind === 'undertaking' ? withMeans(a, made) : made;
   if (!act) { plan(a, c, o); return; }
   a.next = act; a.moved = now;
   if (!a.signed) showSignNow(a, c, o);
@@ -158,13 +163,15 @@ export function heardBusy(me: PersonId, who: PersonId, c: C): boolean {
   for (let i = ids.length - 1, looked = 0; i >= 0 && looked < 25; i--, looked++) {
     const f = c.s.facts[ids[i] as FactId];
     if (f && f.at < c.s.slices.time.now - 60 * DAY) return false;
-    if (f && isBusyNews(f, who) && c.ask.court.knows(me, f.id, c.s)) return true;
+    if (f && isBusyNews(f, who, c) && c.ask.court.knows(me, f.id, c.s)) return true;
   }
   return false;
 }
-export const isBusyNews = (f: Fact, who: PersonId): boolean =>
-  (f.kind === 'set-out' && f.by === who && f.data.due - f.at > DAY) || (['war.called', 'mustered', 'siege.set'].includes(f.kind) && f.who.concat(f.by ?? []).includes(who))
+export const isBusyNews = (f: Fact, who: PersonId, c: C): boolean => (f.kind === 'set-out' && f.by === who && isFar(f, c)) || (['war.called', 'mustered', 'siege.set'].includes(f.kind) && f.who.concat(f.by ?? []).includes(who))
   || (f.kind.startsWith('body.') && f.who.includes(who)) || (f.kind === 'person.died' && f.seenBy.includes(who)) || (f.kind === 'person.taken' && f.who.includes(who));
+
+/** Two days off on foot, or farther. */
+const isFar = (f: Fact, c: C): boolean => isPlace(f.where) && !!f.act && base(f.act.at) !== base(f.where) && !near(f.where, 1, c.s).includes(base(f.act.at));
 
 /** What became of a step: `done` if it was carried out, `no` if it was refused, could not be done or was left unanswered. */
 export function result(a: Affair, how: 'done' | 'no' | 'wait', f: Fact | null, c: C, o: Out): void {

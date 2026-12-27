@@ -7,12 +7,14 @@ import { again, arrives, askedAlone, atHome, doorSign, found, handOver, pass, te
 import { deal } from './deal.ts';
 import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
-import { due, fact, type Out, out } from './out.ts';
+import { due, fact, type Out, out, seatOfLeader } from './out.ts';
 import { shape } from './shape.ts';
 import { begun, carrier, check, isBusyNews, isCarriedOut, isStep, plan, present, result, set, showSign, take } from './step.ts';
 import { loosen, stone } from './stones.ts';
 import { dates, fall } from './strip.ts';
-import { begins } from './undertaking.ts';
+import { begins, given, orphaned } from './undertaking.ts';
+import { can, NAMED } from './can.ts';
+import { view } from './view.ts';
 
 const done = (c: C, o: Out): Outcome<'affairs'> => ({ mine: c.mine, ...o });
 
@@ -59,6 +61,7 @@ function hurt(me: PersonId, f: Fact, c: C): boolean {
     || (f.kind === 'order.given' && f.act?.by === boss(c) && f.act.want.some((g) => isPlace(g.what) && c.s.slices.land.places[base(g.what)]?.holder === me));
 }
 
+const LOOKS: readonly string[] = ['find-out', 'count'];
 const DEEDS: readonly FactKind[] = [
   'raid.done', 'place.burned', 'person.taken', 'person.died', 'post.taken', 'post.given', 'place.left', 'place.joined', 'stock.drawn', 'order.done', 'order.bent', 'vow.broken', 'fire', 'store.short', 'war.called',
   'person.married', 'judged', 'named', 'came', 'unattended', 'quarrel', 'siege.set', 'tie.ending', 'field.lost', 'field.won', 'ruler.named', 'league.made',
@@ -98,14 +101,15 @@ function heard(f: Fact, c: C, o: Out): void {
     else result(a, 'wait', f, c, o);
   }
   if (f.by === leader) {
-    answer(f, c, o); askedAlone(f, c, o);
+    given(f, c, o); answer(f, c, o); askedAlone(f, c, o);
     if (f.kind === 'came') {
       if (atHome(c)) again(c, o);
-      else for (const d of c.mine.demands) if (isOpen(d) && isPlace(f.where) && base(d.at) === base(f.where)) went(d, c, o);
+      // To have been there is to have looked into it, or to have sat down with somebody. Riding through is neither.
+      else if (LOOKS.includes(f.act?.say?.aim ?? '')) for (const d of c.mine.demands) if (isOpen(d) && isPlace(f.where) && base(d.at) === base(f.where)) went(d, c, o);
     }
   }
   if (f.kind === 'set-out' && f.by) c.mine.waiting = c.mine.waiting.filter((x) => x.who !== f.by || !c.mine.demands.some((d) => d.id === x.about && d.who === x.who));
-  if (['post.given', 'post.taken', 'person.died', 'left-service'].includes(f.kind)) handOver(c, o);
+  if (['post.given', 'post.taken', 'person.died', 'left-service'].includes(f.kind)) { orphaned(c); handOver(c, o); }
 }
 
 function told(who: PersonId, h: Heard, c: C, o: Out): void {
@@ -113,7 +117,7 @@ function told(who: PersonId, h: Heard, c: C, o: Out): void {
   if (!f) return;
   arrives(who, h, c, o);
   if (who === boss(c)) { dates(h, c); return; }
-  for (const a of Object.values(c.mine.open)) if (a.patientUntil && carrier(a) === who && !begun(a) && a.needs.some((g) => isPerson(g.who) && isBusyNews(f, g.who))) take(a, c, o);
+  for (const a of Object.values(c.mine.open)) if (a.patientUntil && carrier(a) === who && !begun(a) && a.needs.some((g) => isPerson(g.who) && isBusyNews(f, g.who, c))) take(a, c, o);
   stir(who, f, c, o);
 }
 
@@ -146,8 +150,10 @@ function carried(aim: AnswersAim['affairs']): (a: Act, c: C) => Outcome<'affairs
   return (a, c) => {
     const o = out(), { now } = c.s.slices.time, say = a.say, cause = a.cause ?? [], seen = present(a.at, c);
     if (aim === 'wake-me' || aim === 'keep-from-me') {
-      const about = say?.about ?? null, like = about?.startsWith('f:') ? c.s.facts[about as FactId]?.kind : undefined;
-      const word = like ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about: null, kind: like } : about ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about, kind: null } : null;
+      // Three words about oneself, one's own seat or any news at all would switch the door off, so no such word counts.
+      const about = say?.about && ![boss(c), seatOfLeader(c)].includes(say.about as PersonId) ? say.about : null, kind = about?.startsWith('f:') ? c.s.facts[about as FactId]?.kind : undefined;
+      const like = kind && NAMED.includes(kind) ? kind : undefined;
+      const word = like ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about: null, kind: like } : about && !kind ? { does: aim === 'wake-me' ? 'wake' as const : 'hold' as const, about, kind: null } : null;
       if (word) c.mine.standing = [...c.mine.standing.filter((w) => w.about !== word.about || w.kind !== word.kind), word].slice(-3);
     } else {
       c.mine.spots[(isPlace(say?.about) ? say.about : a.at)] = { is: aim === 'open' ? 'open' : aim === 'hold' ? 'shut' : 'watched', by: a.by, since: now };
@@ -168,6 +174,6 @@ const affairs: System<'affairs'> = {
   hear(f, c) { const o = out(); heard(f, c, o); return done(c, o); },
   news(who, h, c) { const o = out(); told(who, h, c, o); return done(c, o); },
   act: { see(a, c) { const o = out(); see(a, c, o); return done(c, o); } },
-  aim,
+  aim, see: view, can,
 };
 export const make: Make<'affairs'> | null = () => ({ system: affairs });

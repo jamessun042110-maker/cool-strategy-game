@@ -7,7 +7,7 @@ import { bind, putGoal, roleIn } from '../src/roles.ts';
 import { afterYears, content } from './country.ts';
 
 /** A year has gone by, so there are deaths, raids and quarrels to begin something from. */
-const worlds = [1, 2, 3, 4].map((n) => afterYears(n, 1));
+const worlds = [1, 2, 3, 4, 5].map((n) => afterYears(n, 1));
 const each = worlds.flatMap((w) => {
   const look: Look = { s: w.s, ask: w.c.ask, since: w.now - YEAR, memo: new Map() };
   return (Object.keys(w.s.slices.mind.cards) as PersonId[]).flatMap((me) => content.affairs.flatMap((kind) => {
@@ -18,7 +18,7 @@ const each = worlds.flatMap((w) => {
 });
 
 describe('who is who', () => {
-  it('finds somebody for nearly every kind in one of four countries', () => {
+  it('finds somebody for nearly every kind in one of five countries', () => {
     const met = new Set(each.map((x) => x.kind.id)), never = content.affairs.filter((k) => !met.has(k.id)).map((k) => k.id);
     // This country knows no killing, no illness, no war and no place that somebody was driven from. The rest must find somebody.
     expect(never.filter((id) => !['blood-price', 'last-days', 'quiet-back', 'exile'].includes(id))).toEqual([]);

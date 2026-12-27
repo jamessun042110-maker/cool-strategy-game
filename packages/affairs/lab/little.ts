@@ -192,6 +192,9 @@ export class Little {
     if (own.has(id) || this.s.slices.court.people[who]?.dead !== null) return;
     const h = { fact: id, as: this.s.facts[id]?.data ?? null, from, at: this.now, how };
     own.set(id, h); this.news.push([who, h]);
+    const list = (this.s.slices.court.heard[who] ??= []);
+    list.push(h);
+    if (list.length > 120) list.splice(0, 60);
   }
   private settle(): void {
     if (this.busy) return;

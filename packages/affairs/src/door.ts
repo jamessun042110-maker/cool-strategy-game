@@ -4,7 +4,7 @@
  */
 import type { Demand, Fact, FactId, FactKind, Heard, Held, PersonId, PlaceId, Standing } from '@holds/contracts';
 import { boss, isOpen, knows, open, putOff, theirs } from './demand.ts';
-import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, onRoad, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
 
@@ -17,11 +17,12 @@ export function keeper(c: C): PersonId | null {
 export const atHome = (c: C): boolean => !onRoad(boss(c), c.s) && whereIs(boss(c), c.s) === seatOfLeader(c);
 const asleep = (c: C): boolean => { const t = clockOf(c.s.slices.time.now), verb = c.s.slices.time.bodies[boss(c)]?.doing?.act.verb; return (t >= 22 * 60 || t < 6 * 60) && (!verb || verb === 'wait'); };
 
-/** The four kinds that nobody may hold back, and a siege around you. */
+const mustered = (at: PlaceId, c: C): boolean => Object.values(c.s.slices.war.bands).some((b) => theirs(b.id, c) && typeof b.at === 'string' && base(b.at) === at);
+/** The four kinds that nobody may hold back, and a siege around you. An enemy counts within one marching day of you, your men or a place of yours. */
 export function alarm(f: Fact, c: C): boolean {
   const leader = boss(c), here = whereIs(leader, c.s), at = f.where && base(f.where);
   switch (f.kind) {
-    case 'enemy-in-sight': case 'siege.set': return at !== null && (at === here || theirs(at, c));
+    case 'enemy-in-sight': case 'siege.set': return at !== null && [at, ...near(at, 1, c.s)].some((x) => x === here || theirs(x, c) || mustered(x, c));
     case 'fire': return at !== null && at === here;
     case 'person.died': return f.who.some((x) => x !== leader && (c.s.slices.court.people[leader]?.kin.some((k) => k.who === x) || (c.s.slices.court.people[x] !== undefined && base((c.s.slices.court.people[x] as { home: PlaceId }).home) === seatOfLeader(c))));
     case 'office': return f.who.includes(leader) || (f.act !== null && f.act.about !== null && (f.act.about === headed(leader, c.s) || c.ask.court.post(leader, c.s).some((j) => j.id === f.act?.about)));
@@ -49,15 +50,17 @@ function ordinary(f: Fact, by: PersonId, c: C): boolean {
   if ((c.s.slices.mind.silences[by] ?? []).some((x) => x.fact === f.id)) return false;
   return !QUIET.has(f.kind) || f.act?.to.includes(boss(c)) === true;
 }
-const later = (id: FactId, by: PersonId, c: C): void => { if (!c.mine.waiting.some((x) => x.about === id)) c.mine.waiting.push({ who: by, since: c.s.slices.time.now, about: id }); };
-/** Tells the leader everything that waits for a quiet moment. */
+/** What the doorkeeper has heard and the leader has not, and no reason to stop anything for. Told when there is a quiet moment, all at once. */
 export function pass(c: C, o: Out): void {
   if (!atHome(c) || c.mine.meeting || asleep(c)) return;
-  const by = keeper(c), news = c.mine.waiting.filter((x) => x.about.startsWith('f:') && !c.mine.demands.some((d) => d.id === x.about));
-  if (!by || news.length === 0) return;
-  c.mine.waiting = c.mine.waiting.filter((x) => !news.includes(x));
-  const cause = news.map((x) => x.about as FactId).filter((id) => c.s.facts[id] && !knows(boss(c), id, c));
-  if (cause.length > 0) fact(o, c, 'told', { where: seatOfLeader(c), by, who: [boss(c)], data: null, cause, seenBy: [boss(c), by] });
+  const by = keeper(c), heard = by ? (c.s.slices.court.heard[by] ?? []) : [], news: FactId[] = [];
+  if (!by) return;
+  for (let i = heard.length - 1; i >= 0 && heard.length - i < 60; i--) {
+    const h = heard[i] as Heard, f = c.s.facts[h.fact];
+    if (h.at < c.s.slices.time.now - 30 * DAY) break;
+    if (f && ordinary(f, by, c) && !said(f.id, c) && !c.mine.demands.some((d) => d.id === f.id) && !c.mine.held.some((x) => x.news === f.id)) news.unshift(f.id);
+  }
+  if (news.length > 0) fact(o, c, 'told', { where: seatOfLeader(c), by, who: [boss(c)], data: null, cause: news, seenBy: [boss(c), by] });
 }
 
 const names = (f: Fact, w: Standing): boolean => (w.kind === null || w.kind === f.kind) && (w.about === null || [f.by, f.where && base(f.where), f.act?.about, ...f.who].includes(w.about));
@@ -79,7 +82,7 @@ export function arrives(who: PersonId, h: Heard, c: C, o: Out): void {
   if (who !== by || said(f.id, c) || c.mine.held.some((x) => x.news === f.id)) return;
   const d = open(f, c, o), word = c.mine.standing.some((w) => names(f, w));
   if (alarm(f, c)) { ride(f.id, c, o); return; }
-  if (!d && !word) { if (ordinary(f, by, c)) { later(f.id, by, c); if (atHome(c)) due(o, now, 'door.pass', null); } return; }
+  if (!d && !word) { if (ordinary(f, by, c) && atHome(c)) due(o, now, 'door.pass', null); return; }
   if (d?.who && f.act?.venue !== 'letter' && whereIs(d.who, c.s) === seatOfLeader(c)) c.mine.waiting.push({ who: d.who, since: now, about: d.id });
   decide(f, h, by, d, c, o);
 }
@@ -93,7 +96,7 @@ const lastly = (f: Fact, c: C): boolean => {
 export function decide(f: Fact, h: Heard, by: PersonId, d: Demand | null, c: C, o: Out): void {
   const inside = d?.who && c.mine.waiting.some((x) => x.about === d.id) ? d.who : null;
   if (atHome(c)) {
-    if (c.mine.meeting) { if (!inside) later(f.id, by, c); return; }
+    if (c.mine.meeting) return;
     if (inside && openWatch(c)) { enter([inside], openWatch(c) === 'see', c, o); wake([f.id], by, undefined, c, o); return; }
     if (c.s.slices.time.gear !== 'run' && !asleep(c)) { wake([f.id], by, undefined, c, o); return; }
   }
@@ -167,14 +170,13 @@ export function handOver(c: C, o: Out): void {
     if (h && c.ask.mind.wake(by, h, c.mine.standing, c.s).wake) tell(x.news, c, o);
   }
 }
-/** The leader is free again, or back at home: everybody who still waits is thought about once more. */
+/** The leader is free again, or back at home: everything that came meanwhile is thought about once more. */
 export function again(c: C, o: Out): void {
-  const by = keeper(c);
+  const by = keeper(c), { now } = c.s.slices.time;
   if (!by || !atHome(c)) return;
-  for (const x of [...c.mine.waiting]) {
-    const d = c.mine.demands.find((y) => y.id === x.about);
-    const f = c.s.facts[x.about as FactId], h = f && c.ask.court.knows(by, f.id, c.s);
-    if (!d || !isOpen(d) || !f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id)) continue;
+  for (const d of c.mine.demands.filter((x) => isOpen(x) && x.closes > now)) {
+    const f = c.s.facts[d.id], h = f && c.ask.court.knows(by, f.id, c.s);
+    if (!f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id)) continue;
     decide(f, h, by, d, c, o);
     if (c.mine.meeting) return;
   }

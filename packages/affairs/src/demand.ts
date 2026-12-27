@@ -6,7 +6,7 @@ import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { carrier, isOf, present, result } from './step.ts';
 
 export const boss = (c: C): PersonId => c.s.slices.court.leader;
-/** Two for the land and those who guard it, one for people and their places among people, and all else is a word somebody gave or wants. */
+/** Land, whoever guards it, a road and a people hurt a place. People, their posts and what somebody is said to be hurt a person. All else is a word. */
 export function hurtsOf(about: Ref): Demand['hurts'] {
   const s = sort(about);
   return s === 'l' || s === 'b' || s === 'r' || s === 'n' ? 'place' : s === 'p' || s === 'j' || s === 't' ? 'person' : 'word';
@@ -66,16 +66,19 @@ export function opens(f: Fact, c: C): (Touch & { from: AffairIdOrNull; who: Pers
     const t = f.act && (spoken || shows(f)) ? touches(f.act, c) : null;
     return t && { ...t, from: from.id, who: carrier(from), at, say: `door.${from.kind}` };
   }
+  const work = f.act?.about?.startsWith('a:') ? c.mine.open[f.act.about as `a:${string}`] : undefined;
+  // Whoever is in charge of something the leader has begun comes to ask for what it takes.
+  if (spoken && work?.kind === 'undertaking' && f.by) return { hurts: hurtsOf(work.wish.what ?? work.wish.who), about: work.wish.what ?? work.wish.who, from: work.id, who: f.by, at, say: 'door.undertaking' };
   if (spoken && !NOT_BY_ITSELF.has(f.kind) && f.by) {
     const about = f.act?.about ?? f.by;
-    return { hurts: hurtsOf(about), about, from: null, who: f.by, at, say: `door.${f.kind}` };
+    return { hurts: hurtsOf(about), about, from: null, who: f.by, at, say: `tell.${f.kind}` };
   }
   if (!HARM.includes(f.kind)) return null;
   const hit = [f.where, ...f.who, f.act?.about].find((x) => theirs(x, c));
   if (!hit) return null;
   const here = isPlace(hit) ? c.s.slices.land.places[base(hit)] : undefined;
   const who = [here?.holder, here?.voice, ...f.who, f.by].find((x) => !!x && x !== leader && alive(x, c.s)) ?? null;
-  return { hurts: hurtsOf(hit), about: hit, from: null, who, at: isPlace(hit) ? hit : at, say: `door.${f.kind}` };
+  return { hurts: hurtsOf(hit), about: hit, from: null, who, at: isPlace(hit) ? hit : at, say: `tell.${f.kind}` };
 }
 type AffairIdOrNull = Demand['from'];
 
@@ -95,7 +98,7 @@ export function open(f: Fact, c: C, o: Out): Demand | null {
   if (!t) return null;
   const { now } = c.s.slices.time, a = f.act, asked = a?.say?.by ?? null, spoken = !!a?.to.includes(boss(c)) && !isDeed(a);
   const roll = (least: string, most: string): number => c.dice.int(c.tune(least), c.tune(most), 'closes', f.id);
-  const closes = asked !== null && asked > now + WATCH ? Math.min(asked, now + 30 * DAY)
+  const closes = asked !== null && asked > now + WATCH ? (f.kind === 'war.called' ? lastMorning(asked, a?.say?.at ?? t.at, c) : Math.min(asked, now + 30 * DAY))
     : a?.venue === 'letter' ? now + ride(t.at, c) + roll('demand.letter-least', 'demand.letter-most') * DAY
       : spoken ? now + roll('demand.least', 'demand.most') * DAY
         : now + ride(t.at, c) + roll('demand.deed-least', 'demand.deed-most') * WATCH;
@@ -104,6 +107,11 @@ export function open(f: Fact, c: C, o: Out): Demand | null {
   ends(d, c, o);
   assign(c);
   return d;
+}
+/** The last morning from which their men can still be there on the day they are called for. */
+function lastMorning(day: number, at: PlaceId, c: C): number {
+  const { now } = c.s.slices.time, way = c.ask.land.travel(seatOfLeader(c), base(at), 'foot', now, c.s)?.minutes ?? 2 * DAY;
+  return Math.max(now + WATCH, Math.floor((day - way) / DAY) * DAY + 6 * 60);
 }
 function ends(d: Demand, c: C, o: Out): void {
   due(o, Math.max(c.s.slices.time.now, d.closes - WATCH), 'demand.last', d.id);
@@ -154,8 +162,9 @@ export function done(d: Demand, c: C): { sent: PersonId | null; word: FactId | n
   return found;
 }
 
+const unpeg = (d: Demand, c: C): void => { c.mine.pegs = c.mine.pegs.filter((p) => p.what !== d.id); };
 /** The leader is there: they have opened a meeting, or have ridden to the place. */
-export function went(d: Demand, c: C, o: Out): void { if (isOpen(d)) { d.state = 'went'; c.mine.waiting = c.mine.waiting.filter((x) => x.about !== d.id && x.who !== d.who); assign(c); void o; } }
+export function went(d: Demand, c: C, o: Out): void { if (isOpen(d)) { d.state = 'went'; unpeg(d, c); c.mine.waiting = c.mine.waiting.filter((x) => x.about !== d.id && x.who !== d.who); assign(c); void o; } }
 
 const ANSWERS = new Set(['promise', 'offer', 'refuse', 'judge', 'share']);
 /** What the leader says to somebody who waits. In the affair behind it, it is the answer. */
@@ -195,6 +204,7 @@ export function close(id: FactId, c: C, o: Out): void {
   const meet = c.mine.meeting;
   if (meet && (base(meet.at) === base(d.at) || (d.who && meet.who.includes(d.who)))) { d.closes = now + WATCH; due(o, d.closes, 'demand.close', id); return; }
   home(d, c, o);
+  unpeg(d, c);
   if (d.state === 'went') { d.state = 'past'; return; }
   d.state = d.state === 'open' ? 'past' : 'sent';
   due(o, now + c.tune('demand.word') * DAY, 'demand.charge', id);

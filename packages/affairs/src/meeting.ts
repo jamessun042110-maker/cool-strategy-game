@@ -1,8 +1,8 @@
 /** Who sits before the leader, for how long, and how much patience they have left (time-and-trouble.md, sections 3 and 4). */
-import type { Act, Fact, FactId, PersonId, Venue } from '@holds/contracts';
+import type { Act, Fact, FactId, PersonId, PostId, Ref, Venue } from '@holds/contracts';
 import { boss, isOpen, went } from './demand.ts';
 import { again, atHome, tell } from './door.ts';
-import { alive, base, type C, DAY, isPlace, onRoad, whereIs } from './look.ts';
+import { alive, base, type C, DAY, isPlace, onRoad, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { present } from './step.ts';
 
@@ -24,14 +24,18 @@ function callers(c: C): number {
 }
 
 /** Three breaths, more or fewer by what they came for, what they owe, how they carry themselves and how tired they are. */
-export function patience(who: PersonId, venue: Venue, c: C): number {
-  const leader = boss(c), demand = c.mine.demands.find((d) => d.who === who && isOpen(d)), wait = c.mine.waiting.find((x) => x.who === who);
+export function patience(who: PersonId, venue: Venue, c: C, asked = false): number {
+  const leader = boss(c), demand = c.mine.demands.some((d) => d.who === who && isOpen(d)), wait = c.mine.waiting.find((x) => x.who === who);
   const { letter } = c.ask.mind.manner(who, venue, c.s), owes = (c.s.slices.mind.stances[who] ?? []).some((x) => x.about === leader && x.owes.length > 0);
-  const n = 3 + (demand ? 1 : 0) + (owes ? 1 : 0) + (letter === 'N' ? 1 : 0) - (letter === 'D' ? 1 : 0)
+  const n = 3 + (demand || asked ? 1 : 0) + (owes ? 1 : 0) + (letter === 'N' ? 1 : 0) - (letter === 'D' ? 1 : 0)
     - (wait && c.s.slices.time.now - wait.since > DAY ? 1 : 0) - ((c.s.slices.mind.inner[who]?.load ?? 0) >= 4 ? 1 : 0);
-  const night = c.s.slices.time.now < DAY + 6 * 60;
-  return Math.max(night ? 4 : 2, Math.min(5, n));
+  return Math.max(c.s.slices.time.now < DAY + 6 * 60 ? 4 : 2, Math.min(5, n));
 }
+/** Somebody here wants a post that nobody has. Then all of them stay long enough for a question each and the naming. */
+const forPost = (who: PersonId[], c: C): boolean => who.some((x) => {
+  const post = (r: Ref | null | undefined) => !!r && sort(r) === 'j' && c.s.slices.court.posts[r as PostId]?.who === null;
+  return c.mine.demands.some((d) => d.who === x && isOpen(d) && post(d.about)) || Object.values(c.mine.open).some((a) => a.of === x && post(a.wish.what));
+});
 
 /** They come in. Whoever they are, what they came for is known from now on. */
 export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | null = null): void {
@@ -39,8 +43,9 @@ export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | n
   const here = who.filter((x) => x !== leader && alive(x, c.s));
   if (typeof at !== 'string' || here.length === 0) return;
   const m = c.mine.meeting;
-  const left = Object.fromEntries(here.map((x) => [x, patience(x, venue, c)]));
-  if (m) { m.who = [...new Set([...m.who, ...here])]; Object.assign(m.patience, left); }
+  const room = [...new Set([...(m?.who ?? []), ...here])], least = forPost(room, c) ? 4 : 0;
+  const left = Object.fromEntries(here.map((x) => [x, Math.max(least, patience(x, venue, c, a !== null && venue === 'table'))]));
+  if (m) { m.who = room; for (const x of room) m.patience[x] = Math.max(least, left[x] ?? m.patience[x] ?? 2); }
   else c.mine.meeting = { venue, at, who: here, breath: 0, patience: left, said: [], opened };
   const news = c.mine.demands.filter((d) => isOpen(d) && ((d.who && here.includes(d.who) && whereIs(d.who, c.s) === base(at)) || d.at === at));
   c.mine.waiting = c.mine.waiting.filter((x) => !here.includes(x.who));
@@ -81,7 +86,7 @@ export function close(c: C, o: Out, since?: number): void {
 
 const SPOKEN = new Set(['ask', 'tell', 'show', 'order', 'offer', 'promise', 'swear', 'threaten', 'refuse', 'appoint', 'dismiss', 'judge', 'name', 'share', 'call', 'yield', 'seat', 'see']);
 const STRAIGHT = new Set(['promise', 'refuse', 'offer', 'swear', 'share', 'appoint', 'judge']);
-/** Every breath the leader spends counts, and more if it is spent on somebody else. */
+/** Every breath the leader spends counts for everybody who sits there. */
 export function breath(f: Fact, c: C, o: Out): void {
   const m = c.mine.meeting, leader = boss(c);
   if (!m) return;
@@ -92,9 +97,11 @@ export function breath(f: Fact, c: C, o: Out): void {
   m.said.push(f.id);
   if (f.by !== leader || f.act.by !== leader || f.kind === 'answered' || (last && m.said.length > 2 && c.s.facts[last]?.at === f.at && c.s.facts[last]?.by === leader)) return;
   m.breath++;
+  // Whoever is spoken to, everybody in the room waits. Turning to somebody who is not part of it costs them double, and they have all seen it.
+  const aside = f.act.to.length > 0 && !f.act.to.some((x) => m.who.includes(x));
   for (const who of m.who) {
     const to = f.act.to.includes(who), first = to && STRAIGHT.has(f.act.verb) && c.mine.demands.some((d) => d.who === who && !m.said.slice(0, -1).some((id) => { const x = c.s.facts[id]; return x?.by === leader && !!x.act?.to.includes(who) && STRAIGHT.has(x.act.verb); }));
-    m.patience[who] = Math.max(0, (m.patience[who] ?? 2) - (first ? 0 : to || f.act.to.length === 0 ? 1 : 2));
+    m.patience[who] = Math.max(0, (m.patience[who] ?? 2) - (first ? 0 : aside ? 2 : 1));
   }
   const gone = m.who.filter((x) => m.patience[x] === 0);
   if (gone.length === 0) return;
