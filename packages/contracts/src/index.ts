@@ -413,7 +413,7 @@ export interface FactData {
   'enemy-in-sight': { of: PowerId | null; men: Int };
   'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
   /** `of`: who lies before the gate. */
-  'siege.set': { of: PowerId | null };
+  'siege.set': { of: PowerId | null } | null;
   /** Null: the whole power, or a field. A place named here answers to the other side from now on. */
   'yielded': { to: PowerId; place: PlaceId | null };
   'league.made': { against: PowerId; vows: VowId[]; leads: PersonId; until: Minute };
