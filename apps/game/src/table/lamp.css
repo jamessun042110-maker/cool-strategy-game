@@ -1,0 +1,12 @@
+/* The only light. It reaches less far the later it is, and a talk alone stands inside it. */
+.lamp .flame { flex: 1; min-height: 0; width: 100%; position: relative; background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 46%, transparent), transparent 96%); }
+.lamp .flame i { position: absolute; left: calc(50% - 7px); top: 62%; width: 14px; height: 32px; margin-top: -26px; background: var(--flame); clip-path: polygon(50% 0, 78% 42%, 86% 72%, 62% 100%, 38% 100%, 14% 72%, 24% 40%); transform-origin: 50% 100%; }
+.lamp[data-level='3'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 38%, transparent), transparent 88%); } .lamp[data-level='3'] i { transform: scale(0.92); }
+.lamp[data-level='2'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 30%, transparent), transparent 78%); } .lamp[data-level='2'] i { transform: scale(0.82); }
+.lamp[data-level='1'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 24%, transparent), transparent 66%); } .lamp[data-level='1'] i { transform: scale(0.72); }
+.lamp[data-level='night-2'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 22%, transparent), transparent 56%); } .lamp[data-level='night-2'] i { transform: scale(0.62); }
+.lamp[data-level='night-1'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 14%, transparent), transparent 42%); } .lamp[data-level='night-1'] i { transform: scale(0.44); }
+.lamp[data-level='quiet'] .flame { background: radial-gradient(closest-side at 50% 62%, color-mix(in oklab, var(--saffron) 20%, transparent), transparent 60%); } .lamp[data-level='quiet'] i { transform: scale(0.66); }
+.lamp p { flex: none; }
+.room.lamplit { background: radial-gradient(ellipse 46% 78% at 24% 56%, color-mix(in oklab, var(--clay) 34%, var(--soot)), var(--soot) 92%); }
+.room.lamplit.accounts { background: radial-gradient(ellipse 60% 90% at 50% 10%, color-mix(in oklab, var(--clay) 24%, var(--soot)), var(--soot) 92%); }

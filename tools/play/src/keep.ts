@@ -1,5 +1,5 @@
 /** What is written down: pictures, notes, reports, and everything a tester did. First beside the game, then copied into the shared folder. */
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const SHARED = '/mnt/project-files';
@@ -43,21 +43,26 @@ export class Kept {
   write(name: string, text: string): void { appendFileSync(path.join(this.dir, `${this.session}-${name}`), text); }
   row(name: 'log' | 'notes' | 'faults', value: object): void { this.write(`${name}.jsonl`, `${JSON.stringify(value)}\n`); }
 
-  /** Copies what is new. The shared folder is a network drive and can be away: then the files stay here. */
-  share(...files: string[]): boolean {
+  /** What the shared folder has already, by size. */
+  private there = new Map<string, number>();
+  /** Copies everything that is not there yet. The shared folder is a network drive and can be away: then the files wait here for the next time. */
+  share(): boolean {
     this.since = 0;
     try {
       mkdirSync(this.shared, { recursive: true });
-      const mine = readdirSync(this.dir).filter((f) => f.startsWith(`${this.session}-`));
-      for (const f of [...mine, ...files]) copyFileSync(path.join(this.dir, f), path.join(this.shared, f));
+      for (const f of readdirSync(this.dir)) {
+        const size = statSync(path.join(this.dir, f)).size;
+        if (this.there.get(f) === size) continue;
+        copyFileSync(path.join(this.dir, f), path.join(this.shared, f));
+        this.there.set(f, size);
+      }
       return true;
     } catch { return false; }
   }
+  /** Where somebody finds a file: in the shared folder if it got there. */
+  where = (name: string): string => path.join(this.there.has(name) ? this.shared : this.dir, name);
   /** Every twentieth command, so that a container that stops loses little. */
   tick(): void { if (++this.since >= 20) this.share(); }
 
-  json(name: string, value: object): string {
-    writeFileSync(path.join(this.dir, `${name}.json`), JSON.stringify(value, null, 1));
-    return this.share(`${name}.json`) ? path.join(this.shared, `${name}.json`) : path.join(this.dir, `${name}.json`);
-  }
+  json(name: string, value: object): void { writeFileSync(path.join(this.dir, `${name}.json`), JSON.stringify(value, null, 1)); }
 }

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB" data-settled="true" data-state="map" data-now="1325">
+  <!-- What is hard to read rightly: words and controls that are there and not seen, and others that are seen in an unusual way. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Hard page</title>
+    <style>
+      body { font: 18px sans-serif; margin: 0; overflow-x: hidden; }
+      section { padding: 8px; position: relative; }
+      .list { height: 90px; overflow-y: auto; } .list button { display: block; height: 30px; }
+      .sewn input { position: absolute; opacity: 0; }
+      button, input { font-size: 16px; }
+      .sheet { position: absolute; inset: 0; background: white; }
+      .veil { position: absolute; inset: 0; pointer-events: none; background: rgb(200 180 140 / 0.7); }
+      .laced::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+      .drawer { position: fixed; top: 0; right: 0; width: 300px; transform: translateX(100%); }
+    </style>
+  </head>
+  <body>
+    <section aria-label="Veils" class="laced"><p>Words under linen.</p><button>Through the linen</button><div class="veil"></div></section>
+    <section aria-label="Contents"><div style="display: contents"><p>He wants 40 sacks.</p><button>Pay him</button></div>
+      <div style="visibility: hidden"><p>Not seen.</p><p style="visibility: visible">Seen in a hidden house.</p></div></section>
+    <section aria-label="Choices" class="sewn">
+      <label><input type="radio" name="gift" checked /><span>Bread</span></label> <label><input type="radio" name="gift" /><span>Swords</span></label>
+      <label for="grain">Grain for the poor, at most 40 sacks</label><input id="grain" aria-label="Grain" style="position: static; opacity: 1" />
+      <label>Your name <input placeholder="At most 12 letters" style="position: static; opacity: 1" /> <button>Clear it</button></label>
+    </section>
+    <section aria-label="Houses"><div class="list" id="houses"></div></section>
+    <section aria-label="Still">
+      <button disabled style="pointer-events: none">Send men</button> <div inert><button>The mill</button></div>
+      <p style="pointer-events: none">A label that lets the mouse through.</p>
+    </section>
+    <section aria-label="Unseen">
+      <details><summary>Why?</summary>Because the ferryman lied.</details>
+      <button><span hidden>grudge=7 </span><span style="display: none">trait </span>Nessit</button>
+      <p style="transform: scale(0)">Scaled to nothing.</p><p style="clip-path: inset(100%)">Clipped to nothing.</p>
+    </section>
+    <section aria-label="Sheets"><div style="position: relative"><p>Words under a sheet.</p><button>Under it</button><div class="sheet"></div></div></section>
+    <aside class="drawer" aria-label="Drawer"><p>The drawer holds a secret.</p><button>Shut the drawer</button></aside>
+    <section aria-label="Order">
+      <ul id="debts"><li>Orrin owes 3</li><li>Nessit owes 40</li></ul><button id="sort">Largest first</button>
+      <button id="men" aria-label="How many men">5 men</button> <canvas id="map" width="80" height="40"></canvas><button id="sew">Sew a stitch</button>
+    </section>
+    <section aria-label="Anew"><div id="anew"></div></section>
+    <section aria-label="Matter"><h2>The ferry</h2><p>He waits.</p><section aria-label="What you know"><p>He lied twice.</p><button>Ask him</button></section></section>
+    <main aria-label="Yard" id="yard" tabindex="-1"><style>.traitor { color: red }</style><section aria-label="By the well"><h2>The well</h2><p>The yard is quiet.</p><p hidden>Ulpet will betray you</p>
+      <script type="application/json">{ "truth": "CNHD" }</script></section></main>
+    <section aria-label="Way"><button id="go">Go to the yard</button> <button id="tip">A heron</button> <span id="said"></span></section>
+    <section aria-label="Below" style="margin-top: 900px"><p>Far down.</p></section>
+    <script type="module">
+      const $ = (id) => document.getElementById(id);
+      $('houses').innerHTML = Array.from({ length: 10 }, (_, i) => `<button>House ${i + 1}</button>`).join('');
+      $('houses').onclick = (e) => { $('said').textContent = `Went to ${e.target.textContent}`; };
+      $('sort').onclick = () => { $('debts').prepend($('debts').lastElementChild); };
+      $('men').onclick = () => { $('men').textContent = `${parseInt($('men').textContent) + 1} men`; };
+      $('sew').onclick = () => { $('map').getContext('2d').fillRect(10, 10, 6, 2); };
+      let pressed = 0;
+      const draw = () => { $('anew').innerHTML = `<p>Pressed ${pressed}</p><button>The gate</button> <button>The mill wheel</button> <button>Twin</button> <button>Twin</button>`; };
+      $('anew').onclick = () => { pressed++; draw(); };
+      draw();
+      $('go').onclick = () => { $('yard').focus(); };
+      $('tip').onmouseenter = () => { $('said').textContent = 'It stands on one leg.'; };
+    </script>
+  </body>
+</html>
