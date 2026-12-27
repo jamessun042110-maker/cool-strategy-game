@@ -22,3 +22,10 @@ export function guard(who: string): <T extends object>(thing: T) => T {
     return seen;
   };
 }
+/** For tests: everything a save keeps is a whole number, a word, yes or no, or nothing. Anything else is named with the way to it. */
+export function onlyWhole(x: unknown, way = 's'): void {
+  if (typeof x === 'number' && !Number.isSafeInteger(x)) throw new Error(`${way} is ${x}. Rules and states hold whole numbers only.`);
+  if (typeof x === 'function' || typeof x === 'symbol' || typeof x === 'bigint' || (typeof x === 'object' && x !== null && ![Object.prototype, Array.prototype].includes(Object.getPrototypeOf(x))))
+    throw new Error(`${way} would not survive a save. A state is plain JSON.`);
+  if (typeof x === 'object' && x !== null) for (const key in x) onlyWhole((x as Record<string, unknown>)[key], `${way}.${key}`);
+}
