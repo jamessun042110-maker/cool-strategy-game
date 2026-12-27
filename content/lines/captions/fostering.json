@@ -1,0 +1,14 @@
+[
+  {"key":"caption.fostering.flat","text":"THERE WAS A DOG IN THE BED ALREADY.","when":{},"slots":[]},
+  {"key":"caption.fostering.flat","text":"{a} COUNTED THE DOORS.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.flat","text":"THE OX WENT BACK THE NEXT MORNING.","when":{},"slots":[]},
+  {"key":"caption.fostering.flat.harvest","text":"EVERYBODY WAS IN THE BARLEY WHEN {a} CAME.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.flat.winter","text":"{a} GOT THE END OF THE BENCH BY THE FIRE.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.flat.yours","text":"{b} ASKED IF {a} COULD COUNT.","when":{},"slots":["b","a"]},
+  {"key":"caption.fostering.fond","text":"{a} BROUGHT A HEN AND WOULD NOT SAY ITS NAME.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.fond","text":"{a} SANG TO THE OX THE WHOLE WAY.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.fond","text":"{a} CARRIED IN WATER BEFORE ANYBODY ASKED.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.sour","text":"{a} WAS TOLD THE DAY BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.fostering.sour","text":"THE GOOD BOOTS STAYED IN THE OLD HOUSE.","when":{},"slots":[]},
+  {"key":"caption.fostering.sour.again","text":"{a} KNEW BY NOW HOW TO PACK.","when":{},"slots":["a"]}
+]

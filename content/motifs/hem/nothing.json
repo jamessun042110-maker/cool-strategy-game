@@ -1,0 +1,7 @@
+{
+  "id": "hem.nothing",
+  "strokes": [
+    {"path":"M-40 880C260 866 480 896 700 878C800 870 900 890 1040 884","stitch":"stem","thread":"leaf","angle":-1}
+  ],
+  "anchors": {"person":[1500,0],"put-1.hen.left":[300,890]}
+}

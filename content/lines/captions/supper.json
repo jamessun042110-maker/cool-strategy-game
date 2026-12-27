@@ -1,0 +1,15 @@
+[
+  {"key":"caption.supper.flat","text":"THE HEN WAS PUT OUT TWICE.","when":{},"slots":[]},
+  {"key":"caption.supper.flat","text":"{a} ATE THE ONIONS OUT OF {b}'S BOWL.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.flat","text":"{c} HAD THE END OF THE BENCH AND SAID LITTLE.","when":{},"slots":["c"]},
+  {"key":"caption.supper.flat.night","text":"THE LAMP WAS FILLED A SECOND TIME.","when":{},"slots":[]},
+  {"key":"caption.supper.flat.winter","text":"THE BEER HAD ICE ON IT.","when":{},"slots":[]},
+  {"key":"caption.supper.flat.again","text":"{a} SAT IN THE SAME PLACE AS LAST TIME.","when":{},"slots":["a"]},
+  {"key":"caption.supper.fond","text":"{a} CUT THE BREAD AND TOOK THE HEEL.","when":{},"slots":["a"]},
+  {"key":"caption.supper.fond","text":"{a} LET {b} FINISH EVERY SENTENCE.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.fond.yours","text":"{a} SAVED {b} THE MIDDLE OF THE EEL.","when":{},"slots":["a","b"]},
+  {"key":"caption.supper.sour","text":"{a} TALKED AND LET THE SOUP GO COLD.","when":{},"slots":["a"]},
+  {"key":"caption.supper.sour","text":"NOBODY THANKED WHOEVER SCRUBBED THE POT.","when":{},"slots":[]},
+  {"key":"caption.supper.sour","text":"{c} GOT THE BOWL WITH THE CRACK.","when":{},"slots":["c"]},
+  {"key":"caption.supper.sour.you","text":"{a} NEVER NOTICED WHO BROUGHT THE BREAD.","when":{},"slots":["a"]}
+]

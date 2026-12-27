@@ -1,12 +1,12 @@
 /** Mind on the calendar: who gets a life at the deal, what everybody makes of the news that reaches them, and what weeks, seasons and years do. */
-import type { Ctx, Fact, FactId, Heard, Inner, Int, Kit, NewFact, Outcome, PersonId, Slices, Stance, System } from '@holds/contracts';
+import type { Ctx, Fact, FactId, Heard, Inner, Int, Kit, NewFact, Outcome, PersonId, Silence, Slices, Stance, System } from '@holds/contracts';
 import { fnAt, fresh } from './shs/rules.ts';
 import {
-  bandsOf, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, stanceOf, stranger, whereIs, write, YEAR,
+  bandsOf, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
 import { behind, company, fades, lately, present, quarrels, seasonOf, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
-import { makeCard } from './person/card.ts';
+import { makeCard, renew } from './person/card.ts';
 import { decide } from './person/decide.ts';
 import { own } from './person/own.ts';
 import { read } from './person/read.ts';
@@ -14,7 +14,9 @@ import { reason } from './person/reasons.ts';
 
 type C = Ctx<'mind'>;
 type Out = Outcome<'mind'>;
-type Made = NewFact<'quarrel' | 'broke-down' | 'person.changed'>;
+type Made = NewFact<'quarrel' | 'broke-down' | 'person.changed' | 'sign'>;
+/** A sign to be noticed later. Without a `fact` there is nothing behind it. */
+type Trace = { who: PersonId; fact: FactId | null; because: Silence['because'] };
 /** Weeks begin in the morning, when people are at home. */
 const MORNING = 7 * 60, FIRST = 12, KEPT = 40;
 const nothing = (c: C): Out => ({ mine: c.mine, facts: [], dues: [], acts: [] });
@@ -97,10 +99,31 @@ function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, 
   if (mine && !list.some((x) => x.fact === f.id)) {
     const others = Object.values(c.mine.silences).some((all) => all.some((x) => x.fact === f.id && x.rung === 1)), act = others ? null : says(who, mine, c.s);
     list.push(mine);
-    if (act) out.acts.push(act);
+    if (act) out.acts.push(act); else if (mine.rung > 1 && !Object.entries(c.mine.silences).some(([y, all]) => y !== who && all.some((x) => x.fact === f.id))) traces(who, mine, c, out);
   }
   store(c, who, list);
 }
+/** Whoever is the first to keep something back gives it away twice in small things. Somebody with nothing to hide does the same about as often. */
+function traces(who: PersonId, x: Silence, c: C, out: Out): void {
+  const now = c.s.slices.time.now, day = Math.floor(now / DAY) * DAY + MORNING, you = leaderOf(c.s);
+  const others = (Object.keys(c.mine.cards) as PersonId[]).filter((y) => y !== who && !c.mine.silences[y] && lives(y, c.s) && serves(y, you, c.s));
+  const put = (id: PersonId, fact: FactId | null, n: Int): void => {
+    const days = n !== 2 ? c.dice.int(1, 6, 'sign', id, x.fact, String(n)) : c.dice.int(9, 24, 'sign', id, x.fact, '2');
+    out.dues.push({ at: day + days * DAY, to: 'mind', what: 'sign', data: { who: id, fact, because: x.because } satisfies Trace });
+  };
+  for (const n of [1, 2]) put(who, x.fact, n);
+  if (others.length > 0) for (const n of [1, 2, 3]) put(c.dice.pick(others, 'sign', who, x.fact, String(n)), null, n);
+}
+/** The day has come. Nothing is seen if it has been said by now, or if you are not there to see it: then it stands in their letter. */
+function sign(t: Trace, c: C): Made | null {
+  const all = c.mine.silences[t.who] ?? [], x = all.find((y) => y.fact === t.fact), you = leaderOf(c.s), here = whereIs(t.who, c.s), there = whereIs(you, c.s), now = c.s.slices.time.now;
+  if (!lives(t.who, c.s) || (t.fact ? !x || x.rung < 2 : all.length > 0) || !here || !there) return null;
+  if (noted(t.who, now, c.s)) return null;
+  const near = placeIn(here) === placeIn(there), line = `sign.quiet.${x?.because ?? t.because}${near ? '' : '.letter'}` as const;
+  return { kind: 'sign', at: now, where: here, by: null, who: [t.who], act: null, data: { line }, charges: [], cause: x ? [x.fact] : behind(t.who, null, c.s), seenBy: [you] };
+}
+/** One such thing in two weeks is as much as anybody notices about one person. */
+const noted = (who: PersonId, now: Int, s: S): boolean => (s.about[who] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.kind === 'sign' && now - f.at < 14 * DAY; });
 const store = (c: C, who: PersonId, list: Slices['mind']['silences'][PersonId]): void => { if (list.length > 0) c.mine.silences[who] = list.slice(-6); else delete c.mine.silences[who]; };
 
 /** The type stops at its brake: one sharp push at whoever stands nearest, and then nothing more for anybody. */
@@ -151,6 +174,7 @@ export function system(k: Kit): System<'mind'> {
       const near = first.includes(who), was = innerOf(who, c.s).load;
       for (const x of company(k, who, c.s, near ? 3 : 1)) meet(who, x, c.s.slices.time.now, c);
       settle(c, who, seasonOf(k, who, c.s, near ? 3 : 1));
+      c.mine.cards[who] = renew(c.mine.cards[who]!, c.s.slices.court.people[who]!, c.s, c.dice, Math.floor(c.s.slices.time.now / QUARTER));
       if (was < 10 && innerOf(who, c.s).load >= 10) out.facts.push(breaks(who, c));
     }
     return { ...out, dues: [next('season', c.s.slices.time.now + QUARTER)] };
@@ -164,6 +188,7 @@ export function system(k: Kit): System<'mind'> {
     }
     return { ...out, dues: [next('year', now + YEAR)] };
   };
+  const seen = (t: Trace, c: C): Out => { const f = sign(t, c); return { ...nothing(c), facts: f ? [f] : [] }; };
   const next = (what: string, at: Int): Out['dues'][number] => ({ at, to: 'mind', what, data: null });
 
   return {
@@ -187,7 +212,7 @@ export function system(k: Kit): System<'mind'> {
       }
       return { ...nothing(c), dues: [next('week', day + WEEK), next('season', day + QUARTER), next('year', day + YEAR)] };
     },
-    due: (d, c) => (d.what === 'week' ? week(c) : d.what === 'season' ? quarter(c) : d.what === 'year' ? year(c) : nothing(c)),
+    due: (d, c) => (d.what === 'week' ? week(c) : d.what === 'season' ? quarter(c) : d.what === 'year' ? year(c) : d.what === 'sign' ? seen(d.data as Trace, c) : nothing(c)),
     hear(f, c) {
       const out = nothing(c);
       if (f.kind === 'person.died') for (const who of f.who) {
