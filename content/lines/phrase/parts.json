@@ -29,8 +29,8 @@
   {"key":"phrase.aim.win-over","text":"win over","when":{},"slots":[]},
   {"key":"phrase.alone.come-back","text":"come back","when":{},"slots":[]},
   {"key":"phrase.alone.cross","text":"cross over","when":{},"slots":[]},
-  {"key":"phrase.alone.decide-yourself","text":"decide myself","when":{},"slots":[]},
-  {"key":"phrase.alone.hold","text":"hold where I am","when":{},"slots":[]},
+  {"key":"phrase.alone.decide-yourself","text":"decide {self}","when":{},"slots":["self"]},
+  {"key":"phrase.alone.hold","text":"hold where {he} [is|are|am]","when":{},"slots":["he"]},
   {"key":"phrase.alone.leave","text":"leave","when":{},"slots":[]},
   {"key":"phrase.alone.send-word","text":"send word","when":{},"slots":[]},
   {"key":"phrase.and","text":"{all} and {last}","when":{},"slots":["all","last"]},
@@ -97,5 +97,12 @@
   {"key":"phrase.then.wake-me","text":"wake me","when":{},"slots":[]},
   {"key":"phrase.then.win-over","text":"win them over","when":{},"slots":[]},
   {"key":"phrase.why.fact","text":"Because of {what}.","when":{},"slots":["what"]},
-  {"key":"phrase.why.goal","text":"So that {goal}.","when":{},"slots":["goal"]}
+  {"key":"phrase.why.goal","text":"So that {goal}.","when":{},"slots":["goal"]},
+  {"key":"phrase.task.build.place","text":"build something {at}","when":{},"slots":["at"]},
+  {"key":"phrase.task.collect.place","text":"collect the tenth {at}","when":{},"slots":["at"]},
+  {"key":"phrase.task.collect.person","text":"collect what {what} owes","when":{},"slots":["what"]},
+  {"key":"phrase.task.feed.place","text":"feed the people {at}","when":{},"slots":["at"]},
+  {"key":"phrase.task.count.place","text":"count what there is {at}","when":{},"slots":["at"]},
+  {"key":"phrase.task.open.place","text":"open the gate {at}","when":{},"slots":["at"]},
+  {"key":"phrase.task.settle.place","text":"settle things {at}","when":{},"slots":["at"]}
 ]
