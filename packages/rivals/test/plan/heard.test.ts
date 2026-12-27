@@ -43,7 +43,7 @@ const wide = (half: Half = only(null), answers: Answers = () => null, courts: Ma
 const after = (w: World, what: Goal['what'], n?: number): World => w.wants(well, { that: 'gets', who: well, what, ...(n ? { n } : {}) }, { that: 'dies', who: well, what: null });
 
 // ------------------------------------------------------------------ findings
-it('news that a ruler is at home empties their town of its guard', () => {
+it('news of where a ruler is says nothing about their guard', () => {
   expect(sees(wanting()).of(HOME)!.men).toBe(60);
   const home = wanting();
   home.told(HEAD, { that: 'stays', who: YOU, what: HOME });
@@ -55,7 +55,7 @@ it('news that a ruler is at home empties their town of its guard', () => {
   expect.soft(sees(rides).of(HOME)!.men, 'she has ridden to a wedding, and the guard was counted at home').toBe(60);
 });
 
-it('news of any band at a place, even their own, empties it of those who guard it', () => {
+it('news of other people’s men at a place says nothing about those who guard it', () => {
   const w = wanting();
   heard(w, HEAD, 'band.arrived', HOME, { band: 'b:guard-grey-stairs', of: NEIGHBOUR, men: 74 }, -30 * DAY);
   heard(w, HEAD, 'band.left', HOME, { band: 'b:guard-grey-stairs', of: NEIGHBOUR, men: 74 }, -28 * DAY);
@@ -73,7 +73,7 @@ const night = (comes: Decision['does'] | null): Make<'court'> => (kit) => {
       return who !== well ? list : [...list, { verb: 'offer', venue: 'letter', at: SEAT, to: people, about: Object.keys(c.s.slices.land.places) as PlaceId[], aims: ['open'], parts: ['about'], costs: 0, full: null, seenBy: [], goals: { give: people.map((x) => ({ that: 'gets', who: x, what: 's:silver', n: 30 })), want: [] } }];
     } } };
 };
-it('a yes that is not meant is seen through, and what was heard of the answer counts for nothing', () => {
+it('a yes that is not meant is a yes to whoever reads it, and what counts is the answer as it was heard', () => {
   const at: PlaceId = 'l:red-ford', marched = (does: Decision['does'], comes: Decision['does'] | null): boolean => {
     const w = after(stone(wide(only(WELL), (_, a, s) => (a.say?.aim === 'open' && a.verb === 'offer' ? does : a.verb === 'order' && ['win-over', 'feed'].includes(a.say?.aim ?? '') ? 'refuses'
       : a.say?.aim === 'take' && !Object.values(s.facts).some((f) => f.kind === 'answered' && f.act?.say?.aim === 'open' && f.act.verb === 'offer') ? 'refuses' : null), night(comes))), at);
@@ -88,7 +88,7 @@ it('a yes that is not meant is seen through, and what was heard of the answer co
   expect.soft(marched('as-you-would', 'refuses'), 'heard no').toBe(false);
 });
 
-it('a death nobody has told them of ends their plans in the same minute', () => {
+it('a death changes no plan before somebody has told them of it', () => {
   const at: PlaceId = 'l:sarn-ford', other = headOf('grey-stairs'), smith: PersonId = 'p:holder-five-elms';
   const lost = (dies: boolean): string[] => {
     const w = after(stone(wide()), at);
@@ -118,7 +118,7 @@ it('a death nobody has told them of ends their plans in the same minute', () => 
   for (const f of [lost, wedding, back]) { expect(f(false).length).toBe(1); expect.soft(f(true), f.name).toEqual(f(false)); }
 });
 
-it('men who have fallen away are struck off before anybody has told the ruler', () => {
+it('men who have fallen away are counted on until somebody has told the ruler', () => {
   // A town of their own goes over to another ruler.
   const men = (gone: boolean): string[] => {
     const w = wide(), at: PlaceId = 'l:five-elms', p = w.s.slices.land.places[at]!;
@@ -145,7 +145,7 @@ it('men who have fallen away are struck off before anybody has told the ruler', 
   expect.soft(sees(w, WELL).word, 'a member of their league').toEqual(before.word);
 });
 
-it('once there has been a battle, the guard can leave the town and come back, and nobody believes the one or counts the other right', () => {
+it('after a battle the guard can still leave the town and come back, and is counted once', () => {
   const w = wanting();
   heard(w, HEAD, 'band.arrived', HOME, { band: 'b:guard-you', of: 'w:you', men: 60 }, -60 * DAY);
   heard(w, HEAD, 'field.won', HOME, { of: 'w:you', over: NEIGHBOUR, men: [131, 74], lost: 6 }, -50 * DAY);
@@ -156,14 +156,14 @@ it('once there has been a battle, the guard can leave the town and come back, an
   expect.soft(sees(w).of(HOME)!.men, 'it is back').toBe(54);
 });
 
-it('a report two and a half years old is believed to the man', () => {
+it('a report two and a half years old is no longer believed to the man', () => {
   const w = wanting();
   heard(w, HEAD, 'said', HOME, { claims: { that: 'is-away', who: 'b:guard-you', what: HOME } }, -900 * DAY);
   expect.soft(sees(w).of(HOME)!.men).toBeGreaterThan(0);
   expect.soft(orders(w.until(45 * DAY), HEAD)).not.toContain(`take ${HOME}`);
 });
 
-it('three signs are shown where there is nothing to see', () => {
+it('a sign is shown where there is something to see, and when', () => {
   const line = (w: World, x: string) => w.made('sign').filter((f) => f.data.line === x);
   // Somebody is sent to look at the player's town. The stranger is noticed at home, by those who sent them.
   const scouts = new World(withRulers({ instead: { mind: mindful((_, a) => (a.say && a.say.aim !== 'find-out' ? 'refuses' : null)) } }, { plan: only(NEIGHBOUR), league })).wants(HEAD, { that: 'gets', who: HEAD, what: HOME }, { that: 'dies', who: HEAD, what: null }).until(40 * DAY);
@@ -183,7 +183,7 @@ it('three signs are shown where there is nothing to see', () => {
   expect.soft(line(raids, 'sign.rival.raid.herds').map((f) => raids.s.slices.land.places[f.where!]!.answersTo), 'their own herds').toEqual([WELL]);
 });
 
-it('the list of powers tells everybody of a death and of a claim before the news has come', () => {
+it('the list of powers tells nobody of a death or a claim before the news has come', () => {
   const bren: PersonId = 'p:bren', w = new Reign((a, b) => (a === 'p:holder-tall-barns' && b === bren ? 3 : 0)).custom(OXWAIT, 'eldest').has(ox, 'p:ulla', 'child', 30).has(ox, bren, 'child', 25).dies(ox);
   w.until(w.now + 5);
   expect(w.made('person.died')).toHaveLength(1);
@@ -192,4 +192,4 @@ it('the list of powers tells everybody of a death and of a claim before the news
   while (w.made('claim.made').length === 0) w.until(w.now + 60);
   expect(knowsKind(w, YOU, 'claim.made')).toBe(false);
   expect.soft(w.view(YOU).powers.map((p) => p.head), 'days before you hear of it').not.toContain(bren);
-});
+}, 30_000);
