@@ -125,7 +125,8 @@ describe('feeding a place', () => {
     // Mind is asked what a share of this means. In a `go` it would find no gift.
     expect(mind.asked.at(-1)).toMatchObject({ verb: 'share', at: 'l:seat', give: [gets('l:ford', 's:grain', 200)] });
     expect(facts[0]!.act).toMatchObject({ verb: 'go', give: [] });
-    expect(facts[1]!.cause).toEqual([facts[0]!.id]);
+    // It follows from the grain and answers the order, and nothing in the sentence is open any more.
+    expect([facts[1]!.cause, facts[1]!.act!.say!.left, facts[1]!.act!.say!.about]).toEqual([[facts[0]!.id, order], [], 'l:seat/granary']);
     expect(facts[0]!.seenBy.sort()).toEqual(['p:anwe', 'p:teml', 'p:you']);
   });
   it('brings what is lacking until the end of next month if nobody said how much', () => {

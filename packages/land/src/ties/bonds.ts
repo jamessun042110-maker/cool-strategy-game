@@ -1,5 +1,7 @@
 import type { Card, FactId, Goal, Int, PersonId, Tie, Vow } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
+import { keeps } from '../../usages/common.ts';
+import { runningWater, widowsYear, type Held } from '../../usages/tie.ts';
 import { forAll, lives, recent, stormed, years, type Asking } from './asking.ts';
 
 const AGAINST: Partial<Record<Goal['that'], Goal['that'][]>> = { loses: ['holds', 'gets'], dies: ['stays', 'holds'], 'is-away': ['stays', 'returns'], breaks: ['holds'], comes: ['holds'] };
@@ -50,7 +52,9 @@ export function word(x: Asking): Tie | null {
     const fresh = fact.at > years(x, x.n.oathYears) && v.words.venue !== 'letter';
     // What they have been given once is no longer something to wait for.
     const owes = v.state === 'open' && v.due !== null && v.due > x.now && v.due <= fact.at + x.n.owedYears * YEAR && owedBy(v, x.who).some((g) => done(g) && !had.some((h) => same(g, h)));
-    found(fresh && owes ? 2 : 1, ruler, [fact.id], old(ruler));
+    // Among some peoples it matters where an oath was sworn.
+    const most = keeps(x.s, x.person?.people, 'running-water') ? runningWater(x.s, v, fact) : 2;
+    if (most > 0) found(fresh && owes && most > 1 ? 2 : 1, ruler, [fact.id], old(ruler));
   }
   if (!head || !x.person) return best;
   // They have just come in, and whoever took them in has not had time to do anything yet.
@@ -70,7 +74,7 @@ export function word(x: Asking): Tie | null {
     }
     const child = court.people[mine];
     if (k.as === 'foster' && k.who === head && child?.home === x.power?.seat) {
-      const evening = recent(x.s, mine, x.now - x.n.fosterEveningDays * DAY, 'met').some((f) => f.by === head || f.who.includes(head));
+      const evening = recent(x.s, mine, x.now - x.n.fosterEveningDays * DAY, 'met').some((f) => f.data?.evening === true && (f.by === head || f.who.includes(head)));
       found(evening ? 2 : 1, mine, since ? [since.id] : []);
     }
   }
@@ -82,13 +86,14 @@ export function office(x: Asking): Tie | null {
   const { posts, people } = x.s.slices.court;
   // A post taken without a judgement starts the years again for everybody here.
   const purge = recent(x.s, x.at.id, years(x, x.n.officeFirmYears), 'post.taken').find((f) => f.data.judged === null && x.knows(f))?.at ?? null;
-  const held: { who: PersonId; long: Int }[] = [];
+  const held: Held[] = [];
   for (const id in posts) {
     const j = posts[id as keyof typeof posts]!;
     if (j.of !== x.to || !j.who || j.handedOver === null || j.unpaid > 0) continue;
     if (j.who !== x.who && people[j.who]?.home !== x.at.id) continue;
     held.push({ who: j.who, long: x.now - Math.max(j.handedOver, purge ?? j.handedOver) });
   }
+  if (keeps(x.s, x.person?.people, 'widows-year')) held.push(...widowsYear(x.s, x.at, x.to, recent(x.s, x.at.id, -40 * YEAR, 'post.given')).filter((h) => !held.some((o) => o.who === h.who)));
   held.sort((a, b) => b.long - a.long || (a.who < b.who ? -1 : 1));
   const mine = held.find((h) => h.who === x.who)?.long ?? 0, locals = held.filter((h) => h.who !== x.who);
   const firmFrom = x.n.officeFirmYears * YEAR, thinFrom = x.n.officeThinYears * YEAR;

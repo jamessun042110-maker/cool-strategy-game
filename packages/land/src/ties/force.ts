@@ -1,5 +1,6 @@
 import type { BandId, FactId, Int, Minute, PersonId, PlaceId, Tie } from '@holds/contracts';
 import { DAY } from '../calendar.ts';
+import { winteredMen } from '../../usages/tie.ts';
 import { daysBetween, ways } from '../ways.ts';
 import { recent, years, type Asking } from './asking.ts';
 
@@ -49,7 +50,9 @@ export function force(x: Asking): Tie | null {
       for (const b of bands) { const days = daysBetween(w, b.at, p.id); if (days <= within) pairs.push({ b, at: p.id, days }); }
     }
     pairs.sort((p, q) => p.days - q.days || (p.at < q.at ? -1 : p.at > q.at ? 1 : 0) || (p.b.band < q.b.band ? -1 : 1));
-    const left = new Map(bands.map((b) => [b.band, b.men]));
+    // Men who have spent a winter there have married there, and only half of them are still the ruler's.
+    const theirs = (b: Stand): boolean => { const came = b.fact && x.s.facts[b.fact]?.at, at = places[b.at]; return b.homeBy === null && typeof came === 'number' && at !== undefined && winteredMen(x.s, at, came); };
+    const left = new Map(bands.map((b) => [b.band, theirs(b) ? Math.floor(b.men / 2) : b.men]));
     for (const { b, at } of pairs) {
       const men = Math.min(left.get(b.band)!, open.get(at)!);
       left.set(b.band, left.get(b.band)! - men);

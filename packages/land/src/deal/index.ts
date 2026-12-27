@@ -7,6 +7,7 @@ import { people, region } from '../region/make.ts';
 import type { Country, Realm } from '../region/realms.ts';
 import { tieNumbers } from '../ties/asking.ts';
 import { isMarket } from '../ties/need.ts';
+import { customs } from './customs.ts';
 import { act, ago, goal, once, pastOf } from './past.ts';
 import { Ruler, WAYS, type Table, type Way } from './rulers.ts';
 import { start } from './start.ts';
@@ -74,6 +75,7 @@ export interface Dealt { cast: Casting[]; past: NewFact[]; dues: Due[]; country:
 export function deal(c: Ctx<'land'>): Dealt {
   const country = region(c.dice, c.content), cast = people(country, country.roll), third: Table['third'] = {}, dues: Due[] = [];
   Object.assign(c.mine, { places: country.places, roads: country.roads, rounds: Object.fromEntries(country.moving.map((m) => [m.people, m.stops])) });
+  c.mine.usages = customs(c.content.usages, country, c.tune('land.customs'), (low, high, ...key) => c.dice.int(low, high, 'customs', ...key));
   const t: Table = { c, country, past: pastOf(), roll: (low, high, ...key) => c.dice.int(low, high, 'past', ...key.map(String)), n: tieNumbers(c), cast, third, since: {}, ways: {} };
   // One more in every place: whoever could follow the voice, or somebody of the ruler's house who has married there.
   for (const p of Object.values(country.places)) {

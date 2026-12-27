@@ -8,9 +8,12 @@ import { alive } from './month/common.ts';
 import { heard, incomeStep, lookIn, monthStep, siegeStep, skyAhead, skyCame, type Leanings } from './month/index.ts';
 import { numbers } from './numbers.ts';
 import { see } from './see.ts';
+import { stays } from './stays.ts';
+import { terms } from './terms.ts';
 import { answers } from './ties/index.ts';
 import { travel } from './travel.ts';
 import { nothing, wave } from './wave.ts';
+import { yard } from './yard.ts';
 
 type C = Ctx<'land'>;
 type Out = Outcome<'land'>;
@@ -27,7 +30,7 @@ function dates(month: Int): Due[] {
 }
 
 export const make: Make<'land'> = (kit) => {
-  const api: LandApi = { ...answers(kit), travel }, turn = wave(kit, api);
+  const api: LandApi = { ...answers(kit), travel }, turn = wave(kit, api), gives = terms(kit, api, turn.reckon);
   const n = numbers(['commonNewsDays', 'seatEmptyDays', 'doorYears'], kit.tune);
 
   /** By the keys the deal has given the places. */
@@ -66,13 +69,14 @@ export const make: Make<'land'> = (kit) => {
       case 'accounts': {
         const old = d.at - n.doorYears * YEAR;
         for (const id of Object.keys(c.mine.kept) as PlaceId[]) c.mine.kept[id] = c.mine.kept[id]!.filter((f) => (c.s.facts[f]?.at ?? old - 1) >= old);
-        return turn.accounts(c, d.at);
+        return joined(c, turn.accounts(c, d.at), gives.accounts(c));
       }
       case 'voice': {
         const { at, who } = d.data as { at: PlaceId; who: `p:${string}` }, p = c.mine.places[at];
         if (p && !alive(c.s, p.voice)) p.voice = voiceFor(p, who, c);
         return nothing(c);
       }
+      case 'yard': return yard(d, c, kit, (who, p) => turn.reckon(c, who, p, null), (p, voice) => { const next = voiceFor({ ...p, holder: voice }, voice, c); return next && c.s.slices.court.people[voice]?.kin.some((k) => k.who === next) ? next : voice; });
       default: return d.what.startsWith('sky.') ? skyCame(d, c) : turn.due(d, c);
     }
   }
@@ -90,7 +94,8 @@ export const make: Make<'land'> = (kit) => {
       aim: deeds,
       hear(f, c) {
         heard(f, c);
-        return follow(f, c, turn.hear, MOURNING, n.seatEmptyDays);
+        const came = gives.hear(f, c), out = follow(f, c, turn.hear, MOURNING, n.seatEmptyDays);
+        return came ? joined(c, came, out) : out;
       },
       /** Old news turns nobody: whatever it was, they have long since counted it. */
       news(who, h, c) {
@@ -100,7 +105,7 @@ export const make: Make<'land'> = (kit) => {
       see(who, c) {
         const seen = see(who, c), name = (key: string): string =>
           names.get(key) ?? c.ask.voice.text({ at: c.s.slices.time.now, who: null, key, slots: {}, fact: null, because: null }, c.s);
-        return { ...seen, ...(seen.places ? { places: seen.places.map((p) => ({ ...p, name: name(p.name) })) } : {}) };
+        return { ...seen, ...(seen.places ? { places: seen.places.map((p) => ({ ...p, name: name(p.name), stays: stays(c, api, who, p, c.mine.places[p.id]!) })) } : {}) };
       },
       can,
     },

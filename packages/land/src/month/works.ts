@@ -42,7 +42,9 @@ export function works(m: Month, places: Place[], month: Int): void {
     if (!w || !by) continue;
     w.left = Math.max(0, w.left - handsOn(p, month, n));
     if (w.left > 0) continue;
-    stands(c, p, w.what);
+    // What was only mended has stood all the time.
+    if (p.works.some((x) => x !== w && x.what === w.what && x.left === 0)) p.works = p.works.filter((x) => x === w || x.what !== w.what || x.left > 0);
+    else stands(c, p, w.what);
     const order = recent(c.s, p.id, w.since, 'order.done').find((f) => f.at === w.since && f.data.aim === 'build')?.id ?? null;
     facts.push({
       ...plain(m, p), kind: 'work.done', by, who: [by], data: { what: w.what }, seenBy: present(c.s, p, [...both(p), by]), cause: order ? [order] : [],

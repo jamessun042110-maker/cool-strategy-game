@@ -2,7 +2,8 @@
 import type { Act, Ctx, Fact, Int, Minute, Outcome, PlaceId } from '@holds/contracts';
 import { MONTH, monthOf } from '../calendar.ts';
 import { alive, besieged, both, crisis, living, monthOn, outcome, plain, present, type Month } from './common.ts';
-import { cutOf, duesOf, payDues, payTenth, seatOf, tenthOf, tenthTo, tolls } from './fields.ts';
+import { mender } from '../../usages/tie.ts';
+import { cutOf, duesOf, fetcher, inTheField, payDues, payTenth, seatOf, tenthOf, tenthTo, tolls } from './fields.ts';
 import { growth } from './growth.ts';
 import { goesShort, hunger, type Hungry } from './hunger.ts';
 import { breadUntil, eat } from './siege.ts';
@@ -27,11 +28,16 @@ export interface Leanings {
  */
 export function incomeStep(c: Ctx<'land'>, at: Minute, lean: Leanings): Outcome<'land'> {
   const m = monthOn(c, at), { n } = m, month = monthOf(at), places = living(c), users = month <= 9 ? tolls(m, places) : {};
-  for (const p of places) p.stock.silver += duesOf(p, month, n) + n.toll * (users[p.id] ?? 0);
+  for (const p of places) {
+    const toll = n.toll * (users[p.id] ?? 0), mended = toll > 0 ? mender(c.s, p) : null, half = mended && mended !== p.answersTo ? Math.floor(toll / 2) : 0;
+    p.stock.silver += duesOf(p, month, n) + toll - half;
+    const theirs = half > 0 ? c.mine.places[c.s.slices.rivals.powers[mended!]!.seat] : undefined;
+    if (theirs) theirs.stock.silver += half;
+  }
   for (const p of places) {
     const seat = seatOf(c, p), above = month === 8 ? tenthTo(c, p) : null;
     if (seat) payDues(m, p, seat, lean.tenths(p.id));
-    if (above) payTenth(m, p, above.power, above.seat, lean.tenths(p.id));
+    if (above && !inTheField(c, p)) payTenth(m, p, above.power, above.seat, lean.tenths(p.id));
   }
   return outcome(m);
 }
@@ -50,6 +56,8 @@ export function monthStep(c: Ctx<'land'>, at: Minute, lean: Leanings): Outcome<'
       const cut = cutOf(m, p, at);
       p.stock.grain += tenthOf(cut);
       p.larder += cut - tenthOf(cut);
+      const above = inTheField(c, p) ? tenthTo(c, p) : null;
+      if (above && fetcher(c, p, above.power)) payTenth(m, p, above.power, above.seat, lean.tenths(p.id), at);
     }
     if (goesShort(short, bread, n)) hungry.push({ p, sacks: short, bread });
     if (burns(m, p.id, index + 1)) m.facts.push({ ...plain(m, p), kind: 'sign', data: { line: 'sign.fire' } });

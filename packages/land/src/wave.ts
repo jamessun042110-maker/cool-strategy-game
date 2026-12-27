@@ -8,7 +8,10 @@ import { numbers } from './numbers.ts';
 import { recent, tieNumbers, type TieNumbers } from './ties/asking.ts';
 import { claims, givenTo } from './ties/doors.ts';
 import { watches } from './ties/index.ts';
+import { MOURNING, withIron } from '../usages/burden.ts';
+import { keeps } from '../usages/common.ts';
 import { daysBetween, ways } from './ways.ts';
+import { yardAt } from './yard.ts';
 
 type C = Ctx<'land'>;
 export const nothing = (c: C): Outcome<'land'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
@@ -77,7 +80,10 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     for (const at of [p.id, ...watches(s, p.id, t.doorDays)]) for (const f of recent(s, at, since + 1, 'waited')) {
       if (!f.by || (f.by !== head && !serves(s, f.by, to))) continue;
       const left = recent(s, f.by, f.at, 'set-out').filter((o) => o.where === at).at(-1);
-      if (left && now > left.at + n.presenceDays * DAY) continue;
+      // Where iron stays outside, a guest without any is remembered for a month, and one with it is no guest.
+      const outside = keeps(s, s.slices.land.places[at]?.people, 'iron-outside');
+      if (outside && withIron(s, at, to, f.at)) continue;
+      if (left && now > left.at + (outside ? 3 : 1) * n.presenceDays * DAY) continue;
       if (at !== p.id && !knows(s, who, f)) continue;
       const weight = at === p.id && f.by === head ? n.presenceRuler : n.presenceOther;
       if (weight > (best?.weight ?? 0)) best = { weight, fact: f.id };
@@ -113,7 +119,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves.
     if (second === head && head !== null) {
       if (recent(s, p.id, s.slices.time.now - 90 * DAY, 'office').length > 0) return nothing(c);
-      return and(c, [{ ...fact(c, 'office', p, who, null, hold, news), who: [head] }]);
+      return and(c, [{ ...fact(c, 'office', p, who, null, hold, news), who: [head] }], [{ at: yardAt(s.slices.time.now), to: 'land', what: 'yard', data: { who, at: p.id, of: from, news } }]);
     }
     const theirs = second && second !== who ? reckon(c, second, p, news) : hold;
     if (theirs && theirs.margin >= 1) {
@@ -262,7 +268,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       if (f.kind === 'person.died') for (const who of f.who) for (const p of placesOf(c, who)) {
         if (p.holder === who) p.holder = null;
         if (p.voice === who) p.voice = null;
-        if (p.holder === null) return and(c, [], [{ at: f.at + n.seatEmptyDays * DAY, to: 'land', what: 'seat', data: { who: null, at: p.id, of: p.answersTo } }]);
+        if (p.holder === null) return and(c, [], [{ at: f.at + (n.seatEmptyDays + (keeps(c.s, p.people, 'forty-days') ? MOURNING : 0)) * DAY, to: 'land', what: 'seat', data: { who: null, at: p.id, of: p.answersTo } }]);
       }
       // The ruler has left the market. Ten days later both reckon without them.
       if (f.kind === 'set-out' && f.by && f.where) {

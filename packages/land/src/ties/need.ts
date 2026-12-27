@@ -1,4 +1,5 @@
 import type { FactId, Fact, Int, Place, PlaceId, PowerId, State, Tie } from '@holds/contracts';
+import { mender } from '../../usages/tie.ts';
 import { DAY, monthOf, YEAR } from '../calendar.ts';
 import { daysBetween, FAR, fromOne, ways } from '../ways.ts';
 import { forAll, leastSilver, months, recent, type Asking } from './asking.ts';
@@ -49,7 +50,7 @@ function safety(x: Asking): Found | null {
 function passage(x: Asking): Found | null {
   const { places } = x.s.slices.land, w = ways(x.s.slices.land), start = w.at[x.at.id];
   if (start === undefined || isMarket(x.at, x.n.marketHouseholds)) return null;
-  const theirs = w.ids.map((id) => id !== x.at.id && places[id]!.answersTo === x.to);
+  const theirs = w.ids.map((id) => id !== x.at.id && (mender(x.s, places[id]!) ?? places[id]!.answersTo) === x.to);
   const markets = w.ids.map((id) => isMarket(places[id]!, x.n.marketHouseholds));
   const nearest = (days: Int[], open: (i: Int) => boolean): Int => days.reduce((least, d, i) => (markets[i] && open(i) && d < least ? d : least), FAR);
   const now = nearest(w.days[start]!, () => true);

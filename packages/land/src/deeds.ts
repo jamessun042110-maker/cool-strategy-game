@@ -12,6 +12,9 @@ import { isHeadOfOther, placeOf, recent } from './ties/asking.ts';
 import { isMarket } from './ties/need.ts';
 import { townOf, wayLoss } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
+import { keeps } from '../usages/common.ts';
+import { ownScales, seedJar } from '../usages/draw.ts';
+import { mendable } from '../usages/tie.ts';
 
 type C = Ctx<'land'>;
 type Out = Outcome<'land'>;
@@ -65,12 +68,15 @@ function drawn(a: Act, c: C, from: Place, stock: Goods, n: Int, to: Place | null
   const ends = to ? [from, to] : [from];
   return { ...common(a, c, from, after), kind: 'stock.drawn', data: { from: from.id, stock, n, to: to?.id ?? null }, seenBy: saw(a, c, ends.flatMap(both), ...ends) };
 }
-const done = (a: Act, c: C, p: Place, aim: AnswersAim['land'], after?: Int): Made => ({ ...common(a, c, p, after), kind: 'order.done', data: { aim } });
+/** The deed as it was done: nothing is left open in the sentence any more, and it answers the order they were given. */
+const done = (a: Act, c: C, p: Place, aim: AnswersAim['land'], after?: Int): Made => ({
+  ...common({ ...a, say: a.say && { ...a.say, left: [] } }, c, p, after), kind: 'order.done', data: { aim }, cause: [...(after === undefined ? [] : [after]), ...(a.cause ?? [])],
+});
 /** It could not be done as it was said, and the line says why. */
 function bent(a: Act, c: C, aim: AnswersAim['land'], line: string): Out {
   const p = at(c, a.at);
   if (!p) return nothing(c);
-  return { ...nothing(c), facts: [{ ...common(a, c, p), kind: 'order.bent', data: { aim }, because: [{ kind: 'cannot', weight: 1, fact: null, fn: null, line }] }] };
+  return { ...nothing(c), facts: [{ ...common({ ...a, say: a.say && { ...a.say, left: [] } }, c, p), kind: 'order.bent', data: { aim }, because: [{ kind: 'cannot', weight: 1, fact: null, fn: null, line }] }] };
 }
 /** The sentence with the amount that was really moved, because whoever reads the fact later looks there. */
 const moved = (a: Act, stock: Goods, n: Int): Act => (a.say ? { ...a, say: { ...a.say, means: { ...a.say.means, stock: { ...a.say.means.stock, [stock]: n } } } } : a);
@@ -115,6 +121,13 @@ function paid(p: Place, stock: Goods, power: Power, c: C): { all: Int; named: In
   return { all, named };
 }
 
+/** What of a store may leave it. Where the last sack a household is the seed, somebody has to name it, or the holder opens it once the place has gone short. */
+function free(a: Act, c: C, from: Place, sacks: Int): Int {
+  if (!keeps(c.s, from.people, 'seed-jar')) return Math.min(sacks, from.stock.grain);
+  const named = [a.at, a.about, a.say?.about].some((ref) => typeof ref === 'string' && ref.endsWith('/jar'));
+  return Math.min(from.stock.grain, seedJar(from, sacks, named || (a.by === from.holder && recent(c.s, from.id, now(c) - YEAR, 'store.short').length > 0)));
+}
+
 // ------------------------------------------------------------------ the verb
 
 /** What a ruler gets from another one lies in the store and the chest at their own seat. */
@@ -126,7 +139,7 @@ function chestOf(who: PersonId, c: C): Place | undefined {
 export const share = (a: Act, c: C): Out => {
   const from = at(c, a.at), n = read(c);
   if (!from) return nothing(c);
-  const left = { grain: from.stock.grain, silver: from.stock.silver }, got = new Map<Place | null, Goal[]>(), sentTo = new Map<Goal, { seat: Place; sent: Int }>();
+  const left = { grain: free(a, c, from, from.stock.grain), silver: from.stock.silver }, got = new Map<Place | null, Goal[]>(), sentTo = new Map<Goal, { seat: Place; sent: Int }>();
   let noWay = false;
   for (const g of a.give) {
     const stock = g.what === 's:grain' ? 'grain' : g.what === 's:silver' ? 'silver' : null, to = at(c, g.who) ?? null;
@@ -177,7 +190,7 @@ function feed(a: Act, c: C): Out {
   if (from !== seat && from.answersTo !== powerOf(a.by, c)?.id) return bent(a, c, 'feed', 'because.owes-nothing');
   const loss = lossOf(c, n, from, to);
   if (loss === null) return bent(a, c, 'feed', 'because.no-way');
-  const wanted = a.say?.means.stock.grain ?? loadFor(lacks(to, c, n), loss), load = Math.min(wanted, from.stock.grain);
+  const wanted = a.say?.means.stock.grain ?? loadFor(lacks(to, c, n), loss), load = free(a, c, from, wanted);
   if (load <= 0) return bent(a, c, 'feed', wanted > 0 ? 'because.store-empty' : 'because.not-short');
   const came = arrives(load, loss), act = moved(a, 'grain', came);
   from.stock.grain -= load;
@@ -185,7 +198,7 @@ function feed(a: Act, c: C): Out {
   // People read in it what they would read in a share, and not that somebody has come.
   const charges = c.ask.mind.charge({ ...act, verb: 'share', at: from.id, give: [{ that: 'gets', who: to.id, what: 's:grain', n: came }] }, c.s);
   const seenBy = saw(a, c, [...both(from), ...both(to)], from, to);
-  return { ...nothing(c), facts: [{ ...common(act, c, to), kind: 'shared', data: null, charges, seenBy }, done(a, c, to, 'feed', 0)] };
+  return { ...nothing(c), facts: [{ ...common(act, c, to), kind: 'shared', data: null, charges, seenBy }, done(act.say ? { ...act, say: { ...act.say, about: act.say.about ?? from.id } } : act, c, to, 'feed', 0)] };
 }
 
 /** What a host away from its seat eats in a month, less what it carries. */
@@ -202,7 +215,8 @@ function spend(a: Act, c: C): Out {
   const silver = Math.min(a.say?.means.stock.silver ?? Math.ceil(sacks / buys), seat?.stock.silver ?? 0);
   if (!seat || silver <= 0) return bent(a, c, 'spend', 'because.chest-empty');
   p.stock.grain += silver * buys;
-  return { ...nothing(c), facts: [drawn(a, c, seat, 'silver', silver, null), done(a, c, p, 'spend', 0)] };
+  const act = moved(a, 'silver', silver);
+  return { ...nothing(c), facts: [drawn(act, c, seat, 'silver', silver, null), done(act, c, p, 'spend', 0)] };
 }
 
 function collect(a: Act, c: C): Out {
@@ -215,7 +229,8 @@ function collect(a: Act, c: C): Out {
   const loss = stock === 'grain' ? lossOf(c, n, from, seat) : 0;
   if (loss === null) return bent(a, c, 'collect', 'because.no-way');
   const due = custom(from, stock, c, n), before = paid(from, stock, power, c);
-  const wanted = a.say?.means.stock[stock] ?? Math.max(0, due - before.all), took = Math.min(wanted, from.stock[stock]);
+  const wanted = a.say?.means.stock[stock] ?? Math.max(0, due - before.all), most = stock === 'grain' ? free(a, c, from, wanted) : Math.min(wanted, from.stock.silver);
+  const took = stock === 'grain' && keeps(c.s, from.people, 'own-scales') ? ownScales(c.s, from, a.by, most) : most;
   if (took <= 0) return bent(a, c, 'collect', wanted > 0 ? 'because.store-empty' : 'because.paid-already');
   const act = moved(a, stock, took), came = arrives(took, loss), tooMuch = before.all + took > due, facts: Made[] = [];
   if (came > 0) facts.push(drawn(act, c, from, stock, came, seat));
@@ -225,11 +240,12 @@ function collect(a: Act, c: C): Out {
     const charges: Charge[] = tooMuch ? [{ fn: 'P', size: 2, sign: -1, mode: 'pressed', on: both(from), harm: true }] : [];
     facts.push({ ...common(act, c, from, 0), kind: 'tenth.paid', data: { to: power.id, sacks: Math.max(took, before.all + took - before.named), due }, charges });
   }
-  return { ...nothing(c), facts: [...facts, done(a, c, from, 'collect', 0)] };
+  return { ...nothing(c), facts: [...facts, done(act, c, from, 'collect', 0)] };
 }
 
 type Buildable = Exclude<Work['what'], 'canal' | 'road'>;
 const BUILDABLE: readonly Buildable[] = ['granary', 'bank', 'bridge', 'stone-wall'];
+const old = (p: Place, what: Buildable): boolean => p.works.some((w) => w.what === what && w.left === 0);
 function makesSense(what: Buildable, p: Place, c: C): boolean {
   if (p.works.some((w) => w.what === what && (w.left <= 0 || w.inCharge !== null))) return false;
   if (what === 'bridge') return c.mine.roads.some((r) => r.kind === 'river' && (r.a === p.id || r.b === p.id));
@@ -240,22 +256,24 @@ function wantedWork(a: Act, p: Place, c: C): Buildable | undefined {
   const why = typeof a.say?.why === 'object' ? a.say.why : null;
   const spots = [a.say?.about, why?.what, why?.who, a.at].map((ref) => (isPlace(ref) ? ref.split('/')[1] : undefined));
   const named = BUILDABLE.find((what) => spots.includes(what)), idle = BUILDABLE.filter((what) => p.works.some((w) => w.what === what && w.left > 0));
+  if (named && old(p, named) && mendable(c.s, p, named)) return named;
   return (named ? [named] : [...idle, ...BUILDABLE]).find((what) => makesSense(what, p, c));
 }
 function build(a: Act, c: C): Out {
   const p = at(c, a.at), seat = seatOf(a.by, c), what = p && wantedWork(a, p, c);
   if (!p || !what) return bent(a, c, 'build', 'because.nothing-to-build');
+  const built: Act = a.say ? { ...a, say: { ...a.say, about: `${p.id}/${what}` } } : a;
   // A work that nobody looks after has been paid for. It only needs somebody.
-  const idle = p.works.find((w) => w.what === what);
+  const idle = p.works.find((w) => w.what === what && w.left > 0), again = old(p, what);
   if (idle) {
     idle.inCharge = a.by;
-    return { ...nothing(c), facts: [done(a, c, p, 'build')] };
+    return { ...nothing(c), facts: [done(built, c, p, 'build')] };
   }
-  const { hands, silver } = priceOf(what, c.tune)!;
+  const price = priceOf(what, c.tune)!, hands = again ? Math.ceil(price.hands / 4) : price.hands, silver = again ? 0 : price.silver;
   if ((seat?.stock.silver ?? 0) < silver) return bent(a, c, 'build', 'because.chest-empty');
   p.works.push({ what, since: now(c), left: hands, inCharge: a.by });
   const cost = seat && silver > 0 ? [drawn(a, c, seat, 'silver', silver, null)] : [];
-  return { ...nothing(c), facts: [...cost, done(a, c, p, 'build', cost.length > 0 ? 0 : undefined)] };
+  return { ...nothing(c), facts: [...cost, done(built, c, p, 'build', cost.length > 0 ? 0 : undefined)] };
 }
 
 export const deeds: { [K in AnswersAim['land']]: (a: Act, c: C) => Out } = { feed, spend, collect, build };

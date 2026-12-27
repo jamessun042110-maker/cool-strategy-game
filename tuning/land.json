@@ -98,5 +98,9 @@
   {"id": "land.freedom", "value": 1, "min": 0, "max": 4, "unit": "points", "why": "What a place gives up that answers to nobody and comes in to a ruler. The margin toward the ruler it has now takes its place if that is more."},
   {"id": "land.siegeStarve", "value": 2, "min": 1, "max": 10, "unit": "per cent", "why": "So many households are lost every five days in a siege once the larders and the store are empty."},
   {"id": "land.boatLoss", "value": 2, "min": 0, "max": 10, "unit": "per cent", "why": "What a boat loses of its load in boatDays, and on a shorter way so much less."},
-  {"id": "land.boatDays", "value": 10, "min": 5, "max": 20, "unit": "days", "why": "In so many days on the way a boat loses the part of its load that boatLoss names."}
+  {"id": "land.boatDays", "value": 10, "min": 5, "max": 20, "unit": "days", "why": "In so many days on the way a boat loses the part of its load that boatLoss names."},
+  {"id": "land.termsPlaces", "value": 4, "min": 1, "max": 8, "unit": "places", "why": "A ruler of so many places at most gives them up by terms, to the only one who could take them anyway."},
+  {"id": "land.termsGuards", "value": 3, "min": 2, "max": 6, "unit": "times", "why": "So many times their own paid guard has to stand against them before anybody gives up by terms."},
+  {"id": "land.customs", "value": 10, "min": 0, "max": 16, "unit": "customs", "why": "So many customs of the forty in one country. More are not noticed, and fewer make two countries alike."},
+  {"id": "land.yardHands", "value": 30, "min": 10, "max": 60, "unit": "hands", "why": "What one family brings into the yard when the voice of the seat moves against its ruler. A guard of sixty outweighs two of them."}
 ]

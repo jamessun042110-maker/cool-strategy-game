@@ -1,5 +1,6 @@
 /** What a place brings in, and what of it goes to its ruler's seat. */
 import type { Because, FactId, Int, LineKey, Minute, PersonId, Place, PlaceId, PowerId } from '@holds/contracts';
+import { keeps } from '../../usages/common.ts';
 import { MONTH, monthOf, YEAR } from '../calendar.ts';
 import { recent } from '../ties/asking.ts';
 import { isMarket } from '../ties/need.ts';
@@ -75,6 +76,12 @@ function open(c: C, p: Place, id: PlaceId | undefined): Place | null {
   const seat = id && c.mine.places[id];
   return seat && seat !== p && seat.households > 0 && !besieged(c.s, p.id) && !besieged(c.s, seat.id) ? seat : null;
 }
+/** Where the tenth is taken in the field: is somebody of the ruler's there on the day of the cut? The head, a captain, or whoever has a post of theirs and does not live there. */
+export const inTheField = (c: C, p: Place): boolean => keeps(c.s, p.people, 'field-tenth');
+export function fetcher(c: C, p: Place, power: PowerId): boolean {
+  const { court, war } = c.s.slices, theirs = [...headOf(c.s, power), ...Object.values(war.bands).flatMap((b) => (b.of === power ? [b.captain] : [])), ...Object.values(court.posts).flatMap((j) => (j.of === power && j.who ? [j.who] : []))];
+  return present(c.s, p, theirs).some((who) => court.people[who]?.home !== p.id);
+}
 /** The seat of its own ruler, to which a place brings its dues and sends its young families. Null at the seat itself, and for a place that stands alone. */
 export const seatOf = (c: C, p: Place): Place | null => open(c, p, p.answersTo ? c.s.slices.rivals.powers[p.answersTo]?.seat : undefined);
 /** Who has the tenth of a place: its ruler. The seat of a ruler who stands under another sends its own to the one above, and nothing else. */
@@ -102,8 +109,8 @@ function sent(m: Month, p: Place, power: PowerId, tenths: Int, empty: LineKey | 
  * On the last day of month 8 a place brings half of its tenth, less what has been fetched since the cut, or as much of that as it lets go. Where neither
  * cart nor boat gets through nothing goes. The stocks change when Land hears `stock.drawn`, its own as well as everybody else's.
  */
-export function payTenth(m: Month, p: Place, power: PowerId, seat: Place, tenths: Int): void {
-  const { c, n, facts } = m, { s } = c, cutAt = m.at - (m.at % MONTH) - 1, loss = wayLoss(p.id, seat.id, m.at, s, n);
+export function payTenth(m: Month, p: Place, power: PowerId, seat: Place, tenths: Int, cutAt = m.at - (m.at % MONTH) - 1): void {
+  const { c, n, facts } = m, { s } = c, loss = wayLoss(p.id, seat.id, m.at, s, n);
   const had = recent(s, p.id, cutAt + 1, 'tenth.paid').reduce((sum, f) => sum + (f.act?.say?.about === 's:silver' ? 0 : f.data.sacks), 0);
   const half = Math.floor((tenthOf(cutOf(m, p, cutAt)) * n.drawn) / 100), owed = Math.floor((half * tenths) / 10) - had;
   if (loss === null || owed <= 0) return;

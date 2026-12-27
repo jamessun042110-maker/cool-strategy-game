@@ -1,5 +1,7 @@
 import type { FactOf, Int, PersonId, Place, PlaceId, Power, PowerId, Road, State, Vow } from '@holds/contracts';
 import { YEAR } from '../calendar.ts';
+import { keeps, peopleOf } from '../../usages/common.ts';
+import { owingShuts, saltPasses } from '../../usages/door.ts';
 import { daysBetween, FAR, ways } from '../ways.ts';
 import { recent, stormed, years, type Asking } from './asking.ts';
 import { stands } from './force.ts';
@@ -78,11 +80,14 @@ export function doors(x: Asking): PowerId[] {
   }
   const eyes = watches(x.s, x.at.id, x.n.doorDays).flatMap((p) => [places[p]!.holder, places[p]!.voice]).filter((p): p is PersonId => p !== null);
   const got: { id: PowerId; days: Int }[] = [];
-  const mine = x.head;
+  const mine = x.head, ours = x.person?.people;
+  // The guest was the holder, and the holder's people say what that means.
+  const salt = keeps(x.s, peopleOf(x.s, x.at.holder), 'salt-passes'), owing = keeps(x.s, ours, 'owing-shuts');
   for (const id in powers) {
     const power = powers[id as PowerId]!, head = power.head;
     if (power.id === x.to || !head || people[head]?.dead !== null) continue;
-    const claimant = claims(x.s, power, x.to, x.at.id);
+    if (owing && owingShuts(x.s, x.at, head)) continue;
+    const claimant = claims(x.s, power, x.to, x.at.id) || (salt && saltPasses(x.s, x.at, head));
     let days = closest.get(power.id) ?? (claimant ? daysBetween(w, power.seat, x.at.id) : undefined);
     if (days === undefined) {
       const band = stands({ ...x, to: power.id }).reduce((least, b) => Math.min(least, daysBetween(w, b.at, x.at.id)), FAR);

@@ -1,6 +1,10 @@
 import type { FactId, Int } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
+import { askedWater, countSmokes, fortyDays, ironOutside, notice, openGate } from '../../usages/burden.ts';
+import { keeps } from '../../usages/common.ts';
+import { winteredMen } from '../../usages/tie.ts';
 import { recent, years, type Asking } from './asking.ts';
+import { watches } from './doors.ts';
 import { source } from './need.ts';
 
 /** What they hold against this power, one fact each. The same fact twice when it weighs twice. */
@@ -51,7 +55,10 @@ export function burdens(x: Asking): FactId[] {
     // Strangers under their roofs for a year.
     const since = b.from === null && b.at === at.id && at.id !== x.power?.seat ? recent(s, at.id, years(x, 3), 'band.arrived').find((f) => f.data.band === b.id) : undefined;
     if (late) { const f = recent(s, b.captain, years(x, 1), 'band.arrived', 'band.left')[0]; if (f) got.push(f.id); }
-    else if (since && since.at < now - x.n.quarteredDays * DAY) got.push(since.id);
+    else if (since && since.at < now - x.n.quarteredDays * DAY && !winteredMen(s, at, since.at)) {
+      got.push(since.id);
+      if (keeps(s, at.people, 'open-gate') && openGate(s, at)) got.push(since.id);
+    }
   }
 
   // They went hungry while the ruler's store was shut.
@@ -59,5 +66,14 @@ export function burdens(x: Asking): FactId[] {
   const seat = x.power && s.slices.land.places[x.power.seat];
   if (short && short.kind === 'store.short' && seat && seat.id !== at.id && seat.stock.grain >= short.data.sacks
     && !here.some((f) => f.kind === 'shared' && Math.abs(f.at - short.at) <= 31 * DAY && source(f) !== at.id)) got.push(short.id);
+  // What only some peoples mind.
+  const ours = x.person?.people;
+  if (ours && s.slices.land.usages.length > 0) {
+    if (keeps(s, ours, 'notice')) got.push(...notice(s, ours, x.to, head, x.knows));
+    if (keeps(s, ours, 'count-smokes') && at.voice === x.who) got.push(...countSmokes(s, at, x.to));
+    if (keeps(s, ours, 'forty-days')) got.push(...fortyDays(s, [at.id, ...watches(s, at.id, x.n.doorDays)], x.to, x.knows));
+    if (keeps(s, ours, 'asked-water')) got.push(...askedWater(s, ours, x.to, x.knows));
+    if (keeps(s, at.people, 'iron-outside')) got.push(...ironOutside(s, at, x.to, head));
+  }
   return [...wounds, ...got.filter((f) => !wounds.includes(f))];
 }
