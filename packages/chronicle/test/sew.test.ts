@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { FactId, Kernel, Picture, State } from '@holds/contracts';
+import type { FactId, Kernel, Kit, Picture, State } from '@holds/contracts';
 import { copy } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { shown } from '../src/deeds.ts';
 import { MIDWINTER, yearOf } from '../src/look.ts';
-import { DAY } from './bench.ts';
+import { AWAY, bench, content, DAY, tune } from './bench.ts';
 import { Reign, withStubs, YOU } from './reign.ts';
 
 const YEAR = 360 * DAY;
@@ -70,5 +70,19 @@ describe('the hem of a played reign', () => {
   it('is sewn by midwinter of the leader\'s first year too', () => {
     expect(midwinters[0]!.s.slices.time.now).toBeGreaterThanOrEqual(MIDWINTER);
     expect(midwinters[0]!.s.slices.time.now).toBeLessThan(MIDWINTER + YEAR);
+  });
+});
+
+describe('the thread', () => {
+  it('is thin if neither the leader nor anybody in her kitchen saw it, and then only', () => {
+    const sewn = (how: 'saw' | 'told', leaderSaw: boolean): boolean => {
+      const b = bench(), { system } = make({ content, tune } as unknown as Kit), f = b.fact('place.burned', { households: 60 }, { by: AWAY[0]!, seenBy: leaderSaw ? [YOU] : [] });
+      system.hear!(f, b.c);
+      for (const p of [YOU, 'p:steward' as const, ...b.strangers(12)]) system.news!(p, b.hears(p, f, { how: p === 'p:steward' ? how : 'told', from: AWAY[0]! }), b.c);
+      system.due!({ at: b.s.slices.time.now, to: 'chronicle', what: 'needle', data: null }, b.c);
+      expect(b.mine.pictures).toHaveLength(1);
+      return b.mine.pictures[0]!.loose;
+    };
+    expect([sewn('told', false), sewn('saw', false), sewn('told', true)]).toEqual([true, false, false]);
   });
 });

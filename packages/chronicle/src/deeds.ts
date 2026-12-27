@@ -55,6 +55,8 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'vow.kept': case 'vow.broken': {
       const v = vowOf(f, s), kept = f.kind === 'vow.kept';
       if (!v || v.kind === 'threat' || v.kind === 'forecast') return null;
+      // The wedding is the picture of it.
+      if (kept && v.words.give.some((g) => g.that === 'marries')) return null;
       const cast = [v.by, ...v.to], stock = v.words.give.some(isStock), n = grain(v.words);
       if (kept) return stock ? show('return', owed(v), counted(n)) : show('kept-word', cast);
       if (v.words.give.some((g) => g.that === 'comes' && g.who === v.by)) return show('arriving-late', cast);
@@ -94,10 +96,10 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'judged': return to[0] ? show('judgement', [by, to[0]]) : null;
     case 'ruler.named': return show('council', [others[0] ?? by]);
     // ---- births, deaths, bodies
-    case 'person.married': return show('marriage', uniq([by, ...who]).slice(0, 2));
+    case 'person.married': return show('marriage', uniq([by, ...who].filter((p) => p !== null)).slice(0, 2));
     case 'person.fostered': return show('fostering', [others[0], by ?? who[1]]);
     case 'person.born': { const born = who.find((p) => s.slices.court.people[p]?.born === f.at); return show('birth', [uniq([by, ...who]).find((p) => p && p !== born), born]); }
-    case 'person.died': { const dead = who[0]; return dead ? show(f.data.of === 'battle' ? 'the-dead' : 'burial', [dead, near(dead, s)], { marks: [f.data.of] }) : null; }
+    case 'person.died': { const dead = who[0], { of } = as as typeof f.data; return dead ? show(of === 'battle' ? 'the-dead' : 'burial', [dead, near(dead, s)], { marks: [of] }) : null; }
     case 'person.taken': return show('captive', [who[0], headOf(f.data.by, s)]);
     case 'starved': return show('starving', who.slice(0, 2), counted((as as typeof f.data).households));
     // ---- work, the sky
@@ -119,10 +121,10 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     case 'mustered': return show('muster', [by, others[0]]);
     case 'war.over': return f.data.how === 'aim-met' ? show('feast', [by ?? who[0], others[0]]) : f.data.how === 'treaty' ? show('treaty', [by, ...others]) : show('turning-back', [by ?? who[0]], { marks: [f.data.how] });
     case 'field.refused': case 'field.none': return show('turning-back', [by ?? who[0]]);
-    case 'field.won': return show('line', [by ?? headOf(f.data.of, s), headOf(f.data.over, s)], counted(f.data.lost));
+    case 'field.won': return show('line', [by ?? headOf(f.data.of, s), headOf(f.data.over, s)], counted((as as typeof f.data).lost));
     case 'field.lost': {
       const went = caused(f, s, 'nerve.lost'), standard = went?.kind === 'nerve.lost' && went.data.why === 'standard-went';
-      return show(standard ? 'standard-leaving' : 'rout', [by ?? headOf(f.data.of, s), ...others], counted(f.data.lost));
+      return show(standard ? 'standard-leaving' : 'rout', [by ?? headOf(f.data.of, s), ...others], counted((as as typeof f.data).lost));
     }
     case 'raid.done': return show('raid', [by ?? headOf(f.data.of, s), holderOf(f.where, s)], counted((as as typeof f.data).took.grain ?? 0));
     case 'place.burned': return show('burning-town', [by], counted((as as typeof f.data).households));

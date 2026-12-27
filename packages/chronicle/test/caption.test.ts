@@ -46,7 +46,7 @@ describe('the words under a picture', () => {
   });
   it('does not sew the same words twice while there are others, nor two short sentences after two', () => {
     const b = bench(3), words = captions(content.lines), said: string[] = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 40; i++) {
       const f = gift(b), of = words.choose(deedOf(f, b.s)!, 'flat', f, b.c);
       b.mine.pictures.push({ at: f.at, shows: 'gift', scrap: 'linen', cast: [YOU], sizes: [10], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: false, said: of });
       said.push(of.key);
@@ -54,6 +54,8 @@ describe('the words under a picture', () => {
     const could = content.lines.filter((l) => /^caption\.gift\.(flat|plain)$/.test(l.key) && l.when.did !== 'order.done').length;
     expect(could).toBeGreaterThan(2);
     expect(new Set(said.slice(0, could)).size).toBe(could);
+    // Then those that have rested longest.
+    for (let i = could; i < said.length; i++) expect(said.slice(i - Math.floor(could / 2), i)).not.toContain(said[i]);
     const two = captions([line('caption.gift.flat', 'ONE. TWO.'), line('caption.gift.flat', 'THREE. FOUR.'), line('caption.gift.flat', 'ONLY ONE.')]), c = bench(3);
     c.mine.pictures.push({ ...b.mine.pictures[0]!, said: { ...b.mine.pictures[0]!.said!, key: `caption.gift.flat#${hash('ONE. TWO.').toString(36)}` } });
     expect([...many(two, c, deed())]).toEqual(['ONLY ONE.']);
@@ -61,7 +63,7 @@ describe('the words under a picture', () => {
   it('gives its lines the same ids as Voice, so that a saved caption is found again', () => {
     const b = bench(3), words = captions(content.lines), f = gift(b), said = words.choose(deedOf(f, b.s)!, 'flat', f, b.c);
     const of = content.lines.find((l) => `${l.key}#${hash(l.text).toString(36)}` === said.key)!;
-    expect(of.key.startsWith('caption.gift.flat')).toBe(true);
+    expect(of.key).toMatch(/^caption\.gift\.(?:flat|plain)/);
     expect(words.text(JSON.parse(JSON.stringify(said)))).toBe(words.text(said));
   });
 });

@@ -57,14 +57,38 @@ Nothing in a picture may tell the judges which release it is from. The build num
 
 Direction and Taste give at most five verdicts between them for each release. One verdict is one thing, one owner, and one sentence that says how to tell that it is repaired. They go to the owner's thread, and stay here until they are done.
 
-The first two releases showed the plain page, so 0.1.3 is the first sheet, and there is nothing yet to compare it with.
+The first two releases showed the plain page, so 0.1.3 was the first sheet, with nothing to compare it with. Sound does not count here: nobody hears a sheet.
+
+### 0.1.4, 27 December: won, for the first time
+
+**36 of 36.** Three judges, twelve pairs, every pair for the newer one. All three would hang up the supper: "I could look at it without the words and still make up what is going on between them." All three never want to see the old dawn again. This is one of the three wins that *finished* asks for.
 
 | | What | Not good enough because | Owner | Repaired when |
 |---|---|---|---|---|
-| 0.1.3, 1 | `night-door` | the first thing anybody sees is a slogan centred on black. It could be any game | Screens, with Cloth | somebody who sees it for two seconds says that it is dark and somebody stands behind a door |
-| 0.1.3, 2 | the table on every screen, most of all `supper` | heads float above their names like a list of contacts, and nobody eats | Screens | somebody says, without the text, that these people sit together at one table |
-| 0.1.3, 3 | notes and news on the map | they cover the town they are about, and half of the cloth | Screens | no note or list lies on a town, a river, a name or a thread, in any of the twelve |
-| 0.1.3, 4 | the crowd at `dawn` and in the cellar | forty people are one grey cloud | Screens, with Faces | somebody says roughly how many stand on each side, and that they are people |
-| 0.1.3, 5 | the men in `muster` and `battle-breath-four` | yellow boxes and rows of squares | War, with Cloth | in a silent picture somebody says which part gives way, and that one lord has not come |
+| 0.1.4, 1 | whoever tells you that you broke your word | eight people, one sentence: "a form filled in, nobody is behind it" (3 of 3 cross it out first) | Voice, with Mind | without names, a reader tells at least four of the eight apart, and all eight say what was promised and what came |
+| 0.1.4, 2 | `battle-breath-four` and `muster` | "a diagram", "a list, not a field with a thousand men in it": the only two that nobody loves | Cloth, then War and Screens | in a silent picture somebody says which part gives way, and that one lord has not come, and nobody says *diagram* |
+| 0.1.4, 3 | Cold Kitchen in `they-come` | the words say that somebody cut it out of the cloth, and there it is: "so I do not believe it" (3 of 3) | Cloth, then Screens | there is a hole with a cut edge, the table is seen through it, and threads from the towns beside it end in the air |
+| 0.1.4, 4 | the upper edge of the map, once the country has grown | names of towns run up under names of people (3 of 3) | Screens | no word on the map touches another word, in any of the twelve |
+| 0.1.4, 5 | the sheet beside somebody who talks | five pages with a big empty middle, and each of them built in another way | Screens | the five are one page, as in [look.md](look.md), and the eye goes from what they say to what you can answer without a jump |
+
+Too small for a verdict, and told to whoever owns it: the flame at dawn is outside the picture, the outline of the bowls is thicker than that of the people, somebody without a table in front of them ends in a straight cut.
+
+### 0.1.3, 26 December
+
+| | What | Now |
+|---|---|---|
+| 1 | `night-door` was a slogan on black | **done** for the judges: two of three would hang up the door with the light in its cracks. The question with two seconds is still to be asked |
+| 2 | nobody sat at the table, most of all at `supper` | **done.** Everybody's favourite |
+| 3 | notes and news covered the towns | better, not done: the note about the gate still lies on the foot of the flag. Goes on in 0.1.4, 4 |
+| 4 | the crowd was one grey cloud | **done** at `dawn` and in the cellar: people, no more porridge. Nobody has been asked for a number yet |
+| 5 | yellow boxes in `muster` and in the battle | goes on in 0.1.4, 2 |
+
+## The other half: strangers and one picture
+
+On 27 December, six people who knew nothing saw one picture without a word about it: an order as it comes back, with what the other one did in it (`look.md`, "An order in two hands"). All six said that somebody had given an order and somebody else had completed or changed it, and all six said by themselves what one does in the game. One of them, to a friend:
+
+> It's a game about being a leader whose orders never arrive quite the way you gave them. You have to get to know your people, and live with what they do in your name.
+
+That was a drawing and not yet the game. The second half of *finished* is reached when a picture taken from the game does the same.
 
 A refusal is different: it is about something that must not land or must come out. Taste refuses rarely, says which line of [words.md](words.md) or [things.md](things.md) it rests on, and names what would pass.

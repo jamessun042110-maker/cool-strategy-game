@@ -13,5 +13,11 @@
   {"key":"caption.empty-stool.sour","text":"NOBODY SAID WHO WAS TO DO {a}'S WORK.","when":{},"slots":["a"]},
   {"key":"caption.empty-stool.sour","text":"{a} LEFT THE YARD GATE OPEN.","when":{"did":"left-service"},"slots":["a"]},
   {"key":"caption.empty-stool.sour","text":"THEY ALL SAW IT AND PASSED THE BREAD.","when":{"did":"broke-down"},"slots":[]},
-  {"key":"caption.empty-stool.sour.winter","text":"THE PLACE BY THE FIRE WAS TAKEN AT ONCE.","when":{"did":"left-service"},"slots":[]}
+  {"key":"caption.empty-stool.sour.winter","text":"THE PLACE BY THE FIRE WAS TAKEN AT ONCE.","when":{"did":"left-service"},"slots":[]},
+  {"key":"caption.empty-stool.flat","text":"THE COAT HUNG THERE FOR ANOTHER MONTH.","when":{},"slots":[]},
+  {"key":"caption.empty-stool.flat","text":"THEY LAID ONE BOWL TOO MANY.","when":{},"slots":[]},
+  {"key":"caption.empty-stool.flat","text":"SOMEBODY PUT A BASKET ON THE STOOL.","when":{},"slots":[]},
+  {"key":"caption.empty-stool.flat","text":"THE DOG STILL LAY DOWN BESIDE IT.","when":{},"slots":[]},
+  {"key":"caption.empty-stool.fond","text":"{a} LEFT THE KEYS ON THE TABLE, IN A ROW.","when":{},"slots":["a"]},
+  {"key":"caption.empty-stool.sour","text":"{a} LEFT A TALLY HALF DONE.","when":{},"slots":["a"]}
 ]

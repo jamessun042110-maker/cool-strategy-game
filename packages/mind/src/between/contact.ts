@@ -11,7 +11,8 @@ export const jobOf = (id: string): Job => JOB[id] ?? (id as Job);
 export function contact(k: Kit, from: PersonId, to: PersonId, s: S): Int {
   const leader = leaderOf(s), a = codeOf(from, s), months = monthsOf(from, to, s);
   if (!a || from === leader || from === to || k.tune('mind.relations') === 0) return 0;
-  if (to === leader) return relatePicture(a, stanceOf(from, leader, s).picture, months < 3 ? 'hall' : 'table').comfort;
+  // For three months the public picture counts, and after that the close one alone.
+  if (to === leader) { const { far, near } = stanceOf(from, leader, s).picture; return relatePicture(a, months < 3 ? { far, near: far } : { far: near, near }, months < 3 ? 'hall' : 'table').comfort; }
   const b = codeOf(to, s), pair = pairOf(from, to, s);
   return b ? contactOf(a, b, { months, venue: 'table', hardship: !!pair?.hardship, flipsAt: pair?.flipsAt ?? 54, parts: (pair?.parts ?? 9) < 9 }).comfort : 0;
 }

@@ -28,7 +28,7 @@ describe('the monkey', () => {
 
   it('has tried every kind of act that the first year offers', () => {
     const offered = new Set<string>(), done = new Set<string>();
-    for (let seed = 1; seed <= 6; seed++) campaign(k, { world: world(seed), who, days: 360, each(m) {
+    for (let seed = 1; seed <= 8; seed++) campaign(k, { world: world(seed), who, days: 360, each(m) {
       for (const f of m.v?.can ?? []) if (!f.blocked) offered.add(`${f.verb} ${f.venue}`);
       if (m.played) done.add(`${m.played.act.verb} ${m.played.act.venue}`);
     } });

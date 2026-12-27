@@ -18,6 +18,15 @@ export function inWords(v: VoiceApi, s: Readonly<State>, key: LineKey, who: Pers
   const said: Said = { at: about?.at ?? s.slices.time.now, who, key, slots, fact: about?.id ?? null, because };
   return { who, text: v.text(said, s), key, fact: said.fact };
 }
+/**
+ * A question to the leader comes with its yes and its no, and both are the leader's own words. The two of them are the buttons. Whoever puts the
+ * question makes true what the yes says: `quiet` it stays between the two, `in-your-name` the promise is the leader's, `woken` such news wakes them
+ * from now on, `bargain` a deal. `{give}`, `{ask}`, `{to}` and `{who}` are filled from the slots.
+ */
+export const question = (v: VoiceApi, s: Readonly<State>, key: 'quiet' | 'in-your-name' | 'woken' | 'bargain', who: PersonId, about: Fact | null, slots: Record<string, string> = {}): { asks: Line; yes: Line; no: Line } => {
+  const say = (end: string, by: PersonId): Line => inWords(v, s, `ask.${key}${end}`, by, about, slots);
+  return { asks: say('', who), yes: say('.yes', s.slices.court.leader), no: say('.no', s.slices.court.leader) };
+};
 export const noRider = (v: VoiceApi, s: Readonly<State>, back: string): Line => inWords(v, s, 'blocked.no-rider', s.slices.court.doorkeeper, null, { when: back });
 
 /** Who does not have a word can hand over an id. `who` also fills {he}, {him} and {his}. */

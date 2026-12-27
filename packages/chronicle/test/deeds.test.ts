@@ -39,6 +39,15 @@ describe('which deed gets which picture', () => {
     const b = bench(), f = b.fact('place.burned', { households: 60 }, { by: MARSH });
     expect(deedOf(f, b.s, { households: 200 })!.n).toBe(200);
     expect(deedOf(f, b.s)!.n).toBe(60);
+    const won = b.fact('field.won', { of: 'w:two-ovens', over: 'w:grey-stairs', lost: 28 } as never, { by: MARSH }), died = b.fact('person.died', { of: 'violence', old: false } as never, { who: [KIT] });
+    expect(deedOf(won, b.s, { ...won.data, lost: 50 } as never)!.n).toBe(50);
+    expect(deedOf(died, b.s, { of: 'accident', old: false } as never)!.marks).toContain('accident');
+  });
+  it('sews both of them at a wedding, and the promise to marry is not sewn as well', () => {
+    const b = bench(), v = b.vow(act('promise', KIT, [MARSH], { give: [{ that: 'marries', who: KIT, what: MARSH }] }));
+    expect(deedOf(b.fact('person.married', null, { who: [KIT, MARSH] }), b.s)).toMatchObject({ shows: 'marriage', cast: [KIT, MARSH] });
+    expect(deedOf(b.fact('vow.kept', { vow: v.id }, { by: KIT, who: [MARSH] }), b.s)).toBeNull();
+    expect(deedOf(b.fact('vow.broken', { vow: v.id }, { by: KIT, who: [MARSH] }), b.s)!.shows).toBe('broken-oath');
   });
   it('says when it was and whether the leader stands in it', () => {
     const b = bench(), d = deedOf(b.fact('quarrel', null, { at: 7 * 43200 + 23 * 60, by: KIT, who: [YOU] }), b.s)!;
