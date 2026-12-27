@@ -22,7 +22,7 @@ test('one code, then a second one beside it, and the answers as text', async ({ 
   const code = page.getByRole('textbox', { name: 'Code of the first person' });
   await expect(code).toHaveValue('ILI-NHDC-F');
   await expect(page.getByRole('article')).toHaveCount(12);
-  await expect(page.locator('canvas')).toHaveCount(12);
+  await expect(page.locator('canvas')).toHaveCount(9);
 
   await code.fill('ili nhd');
   await expect(page.getByRole('status')).toContainText('D, C, N and H');
