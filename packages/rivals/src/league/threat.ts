@@ -1,8 +1,8 @@
 /** Whom a ruler has reason to fear. Everything is reckoned from what this ruler sees and has heard, so a false report makes a false enemy. */
-import type { FactId, Fn, Int, PersonId, PlaceId, Power, PowerId, View } from '@holds/contracts';
+import type { Fact, FactId, Fn, Int, PersonId, PlaceId, Power, PowerId, View } from '@holds/contracts';
 import { base, byId, YEAR, type C } from '../half.ts';
-import { leagues, pacts } from './pacts.ts';
-import { days, knows, lately, NUMBERS } from './words.ts';
+import { allies, heardOf, pacts } from './pacts.ts';
+import { asKnown, days, knows, lately, NUMBERS, powerOf, turned } from './words.ts';
 
 export interface Threat {
   of: PowerId;
@@ -28,38 +28,59 @@ export function rated(c: C, me: Power, v: View): Threat[] {
     return { of: w.id, parts, size: parts.reduce((n, x, i) => n + (i === loud ? 2 * x : x), 0), rests: [...deeds, ...lies, ...bonds] };
   }).sort((a, b) => b.size - a.size || (a.of < b.of ? -1 : 1));
 }
-/** Those a ruler would call a league against. */
-export const threats = (c: C, me: Power, v: View): Threat[] => rated(c, me, v).filter((t) => t.size >= NUMBERS.threat);
+/** Those a ruler would call a league against. Nobody plans against somebody they have sworn to. */
+export function threats(c: C, me: Power, v: View): Threat[] {
+  const friends = allies(c, me);
+  return rated(c, me, v).filter((t) => t.size >= NUMBERS.threat && !friends.includes(t.of));
+}
 
 /** Every place from which men could be here in time. */
 function nearTo(c: C, mine: PlaceId[], v: View): Set<PlaceId> {
   return new Set(v.places.filter((p) => mine.some((m) => m === p.id || days(c, p.id, m) <= NUMBERS.reachDays)).map((p) => p.id));
 }
-/** Bands as far as this ruler has heard of them, and a third of the houses in every place that answers. */
+/** Bands as far as this ruler has heard of them, and a third of the houses in every place that has not sent its men yet. A muster adds nobody. */
 export function menOf(c: C, of: PowerId, v: View, counts: (at: PlaceId) => boolean): Int {
+  const sent = new Set<PlaceId>();
   let men = 0;
-  for (const b of v.bands) if (b.whose === of && counts(b.at.value)) men += b.men.value;
-  for (const p of v.places) if (p.whose.value === of && counts(p.id)) men += Math.floor((p.households?.value ?? 200) / NUMBERS.levy);
+  for (const b of v.bands) {
+    if (b.whose !== of) continue;
+    // Keel has been asked for `from` in what somebody knows of a band. Whose men they are can be heard in how they talk.
+    const from = c.s.slices.war.bands[b.id]?.from;
+    if (from) sent.add(base(from));
+    if (counts(b.at.value)) men += b.men.value;
+  }
+  for (const p of v.places) if (p.whose.value === of && !sent.has(p.id) && counts(p.id)) men += Math.floor((p.households?.value ?? 200) / NUMBERS.levy);
   return men;
 }
 
-/** Rulers who had a seat until this one took it, and what this one took from me. It counts one more if that was close by. */
+/** Rulers who had a place until this one took their last, and what this one took from me. It counts one more if that was close by. */
 function unseated(c: C, me: Power, of: PowerId, v: View, near: Set<PlaceId>): [Int, FactId[]] {
-  const { now } = c.s.slices.time, since = now - NUMBERS.unseatedYears * YEAR, found: FactId[] = [];
+  const { now } = c.s.slices.time, since = now - NUMBERS.unseatedYears * YEAR, found: FactId[] = [], who = me.head!;
   let n = 0, close = false;
   for (const w of Object.values(c.s.slices.rivals.powers).sort(byId)) {
-    if (w.id === of || w.id === me.id) continue;
-    const seat = v.places.find((p) => p.id === w.seat);
-    if (seat?.whose.value !== of || v.places.some((p) => p.whose.value === w.id)) continue;
-    const taken = [...lately(c, w.seat, since)].find((f) => f.kind === 'place.joined' && f.data.to === of && knows(c, me.head!, f));
-    if (!taken) continue;
+    if (w.id === of || w.id === me.id || v.places.some((p) => p.whose.value === w.id)) continue;
+    const last = newest(c, who, w.id, since);
+    if (!last || turned(last)?.to !== of) continue;
     n++;
-    close ||= near.has(w.seat);
-    found.push(taken.id);
+    close ||= last.where !== null && near.has(base(last.where));
+    found.push(last.id);
   }
-  for (const f of lately(c, me.id, since)) if (f.kind === 'place.left' && f.data.from === me.id && f.data.to === of && knows(c, me.head!, f)) { n++; found.push(f.id); }
+  for (const f of lately(c, me.id, since)) {
+    const x = f.kind === 'place.left' ? asKnown(c, who, f) : null;
+    if (x?.kind !== 'place.left' || x.data.from !== me.id || x.data.to !== of || (f.where && promised(c, who, of, f.where))) continue;
+    n++;
+    found.push(f.id);
+  }
   return [Math.min(3, n + (close ? 1 : 0)), found];
 }
+/** The last place this power is known to have lost. */
+function newest(c: C, who: PersonId, w: PowerId, since: Int): Fact | null {
+  for (const f of lately(c, w, since)) { const x = turned(f) ? asKnown(c, who, f) : null; if (turned(x)?.from === w) return x; }
+  return null;
+}
+/** I gave my word that they should have it. */
+const promised = (c: C, who: PersonId, of: PowerId, at: PlaceId): boolean =>
+  Object.values(c.s.slices.court.vows).some((v) => v.kind === 'treaty' && v.by === who && v.words.give.some((g) => g.that === 'gets' && g.what === at && powerOf(c, g.who as PersonId)?.id === of));
 /** Words broken less words kept, as far as they have become known. */
 function wordOf(c: C, who: PersonId, head: PersonId): [Int, FactId[]] {
   const found: FactId[] = [];
@@ -71,15 +92,14 @@ function wordOf(c: C, who: PersonId, head: PersonId): [Int, FactId[]] {
   }
   return [Math.max(0, Math.min(3, n)), found];
 }
-/** Who sits in a league with them, has made peace with them or stands under them. */
+/** Who sits in a league with them or stands under them, as far as this ruler has heard. A league in which both sit is no danger. */
 function behind(c: C, who: PersonId, me: PowerId, of: PowerId): [Int, FactId[]] {
   const { powers } = c.s.slices.rivals, head = powers[of]?.head ?? null, found: FactId[] = [], with_ = new Set<PersonId>();
   for (const id in powers) { const w = powers[id as PowerId]!; if (w.under === of && w.head && w.id !== me) with_.add(w.head); }
-  for (const l of leagues(c)) {
-    const all = [l.convener, ...l.members.map((m) => m.with)], fact = l.made ? c.s.facts[l.made] : undefined;
-    if (!head || !all.includes(head) || !fact || !knows(c, who, fact)) continue;
+  for (const { fact, all } of head ? heardOf(c, who, head) : []) {
+    if (all.includes(who)) continue;
     all.forEach((x) => with_.add(x));
-    found.push(fact.id);
+    found.push(fact);
   }
   with_.delete(head ?? 'p:');
   with_.delete(who);

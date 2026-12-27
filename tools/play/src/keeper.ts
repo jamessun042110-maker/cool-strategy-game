@@ -266,7 +266,9 @@ export class Table {
     const calm = await this.frame.evaluate(async (ms) => {
       const html = document.documentElement;
       const next = () => new Promise((ok) => { requestAnimationFrame(ok); setTimeout(ok, 100); });
-      const until = performance.now() + ms;
+      const until = performance.now() + ms, blank = performance.now() + Math.min(ms, 15000);
+      // On a slow machine the script has drawn nothing yet. Silence over an empty page is no rest, unless it lasts.
+      const empty = () => !document.body?.innerText.trim() && !document.body?.querySelector('canvas, img, svg, button, input');
       await next(); await next();
       while (performance.now() < until) {
         if (html.dataset['settled'] !== undefined) {
@@ -280,7 +282,7 @@ export class Table {
           const timer = setTimeout(() => { done(true); }, 250);
           watch.observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
         });
-        if (quiet) return true;
+        if (quiet && (performance.now() > blank || !empty())) return true;
       }
       return false;
     }, most).catch(async () => { this.box = null; await this.frame.waitForLoadState('load'); return true; });
@@ -590,8 +592,10 @@ export class Table {
 
   /** Opens a kept copy through the page itself. */
   private async openCopy(file: string): Promise<string> {
-    const s = await this.survey();
-    const door = this.controls(s).find((c) => c.name.toLowerCase() === 'open a copy');
+    let door: Control | undefined;
+    // A slow page may stand before its doors do.
+    for (const until = Date.now() + 5000; !door && Date.now() < until; await new Promise((ok) => setTimeout(ok, door ? 0 : 200)))
+      door = this.controls(await this.survey()).find((c) => c.name.toLowerCase() === 'open a copy');
     if (!door) return `This build cannot open a copy, so ${path.basename(file)} was not opened.`;
     await (await this.element(door.n)).click({ timeout: 4000 });
     await this.settle();

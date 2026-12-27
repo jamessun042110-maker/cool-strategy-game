@@ -152,6 +152,49 @@ describe('asking', () => {
   });
 });
 
+describe('a plain question', () => {
+  it('costs nobody anything, so nobody names a price for it', () => {
+    let priced = 0, plain = 0;
+    for (const type of Object.keys(T.temper)) {
+      const w = town(`${type}-NHDC` as Code);
+      Object.assign(w.kit.ask.mind, { charge: (x: Parameters<typeof charge>[0]) => charge(x, w.s) });
+      const d = decide(w.kit, ANN, w.act('ask', [ANN], { about: 'l:ferry/store', venue: 'table' }), w.s).does;
+      if (d === 'asks-for') priced++;
+      if (d === 'usual' || d === 'as-you-would' || d === 'own-way') plain++;
+    }
+    expect([priced, plain]).toEqual([0, 16]);
+  });
+});
+
+describe('threats', () => {
+  const run = (days: number, every: number): { load: number; sizes: number[]; w: World } => {
+    const w = town('LSI-NHDC'), sizes: number[] = [];
+    w.place('l:mill', { holder: ANN });
+    let load = 0;
+    for (let d = 0; d < days; d += every) {
+      const f = w.does('threaten', [ANN], { venue: 'letter', give: [goal('loses', ANN, 'l:mill')] }), was = w.s.slices.mind.inner[ANN]?.load ?? 0;
+      sizes.push(f.charges.find((c) => c.fn === 'F')!.size);
+      load += w.reads(ANN, f).inner.load - was;
+      w.now += every * DAY;
+    }
+    return { load, sizes, w };
+  };
+  it('weigh once a month, and little once one was empty', () => {
+    const [first] = [run(1, 1)], month = run(28, 4), long = run(120, 10);
+    expect(first!.load).toBeGreaterThan(0);
+    expect(month.load).toBe(first!.load);
+    expect(month.sizes).toEqual([3, 3, 3, 3, 3, 3, 3]);
+    expect(long.sizes.slice(0, 4)).toEqual([3, 3, 3, 3]);
+    expect(long.sizes.slice(5)).toEqual(long.sizes.slice(5).map(() => 1));
+  });
+  it('are worth something again once one was carried out', () => {
+    const { w } = run(90, 30);
+    w.fact('place.left', { from: null, to: null } as never, { by: YOU, who: [ANN], act: w.act('judge', [ANN], { want: [goal('loses', ANN, 'l:mill')] }) });
+    w.now += DAY;
+    expect(w.does('threaten', [ANN]).charges.find((c) => c.fn === 'F')!.size).toBe(3);
+  });
+});
+
 describe('waiting for you', () => {
   it('is excused twice a year if you say why', () => {
     const w = town();

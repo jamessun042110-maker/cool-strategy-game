@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- A page on a slow machine: for a second and a half nothing stands on it, and nothing moves. -->
+<html lang="en-GB">
+  <head><meta charset="utf-8"><title>Late</title></head>
+  <body>
+    <div id="page"></div>
+    <script>
+      setTimeout(() => { document.getElementById('page').innerHTML = '<main aria-label="Title"><h1>What Holds</h1><button>New reign</button></main>'; }, 1500);
+    </script>
+  </body>
+</html>
