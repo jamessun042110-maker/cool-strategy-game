@@ -14,7 +14,7 @@ export const present = (at: PlaceId, s: S): PersonId[] =>
   (Object.keys(s.slices.time.bodies) as PersonId[]).filter((who) => placeOf(who, s) === base(at) && s.slices.court.people[who]?.dead === null);
 export const powerOf = (who: PersonId, s: S): Power | null => Object.values(s.slices.rivals.powers).find((w) => w.head === who) ?? null;
 /** The power somebody belongs to: the one they head, or the one their home answers to. */
-export const under = (who: PersonId, s: S): PowerId | null => powerOf(who, s)?.id ?? s.slices.land.places[s.slices.court.people[who]?.home ?? 'l:']?.answersTo ?? null;
+export const under = (who: PersonId, s: S): PowerId | null => powerOf(who, s)?.id ?? s.slices.land.places[base(s.slices.court.people[who]?.home ?? 'l:')]?.answersTo ?? null;
 export const seatOf = (who: PersonId, s: S): PlaceId => powerOf(who, s)?.seat ?? s.slices.court.people[who]?.home ?? 'l:nowhere';
 /** Named people with a place, a band or a power of their own. The others are the leader's household. */
 export const act = (a: Pick<Act, 'by' | 'verb' | 'at'> & Partial<Act>): Act =>
