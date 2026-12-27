@@ -1,11 +1,13 @@
 /** What rulers believe, want and do. */
-import { nothing, type Half } from '../half.ts';
+import { join, nothing, type Half } from '../half.ts';
 import { begin } from './realm.ts';
+import { firstTurns, onDue, onNews } from './turn.ts';
 
 export { see } from './realm.ts';
 
 export const plan: Half = {
-  begin,
+  begin(setup, c, cast) { return join(c, [begin(setup, c, cast), { ...nothing(c), dues: firstTurns(c) }]); },
+  due: (d, c) => onDue(d, c),
   hear(f, c) {
     // Until the league half names an heir, whoever is `heir` follows at once.
     if (f.kind === 'person.died') for (const w of Object.values(c.mine.powers)) if (w.head !== null && f.who.includes(w.head)) { w.head = w.heir; w.heir = null; }
@@ -15,4 +17,5 @@ export const plan: Half = {
     }
     return nothing(c);
   },
+  news: (who, h, c) => { const f = c.s.facts[h.fact]; return f ? onNews(who, f, c) : nothing(c); },
 };

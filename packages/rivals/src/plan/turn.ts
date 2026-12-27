@@ -1,0 +1,159 @@
+/** A ruler sits down to think, agrees on something with their council, lets it be prepared and has it done. */
+import type { Because, Due, Fact, FactKind, Int, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId } from '@holds/contracts';
+import { base, DAY, due, headed, join, nothing, SEASON, YEAR, type C, type Out } from '../half.ts';
+import { callOf, consent, legal, liking, orderOf, showOf } from './council.ts';
+import { tryOut, ways } from './forward.ts';
+import { daysTo, look, table, type Known } from './know.ts';
+import { best, plan, same, search, type Kind, type Plan } from './search.ts';
+
+const APART = 20 * DAY, MOST = 8, KEEP = 6, CARRIED = 120 * DAY;
+/** What can be noticed, how many days before the blow, and where: at the seat, on the way, or at the place it is about. */
+const SIGNS: Record<Kind, [line: LineKey, before: Int, where: 'seat' | 'way' | 'there'][]> = {
+  take: [['sign.rival.take.hay', 13, 'way'], ['sign.rival.take.smith', 11, 'seat']],
+  win: [['sign.rival.win.envoy', 10, 'there']],
+  need: [], wait: [],
+};
+const KINDS = Object.keys(SIGNS) as Kind[];
+/** After the call has gone out, the same plan waits for the men. */
+const CALLED = '.called';
+const kindOf = (b: NonNullable<Mood['begun']>): Kind => KINDS.find((x) => b.kind.startsWith(x))!;
+
+const moodOf = (w: Power, c: C): Mood => {
+  const all = (c.mine.moods ??= {}), old = all[w.id];
+  if (old && old.head === w.head) return old;
+  c.mine.plans[w.id] = [];
+  return (all[w.id] = { head: w.head!, turns: [], overruled: null, begun: null, scouted: null });
+};
+const forget = (w: Power, m: Mood, c: C): void => { m.begun = null; c.mine.plans[w.id] = []; };
+
+/** The first turns fall on different days of the first season. */
+export function firstTurns(c: C): Due[] {
+  const leader = c.s.slices.court.leader;
+  return Object.values(c.mine.powers).filter((w) => w.head && w.id !== 'w:you' && w.head !== leader)
+    .map((w) => due('turn', c.dice.int(5, 85, 'turn', w.id) * DAY + 600, w.id));
+}
+const far = (w: Power, c: C): boolean => {
+  const you = headed(c.mine.powers, c.s.slices.court.leader);
+  return you !== null && (daysTo(c, w.seat, you.seat, c.s.slices.time.now) ?? 99) > 10;
+};
+
+export function onDue(d: Due, c: C): Out {
+  const { now } = c.s.slices.time, x = d.data as string | { who: string; since?: Minute; agreed?: Minute; line?: LineKey; where?: PlaceId }, id = (typeof x === 'string' ? x : x.who) as PowerId, w = c.mine.powers[id];
+  const again = d.what === 'turn' ? [due('turn', now + (w && far(w, c) ? 2 : 1) * SEASON, id)] : [];
+  // Whoever has lost everything is a power no more. An heir of nothing does not think about places.
+  if (!w || !w.head || w.head === c.s.slices.court.leader) return { ...nothing(c), dues: w ? again : [] };
+  const m = moodOf(w, c), last = m.turns.at(-1) ?? -YEAR;
+  if (d.what === 'turn' || d.what === 'turn.now') {
+    const since = typeof x === 'string' ? now : (x.since ?? now), lately = m.turns.filter((t) => t > now - YEAR).length;
+    if (last >= since && d.what === 'turn.now') return nothing(c);
+    if (now - last < APART) return { ...nothing(c), dues: d.what === 'turn' ? again : [due('turn.now', last + APART, { who: id, since })] };
+    if (lately >= MOST || c.s.slices.war.taken[w.head]) return { ...nothing(c), dues: again };
+    return join(c, [{ ...nothing(c), dues: again }, think(w, m, c)]);
+  }
+  const b = m.begun;
+  if (!b || typeof x === 'string' || b.agreed !== x.agreed || b.on === null) return nothing(c);
+  if (d.what === 'show.sign') return { ...nothing(c), facts: [sign(c, x.where!, x.line!, b.rests)] };
+  return d.what === 'blow' ? blow(w, m, c) : nothing(c);
+}
+
+/** Look, want, search, try forward, ask. */
+function think(w: Power, m: Mood, c: C): Out {
+  const { now } = c.s.slices.time, k = look(c, w);
+  if (!k) return nothing(c);
+  c.mine.beliefs[w.id] = table(k.places);
+  m.turns = [...m.turns.filter((t) => t > now - YEAR), now];
+  // Somebody is out doing it. Until they are back, or have been away too long, there is nothing to decide.
+  if (m.begun && m.begun.on === null && now - m.begun.agreed < CARRIED) return nothing(c);
+  if (m.begun?.on === null) forget(w, m, c);
+  const { plans, wants } = search(k, c, far(w, c) ? 3 : KEEP), apart = ways(k, c), say = c.mine.plans[w.id]?.[0];
+  const old = m.begun && say?.about ? { kind: kindOf(m.begun), at: say.about as PlaceId } : null, stood = old && k.of(old.at) ? plan(old.kind, k.of(old.at)!, k, c) : null;
+  if (stood && !plans.some((p) => same(p, stood))) plans.push(stood);
+  const rated = plans.map((p) => { const l = liking(p, k, c); return { ...p, points: tryOut(p, wants, k, c, apart) + l.points, because: l.because }; }).sort(best);
+  if (old) {
+    const still = rated.find((p) => same(p, old));
+    if (still && rated[0]!.points - still.points < 8 * c.tune('rivals.better')) return nothing(c);
+    forget(w, m, c);
+  }
+  const out: Out[] = [];
+  let hurt: (typeof rated)[number] | null = null;
+  for (const p of rated) {
+    if (p.kind === 'wait' || p.points <= 0) { out.push(wait(rated.find((x) => x.kind === 'wait'), w, m, k, c)); break; }
+    const says = consent(p, k, c);
+    if (says.yes) {
+      // Once a year a ruler does it against their council, if the others offer so much less. Nobody can be made to carry it.
+      const force = hurt && hurt.points - p.points >= 8 * c.tune('rivals.better') && (m.overruled === null || m.overruled < now - YEAR);
+      if (force) m.overruled = now;
+      out.push(commit(force ? hurt! : p, w, m, k, c));
+      break;
+    }
+    const against = says.no[0] ?? says.carrier, carries = says.carrier.does !== 'refuses' && says.carrier.does !== 'stalls' && says.carrier.does !== 'leaves';
+    if (p === rated[0]) {
+      if (carries) hurt = p;
+      out.push({ ...nothing(c), facts: [sign(c, w.seat, 'sign.rival.council', p.rests, against.because, against.by)] });
+    }
+  }
+  return join(c, out);
+}
+
+/** Agreed. Whoever sits at the table has seen it, and it cannot be prepared without anybody noticing. */
+function commit(p: Plan & { because: Because }, w: Power, m: Mood, k: Known, c: C): Out {
+  const { now } = c.s.slices.time, on = now + p.ready * DAY, shown = legal(k.v, showOf(p, k, k.power.council.filter((x) => c.s.slices.court.people[x]?.dead === null)));
+  m.begun = { kind: p.kind, carrier: p.carrier, agreed: now, on, rests: p.rests };
+  c.mine.plans[w.id] = [{ ...p.say, by: on, why: p.rests[0] ?? null }];
+  const way = c.ask.land.travel(w.seat, p.at, 'foot', now, c.s)?.via ?? [], where = { seat: w.seat, way: way.find((x) => k.of(x)?.whose !== w.id) ?? w.seat, there: p.at };
+  const dues = SIGNS[p.kind].map(([line, before, at]) => due('show.sign', Math.max(now, on - before * DAY), { who: w.id, agreed: now, line, where: where[at] }));
+  return { ...nothing(c), acts: shown ? [shown] : [], dues: [...dues, due('blow', on, { who: w.id, agreed: now })] };
+}
+/** Nothing is worth doing now. They send somebody to look where it matters, and not more often than every sixty days. */
+function wait(p: Plan | undefined, w: Power, m: Mood, k: Known, c: C): Out {
+  c.mine.plans[w.id] = p ? [p.say] : [];
+  if (!p || (m.scouted !== null && m.scouted > k.now - 60 * DAY)) return nothing(c);
+  const order = legal(k.v, orderOf(p, k));
+  if (order) m.scouted = k.now;
+  return { ...nothing(c), acts: order ? [order] : [] };
+}
+
+/** The day has come. What the plan rests on is looked at once more, and then it is said to whoever does it. */
+function blow(w: Power, m: Mood, c: C): Out {
+  const { now } = c.s.slices.time, b = m.begun!, k = look(c, w), about = c.mine.plans[w.id]?.[0]?.about, i = k && about ? k.of(about as PlaceId) : undefined;
+  const p = k && i ? plan(kindOf(b), i, k, c) : null, called = b.kind.endsWith(CALLED);
+  if (!k || !p || (p.call && called)) { forget(w, m, c); return { ...nothing(c), dues: [due('turn.now', now, w.id)] }; }
+  const later = (days: Int): Out => { b.on = now + days * DAY; return { ...nothing(c), dues: [due('blow', b.on, { who: w.id, agreed: b.agreed })] }; };
+  if (p.call) {
+    const call = legal(k.v, callOf(p, k, c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who)));
+    if (!call) return now - b.agreed > 60 * DAY ? (forget(w, m, c), nothing(c)) : later(3);
+    b.kind += CALLED;
+    return { ...later(11), acts: [call] };
+  }
+  const order = legal(k.v, orderOf(p, k));
+  if (!order) { if (now - b.agreed <= 60 * DAY) return later(3); forget(w, m, c); return nothing(c); }
+  b.on = null;
+  b.carrier = p.carrier;
+  return { ...nothing(c), acts: [order] };
+}
+
+/** News after which nobody waits for the season: a death, a door, an attack, a loss. */
+const WAKES: ReadonlySet<FactKind> = new Set<FactKind>(['person.died', 'place.left', 'place.joined', 'place.burned', 'field.lost', 'raid.done', 'enemy-in-sight', 'war.called', 'ruler.named', 'claim.made', 'league.made', 'league.ended']);
+const ANSWERS: ReadonlySet<FactKind> = new Set<FactKind>(['order.done', 'order.bent', 'answered', 'mustered']);
+export function onNews(who: PersonId, f: Fact, c: C): Out {
+  if (!WAKES.has(f.kind) && !ANSWERS.has(f.kind)) return nothing(c);
+  const w = headed(c.mine.powers, who), { now } = c.s.slices.time;
+  if (!w || who === c.s.slices.court.leader) return nothing(c);
+  const m = moodOf(w, c), b = m.begun, wake = (): Out => ({ ...nothing(c), dues: [due('turn.now', Math.max(now, (m.turns.at(-1) ?? -YEAR) + APART), { who: w.id, since: now })] });
+  if (WAKES.has(f.kind)) return wake();
+  const say = c.mine.plans[w.id]?.[0];
+  if (!b || !say) return nothing(c);
+  // The men have come together: it need not wait for the day.
+  if (f.kind === 'mustered') return f.by === who && b.kind.endsWith(CALLED) && b.on !== null ? blow(w, m, c) : nothing(c);
+  if (b.on !== null || f.by !== b.carrier || f.act?.say?.aim !== say.aim || !f.act.say.about || base(f.act.say.about as PlaceId) !== base(say.about as PlaceId)) return nothing(c);
+  if (f.kind === 'answered' && !['refuses', 'stalls', 'leaves', 'asks-for'].includes(f.data.does)) return nothing(c);
+  forget(w, m, c);
+  return wake();
+}
+
+/** Something that can be noticed, for everybody who is there. */
+function sign(c: C, where: PlaceId, line: LineKey, cause: readonly string[], because?: Because, by: PersonId | null = null): NewFact<'sign'> {
+  const { bodies, now } = c.s.slices.time, { people } = c.s.slices.court;
+  const seenBy = (Object.keys(bodies) as PersonId[]).filter((p) => { const at = bodies[p]!.at; return typeof at === 'string' && base(at) === where && people[p]?.dead === null; });
+  return { kind: 'sign', at: now, where, by, who: [], act: null, charges: [], cause: cause.filter((id) => c.s.facts[id as Fact['id']]) as Fact['id'][], ...(because ? { because } : {}), seenBy, data: { line } };
+}
