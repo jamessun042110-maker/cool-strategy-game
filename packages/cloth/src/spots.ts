@@ -12,8 +12,8 @@ export interface Spot {
   name: { x: number; y: number; align: 'left' | 'center' | 'right' };
 }
 
-/** Names are 16 px at every zoom (look-sound-words.md, section 4). A letter of Alegreya Sans takes about 7.4. */
-const LETTER = 7.4, LINE = 17;
+/** Names are 16 px at every zoom (look-sound-words.md, section 4). A letter of Vollkorn takes about 8, one of Alegreya Sans 7.4. */
+const LETTER = 8, LINE = 17;
 const over = (a: Box, b: Box): number => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
 
 /** What a name must not lie on. */

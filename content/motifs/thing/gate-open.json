@@ -11,5 +11,5 @@
     {"path": "M20 130L980 120L980 205L20 215Z", "stitch": "satin", "thread": "clay", "angle": 0},
     {"path": "M20 130L980 120L980 205L20 215Z", "stitch": "stem", "thread": "ink", "angle": -1}
   ],
-  "anchors": {"foot": [500, 920], "size": [1350, 1000]}
+  "anchors": {"foot": [500, 920], "size": [1270, 1000]}
 }

@@ -206,7 +206,7 @@ function hills(id: string, l: Lay, line: readonly Point[]): Item[] {
 const PLOUGH = /river|immery|hills/;
 /** Fields beside a town that farms, if there is room for them: long strips, terraces that follow the slope, or a few crofts behind a hedge. */
 function fields(p: KnownPlace, l: Lay): Item[] {
-  if (p.kind === 'camp' || p.kind === 'fort' || (p.households?.value ?? 0) < 200 || !(PLOUGH.test(p.people) || hash(`${p.id} ploughs`) % 3 === 0)) return [];
+  if (p.kind === 'camp' || p.kind === 'fort' || (p.households?.value ?? 0) < 200 || !(PLOUGH.test(p.people) || hash(`${p.id} ploughs`) % 2 === 0)) return [];
   const h = hand(`fields ${p.id}`), patch = l.patches.get(p.id)!, turn = Math.floor(h() * 360), key = `field ${p.id}`, kind = hash(`${p.id} fields`) % 3;
   for (let i = 0; i < 12; i++) {
     const t = ((turn + i * 30) * Math.PI) / 180, x = patch.at[0] + Math.cos(t) * (patch.radius * 1.12 + 33), y = patch.at[1] + Math.sin(t) * (patch.radius + 28) * 0.94, by = about(h, 24) * (Math.PI / 180), c = Math.cos(by), s = Math.sin(by);
@@ -252,9 +252,11 @@ function crossing(p: KnownPlace, l: Lay): Item[] {
   const spread = (n: number): number[] => Array.from({ length: n }, (_, i) => (i / (n - 1)) * 2 - 1);
   // A fence of stakes and wattle that slants across the water, and baskets behind it where the eels end up.
   const weir = works.includes('bridge') && Math.abs(over) < 14 ? over + (over < 0 ? 14 : -14) : 0;
-  const stake = (t: number, up: number): Point => { const q = on(weir + Math.round(t * 4), t * half * 1.15); return [q[0], q[1] - up]; };
+  // It slants to whichever side shows more of it, because the stakes stand upright.
+  const slant = Math.abs(on(weir + 4, half)[0] - on(weir - 4, -half)[0]) > Math.abs(on(weir - 4, half)[0] - on(weir + 4, -half)[0]) ? 4 : -4;
+  const stake = (t: number, up: number): Point => { const q = on(weir + Math.round(t * slant), t * half * 1.15); return [q[0], q[1] - up]; };
   if (/weir/i.test(p.name)) add('weir', Math.abs(weir) + 9, () => [
-    ...[-0.45, 0.3].flatMap((t, i) => { const [x, y] = on(weir + Math.round(t * 4) + 3, t * half), oval = Array.from({ length: 12 }, (_, k): Point => [x + Math.cos(k * 0.5236) * 4.2, y + Math.sin(k * 0.5236) * 2.7]); return [...satin(oval, 20, palette.birch, `weir ${p.id} b${i}`, 1.1), ...stem([...oval, oval[0]!], 1.1, palette.ink, `weir ${p.id} e${i}`, 0.7)]; }),
+    ...[-0.45, 0.3].flatMap((t, i) => { const [x, y] = on(weir + Math.round(t * slant) + 4, t * half), oval = Array.from({ length: 12 }, (_, k): Point => [x + Math.cos(k * 0.5236) * 4.2, y + Math.sin(k * 0.5236) * 2.7]); return [...satin(oval, 20, palette.birch, `weir ${p.id} b${i}`, 1.1), ...stem([...oval, oval[0]!], 1.1, palette.ink, `weir ${p.id} e${i}`, 0.7)]; }),
     ...[1.2, 3.8].flatMap((y, i) => stem(spread(13).map((t) => stake(t, y)), 1.9, i ? shade(palette.clay, 30) : palette.clay, `weir ${p.id} r${i}`, 0.9)),
     ...spread(8).flatMap((t, i) => stem([stake(t, -2), stake(t, 7.5)], 1.7, palette.ink, `weir ${p.id} ${i}`, 1.2)),
   ]);
@@ -430,7 +432,7 @@ function band(b: KnownBand, at: Point, powers: ReadonlyMap<PowerId, KnownPower>,
   const { many, wide } = ranks(b);
   return {
     id: `band ${b.id}`, sig: `${thread} ${power?.mark} ${many} ${loose} ${old} ${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 5 + at[1] / 10_000,
-    box: { left: at[0] - wide * 8 - 16, top: at[1] - 56, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
+    box: { left: at[0] - wide * 8 - 16, top: at[1] - 70, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
     make: () => {
       const roles: Roles = { owner: thread, 'cloth-b': palette.skin[2]!, ...(loose && ({ ink: thread } as Roles)) }, h = hand(b.id), stitches: Stitch[] = [];
       const man = motif('map.spearman'), drawn = loose ? { ...man, strokes: man.strokes.filter((s) => s.stitch !== 'satin' && s.thread !== 'bone') } : man;
