@@ -3,6 +3,7 @@ import { about, hand } from './chance.ts';
 import { draw, sized } from './draw.ts';
 import { fade, palette, shade } from './palette.ts';
 import type { Point } from './path.ts';
+import { figure, type Looks } from './people.ts';
 import { basting, rows, satin, stem, type Stitch } from './sew.ts';
 
 interface Room { w: number; h: number }
@@ -49,6 +50,28 @@ export function drawDoor(canvas: HTMLCanvasElement, { w, h }: Room, how: { open:
   );
   draw(sized(canvas, { w, h }, how.ratio), stitches);
   return { x: (l + r) / 2, y: foot, w: r - l, h: high - 12 * k };
+}
+
+/**
+ * Whoever stands in the open door. Against the night one sees a shape, and on the side that looks at the table the candle catches the edge: brow, nose, hand
+ * and the hem of the cloak. `looks` are the clothes of somebody you have met before. `light` is the side the table is on.
+ */
+export function drawGuest(canvas: HTMLCanvasElement, way: Doorway, how: { key: string; looks?: Looks; light?: 'left' | 'right' }): void {
+  const night = shade(palette.soot, 4), rim = how.looks ? palette.ink : palette.grey, side = how.light === 'right' ? 1 : -1, k = way.w / 70;
+  const dark = { head: 'hood', dress: 'cloak', 'cloth-a': night, 'cloth-b': night, skin: fade(palette.clay, palette.soot, 70), hair: night, ink: rim, bone: night, clay: night } as Looks;
+  const all = figure('stands', [way.x, way.y], Math.min(way.h * 0.86, way.w * 2.1), { dress: 'cloak', ...(how.looks ?? dark) }, how.key, { yarn: 0.8 * k, mirrored: side < 0 });
+  const g = canvas.getContext('2d')!, step = 2 * k, first = new Map<number, number>();
+  // How far the shape reaches towards the light, from the crown to the feet. Along that edge runs a thread of candle light, and it breaks where the edge springs back.
+  for (const s of all) for (const t of [0, 0.5, 1]) { const x = side * (s.x1 + (s.x2 - s.x1) * t), n = Math.round((s.y1 + (s.y2 - s.y1) * t) / step); if (x > (first.get(n) ?? -Infinity)) first.set(n, x); }
+  const lit: Point[][] = [[]], down = [...first.keys()].sort((x, y) => x - y);
+  for (const n of down) {
+    const x = side * (first.get(n)! - 0.6 * k), last = lit[lit.length - 1]!, from = last[last.length - 1];
+    if (from && Math.abs(from[0] - x) > 5 * k) lit.push([]);
+    lit[lit.length - 1]!.push([x, n * step]);
+  }
+  const high = way.y - down[0]! * step, warmth = (y: number): string => ((way.y - y) / high > 0.62 ? shade(palette.saffron, 40) : (way.y - y) / high > 0.3 ? fade(palette.saffron, palette.clay, 40) : fade(palette.clay, palette.saffron, 25));
+  draw(g, all);
+  draw(g, lit.filter((l) => l.length > 2).flatMap((l, i) => stem(l, 1.9 * k, palette.saffron, `${how.key} light ${i}`, 0.9)).map((s) => ({ ...s, thread: warmth(s.y1) })));
 }
 
 /**

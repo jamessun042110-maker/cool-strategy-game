@@ -133,7 +133,8 @@ export function openMap(canvas: HTMLCanvasElement): ClothMap {
     if (!colour || old === 60) return;
     // It lay in the light for years, so it is never as bright as thread that still holds.
     const thread = fade(aged(colour, ground(), 60), ground(), old), h = hand(`left ${place}`), edge = gone.filter((t) => t.loop || t.w < 2.5), from = edge.length > 12 ? edge : gone;
-    const stubs = gone.filter((_, i) => i % 3 === 0).map((t): Stitch => { const d = far([t.x1, t.y1], [t.x2, t.y2]) || 1, reach = 2.4 + h() * 1.6; return { x1: t.x1, y1: t.y1, x2: t.x1 + ((t.x2 - t.x1) / d) * reach + about(h, 0.8), y2: t.y1 + ((t.y2 - t.y1) / d) * reach + about(h, 0.8), w: 1.9, thread }; });
+    // Whoever unpicked it began in the middle and was thorough there. Towards the edge more has stayed. A regular sprinkling would look like half a hold.
+    const stubs = gone.filter((t) => h() < 0.04 + 0.34 * Math.min(1, far([t.x1, t.y1], patch.at) / patch.radius) ** 2).map((t): Stitch => { const d = far([t.x1, t.y1], [t.x2, t.y2]) || 1, reach = 2.4 + h() * 1.6; return { x1: t.x1, y1: t.y1, x2: t.x1 + ((t.x2 - t.x1) / d) * reach + about(h, 0.8), y2: t.y1 + ((t.y2 - t.y1) / d) * reach + about(h, 0.8), w: 1.9, thread }; });
     // Three stitches that run on, and two somewhere else.
     const at = Math.floor(h() * from.length), kept = [0, 1, 2, Math.floor(from.length * 0.44), Math.floor(from.length * 0.44) + 1].map((i) => ({ ...from[(at + i) % from.length]!, thread }));
     draw(s, [...stubs, ...kept]);

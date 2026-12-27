@@ -8,7 +8,7 @@ export { drawCloth, drawHem, drawPicture, drawSeam, letters, pictureSize, pictur
 export { dresses, figure, poses, type Looks } from './people.ts';
 export { drawReign, unroll, type Unrolled } from './unroll.ts';
 export { drawNightDoor, type NightDoor } from './night.ts';
-export { drawBoard, drawCandle, drawDoor, type Doorway } from './hall.ts';
+export { drawBoard, drawCandle, drawDoor, drawGuest, type Doorway } from './hall.ts';
 export { openMap, type Camera, type ClothMap, type Holes, type How } from './map.ts';
 export { faded, sewing, type MapView, type Sewing } from './items.ts';
 export { CLOTH, type Box } from './lay.ts';
