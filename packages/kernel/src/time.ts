@@ -49,6 +49,9 @@ export const time = (): System<'time'> => ({
     };
   },
   can(who, c) {
+    // While the visitors come, Chronicle says how long each of them stays.
+    const { end } = c.s.slices.chronicle;
+    if (end && end.stage !== 'the-back') return [];
     const { now } = c.mine, here = placeOf(who, c.s), leader = who === leaderOf(c.s), at = c.mine.bodies[who]?.at;
     if (!at) return [];
     const wait: Form = { ...blank, verb: 'wait', at: here ?? (at as { road: [PlaceId, PlaceId] }).road[1], venue: here ? 'hall' : 'road', untils: untils(who, c) };

@@ -35,8 +35,8 @@ export function hem(now: Minute): Picture[] {
       caption: caption(married, 'VENNICK MARRIED. NOTHING ELSE THAT SPRING.'), back: back(married, ['p:vennick', 'My sister would not come home without a feast.']),
     }),
     picture({
-      at: ford, shows: 'standard-leaving', scrap: 'tent cloth', cast: ['p:you', 'p:keth', 'p:daro'], sizes: [8, 10, 10], places: ['l:sarn-ford'], sewnBy: SEWER, margin: 'boot',
-      caption: caption(ford, 'THE WARDEN RODE LEFT AND THE MIDDLE RAN.'), back: back(ford, ['p:keth', 'The middle saw your standard go left. Nobody had told them why.']),
+      at: ford, shows: 'standard-leaving', scrap: 'tent cloth', cast: ['p:you', 'p:kolmet', 'p:daro'], sizes: [8, 10, 10], places: ['l:sarn-ford'], sewnBy: SEWER, margin: 'boot',
+      caption: caption(ford, 'THE WARDEN RODE LEFT AND THE MIDDLE RAN.'), back: back(ford, ['p:kolmet', 'The middle saw your standard go left. Nobody had told them why.']),
     }),
     picture({
       at: kilns, shows: 'gate-opened', scrap: 'kiln apron', cast: ['p:pell', 'p:you'], places: ['l:nine-kilns'], sewnBy: SEWER,
