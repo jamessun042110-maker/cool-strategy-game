@@ -1,15 +1,15 @@
 [
   {"key":"caption.setting-out.flat","text":"THE DOGS HAD TO BE SHUT IN.","when":{},"slots":[]},
-  {"key":"caption.setting-out.flat","text":"{a} FORGOT THE WHETSTONE AND SENT BACK FOR IT.","when":{},"slots":["a"]},
+  {"key":"caption.setting-out.flat","text":"{a} COULD NOT FIND THE WHETSTONE.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"THE TALLOW FOR THE BOOTS RAN OUT.","when":{"did":"war.called"},"slots":[]},
   {"key":"caption.setting-out.flat","text":"{place} HEARD THEM UNTIL THE SECOND BEND.","when":{"did":"band.left"},"slots":["place"]},
   {"key":"caption.setting-out.flat.harvest","text":"WHO REAPS THE LOWER FIELD IS NOT SETTLED.","when":{},"slots":[]},
   {"key":"caption.setting-out.flat.spring","text":"A PLOUGH WAS LEFT STANDING IN THE FURROW.","when":{},"slots":[]},
-  {"key":"caption.setting-out.fond","text":"{a} ASKED EVERY ONE OF THEM THEIR NAME.","when":{},"slots":["a"]},
+  {"key":"caption.setting-out.fond","text":"{a} LOOKED INTO EVERY BREAD BAG.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.fond","text":"{a} LET THE LAME ONE RIDE THE MULE.","when":{"did":"band.left"},"slots":["a"]},
   {"key":"caption.setting-out.fond","text":"THE FIRST NAME ON THE LIST WAS {a}'S OWN.","when":{"did":"war.called"},"slots":["a"]},
   {"key":"caption.setting-out.sour","text":"THE ONES WHO STAYED WERE NOT TOLD HOW LONG.","when":{},"slots":[]},
-  {"key":"caption.setting-out.sour","text":"{a} DID NOT SAY WHO WAS TO DO THE MILKING.","when":{},"slots":["a"]},
+  {"key":"caption.setting-out.sour","text":"{a} PUT THE ONLY SMITH ON THE LIST.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.sour","text":"{b} WAS NOT ASKED HOW MANY COULD BE SPARED.","when":{"did":"war.called"},"slots":["b"]},
-  {"key":"caption.setting-out.sour.again","text":"{a} WENT AGAIN. FEWER CAME OUT TO LOOK.","when":{},"slots":["a"]}
+  {"key":"caption.setting-out.sour.again","text":"FEWER CAME OUT TO LOOK AT {a} THAN BEFORE.","when":{},"slots":["a"]}
 ]
