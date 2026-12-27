@@ -67,10 +67,10 @@ export function closes(who: PersonId, x: Silence, f: Fact, r: Reading, s: S): bo
   return r.as === 'warning' || r.as === 'trap' || bearer(f, s)?.pay === -1;
 }
 const aboutIt = (act: Act, x: Silence, s: S): boolean => !!act.about && concerns(s.facts[x.fact], act.about);
-/** The one thing that opens this silence, from somebody they are near to or alone with. For a purpose there is none. */
-export function opens(who: PersonId, x: Silence, f: Fact, s: S): boolean {
-  const act = f.act, alone = !!act && isPrivate(act.venue) && act.before.every((y) => y === act.by || y === who) && act.to.includes(who);
-  if (!act || f.by !== x.about || !(alone || near(who, x.about, s))) return false;
+/** The one thing that opens this silence. For a purpose there is none. */
+function isOpener(who: PersonId, x: Silence, f: Fact, alone: boolean, s: S): boolean {
+  const act = f.act;
+  if (!act || f.by !== x.about) return false;
   switch (x.because) {
     case 'kindness': case 'ordered': return act.verb === 'ask' && alone && aboutIt(act, x, s);
     case 'self': return act.verb === 'tell' && alone && aboutIt(act, x, s) && !f.charges.some((c) => c.harm);
@@ -78,6 +78,12 @@ export function opens(who: PersonId, x: Silence, f: Fact, s: S): boolean {
     case 'fear': return act.to.some((y) => y !== who && punished(y, x.about, s)) && f.charges.some((c) => c.mode === 'gave' && !c.harm && !c.flat && c.on.some((y) => y !== who));
     default: return false;
   }
+}
+/** Where it leads: from somebody they are near to or alone with to the first rung, otherwise one rung up and never above the second. Null if it is not the opener. */
+export function opens(who: PersonId, x: Silence, f: Fact, s: S): Rung | null {
+  const act = f.act, alone = !!act && isPrivate(act.venue) && act.before.every((y) => y === act.by || y === who) && act.to.includes(who);
+  if (!isOpener(who, x, f, alone, s)) return null;
+  return alone || near(who, x.about, s) ? 1 : x.rung > 2 ? (x.rung - 1) as Rung : x.rung;
 }
 const punished = (whom: PersonId, by: PersonId, s: S): boolean => (s.about[whom] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.by === by && f.act?.verb === 'judge' && f.charges.some((c) => c.on.includes(whom) && c.mode === 'pressed'); });
 /** The rung a week leaves. Harm that comes near to those they love lifts it by one; a bearer who was treated well too, once for each, and never above the second. */
