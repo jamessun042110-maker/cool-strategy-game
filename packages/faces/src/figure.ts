@@ -270,7 +270,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   for (const q of seams) { const k = W + 0.4 * (B - W), { w } = q; line(q.points, typeof w === 'number' ? k * w : (t) => k * w(t), q.thread, q.turn); }
 
   const dark = palette.soot, brown = skin[0]!, soft = skin[1]!, pale = who.skin < 3;
-  // On the darkest skins a dark line is lost, and a light one draws the nose and the folds.
+  // On the darkest skins a dark line is lost, and a light one draws the nose.
   const drawn = who.skin > 4 ? shade(skin[6]!, 15) : brown, thin = who.skin > 4 ? skin[5]! : who.skin < 2 ? brown : soft;
   for (const side of [-1, 1] as const) {
     const e = h.eye(side), { nose } = d, nx = h.noseX(nose.base);
@@ -281,7 +281,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     line(along(-0.8, 1.02, (u) => on(e.at(u), e.crease(Math.min(1, u)), 2)), W * 0.9, brown);
     line(along(0, 1, (t) => { const a = -2.1 + t * 2.9; return on(nx + side * (nose.wings - 1.5 + 3.2 * Math.cos(a * 0.9)), nose.base - 5 + 6 * Math.sin(a), 2.5); }, 12), W * 0.95, drawn);
     line(along(0, 1, (t) => on(nx + side * (nose.wings * 0.32 + t * nose.wings * 0.5), nose.base + 0.5 - 1.5 * Math.sin(Math.PI * t), 3), 8), W * 1.3, dark);
-    if (d.fold > 2.6) line(along(0.06, Math.min(1, 0.3 + d.fold * 0.1), (t) => on(side * (nose.wings + 4 + t * (d.mouth.wide - nose.wings + 5)), nose.base - 7 + t * (d.mouth.y - nose.base + 8 + d.fold * 1.6)), 14), (t) => W * (0.35 + 0.08 * d.fold) * (1.2 - 0.6 * t), d.fold > 5 ? drawn : thin);
+    if (d.fold > 2.6) line(along(0.06, Math.min(1, 0.3 + d.fold * 0.1), (t) => on(side * (nose.wings + 4 + t * (d.mouth.wide - nose.wings + 5)), nose.base - 7 + t * (d.mouth.y - nose.base + 8 + d.fold * 1.6)), 14), (t) => W * (0.35 + 0.08 * d.fold) * (1.2 - 0.6 * t), d.fold > 5 ? brown : soft);
     // The brow is a strip of satin, each stitch laid outwards and up.
     const r = chance(shot.key, 'brow', side), dye = (): string => (r() < grey * 0.8 ? shade(palette.hair[4]!, -30) : shade(palette.hair[who.hair]!, who.hair === 3 ? -70 : 0));
     for (let k = 0; k < 110 * Math.min(1, d.brow.thick); k++) {
