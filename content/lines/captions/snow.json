@@ -1,4 +1,5 @@
 [
+  {"key":"caption.snow.plain","text":"THERE WAS A HARD FROST IN {month}.","when":{},"slots":["month"]},
   {"key":"caption.snow.flat","text":"THE JARS BURST ON THE SHELF.","when":{},"slots":[]},
   {"key":"caption.snow.flat","text":"AT {place} THEY SLEPT AMONG THE COWS.","when":{},"slots":["place"]},
   {"key":"caption.snow.flat","text":"THE SALT CARRIER TURNED BACK BELOW THE PASS.","when":{},"slots":[]},

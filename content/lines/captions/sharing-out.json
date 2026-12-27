@@ -1,4 +1,5 @@
 [
+  {"key":"caption.sharing-out.plain","text":"{a} SHARED OUT {n} SACKS.","when":{},"slots":["a","n"]},
   {"key":"caption.sharing-out.flat","text":"ONE HOUSE SENT TWO CHILDREN WITH TWO BASKETS.","when":{},"slots":[]},
   {"key":"caption.sharing-out.flat","text":"PEOPLE WHO DO NOT SPEAK STOOD IN ONE LINE.","when":{},"slots":[]},
   {"key":"caption.sharing-out.flat","text":"{n} SACKS WENT OUT AND THE SWEEPINGS TOO.","when":{},"slots":["n"]},

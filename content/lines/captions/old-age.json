@@ -1,4 +1,5 @@
 [
+  {"key":"caption.old-age.plain","text":"{a} IS OLD NOW.","when":{},"slots":["a"]},
   {"key":"caption.old-age.flat","text":"A STOOL WAS PUT IN THE SUN AND STAYED THERE.","when":{},"slots":[]},
   {"key":"caption.old-age.flat","text":"{a}'S BOOTS LASTED THE WHOLE YEAR.","when":{},"slots":["a"]},
   {"key":"caption.old-age.flat","text":"PEOPLE BEGAN TO SPEAK LOUDER TO {a}.","when":{},"slots":["a"]},
