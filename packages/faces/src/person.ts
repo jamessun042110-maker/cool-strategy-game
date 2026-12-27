@@ -169,8 +169,8 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   }
 
   // Hair. It greys thread by thread, from an age of its own.
-  const skin = Math.floor(of('skin') * palette.skin.length), clear = (i: number): boolean => contrast(palette.hair[i]!, palette.skin[skin]!) >= 1.5;
-  // Hair in the colour of the skin makes a head one lump, so nobody has it.
+  const skin = Math.floor(of('skin') * palette.skin.length), clear = (i: number): boolean => contrast(palette.hair[i]!, palette.skin[skin]!) >= (i === 2 ? 1.7 : 1.5);
+  // Hair in the colour of the skin makes a head one lump, so nobody has it. Red is nearest to skin, and needs more room.
   const from = between(32, 50, 'grey-from'), dealt = weighed([0, 1, 2, 3].map((i) => ({ i })), ({ i }) => [36, 30, 14, 20][i]!, 'hair').i, hairRow = [dealt, 1, 0].find(clear) ?? 0;
   // The cut stays for life. Only a bald crown waits until somebody is old enough for it. A plait beside a beard looks like half a beard.
   const own = weighed(STYLES, (t) => (she ? t.she : t.braid && of('beard') < 0.62 ? 0 : t.he), 'style'), style = age < 32 && /receding|crownless/.test(own.id) ? STYLES[1]! : own;

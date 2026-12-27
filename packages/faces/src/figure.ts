@@ -290,6 +290,6 @@ function neck(h: Head): Form {
     // Below the collar the chest goes on, or the neck would come through the cloth.
     const sunk = Math.min(1, Math.max(0, (t - 0.66) / 0.2)), front = 40 * (1 + 0.12 * t) * (1 - 0.4 * sunk);
     const cords = 2.2 * (1 - sunk) * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
-    return { p: [wide * (k.wide > 52 ? 1 - 0.2 * sunk : 1) * Math.sin(a), y, -20 + 3 * t + (front + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
+    return { p: [wide * (1 - 0.3 * Math.min(1, Math.max(0, (k.wide - 40) / 10)) * Math.min(1, Math.max(0, (t - 0.5) / 0.2))) * Math.sin(a), y, -20 + 3 * t + (front + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
   });
 }
