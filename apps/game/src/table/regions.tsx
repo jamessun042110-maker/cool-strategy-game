@@ -24,8 +24,6 @@ export function useLarge(): boolean {
 
 /** Whoever stands in the hall, on either side of you. */
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
-/** Nobody sits at the table any more: all of them have gone out into the yard, and the yard has the room. */
-export const allOut = (v: View): boolean => v.table.every((f) => !f || standing(v).includes(f.id)) && v.scene.kind === 'meeting';
 /** How far shoulders and elbows reach over into the next seat, on each side. */
 export const ELBOW = 28;
 export function Table() {
