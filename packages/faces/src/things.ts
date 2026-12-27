@@ -46,7 +46,7 @@ export function stool(w: number, h: number): Work {
   const of = (m: number): Cloth => parts[s.stuff[m]! - 1]!.cloth;
   for (const e of edges(s, s.stuff)) work.felt.push({ outline: smooth(e.points, 1.1 * grain, true), colour: parts[e.label - 1]!.cloth.dyes[0]![1]! });
   work.stitches.push(...satin(s, {
-    area: s.layer, key: 'stool', how: (a) => { const c = parts.find((p) => p.form.layer === a)!.cloth; return { long: c.long, w: W * c.w, gap: W * c.gap }; },
+    area: s.layer, key: 'stool', form: (a) => a, least: W, how: (a) => { const c = parts.find((p) => p.form.layer === a)!.cloth; return { long: c.long, w: W * c.w, gap: W * c.gap }; },
     thread: (m, r) => { const d = of(m).dyes[0]!, light = -0.5 * s.nx[m]! - 0.56 * s.ny[m]! + 0.5 * s.nz[m]!; return d[Math.min(d.length - 1, Math.max(0, Math.floor((0.05 + 0.7 * Math.max(0, light) + (r - 0.5) * 0.16) * d.length)))]!; },
   }));
   for (const e of edges(s, s.layer)) {

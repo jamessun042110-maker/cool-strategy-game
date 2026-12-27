@@ -20,7 +20,8 @@ const none: Follows = { heir: null, child: null, also: [], parts: [], rests: nul
 
 /** The eldest of them who is grown. If all are children, somebody keeps the seat for the first. */
 export function eldest(c: C, w: Power, ruler: PersonId, line: PersonId[], may: (who: PersonId) => boolean): Partial<Follows> {
-  const grown = line.find((x) => isGrown(c, x));
+  // A child who is a prisoner cannot close a gate. Somebody keeps the seat for them too.
+  const grown = line.find((x) => isGrown(c, x) && alive(c, x));
   if (grown) return { heir: grown };
   const child = line[0] ?? null, mate = partner(c, ruler);
   if (!child) return {};
@@ -67,11 +68,12 @@ export const keyOf = (x: Custom): LineKey => `custom.follows-${x}.plain`;
 /** A power nobody dealt a custom goes by the eldest child. */
 export const customOf = (w: Pick<Power, 'custom'>): Custom => CUSTOMS.find((x) => keyOf(x) === w.custom) ?? 'eldest';
 
+/** Whom a seat falls to when custom is silent. */
+export const anybody = (c: C, w: Power, ruler: PersonId): PersonId[] => [...house(c, ruler), ...council(c, w), ...captains(c, w).map((x) => x.who), ...realm(c, w).flatMap((p) => p.holder ?? [])];
 /** Who follows this ruler today. Where custom finds nobody, it is the nearest of the house, then the council, then whoever leads the most men, then any holder. `may` leaves out who cannot be named. */
 export function follows(c: C, w: Power, ruler: PersonId, may: (who: PersonId) => boolean = () => true): Follows {
   const can = (x: PersonId): boolean => x !== ruler && isFree(c, x) && may(x), found: Follows = { ...none, ...RULES[customOf(w)](c, w, ruler, can) };
-  const near = house(c, ruler), rest = [...near, ...council(c, w), ...captains(c, w).map((x) => x.who), ...realm(c, w).flatMap((p) => p.holder ?? [])];
-  const heir = found.heir ?? rest.find((x) => x !== found.child && can(x) && isGrown(c, x)) ?? null, said = chosen(c, w, ruler)?.who;
+  const near = house(c, ruler), heir = found.heir ?? anybody(c, w, ruler).find((x) => x !== found.child && can(x) && isGrown(c, x)) ?? null, said = chosen(c, w, ruler)?.who;
   // Whoever was named without custom giving the ruler the right to it has a claim and nothing more.
   const also = [...new Set([...found.also, ...(said ? [said] : []), ...near])].filter((x) => x !== heir && x !== ruler && x !== found.child && alive(c, x) && isGrown(c, x));
   return { ...found, heir, also, parts: found.parts.filter((x) => x !== heir) };
