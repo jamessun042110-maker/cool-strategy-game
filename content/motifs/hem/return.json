@@ -1,0 +1,7 @@
+{
+  "id": "hem.return",
+  "strokes": [
+    {"path": "M30 912C240 900 470 922 690 908C800 902 900 914 970 908", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {"cast-2.holds.left": [882, 800], "put-1.sack": [470, 912], "put-2.sack": [685, 905], "put-3.sack.left": [895, 915], "put-4.sack.left": [570, 728], "put-5.sack": [785, 724], "put-6.sack": [665, 545], "cast-1.carries": [190, 918]}
+}
