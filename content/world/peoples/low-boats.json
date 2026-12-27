@@ -1,12 +1,13 @@
 {
   "id": "n:low-boats",
   "moves": "boats",
-  "full": "{name} of the {second}",
+  "full": "{name} from the {second}",
   "seconds": [
-    "Borrowed Oar", "Late Supper", "Grey Goose", "Two Sisters", "Good Rope", "Long Way Round", "Patient Aunt", "Second Plank", "Last Eel", "Open Hand", "Cold Morning", "Old Argument",
-    "Bent Pole", "Sleeping Dog", "Quiet Water", "Left Boot", "Whole Loaf", "Third Attempt", "Black Kettle", "Mended Sail", "Small Thanks", "Round Stone", "High Water", "White Hen",
-    "Empty Jar", "Slow Heron", "Otter", "Sour Beer", "New Rope", "Burnt Pot", "Fair Share", "Honest Mistake", "Red Bucket", "Warm Bread", "Deep Mud", "Kind Word",
-    "Deaf Pilot", "Blue Cup", "Broken Ladder", "First Snow", "Ninth Child", "Half Moon"
+    "Weir", "Bend", "Sandbar", "Willows", "Long Reeds", "Mudbank", "Eel Traps", "Landing", "Island", "Backwater", "Broken Pier",
+    "Shallows", "Fork", "Sluice", "Ford", "Fish Racks", "Old Bridge", "Reed Beds", "Withies", "Deep Pool", "Bar", "Drying Poles",
+    "Ferry", "Alders", "Saltings", "Side Channel", "Tanners", "Stepping Stones", "Tarred Post", "Lower Bend", "Upper Bend",
+    "Heronry", "Watermeadow", "Sunk Barge", "Cattle Ford", "Cut", "Point", "Slack Water", "Far Bank", "Big Stump", "Nettles",
+    "Washing Stones"
   ],
   "wears": ["oiled-cape", "reed-whistle"],
   "funny": ["funny.low-boats"],
