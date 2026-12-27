@@ -76,9 +76,24 @@ export function fill(template: string, slots: Slots, who: Int = 0, what: Int = 0
 }
 export const sentence = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-/** Which spelling of the pronouns: subject, object, possessive. */
-const PRONOUNS: Record<They | 'i' | 'you', [string, string, string]> = {
-  he: ['he', 'him', 'his'], she: ['she', 'her', 'her'], it: ['it', 'it', 'its'], they: ['they', 'them', 'their'], i: ['I', 'me', 'my'], you: ['you', 'you', 'your'],
+/** What people say others said, promised or want. A name that stands before it in the line already is not said a second time. */
+const CLAIMS: readonly string[] = ['word', 'want', 'give', 'claim', 'ask'];
+/** "You told Vantlet that he would get twenty sacks": the slots as this line needs them. `word~Vantlet` holds what follows after the name. */
+export function mention(template: string, slots: Slots): Slots {
+  const out = { ...slots };
+  for (const claim of CLAIMS) {
+    const at = template.indexOf(`{${claim}}`);
+    if (at < 0) continue;
+    const before = [...template.slice(0, at).matchAll(/\{(\w+)\}/g)].map((m) => slots[`${claim}~${slots[m[1] as string]}`]).find((x) => x !== undefined);
+    if (before) out[claim] = before;
+  }
+  return out;
+}
+
+/** Which spelling of the pronouns: subject, object, possessive, and the one for whoever does it to or by themselves. */
+const PRONOUNS: Record<They | 'i' | 'you', [string, string, string, string]> = {
+  he: ['he', 'him', 'his', 'himself'], she: ['she', 'her', 'her', 'herself'], it: ['it', 'it', 'its', 'itself'], they: ['they', 'them', 'their', 'themselves'],
+  i: ['I', 'me', 'my', 'myself'], you: ['you', 'you', 'your', 'yourself'],
 };
 /** Several people under one name. A town may be called Two Men and is still one town. */
 const MANY = /\b(?:men|people|riders|families|hands)$/;
@@ -93,7 +108,7 @@ function kind(ref: Ref | null): string {
 
 export function words(lines: Lines): Words {
   const first = (key: string, slots: Slots = {}): string => (lines.of(key).find((m) => m.line.slots.every((x) => x in slots)) ?? lines.of(key)[0])?.line.text ?? '';
-  const say: Words['say'] = (key, slots = {}, who, what) => fill(first(key, slots), slots, who, what);
+  const say: Words['say'] = (key, slots = {}, who, what) => { const text = first(key, slots); return fill(text, mention(text, slots), who, what); };
   const has = (key: string): boolean => first(key) !== '';
 
   const month = (m: Int): string => first(`month.${m}`);
@@ -126,7 +141,9 @@ export function words(lines: Lines): Words {
   const CLAUSE = /^(?:what|how|who|why|where|when|whether)\b/;
   const about: Words['about'] = (ref, e) => { const what = name(ref, e); return CLAUSE.test(what) ? what : say('phrase.about', { what }); };
   const task: Words['task'] = (aim, ref, e) => {
-    const does = say('phrase.aim.' + aim), what = ref ? name(ref, e) : '';
+    const does = say('phrase.aim.' + aim), what = ref ? name(ref, e) : '', whole = `phrase.task.${aim}.${kind(ref)}`;
+    // "Build something at Two Ovens": nobody builds a town. It begins with the bare aim, because a screen shows the two apart.
+    if (ref && has(whole)) return say(whole, { what, at: at(ref, e) });
     return [ref && !CLAUSE.test(what) ? does : does.replace(ref ? / about$/ : / (?:about|for|to)$/, ''), what].filter(Boolean).join(' ');
   };
   const amount: Words['amount'] = (stock, n) => say(`phrase.stock.${stock}${n === 1 ? '.one' : ''}`, { n: number(n) });
@@ -136,12 +153,13 @@ export function words(lines: Lines): Words {
     const many = ['people', 'band'].includes(kind(ref)) || (!['place', 'spot', 'power'].includes(kind(ref)) && MANY.test(text));
     // Somebody may be called "you" without being listed as the listener, and the verb follows the word.
     const they = ref === e.i || text === 'I' ? 'i' : ref === e.you || text === 'you' ? 'you' : many ? 'they' : kind(ref) === 'person' ? e.they(ref as PersonId) ?? 'they' : 'it';
-    const [he, him, his] = PRONOUNS[they];
-    return { slots: { who: text, whom: name(ref, e), he, him, his }, form: they === 'i' ? 2 : they === 'you' || many ? 1 : 0 };
+    const [he, him, his, self] = PRONOUNS[they];
+    return { slots: { who: text, whom: name(ref, e), he, him, his, self }, form: they === 'i' ? 2 : they === 'you' || many ? 1 : 0 };
   };
 
   const goal: Words['goal'] = (g, e, would = false) => {
-    const [who, what] = [kind(g.who), kind(g.what)];
+    // "Eel Weir holds Eel Weir" is how the rules say that it stands.
+    const [who, what] = [kind(g.who), g.what === g.who ? 'itself' : kind(g.what)];
     const { slots, form } = subject(g.who, e);
     const second = g.what ? subject(g.what, e) : null;
     const n = g.n ?? 0;

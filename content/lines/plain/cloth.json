@@ -92,5 +92,12 @@
   {"key":"end.visit.unpicked","text":"My fingers are too cold for this.","when":{},"slots":[]},
   {"key":"end.visit.unpicked","text":"The end of it must be here somewhere. No. Yes, here.","when":{},"slots":[]},
   {"key":"end.visit.unpicked","text":"No, not the knife, I want it in one length.","when":{},"slots":[]},
-  {"key":"end.visit.unpicked","text":"Oh, that wasn't part of it. Can somebody put that back?","when":{},"slots":[]}
+  {"key":"end.visit.unpicked","text":"Oh, that wasn't part of it. Can somebody put that back?","when":{},"slots":[]},
+  {"key":"margin.whose","text":"That's {who}'s.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"{who}'s. I drew it from the real one.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"I'm not saying anything. It's {who}'s, that's all.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"{who} has one like that. Nobody else does.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"It's {who}'s. They said so in the kitchen, and I only sew it.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"Don't you know it? {who} never goes anywhere without it.","when":{},"slots":["who"]},
+  {"key":"margin.whose","text":"{who}'s. It came out a bit crooked.","when":{},"slots":["who"]}
 ]
