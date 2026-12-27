@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client';
 import { palette } from '@holds/cloth';
 import type { Mind } from '../stage.ts';
 import { Lab } from './lab.tsx';
+import '@fontsource/vollkorn/latin-400.css';
+import '@fontsource/vollkorn/latin-400-italic.css';
+import '@fontsource/vollkorn/latin-600.css';
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-700.css';
 import './lab.css';
 
 /** `note` stands above everything, if what answers is not the mind of the game. */

@@ -1,6 +1,6 @@
 /**
- * Proves `npm run land`: a throwaway repository with a main of its own, a GitHub that is one file, and a gate that always says yes, unless
- * a case wants something else. `npm run land:proof` prints a table in half a minute. Harbour runs it after every change of tools/land.mjs.
+ * Proves `npm run land` and `npm run undo`: a throwaway repository with a main of its own, a GitHub that is one file, and a gate that always says yes, unless
+ * a case wants something else. `npm run land:proof` prints a table in half a minute. Harbour runs it after every change of tools/land.mjs or tools/undo.mjs.
  *
  *   --only=<word>   only the cases whose name holds this word
  *   --keep          leave the copies where they are
@@ -92,6 +92,11 @@ const land = (name, more = {}, args = ['41', '--go']) => {
   const r = run('node', ['tools/land.mjs', ...args], { cwd: place(name), env: { ...env, ...more } });
   return { code: r.code, out: (r.out + r.err).trim() };
 };
+const undo = (what, go, more = {}) => {
+  const r = run('node', ['tools/undo.mjs', what, '--why=It was bad.', `--in=${place('undo')}`, ...(go ? [go] : [])], { cwd: place('first'), env: { ...env, ...more } });
+  return { code: r.code, out: (r.out + r.err).trim() };
+};
+const readable = (name, file) => existsSync(path.join(place(name), file));
 const onMain = (file) => run('git', ['show', `main:${file}`], { cwd: place('origin.git') }).out;
 const last = (format) => run('git', ['log', '-1', `--format=${format}`, 'main'], { cwd: place('origin.git') }).out.trim();
 const A = 'packages/cloth/src/a.ts', NEW = 'packages/cloth/src/new.ts';
@@ -199,6 +204,35 @@ const CASES = [
     const other = `cd ${place('first')} && git fetch -q && git reset -q --hard origin/main && git -c commit.gpgsign=false merge -q --no-ff -m '[cloth] A change (#41)' origin/${n} && git push -q origin main`;
     const r = land(n, { DURING: other });
     return r.code === 1 && /already/.test(r.out) && last('%s') === '[cloth] A change (#41)' || r.out;
+  }],
+  ['undoes a merge', () => {
+    const n = open({ 'docs/bad.md': 'x\n' });
+    if (land(n).code !== 0) return 'did not land';
+    moved();
+    const tried = undo('41'), there = onMain('docs/bad.md'), r = undo('41', '--go');
+    if (tried.code !== 0 || there === '' || r.code !== 0 || onMain('docs/bad.md') !== '' || onMain(`docs/other${made}.md`) === '') return `${tried.out}\n${r.out}`;
+    if (last('%s') !== 'Revert "[cloth] A change (#41)"' || !/It was bad/.test(last('%b'))) return last('%B');
+    // The author brings it back as the message says, and lands it again.
+    const back = r.out.match(/git revert --no-edit ([0-9a-f]+)/)?.[1];
+    git(n, 'fetch', '--quiet');
+    git(n, 'merge', '--quiet', '--no-edit', 'origin/main');
+    git(n, 'revert', '--no-edit', back);
+    const twice = undo('41', '--go');
+    return readable(n, 'docs/bad.md') && twice.code === 1 && /undone already/.test(twice.out) || twice.out;
+  }],
+  ['undoes nothing that others stand on', () => {
+    const n = open({ [A]: 'export const a = 70;\nexport const b = 2;\nexport const c = 3;\n' });
+    land(n);
+    const commit = run('git', ['rev-parse', 'main'], { cwd: place('origin.git') }).out.trim();
+    moved({ [A]: 'export const a = 80;\nexport const b = 2;\nexport const c = 3;\n' });
+    const r = undo(commit.slice(0, 9), '--go');
+    return r.code === 1 && /later work stands on it/.test(r.out) && r.out.includes(A) || r.out;
+  }],
+  ['undoes nothing if the gate says no', () => {
+    const n = open({ 'docs/still.md': 'x\n' });
+    land(n);
+    const commit = run('git', ['rev-parse', 'main'], { cwd: place('origin.git') }).out.trim(), r = undo(commit, '--go', { GATE: '1' });
+    return r.code === 1 && onMain('docs/still.md') !== '' || r.out;
   }],
   ['words it does not know', () => {
     const n = open({ 'docs/words.md': 'x\n' });
