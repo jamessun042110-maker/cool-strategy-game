@@ -67,6 +67,11 @@ it('waits while the page sews', '', ({ play }) => {
   expect(play('click', 'sew for')).toContain('It is sewn.');
 });
 
+it('waits for a page that has drawn nothing yet', 'late.html', ({ play }) => {
+  expect(play('open')).toContain('Settled.');
+  expect(play('read')).toContain('New reign');
+});
+
 it('types, chooses, ticks, and walks by keyboard', '', ({ play, number }) => {
   play('open');
   play('click', 'Your note');

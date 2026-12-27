@@ -1,25 +1,15 @@
 import { expect, it } from 'vitest';
 import type { Fact, FactId, FactKind, PowerId } from '@holds/contracts';
 import type { C } from '../../src/half.ts';
-import { rated, threats, type Threat } from '../../src/league/threat.ts';
-import type { Half } from '../../src/half.ts';
-import { league } from '../../src/league/index.ts';
-import { DAY, withRulers } from '../play.ts';
-import { country, headOf, turns } from './country.ts';
-import { court } from './court.ts';
-import { Country, mindful } from './play.ts';
+import { leagues, shareOf } from '../../src/league/pacts.ts';
+import { menOf, rated, threats, type Threat } from '../../src/league/threat.ts';
+import { DAY } from '../play.ts';
+import { headOf, turns } from './country.ts';
+import { Country } from './play.ts';
 
-const GREY: PowerId = 'w:grey-stairs', WELL: PowerId = 'w:white-well', HOLLOW: PowerId = 'w:hollow-way', OXWAIT: PowerId = 'w:oxwait', well = headOf('white-well'), hollow = headOf('hollow-way');
+const GREY: PowerId = 'w:grey-stairs', WELL: PowerId = 'w:white-well', HOLLOW: PowerId = 'w:hollow-way', OXWAIT: PowerId = 'w:oxwait', well = headOf('white-well'), hollow = headOf('hollow-way'), sarn = headOf('sarn-ford');
 
-/** Asks what a ruler fears on the day when the due comes, inside the rules, as the ruler's own turn would. */
-function fears(w: Country, who: PowerId): Threat[] {
-  let found: Threat[] = [];
-  const spy: Half = { due: (d, c) => { if (d.what === 'test.fear') found = rated(c, c.mine.powers[who]!, c.view(c.mine.powers[who]!.head!)); return { mine: c.mine, facts: [], dues: [], acts: [] }; } };
-  const k = withRulers({ instead: { land: country, court, mind: mindful(() => null) } }, { plan: spy, league });
-  const again = Object.assign(Object.create(Country.prototype) as Country, { k, s: w.s });
-  again.soon({ at: w.now + 1, to: 'rivals', what: 'test.fear', data: null }).until(w.now + 2);
-  return found;
-}
+const fears = (w: Country, who: PowerId): Threat[] => w.inside((c) => rated(c, c.mine.powers[who]!, c.view(c.mine.powers[who]!.head!)));
 const size = (list: Threat[], of: PowerId): Threat => list.find((t) => t.of === of)!;
 /** Something that happened, known to these people. */
 function happened<K extends FactKind>(w: Country, kind: K, more: Partial<Fact>, ...know: Fact['seenBy']): FactId {
@@ -43,17 +33,43 @@ it('a ruler who unseats others and breaks words is, and the reasons are facts th
   const ferry = fears(w, 'w:low-ferry'), of = size(ferry, OXWAIT);
   expect(of.parts).toEqual([3, 2, 1, 0]);
   expect(of.rests).toContain(lie);
-  expect(of.rests.map((id) => w.fact(id).kind)).toContain('place.joined');
+  expect(of.rests.map((id) => w.fact(id).kind)).toContain('place.left');
   // Far away nobody has heard of the lie, and their men are no danger there.
   expect(size(fears(w, WELL), OXWAIT).parts[2]).toBe(0);
 });
 
-it('a false report makes a false enemy', () => {
-  const w = new Country(), before = size(fears(w, WELL), GREY).size;
-  // The deed never happened as they were told. They have it from somebody, so they count it.
-  happened(w, 'vow.broken', { by: headOf('grey-stairs'), data: { vow: 'v:2' } }, well);
-  expect(size(fears(w, WELL), GREY).size).toBeGreaterThan(before);
-  expect(size(fears(w, HOLLOW), GREY).parts[2]).toBe(0);
+it('a false report makes a false enemy, and the one who did it is not suspected', () => {
+  const w = new Country();
+  w.soon(turns(w.now + DAY, 'l:ash-hill', OXWAIT)).days(1);
+  const lost = w.made('place.left')[0]!;
+  lost.seenBy = [];
+  w.s.slices.court.heard[well] = [{ fact: lost.id, as: { from: WELL, to: GREY }, from: null, at: w.now, how: 'told' }];
+  const list = fears(w, WELL);
+  expect(size(list, GREY).parts[1]).toBe(1);
+  expect(size(list, GREY).rests).toEqual([lost.id]);
+  expect(size(list, OXWAIT).parts[1]).toBe(0);
+  // Whoever has heard nothing suspects nobody.
+  expect(size(fears(w, HOLLOW), GREY).parts[1]).toBe(0);
+});
+
+it('whoever drove out a ruler is remembered for it, whoever has the place today, and nobody is feared for taking what they were promised', () => {
+  const w = new Country();
+  w.soon(turns(w.now + DAY, 'l:hollow-way', OXWAIT)).days(2);
+  expect(size(fears(w, 'w:low-ferry'), 'w:cold-kitchen').parts[1]).toBe(0);
+  const given = new Country((who) => (who === sarn ? 'usual' : 'refuses')).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), share = shareOf(leagues(given)[0]!.members[0]!)!;
+  given.soon(turns(given.now + 1, share, WELL)).days(1).soon(turns(given.now + 1, share, 'w:sarn-ford')).days(1);
+  expect(size(fears(given, WELL), 'w:sarn-ford')).toMatchObject({ rests: [] });
+});
+
+it('a muster adds nobody, and a league is no danger to those who sit in it', () => {
+  const w = new Country((who) => (who === sarn || who === headOf('oxwait') ? 'usual' : 'refuses')), men = (of: PowerId): number => w.inside((c) => menOf(c, of, c.view(well), () => true)), before = men('w:sarn-ford');
+  w.s.slices.war.bands['b:test'] = { id: 'b:test', of: 'w:sarn-ford', captain: 'p:holder-last-light', from: 'l:last-light', men: 80, mounted: false, at: 'l:last-light', homeBy: null, food: 0, unpaid: 0 };
+  expect(men('w:sarn-ford')).toBe(before);
+  delete w.s.slices.war.bands['b:test'];
+  w.calls(WELL, GREY).days(30);
+  expect(w.rows('league.made')[0]!.f.who).toHaveLength(2);
+  expect(size(fears(w, 'w:sarn-ford'), OXWAIT).parts[3]).toBe(0);
+  expect(size(fears(w, GREY), OXWAIT).parts[3]).toBe(2);
 });
 
 it('a threat begins at eight, and is counted twice where they listen most', () => {
