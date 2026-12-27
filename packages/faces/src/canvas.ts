@@ -16,6 +16,10 @@ export interface How {
   still: boolean;
   /** Nobody has met them yet: a dark shape. */
   unknown?: boolean;
+  /** Nobody blinks or nods while it is set, and it costs nothing to change. For everybody but the one who speaks. */
+  quiet?: boolean;
+  /** Called when this picture is on the canvas, at once if it is there already. */
+  done?: () => void;
 }
 export interface FaceCanvas {
   /** Null is an empty stool. The old picture stays until the new one is sewn. */
@@ -54,15 +58,15 @@ function later(key: string, make: () => Sheet, done: (s: Sheet) => void, soon: b
 function sewn(face: Face | null, o: Portrait, ratio: number, unknown: boolean): Sheet {
   const s = new OffscreenCanvas(Math.max(1, Math.round(o.w * ratio)), Math.max(1, Math.round(o.h * ratio))), g = s.getContext('2d')!;
   g.scale(ratio, ratio);
-  const work = face ? portrait(face, o) : stool(o.w, o.h);
-  for (const f of work.felt) felt(g, f.outline, unknown ? work.shape : f.colour);
-  if (!unknown) draw(g, work.stitches);
+  const work = face ? portrait(face, unknown ? { ...o, dark: true } : o) : stool(o.w, o.h);
+  for (const f of work.felt) felt(g, f.outline, f.colour);
+  draw(g, work.stitches);
   return s;
 }
 
 export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
   const g = canvas.getContext('2d')!;
-  let now = '', timer = 0, beat = 0, open = true, wanted: (() => void) | null = null;
+  let now = '', timer = 0, beat = 0, open = true, quiet = false, wanted: (() => void) | null = null, done: (() => void) | undefined;
   const put = (s: Sheet): void => {
     if (canvas.width !== s.width || canvas.height !== s.height) { canvas.width = s.width; canvas.height = s.height; } else g.clearRect(0, 0, s.width, s.height);
     g.drawImage(s, 0, 0);
@@ -73,7 +77,9 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
     show(face, how) {
       const ratio = globalThis.devicePixelRatio || 1, { w, h, venue, still, unknown = false } = how, look = how.look === null ? null : Math.round(how.look * 20) / 20;
       const { bearing: b, ...who } = face ?? { bearing: null }, key = JSON.stringify([who, b && [b.pose, b.tired, b.hands, b.habit], w, h, venue, look, ratio, unknown]);
-      if (key === now) return;
+      quiet = how.quiet ?? false;
+      done = how.done;
+      if (key === now) { if (!wanted) done?.(); return; }
       now = key;
       rest();
       const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => sewn(face, { w, h, venue, look, ...more }, ratio, unknown)];
@@ -85,12 +91,12 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
           if (!current()) return;
           const roll = chance(face.seed, mine);
           const turn = (down: boolean): void => {
-            timer = setTimeout(() => { if (!current()) return; put(down ? t : s); turn(!down); }, nods ? 165 : down ? 3000 + 4000 * roll() : 110) as unknown as number;
+            timer = setTimeout(() => { if (!current()) return; if (down && quiet) { turn(true); return; } put(down ? t : s); turn(!down); }, nods ? 165 : down ? 3000 + 4000 * roll() : 110) as unknown as number;
           };
           turn(true);
         }, false);
       };
-      const arrive = (s: Sheet): void => { if (!current() || !wanted) return; wanted = null; put(s); alive(s); };
+      const arrive = (s: Sheet): void => { if (!current() || !wanted) return; wanted = null; put(s); alive(s); done?.(); };
       wanted = () => arrive(sheet(first, make));
       const old = kept.get(first);
       if (old) arrive(sheet(first, () => old)); else later(first, () => kept.get(first) ?? make(), arrive, true);
