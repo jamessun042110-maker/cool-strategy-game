@@ -18,6 +18,8 @@ export interface Reach {
   /** Counted from the eyes instead of from the table. */
   face?: boolean;
   elbow?: P3;
+  /** The hand is out of sight behind the other arm. */
+  tucked?: boolean;
 }
 export interface Hands {
   /** Null: the arm hangs, and the hand is under the table. */
@@ -51,10 +53,10 @@ const IDLE: readonly Hands[] = [
   { ...folded, sits: { tilt: 2, roll: -2 } },
   { ...both(lying(56, { to: [-0.66, 0.16, 0.74], z: 92, spread: 0.45 })), things: [], sits: { down: 4, pitch: 2 } },
   { ...lap, sits: { body: 16, roll: -4, tilt: -3 } },
-  // Chin on the knuckles.
-  { lead: { x: 13, up: 113, z: 60, face: true, to: [-0.86, -0.3, 0.42], back: [0.1, 0.62, 0.78], curl: [0.4, 0.62, 0.66, 0.7, 0.74], spread: 0, elbow: [58, 4, 78] }, other: lying(10, { up: 11, z: 100, curl: LOOSE, to: [-0.97, 0.05, 0.22] }), things: [], sits: { roll: 7, tilt: 6, down: 8, across: 6 } },
+  // Chin on the back of one hand.
+  { lead: { x: 10, up: 110, z: 56, face: true, to: [-0.95, -0.08, 0.3], back: [0.05, -0.86, 0.5], curl: [0.5, 0.5, 0.54, 0.58, 0.62], spread: 0, elbow: [62, 4, 78] }, other: lying(10, { up: 11, z: 100, curl: LOOSE, to: [-0.97, 0.05, 0.22] }), things: [], sits: { roll: 7, tilt: 6, down: 8, across: 6 } },
   // Arms folded.
-  { lead: held(-44, 66, { to: [-0.95, 0.12, -0.28], back: [-0.2, 0.1, 0.97], curl: LOOSE, spread: 0.1, z: 74, elbow: [104, 46, 46] }), other: held(-22, 50, { to: [-0.95, -0.1, -0.2], back: [0, 0.1, 1], curl: LOOSE, spread: 0.1, z: 54, elbow: [104, 38, 24] }), things: [], sits: { tilt: -3, pitch: -3, down: -2 } },
+  { lead: held(-58, 62, { to: [-0.95, 0.02, -0.3], back: [-0.2, -0.1, 0.97], curl: [0.55, 0.34, 0.4, 0.44, 0.5], spread: 0.1, z: 66, elbow: [104, 46, 46] }), other: held(-76, 46, { to: [-0.95, -0.1, -0.2], back: [0, 0.1, 1], z: 30, elbow: [104, 36, 24], tucked: true }), things: [], sits: { tilt: -3, pitch: -3, down: -2 } },
   // Forearms crossed on the table.
   { lead: lying(-26, { up: 27, z: 108, to: [-0.95, 0.24, 0.2], curl: LOOSE }), other: lying(-18, { up: 11, z: 94, to: [-0.96, 0.05, 0.26], curl: LOOSE }), things: [], sits: { down: 8, tilt: 3 } },
   // Elbows on the table and one hand in the other.
@@ -64,7 +66,7 @@ const IDLE: readonly Hands[] = [
   // A cup within reach.
   { lead: held(46, 26, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: null, things: [{ what: 'cup', x: 32, up: 5, z: 112 }], sits: { body: 12, tilt: 3, roll: 3 } },
   // One hand holds the other arm.
-  { lead: held(-58, 58, { to: [-0.72, -0.42, -0.55], back: [-0.5, 0.1, 0.86], curl: LOOSE, spread: 0.15, z: 78, elbow: [92, 18, 74] }), other: null, things: [], sits: { tilt: -5, roll: 3, body: 8 } },
+  { lead: held(-66, 52, { to: [-0.93, -0.12, -0.34], back: [-0.18, -0.12, 0.97], curl: [0.3, 0.34, 0.4, 0.44, 0.5], spread: 0.1, z: 52, elbow: [96, 14, 62] }), other: lying(34, { up: 12, z: 92, curl: LOOSE }), things: [], sits: { tilt: -5, roll: 3, body: 8 } },
 ];
 
 /** Which way belongs to which head. People at one table have different heads, so never more than two of them hold their hands alike. */
@@ -96,7 +98,7 @@ const REST: Record<NonNullable<Bearing['habit']>, readonly Hands[]> = {
   'feet-up': [
     { lead: held(24, 62, { to: [-0.6, -0.45, 0.65], back: [0.5, 0.75, 0.2], curl: HOLD }), other: null, things: [{ what: 'bird', x: 8, up: 86, z: 124 }] },
     { lead: held(30, 60, { to: [-0.62, -0.62, 0.45], back: [0.45, 0.6, 0.45], curl: PINCH, spread: 0.1 }), other: lying(40, { curl: LIMP }), things: [{ what: 'stone', x: 0, up: 90, z: 124 }] },
-    { lead: held(40, 44, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 26, up: 60, z: 122 }] },
+    { lead: held(40, 44, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 26, up: 94, z: 122 }] },
   ],
   'sleeves-up': [
     { ...both(lying(38, { curl: LOOSE, up: 13 })), things: [] },
@@ -106,7 +108,7 @@ const REST: Record<NonNullable<Bearing['habit']>, readonly Hands[]> = {
   ],
   'cup-in-hands': [
     { ...both(held(25, 32, { to: [-0.62, -0.28, 0.72], back: [0.9, 0, 0.42], curl: HOLD, spread: 0.1, z: 100 })), things: [{ what: 'cup', x: 0, up: 12, z: 112 }] },
-    { ...both(held(25, 74, { to: [-0.62, -0.3, 0.72], back: [0.9, 0.1, 0.42], curl: HOLD, spread: 0.1, z: 100, elbow: [84, 8, 64] })), things: [{ what: 'cup', x: 0, up: 54, z: 112 }], sits: { down: 5 } },
+    { ...both(held(25, 62, { to: [-0.62, -0.3, 0.72], back: [0.9, 0.1, 0.42], curl: HOLD, spread: 0.1, z: 100, elbow: [84, 8, 64] })), things: [{ what: 'cup', x: 0, up: 42, z: 112 }], sits: { down: 5 } },
     { lead: held(26, 30, { to: [-0.6, -0.12, 0.78], back: [0.82, -0.25, 0.5], curl: HOLD, spread: 0 }), other: lying(26, { up: 12, z: 92, curl: LOOSE }), things: [{ what: 'cup', x: 10, up: 10, z: 114 }] },
   ],
 };
@@ -146,7 +148,7 @@ const GESTURES: Record<string, readonly Hands[]> = {
     { lead: held(30, 60, { to: [-0.62, -0.62, 0.45], back: [0.45, 0.6, 0.45], curl: PINCH, spread: 0.1 }), other: lying(50), things: [{ what: 'stone', x: 0, up: 90, z: 124 }] },
     { lead: held(38, 42, { to: [-0.62, -0.1, 0.78], back: [0.8, -0.4, 0.45], curl: HOLD, spread: 0.1 }), other: held(34, 28, { to: [-0.8, -0.1, 0.58], back: [0.25, 0.85, 0.4], curl: LOOSE }), things: [{ what: 'cup', x: 6, up: 46, z: 116, lean: [0.55, 0.62, 0.56] }] },
     { lead: held(28, 48, { to: [-0.8, -0.32, 0.5], back: [0.4, 0.75, 0.5], curl: PINCH }), other: held(30, 44, { to: [-0.8, -0.2, 0.55], back: [0.5, 0.5, 0.7], curl: PINCH }), things: [{ what: 'tally', x: 0, up: 62, z: 120, lean: [0.93, -0.3, 0.2] }] },
-    { lead: held(42, 40, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 28, up: 56, z: 122 }] },
+    { lead: held(42, 40, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 28, up: 90, z: 122 }] },
   ],
   // Goes still, and the eyes find the window.
   T: [

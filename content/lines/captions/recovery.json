@@ -1,4 +1,5 @@
 [
+  {"key":"caption.recovery.plain","text":"{a} IS WELL AGAIN.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"THE STRAW FROM THE BED WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.recovery.flat","text":"{a} ATE AN ONION STANDING UP.","when":{},"slots":["a"]},
   {"key":"caption.recovery.flat","text":"{a}'S BOOTS HAD ALREADY BEEN LENT OUT.","when":{},"slots":["a"]},
@@ -11,5 +12,8 @@
   {"key":"caption.recovery.fond.harvest","text":"{a} TIED SHEAVES SITTING DOWN.","when":{},"slots":["a"]},
   {"key":"caption.recovery.sour","text":"{a} FOUND FAULT WITH THE SOUP.","when":{},"slots":["a"]},
   {"key":"caption.recovery.sour","text":"NOBODY WAS THANKED FOR THE NIGHTS.","when":{},"slots":[]},
-  {"key":"caption.recovery.sour.you","text":"WHAT HAD BEEN SETTLED HAD TO BE SETTLED AGAIN.","when":{},"slots":[]}
+  {"key":"caption.recovery.sour.you","text":"WHAT HAD BEEN SETTLED HAD TO BE SETTLED AGAIN.","when":{},"slots":[]},
+  {"key":"caption.recovery.flat","text":"{a} ATE THREE BOWLS AND ASKED FOR SALT.","when":{},"slots":["a"]},
+  {"key":"caption.recovery.flat","text":"{a} WENT TO LOOK AT THE BEANS FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.recovery.flat","text":"{a}'S BOOTS HAD DRIED HARD BY THEN.","when":{},"slots":["a"]}
 ]

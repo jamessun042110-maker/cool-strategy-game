@@ -147,9 +147,32 @@ describe('somebody goes', () => {
     expect(does(h)).toEqual([]);
     expect(h.wake).toBeNull();
   });
-  it('whoever brings the news comes in first', () => {
-    const rider: Face = { ...supper.table[0]!, id: 'p:rider' }, h = then(v, { ...without(v, who), door: [{ who: rider, since: v.now }] }), at = Object.fromEntries(h.things.map((s) => [s.make.does, s.at]));
+  it('the shears come after the words: not while the news is told, and the part goes with them and not before', () => {
+    const l = listener(), rider: Face = { ...supper.table[0]!, id: 'p:rider' }, after = without(v, who), part = supper.table.findIndex((f) => f?.id === who);
+    const told: View = { ...after, door: [{ who: rider, since: v.now }], scene: { kind: 'meeting', venue: 'hall', who: [rider.id], leaving: false, said: [] } };
+    const line: View = { ...after, woken: { by: supper.table[0]!.id, came: v.now, news: { who: null, text: '', key: 'tell.person.died', fact: null } } };
+    for (const words of [told, line]) {
+      const l = listener();
+      l.next(v, false, 0);
+      const h = l.next(words, false, 9);
+      expect(does(h)).not.toContain('cut');
+      expect(h.wake).toBeNull();
+      expect(h.mood.seats[part]).toBe(who);
+      const put = l.next(after, false, 40);
+      expect(does(put)).toEqual(['cut']);
+      expect(put.wake).toBe('going');
+      expect(put.mood.seats[part]).toBeNull();
+      expect(does(l.next(after, false, 50))).toEqual([]);
+    }
+    // And if somebody else comes in just then, they are in the room before it is heard.
+    l.next(v, false, 0);
+    const both = l.next({ ...after, door: [{ who: rider, since: v.now }] }, false, 9), at = Object.fromEntries(both.things.map((s) => [s.make.does, s.at]));
     expect(at.cut).toBeGreaterThan(at.arrival! + 1.2);
+  });
+  it('after a battle every death is heard, one after the other', () => {
+    const three = supper.table.flatMap((f) => f?.id ?? []).slice(0, 3), h = then(v, without(v, ...three));
+    expect(does(h)).toEqual(['cut', 'cut', 'cut']);
+    expect(h.things[2]!.at - h.things[1]!.at).toBeGreaterThan(1);
   });
   it('a year later, and once, their notes come back', () => {
     const l = listener(), after = without(v, who);
@@ -200,6 +223,36 @@ describe('thread', () => {
       expect(h.things).toHaveLength(3);
       for (const s of h.things) expect(s.make).toMatchObject({ does: 'stitch', tight: proven });
     }
+  });
+  it('a picture on the hem is sewn in three slow stitches, once, and one that came while days flew by is heard when they stop', () => {
+    const l = listener(), one = { ...v.hem[0]!, at: v.now, loose: true }, more: View = { ...v, hem: [...v.hem, one] };
+    l.next(v, false, 0);
+    expect(does(l.next(more, true, 9))).toEqual([]);
+    const h = l.next({ ...more, now: v.now + 1440 }, false, 19);
+    expect(does(h)).toEqual(['stitch', 'stitch', 'stitch']);
+    expect(h.things[0]!.make).toMatchObject({ tight: false });
+    expect(h.things[2]!.at - h.things[0]!.at).toBeGreaterThan(1.5);
+    expect(does(l.next({ ...more, now: v.now + 2880 }, false, 29))).toEqual([]);
+  });
+  it('a reign that is opened again in the middle of a talk has nothing to sew when the talk is over', () => {
+    const l = listener();
+    l.next({ ...v, scene: { kind: 'meeting', venue: 'hall', who: [], leaving: false, said: [] } }, false, 0);
+    expect(does(l.next(v, false, 9))).toEqual([]);
+  });
+  it('in the thirty years after, the needle goes on, and towns that leave day after day are never a rattle', () => {
+    if (theyCome.scene.kind !== 'end') throw new Error('no end');
+    const l = listener(), scene = { ...theyCome.scene, stage: 'years-after' as const, who: [], did: [] }, begins: number[] = [];
+    let stitches = 0;
+    l.next(theyCome, false, 0);
+    for (let i = 0; i < 120; i++) {
+      const at = 1 + i * 0.166, places = theyCome.places.map((p, k) => (k === i % theyCome.places.length ? { ...p, whose: { ...p.whose, value: `w:${i}` as never, asOf: theyCome.now + i } } : p));
+      const h = l.next({ ...theyCome, scene, now: theyCome.now + i * 129600, places, hem: i < 60 ? theyCome.hem : [...theyCome.hem, { ...theyCome.hem[0]!, at: theyCome.now + 1, loose: false }] }, true, at);
+      begins.push(...h.things.filter((s) => s.make.does === 'unpick').map((s) => at + s.at));
+      stitches += h.things.filter((s) => s.make.does === 'stitch').length;
+    }
+    expect(stitches).toBe(3);
+    expect(begins.length).toBeGreaterThan(10);
+    begins.forEach((b, i) => { if (i > 0) expect(b - begins[i - 1]!).toBeGreaterThan(0.29); });
   });
   it('does not rattle while days fly by', () => {
     const l = listener();

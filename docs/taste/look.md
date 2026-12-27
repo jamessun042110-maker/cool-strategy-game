@@ -50,6 +50,14 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 | arrowhead | a plain filled leaf with a short tang, never upright and alone in a patch |
 | split ring | a gap of a full quarter |
 
+## The field
+
+- **What you see from where you stand is sewn. What you cannot see is an outline in basting,** in the stance you last heard of. It is the same speech as on the map, where a town somebody only claims is loose.
+- **You stand there yourself,** in yellow, from behind, among the people who are with you. Large and near are yours, small and facing you theirs, and empty cloth lies between.
+- **Stance is only how they stand:** straight, leaning, crowded round the standard, some looking home, running. No bar, no number, no frame, no arrow.
+- Above the cloth sits nobody but whoever is beside you. The strip below counts breaths and not days.
+- Whoever has gone is pulled out in the breath in which you see it, and the holes stay.
+
 ## The hem
 
 - **A scrap is darker than the figures on it,** and bone on it reaches 4.5 to 1. Scraps are 84 to 124 px wide, 104 on average (66 to 94 in a small window), and neighbours differ in width, height and colour.
@@ -66,24 +74,29 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 
 - **One thread for the whole page, and a gentler one for skin.** Clothes, hair and hands are sewn with the thread of the map, in three or four flat tones with hard edges, each with its own direction. Shaded like balls they belong to another picture, said nine strangers of twelve. In a face the thread is finer and no dark gap shows between the stitches, or one sees the stitches before the person.
 - **People at a table overlap.** Nobody is cut off by a straight line, shoulders are as wide as shoulders are, and two or three people sit close together.
+- **A head is no larger than a head.** Lifelike faces on narrow shoulders are puppets, said eighteen judges of eighteen. In a coat the shoulders are at least twice as wide as the head, and a hand reaches from chin to hairline and no farther.
 - **Hands do something.** At one table two people at most hold them alike, and one or two have none on the table.
 - **The outline carries it.** Head, hair as a mass, shoulders (52, 62 or 74 px wide), what is on the head, beard, skin. Two people at one table differ in at least three of the six.
 - **Head and eyes go the same way,** and the head turns more the nearer the other person sits. Faces draws 60 degrees with the shoulders to a neighbour and 33 to anybody farther off, and strangers told near from far 16 times in 17. A pupil moves only because of a fact.
 - **In a row a head says left or right, and never who.** So at rest everybody looks at whoever speaks, or at you, and a glance is the one who does not. One at a time, two at most. Whom it is meant for, one bone stitch says when you point at the person, and only then.
 - **A hood is cloth and not hair:** a folded edge along the face, a line of shadow between edge and brow, a hanging fold at the neck, stitches that run round the face. At most two at a table.
 - **Dark skin:** nose, mouth and folds in a light thread. **Pale skin:** the white of the eye closed by a dark line.
-- **Clothes are quieter than faces.** Weld, madder, woad, walnut and what comes from dyeing one over the other, a step greyer than looks right alone.
+- **Clothes are quieter than faces, and come from the same dye pots as the map:** the red of the roofs, the blue of the river, the green of the fields, bone, walnut. Grey, tan and washed purple make a second picture of the people. Nobody wears a whole garment in the thread of a ruler.
+- **Whose post somebody holds is sewn into cuffs and collar:** your thread for a post from your hand, their lord's on a messenger. It says nothing about loyalty, and it goes on the day the post goes. Nobody says a word about it.
 - A child has a head of its own, not a smaller adult. An old person has folds from nose to mouth and still looks at you hard.
 - Good faces are never praised, and bad ones are remembered for years. Ask testers for names, not whether they like the portraits.
 
 ## The page
 
-- **People sit at a table.** Their lower edge touches the edge of the cloth or the wood, hands on it, all at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character, and equal heads in equal boxes with names underneath are a video call.
+- **People sit at a table.** A wooden edge lies between them and the cloth, hands lie over it and throw a shadow, and one light falls on both. One or two of the row lay a hand or a sleeve over the edge, so that nobody ends in a ruled line. Map and hem are one cloth, and the hem ends where its pictures end. The door is at the height of the faces, with a bit of wall round it, and the candle stands on wood. All sit at one scale. Whoever speaks leans in and is a fifth larger, never three times. A row of heads under a portrait is a menu for choosing a character, and equal heads in equal boxes with names underneath are a video call.
 - **The page is one picture, and it grows with the window.** Half of all players have 1920 by 1080 and a fifth 2560 by 1440 ([Steam's survey](https://store.steampowered.com/hwsurvey)). From 1440 by 900 upwards everything grows by one number, up to three times its size, and nothing stands small in a corner of a dark screen. Look at every screen at 1280 by 720, 1440 by 900 with a device ratio of 1.5, and 1920 by 1080.
 - **The first night is not empty.** With three places known the camera stands near. Six empty stools and a bare cloth look like a page that is still loading.
 - **The light says who matters.** It is the only soft thing here: warm on the table, strongest on whoever speaks, nearly gone at the ends.
 - **The flame stands still while nothing passes.** It leans and burns only while time does. A candle that burns while one is still looking says *hurry*, and nobody has to.
-- **A note never lies on what it is about,** nor on a town, a river, a name or a thread. A person's sentence never ends in three dots.
+- **A talk is one page, before others or alone:** the face large, the words beside it, and what one can answer right under the words. The only difference is who stands behind each side. The birch leaf is for what is really read: letters, lists, a sentence one builds.
+- **An order comes back in two hands.** Your words stand whole, upright, in ink, so that nobody has to guess what you said. The words of whoever filled your gaps stand among them in italics, in the dye of their clothes, with a closed line of stem stitch below, and they read on in your sentence. What was done otherwise is sewn through and can still be read. What somebody has *not told you* is no gap in your sentence: it stands below in a line of its own, dashed in their dye, with what is missing under it ("What he did then, he has not told you"), and pressing it asks. A gap you left and nobody has reported on yet stays in the sentence, in grey. In the corner stands the day on which it was said. The sheet lies open under what they say.
+- **A dash means not known, everywhere:** a town somebody only claims, men you cannot see, a part nobody has told you about. Nothing else on the page is dashed for beauty.
+- **A note never lies on what it is about,** nor on a town, a river, a name or a thread. Its title is bone thread on bare cloth, without a box. Where no bare cloth is free, only the needle stands. A person's sentence never ends in three dots.
 - **Things on a table, and no app.** Any one of these is a no: a box round something that is no object, round corners, shadow or blur, labels in spaced capitals, filled buttons or two buttons of one size side by side, equal gaps everywhere, the same edge on every sheet, a control that shows its state by colour alone.
 - **The leaf is a picture before it is a text.** More birch than ink. You can see at a glance where it stops. Reading text is 18 px at least and 20 from 1440 px upwards, 40 to 65 characters to a line, and whatever is longer than 40 words is read on birch.
 - **Nothing that is a sentence stands under 16 px.** On dark cloth Alegreya Sans is medium.

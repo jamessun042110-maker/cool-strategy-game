@@ -80,7 +80,7 @@ describe('every layer shows', () => {
         return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((q) => {
           w.now += 60 * DAY;
           const act = w.does('order', [ANN], { say: told }, 'order.given').act!;
-          return JSON.stringify(fill(w.kit, ANN, told, w.s, { by: ANN, about: act, does: (['own-way', 'usual', 'as-you-would'] as const)[q % 3]!, asksFor: null, hides: null, because: [{ kind: 'habit', weight: 0, fn: null, line: 'because.habit', fact: null }] }).does[0]!.say);
+          return JSON.stringify(fill(w.kit, ANN, told, w.s, { by: ANN, about: act, does: (['own-way', 'usual', 'as-you-would'] as const)[q % 3]!, asksFor: null, hides: null, because: [{ kind: 'habit', weight: 0, fn: null, line: 'because.habit', fact: null }] }).does.find((x) => x.verb === 'go')!.say);
         });
       };
       const a = run(code), b = run(swap(code, 'third', i));
@@ -112,8 +112,9 @@ describe('every layer shows', () => {
 
 describe('a person, and not a rule', () => {
   it('the code changes 15 answers, and no rule guesses 60', () => {
-    let n = 0, other = 0, right = 0;
-    const rule = new Map<string, Record<string, number>>();
+    // The rule is learned on one half of the scenes and guesses the other half, so it cannot know a scene by heart.
+    let n = 0, other = 0, right = 0, asked = 0;
+    const rule = new Map<string, Record<string, number>>(), all: Record<string, number> = {}, rest: [string, string][] = [];
     for (let i = 0; i < 4000; i++) {
       const { w, x, code } = someone(i), a = anyAct(w, x, i, true), p = w.s.slices.court.people[x]!;
       if (!['order', 'ask', 'offer', 'call', 'appoint'].includes(a.verb)) continue;
@@ -122,13 +123,12 @@ describe('a person, and not a rule', () => {
       if (decide(w.kit, x, a, w.s).does !== does) other++;
       p.code = code;
       const job = Object.values(w.s.slices.court.posts).find((y) => y.who === x)?.job ?? '', key = `${a.verb} ${a.say?.aim} ${job}`, m = rule.get(key) ?? {};
-      m[does] = (m[does] ?? 0) + 1;
-      rule.set(key, m);
-      n++;
+      if (n++ % 2 === 0) { m[does] = (m[does] ?? 0) + 1; all[does] = (all[does] ?? 0) + 1; rule.set(key, m); } else rest.push([key, does]);
     }
-    for (const m of rule.values()) right += Math.max(...Object.values(m));
+    const top = (m: Record<string, number>): string => Object.entries(m).sort((a, b) => b[1] - a[1])[0]![0];
+    for (const [key, does] of rest) { asked++; if (top(rule.get(key) ?? all) === does) right++; }
     expect(percent(other, n)).toBeGreaterThanOrEqual(15);
-    expect(percent(right, n)).toBeLessThanOrEqual(60);
+    expect(percent(right, asked)).toBeLessThanOrEqual(60);
   });
   it('good deeds please and bad ones hurt, each only some people', () => {
     const out = { good: [0, 0, 0], bad: [0, 0, 0] };

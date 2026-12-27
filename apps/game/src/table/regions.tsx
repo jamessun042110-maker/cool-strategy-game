@@ -7,10 +7,11 @@ import { openLeaf, useDesk, usePage, useView } from '../game/store.ts';
 import { DAY, MEANWHILE, PICTURES, STRIP_DAYS, STRIP_DAYS_RUN, YEAR } from '../numbers.ts';
 import { dayOf, isNight, partOfDay } from '../game/time.ts';
 import { fullName, nameOf, pose, source } from '../say.ts';
-import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, lamp, moment, season, theDay, when } from '../words.ts';
+import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, goesHere, lamp, moment, season, theDay, when } from '../words.ts';
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
-import { Said } from './bits.tsx';
+import { Hands } from './Hands.tsx';
+import { Replies, Said } from './bits.tsx';
 import { grown } from '../style/grow.ts';
 import { besidePegs } from './layout.ts';
 
@@ -24,8 +25,6 @@ export function useLarge(): boolean {
 
 /** Whoever stands in the hall, on either side of you. */
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
-/** Nobody sits at the table any more: all of them have gone out into the yard, and the yard has the room. */
-export const allOut = (v: View): boolean => v.table.every((f) => !f || standing(v).includes(f.id));
 /** How far shoulders and elbows reach over into the next seat, on each side. */
 export const ELBOW = 28;
 export function Table() {
@@ -63,7 +62,9 @@ const LEFT = { morning: 1, midday: 0.75, afternoon: 0.5, evening: 0.25, night: 1
 const LEVEL = { morning: 4, midday: 3, afternoon: 2, evening: 1, night: 2, late: 1 } as const;
 export function Lamp({ after }: { after?: number }) {
   const v = useView();
-  const part = partOfDay(v.now), quiet = v.gear === 'run';
+  const here = partOfDay(v.now), quiet = v.gear === 'run';
+  // What a meeting takes is gone already when it begins, and the candle says so.
+  const part = goesHere(v) ? partOfDay(v.now + (v.can.find((f) => f.verb === 'wait' && !f.blocked)?.costs ?? 0)) : here;
   const spent = quiet ? v.can.find((f) => f.verb === 'see' && f.blocked)?.blocked : undefined;
   const free = !spent || v.can.some((f) => f.verb === 'see' && !f.blocked);
   const night = isNight(v.now);
@@ -102,14 +103,14 @@ const stood = new Set<string>();
 const lineKey = (l: Line) => `${l.at}|${l.who}|${l.text}`;
 export function Meanwhile({ fresh = false }: { fresh?: boolean }) {
   const v = useView();
-  const lines = v.meanwhile.filter((l) => !fresh || (!stood.has(lineKey(l)) && dayOf(l.at ?? v.now) === dayOf(v.now))).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+  const lines = [...v.meanwhile].reverse().filter((l) => !fresh || (!stood.has(lineKey(l)) && dayOf(l.at ?? v.now) === dayOf(v.now))).sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
   // Three lines if they are short, two if they are not, so that the cloth above them stays in sight.
   const shown = lines.slice(0, lines.slice(0, MEANWHILE).reduce((n, l) => n + l.text.length + 12, 0) > MEANWHILE * 72 ? MEANWHILE - 1 : MEANWHILE);
   useEffect(() => { if (!fresh) for (const l of v.meanwhile) stood.add(lineKey(l)); }, [v, fresh]);
   if (lines.length === 0) return null;
   return (
     <section className="meanwhile" aria-label={REGION.meanwhile}>
-      <div className="lines">{shown.map((l, i) => <Said key={`${l.at}${l.text}${i}`} v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />)}</div>
+      <div className="lines">{shown.map((l, i) => <div key={`${l.at}${l.text}${i}`}><Said v={v} line={l} day={dayOf(l.at ?? v.now) !== dayOf(v.now)} />{!fresh && <><Hands v={v} line={l} /><Replies v={v} line={l} /></>}</div>)}</div>
       {lines.length > (fresh ? shown.length : 1) && <button type="button" className="word" onClick={() => openLeaf({ kind: 'said', only: 'meanwhile' })}>{MEAN.earlier}</button>}
     </section>
   );

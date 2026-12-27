@@ -75,15 +75,26 @@ describe('members', () => {
   });
 
   it('who were promised a place get it, or hold a broken word', () => {
-    const start = (): [Country, VowId, `l:${string}`] => {
-      const w = new Country(only(sarn)).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), m = league(w).members[0]!;
+    const start = (sits = false): [Country, VowId, `l:${string}`] => {
+      const w = new Country((who, asked, s) => (who === well && asked.verb === 'ask' ? (sits ? 'refuses' : 'own-way') : only(sarn)(who, asked, s))).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), m = league(w).members[0]!;
       return [w, m.vow, m.act.give[0]!.what as `l:${string}`];
     };
     const [paid, vow, share] = start();
     expect(bound(paid, paid.s.slices.rivals.powers[WELL]!)).toMatchObject([{ foe: GREY, at: 'l:red-ford' }]);
     paid.soon(turns(paid.now + DAY, share, 'w:sarn-ford')).soon(turns(paid.now + 2 * DAY, 'l:red-ford', WELL)).days(5);
     expect(paid.s.slices.court.vows[vow]!.state).toBe('kept');
-    const [kept, other, place] = start();
+    // Whoever called them together has it, and hands it over when they are asked in their own mind.
+    const [gives, theirs, of] = start();
+    gives.soon(turns(gives.now + DAY, of, WELL)).soon(turns(gives.now + 2 * DAY, 'l:red-ford', WELL)).days(40);
+    expect(gives.s.slices.land.places[of]!.answersTo).toBe('w:sarn-ford');
+    expect(gives.s.slices.court.vows[theirs]!.state).toBe('kept');
+    // Or another member sits on it. Then it is theirs to hand over, and their word that is broken.
+    const taken = new Country(only(sarn, cook)).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), { vow: his, act } = league(taken).members.find((m) => m.with === sarn)!, there = act.give[0]!.what as `l:${string}`;
+    taken.soon(turns(taken.now + DAY, there, 'w:cold-kitchen')).soon(turns(taken.now + 2 * DAY, 'l:red-ford', WELL)).days(150);
+    expect(taken.s.slices.court.vows[his]!.state).toBe('broken');
+    expect(taken.made('vow.broken').map((f) => f.by)).toEqual([cook]);
+    // Or they do not, and that is a broken word.
+    const [kept, other, place] = start(true);
     kept.soon(turns(kept.now + DAY, place, WELL)).soon(turns(kept.now + 2 * DAY, 'l:red-ford', WELL)).days(30);
     expect(kept.rows('league.ended')).toEqual([]);
     kept.days(70);
@@ -147,4 +158,43 @@ it('a league tells the country who sits in it, and nobody what each was promised
   const w = new Country(only(sarn)).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), [made] = w.rows('league.made');
   expect(made!.f.act).toBeNull();
   expect(JSON.stringify(made!.f)).not.toContain(shareOf(league(w).members[0]!)!);
+});
+
+describe('words given at different times', () => {
+  it('a yes to an old letter does not undo the peace its writer has made since', () => {
+    const w = new Country((who, asked) => (who === sarn || (who === well && asked.by === grey) ? 'usual' : 'refuses')).calls(WELL, GREY);
+    // The letter is on the road, and Grey is quicker.
+    w.until(DAY).soon({ at: w.now + 1, to: 'rivals', what: 'test.acts', data: JSON.parse(JSON.stringify({ by: grey, verb: 'offer', to: [well], venue: 'letter', at: 'l:grey-stairs', before: [], about: GREY, say: sentence({ aim: 'guard' }), give: [], want: [goal('stays', well, GREY)], until: null })) }).days(30);
+    expect(w.made('vow.broken')).toEqual([]);
+    expect(treaties(w).map((v) => [v.by, v.to[0], v.state])).toEqual([[grey, well, 'open'], [well, sarn, 'released']]);
+    expect(w.rows('league.made')).toEqual([]);
+  });
+
+  it('nobody calls in somebody against whom they sit in a league', () => {
+    const start = (first: boolean): Country => { const w = new Country(only(hollow)); if (first) w.calls(FERRY, 'w:cold-kitchen').days(20); return w.calls('w:hollow-way', OXWAIT).days(10); };
+    const asked = (w: Country): PersonId[] => w.made('asked').filter((f) => f.by === hollow && f.act!.about === OXWAIT).flatMap((f) => f.act!.to);
+    expect(asked(start(false))).toContain(cook);
+    expect(asked(start(true))).not.toContain(cook);
+    expect(asked(start(true))).not.toEqual([]);
+  });
+
+  it('whoever joins later is in it as much as the others: they hear that it is over, and their heir is asked', () => {
+    let late = false;
+    const start = (): Country => {
+      late = false;
+      const w = new Country((who) => (who === sarn || (late && who === cook) ? 'usual' : 'stalls')).calls(WELL, GREY).days(20);
+      late = true;
+      return w.calls(WELL, GREY).days(45).calls(WELL, GREY).days(15);
+    };
+    const w = start();
+    expect(league(w).members.map((m) => m.with).sort()).toEqual([cook, sarn]);
+    expect(w.rows('league.made')[0]!.f.who).toEqual([sarn]);
+    w.soon({ at: w.now + 1, to: 'court', what: 'test.dies', data: cook }).days(40);
+    const heir = w.s.slices.rivals.powers['w:cold-kitchen']!.head;
+    expect(w.made('asked').filter((f) => f.by === well && f.who.includes(heir!))).not.toEqual([]);
+    const other = start();
+    other.s.slices.court.people[well]!.dead = null;
+    other.soon({ at: other.now + 1, to: 'court', what: 'test.dies', data: well }).days(5);
+    expect(other.rows('league.ended')[0]!.f.who).toEqual(expect.arrayContaining([well, sarn]));
+  });
 });

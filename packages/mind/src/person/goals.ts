@@ -23,10 +23,12 @@ export function toward(wish: Goal, now: Goal): -1 | 0 | 1 {
   if (wish.what && now.what && !touches(wish.what, now.what)) return 0;
   // Something that was kept back has come out: that scares everybody who keeps something back.
   if (wish.what && !now.what && a !== 'at' && a !== 'knows') return 0;
+  // One silver is not twenty.
+  if (same === 1 && wish.n !== undefined && now.n !== undefined && now.n < wish.n) return 0;
   if (touches(wish.who, now.who)) return same;
-  // Only one can have the toll, so whoever gets it takes it away from everybody else who wants it.
-  const alone = a === 'has' && wish.what !== null && now.what === wish.what && !isStock(wish.what);
-  return alone && same === 1 && STATE[now.that][1] === 1 && !now.not && !wish.not ? -1 : 0;
+  // Only one can have the toll, so whoever gets it takes it away from everybody else who has it or wants it.
+  const alone = a === 'has' && wish.what !== null && now.what === wish.what && !isStock(wish.what) && minus === 1 && !now.not;
+  return alone ? (-same as -1 | 1) : 0;
 }
 /** The strongest effect on a wish. If one part of an act serves it and another hurts it, the hurt counts. */
 export function serves(wish: Goal, effects: readonly Goal[]): -1 | 0 | 1 {
@@ -86,9 +88,17 @@ export function keptBack(from: PersonId, fact: Fact, s: S): boolean {
   const h = s.slices.court.heard[from]?.find((x) => x.fact === fact.id);
   return h ? h.from !== null && h.from !== fact.by : !fact.seenBy.includes(from);
 }
-const isOwn = (who: PersonId, of: PersonId, s: S): boolean =>
+export const isOwn = (who: PersonId, of: PersonId, s: S): boolean =>
   cardOf(who, s).watches.includes(of) || bandsOf(of, s).some((b) => b.captain === who) || s.slices.court.people[who]?.home === s.slices.court.people[of]?.home;
 
+/** What a no denies: what it names, or what they had asked for, or the thing itself to each of them. */
+export function refused(act: Act, s: S): Goal[] {
+  const asked = isFact(act.about) ? s.facts[act.about]?.act : undefined, about = asked ? asked.about : act.about;
+  if (act.want.length > 0) return act.want;
+  if (asked && asked.want.length > 0) return act.to.includes(asked.by) ? asked.want : [];
+  if (!about || isFact(about)) return [];
+  return act.to.map((to) => [cardOf(to, s).want, cardOf(to, s).settlesFor].find((g) => g.what === about) ?? goal('gets', to, about));
+}
 /** What an act brings nearer in the moment it is said or done, for whoever has to do with it. */
 export function effects(act: Act, s: S): Goal[] {
   const out: Goal[] = [...act.give], { by, about } = act;
@@ -111,8 +121,10 @@ export function effects(act: Act, s: S): Goal[] {
     }
     if (act.verb === 'tell' && act.before.length > 0 && isFact(about) && s.facts[about]?.by === to && isWrong(s.facts[about]!)) out.push(goal('is-shamed', to));
   }
-  if (act.verb === 'go' && act.say) out.push(...done(act.say, by, null, s));
-  if (act.verb === 'refuse') out.push(...act.want.map(flip));
+  if (act.verb === 'go' && act.say) out.push(goal('comes', by, act.at), ...done(act.say, by, null, s));
+  if (act.verb === 'refuse') out.push(...refused(act, s).map(flip));
+  // Whoever is taken along to war may stay there.
+  if (act.verb !== 'refuse') for (const g of act.want) if (g.that === 'comes' && !g.not && isPerson(g.who) && g.what?.startsWith('w:') && s.slices.rivals.powers[g.what as `w:${string}`]?.head !== by) out.push(goal('dies', g.who));
   return out;
 }
 /** Whether a seat is nearer to the middle stool than the one they have (1), further away (-1) or as near. A stool that is no seat means they leave the table. */
@@ -131,7 +143,7 @@ export function outcome(f: Fact, s: S): Goal[] {
     case 'post.taken': if (first) out.push(goal('loses', first, f.data.post)); break;
     case 'person.died': if (first) out.push(goal('dies', first)); break;
     case 'person.married': if (first) out.push(goal('marries', first, second ?? null)); if (second) out.push(goal('marries', second, first ?? null)); break;
-    case 'person.taken': if (first) out.push(goal('is-away', first)); break;
+    case 'person.taken': if (first) out.push(goal('is-away', first), goal('loses', first, 't:freedom')); break;
     case 'came': if (f.by && at) out.push(goal('comes', f.by, at)); break;
     case 'left-service': if (f.by) out.push(goal('is-away', f.by), goal('gets', f.by, 't:freedom')); break;
     case 'place.left': case 'place.joined': {
@@ -165,7 +177,11 @@ export function isSo(g: Goal, s: S): boolean {
   if (what?.startsWith('j:')) return posts[what as `j:${string}`]?.who === who;
   if (what === 't:seat') return isPerson(who) && s.slices.court.seats.includes(who);
   if (what?.startsWith('b:')) return s.slices.war.bands[what as `b:${string}`]?.captain === who;
-  if (isPlace(what) && !what.includes('/')) return s.slices.land.places[what]?.holder === who;
+  if (isPlace(what) && !what.includes('/')) {
+    // Whoever heads a power has a place when it answers to them, whoever holds it.
+    const p = s.slices.land.places[what], to = p?.answersTo;
+    return p?.holder === who || (!!to && s.slices.rivals.powers[to]?.head === who);
+  }
   const mine = s.about[who] ?? [];
   for (let i = mine.length - 1; i >= 0; i--) {
     const f = s.facts[mine[i]!];
@@ -174,13 +190,15 @@ export function isSo(g: Goal, s: S): boolean {
   }
   return false;
 }
+/** Whether this takes a wish out of reach: it was refused, or somebody else has it now. A plan or a rumour does not. */
+export const denies = (f: Fact, g: Goal, s: S): boolean => (f.act?.verb === 'refuse' || f.act?.verb === 'appoint' || DONE.has(f.kind)) && serves(g, outcome(f, s)) < 0;
 /** Whoever it was about is dead. */
 export const isVain = (g: Goal, s: S): boolean => g.that !== 'dies' && [g.who, g.what].some((x) => isPerson(x) && s.slices.court.people[x]?.dead !== null && s.slices.court.people[x] !== undefined);
 /** Whether somebody could bring this about for another: a post of theirs, goods they have, a seat that is empty, a person in their hands. */
-export function couldGive(by: PersonId, g: Goal, s: S): boolean {
+export function couldGive(by: PersonId, g: Goal, s: S, today: boolean = true): boolean {
   const what = g.what, places = s.slices.land.places, seat = by === leaderOf(s);
   if (g.that === 'learns' || g.that === 'is-asked' || g.not) return true;
-  if (what === 't:seat') return seat && s.slices.court.seats.includes(null);
+  if (what === 't:seat') return seat && (!today || s.slices.court.seats.includes(null));
   if (what === 't:rest' || what === 't:freedom') return true;
   if (what === 't:health' || (g.that === 'stays' && what === null)) return false;
   // Nobody can be given away, unless they are close to whoever gives.
@@ -188,7 +206,7 @@ export function couldGive(by: PersonId, g: Goal, s: S): boolean {
   for (const id in places) {
     const p = places[id as `l:${string}`]!;
     if (p.holder !== by) continue;
-    if (what?.startsWith('s:') && p.stock[what.slice(2) as 'grain'] >= (g.n ?? 1)) return true;
+    if (what?.startsWith('s:') && (!today || p.stock[what.slice(2) as 'grain'] >= (g.n ?? 1))) return true;
     if (isPlace(what) && within(what, p.id)) return true;
     // A post nobody has thought of yet can still be made.
     if (what?.startsWith('j:') && (s.slices.court.posts[what as `j:${string}`]?.at.includes(p.id) || what.endsWith(`@${p.id}`))) return true;

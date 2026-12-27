@@ -1,4 +1,5 @@
 [
+  {"key":"caption.sickbed.plain","text":"{a} WAS ILL.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.flat","text":"THE BOWL WENT BACK AS FULL AS IT CAME.","when":{},"slots":[]},
   {"key":"caption.sickbed.flat","text":"NOBODY MAY CHOP WOOD NEAR {a}.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.flat.you","text":"MY OWN STOOL WENT IN FOR {b} TO SIT ON.","when":{},"slots":["b"]},
@@ -11,5 +12,11 @@
   {"key":"caption.sickbed.fond.you","text":"{a} ASKED FOR THE TALLIES AND SLEPT ON THEM.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.sour","text":"{a} WANTED THE GOOD BLANKET AND GOT IT.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.sour","text":"THE GIRL WHO DID THE WASHING HAS IT NOW.","when":{"did":"body.fever"},"slots":[]},
-  {"key":"caption.sickbed.sour.you","text":"{a} RAN THE HOUSE FROM THERE BY SHOUTING.","when":{},"slots":["a"]}
+  {"key":"caption.sickbed.sour.you","text":"{a} RAN THE HOUSE FROM THERE BY SHOUTING.","when":{},"slots":["a"]},
+  {"key":"caption.sickbed.flat","text":"{a} ASKED FOR SOUP AND DID NOT EAT IT.","when":{},"slots":["a"]},
+  {"key":"caption.sickbed.flat","text":"THEY TOOK THE CLAPPER OUT OF THE BELL.","when":{},"slots":[]},
+  {"key":"caption.sickbed.flat","text":"{a} WANTED THE DOOR OPEN ALL THE TIME.","when":{},"slots":["a"]},
+  {"key":"caption.sickbed.flat","text":"NOBODY DRANK FROM {a}'S CUP.","when":{},"slots":["a"]},
+  {"key":"caption.sickbed.flat","text":"THE WHOLE HOUSE SMELLED OF ONIONS.","when":{},"slots":[]},
+  {"key":"caption.sickbed.flat","text":"{a} COUNTED THE BEAMS. THERE ARE NINETEEN.","when":{},"slots":["a"]}
 ]

@@ -2,16 +2,17 @@
  * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
  * lines.ts finds them, know.ts fills their slots with what the speaker has heard, choose.ts picks one, and here it is decided who speaks of what.
  */
-import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, Said, State } from '@holds/contracts';
+import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State } from '@holds/contracts';
 import { choose } from './choose.ts';
 import type { Memory, Speaks } from './choose.ts';
+import { differs } from './differ.ts';
 import { knows } from './know.ts';
 import type { Telling } from './know.ts';
 import { hash, index } from './lines.ts';
 import type { Member } from './lines.ts';
 import { phraseWith } from './phrase.ts';
 import { speechWith } from './speech.ts';
-import { fill } from './words.ts';
+import { fill, mention } from './words.ts';
 import type { Slots } from './words.ts';
 
 export { phraser } from './phrase.ts';
@@ -23,10 +24,28 @@ const DAY = 1440, MONTH = 43200, KEPT = 60;
 const FELT = 3;
 /** What the leader said has no family, only words. */
 const OWN = 'own';
+const LITTLE = 'answer.says-yes-does-little';
+/** What the leader did with their own hands or mouth is no news to them. That a word of theirs was kept or broken is. */
+const MINE: ReadonlySet<string> = new Set(['asked', 'said', 'told', 'shown', 'named', 'order.given', 'met', 'wake', 'waited', 'set-out', 'came']);
+/** And this only comes from somebody whom it was done to. */
+const DONE_TO: ReadonlySet<string> = new Set(['judged', 'shared', 'vow.made', 'post.given', 'post.taken', 'seat.moved']);
 /** Done, and not said. */
 const DEEDS: ReadonlySet<string> = new Set(['go', 'wait', 'see', 'seat', 'stand', 'ride', 'send-rider', 'loose', 'break-off']);
+/**
+ * The same reason sounds different under another question. "I always do" is what somebody says of a town that stays, and no answer to "Go after them":
+ * there it is their work anyway. And whoever changed an order speaks of the change.
+ */
+const ASKED: Readonly<Partial<Record<ReasonKind, string>>> = { habit: 'because.theirs', order: 'because.asked' };
+const BENT: typeof ASKED = { habit: 'why.bent.habit', order: 'why.bent.order', manner: 'why.bent.manner', want: 'why.bent.want', load: 'why.bent.load', line: 'why.bent.line' };
+const heard = (r: Reason | null, under: typeof ASKED): Reason | null => {
+  const family = r && under[r.kind];
+  return family ? { ...r, line: [family, ...(/[FSERITPL][1-8]$/.exec(r.line) ?? [])].join('.') } : r;
+};
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
+const NEEDED = /^(?:answer|done\.(?!gap)|bent\.(?!part)|tell|sign|door|unknown|again)(?:\.|$|\b)/;
+/** What makes two questions the same question. */
+const question = (f: Fact | undefined): string | null => (f?.kind === 'answered' && f.act && f.act.by !== f.by
+  ? JSON.stringify([f.data.does, f.act.verb, f.act.to, f.act.about, f.act.say, f.act.claims, f.act.want, f.act.give]) : null);
 
 export const make: Make<'voice'> = (kit: Kit) => {
   const lines = index(kit.content.lines), know = knows(lines, () => kit.ask), speech = speechWith(lines);
@@ -45,8 +64,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
    * Chooses a line and records it. An answer carries its reason in the same breath, a report keeps it for *Why?*, and one line in four that has
    * neither gets a tail from the strained function. Everything is chosen once, so *Why?* also says the same whenever it is opened.
    */
-  function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null): void {
-    const x = speaks(t, c.s), { manner } = x, key = [from.id, t.who ?? 'nobody'];
+  function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null, more: Slots = {}): void {
+    const seen = speaks(t, c.s), x = { ...seen, slots: { ...seen.slots, ...more } }, { manner } = x, key = [from.id, t.who ?? 'nobody'];
     if (manner?.state === 'broken') return;
     const used = new Set(usedIn(c.mine.said)), opens = c.mine.said.slice(-3).flatMap((past) => past.key.split('+').flatMap((id) => lines.one(id)?.opens ?? []));
     const parts: string[] = [], slots: Record<string, string> = {};
@@ -54,22 +73,25 @@ export const make: Make<'voice'> = (kit: Kit) => {
     let said: Int = 0;
     const add = (name: string, m: Member | null, more: Speaks): boolean => {
       if (!m) return false;
-      for (const slot of m.line.slots) slots[`${name}:${slot}`] = more.slots[slot] ?? '';
+      const has = mention(m.line.text, more.slots);
+      for (const slot of m.line.slots) slots[`${name}:${slot}`] = has[slot] ?? '';
       if (name === 'why') slots.why = m.id; else parts.push(m.id);
       used.add(m.id);
-      said += fill(m.line.text, more.slots).split(/\s+/).length;
+      said += fill(m.line.text, has).split(/\s+/).length;
       return true;
     };
+    const broken = (): boolean => !/[.?!]$/.test(lines.one(parts[0] as string)?.line.text ?? '.');
     const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
     if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
     const answers = family.startsWith('answer.');
     // A line that asks for a reason by itself has it in its words already.
     if (because && !(answers && x.reason && lines.one(parts[0] as string)?.line.when.reason)) {
       const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
-      if (answers) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
+      // Whoever breaks off says no more. Asked why, they do.
+      if (answers && !broken()) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
       else add('why', pick(because.line, why, 30), why);
     }
-    if (parts.length === 1 && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
+    if (parts.length === 1 && !broken() && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
     c.mine.said.push({ at: c.s.slices.time.now, who: t.who, key: parts.join('+'), slots, fact: from.id, because });
   }
 
@@ -82,22 +104,50 @@ export const make: Make<'voice'> = (kit: Kit) => {
     if (f.kind === 'sign') { speak(c, { ...base, who: null }, f.data.line, f, null); return; }
     if (f.kind === 'cannot') { if (first && f.by === leader) speak(c, { ...base, who: null, reason: first }, first.line, f, null); return; }
     if (!base.who || base.who === leader) return;
+    // Nobody has to be told what they did themselves, or that somebody has come who stands in front of them.
+    const theirs = h.from !== null && [...f.who, ...(f.act?.to ?? [])].includes(h.from);
+    if (told && ((f.by === leader && (MINE.has(f.kind) || (!theirs && DONE_TO.has(f.kind)))) || (f.kind === 'came' && near(f.by, s)))) return;
     if (told) { speak(c, { ...base, venue: near(h.from, s) ? 'table' : 'letter' }, `tell.${f.kind}`, f, aloud(h.from, leader, first, s)); return; }
     const reason = aloud(f.by, leader, first, s);
     switch (f.kind) {
       case 'answered': {
         const asked = f.act?.by === f.by ? null : f.act;
-        const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
+        const { does, asksFor } = f.data;
         // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
         const yes = does === 'as-you-would' || does === 'says-yes-does-little';
-        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : reason);
+        // Nobody says the same thing twice in one talk. They say that they have said it.
+        const same = question(f);
+        if (same && lines.of('again').length > 0 && c.mine.said.some((x) => x.who === f.by && x.fact !== f.id && s.slices.time.now - x.at < DAY / 2 && question(x.fact ? s.facts[x.fact] : undefined) === same)) {
+          speak(c, { ...base, fact: null, asked }, 'again', f, null);
+          return;
+        }
+        // Whoever has not heard of it says so, and names somebody who might have. That is no dodge and must not sound like one.
+        const of = asked?.verb === 'ask' && !asked.say && asked.about?.startsWith('f:') ? s.facts[asked.about as `f:${string}`] : undefined;
+        if (of && yes && f.by && ![of.by, ...of.who, ...of.seenBy].includes(f.by) && !kit.ask.court.knows(f.by, of.id, s)) {
+          const might = mightKnow(of, f.by, s), post = might && Object.keys(s.slices.court.posts).find((id) => s.slices.court.posts[id as `j:${string}`]?.who === might);
+          speak(c, { ...base, fact: null, asked }, might ? 'unknown.ask.who' : 'unknown.ask', f, null, might ? know.named({ who: might, ...(post && { post }) }, f.by, s) : {});
+          return;
+        }
+        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${asked?.say?.aim ?? asked?.verb ?? 'any'}`, f, yes ? null : heard(reason, ASKED));
         return;
       }
-      case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;
-      case 'order.bent': speak(c, base, `bent.${f.data.aim}`, f, reason); return;
+      case 'order.done': case 'order.bent': {
+        const part = differs(f, s, know.w, know.eyes(f.by, leader, s)), { said } = c.mine, before = said.length, why = f.kind === 'order.bent' ? heard(reason, BENT) : reason;
+        if (part) speak(c, base, part.key, f, why, part.slots);
+        // "It isn't as you said" is for when nothing can be compared, or every way to say it has been used.
+        if (said.length === before) speak(c, base, `${f.kind === 'order.bent' ? 'bent' : 'done'}.${f.data.aim}`, f, why);
+        return;
+      }
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
       default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
     }
+  }
+  /** Somebody at hand who was there, or has it from others. First whoever has a post, for people know what a post hears. */
+  function mightKnow(of: Fact, speaker: PersonId, s: Readonly<State>): PersonId | null {
+    const { court } = s.slices, held = new Set(Object.values(court.posts).map((p) => p.who));
+    const all = Object.keys(court.people).filter((id): id is PersonId => id !== speaker && id !== court.leader && court.people[id as PersonId]?.dead == null && near(id as PersonId, s)
+      && ([of.by, ...of.who, ...of.seenBy].includes(id as PersonId) || !!kit.ask.court.knows(id as PersonId, of.id, s)));
+    return all.find((id) => held.has(id)) ?? all[0] ?? null;
   }
   /** The leader's own words stand among what was said, whole, in the words of that day. */
   function own(h: Heard, c: Ctx<'voice'>): void {
@@ -129,6 +179,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
    */
   function text(said: Said, s: Readonly<State>): string {
     if (said.key === OWN) return said.slots.text ?? '';
+    // Somebody who means to do little says yes in the same words as everybody else, also where a screen asks for it by its name.
+    if (said.key.startsWith(LITTLE)) return text({ ...said, key: said.key.replace(LITTLE, 'answer.as-you-would') }, s);
     if (said.key === 'why') return said.slots.why ? part(said.slots.why, 'why', said, s) : '';
     return said.key.split('+').map((id, k) => part(id, String(k), said, s)).join(' ');
   }
@@ -137,13 +189,21 @@ export const make: Make<'voice'> = (kit: Kit) => {
     for (const [slot, word] of Object.entries(said.slots)) if (slot.startsWith(`${name}:`)) own[slot.slice(name.length + 1)] = word; else if (!slot.includes(':')) own[slot] = word;
     const recorded = lines.one(id);
     if (recorded) return polish(fill(recorded.line.text, own));
-    const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null;
+    const family = id.split('#')[0] as string, fact = said.fact ? s.facts[said.fact] ?? null : null, told = /^(?:tell|ledger|done|bent)\./.test(family);
+    // What a fact is called, as one asks about it: "the answer Hesk gave". Without the fact it is "an answer".
+    if (family === 'thing') return fact ? know.w.name(fact.id, know.eyes(null, s.slices.court.leader, s)) : '';
+    if (!said.who && !fact && told) return lines.of(family.replace(/^tell/, 'thing')).find((m) => m.line.slots.length === 0)?.line.text ?? `(${family})`;
     const x = speaks({ who: said.who, to: s.slices.court.leader, venue: 'hall', fact, asked: null, asksFor: null, reason: said.because }, s);
     const letter = (said.who && s.slices.court.people[said.who]?.code?.slice(4, 5)) as Letter | null;
     const always = { ...x, slots: { ...x.slots, ...know.named(own, said.who, s) }, manner: x.manner && { ...x.manner, letter, state: 'steady' as const } };
+    // Nobody says it, or the leader to themselves: then it is what happened and no more.
+    const plain = told && x.slots.deed && (!said.who || said.who === s.slices.court.leader) ? polish([x.slots.deed, '.'].join('')) : null;
+    if (plain) return plain;
+    if (family === 'tell.sign' && fact?.kind === 'sign') return part(fact.data.line, name, said, s);
     const m = choose(lines, family, always, NOTHING, byHash, [String(said.who), String(said.fact), String(said.at)]);
-    // Whoever plays before the words are written sees what is missing.
-    return m ? polish(fill(m.line.text, always.slots)) : `(${family})`;
+    if (m) return polish(fill(m.line.text, mention(m.line.text, always.slots)));
+    // What happened, in the plainest words there are. Whoever plays before any are written sees what is missing.
+    return x.slots.deed && told ? polish([x.slots.deed, '.'].join('')) : `(${family})`;
   }
 
   const nothing = (c: Ctx<'voice'>): Outcome<'voice'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });

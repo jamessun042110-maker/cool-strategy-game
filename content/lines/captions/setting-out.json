@@ -1,4 +1,5 @@
 [
+  {"key":"caption.setting-out.plain","text":"{a} CALLED THEM OUT TO WAR.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"THE DOGS HAD TO BE SHUT IN.","when":{},"slots":[]},
   {"key":"caption.setting-out.flat","text":"{a} COULD NOT FIND THE WHETSTONE.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"THE TALLOW FOR THE BOOTS RAN OUT.","when":{"did":"war.called"},"slots":[]},
@@ -11,5 +12,10 @@
   {"key":"caption.setting-out.sour","text":"THE ONES WHO STAYED WERE NOT TOLD HOW LONG.","when":{},"slots":[]},
   {"key":"caption.setting-out.sour","text":"{a} PUT THE ONLY SMITH ON THE LIST.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.sour","text":"{b} WAS NOT ASKED HOW MANY COULD BE SPARED.","when":{"did":"war.called"},"slots":["b"]},
-  {"key":"caption.setting-out.sour.again","text":"FEWER CAME OUT TO LOOK AT {a} THAN BEFORE.","when":{},"slots":["a"]}
+  {"key":"caption.setting-out.sour.again","text":"FEWER CAME OUT TO LOOK AT {a} THAN BEFORE.","when":{},"slots":["a"]},
+  {"key":"caption.setting-out.flat","text":"HALF OF THEM WENT BACK FOR SOMETHING.","when":{},"slots":[]},
+  {"key":"caption.setting-out.flat","text":"THE GEESE FOLLOWED AS FAR AS THE FORD.","when":{},"slots":[]},
+  {"key":"caption.setting-out.flat","text":"THE LAST CART WAS STILL LOADING AT NOON.","when":{},"slots":[]},
+  {"key":"caption.setting-out.flat","text":"SOMEBODY'S MOTHER RAN AFTER THEM WITH SOCKS.","when":{},"slots":[]},
+  {"key":"caption.setting-out.sour","text":"{a} FORGOT THE TENT PEGS.","when":{},"slots":["a"]}
 ]

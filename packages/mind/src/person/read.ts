@@ -1,11 +1,11 @@
 /** Reading an act: what it does to this person, what they make of it, and what it leaves behind. */
-import type { Charge, Fact, FactId, Goal, Int, Kit, PersonId, Reading, Reads, Reason, Stance, Venue } from '@holds/contracts';
+import type { Charge, Fact, FactId, Fn, Goal, Int, Kit, PersonId, Reading, Reads, Reason, Stance, Venue } from '@holds/contracts';
 import { land, observe, placeOf, type Psyche, repair } from '../shs/rules.ts';
 import { type Repair, T } from '../shs/table.ts';
-import { between, bandsOf, cardOf, codeOf, DAY, distance, eveningOf, holds, homeOf, innerOf, isKin, leaderOf, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
+import { ageOf, between, bandsOf, cardOf, codeOf, DAY, distance, eveningOf, holds, homeOf, innerOf, isFact, isKin, isPrivate, leaderOf, mourns, postsOf, type S, stanceOf, within, YEAR } from '../who.ts';
 import { threats } from '../past.ts';
-import { late, sizeOf } from './charge.ts';
-import { flip, keptBack, nearer, outcome } from './goals.ts';
+import { late, ofGoal, sizeOf, subject, thing } from './charge.ts';
+import { denies, flip, isWrong, keptBack, nearer, outcome } from './goals.ts';
 import { because, reason, sentence } from './reasons.ts';
 import { take, type Taken } from './take.ts';
 
@@ -21,25 +21,41 @@ export function isTheirWork(k: Pick<Kit, 'content'>, who: PersonId, fact: Pick<F
   const aim = fact.act?.say?.aim;
   return !!aim && postsOf(who, s).some((p) => k.content.posts.find((x) => x.id === p.job)?.aims.includes(aim));
 }
-export const ageOf = (who: PersonId, s: S): Int => Math.floor((s.slices.time.now - (s.slices.court.people[who]?.born ?? -40 * YEAR)) / YEAR);
 
 /** What the act does through the code alone. */
 export function impact(k: Kit, who: PersonId, code: Psyche, fact: Fact, stance: Stance | undefined, s: S, loudestOnly: boolean = false): Taken {
   const venue = venueOf(who, fact.by, fact, s), say = fact.act?.say;
   const bare = !!say && !say.why && (fact.act!.verb === 'order' || fact.act!.verb === 'send-rider' || fact.act!.verb === 'call');
   const worn = fact.act?.verb === 'threaten' && !!fact.by && threats(who, fact.by, s, fact).fresh;
-  const how = { now: fact.at, stance, worn, heavy: venue === 'letter' || bare, usual: isTheirWork(k, who, fact, s), age: ageOf(who, s) };
+  const how = { now: fact.at, stance, worn, asked: again(who, fact, s), heavy: venue === 'letter' || bare, usual: isTheirWork(k, who, fact, s), age: ageOf(who, s) };
   const all = take(who, code, fact.charges, venue, innerOf(who, s), how), loud = all.noticed[0];
   return loudestOnly && loud ? take(who, code, [loud.charge], venue, innerOf(who, s), how) : all;
 }
 
+/** A plain question, when the same person has asked them something within the month already. */
+function again(who: PersonId, fact: Fact, s: S): boolean {
+  const plain = (f: Fact): boolean => f.act?.verb === 'ask' && !f.act.say && f.act.want.length === 0 && f.act.to.includes(who);
+  if (!fact.by || !plain(fact)) return false;
+  for (const f of between(who, fact.by, s)) {
+    if (fact.at - f.at > 30 * DAY) return false;
+    if (f.id !== fact.id && f.at <= fact.at && f.by === fact.by && plain(f)) return true;
+  }
+  return false;
+}
+
 interface Life { sum: Int; parts: Reason[]; waited: boolean }
 /** What it does to what they want, fear, love and guard. The strongest on each side counts. */
-function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
+function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S, fairly: boolean): Life {
   const card = cardOf(who, s), effects: Goal[] = outcome(fact, s), plus: Reason[] = [], minus: Reason[] = [], act = fact.act;
   const put = (list: Reason[], kind: Reason['kind'], weight: Int): void => { if (weight !== 0) list.push(reason(who, kind, weight, fact.id, s)); };
-  if (nearer(card.want, effects)) put(plus, 'want', k.tune('mind.read.want'));
+  const instead = fact.by && fact.act?.verb !== 'refuse' ? askedInstead(who, fact.by, s) : null;
+  if (nearer(card.want, effects) || (instead && nearer(instead.want, effects))) put(plus, 'want', k.tune('mind.read.want'));
   else if (nearer(card.settlesFor, effects)) put(plus, 'want', k.tune('mind.read.settles'));
+  if (fact.by && fact.by !== who && !toldFirst(who, fact, s)) {
+    if (denies(fact, card.want, s)) put(minus, 'want', -k.tune('mind.read.want'));
+    else if (denies(fact, card.settlesFor, s)) put(minus, 'want', -k.tune('mind.read.settles'));
+  }
+  if (comforts(who, fact, s)) put(plus, 'owed', k.tune('mind.read.want'));
   if (honours(who, fact, s)) put(plus, 'kept-word', k.tune('mind.read.protects'));
 
   const waited = fact.kind === 'unattended' && fact.data.waited >= 0 && fact.who.includes(who);
@@ -49,7 +65,7 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   } else {
     const hard = fact.charges.filter((c) => c.harm && c.size >= 2), mine = hard.some((c) => c.on.includes(who));
     const theirs = hard.some((c) => c.on.some((x) => card.caresFor.includes(x) || x === card.protects));
-    if (mine) put(minus, 'injury', -k.tune('mind.read.harm'));
+    if (mine && !fairly) put(minus, 'injury', -k.tune('mind.read.harm'));
     if (theirs) put(minus, 'hurts-loved', -k.tune('mind.read.harm'));
     if (fact.kind === 'vow.broken' && toThem(fact.data.vow, who, fact, s)) put(minus, 'broken-word', -k.tune('mind.read.harm'));
   }
@@ -57,6 +73,44 @@ function lifeOf(k: Kit, who: PersonId, fact: Fact, s: S): Life {
   if ((fact.kind === 'told-late' && fact.who.includes(who)) || (act && act.to.includes(who) && late(act, who, s))) put(minus, 'broken-word', -k.tune('mind.read.late'));
   const best = (list: Reason[]): Int => list.reduce((n, r) => (Math.abs(r.weight) > Math.abs(n) ? r.weight : n), 0);
   return { sum: best(plus) + best(minus), parts: [...plus, ...minus], waited };
+}
+/** What they asked this person for instead of a wish that was refused, within the last ninety days, and the no it answered. */
+function askedInstead(who: PersonId, by: PersonId, s: S): { want: Goal; no: FactId } | null {
+  for (const f of between(who, by, s)) {
+    if (s.slices.time.now - f.at > 90 * DAY) return null;
+    const no = f.by === who && f.act?.verb === 'ask' && f.act.want[0] ? f.cause.find((id) => s.facts[id]?.act?.verb === 'refuse' && s.facts[id]?.by === by) : undefined;
+    if (no) return { want: f.act!.want[0]!, no };
+  }
+  return null;
+}
+/** Since when they are at their lowest: somebody of theirs has died within ten days, or they carry seven and more. */
+const low = (who: PersonId, now: Int, s: S): Int | null => mourns(who, s, 10) ?? (innerOf(who, s).load >= 7 ? now - 30 * DAY : null);
+/** Somebody comes to them in their worst days, for the first time in them. Company helps some. Others need what sets them going, or what they hunger for. */
+function comforts(who: PersonId, fact: Fact, s: S): boolean {
+  const code = codeOf(who, s), act = fact.act, since = low(who, fact.at, s);
+  if (!code || !fact.by || since === null || !act?.to.includes(who) || fact.charges.some((c) => c.harm && c.on.includes(who))) return false;
+  if (stanceOf(who, fact.by, s).owes.some((o) => o.fact !== fact.id && (s.facts[o.fact]?.at ?? -YEAR) >= since)) return false;
+  if (act.verb === 'see' && isPrivate(act.venue) && act.to[0] === who && repair(code, 'say_alone', { times: 0 }).works > 0) return true;
+  return fact.charges.some((c) => c.mode !== 'pressed' && !c.flat && c.on.includes(who) && [4, 5].includes(placeOf(code.type, c.fn)));
+}
+/** What somebody gives at their own cost and wants nothing for. */
+const isGift = (who: PersonId, fact: Fact, s: S): boolean => !!fact.by && fact.charges.some((c) => c.good && c.size >= 2 && c.on.includes(who)) && !wantedOf(who, fact.by, fact, s);
+/** Said before others, true, and they know it: whoever can bear it has no reason to complain. */
+function fair(who: PersonId, fact: Fact, took: Taken, s: S): boolean {
+  const act = fact.act, deed = isFact(act?.about) ? s.facts[act.about] : undefined;
+  if (act?.verb !== 'tell' || took.part < 0 || !act.to.includes(who) || !deed || deed.by !== who || !isWrong(deed)) return false;
+  return !nearer(cardOf(who, s).fear, outcome(fact, s));
+}
+/** Refused to their face, alone and with a reason, within the last thirty days. What then goes to somebody else is no news to them. */
+export function toldFirst(who: PersonId, fact: Fact, s: S): boolean {
+  const by = fact.by, card = cardOf(who, s);
+  if (by) for (const f of between(who, by, s)) {
+    if (fact.at - f.at > 30 * DAY) return false;
+    if (f.id === fact.id || f.at > fact.at || f.by !== by || f.act?.verb !== 'refuse' || !f.act.to.includes(who) || f.act.venue === 'letter') continue;
+    const alone = f.act.before.every((x) => x === who || x === by), what = [card.want, card.settlesFor].find((g) => denies(fact, g, s));
+    if (alone && !f.charges.some((c) => c.harm) && what && denies(f, what, s)) return true;
+  }
+  return false;
 }
 /** How often within a year they have waited in vain already, and were told why. */
 function excused(who: PersonId, fact: Fact, s: S): Int {
@@ -69,7 +123,7 @@ function excused(who: PersonId, fact: Fact, s: S): Int {
 }
 const toThem = (vow: `v:${string}`, who: PersonId, fact: Fact, s: S): boolean => fact.who.includes(who) || !!s.slices.court.vows[vow]?.to.includes(who);
 /** Something they guard is kept safe, given something, or named as the reason. */
-function honours(who: PersonId, fact: Fact, s: S): boolean {
+export function honours(who: PersonId, fact: Fact, s: S): boolean {
   const guards = cardOf(who, s).protects, act = fact.act;
   if (!guards || !act) return false;
   const why = act.say?.why, reasoned = typeof why === 'string' ? s.facts[why] : undefined;
@@ -86,7 +140,7 @@ const wantedOf = (who: PersonId, by: PersonId, fact: Fact, s: S): boolean => {
   if (fact.act?.want.length || (fact.act?.say && fact.act.verb !== 'judge')) return true;
   for (const f of between(who, by, s)) {
     if (fact.at - f.at > 30 * DAY) return false;
-    if (f.id !== fact.id && f.by === by && f.act && f.who.includes(who) && ['order', 'ask', 'call', 'offer'].includes(f.act.verb)) return true;
+    if (f.id !== fact.id && f.at <= fact.at && f.by === by && f.act && f.who.includes(who) && ['order', 'ask', 'call', 'offer'].includes(f.act.verb)) return true;
   }
   return false;
 };
@@ -101,42 +155,51 @@ const FEARED: Partial<Record<Goal['that'], Reads[]>> = {
   'is-shamed': ['insult', 'debt'], loses: ['warning', 'ownership'], dies: ['warning', 'ownership'], learns: ['trap', 'warning'], pays: ['price'], 'is-asked': ['price'],
 };
 
-/** To ask is no injury, however badly it lands. What hurts carries a mark of its own. */
-const ASKS = new Set(['order', 'ask', 'offer', 'call', 'send-rider', 'see', 'show', 'name']);
-const merelyAsks = (fact: Fact): boolean => !!fact.act && ASKS.has(fact.act.verb) && !fact.charges.some((c) => c.harm);
+/** To ask is no injury, however badly it lands, and neither is a no with a reason. What hurts carries a mark of its own. */
+const ASKS = new Set(['order', 'ask', 'offer', 'call', 'send-rider', 'see', 'show', 'name', 'refuse']);
+const merelyAsks = (who: PersonId, fact: Fact, s: S): boolean => !!fact.act && ((ASKS.has(fact.act.verb) && !fact.charges.some((c) => c.harm)) || toldFirst(who, fact, s));
+/** A present: it moves some, others ask what it is for, and a few cannot bear to have had it. */
+const GIFT: Record<Int, Reads> = { 1: 'kindness', 0: 'price', [-1]: 'debt' };
 /** Which rows of the table fit, in its order. */
-function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, waited: boolean, old: Stance, s: S): Reads[] {
+function rows(who: PersonId, by: PersonId, fact: Fact, total: Int, took: Taken, waited: boolean, fairly: boolean, old: Stance, s: S): Reads[] {
   const act = fact.act, card = cardOf(who, s), out: Reads[] = [], big = Math.max(0, ...fact.charges.map((c) => c.size));
   // Whoever is given grain while somebody else is punished has only watched the punishment.
   const done = fact.charges.filter((c) => c.on.includes(who) || c.on.some((x) => card.caresFor.includes(x)));
   const onThem = total <= -2 ? done.some((c) => c.mode !== 'gave' || c.flat) : done.length > 0;
   if (!seen(old) && act?.to.includes(who)) {
-    if (act.verb === 'ask' && act.about) out.push('trap');
+    // A frank word is welcome to some. The others ask themselves what you want with it.
+    if (act.verb === 'ask' && act.about) out.push(took.load > 0 || took.step < 0 ? 'trap' : 'sign-of-you');
     if (act.verb === 'judge' && act.want.length === 0) out.push('permission');
   }
   const cost = fact.charges.some((c) => c.fn === 'P' && c.sign === -1 && c.on.length === 0) || fact.charges.some((c) => c.good && c.on.includes(who));
   const company = !!act && act.before.some((x) => x !== who && x !== by);
+  if (fairly) out.push('sign-of-you');
   if (total >= 2 && onThem) {
     const asked = act?.cause?.some((id) => { const f = s.facts[id]; return f?.by === who && (f.act?.verb === 'threaten' || f.act?.verb === 'ask'); });
     if ((act?.verb === 'yield' || asked) && card.elsewhere.length > 0) out.push('weakness');
     const wants = wantedOf(who, by, fact, s);
-    if (cost && !wants) out.push('kindness');
+    if (isGift(who, fact, s)) out.push(GIFT[repair(codeOf(who, s)!, 'gift', { times: 0 }).works] ?? 'price');
+    else if ((cost && !wants) || comforts(who, fact, s)) out.push('kindness');
     if (wants || postsOf(who, s).some((p) => p.givenBy === by)) out.push('price');
-    if (big === 3 && company && cost) out.push('debt');
+    if (big === 3 && company && !hasMeans(who, s)) out.push('debt');
   } else if (total <= -2 && waited) {
     out.push(waitedBefore(who, by, fact, s) ? 'wrong' : 'sign-of-you');
-  } else if (total <= -2 && onThem && merelyAsks(fact)) {
+  } else if (total <= -2 && onThem && merelyAsks(who, fact, s)) {
     out.push('sign-of-you');
   } else if (total <= -2 && onThem) {
     out.push(company ? 'insult' : 'wrong');
     if (card.elsewhere.length === 0 && (postsOf(who, s).some((p) => p.givenBy === by) || homeOf(who, s) === homeOf(by, s))) out.push('ownership');
   } else if (!onThem) {
-    const hurt = fact.charges.flatMap((c) => (c.harm ? c.on : []));
+    const hurt = fact.charges.flatMap((c) => (c.mode === 'gave' ? [] : c.on));
     if (total <= -2 && (sameSecret(who, by, fact, s) || hurt.some((x) => sameWalk(who, x, s)))) out.push('warning');
     if (took.part !== 0) out.push('sign-of-you');
   }
   return out;
 }
+/** The posts that have something to give away. */
+const RICH = new Set(['steward', 'quartermaster', 'factor', 'tollmaster', 'governor']);
+/** Whether they could return a great gift: with a place, men, a power, or a post that has a store or a chest. */
+const hasMeans = (who: PersonId, s: S): boolean => holds(who, s).length > 0 || bandsOf(who, s).length > 0 || Object.values(s.slices.rivals.powers).some((p) => p.head === who) || postsOf(who, s).some((p) => RICH.has(p.job));
 /** Left waiting before within a year, or harm has come of it. */
 function waitedBefore(who: PersonId, by: PersonId, fact: Fact, s: S): boolean {
   for (const f of between(who, by, s)) {
@@ -148,27 +211,39 @@ function waitedBefore(who: PersonId, by: PersonId, fact: Fact, s: S): boolean {
 }
 
 /** What the loudest charge says about whoever did it, as if they had only watched: the shown step of the first that has one. */
-function sentenceOf(code: Psyche, took: Taken, s: S, who: PersonId): string | null {
+function sentenceOf(code: Psyche, took: Taken, s: S, who: PersonId, fairly: boolean = false): string | null {
   for (const n of took.noticed) {
-    const { harm, ...c } = n.charge, step = land(code, { ...c, mode: 'shown', ...(harm ? { harm } : {}) }, 'hall', innerOf(who, s)).step;
+    const { harm: hurts, ...c } = n.charge, harm = hurts && !fairly, step = land(code, { ...c, mode: 'shown', ...(harm ? { harm } : {}) }, 'hall', innerOf(who, s)).step;
     if (step !== 0) return sentence(code, c.fn, step > 0);
   }
   return null;
 }
+/** Rows of the study that no act of this game can ever fit. Whoever would be dealt one gets the next. */
+const NO_HOPE = new Set(['see I', 'see P', 'name L', 'go P', 'appoint I']), NO_SCORN = new Set(['share E', 'order L', 'show E', 'seat P', 'appoint P', 'see F']);
+export const happens = (row: { verb: string; fn: Fn }, hope: boolean): boolean => !(hope ? row.verb === 'wait' || NO_HOPE.has(`${row.verb} ${row.fn}`) : NO_SCORN.has(`${row.verb} ${row.fn}`));
+/** What somebody had been waiting for in vain. */
+function missed(fact: Fact, s: S): Fn | null {
+  const demand = fact.kind === 'unattended' ? s.facts[fact.data.demand] : undefined, act = demand?.act;
+  return demand ? (act?.want[0] ? ofGoal(act.want[0], s) : act?.about ? thing(act.about, s) : subject(demand))[0] : null;
+}
 /** The one deed that would win them, and the one they cannot respect. */
 function conduct(code: Psyche, who: PersonId, fact: Fact, s: S): string | null {
-  const card = cardOf(who, s), g = T.goals[code.type], verb = fact.kind === 'unattended' ? 'wait' : fact.act?.verb;
-  if (!verb) return null;
-  const fits = (row: { verb: string; fn: Charge['fn']; sign: Int } | undefined): Charge | undefined =>
-    row && row.verb === verb ? fact.charges.find((c) => c.fn === row.fn && (row.sign === 0 || c.sign === row.sign)) : undefined;
-  const bad = fits(g.contempt[card.cannotRespect]), good = fits(g.goodLeader[card.goodLeader]);
-  const c = bad ?? good;
-  return c ? sentence(code, c.fn, !bad) : null;
+  const card = cardOf(who, s), g = T.goals[code.type], hope = g.goodLeader[card.goodLeader], scorn = g.contempt[card.cannotRespect], act = fact.act;
+  if (scorn?.verb === 'wait' && missed(fact, s) === scorn.fn) return sentence(code, scorn.fn, false);
+  if (!act) return null;
+  const bad = scorn?.verb === act.verb && fact.charges.some((c) => c.fn === scorn.fn && (scorn.sign === 0 || c.sign === scorn.sign));
+  if (bad) return sentence(code, scorn.fn, false);
+  // Here a thing mostly has one half only, so what they hope for may come in either, as long as nobody is pressed where they hoped for a present.
+  const good = hope?.verb === act.verb && fact.charges.some((c) => c.fn === hope.fn && (c.sign === hope.sign || hope.sign === 0 || (c.mode === 'pressed') === (hope.mode === 'pressed')));
+  return good ? sentence(code, hope.fn, true) : null;
 }
 
-/** 2 or more is better than they expected, -2 or less is worse. A real hurt is always worse. */
-const totalOf = (who: PersonId, fact: Fact, sum: Int): Int => (fact.charges.some((c) => c.harm && c.size >= 2 && c.on.includes(who)) ? Math.min(sum, -2) : sum);
-export const surprise = (k: Kit, who: PersonId, fact: Fact, s: S): Int => totalOf(who, fact, impact(k, who, codeOf(who, s)!, fact, fact.by ? stanceOf(who, fact.by, s) : undefined, s).part + lifeOf(k, who, fact, s).sum);
+/** 2 or more is better than they expected, -2 or less is worse. A real hurt is always worse, and a real gift always better. */
+const totalOf = (who: PersonId, fact: Fact, sum: Int, fairly: boolean, s: S): Int => (!fairly && fact.charges.some((c) => c.harm && c.size >= 2 && c.on.includes(who)) ? Math.min(sum, -2) : isGift(who, fact, s) ? Math.max(sum, 2) : sum);
+export function surprise(k: Kit, who: PersonId, fact: Fact, s: S): Int {
+  const took = impact(k, who, codeOf(who, s)!, fact, fact.by ? stanceOf(who, fact.by, s) : undefined, s), fairly = fair(who, fact, took, s);
+  return totalOf(who, fact, took.part + lifeOf(k, who, fact, s, fairly).sum, fairly, s);
+}
 
 /** `loudestOnly`: for the people of the middle ring. `against`: read it against somebody else than the doer, with half of what life adds. */
 export function read(k: Kit, who: PersonId, fact: Fact, s: S, loudestOnly: boolean = false, against?: PersonId): Reading {
@@ -180,8 +255,8 @@ export function read(k: Kit, who: PersonId, fact: Fact, s: S, loudestOnly: boole
     const mood = loud && loud.charge.size >= 2 ? loud.charge.fn : took.inner.mood;
     return { who, fact: fact.id, as: 'nothing', stance: old, inner: { ...took.inner, mood }, step: took.step, because: because(loud ? [reason(who, 'season', took.part, fact.id, s)] : [], plain) };
   }
-  const life = lifeOf(k, who, fact, s), total = totalOf(who, fact, took.part + (against ? Math.trunc(life.sum / 2) : life.sum));
-  const fit = rows(who, by, fact, total, took, life.waited, old, s), dreads = FEARED[cardOf(who, s).fear.that] ?? [];
+  const fairly = fair(who, fact, took, s), life = lifeOf(k, who, fact, s, fairly), total = totalOf(who, fact, took.part + (against ? Math.trunc(life.sum / 2) : life.sum), fairly, s);
+  const fit = rows(who, by, fact, total, took, life.waited, fairly, old, s), dreads = FEARED[cardOf(who, s).fear.that] ?? [];
   const as = fit.find((r) => dreads.includes(r)) ?? fit[0] ?? 'nothing';
   const felt = took.noticed.find((n) => n.step !== 0) ?? loud;
   const reasons = [...(felt && took.part !== 0 ? [reason(who, 'manner', took.part, fact.id, s, felt.charge.fn)] : []), ...life.parts];
@@ -196,39 +271,46 @@ function leaves(who: PersonId, code: Psyche, old: Stance, fact: Fact, as: Reads,
     if (!next.injuries.some((i) => i.fact === fact.id)) next.injuries = [...next.injuries, { fact: fact.id, repairedBy: null }];
   }
   if (as === 'kindness' || as === 'debt') {
-    const size = as === 'debt' ? 3 : Math.max(0, ...fact.charges.filter((c) => c.on.includes(who)).map((c) => c.size));
-    if (size >= 2) next.owes = [...next.owes, { fact: fact.id, size: size as 2 | 3 }].sort((a, b) => b.size - a.size).slice(0, 3);
+    const size = Math.max(comforts(who, fact, s) ? 2 : 0, ...fact.charges.filter((c) => c.on.includes(who)).map((c) => c.size));
+    // Debts to one person do not add up: the largest stands, and of two alike the newer.
+    if (size >= 2 && !next.owes.some((o) => o.size > size)) next.owes = [{ fact: fact.id, size: size as 2 | 3 }];
   }
   if (as === 'warning') next.seenDoneToOthers = [...next.seenDoneToOthers, fact.id].slice(-2);
   const mended = mends(who, code, next, fact, s);
   if (mended) next.injuries = next.injuries.map((i) => (i.fact === mended ? { ...i, repairedBy: fact.id } : i));
   const says = conduct(code, who, fact, s)
-    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'sign-of-you' && total <= -2 && merelyAsks(fact) && took.noticed[0] ? sentence(code, (took.noticed.find((n) => n.step < 0) ?? took.noticed[0]).charge.fn, false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who) : null);
+    ?? (waited && as === 'sign-of-you' ? sentence(code, 'T', false) : as === 'sign-of-you' && total <= -2 && merelyAsks(who, fact, s) && took.noticed[0] ? sentence(code, (took.noticed.find((n) => n.step < 0) ?? took.noticed[0]).charge.fn, false) : as === 'permission' || as === 'weakness' || as === 'insult' || as === 'sign-of-you' ? sentenceOf(code, took, s, who, fair(who, fact, took, s)) : null);
+  // Well meant, and the wrong thing: in such days what they stop at hurts, whoever brings it.
+  const wrong = !says && fact.act?.to.includes(who) && low(who, fact.at, s) !== null && fact.charges.find((c) => c.on.includes(who) && !c.flat && placeOf(code.type, c.fn) === 7);
+  if (wrong) next.sentence = { line: sentence(code, wrong.fn, false), from: [fact.id] };
+  // They got what they had asked for instead: the good news and the bad cancel out.
+  const instead = fact.act?.verb !== 'refuse' ? askedInstead(who, old.about, s) : null;
+  if (instead && next.sentence.from.includes(instead.no) && nearer(instead.want, outcome(fact, s))) next.sentence = { line: 'sentence.none', from: [] };
   if (says) next.sentence = { line: says, from: [...(says === old.sentence.line ? old.sentence.from : []), fact.id].slice(-2) };
   return next;
 }
 /** The picture moves by what was done, and not by how large it seemed. */
 const facingSize = (c: Charge, fact: Fact): Charge => fact.charges.find((x) => x.fn === c.fn && x.sign === c.sign && x.mode === c.mode) ?? c;
 
-/** The way of making up that this act is, seen from one injury. */
-function wayOf(who: PersonId, injury: Fact, fact: Fact, s: S): Repair | null {
-  const act = fact.act, circle = [who, ...cardOf(who, s).caresFor], now = outcome(fact, s);
-  if (outcome(injury, s).some((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who) && nearer(flip(g), now))) return 'deed';
-  if (injury.kind === 'vow.broken' && fact.kind === 'vow.kept' && fact.data.vow === injury.data.vow) return 'deed';
-  if (!act?.to.includes(who) && !act?.give.some((g) => g.who === who)) return null;
-  if (act.venue === 'table' && fact.by && eveningOf(who, fact.by, fact)) return 'meal';
-  if (act.verb === 'share' && act.give.some((g) => circle.some((x) => x === g.who) && sizeOf(g, s) >= 2)) {
-    return injury.charges.some((c) => c.harm && c.on.includes(who) && (c.fn === 'P' || c.fn === 'S')) ? 'payment' : 'gift';
+/** Every way of making up that this act is, seen from one injury. To give back silver is a deed, a payment and a present in one. */
+function waysOf(who: PersonId, injury: Fact, fact: Fact, s: S): Repair[] {
+  const ways: Repair[] = [], act = fact.act, circle = [who, ...cardOf(who, s).caresFor], now = outcome(fact, s);
+  if (outcome(injury, s).some((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who) && nearer(flip(g), now))) ways.push('deed');
+  if (injury.kind === 'vow.broken' && fact.kind === 'vow.kept' && fact.data.vow === injury.data.vow) ways.push('deed');
+  if (!act?.to.includes(who) && !act?.give.some((g) => g.who === who)) return ways;
+  if (act.venue === 'table' && fact.by && eveningOf(who, fact.by, fact, s)) ways.push('meal');
+  if (act.verb === 'share' && fact.charges.some((c) => c.good || (c.fn === 'P' && c.sign === -1 && c.on.length === 0)) && act.give.some((g) => circle.some((x) => x === g.who) && sizeOf(g, s) >= 2)) {
+    ways.push(injury.charges.some((c) => c.harm && c.on.includes(who) && (c.fn === 'P' || c.fn === 'S')) ? 'payment' : 'gift');
   }
-  if (act.verb === 'tell' && act.about && (act.about === injury.id || injury.cause.some((id) => id === act.about))) return act.before.length > 0 ? 'say_public' : 'say_alone';
-  return null;
+  if (act.verb === 'tell' && act.about && (act.about === injury.id || injury.cause.some((id) => id === act.about))) ways.push(act.before.length > 0 ? 'say_public' : 'say_alone');
+  return ways;
 }
 /** One act mends one injury, the oldest it is good for. */
 function mends(who: PersonId, code: Psyche, x: Stance, fact: Fact, s: S): FactId | null {
   const open = x.injuries.filter((i) => !i.repairedBy && i.fact !== fact.id), theirs = isKin(who, x.about, s) || homeOf(who, s) === homeOf(x.about, s);
   for (const i of open) {
-    const injury = s.facts[i.fact], how = injury && wayOf(who, injury, fact, s);
-    if (how && repair(code, how, { times: open.length, theirs }).works === 1) return i.fact;
+    const injury = s.facts[i.fact], ways = injury ? waysOf(who, injury, fact, s) : [];
+    if (ways.some((how) => repair(code, how, { times: open.length, theirs }).works === 1)) return i.fact;
   }
   return null;
 }

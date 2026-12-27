@@ -1,11 +1,12 @@
 /** A talk: who stands there, what was said, and what you can do. The same panel on birch in the hall and on bare oak alone. */
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
-import { face, fullName, nameOf, names, onDay, pose, postOf, source } from '../say.ts';
+import { face, fullName, nameOf, names, onDay, pose, postOf, present, source } from '../say.ts';
 import { VERBS_AT_REST } from '../numbers.ts';
 import { COMPANY, TALK, WOKEN, and, cap } from '../words.ts';
-import { Doables, Said } from './bits.tsx';
+import { Doables, Replies, Said } from './bits.tsx';
 import { Portrait } from './Face.tsx';
+import { Hands } from './Hands.tsx';
 
 /** Lines that have been in sight. */
 const heard = new WeakSet<Line>();
@@ -37,12 +38,16 @@ export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Li
   );
 }
 
+/** The line you could answer now: the last one that somebody else has said. */
+export const lastSaid = (v: View, lines: readonly Line[]): Line | undefined => [...lines].reverse().find((l) => l.who !== null && l.who !== v.me.id);
+
 const WAY_OUT = new Set(['see', 'go', 'wait']);
 /** First what is said, then where you could go, and last how it ends. Forms for whoever else is here stand apart under their full names. */
 export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
   const forms = v.can;
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
+  const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!));
   const first = main.filter((f) => !WAY_OUT.has(f.verb)), out = main.filter((f) => WAY_OUT.has(f.verb)).sort((a, b) => order(a) - order(b));
   // A long list is a list again. What is left out is one press away.
   const [more, setMore] = useState(false), many = first.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
@@ -50,7 +55,8 @@ export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
     <div className="can" role="group" aria-label={TALK.verbs}>
       <Doables v={v} forms={fold ? [...first.slice(0, VERBS_AT_REST - out.length), ...out] : [...first, ...out]} to={who} />
       {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
-      {rest.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={rest} /></>}
+      {[...present(v)].map((p) => { const of = rest.filter((f) => f.to.length === 1 && f.to[0] === p); return of.length > 0 && <div key={p}><h3>{cap(nameOf(v, p))}</h3><Doables v={v} forms={of} to={[p]} /></div>; })}
+      {others.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={others} /></>}
     </div>
   );
 }
@@ -58,7 +64,7 @@ const order = (f: Form) => ['see', 'go', 'wait'].indexOf(f.verb);
 
 /** The words of a talk. `news` is what somebody was woken for. */
 export function Talk({ v, children }: { v: View; children?: ReactNode }) {
-  const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v);
+  const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v), last = lastSaid(v, v.woken ? [v.woken.news] : m.said);
   return (
     <section className="talk" aria-labelledby="who">
       <header>
@@ -69,6 +75,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}
       <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said} alone={one} />
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
+      <Hands v={v} line={last} /><Replies v={v} line={last} />
       <TalkVerbs v={v} who={m.who} />
     </section>
   );
@@ -89,8 +96,8 @@ function standing(v: View, of: PersonId, list: Behind): string {
 export function Behind({ v, side, w, h }: { v: View; side: 'theirs' | 'mine'; w: number; h: number }) {
   const list = (meeting(v).behind ?? []).filter((b) => (b.of === v.me.id) === (side === 'mine'));
   if (list.length === 0) return null;
-  // Whoever has a name stands in front of the men they brought.
-  const heads: (PersonId | null)[] = [...list.flatMap((b) => (b.who ? [b.who] : [])), ...Array.from({ length: Math.min(list.reduce((n, b) => n + (b.men?.value ?? 0), 0), 40) }, () => null)];
+  // Whoever has a name stands in front of the men they brought, and on your side they have a picture of their own.
+  const heads: (PersonId | null)[] = [...list.flatMap((b) => (b.who && side === 'theirs' ? [b.who] : [])), ...Array.from({ length: Math.min(list.reduce((n, b) => n + (b.men?.value ?? 0), 0), 40) }, () => null)];
   return (
     <div className={`behind ${side}`}>
       <div className="crowd" aria-hidden="true" style={{ height: side === 'mine' ? h : undefined }}>

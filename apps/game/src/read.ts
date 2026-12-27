@@ -1,13 +1,13 @@
 /** A sentence as it is read aloud, from the pieces that were picked or from an act that was done. Voice knows how the leader talks. */
-import type { Act, Form, PersonId, Sentence, View } from '@holds/contracts';
+import type { Act, Form, Line, PersonId, PhrasePart, Sentence, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { speaker, type Spoken } from '@holds/voice';
-import { PIECES, isOpen, offers, toAct, type Piece } from './game/draft.ts';
+import { PIECES, isOpen, notsFor, offers, toAct, type Piece } from './game/draft.ts';
 import type { Draft } from './game/types.ts';
-import { names } from './say.ts';
-import { cap, pieceOf } from './words.ts';
+import { nameOf, names } from './say.ts';
+import { REPLY, cap, pieceOf } from './words.ts';
 
-const speech = speaker(content.lines);
+export const speech = speaker(content.lines);
 /** In these the matter is known to everybody who listens, and only what is given and wanted is said. */
 const KNOWN = new Set<Act['verb']>(['offer', 'promise', 'swear', 'threaten', 'share', 'yield']);
 const plain = (a: Act): Act => (KNOWN.has(a.verb) ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : a);
@@ -18,9 +18,11 @@ export const isFixed = (f: Form, p: Piece): boolean =>
 
 /** The sentence as a row of parts. What is still missing reads along: "what I get for it". */
 export function reads(v: View, f: Form, d: Draft): Spoken[] {
-  const gaps = PIECES.filter((p) => offers(f, p) && isOpen(d, p)), noAim = isOpen(d, 'aim') && f.aims.length > 0;
+  const gaps = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && !(p === 'doNot' && notsFor(f, d).length === 0)), noAim = isOpen(d, 'aim') && f.aims.length > 0;
   // Without an aim there is no sentence to hang the other parts on, so the first one stands in and is shown as missing.
-  const act = toAct(v, f, noAim ? { ...d, aim: f.aims[0]! } : d), out = speech(v, isFixed(f, 'about') ? plain(act) : act, gaps).map((x) => (noAim && x.piece === 'aim' ? { ...x, text: pieceOf(f.verb, 'aim').open, open: true } : x));
+  const act = toAct(v, f, noAim ? { ...d, aim: f.aims[0]! } : d), out = speech(v, isFixed(f, 'about') ? plain(act) : act, gaps).map((x): Spoken => (noAim && x.piece === 'aim' ? { ...x, text: pieceOf(f.verb, 'aim').open, open: true }
+    // Nothing is taken: that is said as well.
+    : f.verb === 'judge' && x.open && (x.piece === 'want' || x.piece === 'give') ? (x.piece === 'want' && d.want ? { ...x, text: goesFree(v, act), open: false } : { ...x, text: cap(pieceOf('judge', x.piece).open) }) : x));
   // Nobody is spoken to as "the man they caught". Where somebody else could be chosen, the name stands there all the same.
   return offers(f, 'to') && !isFixed(f, 'to') && !out.some((x) => x.piece === 'to') ? [{ piece: 'to', text: cap(names(v, d.to ?? [])), open: false }, { piece: null, text: ': ', open: false }, ...out] : out;
 }
@@ -28,7 +30,44 @@ export function reads(v: View, f: Form, d: Draft): Spoken[] {
 /** Deeds that are not words, so nothing of them stands in a talk. */
 const SILENT = new Set<Act['verb']>(['go', 'wait', 'see', 'seat', 'name', 'stand', 'ride', 'send-rider', 'loose', 'break-off']);
 /** What you said, whole and without the gaps, to stand above the answer. Null: it was a deed. */
-export const spoken = (v: View, a: Act): string | null => (SILENT.has(a.verb) ? null : speech(v, plain(a)).map((x) => x.text).join(''));
+export function spoken(v: View, a: Act): string | null {
+  if (SILENT.has(a.verb)) return null;
+  if (a.verb === 'promise' && a.give.length === 0 && a.want.length === 0) return REPLY.yes(names(v, a.to));
+  // To a question about it "no" is enough, and so is what they wanted to know.
+  const known = (a.verb === 'refuse' || (a.verb === 'tell' && a.claims)) && lastOf(v, a.to)?.fact === a.about ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : plain(a);
+  return speech(v, known).map((x) => x.text).join('') + (a.verb === 'judge' && a.want.length === 0 ? ` ${goesFree(v, a)}.` : '');
+}
+const goesFree = (v: View, a: Act): string => REPLY.free(a.about && a.to.includes(a.about as PersonId) ? null : nameOf(v, a.about));
+/** The last thing one of them said to you. */
+const lastOf = (v: View, of: readonly PersonId[]): Line | undefined => [...(v.scene.kind === 'meeting' ? v.scene.said : v.meanwhile), ...(v.woken ? [v.woken.news] : [])].filter((l) => l.who !== null && of.includes(l.who)).at(-1);
+/** An order that comes back: your words, those of them that they say they did, those they have not said a word about, those they went against, and theirs. */
+export interface Hand { how: 'yours' | 'done' | 'unsaid' | 'crossed' | 'theirs'; text: string }
+const bare = (m: Sentence['means'] | undefined): boolean => !m || (m.people.length === 0 && m.bands.length === 0 && Object.values(m.stock).every((n) => !n));
+export function inTwoHands(v: View, { given, did, silent }: NonNullable<Line['order']>): Hand[] {
+  const texts = (a: Act) => new Map(speech(v, a).flatMap((x) => (x.piece ? [[x.piece, x.text.trim()] as const] : []))), yours = (text: string): Hand => ({ how: 'yours', text });
+  if (!did?.say || !given.say) return speech(v, given).map((x) => yours(x.text));
+  const a = given.say, c = did.say, broken = a.doNot?.aim === 'promise' && did.give.length > 0;
+  const kept = (p: Spoken['piece'] | undefined): Hand['how'] => (!p || p === 'to' ? 'yours' : broken && p === 'doNot' ? 'crossed' : silent.includes(p as PhrasePart) ? 'unsaid' : 'done');
+  /** A piece of your sentence, with the space before it left bare. */
+  const mine = (x: { text: string; piece?: Spoken['piece'] }): Hand[] => { const lead = /^\s*/.exec(x.text)![0]; return [yours(lead), { how: kept(x.piece), text: x.text.slice(lead.length) }]; };
+  let out: Hand[];
+  // Whoever was left to decide has gone against nothing, and what they decided is a sentence of its own.
+  if (a.aim === 'decide-yourself' && c.aim !== a.aim) out = [...speech(v, given).flatMap(mine), yours(' '), { how: 'theirs', text: cap(speech(v, { ...did, give: [] }).filter((x) => x.piece !== 'to').map((x) => x.text).join('').replace(/^[,\s]+/, '')) }];
+  else {
+    // Your sentence with their words in its gaps, so that it still reads as one.
+    const say: Sentence = { ...a, about: a.about ?? c.about, at: a.at ?? c.at, by: a.by ?? c.by, means: bare(a.means) ? c.means : a.means, doNot: a.doNot ?? c.doNot, ifThen: a.ifThen ?? c.ifThen };
+    const own = texts(given), theirs = texts(did);
+    out = speech(v, { ...given, say, about: given.about ?? did.about }).flatMap((x): Hand[] => {
+      const p = x.piece, was = p ? own.get(p) : undefined, its = p ? theirs.get(p) : undefined, lead = yours(/^\s*/.exec(x.text)![0]);
+      if (!p || p === 'to' || (was !== undefined && (its === undefined || its === was || (p === 'about' && (c.about ?? did.about) === (a.about ?? given.about))))) return mine(x);
+      if (was === undefined) return [lead, { how: 'theirs', text: its ?? x.text.trim() }];
+      return [lead, { how: 'crossed', text: was }, yours(' '), { how: 'theirs', text: its! }];
+    });
+  }
+  // What they promised for it, they promised in your name.
+  const word = did.give.length > 0 && given.give.length === 0 ? speech(v, { ...did, verb: 'promise', to: [], say: null, about: null }).find((x) => x.piece === 'give')?.text : undefined;
+  return (word ? [...out, yours(' '), { how: 'theirs' as const, text: REPLY.word(cap(word)) }] : out).filter((x) => x.text !== '');
+}
 /** What somebody was told to do, as it was said to them. */
 export const toldTo = (v: View, to: PersonId | null, s: Sentence): string =>
   speech(v, { by: v.me.id, verb: 'order', to: to ? [to] : [], at: 'l:nowhere', venue: 'hall', before: [], about: s.about, say: s, give: [], want: [], until: null }).map((x) => x.text).join('');

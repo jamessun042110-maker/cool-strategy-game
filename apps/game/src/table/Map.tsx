@@ -12,20 +12,22 @@ import { MARKS, OLD_NEWS } from '../numbers.ts';
 import { nameOf, placeOf, untilWhen, whose } from '../say.ts';
 import { MAP, MATTER, REGION, cap, theDay, when } from '../words.ts';
 import { GreyMap } from '../grey/Map.tsx';
-import { knot, layOut, type Box } from './layout.ts';
+import { beside, covering, knot, layOut, type Box, type Lay } from './layout.ts';
 import { useLarge } from './regions.tsx';
 
 /** The names of those at the table stand on this much of the cloth's upper edge. */
-const EDGE = 28;
+const EDGE = 6;
 /** Its sewn border stays out of sight, because the table goes on. */
 const INNER = { left: CLOTH.left + 26, top: CLOTH.top + 26, right: CLOTH.right - 26, bottom: CLOTH.bottom - 26 };
 const NEAREST = 2.2;
 /** A name that is too long for one line has two. Nothing is cut. */
-const tagSize = (name: string, big: number): Size => { const wide = 28 + name.length * 8.6, two = wide > 250; return { w: Math.round((two ? Math.max(170, 34 + wide / 2) : wide) * big), h: Math.round((two ? 54 : 32) * big) }; };
+const tagSize = (name: string, big: number): Size => { const wide = 14 + name.length * 8.6, two = wide > 150; return { w: Math.round((two ? Math.max(96, 26 + wide / 2) : wide) * big), h: Math.round((two ? 46 : 26) * big) }; };
 export const NEWS_WIDE = { small: 300, large: 340 } as const;
 /** The middle of the window over the cloth, so that no more of the table shows than has to. */
 const within = (at: number, from: number, to: number, wide: number): number => (to - from <= wide ? (from + to) / 2 : Math.max(from + wide / 2, Math.min(to - wide / 2, at)));
 
+/** Where each tag lay the last time. A talk takes the map away and brings it back, so this outlives the map. */
+const LAY = new Map<string, Lay>();
 /** `news`: the birch with what was said meanwhile lies at the right. */
 export function MapRegion({ children, quiet = false, news = false, caller }: { children?: ReactNode; quiet?: boolean; news?: boolean; caller?: { at: Ref | View['at']; look: ReactNode } }) {
   const v = useView(), last = usePage((p) => p.last), leaf = usePage((p) => p.leaf), large = useLarge();
@@ -68,6 +70,13 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
     let x = (all ? (x0 + x1) / 2 : home.x) + shift.x + (size.w / 2 - mx) / scale, y = (all ? (y0 + y1) / 2 : home.y) + shift.y + (size.h / 2 - my) / scale;
     x = within(x, INNER.left, INNER.right, size.w / scale);
     y = within(y, INNER.top - EDGE / scale, INNER.bottom, size.h / scale);
+    // A town lies wholly on the cloth or not on it at all, unless somebody has moved the map by hand.
+    if (!all && zoom === 0 && shift.x === 0 && shift.y === 0) {
+      const top = size.h / 2, cut = (by: number) => v.places.reduce((n, p) => { const at = (p.y - y - by) * scale + top, up = at - 40 * scale, low = at + 44 * scale; return n + ((up < EDGE && low > EDGE) || (up < size.h && low > size.h) ? 1 : 0); }, 0);
+      const ways = Array.from({ length: 61 }, (_, i) => (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 5).filter((by) => within(y + by, INNER.top - EDGE / scale, INNER.bottom, size.h / scale) === y + by);
+      const best = ways.reduce((a, by) => (cut(by) < cut(a) ? by : a), 0);
+      y += best;
+    }
     const c = concerned ? v.places.find((p) => p.id === placeOf(concerned)) : null;
     if (c) {
       const sx = (c.x - x) * scale + size.w / 2, sy = (c.y - y) * scale + size.h / 2, open = size.w - leafW;
@@ -115,25 +124,34 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
     const p = w ? { x: w[0], y: w[1] } : at ? { x: at.x, y: at.y } : { x: camera.x, y: camera.y };
     return toScreen(p.x, p.y);
   });
-  const names = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.name.x, s.name.y); const w = p.name.length * 8 + 8; return { x: at.x - (s.name.align === 'center' ? w / 2 : s.name.align === 'right' ? w : 0), y: at.y - 12, w, h: 24 }; });
+  const names = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.name.x, s.name.y); const old = agedOf(v, p), w = Math.max(p.name.length * 8, (old?.length ?? 0) * 7) + 8; return { x: at.x - (s.name.align === 'center' ? w / 2 : s.name.align === 'right' ? w : 0), y: at.y - 12, w, h: old ? 42 : 24 }; });
   const patches = v.places.map((p) => { const s = spotOf(p), at = toScreen(s.x, s.y), r = Math.max(34, s.r * camera.zoom); return { x: at.x - r, y: at.y - r, w: r * 2, h: r * 2 }; });
   const big = 1 + settings.text * 0.12;
   const sizes = marks.map((m) => (first ? { w: Math.round(286 * big), h: Math.round((52 + Math.ceil(m.line.text.length / 29) * 24) * big) } : tagSize(nameOf(v, m.about), big)));
   const zoomed: Box[] = v.places.length > 4 ? [{ x: 0, y: EDGE, w: 170, h: waiting.length > MARKS ? 62 : 34 }] : [];
   const icons = marks.flatMap((m) => { const w = map.current?.where(m.about); if (!w) return []; const at = toScreen(w[0], w[1]), r = 20 * camera.zoom; return [{ x: at.x - r, y: at.y - r * 1.3, w: r * 2, h: r * 2 }]; });
   const ways = marks.length === 0 ? [] : (map.current?.lines() ?? []).flatMap((l) => pieces(l.map(([x, y]) => toScreen(x, y))));
-  const tags = quiet ? [] : layOut(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed], ways);
+  // The houses in the middle of a town: no thread runs through them, not even one that begins at its edge.
+  const cores = patches.map((p) => ({ x: p.x + p.w * 0.22, y: p.y + p.h * 0.22, w: p.w * 0.56, h: p.h * 0.56 })), taken = [...names, ...patches, ...cores, ...icons, ...zoomed];
+  // Kept as so far from the place it belongs to, so that a tag stays where it is when the cloth is moved, and when another tag goes.
+  const homes = marks.map((m) => { const p = v.places.find((q) => q.id === placeOf(m.at ?? seat)); return p ? toScreen(p.x, p.y) : { x: 0, y: 0 }; });
+  const key = (i: number) => `${marks[i]!.about} ${sizes[i]!.w}`;
+  const was = marks.map((_, i): Lay | undefined => { const l = LAY.get(key(i)), h = homes[i]!; return l && { x: h.x + l.x, y: h.y + l.y, covers: l.covers }; });
+  // Open notes may lie further off on a long thread. A bare title stands close beside its needle or not at all.
+  const tags: (Box | null)[] = quiet ? [] : first ? layOut(anchors, sizes, bounds, taken, ways, was) : beside(anchors, sizes, bounds, [...names, ...patches, ...zoomed, ...ways], [...names, ...cores], was);
+  // Before the cloth is there nobody knows where a needle hangs, and what is laid then is not worth keeping.
+  useEffect(() => { if (spots || !real) tags.forEach((t, i) => { if (t) LAY.set(key(i), { x: t.x - homes[i]!.x, y: t.y - homes[i]!.y, covers: covering(t, anchors[i]!, taken) }); }); });
 
   return (
     <section ref={box} className={`map ground-${v.look.ground}${quiet ? ' quiet' : ''}`} aria-label={REGION.map} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {real ? <canvas ref={canvas} aria-hidden="true" /> : !settings.plain && <GreyMap v={v} toScreen={toScreen} zoom={camera.zoom} spotOf={spotOf} />}
-      <i className="shade" aria-hidden="true" />{!caller && <i className="edge" aria-hidden="true" />}
+      <i className="shade" aria-hidden="true" />
       <ul className="places">
         {v.places.map((p) => <PlaceButton key={p.id} v={v} p={p} spot={spotOf(p)} toScreen={toScreen} zoom={camera.zoom} here={p.id === seat} hidden={quiet} left={last?.places.find((q) => q.id === p.id)?.whose.value !== p.whose.value} />)}
       </ul>
       {!quiet && (
         <ul className="marks">
-          {marks.map((m, i) => <Mark key={m.about} v={v} m={m} box={{ ...tags[i]!, ...sizes[i]! }} anchor={anchors[i]!} full={first} />)}
+          {marks.map((m, i) => <Mark key={m.about} v={v} m={m} box={tags[i] ?? null} anchor={anchors[i]!} full={first} />)}
         </ul>
       )}
       {!quiet && waiting.length > MARKS && <p className="more">{MAP.more(waiting.length - MARKS)}</p>}
@@ -156,30 +174,34 @@ function pieces(line: readonly { x: number; y: number }[]): Box[] {
   for (const p of line) if (!last || Math.hypot(p.x - last.x, p.y - last.y) >= side) { out.push({ x: p.x - side / 2, y: p.y - side / 2, w: side, h: side }); last = p; }
   return out;
 }
+/** Word that is old carries its day, on a line of its own beneath the name. */
+const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? when(v.now, p.whose.asOf) : null);
 function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean }) {
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);
-  const old = v.now - p.whose.asOf > OLD_NEWS ? when(v.now, p.whose.asOf) : null;
+  const old = agedOf(v, p);
   const line = `${whose(v, p.whose)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
   return (
     <li>
       <button type="button" className="place" disabled={hidden} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
         <span className="tag" aria-hidden="true">{line}</span>
       </button>
-      {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em> {old}</em> : null}</span>}
+      {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em>{old}</em> : null}</span>}
     </li>
   );
 }
-function Mark({ v, m, box, anchor, full }: { v: View; m: Matter; box: Box; anchor: { x: number; y: number }; full: boolean }) {
+/** Without a `box` there was no room for the title, and the needle itself is what can be pressed. */
+const NEEDLE = 40;
+function Mark({ v, m, box, anchor, full }: { v: View; m: Matter; box: Box | null; anchor: { x: number; y: number }; full: boolean }) {
   const open = usePage((p) => p.leaf?.kind === 'matter' && p.leaf.id === m.about);
-  const title = cap(nameOf(v, m.at ?? m.about)), name = cap(nameOf(v, m.about));
-  const from = knot(box, anchor);
-  const dx = anchor.x - from.x, dy = anchor.y - from.y, length = Math.hypot(dx, dy);
+  const name = cap(nameOf(v, full ? m.at ?? m.about : m.about)), due = m.due ? ` ${MATTER.until(untilWhen(v, m.due.value))}` : '';
+  const at = box ?? { x: anchor.x - NEEDLE / 2, y: anchor.y - NEEDLE * 0.7, w: NEEDLE, h: NEEDLE };
+  const from = knot(at, anchor), dx = anchor.x - from.x, dy = anchor.y - from.y, length = Math.hypot(dx, dy);
   return (
     <li>
-      {length > 8 && <i className="thread" aria-hidden="true" style={{ left: from.x, top: from.y, width: length, transform: `rotate(${Math.atan2(dy, dx)}rad)` }} />}
-      <button type="button" className={`mark${full ? ' full' : ''}`} aria-expanded={open} style={{ left: box.x, top: box.y, width: box.w, minHeight: box.h }} aria-label={`${title}: ${m.line.text}${m.due ? ` ${MATTER.until(untilWhen(v, m.due.value))}` : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
-        <b>{full ? title : name}</b>{full && <q>{m.line.text}</q>}
+      {box && length > 8 && <i className="thread" aria-hidden="true" style={{ left: from.x, top: from.y, width: length, transform: `rotate(${Math.atan2(dy, dx)}rad)` }} />}
+      <button type="button" className={`mark${full ? ' full' : box ? '' : ' bare'}`} aria-expanded={open} style={{ left: at.x, top: at.y, width: at.w, minHeight: at.h }} aria-label={`${name}: ${m.line.text}${due}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
+        <b>{name}</b>{full && <q>{m.line.text}</q>}{!box && <span className="tag" aria-hidden="true">{name}</span>}
       </button>
     </li>
   );

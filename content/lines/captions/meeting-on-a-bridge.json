@@ -1,4 +1,5 @@
 [
+  {"key":"caption.meeting-on-a-bridge.plain","text":"{a} MET {b} AT {place}.","when":{},"slots":["a","b","place"]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"THE MEN WHO WAITED TALKED ABOUT HORSES.","when":{},"slots":[]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"{a} TRIED THE PLANKS WITH ONE FOOT FIRST.","when":{},"slots":["a"]},
   {"key":"caption.meeting-on-a-bridge.flat","text":"SOMEBODY'S HOOD FELL IN AND WENT DOWNSTREAM.","when":{},"slots":[]},
@@ -10,5 +11,11 @@
   {"key":"caption.meeting-on-a-bridge.fond.winter","text":"{a} BROUGHT SOUP FOR BOTH SIDES.","when":{},"slots":["a"]},
   {"key":"caption.meeting-on-a-bridge.sour","text":"A CART OF EGGS WAS KEPT WAITING FOR THEM.","when":{},"slots":[]},
   {"key":"caption.meeting-on-a-bridge.sour","text":"{a} WAS COUNTING SPEARS THE WHOLE TIME.","when":{},"slots":["a"]},
-  {"key":"caption.meeting-on-a-bridge.sour.you","text":"{a} TOLD US ABOUT THE PLANKS AND NOTHING ELSE.","when":{},"slots":["a"]}
+  {"key":"caption.meeting-on-a-bridge.sour.you","text":"{a} TOLD US ABOUT THE PLANKS AND NOTHING ELSE.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"THEY BOTH ADMIRED THE SAME HORSE.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"NEITHER OF THEM WOULD SIT DOWN FIRST.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"IT RAINED ON BOTH SIDES.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"SOMEBODY HAD SWEPT THE BRIDGE.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.fond","text":"{a} HAD PUT ON THE OTHER BOOTS.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.sour","text":"{a} BROUGHT MORE GUARDS THAN BREAD.","when":{},"slots":["a"]}
 ]

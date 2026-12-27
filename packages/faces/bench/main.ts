@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
-import { draw, felt, palette } from '@holds/cloth';
+import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { BROW, CROWN, glance, openFace, portrait, someone } from '../src/index.ts';
+import { glance, openFace, portrait, someone } from '../src/index.ts';
 import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
@@ -20,21 +20,24 @@ const known = (i: number, bearing: Partial<Bearing> = {}): Face => { const r = c
 
 /** As at the table: every picture is wider than its seat by `EDGE` on both sides, neighbours overlap, and every second one is in front. */
 const EDGE = 28;
+/** `over=20`: a table with a red cloth stands before each row, and hands lie on it. */
+const over = Number(ask.get('over') ?? 0);
 function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248) / 170)): void {
-  const foot = cells.some((x) => x.note) ? 26 : 0, wide = w + 2 * EDGE;
+  const foot = cells.some((x) => x.note) ? 26 : 2 * over, wide = w + 2 * EDGE;
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!;
   c.width = (cols * w + 2 * EDGE) * ratio; c.height = Math.ceil(cells.length / cols) * (h + foot) * ratio;
   c.style.width = `${cols * w + 2 * EDGE}px`;
   g.scale(ratio, ratio);
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
+  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]] as const) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, foot - y); }
   let ms = 0, n = 0;
   for (const turn of [1, 0]) cells.forEach((cell, i) => {
     if ((i % cols) % 2 !== turn) return;
-    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }) });
+    const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(over && { over }), ...(ask.has('loose') && { loose: true }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
     if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, wide / 2, h + 18); }
-    g.beginPath(); g.rect(0, 0, wide, h); g.clip();
+    g.beginPath(); g.rect(0, 0, wide, h + over); g.clip();
     for (const f of work.felt) felt(g, f.outline, f.colour);
     draw(g, work.stitches);
     g.restore();
@@ -42,7 +45,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   });
   // `glance=6-5`: as if the player pointed at the sixth, who looks at the fifth.
   const [who, whom] = (ask.get('glance') ?? '').split('-').map(Number);
-  if (who && whom) draw(g, glance([(who - 1 + BROW[0]) * w + EDGE, h * BROW[1]], [(whom - 1 + CROWN[0]) * w + EDGE, h * CROWN[1]], 'bench'));
+  if (who && whom) draw(g, glance((who - 0.5) * w + EDGE, (whom - 0.5) * w + EDGE, h, 'bench'));
   document.title = `${cells.length} faces, ${Math.round(ms / cells.length)} ms and ${Math.round(n / cells.length)} stitches each`;
 }
 
@@ -77,10 +80,11 @@ if (page === 'table') {
 }
 // The seven of docs/taste/look-test.md, for the picture that strangers judge.
 if (page === 'cast') {
-  const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears, bearing: { ...rest, ...bearing } }), look });
+  const at5: Partial<Bearing> = { pose: 'looking-at', at: 'p:5' };
+  const seat = (seed: number, they: Face['they'], age: number, people: Face['people'], bearing: Partial<Bearing>, look: number | null = null, wears: Face['wears'] = []): Cell => ({ face: face(seed, { they, age, people, wears: [...wears, { what: 'cuff 0', from: 'p:you' }], bearing: { ...rest, ...bearing } }), look });
   sheet([
-    seat(158, 'she', 59, 'n:twice-housed', { pose: 'looking-at', at: 'p:5' }, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', {}, null, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', { pose: 'looking-at', at: 'p:5' }, 2 / 6),
-    seat(180, 'he', 74, 'n:river', { pose: 'eyes-shut' }), seat(182, 'he', 22, 'n:salt', { pose: 'looking-down' }), seat(3796, 'he', 50, 'n:salt', { pose: 'looking-at', at: 'p:5' }, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
+    seat(158, 'she', 59, 'n:twice-housed', at5, 4 / 6), seat(155, 'he', 30, 'n:twice-housed', at5, 3 / 6, [{ what: 'keys', from: 'p:you' }]), seat(39655, 'she', 40, 'n:river', at5, 2 / 6),
+    seat(180, 'he', 74, 'n:river', at5, 1 / 6), seat(182, 'he', 22, 'n:salt', {}), seat(3796, 'he', 50, 'n:salt', at5, -1 / 6), seat(19, 'she', 25, 'n:salt', { pose: 'looking-at-door' }, null, [{ what: 'cloak', from: 'p:4' }]),
   ], 7);
 }
 // Nobody has met them: the eight builds Screens deals to a crowd, alone and in rows.

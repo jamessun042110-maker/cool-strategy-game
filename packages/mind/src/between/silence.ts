@@ -1,8 +1,8 @@
 /** Bad news somebody holds: when they keep it, why, and what brings them a step nearer to saying it or a step further away. */
-import type { Act, Fact, PersonId, Reading, Silence } from '@holds/contracts';
+import type { Act, Fact, PersonId, Place, Reading, Silence } from '@holds/contracts';
 import { leans, silence as natural } from '../shs/rules.ts';
 import { fit, fnAt } from '../shs/rules.ts';
-import { cardOf, codeOf, DAY, distant, isPrivate, leaderOf, near, placeIn, postsOf, serves, type S, whereIs, within } from '../who.ts';
+import { cardOf, codeOf, DAY, distant, holds, isPlace, isPrivate, leaderOf, near, placeIn, postsOf, reports, serves, type S, whereIs, within } from '../who.ts';
 import { jobOf } from './contact.ts';
 import { subject } from '../person/charge.ts';
 import { concerns } from '../person/decide.ts';
@@ -23,14 +23,18 @@ export function begins(who: PersonId, f: Fact, from: PersonId, s: S): Silence | 
   const c = codeOf(who, s), card = cardOf(who, s), now = s.slices.time.now;
   const gap = overlooks(who, f, s);
   if (!c || who === from || f.by === from || !(unwelcome(f) || gap) || now - f.at > 60 * DAY || sees(from, f, s)) return null;
-  if (!serves(who, from, s) && !(f.by === who && f.who.includes(from))) return null;
+  if (!serves(who, from, s) && !reports(who, from, s) && !(f.by === who && f.who.includes(from))) return null;
   // It is left out without much thought, and whoever asks alone is told.
   if (gap) return { fact: f.id, about: from, rung: 2, because: 'self' };
   const does = outcome(f, s), own = f.by === who, theirs = f.by !== null && (card.caresFor.includes(f.by) || card.protects === f.by), feared = nearer(card.fear, does);
   const nature = natural(c, card.rolls.silence), told = f.cause.map((id) => s.facts[id]).find((x) => x?.act?.verb === 'order' && x.by !== from && x.act.say?.aim === 'keep-from-me');
-  const because: Silence['because'] = told ? 'ordered' : nearer(card.want, does) ? 'purpose' : theirs ? 'protecting' : own ? 'self' : feared ? 'fear' : nature.reason === 'ordered' ? 'fear' : nature.reason;
+  // What their nature names has to be true as well: it was their own work, it serves them, somebody has to be spared. If it is not, they mean well.
+  const under = holds(who, s).concat(postsOf(who, s).flatMap((p) => p.at).map((at) => ({ id: at }) as Place)).some((p) => !!f.where && within(f.where, placeIn(p.id)));
+  const mild = nature.reason === 'purpose' || nature.reason === 'protecting' || (nature.reason === 'self' && !under) ? 'kindness' : nature.reason;
+  const because: Silence['because'] = told ? 'ordered' : nearer(card.want, does) ? 'purpose' : theirs ? 'protecting' : own ? 'self' : feared ? 'fear' : mild;
   let rung: Rung = own || theirs || feared ? 3 : 2;
-  if (leans(c, 'bad_news') >= 2) rung = step(rung, -1, honestyOf(who, s));
+  // Whoever has waited sixty days for an evening no longer comes by themselves.
+  if (leans(c, 'bad_news') >= 2 && !(from === leaderOf(s) && distant(who, s))) rung = step(rung, -1, honestyOf(who, s));
   if (nature.startsLower > 0) rung = step(rung, 1, honestyOf(who, s));
   if (honestyOf(who, s) < 2 && rung < 3) rung = 3;
   return { fact: f.id, about: from, rung: Math.min(rung, honestyOf(who, s) > 3 ? 3 : 4) as Rung, because };
@@ -66,11 +70,12 @@ export function closes(who: PersonId, x: Silence, f: Fact, r: Reading, s: S): bo
   if (f.by !== x.about) return false;
   return r.as === 'warning' || r.as === 'trap' || bearer(f, s)?.pay === -1;
 }
-const aboutIt = (act: Act, x: Silence, s: S): boolean => !!act.about && concerns(s.facts[x.fact], act.about);
-/** The one thing that opens this silence, from somebody they are near to or alone with. For a purpose there is none. */
-export function opens(who: PersonId, x: Silence, f: Fact, s: S): boolean {
-  const act = f.act, alone = !!act && isPrivate(act.venue) && act.before.every((y) => y === act.by || y === who) && act.to.includes(who);
-  if (!act || f.by !== x.about || !(alone || near(who, x.about, s))) return false;
+/** To name the town they both live in is to name nothing. */
+const aboutIt = (act: Act, x: Silence, s: S): boolean => !!act.about && !(isPlace(act.about) && !act.about.includes('/')) && concerns(s.facts[x.fact], act.about);
+/** The one thing that opens this silence. For a purpose there is none. */
+function isOpener(who: PersonId, x: Silence, f: Fact, alone: boolean, s: S): boolean {
+  const act = f.act;
+  if (!act || f.by !== x.about) return false;
   switch (x.because) {
     case 'kindness': case 'ordered': return act.verb === 'ask' && alone && aboutIt(act, x, s);
     case 'self': return act.verb === 'tell' && alone && aboutIt(act, x, s) && !f.charges.some((c) => c.harm);
@@ -78,6 +83,12 @@ export function opens(who: PersonId, x: Silence, f: Fact, s: S): boolean {
     case 'fear': return act.to.some((y) => y !== who && punished(y, x.about, s)) && f.charges.some((c) => c.mode === 'gave' && !c.harm && !c.flat && c.on.some((y) => y !== who));
     default: return false;
   }
+}
+/** Where it leads: from somebody they are near to or alone with to the first rung, otherwise one rung up and never above the second. Null if it is not the opener. */
+export function opens(who: PersonId, x: Silence, f: Fact, s: S): Rung | null {
+  const act = f.act, alone = !!act && isPrivate(act.venue) && act.before.every((y) => y === act.by || y === who) && act.to.includes(who);
+  if (!isOpener(who, x, f, alone, s)) return null;
+  return alone || near(who, x.about, s) ? 1 : x.rung > 2 ? (x.rung - 1) as Rung : x.rung;
 }
 const punished = (whom: PersonId, by: PersonId, s: S): boolean => (s.about[whom] ?? []).slice(-20).some((id) => { const f = s.facts[id]; return f?.by === by && f.act?.verb === 'judge' && f.charges.some((c) => c.on.includes(whom) && c.mode === 'pressed'); });
 /** The rung a week leaves. Harm that comes near to those they love lifts it by one; a bearer who was treated well too, once for each, and never above the second. */

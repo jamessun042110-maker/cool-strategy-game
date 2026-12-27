@@ -2,7 +2,7 @@
   "id": "n:walkers",
   "moves": "herds",
   "full": "{name} of {parent}",
-  "wears": ["many-layers", "back-cloth", "felt-boots"],
+  "wears": ["many-layers", "back-cloth", "hay-boots"],
   "funny": ["funny.walkers"],
   "rude": ["rude.walkers"],
   "names": [

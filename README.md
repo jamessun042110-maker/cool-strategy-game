@@ -29,7 +29,7 @@ The page shows a plain list: the first night of a campaign, without pictures. `?
 | `npm run land -- <number>` | says what landing a pull request would do. With `--go` it does it |
 | `npm run taste -- "a line"` | what Taste's list says of a line, before you argue with it |
 | `npm run undo -- <number> --why="..."` | Harbour only: takes a merge off main again. With `--go` it does it |
-| `npm run release` | Harbour only: a numbered copy of the last green main, with the pictures of its comparison sheet |
+| `npm run release` | Harbour only: a numbered copy of the last green main, with the pictures of its comparison sheet, also on large and sharp screens, and the two private pages, the game and the Lab |
 
 `npm ci` also tells git to look for private text before every push, because every branch of this repository is public. If a push is refused, read what it says and do not go around it.
 

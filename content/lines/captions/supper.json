@@ -1,4 +1,5 @@
 [
+  {"key":"caption.supper.plain","text":"{a} HAD {b} TO SUPPER.","when":{},"slots":["a","b"]},
   {"key":"caption.supper.flat","text":"SOMEBODY'S CHILD WAS ASLEEP UNDER THE TABLE.","when":{},"slots":[]},
   {"key":"caption.supper.flat","text":"THE HEN WAS PUT OUT TWICE.","when":{},"slots":[]},
   {"key":"caption.supper.flat","text":"{a} ATE THE ONIONS OUT OF {b}'S BOWL.","when":{},"slots":["a","b"]},
@@ -12,5 +13,11 @@
   {"key":"caption.supper.sour","text":"{a} TALKED AND LET THE SOUP GO COLD.","when":{},"slots":["a"]},
   {"key":"caption.supper.sour","text":"ONE BOWL WAS TAKEN OFF THE TABLE AGAIN.","when":{},"slots":[]},
   {"key":"caption.supper.sour","text":"{c}'S CHEESE WENT BACK HOME UNCUT.","when":{},"slots":["c"]},
-  {"key":"caption.supper.sour.you","text":"{a} NEVER NOTICED WHO BROUGHT THE BREAD.","when":{},"slots":["a"]}
+  {"key":"caption.supper.sour.you","text":"{a} NEVER NOTICED WHO BROUGHT THE BREAD.","when":{},"slots":["a"]},
+  {"key":"caption.supper.flat","text":"THE SECOND POT WAS BETTER.","when":{},"slots":[]},
+  {"key":"caption.supper.flat","text":"{b} ASKED WHO HAD MADE THE BREAD.","when":{},"slots":["b"]},
+  {"key":"caption.supper.flat","text":"NOBODY SAID ANYTHING ABOUT THE SPOON.","when":{},"slots":[]},
+  {"key":"caption.supper.flat","text":"THE BONES WENT TO THREE DIFFERENT DOGS.","when":{},"slots":[]},
+  {"key":"caption.supper.fond","text":"THEY WERE STILL SITTING WHEN THE LAMP WENT.","when":{},"slots":[]},
+  {"key":"caption.supper.sour","text":"{a} HAD BORROWED THE BIG TABLE.","when":{},"slots":["a"]}
 ]

@@ -20,7 +20,7 @@ export interface Posture {
 export interface Room { venue: Venue; look: number | null }
 
 /** Near somebody the second letter answers, and it has postures of its own. Someone who still sits as in the hall is not near yet. */
-export const isNear = (b: Bearing, venue: Venue): boolean => venue !== 'hall' && !(b.habit === 'square' || b.habit === 'sideways' || b.habit === 'upright' || b.habit === 'set-back');
+export const isNear = (b: Bearing, venue: Venue): boolean => (venue === 'table' || venue === 'road') && !(b.habit === 'square' || b.habit === 'sideways' || b.habit === 'upright' || b.habit === 'set-back');
 
 /**
  * Seven sit behind one table, and the picture has to tell a neighbour from the far end. Strangers read the side from any turned head, and the
@@ -36,7 +36,7 @@ function towards(look: number | null, eager: number): Toward {
 }
 
 export function posture(b: Bearing, room: Room, seed: number, shows = false): Posture {
-  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1 : 0.85);
+  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, /** Somebody who is not in the room is somewhere to the side, or the eyes would rest on the player. */ look = b.pose === 'looking-at' && b.at !== null && room.look === null ? side * 0.5 : room.look, eye = towards(look, b.pose === 'looking-at' ? 1 : 0.85);
   const p: Posture = { yaw: eye.yaw, pitch: eye.pitch, roll: eye.roll, body: eye.body, tilt: 0, size: eye.size, down: eye.down, across: eye.across, hang: 0, mood: structuredClone(calm), hands: hands(b, seed, shows) }, m = p.mood;
   m.gaze[0] = eye.gaze;
   // Eyes alone would steal a glance. Whoever looks for a word turns the head after it.

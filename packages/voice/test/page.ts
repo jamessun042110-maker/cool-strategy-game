@@ -7,7 +7,7 @@ import { DAY, NOW, act, fact } from './cast.ts';
 
 export const FORTY: Goal = { that: 'gets', who: 'l:cold-kitchen', what: 's:grain', n: 40 };
 /** You swore on bread to send Cold Kitchen forty sacks before the ice. Twenty-eight arrived. */
-export const SACKS = fact('f:sacks', 'vow.broken', 'p:you', { at: NOW - 3 * DAY, where: 'l:cold-kitchen', act: act('p:you', 'swear', { to: ['p:ossimer'], give: [FORTY] }), data: { vow: 'v:oath' } });
+export const SACKS = fact('f:sacks', 'vow.broken', 'p:you', { at: NOW - 3 * DAY, where: 'l:cold-kitchen', act: act('p:you', 'swear', { to: ['p:ossimer'], give: [FORTY] }), data: { vow: 'v:oath', got: 28 } });
 /** The eight of look-sound-words.md, section 9. */
 export const EIGHT = ['LSI-NCDH', 'SLE-DHNC', 'SEE-CNHD', 'ILE-CDNH', 'EII-HNDC', 'LII-NHCD', 'SLI-HNCD', 'EIE-DCHN'] as const;
 
@@ -21,7 +21,9 @@ export const PAST = [
   fact('f:loved', 'said', 'p:luzeme', { at: NOW - 2 * DAY, act: act('p:luzeme', 'tell', { to: ['p:harl'] }) }),
 ];
 
-export interface Moment { code: string; kind: Fact['kind']; data: unknown; why: [ReasonKind, `f:${string}` | null] | null; asked: Partial<Act>; venue?: Venue; brings?: boolean }
+export interface Moment { code: string; kind: Fact['kind']; data: unknown; why: [ReasonKind, `f:${string}` | null] | null; asked: Partial<Act>; venue?: Venue; brings?: boolean;
+  /** What you had said, where it was done otherwise. */
+  told?: Sentence }
 const answers = (code: string, does: string, why: Moment['why'], asked: Partial<Act> = { say: FORD }, venue: Venue = 'hall', asksFor: Goal | null = null): Moment =>
   ({ code, kind: 'answered', data: { does, asksFor }, why, asked, venue });
 /** The same request, refused by four and accepted by two. */
@@ -29,11 +31,15 @@ export const REQUEST: Moment[] = [
   answers('LSI-NCDH', 'refuses', ['broken-word', 'f:broken']), answers('SEE-CNHD', 'refuses', ['hurts-loved', 'f:loved']), answers('ILI-HNDC', 'refuses', ['fear', null]),
   answers('SLE-DHNC', 'refuses', ['injury', 'f:judged']), answers('ESE-CHDN', 'as-you-would', null), answers('SLI-NDHC', 'own-way', ['want', null]),
 ];
-/** Four who come back from an order that they bent. */
-export const BENT: Moment[] = (['LSE-DNHC', 'EIE-CHDN', 'ESI-NDCH', 'IEE-HCND'] as const).map((code, k) => {
-  const [aim, about] = ([['hold', 'l:sarn-ford/ford'], ['open', 'l:eel-weir/gate'], ['take', 'l:cold-kitchen'], ['bring', 's:grain']] as [Aim, Ref][])[k]!;
-  return { code, kind: 'order.bent', data: { aim }, why: ([['order', null], ['hurts-loved', 'f:loved'], ['line', null], ['others-will', null]] as Moment['why'][])[k]!, asked: { say: say(aim, about) } };
-});
+/** Four who come back from an order that they bent: how many, whom, where, and what was forbidden. The reason is the one Mind would give. */
+const men = (hands: number): Partial<Sentence> => ({ means: { stock: { hands }, bands: [], people: [] } });
+const bent = (code: string, told: Sentence, did: Sentence, why: ReasonKind): Moment => ({ code, kind: 'order.bent', data: { aim: did.aim }, why: [why, null], told, asked: { say: did } });
+export const BENT: Moment[] = [
+  bent('LSE-DNHC', say('hold', 'l:sarn-ford/ford', men(60)), say('hold', 'l:sarn-ford/ford', men(40)), 'order'),
+  bent('EIE-CHDN', say('win-over', 'p:ossimer'), say('win-over', 'p:luzeme'), 'habit'),
+  bent('ESI-NDCH', say('bring', 's:grain', { at: 'l:cold-kitchen' }), say('bring', 's:grain', { at: 'l:sarn-ford' }), 'manner'),
+  bent('IEE-HCND', say('find-out', 'l:cold-kitchen', { doNot: { aim: 'promise', about: null } }), say('promise', 'p:ossimer'), 'want'),
+];
 /** One person, once in the hall and once alone. */
 export const TALKS: [Venue, Moment[]][] = (['hall', 'table'] as const).map((venue) => [venue, [
   answers('EIE-NCDH', 'stalls', ['fear', null], { say: say('open', 'l:eel-weir/gate') }, venue), answers('EIE-NCDH', 'refuses', ['injury', 'f:judged'], { say: say('open', 'l:eel-weir/gate') }, venue),

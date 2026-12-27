@@ -33,6 +33,14 @@ export function codeOf(who: PersonId, s: S): Psyche | null {
   const { code = null } = s.slices.court.people[who] ?? {};
   return code ? read(code) : null;
 }
+export const ageOf = (who: PersonId, s: S): Int => Math.floor((s.slices.time.now - (s.slices.court.people[who]?.born ?? -40 * YEAR)) / YEAR);
+/** Under sixteen the second letter is silent, and the first speaks at every distance. */
+export const early = (c: Psyche): Psyche => ({ ...c, order: [c.order[0], c.order[0], c.order[0], c.order[0]] });
+/** The code as it can be heard: that of a child speaks with one letter. */
+export function voiceOf(who: PersonId, s: S): Psyche | null {
+  const c = codeOf(who, s);
+  return c && ageOf(who, s) < 16 ? early(c) : c;
+}
 export const innerOf = (who: PersonId, s: S): Inner => s.slices.mind.inner[who] ?? fresh();
 export const letterOf = (who: PersonId, s: S): Letter | null => codeOf(who, s)?.order[0] ?? null;
 export const leaderOf = (s: S): PersonId => s.slices.court.leader;
@@ -111,11 +119,23 @@ export function* between(a: PersonId, b: PersonId, s: S): Generator<Fact> {
   }
 }
 /** An evening belongs to whoever was asked first. Those beside them were only company. */
-export const eveningOf = (a: PersonId, b: PersonId, f: Fact): boolean => {
+export const eveningOf = (a: PersonId, b: PersonId, f: Fact, s: S): boolean => {
   if (f.kind !== 'met' || !f.act || !isPrivate(f.act.venue)) return false;
-  const [first] = f.act.to, own = (f.data as { evening?: boolean } | null)?.evening ?? true;
-  return own && ((first === a && f.act.by === b) || (first === b && f.act.by === a));
+  const [first] = f.act.to, theirs = (first === a && f.act.by === b) || (first === b && f.act.by === a);
+  return theirs && (f.data?.evening ?? !spentBefore(f, s));
 };
+/** One evening in seven days is the leader's own. Where nothing says whether this was it, whoever they had met in the week before has had it. */
+function spentBefore(f: Fact, s: S): boolean {
+  const you = leaderOf(s), mine = s.about[you] ?? [];
+  if (f.by !== you) return false;
+  for (let i = mine.length - 1; i >= 0; i--) {
+    const x = s.facts[mine[i]!];
+    if (!x || x.at >= f.at) continue;
+    if (f.at - x.at >= 7 * DAY) return false;
+    if (x.kind === 'met' && x.by === you && x.act && isPrivate(x.act.venue)) return true;
+  }
+  return false;
+}
 /** Kin, two evenings together, a hardship shared, or a quarter of a year under one roof. It does not fade. */
 export function near(a: PersonId, b: PersonId, s: S): boolean {
   if (isKin(a, b, s)) return true;
@@ -125,21 +145,35 @@ export function near(a: PersonId, b: PersonId, s: S): boolean {
   if (pair && home && home.includes('/') && home === homeOf(b, s) && now - pair.since >= QUARTER) return true;
   let met = 0;
   for (const f of between(a, b, s)) {
-    if (f.at < now && eveningOf(a, b, f) && ++met >= 2) return true;
+    if (f.at < now && eveningOf(a, b, f, s) && ++met >= 2) return true;
   }
   return false;
 }
-/** They want an evening of the leader's, and have had none for sixty days, nor a day on the road: then they no longer come by themselves. */
+/** Whoever holds a place that answers to this person, or speaks for one. */
+export function reports(who: PersonId, to: PersonId, s: S): boolean {
+  const own = Object.values(s.slices.rivals.powers).find((p) => p.head === to)?.id;
+  return Object.values(s.slices.land.places).some((p) => (p.holder === who || p.voice === who) && (p.holder === to || (!!own && p.answersTo === own)));
+}
+/** They want an evening of the leader's, and have had none for sixty days, at a table or on a road: then they no longer come by themselves. */
 export function distant(who: PersonId, s: S): boolean {
-  const you = leaderOf(s), now = s.slices.time.now, since = now - 60 * DAY, { seats, people } = s.slices.court, own = Object.values(s.slices.rivals.powers).find((p) => p.head === you)?.id;
-  const wants = seats.includes(who) || !!people[who]?.kin.some((k) => k.who === you && k.as !== 'parent' && k.as !== 'sibling')
-    || Object.values(s.slices.land.places).some((p) => (p.holder === who || p.voice === who) && (p.holder === you || (!!own && p.answersTo === own)));
+  const you = leaderOf(s), now = s.slices.time.now, since = now - 60 * DAY, { seats, people } = s.slices.court;
+  // `as` says what the named person is to the owner of the list, so a child of yours has you down as a parent.
+  const wants = seats.includes(who) || !!people[who]?.kin.some((k) => k.who === you && k.as !== 'child' && k.as !== 'sibling') || reports(who, you, s);
   if (!wants || (pairOf(who, you, s)?.since ?? now) > since) return false;
   for (const f of between(who, you, s)) {
     if (f.at < since) break;
-    if (eveningOf(who, you, f) || (f.kind === 'met' && f.act?.venue === 'road')) return false;
+    if (eveningOf(who, you, f, s)) return false;
   }
   return true;
+}
+/** When somebody of theirs died, if they have heard it within so many days. */
+export function mourns(who: PersonId, s: S, days: Int = 7): Minute | null {
+  const heard = s.slices.court.heard[who] ?? [], now = s.slices.time.now, loved = cardOf(who, s).caresFor;
+  for (let i = heard.length - 1; i >= 0 && now - heard[i]!.at < days * DAY; i--) {
+    const f = s.facts[heard[i]!.fact];
+    if (f?.kind === 'person.died' && f.who.some((x) => isKin(who, x, s) || loved.includes(x))) return heard[i]!.at;
+  }
+  return null;
 }
 export const isPrivate = (venue: Venue): boolean => venue === 'table' || venue === 'road';
 /** In a private talk with the leader: the second breath, or the leader has given a straight answer to what they asked. */

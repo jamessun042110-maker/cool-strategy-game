@@ -1,5 +1,5 @@
 /* Birch: the sheet over the right side of the map, and the words of a talk in the hall. */
-.leaf, .page.whole .talk, .letter, .page.whole > .meanwhile {
+.leaf, .page.whole .talk, .letter, .page.whole > .meanwhile, .hands {
   --fg: var(--ink); --quiet: var(--ink-quiet); --line: var(--birch-line); --focus: var(--deep-woad); --press: var(--birch-worn);
   color: var(--ink); background: var(--birch); position: relative; z-index: 3; font-weight: 400;
   clip-path: polygon(0 5px, 22% 1px, 61% 4px, 100% 0, 100% 100%, 74% calc(100% - 3px), 31% 100%, 2px calc(100% - 4px), 4px 60%, 1px 28%);
@@ -65,6 +65,20 @@ textarea { resize: vertical; display: block; }
 .door-look { font-weight: 700; }
 .talk .lines > div:not(.newest) { color: var(--quiet); }
 .letter { grid-area: map; align-self: center; justify-self: start; margin-left: 5%; width: min(40rem, calc(100% - var(--sheet) - 5% - 1rem)); max-height: 96%; overflow: auto; padding: 1.4rem 2rem 1.2rem; }
-.letter.lying { grid-area: 1 / 2; align-self: center; margin: 0 1.4rem 0 0; width: auto; max-width: 25rem; padding: 1.1rem 1.3rem 0.9rem; } .page.whole:has(.leaf.wide) .letter.lying { display: none; }
+.letter.lying { grid-area: auto; align-self: center; margin: 0; width: auto; padding: 1.1rem 1.3rem 0.9rem; }
 .letter .said p { font-size: 1.3125rem; line-height: 1.45; } .letter.lying .said p { font-size: 1.1875rem; line-height: 1.38; } .letter .lines { margin: 0.8rem 0; }
 @media (max-width: 1439px), (max-height: 899px) { .page.whole .talk .verb { padding: 0.18rem 0.2rem 0.22rem; } .page.whole .talk header { padding-top: 0.55rem; padding-bottom: 0.15rem; } }
+
+/* What you can say back, in your own voice: a seam down the side, and each answer a whole sentence. */
+.replies { flex: none; margin: 0.1rem 0 0.7rem; }
+.page.whole .talk .replies { padding: 0 1.1rem; margin-bottom: 0.4rem; } .page.whole .talk .replies .note { padding: 0; }
+.replies li { display: flex; align-items: baseline; margin-bottom: 0.1rem; } .replies .why { flex: none; margin-right: 0.5rem; }
+.reply { flex: 1; min-width: 0; padding: 0.25rem 0.5rem 0.3rem 0.7rem; border-left: 2px solid var(--line); font: italic 400 1.125rem/1.3 var(--said); text-align: left; }
+.reply:hover, .reply:focus-visible { background: var(--press); }
+.replies .note { margin-top: 0.15rem; }
+.room .reply { font-size: 1.3125rem; } .room .replies { margin-bottom: 1rem; } .room .many .reply { padding: 0.12rem 0.5rem 0.16rem 0.7rem; font-size: 1.125rem; } .hearing:has(.many) > .yours { display: none; }
+/* An order that comes back, in your hand and in theirs. */
+.hands { flex: none; margin: 0 0 1rem -1rem; padding: 0.8rem 1.4rem 0.9rem; } .hands header { display: flex; justify-content: space-between; gap: 1rem; padding: 0 !important; font: 500 1rem/1.2 var(--plain); color: var(--ink-quiet); }
+.hands .both { margin-top: 0.5rem; font: 400 1.4375rem/1.62 var(--said); } .hands ins { font-style: italic; font-weight: 500; color: var(--dye-ink); text-decoration: none; } .hands del { color: var(--ink-quiet); text-decoration: none; }
+.hands .kept { margin-top: 0.5rem; font: italic 500 1.0625rem/1.3 var(--said); color: var(--dye-ink); } .hands .kept .gap { display: block; width: 14rem; height: 5px; margin-bottom: 0.15rem; } .hands .kept button:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.meanwhile .hands { margin: 0.3rem 0; padding: 0.3rem 0; } .meanwhile .hands .both { font-size: 1.0625rem; }

@@ -2,6 +2,7 @@
 import type { Band, BandId, Field, FieldPart, Int, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { type Front, freshMemo, FRONTS, nobody, PARTS, sentence, type Side, SIDES } from '../field/shape.ts';
 import { alive, bandsOf, type C, DAY, handsAt, isFree, lately, leaderOf, menIn, NOBODY, placeAt, placeOf, powerOf, standsAt, strongest, YEAR } from '../world.ts';
+import { friendsOf } from '../call.ts';
 import type { Between, Fought, Ground, Host, Troop } from './kept.ts';
 
 const SMALL_MEN = 300, SMALL_CAPTAINS = 3;
@@ -12,8 +13,8 @@ const headAt = (power: PowerId, at: PlaceId, c: C): PersonId | null => {
   return isFree(head, c.s) && placeOf(head, c.s) === at ? head : null;
 };
 /** Everybody under arms for a power at one place. In an assault half the hands at home stand with them. A raid is over before those have come from the fields. */
-export function hostAt(side: Side, power: PowerId, g: Ground, c: C): Host {
-  const place = placeAt(g.at, c.s), troops = bandsOf(c, (b) => b.of === power && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, c));
+export function hostAt(side: Side, power: PowerId, g: Ground, c: C, foe?: PowerId): Host {
+  const place = placeAt(g.at, c.s), friends = friendsOf(power, c).filter((w) => w !== foe), troops = bandsOf(c, (b) => friends.includes(b.of) && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, c));
   if (place && (place.answersTo ?? NOBODY) === power && g.how === 'assault') {
     const hands = Math.floor(handsAt(place, c.mine.bands) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
     if (hands > 0) troops.push({ bands: [], hands, men: hands, captain: lead });
@@ -106,7 +107,7 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => (h.leader ? [{ who: h.leader, part: 'middle' as Part }] : [])),
     between: {
       ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
-      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], fell: [{}, {}], words: [], heard: null, before: {},
+      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {},
     },
   };
 }
