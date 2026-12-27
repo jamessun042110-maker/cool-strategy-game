@@ -4,7 +4,7 @@ import type { Form, KnownPlace, Line, Matter, PersonId, PlaceId, Ref, View } fro
 import { draftKey, keyOf, toAct } from '../game/draft.ts';
 import { makeReport } from '../game/report.ts';
 import { asText, fromText, saveFile } from '../game/saves.ts';
-import { closeLeaf, commit, currentSave, fold, now, openCopy, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
+import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
 import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE } from '../numbers.ts';
@@ -257,10 +257,11 @@ function BegunLeaf() {
 
 function Corner({ at, shows }: { at: number; shows: string }) {
   const v = useView(), p = v.hem.find((x) => x.at === at && x.shows === shows), large = useLarge();
-  const [lifted, setLifted] = useState(false);
+  const [lifted, setLifted] = useState(false), words = useDesk().settings.plain;
   if (!p) return <LeafSheet heading={CORNER.heading}><p>{CORNER.none}</p></LeafSheet>;
   return (
-    <LeafSheet heading={p.caption.text} sub={`${cap(when(v.now, p.at))}${p.places.length ? `, ${names(v, p.places)}` : ''}`}>
+    <LeafSheet heading={`${cap(when(v.now, p.at))}${p.places.length ? `, ${names(v, p.places)}` : ''}`} wide="two">
+      <Scrap p={p} px={large ? 340 : 300} plain />
       {lifted ? (
         <div className="lifted">
           <h3>{CORNER.behind}</h3>
@@ -269,11 +270,11 @@ function Corner({ at, shows }: { at: number; shows: string }) {
           <button type="button" className="verb" onClick={() => setLifted(false)}>{CORNER.turnBack}</button>
         </div>
       ) : (
-        <>
-          <Scrap p={p} px={large ? 380 : 336} plain />
+        <div className="lifted">
+          {words && <p>{p.caption.text}</p>}
           <p>{CORNER.sewnBy(nameOf(v, p.sewnBy))} {p.loose ? CORNER.hearsay : CORNER.asSeen}</p>
           {p.finished ? <button type="button" className="verb" onClick={() => setLifted(true)}>{CORNER.lift}</button> : <p>{CORNER.notYet}</p>}
-        </>
+        </div>
       )}
     </LeafSheet>
   );
@@ -356,8 +357,8 @@ function Copy() {
     const chosen = file.current?.files?.[0];
     const copy = fromText(chosen ? await chosen.text() : text);
     if (!copy) { setBad(true); return; }
-    const running = currentSave(), head = now().head;
-    const what = running && running.seed === copy.seed ? (running.acts.length > copy.acts.length ? 'older' : null) : running || head ? 'other' : null;
+    const mine = await ongoing();
+    const what = !mine ? null : mine.seed !== copy.seed ? 'other' : mine.acts.length > copy.acts.length ? 'older' : null;
     if (what && asked !== what) { setAsked(what); return; }
     closeLeaf();
     void openCopy(copy);
