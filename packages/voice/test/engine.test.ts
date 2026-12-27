@@ -75,6 +75,24 @@ describe('from a fact to a line', () => {
       [line('answer.refuses', 'No.'), line('because.hurts-loved.R4', 'Ask {who}, who is {kin}, what {he} thinks. {deed}.')]);
     expect(text).toEqual(['No. Ask Teske, who is my sister, what she thinks. You judged Teske.']);
   });
+  it('gives nobody who is dead something to do', () => {
+    const judged = fact('f:judged', 'judged', 'p:you', { who: ['p:teske'], act: act('p:you', 'judge', { to: ['p:teske'] }) });
+    const no = refusal({ by: 'p:hesk', who: ['p:hesk'], because: [reason('others-punished', 'because.others-punished.S2', 'f:judged')] });
+    const s = world(judged, no), k = kit([...WORDS, line('answer.refuses', 'No.'), line('because.others-punished.S2', '{who} is cold, bring {him} something.'), line('because.others-punished.S2', 'I saw what {who} got.')]);
+    s.slices.court.people['p:teske']!.dead = NOW - DAY;
+    make(k).system.news!('p:you', heard('f:no'), ctx(k, s));
+    expect(make(k).api.text(s.slices.voice.said[0]!, s)).toBe('No. I saw what Teske got.');
+  });
+  it('lets only those who were not there say that they heard it', () => {
+    const lines = [line('tell.judged', 'I hear that {deed}.', { did: 'told' }), line('tell.judged', '{deed}.')];
+    const judged = fact('f:judged', 'judged', 'p:you', { who: ['p:teske'], act: act('p:you', 'judge', { to: ['p:teske'] }) });
+    expect(when([judged], lines, { from: 'p:hesk' }).text).toEqual(['I hear that you judged Teske.']);
+    expect(when([judged], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
+  });
+  it('puts you on the other side of a quarrel', () => {
+    const left = fact('f:left', 'person.left', 'p:you', { who: ['p:you', 'p:hesk'] });
+    expect(when([left], [line('tell.person.left', '{who} and {to} have fallen out.')], { from: 'p:teske' }).text).toEqual(['Hesk and you have fallen out.']);
+  });
 });
 
 describe('which line', () => {
