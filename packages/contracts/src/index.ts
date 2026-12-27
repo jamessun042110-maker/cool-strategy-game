@@ -1348,7 +1348,7 @@ export interface AffairKind {
   id: string;
   who: Goal[];
   /** Null: whatever they themselves want, their `want`. */
-  wish: Goal | null;
+  wish: Goal;
   ways: (Way & { needs: Goal[]; sign: LineKey })[];
   season: Season[] | null;
   weight: Int;
