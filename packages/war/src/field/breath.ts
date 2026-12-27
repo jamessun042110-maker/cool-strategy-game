@@ -5,7 +5,7 @@
 import type { Act, Band, BandId, Because, Field, FieldPart, Goal, Int, NerveWhy, Part, Ref, Sentence } from '@holds/contracts';
 import { choose, type Choice, type Fill, stays } from './captain.ts';
 import {
-  BESIDE, FACES, facing, frontAt, FRONTS, type Front, goesRound, hasGone, inLine, isFront, isSmall, LAST_BREATH, lastMove, type Leads, nobody, NOT_YET, other, partOf,
+  BESIDE, counts, FACES, facing, frontAt, FRONTS, type Front, goesRound, hasGone, hasReserve, inLine, isFront, isSmall, LAST_BREATH, lastMove, type Leads, nobody, NOT_YET, other, partOf,
   PARTS, sentence, type Side, SIDES, sideOf, standardOf, wentIn,
 } from './shape.ts';
 
@@ -38,13 +38,14 @@ const on = (fight: Fight, side: Side): boolean => fight.coming.some((x) => x.sid
 function join(fight: Fight, side: Side, part: Front): void {
   const { field: f, leads, heart } = fight, from = f.parts[side].reserve, p = f.parts[side][part];
   if (!inLine(from)) return;
+  const many = counts(f, side, 'reserve');
   if (inLine(p)) {
     p.men += from.men;
     p.bands.push(...from.bands);
     // Whoever rules somewhere and stands there in person has the word for both.
     if (from.captain && from.captain !== leads[side] && standardOf(f, from.captain)) p.captain = from.captain;
     const by = (fight.shaken[side].includes(part) ? 1 : 0) + (p.memo.helpBy === null ? 0 : 1);
-    if (by > 0) heart.push({ side, part, by });
+    if (by > 0 && many) heart.push({ side, part, by });
     p.memo.helpBy = null;
   } else {
     // Whoever ran after the enemy finds their place taken, and stands there with the others.
@@ -182,9 +183,10 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
     for (const side of SIDES) for (const part of here[side]) {
       out.met.push({ side, part, outweighed: !even && side === light });
       const c = moves[side][part]!, foe = other(side), many = here[foe].reduce((sum, e) => sum + at(foe, e).men, 0);
+      if (!counts(f, side, part)) continue;
       if (c.move === 'charge') for (const e of here[foe]) loses(foe, e, 1, 'charged');
       // A handful coming round the side is a fright. A fourth of their number is a second battle.
-      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !inLine(at(foe, 'reserve'))) for (const e of here[foe]) loses(foe, e, 4 * at(side, part).men < many ? 1 : 2, 'struck-from-the-side');
+      if (c.move === 'turn' && !at(side, part).memo.moves.includes('turn') && !hasReserve(f, foe)) for (const e of here[foe]) loses(foe, e, 4 * at(side, part).men < many ? 1 : 2, 'struck-from-the-side');
     }
   }
   if (t > 1) f.quiet = contact ? 0 : f.quiet + 1;
@@ -231,10 +233,8 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
   return out;
 }
 
-const fronts = (f: Field, side: Side): FieldPart[] => FRONTS.map((part) => f.parts[side][part]);
 /** How much of a side still stands. A reserve nobody has loosed counts as one part. */
-export const standing = (f: Field, side: Side): Int =>
-  fronts(f, side).filter((p) => p.state === 'line' || p.state === 'away').length + (inLine(f.parts[side].reserve) ? 1 : 0);
+export const standing = (f: Field, side: Side): Int => PARTS.filter((part) => { const { state } = f.parts[side][part]; return (state === 'line' || (part !== 'reserve' && state === 'away')) && counts(f, side, part); }).length;
 function ending(fight: Fight): Breath['end'] {
   const f = fight.field, small = isSmall(f), left = SIDES.map((side) => standing(f, side)) as [Int, Int];
   const beaten = SIDES.map((side) => left[side] <= (small ? 0 : 1) && !on(fight, side));
