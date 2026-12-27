@@ -4,7 +4,7 @@
  */
 import type { Demand, Fact, FactId, FactKind, Heard, Held, PersonId, PlaceId, Standing } from '@holds/contracts';
 import { boss, isOpen, knows, open, theirs } from './demand.ts';
-import { alive, base, type C, clockOf, DAY, headed, lately, onRoad, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, onRoad, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
 
@@ -97,6 +97,8 @@ export function decide(f: Fact, h: Heard, by: PersonId, d: Demand | null, c: C, 
     if (inside && openWatch(c)) { enter([inside], openWatch(c) === 'see', c, o); wake([f.id], by, undefined, c, o); return; }
     if (c.s.slices.time.gear !== 'run' && !asleep(c)) { wake([f.id], by, undefined, c, o); return; }
   }
+  // On these days the hall is open, and nobody is turned away.
+  if (atHome(c) && isGathering(seatOfLeader(c), c.s.slices.time.now, c.dice)) { wake([f.id], by, undefined, c, o); return; }
   const answer = c.ask.mind.wake(by, h, c.mine.standing, c.s);
   if (answer.wake || c.tune('door.decides') === 0) { if (atHome(c)) wake([f.id], by, answer.because, c, o); else ride(f.id, c, o); return; }
   hold(f, by, answer.tellBy, answer.because, c, o);

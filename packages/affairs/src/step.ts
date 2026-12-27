@@ -3,7 +3,7 @@ import type { Act, Affair, Fact, FactId, Goal, LineKey, PersonId, Ref, Way } fro
 import { isHostile, toAct } from './act.ts';
 import { birth, born, end, type How, kindOf } from './birth.ts';
 import { isTrue } from './goals.ts';
-import { alive, base, type C, DAY, isPerson, isPlace, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
+import { alive, base, type C, DAY, isGathering, isPerson, isPlace, nextGathering, onRoad, seatOf, sort, whereIs } from './look.ts';
 import { due, fact, type Out } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
 import { ways as undertaken } from './undertaking.ts';
@@ -42,8 +42,11 @@ export function isBusy(who: PersonId, c: C): boolean {
   if (onRoad(who, c.s) || (seat && whereIs(who, c.s) !== base(seat))) return true;
   if (c.s.slices.war.field?.standards.some((x) => x.who === who) || c.s.slices.war.taken[who]) return true;
   if (who === c.s.slices.court.leader && c.mine.waiting.length >= 2) return true;
+  if (feast(who, c)) return true;
   return !body && !alive(who, c.s);
 }
+/** Today everybody is in their hall. */
+const feast = (who: PersonId, c: C): boolean => { const seat = seatOf(who, c.s); return seat !== null && isGathering(seat, c.s.slices.time.now, c.dice); };
 const holds = (g: Goal, a: Affair, c: C): boolean => { const so = putGoal(g, (a.roles ?? {}) as Roles); return so !== null && isTrue(so, { s: c.s, ask: c.ask, since: born(a) }); };
 
 /**
@@ -93,7 +96,11 @@ export function set(a: Affair, c: C, o: Out): void {
   const { now } = c.s.slices.time, days = Math.floor((a.notBefore - now) / DAY);
   if (!a.signed) due(o, Math.max(now + 60, a.notBefore - c.dice.int(1, Math.max(1, Math.min(10, days)), 'sign', a.id, String(a.moved)) * DAY), 'affair.sign', { id: a.id, at: a.notBefore });
   due(o, a.notBefore, 'affair.step', { id: a.id, at: a.notBefore });
-  if (a.patientUntil) due(o, a.patientUntil, 'affair.step', { id: a.id, at: a.notBefore });
+  if (!a.patientUntil) return;
+  due(o, a.patientUntil, 'affair.step', { id: a.id, at: a.notBefore });
+  // On one day everybody knows beforehand where the leader will be.
+  const seat = a.needs.filter(needsAway).map((g) => seatOf(g.who as PersonId, c.s)).find((x) => x), day = seat ? nextGathering(seat, a.notBefore, c.dice) + c.dice.int(6, 30, 'feast', a.id) * 60 : null;
+  if (day !== null && day >= a.notBefore && day < a.patientUntil) due(o, day, 'affair.step', { id: a.id, at: a.notBefore });
 }
 
 /** Something anybody there could notice. */
@@ -132,7 +139,7 @@ function showSignNow(a: Affair, c: C, o: Out): void { const moved = a.moved; a.m
 /** Has this person heard that they are away, and is it still so as far as they know? */
 export function heardBusy(me: PersonId, who: PersonId, c: C): boolean {
   if (!isBusy(who, c)) return false;
-  if (whereIs(me, c.s) === whereIs(who, c.s)) return true;
+  if (whereIs(me, c.s) === whereIs(who, c.s) || feast(who, c)) return true;
   const ids = c.s.about[who] ?? [];
   for (let i = ids.length - 1, looked = 0; i >= 0 && looked < 25; i--, looked++) {
     const f = c.s.facts[ids[i] as FactId];

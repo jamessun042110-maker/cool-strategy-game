@@ -110,6 +110,10 @@ export const act = (a: Partial<Act> & Pick<Act, 'by' | 'verb' | 'at'>): Act =>
  */
 export const gatherings = (seat: PlaceId, year: number, dice: C['dice']): Minute[] =>
   [dice.int(12, 45, 'gathering', seat, 'spring'), dice.int(188, 222, 'gathering', seat, 'harvest'), 315].map((d) => (year * 360 + d) * DAY);
+/** For two days the hall is open to everybody, and whoever sits in it can be nowhere else. The whole country knows the date. */
+export function isGathering(seat: PlaceId, now: Minute, dice: C['dice']): boolean {
+  return gatherings(seat, Math.floor(now / YEAR), dice).some((g) => now >= g && now < g + 2 * DAY);
+}
 export function nextGathering(seat: PlaceId, after: Minute, dice: C['dice']): Minute {
   const year = Math.floor(after / YEAR);
   return [...gatherings(seat, year, dice), ...gatherings(seat, year + 1, dice)].find((x) => x >= after - DAY) as Minute;
