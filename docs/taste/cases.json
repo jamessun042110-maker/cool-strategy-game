@@ -74,7 +74,7 @@
     "place-name-length": [["[{\"name\": \"The Long Wet Meadow\"}]", "content/world/places/x.json"]]
   },
   "look": {
-    "not-ours": ["She lit a candle.", "He opened a bottle.", "The bell woke us."],
+    "not-ours": ["He opened a bottle.", "The bell woke us."],
     "seat-of-power": ["Whoever sits on the throne at Nine Graves has to feed the river.", "He wants the crown."],
     "later-word": ["She works for the firm.", "Wait till next week.", "He unrolled a map."],
     "trait-said": ["He's loyal, that one."],
@@ -92,6 +92,7 @@
     "later-shown": [["export const x = 'Two errors';", "apps/game/src/words.ts"]]
   },
   "passes": [
+    "She lit a candle.",
     "We cooked it over an open fire in the yard.",
     "They shot fire arrows into the thatch at Thin Acre.",
     "This jar was fired at Red Weir, look at the colour.",
