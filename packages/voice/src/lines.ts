@@ -25,7 +25,7 @@ export function index(all: readonly VoiceLine[]): Lines {
 /**
  * `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. `sentence.F5.bad` keeps what it ends on: `sentence.F.bad`,
  * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`. An answer to a question, `.ask`, has no wider
- * family: "I'll see to it" is no answer to "How did he drown?".
+ * family: "I'll see to it" is no answer to "How did he drown?". `why.bent.want.I2` goes by `because.want.I2` to `why.bent`.
  */
 export function wider(family: LineKey): LineKey[] {
   if (QUESTION.test(family)) return [family];
@@ -37,6 +37,8 @@ export function wider(family: LineKey): LineKey[] {
     if (/^[FSERITPL][1-8]$/.test(last)) rest.push(last.slice(0, 1));
   }
   if (end.length > 0) all.push([first, ...end].join('.'));
+  // Why somebody changed an order is a reason like any other, if nobody has written one for the change.
+  if (first === 'why' && all.length > 2) all.splice(-1, 0, ...wider(family.replace(/^why\.bent/, 'because')));
   if (ANY.test(first) && family !== first + '.any') all.push(first + '.any');
   return all;
 }

@@ -50,7 +50,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
           case 'l': return land.places[id] && called((land.places[id] as { name: LineKey }).name);
           case 'w': return rivals.powers[id] ? called((rivals.powers[id] as { name: LineKey }).name) : e.name(ref.replace(/^w:own:/, 'l:') as Ref);
           case 'n': return lines.of(`people.${ref}`)[0]?.line.text;
-          case 'b': { const b = war.bands[id] as { captain: PersonId; mounted: boolean } | undefined; return b && w.say(b.mounted ? 'thing.riders' : 'thing.men', { who: w.name(b.captain, e) }); }
+          case 'b': { const b = war.bands[id] as { captain: PersonId; mounted: boolean } | undefined; return b && w.say(`thing.${b.mounted ? 'riders' : 'men'}${b.captain === i || b.captain === you ? '.own' : ''}`, { who: w.name(b.captain, e), whose: whose(b.captain, e) }); }
           case 'r': { const r = land.roads.find((x) => x.id === ref); return r && w.say('thing.road', { a: w.name(r.a, e), b: w.name(r.b, e) }); }
           case 'j': { const p = court.posts[id] as { job: string } | undefined; return p && (w.say(`post.${p.job}`) || undefined); }
           case 'v': { const v = court.vows[id] as { by: PersonId; to: PersonId[]; kind: string } | undefined; return v && w.say(`thing.${v.kind}`, { who: w.name(v.by, e), whose: whose(v.by, e), to: all(v.to, e) }); }
@@ -94,6 +94,12 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     if (act) {
       Object.assign(out, asked(act, e));
       if (act.give.length > 0) out.word = goals(act.give, e, true);
+      // "Forty sacks, you said. Twenty-eight came."
+      const said = act.give.find((g) => (g.n ?? 0) > 0), goods = said?.what?.startsWith('s:') ? said.what.slice(2) as Stock : null;
+      if (said && n === null) { out.n = number(said.n as Int); if (goods) out.amount = w.amount(goods, said.n as Int); }
+      if (said && typeof d.got === 'number' && d.got < (said.n as Int)) out.got = number(d.got);
+      // Whom the forty sacks were for says more than where the oath was sworn.
+      if (said && said.who.startsWith('l:') && f.kind.startsWith('vow.')) { out.place = w.name(said.who, e); out.at = w.at(said.who, e); }
     }
     return out;
   }
@@ -149,6 +155,8 @@ export function knows(lines: Lines, ask: () => Services): Knows {
         const doer = f.by ?? f.who[0], form = doer ? w.subject(doer, e).form : 0;
         const template = [`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}`] : [])].find(w.has);
         const deed = template ? w.say(template, told, form) : '';
+        // Who did it and to whom, as they stand in a sentence about the past: "{doer} said", whoever it was. Nobody says so of themselves.
+        if (doer && doer !== t.who) { told.doer = w.subject(doer, e).slots.who as string; if (told.to) told.other = told.to; }
         // In a line `{who}` is always somebody with a name. "You" and "I" only stand in the deed, where the verb can follow them.
         for (const x of ['who', 'whom', 'he', 'him', 'his']) delete told[x];
         const other = third(f, e);

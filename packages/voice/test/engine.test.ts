@@ -36,6 +36,10 @@ describe('from a fact to a line', () => {
     expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
     expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
+  it('adds nothing to a line that breaks off, and keeps the reason for a question', () => {
+    const { text, why } = when([oath, refusal()], [line('answer.refuses.open', 'No, it is only that the spider'), line('because.owed.R3', 'You swore.')]);
+    expect([text, why]).toEqual([['No, it is only that the spider'], ['You swore.']]);
+  });
   it('gives no reason to somebody it is kept from', () => {
     const s = world(oath, refusal()), k = kit([...WORDS, line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You swore.')]), voice = make(k);
     s.slices.mind.silences['p:teske'] = [{ fact: 'f:oath', about: 'p:you', rung: 3, because: 'fear' }];
@@ -59,6 +63,19 @@ describe('from a fact to a line', () => {
     const { s, voice, said, text, why } = when([oath, bent], [line('bent.bring', 'I left them by the fire.'), line('because.hurts-loved.R', 'They were wet through.')]);
     expect([text, why]).toEqual([['I left them by the fire.'], ['They were wet through.']]);
     expect(voice.api.text({ ...said[0]!, key: 'why' }, s)).toBe('They were wet through.');
+  });
+  it('hears the same reason differently under another question', () => {
+    const lines = [line('because.habit.F', 'We always did.'), line('because.theirs', 'It falls to me anyway.'), line('why.bent.habit', 'I do that part as I always do.'), line('answer.usual', 'Yes.'), line('bent.any', 'Done.')];
+    const why = [reason('habit', 'because.habit.F1')];
+    expect(when([refusal({ data: { does: 'usual', asksFor: null }, because: why })], lines).text).toEqual(['Yes. It falls to me anyway.']);
+    expect(when([fact('f:bent', 'order.bent', 'p:hesk', { data: { aim: 'bring' }, because: why })], lines).why).toEqual(['I do that part as I always do.']);
+    expect(wider('why.bent.want.I2')).toEqual(['why.bent.want.I2', 'why.bent.want.I', 'why.bent.want', 'because.want.I2', 'because.want.I', 'because.want', 'why.bent']);
+  });
+  it('knows what was said and what came of it', () => {
+    const broken = (by: `p:${string}`, got?: number) => fact('f:broken', 'vow.broken', by, { where: null, act: act(by, 'swear', { to: ['p:ossimer'], give: [{ that: 'gets', who: 'l:cold-kitchen', what: 's:grain', n: 40 }] }), data: { vow: 'v:oath', ...(got !== undefined && { got }) } });
+    const lines = [line('tell.vow.broken', '{doer} told {other} {amount} for {place}. {got} came.'), line('tell.any', 'I hear that {deed}.')];
+    expect(when([broken('p:you', 28)], lines, { from: 'p:hesk' }).text).toEqual(['You told Ossimer forty sacks for Cold Kitchen. Twenty-eight came.']);
+    expect(when([broken('p:harl')], lines, { from: 'p:hesk' }).text).toEqual(['I hear that Harl gave Ossimer his word that Cold Kitchen would get forty sacks, and it came otherwise.']);
   });
   it('says nothing when somebody is broken, and little when they are bare', () => {
     const lines = [line('answer.refuses.open', 'No, and I have said why three times to everybody who asked.'), line('answer.refuses.open', 'No.')];
@@ -128,7 +145,7 @@ describe('which line', () => {
     expect(['because.owed.R3', 'because.owed.R', 'because.owed', 'because.owed.R4', 'because.fear'].map(why)).toEqual(['No. Because.', 'No. Because.', 'No. Because.', 'No.', 'No.']);
   });
   it('passes over a line that needs a word the speaker does not have', () => {
-    expect(say([line('answer.refuses.open', 'You owe {amount}.'), line('answer.refuses.open', 'Not {thing}.')])).toBe('Not the gate.');
+    expect(say([line('answer.refuses.open', 'You owe {households}.'), line('answer.refuses.open', 'Not {thing}.')])).toBe('Not the gate.');
   });
   it('never says a line twice in a reign, except when there would be no answer at all', () => {
     const s = world(oath, refusal()), k = kit([...WORDS, ...['One.', 'Two.', 'Three.'].map((t) => line('answer.refuses.open', t))]), voice = make(k);

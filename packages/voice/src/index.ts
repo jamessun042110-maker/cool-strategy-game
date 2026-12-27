@@ -2,7 +2,7 @@
  * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
  * lines.ts finds them, know.ts fills their slots with what the speaker has heard, choose.ts picks one, and here it is decided who speaks of what.
  */
-import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, Said, State } from '@holds/contracts';
+import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State } from '@holds/contracts';
 import { choose } from './choose.ts';
 import type { Memory, Speaks } from './choose.ts';
 import { knows } from './know.ts';
@@ -25,6 +25,16 @@ const FELT = 3;
 const OWN = 'own';
 /** Done, and not said. */
 const DEEDS: ReadonlySet<string> = new Set(['go', 'wait', 'see', 'seat', 'stand', 'ride', 'send-rider', 'loose', 'break-off']);
+/**
+ * The same reason sounds different under another question. "I always do" is what somebody says of a town that stays, and no answer to "Go after them":
+ * there it is their work anyway. And whoever changed an order speaks of the change.
+ */
+const ASKED: Readonly<Partial<Record<ReasonKind, string>>> = { habit: 'because.theirs', order: 'because.asked' };
+const BENT: typeof ASKED = { habit: 'why.bent.habit', order: 'why.bent.order', manner: 'why.bent.manner', want: 'why.bent.want', load: 'why.bent.load' };
+const heard = (r: Reason | null, under: typeof ASKED): Reason | null => {
+  const family = r && under[r.kind];
+  return family ? { ...r, line: [family, ...(/[FSERITPL][1-8]$/.exec(r.line) ?? [])].join('.') } : r;
+};
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
 const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
 
@@ -60,16 +70,18 @@ export const make: Make<'voice'> = (kit: Kit) => {
       said += fill(m.line.text, more.slots).split(/\s+/).length;
       return true;
     };
+    const broken = (): boolean => !/[.?!]$/.test(lines.one(parts[0] as string)?.line.text ?? '.');
     const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
     if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
     const answers = family.startsWith('answer.');
     // A line that asks for a reason by itself has it in its words already.
     if (because && !(answers && x.reason && lines.one(parts[0] as string)?.line.when.reason)) {
       const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
-      if (answers) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
+      // Whoever breaks off says no more. Asked why, they do.
+      if (answers && !broken()) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
       else add('why', pick(because.line, why, 30), why);
     }
-    if (parts.length === 1 && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
+    if (parts.length === 1 && !broken() && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
     c.mine.said.push({ at: c.s.slices.time.now, who: t.who, key: parts.join('+'), slots, fact: from.id, because });
   }
 
@@ -90,11 +102,11 @@ export const make: Make<'voice'> = (kit: Kit) => {
         const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
         // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
         const yes = does === 'as-you-would' || does === 'says-yes-does-little';
-        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : reason);
+        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : heard(reason, ASKED));
         return;
       }
       case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;
-      case 'order.bent': speak(c, base, `bent.${f.data.aim}`, f, reason); return;
+      case 'order.bent': speak(c, base, `bent.${f.data.aim}`, f, heard(reason, BENT)); return;
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
       default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
     }

@@ -128,7 +128,6 @@
   {"key":"because.want","text":"I'd get something out of it too.","when":{},"slots":[]},
   {"key":"because.want","text":"It's what I've been waiting for.","when":{},"slots":[]},
   {"key":"because.want","text":"That way {hope}.","when":{},"slots":["hope"]},
-  {"key":"because.want","text":"I want {hope}. This brings it closer.","when":{},"slots":["hope"]},
   {"key":"bent.any","text":"It's done, but not the way you said.","when":{},"slots":[]},
   {"key":"bent.any","text":"I did it differently.","when":{},"slots":[]},
   {"key":"bent.any","text":"It went another way.","when":{},"slots":[]},

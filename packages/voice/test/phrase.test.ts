@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
 import { view } from '@holds/contracts/canned/night-two';
 import { phraser } from '@holds/voice';
-import { fill, number } from '../src/words.ts';
+import { index } from '../src/lines.ts';
+import { fill, number, words } from '../src/words.ts';
 import type { Bearing, Goal, Ref, Sentence, View } from '@holds/contracts';
 
 const phrase = phraser(content.lines);
@@ -24,11 +25,17 @@ describe('the parts of a sentence', () => {
     expect(say('day', on(-80, 6))).toMatch(/^the 10th.*(?:year|months) ago|last year$/);
   });
   it('speaks as the leader', () => {
-    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir stays mine');
+    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir is mine');
     expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eel Weir learns what Nessit promised Ulpet');
     expect(phrase({ ...night, names: { ...night.names, 'f:what-for': 'what you came for' } }, 'claim', { that: 'learns', who: 'l:eel-weir', what: 'f:what-for' }))
       .toBe('Eel Weir learns what I came for');
     expect(goal('returns', 's:grain', 'p:you', { n: 40 })).toBe('I get forty sacks back');
+  });
+  it('blames people as people do, and lets a verb follow its word', () => {
+    expect([goal('breaks', 'p:you', 'b:drusk'), goal('breaks', 'p:drusk', 'b:drusk'), goal('breaks', 'p:drusk', null), goal('breaks', 'v:barn', null)])
+      .toEqual(['it was my fault', 'Drusk let some men down', 'it was the fault of Drusk', 'what Nessit promised Ulpet is broken']);
+    const e = { now: 0, i: null, you: null, name: () => 'you', they: () => undefined };
+    expect(words(index(content.lines)).goal({ that: 'holds', who: 'p:who', what: null, not: true }, e)).toBe('you give way');
   });
   it('says what somebody would give or get', () => {
     expect([

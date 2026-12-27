@@ -195,7 +195,7 @@
   {"key":"because.trusted-agrees.R5","text":"{who} has never sent us wrong.","when":{"type":"SEE","letter":"N"},"slots":["who"]},
   {"key":"because.trusted-agrees.R5","text":"I'm with {who}, I'm always with {who}.","when":{"type":"SEE"},"slots":["who"]},
   {"key":"because.want.I3","text":"That way {hope}.","when":{"type":"SEE","letter":"N"},"slots":["hope"]},
-  {"key":"because.want.I3","text":"Your boots, I was looking at your boots, and wondering what's for supper, and then it struck me, that's how {hope}.","when":{"type":"SEE","letter":"C"},"slots":["hope"]},
+  {"key":"because.want.I3","text":"Your boots, I was looking at your boots, and wondering what's for supper, and then it struck me, that way {hope}.","when":{"type":"SEE","letter":"C"},"slots":["hope"]},
   {"key":"because.want.I3","text":"Tell it to me again from the part where {hope}.","when":{"type":"SEE","letter":"D"},"slots":["hope"]},
   {"key":"because.want.I3","text":"Would there be a small place in it for somebody like me, do you think, not at the front.","when":{"type":"SEE","letter":"H"},"slots":[]},
   {"key":"quiet.fear","text":"I saw you coming and talked about the weather.","when":{"type":"SEE"},"slots":[]},
