@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
 import { make } from '@holds/voice';
 import type { Fact, Said, VoiceLine } from '@holds/contracts';
-import { wider } from '../src/lines.ts';
+import { relations, wider } from '../src/lines.ts';
 import { DAY, NOW, act, ctx, fact, heard, kit, line, reason, world } from './cast.ts';
 
 /** The words for deeds and days are real, the lines are made up here. */
@@ -109,6 +109,14 @@ describe('text for others', () => {
     expect(text).toMatch(/four/);
     expect(api.text(said('blocked.no-rider', { slots: { n: 'four' } }), s)).toBe(text);
     expect(api.text(said('blocked.unwritten'), s)).toBe('(blocked.unwritten)');
+  });
+});
+
+describe('a line about the speaker\'s own people', () => {
+  it('is not for somebody whose brother or sister the player may know', () => {
+    const lines = [line('tell.any', 'My sister told me.'), line('tell.any', 'I was told.')], lost = fact('f:lost', 'fire', null);
+    for (let day = 0; day < 6; day++) expect(when([{ ...lost, id: `f:lost${day}` }], [...lines], { from: 'p:hesk' }).text).toEqual(['I was told.']);
+    expect(relations('My old father, my aunt and my children')).toEqual(['parent.m', 'child.m', 'child.f']);
   });
 });
 
