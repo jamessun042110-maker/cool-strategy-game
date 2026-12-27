@@ -147,9 +147,32 @@ describe('somebody goes', () => {
     expect(does(h)).toEqual([]);
     expect(h.wake).toBeNull();
   });
-  it('whoever brings the news comes in first', () => {
-    const rider: Face = { ...supper.table[0]!, id: 'p:rider' }, h = then(v, { ...without(v, who), door: [{ who: rider, since: v.now }] }), at = Object.fromEntries(h.things.map((s) => [s.make.does, s.at]));
+  it('the shears come after the words: not while the news is told, and the part goes with them and not before', () => {
+    const l = listener(), rider: Face = { ...supper.table[0]!, id: 'p:rider' }, after = without(v, who), part = supper.table.findIndex((f) => f?.id === who);
+    const told: View = { ...after, door: [{ who: rider, since: v.now }], scene: { kind: 'meeting', venue: 'hall', who: [rider.id], leaving: false, said: [] } };
+    const line: View = { ...after, woken: { by: supper.table[0]!.id, came: v.now, news: { who: null, text: '', key: 'tell.person.died', fact: null } } };
+    for (const words of [told, line]) {
+      const l = listener();
+      l.next(v, false, 0);
+      const h = l.next(words, false, 9);
+      expect(does(h)).not.toContain('cut');
+      expect(h.wake).toBeNull();
+      expect(h.mood.seats[part]).toBe(who);
+      const put = l.next(after, false, 40);
+      expect(does(put)).toEqual(['cut']);
+      expect(put.wake).toBe('going');
+      expect(put.mood.seats[part]).toBeNull();
+      expect(does(l.next(after, false, 50))).toEqual([]);
+    }
+    // And if somebody else comes in just then, they are in the room before it is heard.
+    l.next(v, false, 0);
+    const both = l.next({ ...after, door: [{ who: rider, since: v.now }] }, false, 9), at = Object.fromEntries(both.things.map((s) => [s.make.does, s.at]));
     expect(at.cut).toBeGreaterThan(at.arrival! + 1.2);
+  });
+  it('after a battle every death is heard, one after the other', () => {
+    const three = supper.table.flatMap((f) => f?.id ?? []).slice(0, 3), h = then(v, without(v, ...three));
+    expect(does(h)).toEqual(['cut', 'cut', 'cut']);
+    expect(h.things[2]!.at - h.things[1]!.at).toBeGreaterThan(1);
   });
   it('a year later, and once, their notes come back', () => {
     const l = listener(), after = without(v, who);
