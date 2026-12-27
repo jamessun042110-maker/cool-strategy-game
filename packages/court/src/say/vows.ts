@@ -1,7 +1,7 @@
 /** What people have given their word on, and what comes of it. */
-import type { Act, Charge, Fact, FactId, Goal, Int, Minute, PersonId, Vow, VowId } from '@holds/contracts';
+import type { Act, Charge, Fact, FactId, Goal, Minute, PersonId, Vow, VowId } from '@holds/contracts';
 import {
-  about, add, alive, base, type C, DAY, due, headOf, isFact, type Made, nothing, now, once, type Out, personOf, placeOf, plain, type S, seatOf, serves, some,
+  about, add, alive, base, type C, DAY, due, headOf, isFact, type Made, nothing, now, once, type Out, personOf, placeOf, plain, type S, seatOf, serves,
 } from '../look.ts';
 import { given, isSo } from './goals.ts';
 
@@ -24,8 +24,9 @@ function made(v: Vow, common: Common, asked: FactId | null): Out['facts'][number
 const dated = (v: Vow): Out['dues'] => (v.due === null || v.kind === 'treaty' ? [] : [due('vow.due', v.due, v.id)]);
 export const dateIn = (a: Act): Minute | null => a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
 
-/** An offer between two who each head a power, about a power: a league against it, or peace with it. */
-export const isTreaty = (a: Act, s: S): boolean => a.verb === 'offer' && a.about !== null && a.about.startsWith('w:') && headOf(a.by, s) !== null && a.to.some((x) => headOf(x, s) !== null);
+/** An offer between two who each head a power, about a power: a league against it, or peace with it. Whoever is only asked to break another treaty makes no new one. */
+export const isTreaty = (a: Act, s: S): boolean =>
+  a.verb === 'offer' && a.about !== null && a.about.startsWith('w:') && headOf(a.by, s) !== null && a.to.some((x) => headOf(x, s) !== null) && !(a.want.length > 0 && a.want.every((g) => g.that === 'breaks'));
 
 /** Somebody gives their word. */
 export function binds(a: Act, to: PersonId[], common: Common, c: C): Out {
@@ -53,9 +54,11 @@ export function bindsBoth(a: Act, who: PersonId, asked: FactId | null, c: C, com
     out.dues.push(...dated(vow));
   };
   if (isTreaty(a, c.s)) { put({ kind: 'treaty', by: a.by, to: [who], words: a, due: date }); return out; }
+  // Whoever swore or promised first has given their word already.
+  const given = a.verb === 'swear' || a.verb === 'promise';
   const owes = answer && answer.give.length > 0 ? answer.give : a.want, turned: Act = { ...(answer ?? a), by: who, to: [a.by], give: owes, want: a.give };
   if (owes.some((g) => isSo(g, now(c.s), c.s) !== true)) put({ kind: 'promise', by: who, to: [a.by], words: turned, due: date });
-  if (a.give.some((g) => isSo(g, now(c.s), c.s) !== true)) put({ kind: 'promise', by: a.by, to: [who], words: a, due: date }, { charges: [] });
+  if (!given && a.give.some((g) => isSo(g, now(c.s), c.s) !== true)) put({ kind: 'promise', by: a.by, to: [who], words: a, due: date }, { charges: [] });
   return out;
 }
 /** Whoever says that something is so will be held to it, true or not. The fact is what was said, so there is no other. */
@@ -95,12 +98,14 @@ function hurt(v: Vow, from: Minute, s: S): boolean {
 export function ends(v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[], c: C, seen: PersonId[] = [v.by, ...v.to, ...v.heard]): Out {
   const out = nothing(c), first = madeBy(v, c.s), at = placeOf(v.by, c.s) ?? base(v.words.at), dear = state === 'kept' && v.kind !== 'forecast' && hurt(v, first?.at ?? 0, c.s);
   v.state = state;
+  // A treaty binds both. It is broken by whoever did it.
+  const by = (state === 'broken' ? cause.map((x) => c.s.facts[x]?.by).find((x) => x && (x === v.by || v.to.includes(x))) : null) ?? v.by, others = [v.by, ...v.to].filter((x) => x !== by);
   const charges: Charge[] = state === 'released' ? []
-    : state === 'kept' ? [...(v.kind === 'threat' || v.kind === 'forecast' ? [] : [dear ? { fn: 'R', size: 3, sign: 1, mode: 'gave', on: v.to, good: true, act: 'word_kept_at_cost' } satisfies Charge : { fn: 'R', size: 1, sign: 1, mode: 'gave', on: v.to } satisfies Charge]), KEPT]
-      : [...(v.kind === 'threat' ? [] : [{ fn: 'R', size: 3, sign: -1, mode: 'pressed', on: v.to, harm: true, act: 'word_broken' } satisfies Charge]), BROKEN];
+    : state === 'kept' ? [...(v.kind === 'threat' || v.kind === 'forecast' ? [] : [dear ? { fn: 'R', size: 3, sign: 1, mode: 'gave', on: others, good: true, act: 'word_kept_at_cost' } satisfies Charge : { fn: 'R', size: 1, sign: 1, mode: 'gave', on: others } satisfies Charge]), KEPT]
+      : [...(v.kind === 'threat' ? [] : [{ fn: 'R', size: 3, sign: -1, mode: 'pressed', on: others, harm: true, act: 'word_broken' } satisfies Charge]), BROKEN];
   // Whoever is far away hears of it like of anything else. A word that somebody waited for in vain they miss themselves, wherever they are.
   const near = seen.filter((x) => alive(x, c.s) && (placeOf(x, c.s) === at || v.to.includes(x) || x === v.by));
-  out.facts.push({ ...plain(c, at, once([...(first ? [first.id] : []), ...cause])), kind: `vow.${state}`, data: { vow: v.id }, by: v.by, who: v.to, act: v.words, charges, seenBy: once(near) });
+  out.facts.push({ ...plain(c, at, once([...(first ? [first.id] : []), ...cause])), kind: `vow.${state}`, data: { vow: v.id }, by, who: others, act: v.words, charges, seenBy: once(near) });
   return out;
 }
 
@@ -110,7 +115,7 @@ export function dueNow(id: VowId, c: C): Out {
   if (!v || v.state !== 'open') return nothing(c);
   if (!alive(v.by, c.s)) return ends(v, 'released', [], c);
   const from = madeBy(v, c.s)?.at ?? 0, all = v.words.give.map((g) => isSo(g, from, c.s));
-  if (v.kind === 'forecast') { if (all.includes(false)) return ends(v, 'broken', [], c); if (all.every((x) => x === true)) return ends(v, 'kept', [], c, []); v.state = 'released'; return nothing(c); }
+  if (v.kind === 'forecast') { if (all.includes(false)) return ends(v, 'broken', [], c); v.state = all.every((x) => x === true) ? 'kept' : 'released'; return nothing(c); }
   if (v.kind === 'threat') {
     // What was asked for has been done. Nobody has to make good on it.
     if (v.words.want.length > 0 && v.words.want.every((g) => isSo(g, from, c.s) === true)) return ends(v, 'released', [], c);
@@ -131,6 +136,8 @@ export function touched(f: Fact, c: C): Out {
     const v = c.mine.vows[id as VowId]!;
     if (v.state !== 'open' || v.kind === 'forecast' || v.kind === 'treaty' || v.kind === 'threat' || v.words.give.length === 0 || !names(v, f, c.s)) continue;
     const from = madeBy(v, c.s)?.at ?? 0;
+    // A place that leaves breaks the oath of whoever held it or spoke for it.
+    if (f.kind === 'place.left' && v.words.give.some((g) => g.that === 'stays' && !g.not && isSo(g, from, c.s) === false)) { add(out, ends(v, 'broken', [f.id], c)); continue; }
     // Somebody swore that this would never happen, and they or their people have done it.
     if (v.words.give.some((g) => g.not && isSo(g, from, c.s) === false) && f.by !== null && serves(f.by, v.by, c.s)) { add(out, ends(v, 'broken', [f.id], c)); continue; }
     if (v.words.give.every((g) => !g.not && !LASTS.includes(g.that) && isSo(g, from, c.s) === true)) add(out, ends(v, 'kept', [f.id], c));
@@ -165,5 +172,3 @@ export function diedWith(who: PersonId, dead: readonly PersonId[], f: Fact, c: C
   return out;
 }
 export const vowsOf = (who: PersonId, s: S): Vow[] => Object.values(s.slices.court.vows).filter((v) => v.by === who || v.to.includes(who) || v.heard.includes(who));
-export type { Int };
-export const present = some;

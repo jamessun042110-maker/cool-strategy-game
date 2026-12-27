@@ -49,11 +49,11 @@ export function families(c: C, cast: Casting[]): void {
       // In one marriage of twelve one of them has died.
       if (chance(80, who, 'widowed')) mate.dead = -c.dice.int(30, 4 * 360, 'widowed-since', who) * DAY;
     }
-    const mate = p.kin.find((k) => k.as === 'spouse')?.who ?? null, young = Math.min(years, mate ? age(c.mine.people[mate]) : years), most = mate ? (x.as === 'voice' ? 2 : 3) : 0;
+    const mate = p.kin.find((k) => k.as === 'spouse')?.who ?? null, young = Math.min(years, mate ? age(c.mine.people[mate]) : years), mother = p.sex === 'f' ? years : mate ? age(c.mine.people[mate]) : years, most = mate ? (x.as === 'voice' ? 2 : 3) : 0;
     for (let i = 0; i < most && young >= 19; i++) {
       if (!chance(550, who, 'child', String(i))) continue;
       const id: PersonId = `p:child-${who}-${i + 1}`, had = p.kin.filter((k) => k.as === 'child').map((k) => k.who);
-      makes({ id, at, people: p.people, age: c.dice.int(0, Math.min(young - 18, 30), 'age', id), setting }, c);
+      makes({ id, at, people: p.people, age: c.dice.int(Math.max(0, Math.min(mother - LAST, young - 18)), Math.min(young - 18, 30), 'age', id), setting }, c);
       for (const y of had) related(id, y, 'sibling', c);
       related(p.id, id, 'child', c);
       if (mate) related(mate, id, 'child', c);
@@ -72,6 +72,8 @@ export function families(c: C, cast: Casting[]): void {
   }
 }
 const FOSTERED = 5;
+/** No woman has a child after this age. */
+const LAST = 44;
 /** The places next to this one, the nearest first. */
 export const near = (at: PlaceId, c: C): PlaceId[] =>
   c.s.slices.land.roads.filter((r) => r.a === at || r.b === at).sort((a, b) => a.days.summer - b.days.summer || byId(a, b)).map((r) => (r.a === at ? r.b : r.a));
@@ -110,11 +112,11 @@ export function household(c: C, cast: Casting[]): House {
   for (const [first, next, at] of heads) {
     const p = c.mine.people[first]!, name = at === upper ? 'upper' : 'lower', years = age(p);
     p.home = at;
-    const mate = makes({ id: `p:mate-${name}`, at, people, age: roll(`mate-${name}`, 42, 58), setting: 'town', sex: p.sex === 'f' ? 'm' : 'f' }, c);
+    const mate = makes({ id: `p:mate-${name}`, at, people, age: roll(`mate-${name}`, 42, 54), setting: 'town', sex: p.sex === 'f' ? 'm' : 'f' }, c);
     related(first, mate.id, 'spouse', c);
     related(first, next, 'child', c);
     related(mate.id, next, 'child', c);
-    const child = makes({ id: `p:child-${name}`, at, people, age: roll(`child-${name}`, 11, Math.min(19, years - 20)), setting: 'town' }, c);
+    const child = makes({ id: `p:child-${name}`, at, people, age: roll(`child-${name}`, 12, Math.min(19, years - 20)), setting: 'town' }, c);
     for (const x of [first, mate.id]) related(x, child.id, 'child', c);
     related(next, child.id, 'sibling', c);
   }

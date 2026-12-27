@@ -1,4 +1,5 @@
 import type { Make } from '@holds/contracts';
+import { court } from './court.ts';
 
-/** Court's part of the game. Null until the real one exists: packages/whole then takes the stub. */
-export const make: Make<'court'> | null = null;
+/** People, posts, news and vows. */
+export const make: Make<'court'> = court;

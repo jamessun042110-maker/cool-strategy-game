@@ -65,10 +65,12 @@ export function wordArrives(a: Act, l: Extract<Load, { what: 'word' }>, c: C, n:
   // Whoever is told of a thing knows of it from now on, from this person.
   if (a.verb === 'tell' && isFact(a.about)) add(out, tells(c, n, a.by, once([...inRoom(a, l.at, c.s), ...heardBy]).filter((x) => x !== a.by), [a.about]));
   // It is heard and read first, and answered in the same minute. The leader answers with an act of their own, and nobody does it for them.
-  if (ANSWERED.includes(a.verb)) for (const who of to) if (who !== leaderOf(c.s)) out.dues.push(due('arrive.answer', now(c.s), who, a));
+  if (ANSWERED.includes(a.verb) || wantsSomething(a)) for (const who of to) if (who !== leaderOf(c.s)) out.dues.push(due('arrive.answer', now(c.s), who, a));
   return out;
 }
 const ANSWERED: readonly Act['verb'][] = ['order', 'ask', 'offer', 'appoint'];
+/** An oath or a promise that asks for something in return is answered too. */
+const wantsSomething = (a: Act): boolean => (a.verb === 'swear' || a.verb === 'promise') && a.want.length > 0 && !isFact(a.about);
 const YES: readonly Decision['does'][] = ['as-you-would', 'own-way', 'usual'];
 export const saysYes = (does: Decision['does']): boolean => YES.includes(does);
 
@@ -76,7 +78,7 @@ export const saysYes = (does: Decision['does']): boolean => YES.includes(does);
 function justHeard(a: Act, who: PersonId, s: S): FactId | null {
   for (const f of about(who, s)) {
     if (f.at < now(s)) return null;
-    if ((f.kind === 'order.given' || f.kind === 'asked') && f.by === a.by && f.who.includes(who) && f.act?.verb === a.verb && f.act.about === a.about) return f.id;
+    if ((f.kind === 'order.given' || f.kind === 'asked' || f.kind === 'vow.made') && f.by === a.by && f.who.includes(who) && f.act?.verb === a.verb && f.act.about === a.about) return f.id;
   }
   return null;
 }
@@ -93,7 +95,7 @@ export function answers(a: Act, who: PersonId, c: C, n: Numbers): Out {
   out.facts.push({ ...common, kind: 'answered', data: { does: says.does, asksFor: says.asksFor } });
   if (a.verb === 'appoint' && yes && back !== null) out.dues.push(due('post.back', back, { who, because: says.because as never }, asked));
   if ((yes || says.does === 'says-yes-does-little') && a.say && !a.say.about?.startsWith('f:')) out.acts.push(...c.ask.mind.fill(who, a.say, s, says).does.map((x) => ({ ...x, cause: asked.cause ?? [] })));
-  if (yes && (a.verb === 'offer' || a.verb === 'ask') && a.give.length + a.want.length > 0) add(out, bindsBoth(asked, who, heard, c, common));
+  if (yes && (a.verb === 'offer' || a.verb === 'ask' || wantsSomething(a)) && a.give.length + a.want.length > 0) add(out, bindsBoth(asked, who, heard, c, common));
   if (a.verb === 'ask' && a.about && !a.say) {
     const facts = knownOf(a, who, s);
     if (!letter) add(out, tells(c, n, who, room, facts));
@@ -129,7 +131,7 @@ function wayBack(a: Act, from: PlaceId, c: C, n: Numbers): Minute | null {
 const READ: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['said', 'shown', 'named', 'judged', 'vow.made', 'post.taken']);
 /** Whoever writes a letter hears from their rider that it was read, and what was answered. */
 export function ridesBack(f: Fact, c: C, n: Numbers): Out {
-  const out = nothing(c), a = f.act, letter = f.cause.map((x) => c.s.facts[x]).find((x) => x?.kind === 'asked' || x?.kind === 'order.given');
+  const out = nothing(c), a = f.act, letter = f.cause.map((x) => c.s.facts[x]).find((x) => x?.kind === 'asked' || x?.kind === 'order.given' || (x?.kind === 'vow.made' && x.by !== f.by));
   if (a?.venue !== 'letter' || !f.by || !f.where) return out;
   // What an answer has made goes back with it.
   const answer = letter?.act?.venue === 'letter' && letter.by !== null && letter.at === f.at && (f.kind === 'answered' || f.kind === 'vow.made');

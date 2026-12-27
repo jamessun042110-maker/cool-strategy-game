@@ -50,7 +50,7 @@ export function fetches(f: Extract<Fact, { kind: 'came' }>, c: C): Out {
   const out = nothing(c), a = f.act, who = a?.say?.about, back = f.by ? c.s.slices.time.bodies[f.by]?.doing?.back : undefined;
   if (!a || !f.by || a.say?.aim !== 'bring' || !isPerson(who) || f.where !== base(a.at) || !back || back === f.where || placeOf(who, c.s) !== f.where || !alive(who, c.s)) return out;
   const ask: Act = { by: senderOf(a, c.s), verb: 'ask', to: [who], venue: 'hall', at: f.where, before: [f.by], about: who, say: null, give: a.give, want: [goal('comes', who, back)], until: null, cause: [f.id] };
-  const says = c.ask.mind.decide(who, ask, c.s), goes = says.does === 'as-you-would' || says.does === 'own-way' || says.does === 'usual' || c.s.slices.war.taken[who] !== undefined;
+  const says = c.ask.mind.decide(who, ask, c.s), goes = says.does === 'as-you-would' || says.does === 'own-way' || says.does === 'usual';
   out.facts.push({ ...plain(c, f.where, [f.id]), kind: 'answered', by: who, who: [f.by], act: ask, because: says.because, data: { does: says.does, asksFor: says.asksFor }, seenBy: [who, f.by] });
   if (goes) out.acts.push({ by: who, verb: 'go', to: [], venue: 'road', at: back, before: [], about: null, say: null, give: [], want: [], until: null, cause: [f.id] });
   return out;
@@ -82,16 +82,29 @@ const LOAD = 20;
 
 // ------------------------------------------------------------------ speaking for somebody
 
-/** An offer or a promise in the name of whoever sent them. It binds the sender, and whoever hears it answers for themselves. */
+/**
+ * An offer, an oath or a promise in the name of whoever sent them. It binds the sender, and whoever hears it answers for themselves. To win a
+ * place over, the sender swears to its holder and to its voice, each for themselves, and gives what was brought along.
+ */
 export function speaksFor(a: Act, c: C): Out {
-  const out = nothing(c), here = base(a.at), given = orderBehind(a.cause ?? [], c.s), by = senderOf(a, c.s), aim = a.say!.aim, ref = a.say?.about ?? a.about;
+  const out = nothing(c), here = base(a.at), given = orderBehind(a.cause ?? [], c.s), by = senderOf(a, c.s), aim = a.say!.aim, ref = a.say?.about ?? a.about, own = headOf(by, c.s);
   const place = c.s.slices.land.places[here], head = ref?.startsWith('w:') ? c.s.slices.rivals.powers[ref as `w:${string}`]?.head ?? null : null;
   const wanted = isPerson(ref) ? [ref] : head ? [head] : [place?.holder ?? null, place?.voice ?? null];
   const to = once(wanted.filter((x): x is PersonId => x !== null)).filter((x) => x !== a.by && x !== by && alive(x, c.s) && placeOf(x, c.s) === here);
   if (to.length === 0) { out.facts.push(result(a, c, cannot('cannot.not-here'))); return out; }
-  const give = a.give.length > 0 ? a.give : given?.act?.give ?? [], want = a.want.length > 0 ? a.want : given?.act?.want.length ? given.act.want : wish(aim, to[0]!, here, by, ref, c.s);
-  const act: Act = { ...a, by, verb: aim === 'promise' ? 'promise' : 'offer', to, venue: 'hall', at: here, before: once([a.by, ...present(here, c.s).filter((x) => ofWeight(x, c.s) && !to.includes(x))]), about: ref ?? here, say: null, give, want };
-  out.dues.push(due('arrive.spoken', now(c.s), to, act), due('errand.over', now(c.s), null, a));
+  const swears = aim === 'win-over' && own !== null && !isPerson(ref) && place?.answersTo !== own.id, stock = a.say?.means.stock ?? {};
+  const speak = (who: PersonId[], give: Goal[], want: Goal[], verb: Act['verb']): void => {
+    const act: Act = { ...a, by, verb, to: who, venue: 'hall', at: here, before: once([a.by, ...present(here, c.s).filter((x) => ofWeight(x, c.s) && !who.includes(x))]), about: ref ?? here, say: null, give, want };
+    out.dues.push(due('arrive.spoken', now(c.s), who, act));
+  };
+  if (swears) for (const who of to) {
+    const brought = (['silver', 'grain', 'hands'] as const).filter((x) => (stock[x] ?? 0) > 0).map((x) => goal('gets', who, `s:${x}`, Math.max(1, Math.floor(stock[x]! / to.length)))), give = a.give.length > 0 ? a.give : given?.act?.give ?? [];
+    speak([who], brought.length + give.length > 0 ? [...give, ...brought] : [goal('holds', who, here)], [goal('gets', own!.id, here)], 'swear');
+  } else {
+    const give = a.give.length > 0 ? a.give : given?.act?.give ?? [], want = a.want.length > 0 ? a.want : given?.act?.want.length ? given.act.want : wish(aim, to[0]!, here, by, ref, c.s);
+    speak(to, give, want, aim === 'promise' ? 'promise' : 'offer');
+  }
+  out.dues.push(due('errand.over', now(c.s), null, a));
   return out;
 }
 /** What somebody who was only told "win them over" asks for. */
@@ -102,15 +115,20 @@ function wish(aim: Aim, who: PersonId, here: PlaceId, by: PersonId, ref: Ref | n
   if (aim === 'settle') return [goal('stays', who, here)];
   return [];
 }
-/** Everybody has answered. It is done if one of them said yes. */
+/** Everybody has answered. It is done if one of them said yes, and what was brought for them stays there. */
 export function over(a: Act, c: C): Out {
-  const out = nothing(c), by = senderOf(a, c.s), answers: Extract<Fact, { kind: 'answered' }>[] = [];
+  const out = nothing(c), by = senderOf(a, c.s), here = base(a.at), answers: Extract<Fact, { kind: 'answered' }>[] = [], made: FactId[] = [];
   for (const f of about(by, c.s)) {
     if (f.at < now(c.s)) break;
-    if (f.kind === 'answered' && f.act?.before.includes(a.by) && f.act.by === by) answers.push(f);
+    if (f.act?.by !== by && f.by !== by) continue;
+    if (f.kind === 'answered' && f.act?.before.includes(a.by)) answers.push(f); else if (f.kind === 'vow.made' && f.seenBy.includes(a.by)) made.push(f.id);
   }
-  const yes = answers.some((f) => ['as-you-would', 'own-way', 'usual'].includes(f.data.does)), told = a.say!.aim === 'promise';
-  out.facts.push(result(a, c, yes || told ? null : answers.at(-1)?.because ?? cannot('cannot.not-here'), [...(a.cause ?? []), ...answers.map((f) => f.id)]));
+  const yes = answers.filter((f) => ['as-you-would', 'own-way', 'usual'].includes(f.data.does)), told = a.say!.aim === 'promise', home = headOf(by, c.s)?.seat ?? placeOf(by, c.s);
+  if (yes.length > 0 && home && home !== here) for (const stock of ['silver', 'grain', 'hands'] as const) {
+    const n = Math.min(a.say?.means.stock[stock] ?? 0, c.s.slices.land.places[home]?.stock[stock] ?? 0);
+    if (n > 0) out.facts.push({ ...plain(c, here, [yes[0]!.id]), kind: 'stock.drawn', by: a.by, act: a, data: { from: home, stock, n, to: here }, seenBy: once([a.by, ...yes.map((f) => f.by!)]) });
+  }
+  out.facts.push(result(a, c, yes.length > 0 || told ? null : answers.at(-1)?.because ?? cannot('cannot.not-here'), once([...(a.cause ?? []), ...answers.map((f) => f.id), ...made])));
   return out;
 }
 /** They pass on a message. Whoever holds the place hears it, or the person it is about. */
@@ -147,7 +165,7 @@ export function comesBack(f: Extract<Fact, { kind: 'order.done' | 'order.bent' }
   if (here && here !== home && GOES_HOME.has(f.data.aim) && who !== leaderOf(s) && !headOf(who, s) && body && body.then.length === 0)
     out.acts.push({ by: who, verb: 'go', to: [], venue: 'road', at: home, before: [], about: null, say: null, give: [], want: [], until: null, cause: [f.id] });
   if (!sender || sender === who) return out;
-  const more: FactId[] = f.cause.filter((x) => s.facts[x]?.kind === 'answered');
+  const more: FactId[] = f.cause.filter((x) => { const k = s.facts[x]?.kind; return k === 'answered' || k === 'vow.made'; });
   for (const h of recent(who, s, given!.at)) if (h.how !== 'saw' && h.fact !== f.id && !lastHeard(sender, h.fact, s)) more.push(h.fact);
   return add(out, reports(c, n, who, sender, [f.id, ...more]));
 }

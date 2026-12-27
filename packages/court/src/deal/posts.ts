@@ -1,6 +1,6 @@
 /** What everybody does when the game begins, how long they have done it, and what it costs them. */
 import type { Casting, Dice, Int, PersonId, PlaceId, Post, PostId, PowerId } from '@holds/contracts';
-import { byId, type C, DAY, personOf } from '../look.ts';
+import { byId, type C, DAY } from '../look.ts';
 import { blankPost, doorIs, postAt } from '../say/posts.ts';
 import { dealt } from '../life/person.ts';
 import { type House, YOU } from './people.ts';
@@ -21,7 +21,7 @@ export function posts(c: C, cast: Casting[], h: House): void {
     if (!x.of || x.of === YOU) continue;
     const w = powers[x.of], job = x.as === 'captain' ? 'watch_captain' : x.as === 'council' ? x.job : undefined;
     if (job) holds(job, w?.seat ?? x.at, x.of, x.id, w?.head ?? null, c);
-    const skill = job && c.content.posts.find((p) => p.id === job)?.skill, p = personOf(x.id, c.s);
+    const skill = job && c.content.posts.find((p) => p.id === job)?.skill, p = c.mine.people[x.id];
     if (skill && p) p.skill[skill] = Math.max(p.skill[skill] ?? 0, dealt(c, 'skill', x.id, skill, 'post'));
   }
   against(c);
