@@ -6,12 +6,12 @@
     "later-house": ["Smoke came out of the chimney.", "She put the knife and fork down.", "The windowpane is cracked."],
     "later-clothes": ["Put it in your pocket.", "He sat there with his collar unbuttoned.", "Take off your shirt.", ["export const x = 'Take off your shirt';", "apps/game/src/words.ts"]],
     "later-food": ["Drink your tea.", "He keeps rabbits behind the store.", "Two sacks of potatoes."],
-    "later-road": ["The stirrup broke.", "We slept at the inn.", "Whoever has the rudder decides."],
+    "later-road": ["The stirrup broke.", "We slept at the inn.", "They steered by the compass."],
     "later-writing": ["It was in the book.", "There's a paper about it somewhere.", "She went to the library."],
     "later-money": ["He gave me a coin for it.", "That was worth every penny."],
     "later-war": ["Two knights rode in.", "The whole hall exploded.", "He wore a coat of mail."],
     "later-time": ["I'll do it at the weekend.", "Give me a fortnight.", "It was half past nine."],
-    "later-measure": ["It is ten miles off.", "Two pints of beer."],
+    "later-measure": ["It is two furlongs off.", "Two pints of beer."],
     "later-play": ["That's stalemate, then.", "He built a house of cards."],
     "later-healing": ["Fetch the doctor.", "It's an infection."],
     "later-town": ["Put him in prison.", "The mayor wants to see you.", "She bought it at the bakery."],
@@ -74,6 +74,7 @@
     "place-name-length": [["[{\"name\": \"The Long Wet Meadow\"}]", "content/world/places/x.json"]]
   },
   "look": {
+    "until-repaired": ["It is ten miles off.", "Whoever has the rudder decides."],
     "not-ours": ["She lit a candle.", "He opened a bottle.", "The bell woke us."],
     "seat-of-power": ["Whoever sits on the throne at Nine Graves has to feed the river.", "He wants the crown."],
     "later-word": ["She works for the firm.", "Wait till next week.", "He unrolled a map."],

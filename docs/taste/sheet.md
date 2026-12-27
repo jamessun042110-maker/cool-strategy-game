@@ -61,4 +61,4 @@ Direction and Taste give at most five verdicts between them for each release. On
 |---|---|---|---|---|
 | | *none yet* | | | |
 
-A refusal is different: it is about something that must not land or must come out. Taste refuses rarely, says which line of [look.md](look.md), [words.md](words.md) or [things.md](things.md) it rests on, and names what would pass.
+A refusal is different: it is about something that must not land or must come out. Taste refuses rarely, says which line of [words.md](words.md) or [things.md](things.md) it rests on, and names what would pass.
