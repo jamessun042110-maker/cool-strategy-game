@@ -80,6 +80,25 @@ describe('bad news', () => {
     w.news(YOU, f, BEN, 'told');
     expect(w.s.slices.mind.silences).toEqual({});
   });
+  it('shows twice in small things, and as often where nothing is hidden', () => {
+    let real = 0, empty = 0;
+    for (let i = 0; i < 40; i++) {
+      const w = table([drawCode(`p:${i}`, 'town', dice(i)), 'SEI-HNCD', 'ESE-NHCD']);
+      w.place('l:mill', { holder: 'p:dan', voice: 'p:eve', answersTo: 'w:you' });
+      for (const who of ['p:dan', 'p:eve'] as const) { w.person(who, drawCode(who, 'town', dice(i)), { home: 'l:mill' }); w.body(who, 'l:mill'); }
+      w.s.slices.rivals.powers['w:you'] = { id: 'w:you', name: 'w:you', head: YOU, seat: 'l:ferry', council: [], heir: null, under: null, custom: '' };
+      const f = w.tell(w.fact('raid.done', { of: 'w:hills', took: { grain: 60 } }, { by: null, seenBy: [ANN], charges: [] }));
+      w.pass(40);
+      for (const x of w.made.filter((y) => y.kind === 'sign')) {
+        if (w.s.slices.mind.silences[x.who[0]!]) { real++; expect(x.cause).toEqual([f.id]); } else empty++;
+        expect(x.by).toBeNull();
+        expect((x.data as { line: string }).line).toMatch(x.where === 'l:ferry' ? /^sign\.quiet\.\w+$/ : /\.letter$/);
+      }
+    }
+    expect(real).toBeGreaterThan(30);
+    expect(empty).toBeGreaterThan(real / 2);
+    expect(empty).toBeLessThan(real * 2);
+  });
   it('goes deeper when somebody who spoke is punished', () => {
     const w = table(['LSI-NHDC', 'SEI-HNCD', 'ESE-NHCD'], { [ANN]: { honesty: 3 } });
     lost(w);
