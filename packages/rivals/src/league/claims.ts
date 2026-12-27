@@ -3,7 +3,7 @@ import type { Act, Fact, FactId, Int, Json, Minute, PersonId, PlaceId, Power, Po
 import { base, DAY, due, goal, headed, join, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
 import { dress } from '../plan/realm.ts';
 import { could } from './customs.ts';
-import { house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
+import { has, house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
 import { alive, days, knows, lately, made, may, powerOf, present, turned, YES } from './words.ts';
 
 export const SETTLED = 40;
@@ -41,8 +41,10 @@ export function learns(who: PersonId, f: Fact, c: C): Out {
 }
 /** They go to the holder who takes to them best, if that is better than the holder takes to the heir, and only if it is in them to do so. */
 function stands(c: C, w: Power, who: PersonId, holders: readonly PersonId[]): { friend: PersonId; out: Out } | null {
-  const like = (h: PersonId, x: PersonId): Int => c.ask.mind.contact(h, x, c.s), { bodies, now } = c.s.slices.time, here = bodies[who]?.at;
-  const friend = holders.filter((h) => alive(c, h)).map((h) => ({ h, n: like(h, who) - like(h, w.head!) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || (a.h < b.h ? -1 : 1))[0]?.h;
+  const like = (h: PersonId, x: PersonId): Int => c.ask.mind.contact(h, x, c.s), { bodies, now } = c.s.slices.time, here = bodies[who]?.at, last = lastNamed(c, w);
+  // Where everybody stands at the bier, whoever did not has something to explain.
+  const late = last && has(c, w, 'at-the-bier') && !last.seenBy.includes(who) ? 1 : 0;
+  const friend = holders.filter((h) => alive(c, h)).map((h) => ({ h, n: like(h, who) - like(h, w.head!) - late })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n || (a.h < b.h ? -1 : 1))[0]?.h;
   // Whoever gets on that well with the heir leaves it to them.
   if (!friend || typeof here !== 'string' || like(who, w.head!) >= 5) return null;
   const there = bodies[friend]?.at, near = typeof there === 'string' && base(there) === base(here), act = says(c, w, who, friend, near ? 'table' : 'letter');
@@ -100,7 +102,7 @@ function stood(c: C, w: Power, who: PersonId, seat: PlaceId, places: PlaceId[] |
     at: now, where: f ? f.where ?? seat : w.seat, by: f ? who : null, who: [...(f ? [] : [who]), ...(w.head ? [w.head] : [])], act: f?.act ?? null, cause: [f?.id ?? (cause as FactId)],
     seenBy: f ? [...new Set([who, ...f.seenBy, ...f.who])] : here,
   });
-  return { ...nothing(c), facts: [fact], dues: [due('claim.settle', now + SETTLED * DAY, json({ of: w.id, as: me.id, since: now })), ...(who === c.s.slices.court.leader || (!f && !here.includes(who)) ? [] : [turnNow(now + DAY, me.id)])] };
+  return { ...nothing(c), facts: [fact], dues: [due('claim.settle', now + SETTLED * DAY, json({ of: w.id, as: me.id, since: now, ...(places ? { places } : {}) })), ...(who === c.s.slices.court.leader || (!f && !here.includes(who)) ? [] : [turnNow(now + DAY, me.id)])] };
 }
 /** Custom shares the realm out. Each child stands for the places nearest to theirs and rides there, or does so as soon as they hear of it. */
 export function divided(c: C, w: Power, others: readonly PersonId[], cause: FactId): Out {
@@ -113,13 +115,14 @@ export const ride = (who: PersonId, at: PlaceId, cause: FactId | null): Act => (
 
 // ------------------------------------------------------------------ how it ends
 
-/** Forty days later, and then each season: nobody came, everybody came, or there are two realms where there was one. */
-export function settle(x: { of: PowerId; as: PowerId; since: Minute }, c: C): Out {
+/** Forty days later, and then each season: nobody came, everybody came, or there are two realms where there was one. Whoever only stood for some places is content with those. */
+export function settle(x: { of: PowerId; as: PowerId; since: Minute; places?: PlaceId[] }, c: C): Out {
   const w = c.mine.powers[x.of], me = c.mine.powers[x.as], { now } = c.s.slices.time;
   if (!me || me.claims !== x.of) return nothing(c);
   // Only what has come over from there counts. A claimant may have had land before.
   const mine = realm(c, me).filter((p) => [...lately(c, p.id, x.since)].some((f) => turned(f)?.from === x.of && turned(f)?.to === x.as)).length, theirs = w ? realm(c, w).length : 0;
-  if (mine > 0 && theirs > 0 && (mine < 3 || theirs < 3) && now < x.since + YEAR) return { ...nothing(c), dues: [due('claim.settle', now + 90 * DAY, json(x))] };
+  const has = x.places?.every((at) => c.s.slices.land.places[at]?.answersTo === x.as) ?? (mine >= 3 && theirs >= 3);
+  if (mine > 0 && theirs > 0 && !has && now < x.since + YEAR) return { ...nothing(c), dues: [due('claim.settle', now + 90 * DAY, json(x))] };
   delete me.claims;
   const land = realm(c, me);
   // Nobody came. Whoever ruled nowhere before is somebody's child again, and no ruler.

@@ -106,7 +106,7 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => (h.leader ? [{ who: h.leader, part: 'middle' as Part }] : [])),
     between: {
       ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
-      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], fell: [{}, {}], words: [], heard: null, before: {},
+      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {},
     },
   };
 }

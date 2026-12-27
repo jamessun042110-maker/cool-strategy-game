@@ -32,7 +32,7 @@ export const REQUEST: Moment[] = [
 /** Four who come back from an order that they bent. */
 export const BENT: Moment[] = (['LSE-DNHC', 'EIE-CHDN', 'ESI-NDCH', 'IEE-HCND'] as const).map((code, k) => {
   const [aim, about] = ([['hold', 'l:sarn-ford/ford'], ['open', 'l:eel-weir/gate'], ['take', 'l:cold-kitchen'], ['bring', 's:grain']] as [Aim, Ref][])[k]!;
-  return { code, kind: 'order.bent', data: { aim }, why: ([['order', null], ['hurts-loved', 'f:loved'], ['line', null], ['others-will', null]] as Moment['why'][])[k]!, asked: { say: say(aim, about) } };
+  return { code, kind: 'order.bent', data: { aim }, why: ([['order', null], ['habit', null], ['manner', null], ['want', null]] as Moment['why'][])[k]!, asked: { say: say(aim, about) } };
 });
 /** One person, once in the hall and once alone. */
 export const TALKS: [Venue, Moment[]][] = (['hall', 'table'] as const).map((venue) => [venue, [

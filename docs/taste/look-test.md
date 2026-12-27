@@ -117,3 +117,16 @@ All six said unasked that the people look like busts on a shelf: big heads, narr
 3. **Grey, tan and washed purple belong to no map.** The six who saw both missed the plain colours that come back in roofs, river and fields.
 4. **Nobody could say whose table it is.** Twelve of twelve saw nobody in yellow. Whom somebody serves is sewn into the cuffs.
 5. **A strip with one small picture looks unfinished.** The hem ends where its pictures end, and it is the edge of the same cloth.
+
+## The table, the same day
+
+*Six new judges saw the council of the twelve strangers beside a collage: heads a sixth smaller, a wooden edge with a shadow, one cloth, yellow at the cuffs, the door up beside the people. `build/look/strangers/belong-3.md`.*
+
+| | Asked for | Came out |
+|---|---|---|
+| People and what lies before them belong together | 5 of 6 | **6 of 6** |
+| Rather sit down and talk to somebody | 5 of 6 | **6 of 6**, mildly: "there is a table to sit down at" |
+| The people belong to the yellow side | 4 of 6 | **6 of 6**, by the wrists. Four saw it only when they were asked |
+| Puppets, busts or large heads, unasked | at most 1 | **4. Failed,** but only as the strangest thing left. "Busts" is said of the old picture alone |
+
+Every one of the six names the wooden edge first. What is left: all of them end in one straight cut, so a hand or a sleeve hangs over the edge. The candle stands on something, and the door has a bit of wall. The yellow is at the collar as well, for whoever shows no wrist.
