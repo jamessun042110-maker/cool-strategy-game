@@ -287,7 +287,9 @@ function neck(h: Head): Form {
     const a = ((i / 56) * 2 - 1) * Math.PI, t = j / 25, y = 52 + t * k.long * 1.2, in0 = Math.min(1, t / 0.42), jaw = h.level(Math.min(52, 90))[1] * 0.8;
     // It comes out from under the jaw and runs into the shoulders: nowhere does it end in a corner.
     const wide = (Math.min(k.wide, jaw) + (k.wide - Math.min(k.wide, jaw)) * in0 * in0 * (3 - 2 * in0)) * (1 + (k.wide > 52 ? 0.25 : 1.1) * Math.max(0, t - 0.4) ** 1.35);
-    const cords = 2.2 * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
-    return { p: [wide * Math.sin(a), y, -20 + 3 * t + (40 * (1 + 0.12 * t) + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
+    // Below the collar the chest goes on, or the neck would come through the cloth.
+    const sunk = Math.min(1, Math.max(0, (t - 0.66) / 0.2)), front = 40 * (1 + 0.12 * t) * (1 - 0.4 * sunk);
+    const cords = 2.2 * (1 - sunk) * bell((Math.abs(a) - 0.75 + 0.5 * t) / 0.16) + k.apple * bell(a / 0.17) * bell((t - 0.42) / 0.1);
+    return { p: [wide * (k.wide > 52 ? 1 - 0.2 * sunk : 1) * Math.sin(a), y, -20 + 3 * t + (front + cords) * Math.cos(a)], along: [0.12, 1], u: 0, v: y };
   });
 }
