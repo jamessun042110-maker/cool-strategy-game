@@ -33,7 +33,7 @@ const seen = new Map();
 for (const top of ['content', 'tuning']) for (const name of readdirSync(path.join(root, top), { recursive: true }).sort()) {
   const file = path.posix.join(top, name.split(path.sep).join('/'));
   if (!file.endsWith('.json')) {
-    if (statSync(path.join(root, file)).isFile() && !/(?:^|\/)\.gitkeep$|\.md$/.test(file)) wrong.push(`${file}: content is JSON, one thing or a list of things. Nothing would ever read this file`);
+    if (statSync(path.join(root, file)).isFile() && !/(?:^|\/)\.gitkeep$|\.md$|\.test\.ts$/.test(file)) wrong.push(`${file}: content is JSON, one thing or a list of things, and beside it at most a *.test.ts or a page in Markdown. Nothing would ever read this file`);
     continue;
   }
   const folder = folders.find((f) => file.startsWith(`${f}/`));
