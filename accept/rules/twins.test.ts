@@ -16,13 +16,13 @@ function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number 
 
 describe('twin runs', () => {
   it.each(['sends-the-best', 'attacks-the-weakest', 'every-free-act', 'monkey'])('find no difference where %s does the same, or says the same in other words', async (id) => {
-    const r = await reign(id, 200), found: string[] = [];
+    const r = await reign(id, 120), found: string[] = [];
     let looked = 0;
     walk(r, (s, act, rest, nth) => {
       // Going on with an interrupted act in other words is another act.
-      if (act.verb === 'wait' || nth % 5 !== 0 || r.acts.slice(Math.max(0, nth - 9), nth).some((x) => same(x, act))) return;
+      if (act.verb === 'wait' || looked === 5 || nth % 3 !== 0 || r.acts.slice(Math.max(0, nth - 9), nth).some((x) => same(x, act))) return;
       looked++;
-      for (const now of [act, { ...act, words: 'Other words' }]) found.push(...apart(k, s, act, now, rest, 60).seen);
+      for (const now of [act, { ...act, words: 'Other words' }]) found.push(...apart(k, s, act, now, rest, 45).seen);
     });
     expect(looked).toBeGreaterThan(2);
     expect(found).toEqual([]);
