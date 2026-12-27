@@ -20,14 +20,16 @@ export function forms(r: Rules, s: State, who: PersonId): Form[] {
   for (const system of r.each) for (const f of system.can(who, r.ctxOf(s))) {
     if (over ? !(f.verb === 'wait' || f.verb === 'name') : taken && !mayWhenTaken(f.verb)) continue;
     if (over) { found.push({ ...f, costs: 0, full: null }); continue; }
-    const quiet = leader && s.slices.time.gear === 'run';
-    for (const part of quiet ? apart(f, press()) : [f]) {
+    // One form has one price and is an evening for everybody in it or for nobody.
+    const splits = leader && (s.slices.time.gear === 'run' || (f.verb === 'see' && s.slices.time.evening <= now));
+    for (const part of splits ? apart(f, press()) : [f]) {
       const line = price(askedIn(who, part, false), now, r.ask, s, press);
       if (!line) continue;
       const explains = part.parts.some((p) => p === 'why' || p === 'doNot' || p === 'ifThen');
       const brief = explains ? price(askedIn(who, part, true), now, r.ask, s, press) : null;
       const form: Form = { ...part, costs: line.minutes, full: brief?.minutes ?? null };
       const spent = line.takesWatch && !part.blocked ? spentUntil(askedIn(who, part, false), now, s, press) : null;
+      if (line.evening) form.evening = true;
       if (spent !== null) form.blocked = lineOf(r, s, 'blocked.evening', { at: spent });
       prices.set(form, { line, brief });
       found.push(form);
@@ -37,7 +39,7 @@ export function forms(r: Rules, s: State, who: PersonId): Form[] {
 }
 /** The price of each form as the clock needs it. It never leaves the kernel. */
 const prices = new WeakMap<Form, { line: Price; brief: Price | null }>();
-/** In a quiet week an evening costs a week, but not for somebody or something that waits. One form has one price, so such a form becomes two. */
+/** Whoever or whatever waits is let off the price of a week, and is no evening. So such a form becomes two. */
 function apart(f: Form, now: Pressing): Form[] {
   if (presses([], [], f.at, f.verb, now)) return [f];
   const waits = f.to.filter((x) => presses([x], [], f.at, f.verb, now)), others = f.to.filter((x) => !waits.includes(x));
