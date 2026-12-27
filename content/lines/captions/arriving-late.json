@@ -1,0 +1,15 @@
+[
+  {"key":"caption.arriving-late.flat","text":"THE BOWL WAS PUT BACK ON THE SHELF.","when":{},"slots":[]},
+  {"key":"caption.arriving-late.flat","text":"A CHILD WAS SENT UP THE HILL TO LOOK.","when":{},"slots":[]},
+  {"key":"caption.arriving-late.flat","text":"{b} WAITED AND THEN ATE.","when":{},"slots":["b"]},
+  {"key":"caption.arriving-late.flat","text":"IN {month} {a} WAS STILL EXPECTED.","when":{},"slots":["month","a"]},
+  {"key":"caption.arriving-late.flat.spring","text":"THE SWALLOWS WERE BACK BEFORE {a} WAS.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.flat.night","text":"A LAMP WAS LEFT BURNING UNTIL THE OIL WAS OUT.","when":{},"slots":[]},
+  {"key":"caption.arriving-late.fond","text":"NOBODY GAVE {a}'S PLACE AWAY.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.fond","text":"SOMEBODY SWORE {a} WAS ON THE ROAD.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.fond.you","text":"WE HAD THE OXEN YOKED AND THE BREAD PACKED.","when":{},"slots":[]},
+  {"key":"caption.arriving-late.sour","text":"{b} HAD VOUCHED FOR {a}.","when":{},"slots":["b","a"]},
+  {"key":"caption.arriving-late.sour","text":"{a}'S PORTION WAS EATEN BY THE CARTERS.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.sour.yours","text":"WE KILLED A GOOSE FOR {a}.","when":{},"slots":["a"]},
+  {"key":"caption.arriving-late.sour.again","text":"THIS TIME THEY LAID NO PLACE FOR {a}.","when":{},"slots":["a"]}
+]

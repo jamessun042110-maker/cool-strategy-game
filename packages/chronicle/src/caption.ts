@@ -1,0 +1,86 @@
+/** The words under a picture. They stand in content/lines/captions. Here one is chosen that is true of this deed, and that fits. */
+import type { Dice, Fact, Int, LineKey, PersonId, Ref, Said, VoiceLine } from '@holds/contracts';
+import { leaderOf, type C, type S, type Tone } from './look.ts';
+import type { Deed } from './deeds.ts';
+
+const LONG = 54, WIDE = 18, MANY = 3;
+interface Caption { id: string; line: VoiceLine; shows: string; tone: Tone; mark: string | undefined }
+export interface Captions {
+  choose(d: Deed, tone: Tone, f: Fact, c: C): Said;
+  /** The words as they were chosen, in capitals. */
+  text(said: Said | undefined): string;
+  name(ref: Ref, s: S): string | null;
+}
+
+/** The same ids as Voice makes, so that whoever has a `Said` can look it up there as well. */
+export function hash(text: string): Int {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return (h ^ (h >>> 13)) >>> 0;
+}
+const fill = (text: string, slots: Record<string, string>): string => text.replace(/\{(\w+)\}/g, (gap, slot: string) => slots[slot] ?? gap).toUpperCase();
+/** Three lines of eighteen letters, and no word is cut. A line may end on the hyphen that a word has. */
+export function fits(text: string): boolean {
+  let lines = 1, used = 0;
+  for (const word of text.split(' ')) word.split(/(?<=-)/).forEach((part, i) => {
+    const gap = used > 0 && i === 0 ? 1 : 0;
+    if (used + gap + part.length > WIDE) { lines++; used = part.length; } else used += gap + part.length;
+    if (part.length > WIDE) lines = MANY + 1;
+  });
+  return text.length <= LONG && lines <= MANY;
+}
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+/** In words, from two on. What takes more letters than there is room for is left out, and never rounded. */
+export function spelled(n: Int): string | null {
+  if (n < 1 || n > 9999) return null;
+  if (n < 20) return ONES[n]!;
+  if (n < 100) return [TENS[Math.floor(n / 10)]!, ...(n % 10 ? [ONES[n % 10]!] : [])].join('-');
+  const [size, unit] = n >= 1000 ? [1000, 'thousand'] : [100, 'hundred'], rest = n % size;
+  return [spelled(Math.floor(n / size))!, unit, ...(rest ? [...(rest < 100 ? ['and'] : []), spelled(rest)!] : [])].join(' ');
+}
+
+export function captions(lines: readonly VoiceLine[]): Captions {
+  const byShows = new Map<string, Caption[]>(), one = new Map<string, Caption>(), words = new Map<LineKey, string>(lines.map((l) => [l.key, l.text]));
+  for (const line of lines) {
+    const [family, shows, tone, mark] = line.key.split('.');
+    if (family !== 'caption' || !shows || !tone) continue;
+    const x: Caption = { id: `${line.key}#${hash(line.text).toString(36)}`, line, shows, tone: tone as Tone, mark };
+    one.set(x.id, x);
+    byShows.set(shows, [...(byShows.get(shows) ?? []), x]);
+  }
+  /** A name is a key with words, or in a world made by hand the name itself. */
+  const called = (key: LineKey): string => words.get(key) ?? key.slice(key.lastIndexOf('.') + 1).replace(/-/g, ' ');
+  function name(ref: Ref, s: S): string | null {
+    const { court, land, rivals } = s.slices, id = ref as never;
+    const key = ref.startsWith('p:') ? (court.people[id] as { name: LineKey } | undefined)?.name : ref.startsWith('l:') ? (land.places[id] as { name: LineKey } | undefined)?.name : (rivals.powers[id] as { name: LineKey } | undefined)?.name;
+    return key ? called(key) : null;
+  }
+  const person = (who: PersonId | undefined, s: S): string | null => (!who ? null : who === leaderOf(s) ? words.get('caption.leader') ?? null : name(who, s));
+
+  function slotsOf(d: Deed, f: Fact, s: S): Record<string, string> {
+    const month = Math.floor((((f.at % 518400) + 518400) % 518400) / 43200) + 1, all: Record<string, string | null | undefined> = {
+      a: person(d.cast[0], s), b: person(d.cast[1], s), c: person(d.cast[2], s), place: f.where ? name(f.where.split('/')[0] as Ref, s) : null,
+      n: d.n !== undefined && d.n > 1 ? spelled(d.n) : null, m: d.m !== undefined && d.m > 1 ? spelled(d.m) : null, month: words.get(`month.${month}`),
+    };
+    return Object.fromEntries(Object.entries(all).filter((x): x is [string, string] => !!x[1]));
+  }
+
+  /** A caption that says more about this one deed comes up more often. The same words never stand twice on one cloth while there are others. */
+  function choose(d: Deed, tone: Tone, f: Fact, c: C): Said {
+    const slots = slotsOf(d, f, c.s), used = new Set(c.mine.pictures.map((p) => p.said?.key)), last = c.mine.pictures.at(-1)?.said, dice: Dice = c.dice;
+    const did: (string | undefined)[] = [f.kind, f.act?.verb];
+    const can = (byShows.get(d.shows) ?? []).filter((x) => (!x.line.when.did || did.includes(x.line.when.did)) && (!x.mark || d.marks.includes(x.mark))
+      && x.line.slots.every((slot) => slot in slots) && fits(fill(x.line.text, slots)));
+    const fresh = (all: Caption[]): Caption[] => all.filter((x) => !used.has(x.id)), of = (t: Tone): Caption[] => can.filter((x) => x.tone === t);
+    const short = (all: Caption[]): Caption[] => { const one = isTwo(text(last)) ? all.filter((x) => !isTwo(x.line.text)) : all; return one.length > 0 ? one : all; };
+    const from = short([fresh(of(tone)), fresh(of('flat')), of(tone), of('flat')].find((all) => all.length > 0) ?? []);
+    const x = from.length > 0 ? dice.pick(from.flatMap((y) => Array<Caption>(1 + (y.line.when.did ? 1 : 0) + (y.mark ? 2 : 0) + y.line.slots.length).fill(y)), 'caption', f.id) : null;
+    const { now } = c.s.slices.time;
+    return { at: now, who: c.mine.sewer, key: x?.id ?? `caption.${d.shows}.flat`, slots: Object.fromEntries((x?.line.slots ?? []).map((slot) => [slot, slots[slot]!])), fact: f.id, because: null };
+  }
+  const text: Captions['text'] = (said) => { const x = said && one.get(said.key); return x ? fill(x.line.text, said.slots) : said?.slots['words'] ?? ''; };
+  return { choose, text, name };
+}
+const isTwo = (text: string): boolean => /[.?] \S/.test(text);

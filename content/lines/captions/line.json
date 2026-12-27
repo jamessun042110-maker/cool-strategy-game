@@ -1,0 +1,14 @@
+[
+  {"key": "caption.line.flat", "text": "THE FIELD HAD BEEN SOWN.", "when": {}, "slots": []},
+  {"key": "caption.line.flat", "text": "THEY LIE WHERE THEY FELL, AT {place}.", "when": {}, "slots": ["place"]},
+  {"key": "caption.line.flat", "text": "{n} OF THE WINNERS DID NOT GO HOME.", "when": {}, "slots": ["n"]},
+  {"key": "caption.line.flat.harvest", "text": "THE RYE THERE WAS NOT WORTH CUTTING AFTER.", "when": {}, "slots": []},
+  {"key": "caption.line.flat.yours", "text": "{b} LEFT THE COOKING POTS BEHIND.", "when": {}, "slots": ["b"]},
+  {"key": "caption.line.flat.you", "text": "{a} CAME AWAY WITH SOMEBODY ELSE'S SHIELD.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.fond", "text": "{a}'S HORSE CAME BACK WITH A HURT MAN ON IT.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.fond", "text": "{a} TOOK WATER ROUND TO BOTH SIDES.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.fond", "text": "{a} HAD THE DEAD NAMED BEFORE ANYBODY ATE.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.sour", "text": "{a} SENT THE NEWS HOME WITHOUT THE NAMES.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.sour", "text": "{a} ASKED AFTER THE HORSES FIRST.", "when": {}, "slots": ["a"]},
+  {"key": "caption.line.sour.again", "text": "{a} WON AGAIN. THE SAME PEOPLE DUG.", "when": {}, "slots": ["a"]}
+]

@@ -1,0 +1,14 @@
+{
+  "id": "hem.burning-town",
+  "strokes": [
+    {"path": "M0 915C250 925 480 905 720 915C830 920 910 908 1000 915", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [530, 0],
+    "put-1.burning": [800, 780],
+    "put-2.burning": [640, 890],
+    "crowd-1.carries.left": [345, 918],
+    "crowd-2.walks.left": [90, 926],
+    "cast-1.stands.left": [925, 930]
+  }
+}
