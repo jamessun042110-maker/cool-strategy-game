@@ -71,6 +71,25 @@ describe('from a fact to a line', () => {
     expect(when([fact('f:bent', 'order.bent', 'p:hesk', { data: { aim: 'bring' }, because: why })], lines).why).toEqual(['I do that part as I always do.']);
     expect(wider('why.bent.want.I2')).toEqual(['why.bent.want.I2', 'why.bent.want.I', 'why.bent.want', 'because.want.I2', 'because.want.I', 'because.want', 'why.bent']);
   });
+  it('says once that it has been said, and does not say it again', () => {
+    const asked = (id: `f:${string}`, does: string, about: string) =>
+      fact(id, 'answered', 'p:teske', { act: act('p:you', 'ask', { to: ['p:teske'], about: about as never }), data: { does, asksFor: null } });
+    const facts = [asked('f:one', 'stalls', 'f:oath'), asked('f:two', 'stalls', 'f:oath'), asked('f:three', 'stalls', 'p:harl'), asked('f:four', 'refuses', 'p:harl')];
+    const s = world(oath, ...facts), k = kit([...WORDS, line('answer.stalls.ask', 'Shut the door first.'), line('answer.stalls.ask', 'You took your time.'), line('answer.refuses.ask', 'No.'), line('again', 'I told you.')]), voice = make(k);
+    for (const f of facts) voice.system.news!('p:you', heard(f.id), ctx(k, s));
+    const said = s.slices.voice.said.map((x) => x.key.split('#')[0]);
+    expect(said).toEqual(['answer.stalls.ask', 'again', 'answer.stalls.ask', 'answer.refuses.ask']);
+  });
+  it('tells a dodge from not knowing, and names somebody who might', () => {
+    const drowned = fact('f:drowned', 'person.died', null, { seenBy: ['p:hesk'] });
+    const ask = (does: string) => fact('f:asked', 'answered', 'p:teske', { act: act('p:you', 'ask', { to: ['p:teske'], about: 'f:drowned' }), data: { does, asksFor: null } });
+    const lines = [line('answer.as-you-would.ask', 'Sit down.'), line('answer.stalls.ask', 'Shut the door first.'), line('unknown.ask', 'No idea.'), line('unknown.ask.who', 'No. {who} might, {he} was up.')];
+    expect(when([drowned, ask('as-you-would')], lines).text).toEqual(['No. Hesk might, he was up.']);
+    expect(when([{ ...drowned, seenBy: [] } as typeof drowned, ask('as-you-would')], lines).text).toEqual(['No idea.']);
+    expect(when([{ ...drowned, seenBy: ['p:teske'] } as typeof drowned, ask('as-you-would')], lines).text).toEqual(['Sit down.']);
+    expect(when([drowned, ask('stalls')], lines).text).toEqual(['Shut the door first.']);
+    expect(wider('ask.quiet.yes')).toEqual(['ask.quiet.yes']);
+  });
   it('knows what was said and what came of it', () => {
     const broken = (by: `p:${string}`, got?: number) => fact('f:broken', 'vow.broken', by, { where: null, act: act(by, 'swear', { to: ['p:ossimer'], give: [{ that: 'gets', who: 'l:cold-kitchen', what: 's:grain', n: 40 }] }), data: { vow: 'v:oath', ...(got !== undefined && { got }) } });
     const lines = [line('tell.vow.broken', '{doer} told {other} {amount} for {place}. {got} came.'), line('tell.any', 'I hear that {deed}.')];

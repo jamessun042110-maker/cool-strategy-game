@@ -23,13 +23,14 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (family === 'answer' && /^answer\.(?:as-you-would|own-way|usual|asks-for|stalls|refuses|leaves)(?:\.[a-z-]+)?$/.test(key))
     return [...ALWAYS, ...ASKED, ...reasonSlots(when.reason), ...(key.endsWith('.ask') ? FACT : []), ...(second === 'asks-for' || second === 'refuses' ? ['ask'] : [])];
   if (/^why\.bent(?:\.(?:order|habit|manner|want|load)(?:\.[FSERITPL][1-8]?)?)?$/.test(key)) return [...ALWAYS, ...ASKED, ...reasonSlots(key.split('.')[2])];
-  if (/^end\.visit\.(?:cut|unpicked|mended|sewed|stood)$/.test(key) || key === 'again') return [...ALWAYS, ...FACT];
+  if (/^end\.(?:visit\.(?:cut|unpicked|mended|sewed|stood)|became\.[a-z]+|again\.(?:yes|no|unsure))$/.test(key) || key === 'again') return [...ALWAYS, ...FACT];
   if (/^ask\.(?:quiet|in-your-name|woken|bargain)(?:\.(?:yes|no))?$/.test(key) || /^unknown\.ask(?:\.who)?$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED, 'ask', 'post'];
   if (family === 'quiet' && /^quiet\.(?:fear|kindness|protecting|self|purpose|ordered)(?:\.[FSERITPL])?$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^sentence\.(?:[FSERITPL][1-8]?\.)?(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
   if (/^tail\.[FSERITPL]$/.test(key) || /^room\.(?:heat|closure|hearing)\.(?:high|low)$/.test(key)) return ALWAYS;
   if (/^(?:sign|door|night|blocked|omen|also|strip)\./.test(key)) return ['*'];
+  if (/^custom\.follows-[a-z]+\.(?:plain|told)$/.test(key)) return [];
   return null;
 }
 
@@ -104,6 +105,11 @@ export function together(lines: VoiceLine[]): Finding[] {
   for (const letter of ['D', 'C', 'N', 'H'] as const) {
     const all = spoken.filter((l) => l.when.letter === letter).map((l) => words(l.text)), m = middle(all);
     if (all.length >= 8 && Math.abs(m - MIDDLE[letter]) > MIDDLE[letter] / 4) look(`half of the lines with ${letter} have fewer than ${m} words. It should be ${MIDDLE[letter]}`);
+  }
+  // A question that nobody can answer with a button is worse than none.
+  const keys = new Set(lines.map((l) => l.key));
+  for (const l of lines) for (const end of ['yes', 'no']) {
+    if (/^ask\.[a-z-]+$/.test(l.key) && !keys.has(`${l.key}.${end}`)) { found.push({ line: l, result: 'fail', says: `a question to the leader needs ${l.key}.${end}` }); keys.add(`${l.key}.${end}`); }
   }
   const opens = new Map<string, VoiceLine[]>(), texts = new Set<string>();
   for (const l of spoken) {

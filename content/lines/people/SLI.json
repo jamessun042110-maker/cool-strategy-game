@@ -19,7 +19,6 @@
   {"key":"answer.own-way","text":"I'll do it backwards, I've always wanted to see if that's quicker.","when":{"type":"SLI","letter":"C"},"slots":[]},
   {"key":"answer.refuses","text":"I am seeing to my foot.","when":{"type":"SLI","letter":"N"},"slots":[]},
   {"key":"answer.refuses","text":"No. Did you shut the gate behind you?","when":{"type":"SLI","letter":"H"},"slots":[]},
-  {"key":"answer.refuses","text":"No, thank you.","when":{"type":"SLI","letter":"N"},"slots":[]},
   {"key":"answer.refuses","text":"Can't. Got a splinter. Look, there.","when":{"type":"SLI","letter":"D"},"slots":[]},
   {"key":"answer.refuses","text":"No. {word}. I am still looking for it.","when":{"reason":"broken-word","type":"SLI","letter":"N"},"slots":["word"]},
   {"key":"answer.refuses","text":"I've got wax in this ear, and it turns out it's good against promises too, I can see your mouth going, no.","when":{"reason":"broken-word","type":"SLI","letter":"C"},"slots":[]},

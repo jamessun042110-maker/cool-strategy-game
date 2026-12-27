@@ -36,7 +36,10 @@ const heard = (r: Reason | null, under: typeof ASKED): Reason | null => {
   return family ? { ...r, line: [family, ...(/[FSERITPL][1-8]$/.exec(r.line) ?? [])].join('.') } : r;
 };
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done|bent|tell|sign|door)\./;
+const NEEDED = /^(?:answer|done|bent|tell|sign|door|unknown|again)(?:\.|$)/;
+/** What makes two questions the same question. */
+const question = (f: Fact | undefined): string | null => (f?.kind === 'answered' && f.act && f.act.by !== f.by
+  ? JSON.stringify([f.data.does, f.act.verb, f.act.to, f.act.about, f.act.say, f.act.claims, f.act.want, f.act.give]) : null);
 
 export const make: Make<'voice'> = (kit: Kit) => {
   const lines = index(kit.content.lines), know = knows(lines, () => kit.ask), speech = speechWith(lines);
@@ -55,8 +58,8 @@ export const make: Make<'voice'> = (kit: Kit) => {
    * Chooses a line and records it. An answer carries its reason in the same breath, a report keeps it for *Why?*, and one line in four that has
    * neither gets a tail from the strained function. Everything is chosen once, so *Why?* also says the same whenever it is opened.
    */
-  function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null): void {
-    const x = speaks(t, c.s), { manner } = x, key = [from.id, t.who ?? 'nobody'];
+  function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null, more: Slots = {}): void {
+    const seen = speaks(t, c.s), x = { ...seen, slots: { ...seen.slots, ...more } }, { manner } = x, key = [from.id, t.who ?? 'nobody'];
     if (manner?.state === 'broken') return;
     const used = new Set(usedIn(c.mine.said)), opens = c.mine.said.slice(-3).flatMap((past) => past.key.split('+').flatMap((id) => lines.one(id)?.opens ?? []));
     const parts: string[] = [], slots: Record<string, string> = {};
@@ -99,10 +102,23 @@ export const make: Make<'voice'> = (kit: Kit) => {
     switch (f.kind) {
       case 'answered': {
         const asked = f.act?.by === f.by ? null : f.act;
-        const of = asked?.say?.aim ?? asked?.verb ?? 'any', { does, asksFor } = f.data;
+        const { does, asksFor } = f.data;
         // Somebody who means to do little says yes in the same words as everybody else, and so nobody who agrees gives a reason.
         const yes = does === 'as-you-would' || does === 'says-yes-does-little';
-        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${of}`, f, yes ? null : heard(reason, ASKED));
+        // Nobody says the same thing twice in one talk. They say that they have said it.
+        const same = question(f);
+        if (same && lines.of('again').length > 0 && c.mine.said.some((x) => x.who === f.by && x.fact !== f.id && f.at - x.at < DAY / 2 && question(x.fact ? s.facts[x.fact] : undefined) === same)) {
+          speak(c, { ...base, fact: null, asked }, 'again', f, null);
+          return;
+        }
+        // Whoever has not heard of it says so, and names somebody who might have. That is no dodge and must not sound like one.
+        const of = asked?.verb === 'ask' && !asked.say && asked.about?.startsWith('f:') ? s.facts[asked.about as `f:${string}`] : undefined;
+        if (of && yes && f.by && ![of.by, ...of.who, ...of.seenBy].includes(f.by) && !kit.ask.court.knows(f.by, of.id, s)) {
+          const might = mightKnow(of, f.by, s), post = might && Object.keys(s.slices.court.posts).find((id) => s.slices.court.posts[id as `j:${string}`]?.who === might);
+          speak(c, { ...base, fact: null, asked }, might ? 'unknown.ask.who' : 'unknown.ask', f, null, might ? know.named({ who: might, ...(post && { post }) }, f.by, s) : {});
+          return;
+        }
+        speak(c, { ...base, asked, asksFor, reason: yes ? null : reason, fact: (!yes && reason?.fact && s.facts[reason.fact]) || null }, `answer.${yes ? 'as-you-would' : does}.${asked?.say?.aim ?? asked?.verb ?? 'any'}`, f, yes ? null : heard(reason, ASKED));
         return;
       }
       case 'order.done': speak(c, base, `done.${f.data.aim}`, f, reason); return;
@@ -110,6 +126,13 @@ export const make: Make<'voice'> = (kit: Kit) => {
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
       default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
     }
+  }
+  /** Somebody at hand who was there, or has it from others. First whoever has a post, for people know what a post hears. */
+  function mightKnow(of: Fact, speaker: PersonId, s: Readonly<State>): PersonId | null {
+    const { court } = s.slices, held = new Set(Object.values(court.posts).map((p) => p.who));
+    const all = Object.keys(court.people).filter((id): id is PersonId => id !== speaker && id !== court.leader && court.people[id as PersonId]?.dead == null && near(id as PersonId, s)
+      && ([of.by, ...of.who, ...of.seenBy].includes(id as PersonId) || !!kit.ask.court.knows(id as PersonId, of.id, s)));
+    return all.find((id) => held.has(id)) ?? all[0] ?? null;
   }
   /** The leader's own words stand among what was said, whole, in the words of that day. */
   function own(h: Heard, c: Ctx<'voice'>): void {

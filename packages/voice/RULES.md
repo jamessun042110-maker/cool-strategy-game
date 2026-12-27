@@ -161,6 +161,11 @@ A line with a slot is passed over when the slot cannot be filled. In every famil
 | `tell.<fact>` | They bring you this news. `{deed}` |
 | `say.<verb>` | They come to you with this on their own account |
 | `end.visit.<cut, unpicked, mended, sewed, stood>` | At the end of the game somebody stands before the cloth and does this to it. You are dead or gone. `{deed}` is what they hold for or against you |
+| `end.again.<yes, no, unsure>` | The last page: would they come along again? They speak to you, and it is the last thing anybody says to the player |
+| `ask.<quiet, in-your-name, woken, bargain>` | A real question to you: may it stay between us, was I right to promise that `{give}` in your name, should I have knocked, will you if `{ask}`. **Each comes with a `.yes` and a `.no`, which are your own words**, and the check fails without them. A line that asks you for something you cannot answer with a button does not belong in any other family either |
+| `again` | You asked the same thing twice in one talk, and they have said it already |
+| `unknown.ask`, `unknown.ask.who` | They really do not know. `{who}` might, who is over `{post}` |
+| `custom.follows-<x>` | Who follows a ruler. `.plain` explains it to you, `.told` is their reason. No slots |
 | `tail.<Fn>` | At most ten words, after something else was said |
 | `sign.*` | Something anybody could notice. Nobody says it, so it has no "I". It gives nothing away, and it could be innocent |
 

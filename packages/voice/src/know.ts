@@ -97,7 +97,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
       // "Forty sacks, you said. Twenty-eight came."
       const said = act.give.find((g) => (g.n ?? 0) > 0), goods = said?.what?.startsWith('s:') ? said.what.slice(2) as Stock : null;
       if (said && n === null) { out.n = number(said.n as Int); if (goods) out.amount = w.amount(goods, said.n as Int); }
-      if (said && typeof d.got === 'number' && d.got < (said.n as Int)) out.got = number(d.got);
+      if (said && typeof d.got === 'number' && d.got > 0 && d.got < (said.n as Int)) out.got = number(d.got);
       // Whom the forty sacks were for says more than where the oath was sworn.
       if (said && said.who.startsWith('l:') && f.kind.startsWith('vow.')) { out.place = w.name(said.who, e); out.at = w.at(said.who, e); }
     }

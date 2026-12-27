@@ -68,7 +68,6 @@
   {"key":"answer.usual","text":"Yes. Doesn't it ever bore you, asking for that?","when":{"type":"LIE","letter":"H"},"slots":[]},
   {"key":"because.broken-word.R6","text":"{word}. I had stopped looking elsewhere.","when":{"type":"LIE","letter":"N"},"slots":["word"]},
   {"key":"because.broken-word.R6","text":"I ran home with it, {word}, and fell flat in the yard, and told them all the same, bleeding, and we were so pleased.","when":{"type":"LIE","letter":"C"},"slots":["word"]},
-  {"key":"because.broken-word.R6","text":"I had already thanked you.","when":{"type":"LIE","letter":"N"},"slots":[]},
   {"key":"because.broken-word.R6","text":"Were you going to tell me, or was I meant to go on being pleased?","when":{"type":"LIE","letter":"H"},"slots":[]},
   {"key":"because.burden.P1","text":"I'm bad at keeping count, but is it always going to be this way round?","when":{"type":"LIE","letter":"H"},"slots":[]},
   {"key":"because.cannot.I2","text":"There's a way with borrowing, which stops halfway, and a way by halves, which stops sooner, and one with pigeons that I'm still quite fond of.","when":{"type":"LIE","letter":"C"},"slots":[]},
