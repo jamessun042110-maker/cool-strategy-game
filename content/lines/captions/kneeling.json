@@ -1,0 +1,15 @@
+[
+  {"key":"caption.kneeling.flat","text":"THE KEY HAD BEEN CLEANED WITH ASH.","when":{},"slots":[]},
+  {"key":"caption.kneeling.flat","text":"{place} KEPT ITS OVENS LIT THROUGH IT.","when":{},"slots":["place"]},
+  {"key":"caption.kneeling.flat","text":"{b} WAS TOLD WHICH WELL IS THE SWEET ONE.","when":{},"slots":["b"]},
+  {"key":"caption.kneeling.flat.harvest","text":"THEY LEFT A CART OF BARLEY STANDING FOR IT.","when":{},"slots":[]},
+  {"key":"caption.kneeling.flat.winter","text":"THERE WAS STRAW PUT DOWN FOR THE KNEES.","when":{},"slots":[]},
+  {"key":"caption.kneeling.flat.yours","text":"{b} HAD TO SHOW THE OLD WOMEN BOTH HANDS.","when":{},"slots":["b"]},
+  {"key":"caption.kneeling.fond","text":"NOT ONE DOOR AT {place} WAS BROKEN.","when":{},"slots":["place"]},
+  {"key":"caption.kneeling.fond","text":"{a} HAD WALKED THERE WITHOUT A KNIFE.","when":{},"slots":["a"]},
+  {"key":"caption.kneeling.fond","text":"{a} HELPED THE OLD ONES UP AFTERWARDS.","when":{},"slots":["a"]},
+  {"key":"caption.kneeling.sour","text":"{a} DID NOT ASK THE HERDERS.","when":{},"slots":["a"]},
+  {"key":"caption.kneeling.sour","text":"SOMEBODY AT THE BACK DID NOT KNEEL.","when":{},"slots":[]},
+  {"key":"caption.kneeling.sour","text":"{a} SAID LATER THERE WAS A SECOND KEY.","when":{},"slots":["a"]},
+  {"key":"caption.kneeling.sour.you","text":"AT {a}'S TABLE NOBODY SPOKE OF IT.","when":{},"slots":["a"]}
+]

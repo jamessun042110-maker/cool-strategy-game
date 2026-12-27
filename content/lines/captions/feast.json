@@ -1,0 +1,15 @@
+[
+  {"key":"caption.feast.flat","text":"THE TABLES HAD BEEN DOORS THE DAY BEFORE.","when":{},"slots":[]},
+  {"key":"caption.feast.flat","text":"THE SOUR BEER WENT FIRST, AND THEN THE OTHER.","when":{},"slots":[]},
+  {"key":"caption.feast.flat","text":"THE EELS WERE PUT IN FRONT OF {b}.","when":{},"slots":["b"]},
+  {"key":"caption.feast.flat","text":"THE SPEARS WERE STACKED BEHIND THE BEER.","when":{"did":"war.over"},"slots":[]},
+  {"key":"caption.feast.flat","text":"PEOPLE BROUGHT THEIR OWN BOWLS, AND THE BIG ONES.","when":{"did":"order.done"},"slots":[]},
+  {"key":"caption.feast.flat.night","text":"THE LAMPS RAN DRY BEFORE THE JARS.","when":{},"slots":[]},
+  {"key":"caption.feast.flat.winter","text":"THE BENCH BY THE FIRE WAS FOUGHT OVER.","when":{},"slots":[]},
+  {"key":"caption.feast.fond","text":"{a} TOOK A BOWL OUT TO THE ONE AT THE GATE.","when":{},"slots":["a"]},
+  {"key":"caption.feast.fond","text":"{a} DANCED WITH THE COOK.","when":{},"slots":["a"]},
+  {"key":"caption.feast.fond","text":"{a} SAID THE NAMES BEFORE ANYBODY ATE.","when":{"did":"war.over"},"slots":["a"]},
+  {"key":"caption.feast.sour","text":"WHOEVER COOKED IT GOT THE POT TO SCRAPE.","when":{},"slots":[]},
+  {"key":"caption.feast.sour","text":"{a} GAVE IT OUT OF SOMEBODY ELSE'S STORE.","when":{"did":"order.done"},"slots":["a"]},
+  {"key":"caption.feast.sour","text":"AT THE FAR END THEY ASKED WHAT THE WAR WAS FOR.","when":{"did":"war.over"},"slots":[]}
+]

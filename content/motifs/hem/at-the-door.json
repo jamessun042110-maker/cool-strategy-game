@@ -1,0 +1,10 @@
+{
+  "id": "hem.at-the-door",
+  "strokes": [
+    {"path": "M430 905L430 322L700 118L985 322L985 905Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M375 358L700 112L1030 352M985 335L985 905", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M392 905L392 345L440 345L440 905Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M30 908C240 898 480 918 720 906C830 902 910 910 1000 906", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"person": [600, 0], "cast-1.holds.left": [220, 915], "put-1.letter": [180, 640], "put-2.hearth": [590, 908], "cast-2.sits.left": [855, 908]}
+}
