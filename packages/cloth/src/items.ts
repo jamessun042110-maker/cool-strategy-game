@@ -318,16 +318,20 @@ function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>
     make: () => ({ stitches: houses(p, patch, as, seat, wall) }),
   }];
   if (power && as !== 'burned') {
-    const mark = markSpot(p, l, taken);
+    // It stands behind the houses on the left, or on the right if a corner is turned over there or a neighbour lies behind it.
+    const [foot] = [-0.66, 0.44].map((k): [Point, number] => {
+      const at: Point = [patch.at[0] + patch.radius * k, patch.at[1] - patch.radius * 0.24], cloth: Point = [at[0] + 6, at[1] - 36];
+      return [at, (patch.fold?.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0)];
+    }).reduce((a, b) => (b[1] < a[1] ? b : a));
+    const mark = markSpot(p, l, p.garrisoned.value ? [...taken, { at: [foot[0] + 6, foot[1] - 32], room: 13 }] : taken);
     done.push({
       id: `mark ${p.id}`, sig: `${power.mark} ${mark.on && solid} ${mark.at.map(Math.round)}`, layer: 'hold', z: 3 + y, box: round(mark.at, 11),
       make: () => ({ stitches: sew(markOf(power.mark), { x: mark.at[0], y: mark.at[1], size: 17, yarn: 0.72 }, { mark: mark.on && solid ? palette.ink : palette.bone }, `mark ${p.id}`) }),
     });
     if (p.garrisoned.value) {
-      const foot: Point = [patch.at[0] - patch.radius * 0.62, patch.at[1] - patch.radius * 0.28];
       done.push({
-        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 15, top: foot[1] - 42, right: foot[0] + 15, bottom: foot[1] + 5 },
-        make: () => ({ stitches: stand(motif(standardOf(power)), foot, 36, { owner: thread }, `standard ${p.id}`, { yarn: 0.6 }) }),
+        id: `standard ${p.id}`, sig: `${thread} ${form}`, layer: 'hold', z: 3 + y, box: { left: foot[0] - 15, top: foot[1] - 56, right: foot[0] + 18, bottom: foot[1] + 5 },
+        make: () => ({ stitches: stand(motif(standardOf(power)), foot, 47, { owner: thread }, `standard ${p.id}`, { yarn: 0.6 }) }),
       });
     }
   }
@@ -340,7 +344,7 @@ function markSpot(p: KnownPlace, l: Lay, taken: readonly Taken[]): { at: Point; 
     const t = (d * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
     // The corner of the scrap that lies farthest that way.
     const out = patch.edge.reduce((most, q) => { const u = q[0] - patch.at[0], w = q[1] - patch.at[1], turn = Math.abs(u * s - w * c); return turn < 9 && u * c + w * s > 0 ? Math.max(most, u * c + w * s) : most; }, 0);
-    const at: Point = [patch.at[0] + c * (out + 12), patch.at[1] + s * (out + 12)];
+    const at: Point = [patch.at[0] + c * (out + 10), patch.at[1] + s * (out + 10)];
     const free = [...l.patches.values()].every((o) => o === patch ? !inside(at, o.edge) : far(at, o.at) > o.radius * 1.25 + 8) && l.ways.every((w) => away(at, w.line) > 11) && l.rivers.every((r) => away(at, r.line) > 17) && taken.every((q) => far(at, q.at) > q.room + 9);
     if (free) return { at, on: false };
   }
@@ -432,12 +436,12 @@ function band(b: KnownBand, at: Point, powers: ReadonlyMap<PowerId, KnownPower>,
   const { many, wide } = ranks(b);
   return {
     id: `band ${b.id}`, sig: `${thread} ${power?.mark} ${many} ${loose} ${old} ${Math.round(at[0])} ${Math.round(at[1])}`, layer: 'hold', z: 5 + at[1] / 10_000,
-    box: { left: at[0] - wide * 8 - 16, top: at[1] - 70, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
+    box: { left: at[0] - wide * 8 - 16, top: at[1] - 80, right: at[0] + wide * 8 + 30, bottom: at[1] + 8 },
     make: () => {
       const roles: Roles = { owner: thread, 'cloth-b': palette.skin[2]!, ...(loose && ({ ink: thread } as Roles)) }, h = hand(b.id), stitches: Stitch[] = [];
       const man = motif('map.spearman'), drawn = loose ? { ...man, strokes: man.strokes.filter((s) => s.stitch !== 'satin' && s.thread !== 'bone') } : man;
-      stitches.push(...stand(motif(standardOf(power)), [at[0] + 3, at[1] - 9], 48, { owner: thread }, `${b.id} standard`, { yarn: 0.68 }));
-      if (power) stitches.push(...sew(markOf(power.mark), { x: at[0] + 3.6, y: at[1] - 38.6, size: 9.5, yarn: 0.5 }, { mark: palette.bone }, `${b.id} mark`));
+      stitches.push(...stand(motif(standardOf(power)), [at[0] + 3, at[1] - 9], 60, { owner: thread }, `${b.id} standard`, { yarn: 0.68 }));
+      if (power) stitches.push(...sew(markOf(power.mark), { x: at[0] + 11.4, y: at[1] - 53, size: 10.5, yarn: 0.5 }, { mark: palette.bone }, `${b.id} mark`));
       for (let i = 0; i < many; i++) {
         const back = many > 4 && i < many - wide, k = back ? i : i - (many - wide), of = back ? many - wide : wide;
         stitches.push(...stand(drawn, [at[0] + (k - (of - 1) / 2) * 14.5 + (back ? 6 : 0) + about(h, 1), at[1] - (back ? 10 : 0) + about(h, 1.5)], 25, roles, `${b.id} ${i}`, { yarn: 0.62 }));

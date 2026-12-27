@@ -1,17 +1,15 @@
 {
   "id": "map.standard",
   "strokes": [
-    {"path": "M500 975L500 60", "stitch": "stem", "thread": "bone", "angle": -1},
-    {"path": "M190 190L800 170", "stitch": "stem", "thread": "bone", "angle": -1},
-    {"path": "M205 200L420 195L432 880L215 820Z", "stitch": "satin", "thread": "owner", "angle": 90},
-    {"path": "M205 200L420 195L432 880L215 820Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M590 185L785 180L772 560L598 640Z", "stitch": "satin", "thread": "owner", "angle": 90},
-    {"path": "M590 185L785 180L772 560L598 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M365 190C462 187 558 185 655 182C652 235 644 271 645 340C646 409 655 427 660 470C610 487 581 518 510 520C439 522 413 493 365 480C368 430 375 400 375 330C375 260 368 237 365 190Z", "stitch": "satin", "thread": "clay", "angle": 0},
-    {"path": "M365 190C462 187 558 185 655 182C652 235 644 271 645 340C646 409 655 427 660 470C610 487 581 518 510 520C439 522 413 493 365 480C368 430 375 400 375 330C375 260 368 237 365 190Z", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M500 170C501 148 501 135 504 80C506 25 508-26 510-60", "stitch": "stem", "thread": "leaf", "angle": -1},
-    {"path": "M500 170C507 148 509 132 528 80C547 28 568-15 580-45", "stitch": "stem", "thread": "leaf", "angle": -1},
-    {"path": "M500 170C513 148 516 121 552 80C588 39 627 19 650 0", "stitch": "stem", "thread": "leaf", "angle": -1}
+    {"path": "M500 985L500 60", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M528 330L632 322L637 835L580 790L533 850Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M650 318L750 310L753 615L700 575L655 630Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M515 150C557 143 580 130 640 128C700 126 723 136 765 140C761 180 751 210 752 260C753 310 764 320 770 350C727 357 700 369 640 372C580 375 560 365 520 362C518 291 517 221 515 150Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M515 150C557 143 580 130 640 128C700 126 723 136 765 140C761 180 751 210 752 260C753 310 764 320 770 350C727 357 700 369 640 372C580 375 560 365 520 362C518 291 517 221 515 150Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M505 185L560 185M505 325L560 322", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M500 130C494 99 492 44 476 0C459-44 441-42 430-55", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M500 130C500 99 501 52 502 0C503-52 504-67 505-88", "stitch": "stem", "thread": "leaf", "angle": -1},
+    {"path": "M500 130C507 99 509 46 530 0C550-46 572-47 585-62", "stitch": "stem", "thread": "leaf", "angle": -1}
   ],
-  "anchors": {"foot": [500, 975], "mark": [512, 345]}
+  "anchors": {"foot": [500, 985], "mark": [640, 255]}
 }
