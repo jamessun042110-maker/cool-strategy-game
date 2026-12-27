@@ -1,6 +1,5 @@
 /** The call from both ends, with answers put into people's mouths: who comes, who only says so, who asks for something, and who tells the enemy. */
 import type { Act, Decision, Goal, LandApi, Make, PersonId, PlaceId, PowerId, Vow } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
@@ -10,7 +9,7 @@ type Says = Partial<Record<PersonId, Decision['does'] | { does: Decision['does']
 
 /** The real Mind, but these people decide what the test wants. */
 const minded = (says: Says): Make<'mind'> => (kit) => {
-  const real = mind!(kit);
+  const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => { const x = says[who], d = real.api.decide(who, asked, s); return !x ? d : typeof x === 'string' ? { ...d, does: x, asksFor: null } : { ...d, ...x }; } } };
 };
 const landed = (change: Partial<LandApi>): Make<'land'> => (kit) => { const real = stubs.land(kit); return { ...real, api: { ...real.api, ...change } }; };
@@ -29,7 +28,7 @@ const until = (r: Reign, when: (r: Reign) => boolean): Reign => { for (let i = 0
 
 describe('Whoever is called', () => {
   it('comes with half of those at home, if the reason is their own', () => {
-    const own: Make<'mind'> = (kit) => { const real = mind!(kit); return { ...real, api: { ...real.api, decide: (who, asked, s) => { const d = real.api.decide(who, asked, s); return who === ACRE ? { ...d, does: 'as-you-would', because: [{ ...d.because[0], kind: 'want' }] } : d; } } }; };
+    const own: Make<'mind'> = (kit) => { const real = stubs.mind(kit); return { ...real, api: { ...real.api, decide: (who, asked, s) => { const d = real.api.decide(who, asked, s); return who === ACRE ? { ...d, does: 'as-you-would', because: [{ ...d.because[0], kind: 'want' }] } : d; } } }; };
     const r = new Reign(world({ instead: { mind: own } }));
     r.until(2 * DAY);
     r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
