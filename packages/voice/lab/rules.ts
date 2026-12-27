@@ -23,7 +23,7 @@ export function slotsOf(key: string, when: VoiceLine['when'] = {}): string[] | n
   if (family === 'answer' && /^answer\.(?:as-you-would|own-way|usual|asks-for|stalls|refuses|leaves)(?:\.[a-z-]+)?$/.test(key))
     return [...ALWAYS, ...ASKED, ...reasonSlots(when.reason), ...(second === 'asks-for' || second === 'refuses' ? ['ask'] : [])];
   if (family === 'quiet' && /^quiet\.(?:fear|kindness|protecting|self|purpose|ordered)(?:\.[FSERITPL])?$/.test(key)) return [...ALWAYS, ...FACT];
-  if (/^sentence\.[FSERITPL][1-8]\.(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
+  if (/^sentence\.(?:[FSERITPL][1-8]?\.)?(?:good|bad)$/.test(key)) return [...ALWAYS, ...FACT];
   if (/^(?:done|bent|tell|say|stance)\.[a-z.-]+$/.test(key)) return [...ALWAYS, ...FACT, ...ASKED];
   if (/^tail\.[FSERITPL]$/.test(key) || /^room\.(?:heat|closure|hearing)\.(?:high|low)$/.test(key)) return ALWAYS;
   if (/^(?:sign|door|night|blocked|omen|also|strip)\./.test(key)) return ['*'];
