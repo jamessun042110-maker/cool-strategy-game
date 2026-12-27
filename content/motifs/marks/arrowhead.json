@@ -1,7 +1,8 @@
 {
   "id": "mark.arrowhead",
   "strokes": [
-    {"path": "M500 120L840 760L500 580L160 760Z", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M500 70C563 173 690 231 690 380C690 529 563 587 500 690C437 587 310 529 310 380C310 231 437 173 500 70Z", "stitch": "satin", "thread": "mark", "angle": 90},
+    {"path": "M500 680L500 930", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }
