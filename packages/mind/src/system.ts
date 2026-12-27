@@ -4,7 +4,9 @@ import { fnAt, fresh } from './shs/rules.ts';
 import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
-import { behind, beside, company, fades, lately, present, quarrels, seasonOf, spent, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
+import { aloud } from './between/pairs.ts';
+import { falls, strife } from './between/quarrels.ts';
+import { behind, beside, company, fades, present, seasonOf, spent, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
 import { makeCard, renew } from './person/card.ts';
 import { decide, gather } from './person/decide.ts';
@@ -207,12 +209,9 @@ function touched(who: PersonId, brake: Fn, s: S): FactId | null {
   }
   return null;
 }
-function falling(a: PersonId, b: PersonId, c: C, began?: PersonId): Made {
-  const [from, to] = began === a ? [a, b] : starts(a, b, c.s), at = whereIs(from, c.s);
-  return {
-    kind: 'quarrel', at: c.s.slices.time.now, where: at, by: from, who: [to], act: null, data: null, cause: behind(from, to, c.s), seenBy: [...new Set([from, to, ...present(at, c.s)])],
-    because: [reason(from, began ? 'load' : 'habit', -1, null, c.s)], charges: [{ fn: 'R', size: 2, sign: -1, mode: 'pressed', on: [to], harm: true }],
-  };
+/** Some things between two people pass by themselves. */
+function passes(who: PersonId, gone: readonly FactId[], c: C): void {
+  if (gone.length > 0) c.mine.stances[who] = c.mine.stances[who]!.map((x) => ({ ...x, injuries: x.injuries.map((i) => (gone.includes(i.fact) && !i.repairedBy ? { ...i, repairedBy: i.fact } : i)) }));
 }
 
 export function system(k: Kit): System<'mind'> {
@@ -226,17 +225,20 @@ export function system(k: Kit): System<'mind'> {
         return next;
       }));
     }
-    for (const who of Object.keys(c.mine.stances) as PersonId[]) {
-      const gone = lives(who, c.s) ? fades(who, c.s) : [];
-      if (gone.length > 0) c.mine.stances[who] = c.mine.stances[who]!.map((x) => ({ ...x, injuries: x.injuries.map((i) => (gone.includes(i.fact) ? { ...i, repairedBy: i.fact } : i)) }));
+    for (const who of Object.keys(c.mine.stances) as PersonId[]) if (lives(who, c.s)) passes(who, fades(who, c.s), c);
+    for (const who of Object.keys(c.mine.cards) as PersonId[]) {
+      if (!lives(who, c.s) || n % 4 !== c.dice.int(0, 3, 'strife', who)) continue;
+      const { facts, acts, ends } = strife(k, who, c.s);
+      out.facts.push(...facts);
+      out.acts.push(...acts);
+      passes(who, ends, c);
     }
     for (const who of Object.keys(c.mine.cards) as PersonId[]) {
       const near = first.includes(who), every = near ? 4 : 13;
       if (!lives(who, c.s) || n % every !== c.dice.int(0, every - 1, 'own', who)) continue;
-      if (near) for (const x of company(k, who, c.s)) if (who < x || !first.includes(x)) if (quarrels(k, who, x, c.s) && !lately(who, x, c.s)) out.facts.push(falling(who, x, c));
       const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(who, c.s);
       if (did) out.acts.push(did.does);
-      if (foe) out.facts.push(falling(who, foe, c, who));
+      if (foe) out.facts.push(falls(who, foe, c.s, 'load'));
     }
     customs.week(c, out, c.s.slices.time.now + WEEK);
     return { ...out, dues: [...out.dues, next('week', c.s.slices.time.now + WEEK)] };
@@ -335,7 +337,8 @@ export function system(k: Kit): System<'mind'> {
       if (!f) return out;
       if (who === leader) {
         for (const id of Object.keys(c.mine.silences) as PersonId[]) store(c, id, c.mine.silences[id]!.filter((x) => x.about !== leader || x.fact !== h.fact));
-        return out;
+        const adds = aloud(f, c.s);
+        return adds ? { ...out, facts: [adds] } : out;
       }
       if (!lives(who, c.s)) return out;
       if (!c.mine.cards[who]) {
