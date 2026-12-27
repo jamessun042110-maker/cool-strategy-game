@@ -5,20 +5,21 @@ import { withLamp } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
 
-/** `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. */
-export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number }
+/** `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet. */
+export interface Portrait { w: number; h: number; venue: Venue; look: number | null; shut?: boolean; nod?: number; dark?: boolean }
 
 export function portrait(face: Face, o: Portrait): Work {
   const near = isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed);
   // A seat is 170 by 248. Whatever the picture's shape, the head keeps its share of the height, and the shoulders may touch the sides.
   const scale = Math.min(o.h / 400, o.w / 236) * who.small * p.size;
-  const head = o.h * 0.375 + (1 - who.small) * o.h * 0.36 + p.down * scale;
+  const head = o.h * 0.375 + (1 - who.small) * o.h * 0.36 + (p.down + who.tall) * scale;
   if (face.wears.some((w) => w.what === 'lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
   if (o.shut) p.mood.lids = [1, 1];
   if (o.nod) { p.pitch += 9 * o.nod; p.mood.gaze[1] -= 0.7 * o.nod; }
+  if (who.bent) p.pitch += 6;
   who.build = { ...who.build, drop: who.build.drop + p.hang };
   return figure(who, p.mood, {
-    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`, hands: p.hands,
+    w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: true }),
     thread: Math.min(2, 1.4 * Math.max(1, (o.h / 248) ** 0.45)),
   });
 }

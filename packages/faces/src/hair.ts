@@ -119,10 +119,13 @@ export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
   const keep = (x: number, y: number): boolean => {
     const ax = Math.abs(x);
     // On the lip it is thickest under the nose and runs out in two ends beside the mouth.
-    if (st.lip && ax < mouth.wide + 8) {
-      const t = ax / (mouth.wide + 8), edge = h.lips(Math.max(-1, Math.min(1, x / mouth.wide))).top;
-      if (y > mix(nose.base + 4, mouth.y + 1, t ** 2.2) && y < edge + 2 + 7 * t ** 4) return true;
+    // However small the mouth is, a moustache is never a small square.
+    const reach = Math.max(mouth.wide + 8, 31);
+    if (st.lip && ax < reach) {
+      const t = ax / reach, edge = h.lips(Math.max(-1, Math.min(1, x / mouth.wide))).top;
+      if (y > mix(nose.base + 4, mouth.y + 1, t ** 2.2) && y < edge + 2 + 3.5 * t ** 4) return true;
     }
+    if (st.id === 'lip-only') return false;
     if (st.only > 0 && ax > st.only * (1.1 - 0.35 * step(mouth.y, chin.y, y))) return false;
     const l = h.level(Math.min(y, 99));
     // Down the cheek in a curve: high at the ear, low towards the mouth.
