@@ -90,8 +90,8 @@ describe('from a fact to a line', () => {
     expect(when([judged], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
   });
   it('puts you on the other side of a quarrel', () => {
-    const left = fact('f:left', 'person.left', 'p:you', { who: ['p:you', 'p:hesk'] });
-    expect(when([left], [line('tell.person.left', '{who} and {to} have fallen out.')], { from: 'p:teske' }).text).toEqual(['Hesk and you have fallen out.']);
+    const left = fact('f:left', 'quarrel', 'p:you', { who: ['p:you', 'p:hesk'] });
+    expect(when([left], [line('tell.quarrel', '{who} and {to} have fallen out.')], { from: 'p:teske' }).text).toEqual(['Hesk and you have fallen out.']);
   });
 });
 
