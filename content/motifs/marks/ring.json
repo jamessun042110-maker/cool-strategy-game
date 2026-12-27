@@ -1,7 +1,7 @@
 {
   "id": "mark.ring",
   "strokes": [
-    {"path": "M500 180A320 320 0 1 1 499 180Z", "stitch": "stem", "thread": "mark", "angle": -1}
+    {"path": "M500 170C682 170 830 318 830 500C830 682 682 830 500 830C318 830 170 682 170 500C170 318 318 170 500 170Z", "stitch": "stem", "thread": "mark", "angle": -1}
   ],
-  "anchors": {}
+  "anchors": {"foot": [500, 900]}
 }

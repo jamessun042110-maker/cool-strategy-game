@@ -1,0 +1,16 @@
+{
+  "id": "map.standard-jaw",
+  "strokes": [
+    {"path": "M500 975L500 60", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M190 190L800 170", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M205 200L420 195L432 880L215 820Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M205 200L420 195L432 880L215 820Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M590 185L785 180L772 560L598 640Z", "stitch": "satin", "thread": "owner", "angle": 90},
+    {"path": "M590 185L785 180L772 560L598 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M365 190C462 187 558 185 655 182C652 235 644 271 645 340C646 409 655 427 660 470C610 487 581 518 510 520C439 522 413 493 365 480C368 430 375 400 375 330C375 260 368 237 365 190Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M365 190C462 187 558 185 655 182C652 235 644 271 645 340C646 409 655 427 660 470C610 487 581 518 510 520C439 522 413 493 365 480C368 430 375 400 375 330C375 260 368 237 365 190Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M420-10C422 9 411 41 430 70C449 99 457 104 500 110C543 116 567 117 610 95C653 73 663 38 680 20", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M480 100L478 45M545 105L545 50M610 90L612 40", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 975], "mark": [512, 345]}
+}
