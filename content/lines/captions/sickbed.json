@@ -1,4 +1,5 @@
 [
+  {"key":"caption.sickbed.plain","text":"{a} WAS ILL.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.flat","text":"THE BOWL WENT BACK AS FULL AS IT CAME.","when":{},"slots":[]},
   {"key":"caption.sickbed.flat","text":"NOBODY MAY CHOP WOOD NEAR {a}.","when":{},"slots":["a"]},
   {"key":"caption.sickbed.flat.you","text":"MY OWN STOOL WENT IN FOR {b} TO SIT ON.","when":{},"slots":["b"]},

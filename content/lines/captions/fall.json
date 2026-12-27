@@ -1,4 +1,5 @@
 [
+  {"key":"caption.fall.plain","text":"{a} WAS HURT.","when":{},"slots":["a"]},
   {"key":"caption.fall.flat","text":"THE BOOTS CAME OFF WITH A KNIFE.","when":{},"slots":[]},
   {"key":"caption.fall.flat","text":"SOMEBODY'S GOOD CLOAK WAS USED TO CARRY {a}.","when":{},"slots":["a"]},
   {"key":"caption.fall.flat.harvest","text":"THE BARLEY WAS CUT WITHOUT {a}.","when":{},"slots":["a"]},

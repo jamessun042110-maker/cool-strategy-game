@@ -18,7 +18,7 @@ export function reason(who: PersonId, kind: ReasonKind, weight: Int, fact: FactI
   const c = codeOf(who, s), by = kind === 'manner' ? loudest : THROUGH[kind];
   if (!c || by === null) return { kind, weight, fact, fn: null, line: `because.${kind}` };
   const fn = typeof by === 'number' ? fnAt(c.type, by) : typeof by === 'string' ? by : [...by].sort((a, b) => placeOf(c.type, a) - placeOf(c.type, b))[0]!;
-  return { kind, weight, fact, fn, line: `because.${kind}.` + seat(c, fn) };
+  return { kind, weight, fact, fn, line: `because.${kind === 'want' && weight < 0 ? 'out-of-reach' : kind}.` + seat(c, fn) };
 }
 /** The key of what somebody comes to think of another. */
 export const sentence = (c: Psyche, fn: Fn, good: boolean): string => ['sentence', seat(c, fn), good ? 'good' : 'bad'].join('.');

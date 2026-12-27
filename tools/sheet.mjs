@@ -6,6 +6,9 @@
  * docs/taste/sheet.md says what a sheet holds. This opens `?canned=<name>` for every name below, waits until the page rests, covers the
  * number of the build, and writes 01-night-door.png and so on at 1440 by 900, the same at 1280 by 720 into small/, sheet.json, and
  * sheet.html with this release beside the last one. A view that does not open is named, and the others are still made.
+ *
+ * large/ and sharp/ are not compared. They show the same screens as most players see them, on a screen with more than one point for each
+ * pixel, where a drawing can slide away from its words. If one does, the sheet says so and ends with 1.
  */
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +18,7 @@ import { options } from './lib.mjs';
 
 /** The twelve of docs/plan/screens.md, section 17. */
 const SCREENS = ['night-door', 'night-map', 'cellar-hall', 'cellar-close', 'dawn', 'woken', 'supper', 'late-winter-no-grain', 'muster', 'battle-breath-four', 'wave', 'they-come'];
-const SIZES = [{ folder: '', width: 1440, height: 900 }, { folder: 'small', width: 1280, height: 720 }];
+const SIZES = [{ folder: '', width: 1440, height: 900 }, { folder: 'small', width: 1280, height: 720 }, { folder: 'large', width: 1920, height: 1080, deviceScaleFactor: 1.25 }, { folder: 'sharp', width: 1512, height: 860, deviceScaleFactor: 2 }];
 const KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 
 const o = options(process.argv.slice(2), ['game', 'out', 'title', 'last']);
@@ -30,9 +33,9 @@ await new Promise((done) => server.listen(0, '127.0.0.1', done));
 const address = `http://127.0.0.1:${server.address().port}/`;
 
 for (const { folder } of SIZES) mkdirSync(path.join(out, folder), { recursive: true });
-const browser = await chromium.launch();
-const shoot = async ({ name, i, folder, ...viewport }) => {
-  const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+const browser = await chromium.launch(), slid = [], wide = [];
+const shoot = async ({ name, i, folder, deviceScaleFactor = 1, ...viewport }) => {
+  const page = await browser.newPage({ viewport, deviceScaleFactor, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const file = path.join(folder, `${String(i + 1).padStart(2, '0')}-${name}.png`);
@@ -41,6 +44,9 @@ const shoot = async ({ name, i, folder, ...viewport }) => {
     await page.waitForFunction(() => document.documentElement.dataset.settled !== 'false' && document.body.innerText.trim() !== '', null, { timeout: 30_000 });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
+    const { found, by } = await page.evaluate(slides);
+    slid.push(...found.map((s) => `${file}: ${s}`));
+    if (by > 0) wide.push(`${file} by ${by}`);
     if (typeof o.title === 'string') await page.evaluate(cover, o.title);
     await page.screenshot({ path: path.join(out, file) });
   } catch (e) { errors.push(e.message.split('\n')[0]); }
@@ -51,6 +57,21 @@ const shoot = async ({ name, i, folder, ...viewport }) => {
 function cover(number) {
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (texts.nextNode()) if (texts.currentNode.textContent.includes(number)) texts.currentNode.parentElement.style.visibility = 'hidden';
+}
+/**
+ * A canvas without a size of its own in CSS is as large as the points it holds. On a screen with more points than pixels it then grows out
+ * of its frame, and the words over it stay where they are. People may lean out of their seats, so size alone is no fault. Runs in the page.
+ */
+function slides() {
+  const size = (box) => `${Math.round(box.width)} by ${Math.round(box.height)}`;
+  const found = devicePixelRatio === 1 ? [] : [...document.querySelectorAll('canvas')].flatMap((c) => {
+    const own = c.getBoundingClientRect(), frame = c.parentElement.getBoundingClientRect();
+    return own.width > frame.width + 1 && Math.abs(own.width - c.width) < 1 ? [`the drawing in ".${c.parentElement.className.split(' ')[0]}" is ${size(own)} in a frame of ${size(frame)}`] : [];
+  });
+  scrollTo(99, 0);
+  const by = scrollX;
+  scrollTo(0, 0);
+  return { found, by };
 }
 const all = SIZES.flatMap((size) => SCREENS.map((name, i) => ({ ...size, name, i })));
 const made = [];
@@ -67,4 +88,9 @@ ${made.filter((m) => !m.file.includes(path.sep)).map((m) => `<h2>${m.name}</h2><
 </body></html>
 `);
 const bad = made.filter((m) => m.errors.length > 0);
-console.log(`${made.length - bad.length} of ${made.length} screens for the sheet, twelve in two sizes${bad.map((m) => `\n  ${m.file}: ${m.errors[0]}`).join('')}`);
+console.log(`${made.length - bad.length} of ${made.length} screens for the sheet, twelve in ${SIZES.length} sizes${bad.map((m) => `\n  ${m.file}: ${m.errors[0]}`).join('')}`);
+if (wide.length > 0) console.log(`${wide.length} screens can be pushed sideways, which Screens should repair: ${wide.slice(0, 3).join(', ')}`);
+if (slid.length > 0) {
+  console.log(`Drawings out of their frames, ${slid.length}:\n${slid.slice(0, 12).map((s) => `  ${s}`).join('\n')}`);
+  process.exit(1);
+}

@@ -6,6 +6,7 @@ import type { Half } from '../src/half.ts';
 import { rulers } from '../src/index.ts';
 import { league } from '../src/league/index.ts';
 import { plan } from '../src/plan/index.ts';
+import { spied } from './spy.ts';
 
 export const DAY = 1440, YOU: PersonId = 'p:you', HOME: PlaceId = 'l:two-ovens', NEIGHBOUR: PowerId = 'w:grey-stairs', HEAD: PersonId = 'p:head-grey-stairs';
 /** The stand-in for War lets one household in six stand on the wall and wants no more men than that. The rulers reckon with it here, and with the real War outside the tests. */
@@ -13,7 +14,7 @@ const AS_STANDS: Record<string, number> = { 'rivals.onWall': 17, 'rivals.storm.o
 export const CONTENT: Content = { ...content, knobs: content.knobs.map((k) => (k.id in AS_STANDS ? { ...k, value: AS_STANDS[k.id]! } : k)) };
 /** Stand-ins everywhere, except for the rulers and whatever `more` puts in. */
 export const withRulers = (more: More = {}, halves: { plan?: Half; league?: Half } = {}): Kernel =>
-  whole(CONTENT, PARTS, { watched: true, ...more, instead: { rivals: rulers({ plan, league, ...halves }), ...more.instead } });
+  whole(CONTENT, PARTS, { watched: true, ...more, instead: { rivals: rulers({ league, ...halves, plan: spied(halves.plan ?? plan) }), ...more.instead } });
 
 export class World {
   s: State;

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.starving.plain","text":"PEOPLE STARVED AT {place}.","when":{},"slots":["place"]},
   {"key":"caption.starving.flat","text":"NO SMOKE HAD COME OUT OF THE THATCH.","when":{},"slots":[]},
   {"key":"caption.starving.flat","text":"THE POT HAD BEEN SCRAPED WITH A STONE.","when":{},"slots":[]},
   {"key":"caption.starving.flat","text":"THE EEL SELLER FOUND THEM.","when":{},"slots":[]},
