@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { campaign, held, isOver, playerCalled, world } from '@holds/robots';
 import { content } from '@holds/contracts/content';
 import { copy, saveOf, whole } from '@holds/whole';
-import { judged, saveIn, standsAt } from '../../apps/league/src/judge.ts';
+import { judged, saveIn, standsAt } from '../src/judge.ts';
 
 const w = world(5), k = whole(content), { s, acts } = campaign(k, { world: w, who: await playerCalled('attentive'), days: 60 });
 const save = saveOf(k, { build: 'x', ...w, acts }, s);
