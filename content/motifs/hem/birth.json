@@ -1,0 +1,12 @@
+{
+  "id": "hem.birth",
+  "strokes": [
+    {"path": "M-40 915C260 900 500 928 720 910C820 904 920 918 1040 912", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [840, 0],
+    "cast-1.kneels": [320, 915],
+    "put-1.cradle": [690, 915],
+    "put-2.hen.left": [930, 915]
+  }
+}

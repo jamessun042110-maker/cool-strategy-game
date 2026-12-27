@@ -1,0 +1,15 @@
+[
+  {"key":"caption.standard-leaving.flat","text":"THE HORN WAS STILL CALLING THEM FORWARD.","when":{},"slots":[]},
+  {"key":"caption.standard-leaving.flat","text":"{b} COULD NOT BE HEARD OVER THE HORSES.","when":{},"slots":["b"]},
+  {"key":"caption.standard-leaving.flat","text":"THE SHIELDS WERE PICKED UP BY THE OTHER SIDE.","when":{},"slots":[]},
+  {"key":"caption.standard-leaving.flat","text":"{n} OF {a}'S DID NOT COME HOME.","when":{},"slots":["n","a"]},
+  {"key":"caption.standard-leaving.flat.harvest","text":"THEY RAN THROUGH BARLEY NOBODY HAD CUT.","when":{},"slots":[]},
+  {"key":"caption.standard-leaving.flat.winter","text":"THEIR CLOAKS WERE STILL LYING IN A HEAP.","when":{},"slots":[]},
+  {"key":"caption.standard-leaving.fond","text":"{a} HAD NO VOICE LEFT AFTERWARDS.","when":{},"slots":["a"]},
+  {"key":"caption.standard-leaving.fond","text":"{a} HAD SLEPT ON THE GROUND WITH THEM.","when":{},"slots":["a"]},
+  {"key":"caption.standard-leaving.fond.you","text":"{a} ASKED FOR THEM ONE AFTER ANOTHER, BY NAME.","when":{},"slots":["a"]},
+  {"key":"caption.standard-leaving.sour","text":"NOBODY HAD TOLD {b}.","when":{},"slots":["b"]},
+  {"key":"caption.standard-leaving.sour","text":"{a}'S HORSE CAME HOME DRY.","when":{},"slots":["a"]},
+  {"key":"caption.standard-leaving.sour","text":"THE STANDARD GOT AWAY. {n} MEN DID NOT.","when":{},"slots":["n"]},
+  {"key":"caption.standard-leaving.sour.again","text":"THEY HAD SEEN {a}'S BACK BEFORE.","when":{},"slots":["a"]}
+]
