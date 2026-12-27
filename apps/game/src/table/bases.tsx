@@ -12,7 +12,7 @@ import { Doables, Figure, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
-import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge } from './regions.tsx';
+import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, allOut, useLarge } from './regions.tsx';
 import { Behind, Counts, Lines, Talk, TalkVerbs, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
@@ -67,16 +67,16 @@ export function RunBase() {
 /** Whoever stands there, large, over the left of the map, with their people behind and yours in front. */
 export function HallBase({ leaf }: { leaf: ReactNode }) {
   const v = useView(), m = meeting(v), large = useLarge(), letter = letterIn(v);
-  const h = large ? 330 : 270, w = Math.round(h * 0.86);
+  const out = allOut(v), h = out ? (large ? 460 : 390) : large ? 330 : 270, w = Math.round(h * 0.86);
   return (
     <Whole heading={false} middle={(
       // The hall lies over the map, so the cloth beneath it is not sewn.
       <section className={`map ground-${v.look.ground}`} aria-label={REGION.map}>
         {/* The visitor is drawn first, and the people behind after that. */}
-        <div className="hall" role="group" aria-label={TALK.stage}>
+        <div className={`hall${out ? ' out' : ''}`} role="group" aria-label={TALK.stage}>
           <div className="visitors">{m.who.slice(0, 3).map((p) => <Portrait key={p} face={face(v, p)} w={m.who.length > 1 ? Math.round(w * 0.8) : w} h={m.who.length > 1 ? Math.round(h * 0.8) : h} venue="hall" />)}</div>
           <Behind v={v} side="theirs" w={large ? 485 : 429} h={h} />
-          <Behind v={v} side="mine" w={large ? 335 : 295} h={large ? 170 : 130} />
+          <Behind v={v} side="mine" w={large ? 335 : 295} h={(large ? 170 : 130) * (out ? 1.35 : 1)} />
           <div className="above"><Counts v={v} /><Meanwhile fresh /></div>
           {letter.length > 0 && (
             <section className="letter lying" aria-label={LETTER.from(nameOf(v, letter[0]!.who))}>

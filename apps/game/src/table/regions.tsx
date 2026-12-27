@@ -20,12 +20,15 @@ export function useLarge(): boolean {
   return large;
 }
 
+/** Whoever stands in the hall, on either side of you. */
+const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
+/** Nobody sits at the table any more: all of them have gone out into the yard, and the yard has the room. */
+export const allOut = (v: View): boolean => v.table.every((f) => !f || standing(v).includes(f.id));
 export function Table() {
   const v = useView(), large = useLarge(), { entered } = useDesk();
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
   const [pointed, setPointed] = useState<PersonId | null>(null), seen = v.table.find((f) => f?.id === pointed)?.bearing.at ?? null;
   const speaker = v.scene.kind === 'meeting' ? v.scene.who[0] ?? null : null;
-  const standing = v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : [];
   const talking = usePage((p) => p.leaf !== null) || v.scene.kind === 'meeting' || v.woken !== null;
   const [w, h] = large ? [178, 212] : [156, 164];
   return (
@@ -34,7 +37,7 @@ export function Table() {
         {v.table.map((f, i) => {
           if (!f && !entered.includes(`seat-${i}`)) return null;
           // Whoever stands in the hall is not at the table as well.
-          if (f && standing.includes(f.id)) return <li key={i} style={{ width: w }} />;
+          if (f && standing(v).includes(f.id)) return <li key={i} style={{ width: w }} />;
           return (
             <li key={i} style={{ width: w }}>
               {f ? (
@@ -237,8 +240,8 @@ export function Hem() {
       <ol>
         {shown.map((p, i) => (
           <li key={`${p.at}${p.shows}`} style={{ marginTop: (p.at * 7 + i * 5) % 13 }}>
-            {opened.filter((o) => o < p.at && (i === 0 || o >= shown[i - 1]!.at)).map((o) => <Seam key={o} at={o} h={large ? 120 : 92} plain={settings.plain} />)}
-            <Scrap p={p} px={large ? 104 : 80} />
+            {opened.filter((o) => o < p.at && (i === 0 || o >= shown[i - 1]!.at)).map((o) => <Seam key={o} at={o} h={large ? 148 : 112} plain={settings.plain} />)}
+            <Scrap p={p} px={large ? 124 : 96} />
           </li>
         ))}
       </ol>
@@ -253,9 +256,11 @@ function Seam({ at, h, plain }: { at: Minute; h: number; plain: boolean }) {
   return <span className="seam" tabIndex={0} role="img" aria-label={say}>{plain ? null : <canvas ref={canvas} aria-hidden="true" />}<span className="tag" aria-hidden="true">{say}</span></span>;
 }
 /** `plain`: opened, with its words sewn beneath it. Then whoever listens hears them, and nobody reads them twice. */
+/** A picture held up to the eyes, while somebody points at it. */
+const HELD = 250;
 export function Scrap({ p, px, plain = false }: { p: Picture; px: number; plain?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState(false), [near, setNear] = useState(false);
   const words = useDesk().settings.plain, ground = usePage((s) => s.view?.look.ground), size = sewn.pictureSize(px);
   const real = !broken && !words;
   useEffect(() => {
@@ -264,8 +269,8 @@ export function Scrap({ p, px, plain = false }: { p: Picture; px: number; plain?
   const picture = real ? <canvas ref={canvas} style={{ width: size.w, height: size.h }} {...(plain ? { role: 'img', 'aria-label': p.caption.text } : { 'aria-hidden': true })} /> : <span className={`grey-scrap${p.loose ? ' loose' : ''}`} style={{ width: px, height: Math.round(px * 0.82) }} aria-hidden="true">{p.cast.slice(0, 4).map((c, i) => <i key={c} style={{ height: `${30 + (p.sizes[i] ?? 10) * 3}%` }} />)}</span>;
   if (plain) return picture;
   return (
-    <button type="button" className="scrap" aria-label={`${p.caption.text} ${cap(theDay(p.at))}`} onClick={() => openLeaf({ kind: 'corner', at: p.at, shows: p.shows })}>
-      {picture}<span className="tag" aria-hidden="true">{p.caption.text}</span>
+    <button type="button" className="scrap" onPointerEnter={() => setNear(true)} onPointerLeave={() => setNear(false)} onFocus={() => setNear(true)} onBlur={() => setNear(false)} aria-label={`${p.caption.text} ${cap(theDay(p.at))}`} onClick={() => openLeaf({ kind: 'corner', at: p.at, shows: p.shows })}>
+      {picture}<span className={`tag${real ? ' held' : ''}`} aria-hidden="true">{near && real && <Scrap p={p} px={HELD} plain />}{p.caption.text}</span>
     </button>
   );
 }

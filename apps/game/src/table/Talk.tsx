@@ -35,7 +35,7 @@ export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Li
       {lines.map((l, i) => {
         const answers = l.act !== undefined && !answered.has(l.act);
         if (l.act !== undefined) answered.add(l.act);
-        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}>{before(i).map((x) => <p key={x.at + x.text} className="mine"><b>{TALK.you}</b> <q>{x.text}</q></p>)}<Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
+        return <div key={`${l.at}${l.text}${i}`} className={i === lines.length - 1 ? 'newest' : ''}>{before(i).map((x) => <p key={x.at + x.text} className="own-words"><b>{TALK.you}</b> <q>{x.text}</q></p>)}<Said v={v} line={l} alone={l.who === alone} answers={answers} />{beside?.(l)}</div>;
       })}
     </div>
   );
@@ -98,12 +98,13 @@ export function Behind({ v, side, w, h }: { v: View; side: 'theirs' | 'mine'; w:
   return (
     <div className={`behind ${side}`}>
       <div className="crowd" aria-hidden="true" style={{ height: side === 'mine' ? h : undefined }}>
-        {crowd(heads.length, w, h, side === 'theirs').map((at, i) => <span key={i} style={{ left: at.x, bottom: at.y, zIndex: at.row === 0 ? 1 : 0, transform: at.row > 0 ? `scale(${1 - at.row * 0.08})` : undefined }}><Portrait face={heads[i] ? face(v, heads[i]) ?? oneOf(v, i) : oneOf(v, i)} w={at.w} h={at.h} venue="hall" unknown={heads[i] === null} quiet /></span>).reverse()}
+        {crowd(heads.length, w, h, side === 'theirs').map((at, i, arr) => <span key={i} style={{ left: at.x, bottom: at.y, zIndex: at.row === 0 ? 1 : 0, transform: at.row > 0 ? `scale(${1 - at.row * 0.08})` : undefined }}><Portrait face={heads[i] ? face(v, heads[i]) ?? oneOf(v, i) : oneOf(v, i)} w={at.w} h={at.h} venue={heads[i] ? 'hall' : 'road'} unknown={heads[i] === null ? (at.row === 0 && (i === 0 || arr[i + 1]?.row !== 0) ? 'eyes' : true) : false} quiet /></span>).reverse()}
       </div>
     </div>
   );
 }
-/** Somebody nobody has introduced: a dark shape. Eight builds are enough for a crowd, and quickly drawn. */
+/** Somebody nobody has introduced: a dark shape. Eight builds are enough for a crowd, and quickly drawn. Of the front row the first and the last have eyes in the dark. */
+const CROWD_TALL = 180;
 const oneOf = (v: View, n: number): Face => { const i = n % 8; return { ...v.me, id: `p:crowd-${i}` as PersonId, name: '', seed: 101 + i * 17, age: 18 + ((i * 13) % 45), they: i % 3 === 2 ? 'she' : 'he', bearing: { ...v.me.bearing, pose: i % 5 === 3 ? 'looking-down' : 'still', at: null, tired: 0 }, wears: [] }; };
 /** Both counts in words, side by side. */
 export function Counts({ v }: { v: View }) {
@@ -112,16 +113,20 @@ export function Counts({ v }: { v: View }) {
   const sides = [...new Set(theirs.map((b) => b.of))];
   return <div className="counts">{sides.map((of) => <p key={of}>{standing(v, of, theirs.filter((b) => b.of === of))}</p>)}<p>{mine.length ? standing(v, v.me.id, mine) : TALK.nobodyBehind}</p></div>;
 }
-/** Rows of people, the front one lowest and largest. Behind a visitor the middle stays free, because the visitor stands there. */
+/**
+ * Rows of people, the front one lowest and largest, and each row behind it a little narrower, so that nobody's lower edge shows.
+ * Behind a visitor the middle of the front row stays free, because the visitor stands there.
+ */
 function crowd(n: number, width: number, height: number, free: boolean): { x: number; y: number; w: number; h: number; row: number }[] {
   const rows = Math.min(4, Math.ceil(n / (free ? 6 : 8))), out: ReturnType<typeof crowd> = [];
-  const h = Math.round((height * (rows === 1 ? 0.62 : 0.52)) * (free ? 1 : 1.3)), w = Math.round(h * 0.7);
+  const h = Math.round(Math.min(CROWD_TALL, height * (rows === 1 ? 0.62 : 0.52)) * (free ? 1 : 1.3)), w = Math.round(h * 0.7);
+  const step = (height * 1.12 - h) / Math.max(1, rows - 1), front = Math.min(n, Math.max(2, Math.floor(n / rows) - 1));
   for (let row = 0, left = n; row < rows && left > 0; row++) {
-    const here = Math.min(left, Math.ceil(n / rows)), y = Math.round(row * h * 0.42);
-    const gap = free && row === 0 ? width * 0.36 : 0, room = width - gap - w;
+    const here = row === 0 ? front : Math.min(left, Math.ceil((n - front) / Math.max(1, rows - 1)));
+    const gap = free && row === 0 ? width * 0.4 : 0, inset = w * 0.1 * row, wide = Math.min(width - 2 * inset - w, w * 0.72 * (here - 1) + gap), room = wide - gap;
     for (let i = 0; i < here; i++) {
-      const t = here === 1 ? 0 : i / (here - 1), side = free ? room * t : Math.min(room, w * 0.72 * (here - 1)) * t;
-      out.push({ x: Math.round(side + (gap && t > 0.5 ? gap : 0) + (row % 2) * w * 0.25), y: y + ((i * 7) % 5) * 2, w, h, row });
+      const t = here === 1 ? 0.5 : i / (here - 1);
+      out.push({ x: Math.round((free ? (width - w - wide) / 2 : inset) + room * t + (gap && t > 0.5 ? gap : 0)), y: Math.round(row * Math.min(step, h * 0.46)) + ((i * 7 + row * 3) % 5) * 3 - 12, w, h, row });
     }
     left -= here;
   }

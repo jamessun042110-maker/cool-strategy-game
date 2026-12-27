@@ -20,7 +20,7 @@ export function lookOf(v: View, face: FaceData | null, seat: number, speaker: Pe
 /** Each portrait keeps the page unsettled until its picture is there. */
 let portraits = 0;
 /** `quiet`: nobody blinks or nods. While words are open only the one who speaks does. */
-export function Portrait({ face, w, h, venue, look = null, unknown = false, quiet = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean; quiet?: boolean }) {
+export function Portrait({ face, w, h, venue, look = null, unknown = false, quiet = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean | 'eyes'; quiet?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), open = useRef<FaceCanvas | null>(null);
   const [broken, setBroken] = useState(false), [me] = useState(() => `face ${++portraits}`);
   const { plain, motion } = useDesk().settings;
@@ -36,5 +36,5 @@ export function Portrait({ face, w, h, venue, look = null, unknown = false, quie
     try { open.current.show(face, { w, h, venue, look, still: still(), done: () => letGo(me), ...(unknown ? { unknown } : {}), ...(quiet ? { quiet } : {}) }); } catch (e) { letGo(me); noteError(e, true); setBroken(true); }
   }, [face, w, h, venue, look, unknown, quiet, real, motion]);
   if (plain) return null;
-  return real ? <canvas ref={canvas} className="portrait" style={{ width: w, height: h }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown} />;
+  return real ? <canvas ref={canvas} className="portrait" style={{ width: w, height: h }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown !== false} />;
 }

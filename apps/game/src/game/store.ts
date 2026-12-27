@@ -237,7 +237,7 @@ export const hasMidwinter = (): boolean => save?.snapshot !== undefined;
 function enter(v: View): void {
   const has: [string, boolean][] = [
     ['map', v.scene.kind === 'map' && !namingForm(v)],
-    ['door', v.door.length > 0 && v.now > 1800], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0 || v.myByNames.length > 0],
+    ['door', v.door.length > 0 && v.now > 1800], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0],
     ['riders', v.riders.back.length > 0 || page.sent.length > 0], ['said', v.vows.length > 0], ['begun', v.begun.length > 0 || v.can.some((f) => f.verb === 'order' && (f.goals?.want?.length ?? 0) > 0)],
     ['people', v.people.length > 2 && v.now > 1800], ['notebook', v.people.filter((p) => p.heard.length > 0).length > 1], ['run', v.now > 1800], ['meanwhile', v.meanwhile.length > 0],
     ...v.table.map((f, i): [string, boolean] => [`seat-${i}`, f !== null]),
