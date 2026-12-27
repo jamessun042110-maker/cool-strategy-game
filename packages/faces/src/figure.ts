@@ -145,9 +145,9 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     // What is seen of a face in the dark first is the white of its eyes.
     if (shot.dark === 'eyes') for (const side of [-1, 1] as const) {
       if (side * shot.yaw > 28) continue;
+      // The iris is a gap, as dark as the face.
       const e = h.eye(side), mid = (u: number): P3 => on(e.at(u), (e.top(u) + e.bottom(u)) / 2, 3);
-      line(along(-0.6, 0.7, mid, 8), W * 1.5, shade(palette.bone, -60));
-      line([on(e.iris.x - 2.2, e.iris.y, 4), on(e.iris.x, e.iris.y, 4), on(e.iris.x + 2.2, e.iris.y, 4)], W * 1.9, palette.soot);
+      for (const [a, b] of [[-0.85, -0.3], [0.3, 0.85]] as const) line(along(a, b, mid, 6), W * 1.9, shade(palette.bone, -60), turn, 1);
     }
     return work;
   }
