@@ -1,5 +1,4 @@
 /** The bench: every sound by itself, the piece with any people at the table, and the Views we have, one after another. */
-import { palette } from '@holds/cloth';
 import type { PersonId, View } from '@holds/contracts';
 import { openSound, type Step } from '../src/index.ts';
 import { LOUD, make, type Making } from '../src/making.ts';
@@ -10,7 +9,6 @@ import { RATE, db } from '../src/tone.ts';
 
 const views = Object.entries(import.meta.glob<{ view: View }>('../../contracts/canned/*.ts', { eager: true })).map(([file, m]) => [file.replace(/^.*\/|\.ts$/g, ''), m.view] as const);
 const ORDER = ['night-door', 'night-name', 'night-map', 'cellar-hall', 'cellar-close', 'night-two', 'dawn', 'afternoon', 'woken', 'supper', 'late-winter-no-grain', 'muster', 'battle-breath-four', 'wave', 'they-come'];
-for (const c of ['oak', 'bone', 'sky'] as const) document.body.style.setProperty(`--${c}`, palette[c]);
 const main = document.querySelector('main')!;
 const head = (text: string, more = ''): HTMLElement => { const box = main.appendChild(document.createElement('section')); box.append(Object.assign(document.createElement('h2'), { textContent: text }), Object.assign(document.createElement('p'), { textContent: more })); return box; };
 const button = (box: HTMLElement, text: string, does: (b: HTMLButtonElement) => void): HTMLButtonElement => { const b = box.appendChild(Object.assign(document.createElement('button'), { type: 'button', textContent: text })); b.onclick = () => does(b); return b; };
