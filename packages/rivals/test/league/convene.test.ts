@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import type { Fact, PersonId, PowerId } from '@holds/contracts';
+import { leagues, shareOf } from '../../src/league/pacts.ts';
 import { headOf } from './country.ts';
 import { Country } from './play.ts';
 
@@ -33,7 +34,7 @@ it('whoever wants no place asks for help against somebody, and gives their own',
 
 it('a much stronger ally is offered the command, and otherwise whoever calls commands', () => {
   expect(commands(offers(new Country(() => 'stalls').calls(WELL, GREY).days(6), well))).toEqual([headOf('oxwait')]);
-  expect(commands(offers(new Country(() => 'stalls').calls(FERRY, OXWAIT).days(6), ferry))).toEqual([ferry]);
+  expect(commands(offers(new Country(() => 'stalls').calls(OXWAIT, GREY).days(12), headOf('oxwait')))).toEqual([headOf('oxwait')]);
 });
 
 it('nobody writes twice to somebody who has already said yes', () => {
@@ -42,4 +43,25 @@ it('nobody writes twice to somebody who has already said yes', () => {
   w.calls(WELL, GREY).days(6);
   expect(offers(w, well).length).toBeGreaterThan(before);
   expect(offers(w, well).filter((f) => f.who.includes(sarn))).toHaveLength(1);
+});
+
+it('a second call fills the league up and promises nothing twice', () => {
+  const late = new Set<PersonId>([sarn]);
+  const w = new Country((who) => (late.has(who) ? 'usual' : 'refuses')).calls(WELL, GREY, { at: 'l:red-ford' }).days(20);
+  for (const x of ['oxwait', 'cold-kitchen', 'low-ferry', 'far-gate', 'hollow-way']) late.add(headOf(x));
+  w.calls(WELL, GREY).days(20).calls(WELL, GREY).days(20);
+  const [l] = leagues(w), shares = l!.members.flatMap((m) => shareOf(m) ?? []);
+  expect(l!.members.length).toBeGreaterThan(1);
+  expect(l!.members.length).toBeLessThanOrEqual(4);
+  expect(new Set(shares).size).toBe(shares.length);
+  expect(new Set(l!.members.map((m) => m.act.say!.about))).toEqual(new Set(['l:red-ford']));
+});
+
+it('nobody asks somebody who raided them this year, and nobody calls against a friend', () => {
+  const w = new Country(() => 'stalls'), raid: Fact = { id: 'f:raid', kind: 'raid.done', at: w.now, where: 'l:five-elms', by: 'p:holder-last-light', who: [], act: null, charges: [], cause: [], seenBy: [well], data: { of: 'w:sarn-ford', took: {} } };
+  w.s.facts[raid.id] = raid;
+  (w.s.about['l:five-elms'] ??= []).push(raid.id);
+  expect(offers(w.calls(WELL, GREY).days(6), well).flatMap((f) => f.who)).not.toContain(sarn);
+  const friends = new Country((who) => (who === sarn ? 'usual' : 'refuses')).calls(WELL, GREY).days(15).calls(WELL, 'w:sarn-ford').days(6);
+  expect(offers(friends, well).filter((f) => f.act!.about === 'w:sarn-ford')).toEqual([]);
 });

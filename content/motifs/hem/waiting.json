@@ -1,0 +1,13 @@
+{
+  "id": "hem.waiting",
+  "strokes": [
+    {"path": "M30 905C200 899 420 912 620 904C780 898 880 908 970 903", "stitch": "stem", "thread": "clay", "angle": -1}
+  ],
+  "anchors": {
+    "person": [680, 0],
+    "put-1.sun": [90, 610],
+    "put-2.moon": [870, 330],
+    "cast-1.sits": [470, 905],
+    "put-3.basket": [800, 915]
+  }
+}

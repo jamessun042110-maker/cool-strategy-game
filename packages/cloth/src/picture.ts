@@ -10,12 +10,12 @@
  */
 import type { Motif, Picture } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
-import { cord, draw, felt, punch, within, type Canvas2D } from './draw.ts';
+import { cord, draw, felt, punch, within, type Canvas2D, sized } from './draw.ts';
 import { motif, motifs } from './motifs.ts';
 import type { Point } from './path.ts';
 import { fade, isGround, palette, rulers, shade } from './palette.ts';
 import { dresses, figure, type Looks } from './people.ts';
-import { place, sew, stem, type Roles, type Stitch } from './sew.ts';
+import { basting, place, sew, stem, type Roles, type Stitch } from './sew.ts';
 import { compositions } from './stand-in.ts';
 import { lie, weave } from './weave.ts';
 
@@ -51,15 +51,6 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   if (p.margin) draw(g, childish(p.margin, beside(plan, words), key));
 }
 
-function sized(canvas: HTMLCanvasElement, { w, h }: { w: number; h: number }, ratio = globalThis.devicePixelRatio ?? 1): CanvasRenderingContext2D {
-  canvas.width = Math.round(w * ratio);
-  canvas.height = Math.round(h * ratio);
-  canvas.style.width = `${w}px`;
-  canvas.style.height = `${h}px`;
-  const g = canvas.getContext('2d')!;
-  g.setTransform(ratio, 0, 0, ratio, 0, 0);
-  return g;
-}
 const dyeOf = (ground: string): string => palette[isGround(ground) ? ground : 'ox-red'];
 
 // ------------------------------------------------------------------ the scrap
@@ -228,6 +219,21 @@ function caption(text: string, [x, y]: Point, room: number, thread: string): Sti
 export function drawCloth(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, ratio?: number): void {
   const g = sized(canvas, size, ratio), k = g.getTransform().a, dye = dyeOf(ground);
   lie(g, weave(g, dye, k), dye, { left: 0, top: 0, right: size.w, bottom: size.h }, k);
+}
+/** The long strip for the pictures: turned under and hemmed along the foot, a running thread along the top. `next` is the middle and the width of the picture that comes next: its place is basted already, and the needle waits there. */
+export function drawHem(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: string, how: { next?: { x: number; px: number }; ratio?: number; key?: string } = {}): void {
+  drawCloth(canvas, size, ground, how.ratio);
+  const g = canvas.getContext('2d')!, dye = dyeOf(ground), roll = hand(`hem ${how.key ?? ''}`), low = size.h - 11, run = (y: number, long: number, gap: number, w: number, thread: string): Stitch[] => {
+    const done: Stitch[] = [];
+    for (let x = -roll() * long; x < size.w; x += long + gap + about(roll, 1.2)) done.push({ x1: x, y1: y + about(roll, 0.7), x2: x + long + about(roll, 1), y2: y + about(roll, 0.7), w, thread });
+    return done;
+  };
+  felt(g, [[0, low], [size.w, low], [size.w, size.h], [0, size.h]], shade(dye, 10));
+  felt(g, [[0, low], [size.w, low], [size.w, low + 1.4], [0, low + 1.4]], shade(dye, -46));
+  draw(g, [...run(low + 5, 7, 7, 1.7, fade(palette.clay, dye, 25)), ...run(5, 11, 9, 1.7, fade(palette.clay, dye, 45))]);
+  if (!how.next) return;
+  const { x, px } = how.next, plan = planOf(px), k = px / plan.unit, [l, t, r, b] = plan.scrap, at = (px0: number, py: number): Point => [x - px / 2 + px0 * k, (size.h - 8 - pictureSize(px).h) / 2 + py * k];
+  draw(g, [...basting([at(l, t), at(r, t), at(r, b), at(l, b), at(l, t)], fade(palette.bone, dye, 35), 'next'), ...sew(motif('map.needle'), { x: at((l + r) / 2, 0)[0], y: at(0, (t + b) / 2)[1], size: px * 0.3, yarn: 0.8 }, {}, 'next needle')]);
 }
 /** Where an older copy of the reign was opened: a seam, 26 px wide, that somebody has unpicked. The cloth under it has not faded, and one end of the thread still hangs there. */
 export function drawSeam(canvas: HTMLCanvasElement, h: number, how: { ground?: string; ratio?: number; key?: string } = {}): void {
