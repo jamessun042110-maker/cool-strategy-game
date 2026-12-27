@@ -24,6 +24,8 @@ export interface Telling {
 }
 export interface Knows {
   w: Words;
+  /** The world as `i` would speak of it to `you`. */
+  eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>): Eyes;
   slots(t: Telling, s: Readonly<State>): Slots;
   /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
   named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
@@ -124,7 +126,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
   const heard = (who: PersonId | null, f: Fact, s: Readonly<State>): Fact['data'] => (who && ask().court.knows(who, f.id, s)?.as) ?? f.data;
 
   return {
-    w,
+    w, eyes,
     named(given, speaker, s) {
       const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
       for (const [slot, word] of Object.entries(given)) {

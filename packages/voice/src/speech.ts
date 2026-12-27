@@ -5,7 +5,7 @@
 import type { Act, Goal, VoiceLine } from '@holds/contracts';
 import { index } from './lines.ts';
 import type { Lines } from './lines.ts';
-import { eyes, phraseWith } from './phrase.ts';
+import { eyes, parts } from './phrase.ts';
 import type { Seen } from './phrase.ts';
 import { sentence, words } from './words.ts';
 import type { Eyes, Words } from './words.ts';
@@ -16,7 +16,7 @@ export interface Spoken { piece: Piece | null; text: string; open: boolean }
 /** `open` are the pieces that could still be filled. Without them it is the finished sentence, and `speech(...).map((x) => x.text).join('')` is what was said. */
 export type Speech = (v: Seen, act: Act, open?: readonly Piece[]) => Spoken[];
 
-export const speaker = (lines: readonly VoiceLine[]): Speech => speechWith(index(lines));
+export const speaker = (lines: readonly VoiceLine[]): Speech => { const of = speechWith(index(lines)); return (v, act, open) => of(eyes(v, act.to), act, open); };
 
 const SENTENCES: readonly Piece[] = ['doNot', 'ifThen', 'tellMe', 'why'];
 /** Whatever a frame does not name follows before its end, in this order. */
@@ -25,11 +25,12 @@ const REST: readonly Piece[] = ['to', 'aim', 'about', 'claim', 'give', 'want', '
 /** Chosen for the rules and not said aloud, if the frame does not say it. */
 const SILENT: ReadonlySet<Piece> = new Set<Piece>(['to', 'aim', 'about']);
 
-function speechWith(lines: Lines): Speech {
-  const w = words(lines), phrase = phraseWith(lines);
+/** `e.i` is whoever speaks, `e.you` the one person they speak to. */
+export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Piece[]) => Spoken[] {
+  const w = words(lines), part = parts(lines);
 
-  return (v, act, open = []) => {
-    const e = eyes(v, act.to), { say, verb } = act;
+  return (e, act, open = []) => {
+    const { say, verb } = act;
     const text = (p: Piece): string => {
       switch (p) {
         case 'to': return whom();
@@ -38,23 +39,24 @@ function speechWith(lines: Lines): Speech {
         case 'claim': return act.claims ? w.goal(act.claims, e) : '';
         case 'give': return all(w, act.give, e, verb === 'judge' ? act.about : null);
         case 'want': return all(w, act.want, e, act.give.at(-1)?.who ?? null);
-        case 'until': return act.until === null ? '' : phrase(v, 'until', act.until, act.to);
+        case 'until': return act.until === null ? '' : part(e, 'until', act.until);
         case 'at': return say?.at ? w.at(say.at, e) : '';
-        case 'by': return say && say.by !== null ? phrase(v, 'by', say.by) : '';
-        case 'means': { const m = say?.means; return m && (m.people.length > 0 || m.bands.length > 0 || Object.values(m.stock).some((n) => n)) ? phrase(v, 'means', m, act.to) : ''; }
-        case 'doNot': case 'ifThen': case 'tellMe': case 'why': return say?.[p] ? phrase(v, p, say[p], act.to) : '';
+        case 'by': return say && say.by !== null ? part(e, 'by', say.by) : '';
+        case 'means': { const m = say?.means; return m && (m.people.length > 0 || m.bands.length > 0 || Object.values(m.stock).some((n) => n)) ? part(e, 'means', m) : ''; }
+        case 'doNot': case 'ifThen': case 'tellMe': case 'why': return say?.[p] ? part(e, p, say[p]) : '';
       }
     };
     /** Spoken to by name, also if they are the only one there. "The man they caught" is no name. */
     const whom = (): string => {
       const names = act.to.map((x) => e.name(x) ?? '');
-      if (verb === 'see') return names.join(` ${w.say('thing.and')} `);
+      if (verb === 'see') { const last = names.pop() ?? ''; return names.length > 0 ? w.say('phrase.and', { all: names.join(', '), last }) : last; }
       return names.length > 3 ? sentence(w.say('thing.everybody')) : names.filter((x) => /^\p{Lu}/u.test(x)).join(', ');
     };
     const about = (): string => {
-      const ref = say?.about ?? act.about;
+      const ref = say?.about ?? act.about ?? (verb === 'judge' ? act.to[0] : null);
       if (!ref) return '';
-      if (say && aims) return w.task(say.aim, ref, e).slice(w.task(say.aim, null, e).length + 1);
+      if (say && (aims || verb === 'call')) return w.task(say.aim, ref, e).slice(w.task(say.aim, null, e).length + 1);
+      if (verb === 'call') return w.say('phrase.for', { what: w.name(ref, e) });
       return verb === 'see' ? w.say('phrase.about', { what: w.name(ref, e) }) : verb === 'ask' || verb === 'tell' ? w.about(ref, e) : w.name(ref, e);
     };
     const kind = verb === 'ask' && (say || open.includes('aim')) ? 'ask.request' : verb === 'order' && (act.want.length > 0 || open.includes('want')) ? 'order.wish' : verb;
