@@ -31,6 +31,8 @@ export const NUMBERS = {
   unseatedYears: 5,
   /** Four at most are asked, and nobody whose seat is further off than this. */
   asked: 4, askedDays: 12,
+  /** Whoever has not answered may be asked again after so many days. */
+  waitsDays: 40,
   /** The convener waits so long for the others after the first has said yes. */
   gatherDays: 10,
   /** So long a league lasts if nobody named a day. */
@@ -42,6 +44,9 @@ export const NUMBERS = {
   /** After so long everybody has heard what the whole country talks about. */
   commonDays: 120,
 } as const;
+
+/** The answers that are a yes. */
+export const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];
 
 /** Facts that name something, the newest first, back to a minute. */
 export function* lately(c: Pick<C, 's'>, ref: Ref, since: Minute): Generator<Fact> {

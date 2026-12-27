@@ -5,11 +5,11 @@
   ],
   "anchors": {
     "person": [430, 0],
-    "cast-2.stands.left": [720, 555],
-    "put-1.gate-shut": [728, 905],
-    "put-3.spears": [70, 880],
-    "put-2.tent": [115, 880],
-    "cast-1.sits": [240, 922],
-    "put-4.fire": [355, 935]
+    "cast-2.stands.left": [710, 555],
+    "put-1.gate-shut": [718, 905],
+    "put-3.spears": [110, 880],
+    "put-2.tent": [155, 880],
+    "cast-1.sits": [268, 922],
+    "put-4.fire": [378, 935]
   }
 }

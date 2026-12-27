@@ -1,6 +1,6 @@
 /** A country for leagues and successions: twenty-six places, ten powers besides yours, two of them great, on a map somebody could draw. */
 import { stubs } from '@holds/stubs';
-import type { Casting, Due, FactId, Int, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road } from '@holds/contracts';
+import type { Casting, Due, FactId, Form, Goal, Int, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road } from '@holds/contracts';
 
 /** Place, x, y, houses, whose. The first place of a power is its seat. */
 const PLACES: [string, Int, Int, Int, string | null][] = [
@@ -43,14 +43,33 @@ export const country: Make<'land'> = (kit) => {
           return { id: who, as: seat ? 'head' : 'holder', at, people: c.mine.places[at]!.people, ...(to ? { of: `w:${to}` as const } : {}) };
         });
         c.mine.roads = ROADS.map(([a, b, n]): Road => ({ id: `r:${a}--${b}`, a: `l:${a}`, b: `l:${b}`, kind: 'road', days: { summer: n, winter: n } }));
+        // One people of the ten has no place and wants none. They stop where there is water.
+        asks.push({ id: headOf('low-boats'), as: 'head', at: 'l:black-spring', people: 'n:boats', of: 'w:low-boats' });
         return { ...out, cast: asks };
+      },
+      /** Whoever heads a power can send something from their store to another head, wherever they are. */
+      can(who, c) {
+        const { powers } = c.s.slices.rivals, me = Object.values(powers).find((w) => w.head === who), at = c.s.slices.time.bodies[who]?.at, store = me && c.mine.places[me.seat]?.stock;
+        const to = Object.values(powers).flatMap((w) => (w.head && w.head !== who ? [w] : []));
+        if (!me || !store || at !== me.seat || to.length === 0) return system.can?.(who, c) ?? [];
+        const give = to.flatMap((w) => [w.head!, w.seat].flatMap((x) => (['grain', 'silver'] as const).filter((g) => store[g] > 0).map((g): Goal => ({ that: 'gets', who: x, what: `s:${g}`, n: store[g] }))));
+        return [...(system.can?.(who, c) ?? []), { verb: 'share', at: me.seat, venue: 'letter', to: to.map((w) => w.head!), about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give } } satisfies Form];
+      },
+      /** Whoever is named holds the seat, as every ruler does. */
+      hear(f, c) {
+        const w = f.kind === 'ruler.named' ? c.s.slices.rivals.powers[f.data.of] : null, seat = w && c.mine.places[w.seat];
+        if (seat && seat.answersTo === w.id && w.head) seat.holder = w.head;
+        return system.hear(f, c);
       },
       due(d, c) {
         if (d.what !== 'test.turns') return system.due(d, c);
         const { at, to, cause } = d.data as { at: PlaceId; to: PowerId | null; cause: FactId[] }, p = c.mine.places[at]!, from = p.answersTo;
+        // A ruler gives nothing over by themselves. Their seat was taken, and whoever took it finds somebody else to hold it.
+        const taken = from !== null && p.holder !== null && c.s.slices.rivals.powers[from]?.head === p.holder, by = taken ? null : p.holder;
+        if (taken) p.holder = null;
         p.answersTo = to;
         const seen = (Object.keys(c.s.slices.time.bodies) as PersonId[]).filter((x) => c.s.slices.time.bodies[x]!.at === at);
-        const common = { at: c.s.slices.time.now, where: at, by: p.holder, who: [], act: null, charges: [], cause, seenBy: seen, data: { from, to } };
+        const common = { at: c.s.slices.time.now, where: at, by, who: [], act: null, charges: [], cause, seenBy: seen, data: { from, to } };
         // One fact, as in the real Land: `place.left` if somebody lost it.
         return { mine: c.mine, facts: [{ ...common, kind: from ? 'place.left' : 'place.joined' } as NewFact<'place.left'>], dues: [], acts: [] };
       },
