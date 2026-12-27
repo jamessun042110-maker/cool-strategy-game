@@ -29,8 +29,8 @@ export interface Words {
   /** "first light" if it comes within a day, else "the 14th". */
   time(at: Minute, now: Minute): string;
   day(at: Minute, now: Minute): string;
-  /** A state of the world that can stand alone: "Timsel comes back". */
-  goal(g: Goal, e: Eyes): string;
+  /** A state of the world that can stand alone: "Timsel comes back". What was sworn or feared is "Timsel would come back". */
+  goal(g: Goal, e: Eyes, would?: boolean): string;
   /** Everything a sentence may need to know about somebody: who, whom, he, him, his, and the form its verb takes. */
   subject(ref: Ref, e: Eyes): { slots: Slots; form: Int };
 }
@@ -56,9 +56,13 @@ export const dateOf = (at: Minute): { year: Int; month: Int; day: Int; hour: Int
 const floor = (a: Int, b: Int): Int => Math.floor(a / b);
 const mod = (a: Int, b: Int): Int => ((a % b) + b) % b;
 
-/** Puts slots into a template and lets its verbs agree. `who` and `what`: 0 for he, she and it, 1 for you and they, 2 for I. */
+/** Puts slots into a template and lets its verbs agree. `who` and `what`: 0 for he, she and it, 1 for you and they, 2 for I, 3 for "would" with anybody. */
 export function fill(template: string, slots: Slots, who: Int = 0, what: Int = 0): string {
-  const pick = (all: string, form: Int): string => { const forms = all.split('|'); return forms[form] ?? forms[1] ?? forms[0] ?? ''; };
+  const pick = (all: string, form: Int): string => {
+    const forms = all.split('|'), plural = forms[1] ?? forms[0] ?? '';
+    if (form < 3 || forms[3]) return forms[form] ?? plural;
+    return plural === "don't" ? "wouldn't" : plural === 'are' ? 'would be' : plural === "aren't" ? "wouldn't be" : ['would', plural].join(' ');
+  };
   return template
     .replace(/\[([^\]]*)\]/g, (_, all: string) => pick(all, who))
     .replace(/<([^>]*)>/g, (_, all: string) => pick(all, what))
@@ -124,7 +128,7 @@ export function words(lines: Lines): Words {
     return { slots: { who: text, whom: name(ref, e), he, him, his }, form: they === 'i' ? 2 : they === 'you' || many ? 1 : 0 };
   };
 
-  const goal: Words['goal'] = (g, e) => {
+  const goal: Words['goal'] = (g, e, would = false) => {
     const [who, what] = [kind(g.who), kind(g.what)];
     const { slots, form } = subject(g.who, e);
     const second = g.what ? subject(g.what, e) : null;
@@ -140,7 +144,7 @@ export function words(lines: Lines): Words {
     slots.n = number(n);
     const base = `phrase.goal.${g.that}`, counted = n > 0 && what !== 'stock' && what !== 'band' ? '.n' : '', not = g.not ? '.not' : '';
     const keys = [`${base}.${who}-${what}`, `${base}.${who}-`, `${base}.${what}`, base].flatMap((k) => (counted ? [`${k}${counted}${not}`, `${k}${not}`] : [`${k}${not}`]));
-    return say(keys.find(has) ?? base, slots, form, second?.form);
+    return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
   };
   return { say, has, name, at, amount, time, day, goal, subject };
 }

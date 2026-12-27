@@ -1,0 +1,12 @@
+{
+  "id": "thing.bow",
+  "strokes": [
+    {"path": "M380 40C442 93 568 150 640 260C712 370 680 385 680 500C680 615 712 630 640 740C568 850 442 907 380 960", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M395 40C459 93 587 150 660 260C733 370 700 385 700 500C700 615 733 630 660 740C587 850 459 907 395 960", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M385 50L385 950", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M300 500L880 500", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M860 460L950 500L860 540Z", "stitch": "satin", "thread": "grey", "angle": 0},
+    {"path": "M860 460L950 500L860 540Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [620, 1000]}
+}

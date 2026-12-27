@@ -1,0 +1,16 @@
+{
+  "id": "thing.snow",
+  "strokes": [
+    {"path": "M110 150L190 150M130 115L170 185M170 115L130 185", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M440 90L520 90M460 55L500 125M500 55L460 125", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M780 200L860 200M800 165L840 235M840 165L800 235", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M260 420L340 420M280 385L320 455M320 385L280 455", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M610 380L690 380M630 345L670 415M670 345L630 415", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M860 560L940 560M880 525L920 595M920 525L880 595", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M80 680L160 680M100 645L140 715M140 645L100 715", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M440 650L520 650M460 615L500 685M500 615L460 685", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M720 800L800 800M740 765L780 835M780 765L740 835", "stitch": "stem", "thread": "bone", "angle": -1},
+    {"path": "M220 900L300 900M240 865L280 935M280 865L240 935", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1000, 1000]}
+}

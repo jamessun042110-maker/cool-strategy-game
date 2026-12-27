@@ -1,0 +1,15 @@
+{
+  "id": "thing.shrine",
+  "strokes": [
+    {"path": "M140 820L860 820L900 920L100 920Z", "stitch": "satin", "thread": "birch", "angle": 0},
+    {"path": "M140 820L860 820L900 920L100 920Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M250 400L750 400L750 820L250 820Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M250 400L750 400L750 820L250 820Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M180 410L500 150L820 410Z", "stitch": "satin", "thread": "rose", "angle": 90},
+    {"path": "M180 410L500 150L820 410Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M420 560h160v260h-160Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M420 560h160v260h-160Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M500 600C519 600 540 649 540 690C540 731 519 770 500 770C481 770 460 731 460 690C460 649 481 600 500 600Z", "stitch": "satin", "thread": "saffron", "angle": 90}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1150, 1000]}
+}

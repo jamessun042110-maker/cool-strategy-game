@@ -1,0 +1,4 @@
+[
+  {"id": "salt-passes", "hook": "door", "rule": "salt-passes", "told": ["custom.salt-passes.told"], "broken": ["custom.salt-passes.broken"]},
+  {"id": "owing-shuts", "hook": "door", "rule": "owing-shuts", "told": ["custom.owing-shuts.told"], "broken": ["custom.owing-shuts.broken"]}
+]

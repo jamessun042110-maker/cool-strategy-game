@@ -1,0 +1,17 @@
+{
+  "id": "thing.rain",
+  "strokes": [
+    {"path": "M200 60L150 210", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M440 30L390 180", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M690 80L640 230", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M920 40L870 190", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M320 330L270 480", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M580 300L530 450", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M820 350L770 500", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M170 590L120 740", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M450 600L400 750", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M700 620L650 770", "stitch": "stem", "thread": "sky", "angle": -1},
+    {"path": "M930 640L880 790", "stitch": "stem", "thread": "sky", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 920], "size": [1000, 1000]}
+}

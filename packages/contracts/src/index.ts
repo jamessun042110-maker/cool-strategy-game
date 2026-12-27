@@ -346,7 +346,8 @@ export interface Emits {
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
     | 'order.done' | 'order.bent' | `after.${string}`;
   affairs:
-    | 'wake' | 'unattended' | 'held' | 'told-late' | 'met' | 'waited' | 'sign' | 'gate.opened'
+    /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
+    | 'wake' | 'unattended' | 'held' | 'told-late' | 'told' | 'met' | 'waited' | 'sign' | 'gate.opened'
     | 'order.done' | 'order.bent' | `stone.${string}`;
   chronicle: never;
   voice: never;
@@ -711,8 +712,8 @@ export interface Slices {
     nightsAwake: Int;
     /** Until then the one free evening of a quiet week is spent, also if something cut the week short. */
     evening: Minute;
-    /** What the leader owes to sleep. `worked`: the watches of this night that were worked. `slept`: nights slept in a row. `idle`: since when only waiting. */
-    night?: { worked: 0 | 1 | 2; second: boolean; slept: Int; owes: Minute; idle: Minute };
+    /** What the leader `owes` to sleep. `worked`: a watch of this night has been worked. `slept`: nights slept in a row. `busy`: until when the leader last worked. */
+    night?: { worked: boolean; slept: Int; owes: Minute; busy: Minute };
     bodies: Record<PersonId, Body>;
     queue: Queued[];
   };
@@ -738,8 +739,11 @@ export interface Slices {
     stances: Record<PersonId, Stance[]>;
     silences: Record<PersonId, Silence[]>;
     inner: Record<PersonId, Inner>;
-    /** The act each person read last, and its step. `decide` takes the step from here, so no act lands twice. */
-    landed: Record<PersonId, { fact: FactId; step: -1 | 0 | 1 }>;
+    /**
+     * The act each person read last, and its step. `decide` takes the step from here, so no act lands twice.
+     * `load`: what the readings of this breath have put on them or taken off, 3 at most either way.
+     */
+    landed: Record<PersonId, { fact: FactId; step: -1 | 0 | 1; load?: Int }>;
     /**
      * Keyed by both ids, the smaller first: "p:bannet|p:teske". Two rolls are kept: `flipsAt`, the month after `since` in which the two
      * turn against their nature (30 to 54), and `parts` (0 to 9), by which some then part for good.
