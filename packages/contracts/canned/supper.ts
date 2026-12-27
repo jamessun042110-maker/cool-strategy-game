@@ -2,7 +2,7 @@
 import type { View } from '@holds/contracts';
 import { as, empty, form, onDate, pose } from './parts/say.ts';
 import { hem } from './parts/hem.ts';
-import { bannet, harl, hesk, ilvane, leader, names, nessit, oddoc, place, powers, realm, roads, teske } from './parts/realm.ts';
+import { bannet, tibbroc, hesk, ilvane, leader, names, nessit, oddoc, place, powers, realm, roads, teske } from './parts/realm.ts';
 
 const NOW = onDate(1, 11, 22, 18) + 20, OATH = onDate(1, 8, 12, 19), SENT = onDate(1, 11, 9, 15), NIGHT = onDate(1, 11, 22, 22);
 const HOME = 'l:eel-weir';
@@ -10,12 +10,13 @@ const { line, saw, told, counted, known } = realm(NOW);
 const at = {
   nessit,
   teske: as(teske, pose('hands-busy', { habit: 'sleeves-up', hands: 'gesture.T' })),
-  harl: as(harl, pose('turned-away', { habit: 'good-seat', tired: 1 })),
+  // Four breaths have gone by for everybody at the table, and Tibbroc has a road before him tonight.
+  tibbroc: as(tibbroc, pose('looking-at-door', { habit: 'good-seat', tired: 1 })),
   ilvane: as(ilvane, pose('moved-closer', { habit: 'cup-in-hands' })),
   oddoc: as(oddoc, pose('looking-at', { at: 'p:teske', habit: 'cup-in-hands' })),
   bannet: as(bannet, pose('laughing', { habit: 'feet-up' })),
 };
-const round = ['p:teske', 'p:harl', 'p:ilvane', 'p:oddoc', 'p:bannet'] as const;
+const round = ['p:teske', 'p:tibbroc', 'p:ilvane', 'p:oddoc', 'p:bannet'] as const;
 const all = [...round];
 const but = (who: string) => all.filter((p) => p !== who);
 
@@ -23,7 +24,7 @@ export const view = {
   ...empty(NOW, leader, HOME),
   gear: 'breath',
   scene: {
-    kind: 'meeting', venue: 'table', who: all, leaving: false,
+    kind: 'meeting', venue: 'table', who: all, leaving: true,
     said: [
       line('p:ilvane', 'There were nineteen children at the gate and I counted eleven bowls. Could somebody go up to Oslet before the thaw?', 'because.hurts-loved.R1', {
         fact: 'f:sacks', at: NOW - 15,
@@ -31,17 +32,17 @@ export const view = {
       line('p:teske', 'Twelve of the forty were seed. If they eat seed now, nobody there eats next year.', 'because.line.L1', {
         fact: 'f:sacks', at: NOW - 10, because: line('p:teske', 'The seed is counted in the autumn and it stays counted.', 'because.line.L1.more', { fact: 'f:seed' }),
       }),
-      line('p:harl', "The carts got through. The men with axes are still up there, and I'm going tonight.", 'because.want.F1', {
+      line('p:tibbroc', "The carts got through. The men with axes are still up there, and I'm going tonight.", 'because.want.F1', {
         fact: 'f:axes', at: NOW - 5, couldSay: ['p:hesk'],
       }),
     ],
   },
   myByNames: [],
-  table: [at.nessit, at.teske, at.harl, at.ilvane, null, at.oddoc, at.bannet],
+  table: [at.nessit, at.teske, at.tibbroc, at.ilvane, null, at.oddoc, at.bannet],
   people: [
     known(at.nessit, saw(`${HOME}/gate`, NOW - 60), 'keeps the door'),
     known(at.teske, saw(HOME), 'keeps the stores'),
-    known(at.harl, saw(HOME), 'leads the guard'),
+    known(at.tibbroc, saw(HOME), 'leads the guard'),
     known(at.ilvane, saw(HOME), 'heals'),
     known(at.oddoc, saw(HOME), 'keeps the boats'),
     known(at.bannet, saw(HOME), 'keeps the shrine'),
@@ -85,7 +86,7 @@ export const view = {
   ],
   names: {
     ...names, 'f:sacks': 'the short measure', 'f:seed': 'the seed', 'f:axes': 'the men with axes', 'v:forty': 'the oath of the forty sacks', 'f:oath': 'the oath of the forty sacks',
-    'j:seat-2': 'the stool where Teske sits', 'j:seat-3': 'the stool where Harl sits', 'j:seat-4': 'the stool where Ilvane sits', 'j:seat-5': 'the empty stool',
+    'j:seat-2': 'the stool where Teske sits', 'j:seat-3': 'the stool where Tibbroc sits', 'j:seat-4': 'the stool where Ilvane sits', 'j:seat-5': 'the empty stool',
   },
   can: [
     form('ask', HOME, 'table', all, 5, { about: ['f:sacks', 'f:axes', 'f:seed', 'p:hesk', 'p:oslet'], parts: ['about'], seenBy: all }),
@@ -99,8 +100,8 @@ export const view = {
       means: { stock: { grain: 1180, hands: 40 }, bands: [], people: ['p:hesk'] }, goals: { why: ['f:oath', { that: 'dies', who: 'p:oslet', what: null, not: true }] },
       also: [line(null, 'You swore forty, over supper, and twenty-eight have gone.', 'also.vow', { fact: 'f:sacks' })],
     }),
-    form('order', HOME, 'table', ['p:harl'], 5, {
-      seenBy: but('p:harl'), about: ['f:axes', 'l:cold-kitchen'], aims: ['escort', 'chase', 'guard', 'leave', 'decide-yourself'],
+    form('order', HOME, 'table', ['p:tibbroc'], 5, {
+      seenBy: but('p:tibbroc'), about: ['f:axes', 'l:cold-kitchen'], aims: ['escort', 'chase', 'guard', 'leave', 'decide-yourself'],
       parts: ['aim', 'about', 'by', 'doNot', 'ifThen', 'tellMe'], full: 5, nots: [{ aim: 'chase', about: 'f:axes' }],
       goals: { sign: [{ that: 'comes', who: 'p:hesk', what: HOME }] },
     }),

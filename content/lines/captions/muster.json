@@ -1,4 +1,5 @@
 [
+  {"key":"caption.muster.plain","text":"{a} COUNTED THE MEN AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.muster.flat","text":"THE GOOSE BOY WAS COUNTED TOO.","when":{},"slots":[]},
   {"key":"caption.muster.flat","text":"ONE OF THEM HAD BROUGHT A HAY FORK.","when":{},"slots":[]},
   {"key":"caption.muster.flat.summer","text":"THE WATER JAR WENT DOWN THE LINE TWICE.","when":{},"slots":[]},

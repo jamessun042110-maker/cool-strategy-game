@@ -1,4 +1,5 @@
 [
+  {"key":"caption.supper.plain","text":"{a} HAD {b} TO SUPPER.","when":{},"slots":["a","b"]},
   {"key":"caption.supper.flat","text":"SOMEBODY'S CHILD WAS ASLEEP UNDER THE TABLE.","when":{},"slots":[]},
   {"key":"caption.supper.flat","text":"THE HEN WAS PUT OUT TWICE.","when":{},"slots":[]},
   {"key":"caption.supper.flat","text":"{a} ATE THE ONIONS OUT OF {b}'S BOWL.","when":{},"slots":["a","b"]},

@@ -1,4 +1,6 @@
 [
+  {"key":"caption.digging.plain.canal","text":"{place} HAS A CANAL NOW.","when":{},"slots":["place"]},
+  {"key":"caption.digging.plain.bank","text":"THE RIVER BANK AT {place} WAS RAISED.","when":{},"slots":["place"]},
   {"key":"caption.digging.flat","text":"THEY FOUND A COW'S SKULL AND PUT IT BACK.","when":{},"slots":[]},
   {"key":"caption.digging.flat","text":"THEY ATE THEIR BREAD SITTING IN THE HOLE.","when":{},"slots":[]},
   {"key":"caption.digging.flat","text":"HALF OF {place} HAS BLISTERS TO SHOW.","when":{},"slots":["place"]},

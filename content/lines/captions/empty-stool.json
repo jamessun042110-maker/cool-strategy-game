@@ -1,4 +1,7 @@
 [
+  {"key":"caption.empty-stool.plain","text":"{a} LEFT THE HOUSE.","when":{"did":"left-service"},"slots":["a"]},
+  {"key":"caption.empty-stool.plain","text":"{a} COULD NOT GO ON.","when":{"did":"broke-down"},"slots":["a"]},
+  {"key":"caption.empty-stool.plain","text":"NOBODY DOES {a}'S WORK.","when":{"did":"post.empty"},"slots":["a"]},
   {"key":"caption.empty-stool.flat","text":"THE BREAD WAS CUT FOR ONE TOO MANY.","when":{},"slots":[]},
   {"key":"caption.empty-stool.flat","text":"SOMEBODY SAT DOWN THERE AND GOT UP AGAIN.","when":{},"slots":[]},
   {"key":"caption.empty-stool.flat","text":"{a} TOOK THE GOOD KNIFE AND LEFT THE BLANKET.","when":{"did":"left-service"},"slots":["a"]},
