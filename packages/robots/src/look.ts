@@ -43,9 +43,9 @@ export class Look {
     for (const f of this.v.can) if (f.verb === verb) { const act = fit(f, idea, this.me, this.now); if (act) return act; }
     return null;
   }
-  /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open. */
+  /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
   again(): Act | null {
-    const f = this.v.can.find((x) => x.parts.length === 0 && x.costs > 0 && !x.blocked && this.mem.begun.some((a) => meant(x, a)));
+    const f = this.v.can.find((x) => x.parts.length === 0 && !x.goals && x.costs > 0 && !x.blocked && this.mem.begun.some((a) => meant(x, a)));
     return f ? this.mem.begun.find((a) => meant(f, a))! : null;
   }
   wait(until?: Minute): Act {
