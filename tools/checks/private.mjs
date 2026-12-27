@@ -70,6 +70,8 @@ export function readLists(dir = folder()) {
   return { runs, code, texts, names };
 }
 
+/** The address of a page is nobody's sentence: "pmc.ncbi.nlm.nih.gov/articles/PMC" alone has seven words. The names in strings.txt are searched in addresses all the same. */
+const ADDRESS = /\bhttps?:\/\/[^\s<>()[\]{}"'`|\\]+/gi;
 /** The first lines of every page in the world are nobody's secret. */
 const PAGE_HEAD = /^\s*<!doctype html>\s*<html[^>]*>\s*<head>(?:\s*<(?:meta|link)\b[^>]*>)*/i;
 
@@ -83,7 +85,7 @@ export function privateText(sources, { runs, code = new Set(), texts }) {
     // The text itself is not repeated here, because this output ends up in messages.
     for (const [text, where] of [[file, () => undefined], [source.text, (at) => lineAt(source.text, at)]])
       for (const m of text.matchAll(strings)) wrong.push({ file, line: where(m.index), says: 'a name or an address from the private list strings.txt' });
-    const text = plain(source.text.replace(PAGE_HEAD, (head) => head.replace(/[^\n]/g, ' ')));
+    const text = plain(source.text.replace(PAGE_HEAD, (head) => head.replace(/[^\n]/g, ' '))).replace(ADDRESS, (link) => ' '.repeat(link.length));
     // Every style sheet in the world says "display: grid; grid-template-columns: ...". In one of ours only comments and quotes can give something away.
     if (file.endsWith('.css')) {
       const quiet = text.replace(/\/\*[\s\S]*?\*\/|"[^"\n]*"|'[^'\n]*'|[^\n]/g, (part) => (part.length > 1 ? part : ' '));

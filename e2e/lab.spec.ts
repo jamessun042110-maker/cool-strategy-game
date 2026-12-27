@@ -22,7 +22,7 @@ test('one code, then a second one beside it, and the answers as text', async ({ 
   const code = page.getByRole('textbox', { name: 'Code of the first person' });
   await expect(code).toHaveValue('ILI-NHDC-F');
   await expect(page.getByRole('article')).toHaveCount(12);
-  await expect(page.locator('canvas')).toHaveCount(12);
+  await expect(page.locator('canvas')).toHaveCount(9);
 
   await code.fill('ili nhd');
   await expect(page.getByRole('status')).toContainText('D, C, N and H');
@@ -44,6 +44,9 @@ test('one code, then a second one beside it, and the answers as text', async ({ 
   await expect(page.getByRole('textbox', { name: 'All your answers' })).toHaveValue(/^LSI-DNHC, A gift at supper: rings false\.\nWould weigh it first\.\n\(On the page: /);
   await page.reload();
   await expect(page.getByRole('textbox', { name: 'All your answers' })).toHaveValue(/Would weigh it first/);
+  // The address holds both people, in letters, digits and hyphens.
+  await expect(page).toHaveURL(/#SEE-DNHC-and-LSI-DNHC$/);
+  await expect(page.getByRole('textbox', { name: 'Code of the second person' })).toHaveValue('LSI-DNHC');
   expect(errors).toEqual([]);
 });
 

@@ -119,7 +119,7 @@ export function stem(line: readonly XY[], w: number | ((t: number) => number), t
 }
 
 /** How an area is filled: length and width of a thread, and how far it is to the next. */
-export interface Lay { long: number; w: number; gap: number }
+export interface Lay { long: number; w: number; gap: number; /** How much darker the stroke under a thread is, if not as dark as everywhere. */ shade?: number }
 export interface Laying {
   /** Which area a point belongs to. Thread never crosses from one into another. 0: no thread here. */
   area: Uint8Array;
@@ -179,7 +179,7 @@ export function satin(s: Seen, l: Laying): Stitch[] {
   for (let j = 0; j * every < H / fine; j++) for (let i = 0; i * every < W / fine; i++) {
     const x = (i + roll()) * every, y = (j + roll()) * every, m = at(x, y);
     if (m < 0 || area[m] === 0 || !free(x, y)) continue;
-    const { long, w, gap } = lays.get(area[m]!)!, r = gap * 0.86 * fine;
+    const { long, w, gap, shade: under } = lays.get(area[m]!)!, soft = under === undefined ? null : { shade: under }, r = gap * 0.86 * fine;
     const most = long * (0.55 + 0.9 * roll()), ahead = roll() * most, back = walk(x, y, m, -1, ahead, 0), on = walk(x, y, m, 1, most - ahead, back * 2), n = back + on;
     // `path` holds first the way back, then the way on. A point of the whole thread, counted from its beginning:
     const px = (k: number): number => (k < back ? path[(back - 1 - k) * 2]! : k === back ? x : path[(k - 1) * 2]!);
@@ -188,9 +188,9 @@ export function satin(s: Seen, l: Laying): Stitch[] {
     const x1 = px(0), y1 = py(0), x2 = px(n), y2 = py(n), mx = px(n >> 1), my = py(n >> 1), thread = l.thread(Math.max(0, at(mx, my)), roll());
     if (!thread) continue;
     const len = Math.hypot(x2 - x1, y2 - y1);
-    if (len < 0.9) { found.push({ x1: x - 0.6, y1: y, x2: x + 0.6, y2: y, w, thread }); continue; }
+    if (len < 0.9) { found.push({ x1: x - 0.6, y1: y, x2: x + 0.6, y2: y, w, thread, ...soft }); continue; }
     const bend = ((mx - (x1 + x2) / 2) * -(y2 - y1) + (my - (y1 + y2) / 2) * (x2 - x1)) / len;
-    found.push({ x1, y1, x2, y2, bend, w, thread });
+    found.push({ x1, y1, x2, y2, bend, w, thread, ...soft });
   }
   return found;
 }

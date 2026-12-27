@@ -7,12 +7,13 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { BrowserContext, Download, ElementHandle, FileChooser, Frame, JSHandle, Page } from '@playwright/test';
-import { type Build, Kept, buildIn } from './keep.ts';
+import { type Build, Kept, type Size, buildIn } from './keep.ts';
 import { called, change, changed, focus, full, nothing, page as pageText } from './print.ts';
 import { serve } from './serve.ts';
 import { type Control, type Fault, type Numbers, type Survey, numbers, survey } from './survey.ts';
 
-export interface Opening { as: string; size: [number, number]; save: string | null; still: boolean; frame: boolean }
+/** `size` is null if nobody named one: then the build says it, and if it does not, 1280 x 720. */
+export interface Opening { as: string; size: Size | null; save: string | null; still: boolean; frame: boolean }
 export interface Ask { cmd: string; words: string[]; opening?: Opening }
 export interface Answer { text: string; ok: boolean }
 
@@ -40,7 +41,7 @@ const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 export class Table {
   private readonly build: Build;
-  private opening: Opening | null = null;
+  private opening: Opening & { size: Size } | null = null;
   private kept!: Kept;
   private context: BrowserContext | null = null;
   private page!: Page;
@@ -144,7 +145,8 @@ export class Table {
 
   // ---------------------------------------------------------------- open and close
 
-  private async open(o: Opening): Promise<string> {
+  private async open(asked: Opening): Promise<string> {
+    const o = { ...asked, size: asked.size ?? this.build.size ?? [1280, 720, 1] as Size };
     const again = this.context !== null && this.opening?.as === o.as && this.opening.frame === o.frame;
     const save = o.save === null ? null : this.file(o.save);
     await this.close();
@@ -167,7 +169,7 @@ export class Table {
     const folder = this.folder = path.join(this.home, '.play', 'browser', `${o.as}${o.frame ? '-frame' : ''}`);
     if (o.frame) rmSync(folder, { recursive: true, force: true });
     mkdirSync(folder, { recursive: true });
-    const how = { viewport: { width: o.size[0], height: o.size[1] }, reducedMotion: o.still ? 'reduce' : 'no-preference', acceptDownloads: true, locale: 'en-GB' } as const;
+    const how = { viewport: { width: o.size[0], height: o.size[1] }, deviceScaleFactor: o.size[2], reducedMotion: o.still ? 'reduce' : 'no-preference', acceptDownloads: true, locale: 'en-GB' } as const;
     this.context = await chromium.launchPersistentContext(folder, how)
       .catch(() => chromium.launchPersistentContext(folder, { ...how, executablePath: '/opt/pw-browsers/chromium' }));
     if (o.frame) await this.context.addInitScript(withoutStorage);
@@ -188,7 +190,7 @@ export class Table {
     this.box = null;
     const settled = await this.settle();
     this.last = await this.survey();
-    const head = `Build ${this.build.build}, ${o.size[0]} x ${o.size[1]}. ${settled ? 'Settled.' : 'Still moving after 30 seconds.'}`;
+    const head = `Build ${this.build.build}, ${o.size[0]} x ${o.size[1]}${o.size[2] === 1 ? '' : ` at ${o.size[2]} dots a point`}. ${settled ? 'Settled.' : 'Still moving after 30 seconds.'}`;
     if (save) return `${head}\n${await this.openCopy(save)}`;
     return again ? `${head}\nThe page was closed and opened again.` : head;
   }
@@ -298,7 +300,8 @@ export class Table {
 
   private async look(): Promise<string> {
     const file = this.kept.picture();
-    await this.page.screenshot({ path: file });
+    // One dot of the picture is one point of the page, so that ./play click 400,300 meets what stands there.
+    await this.page.screenshot({ path: file, scale: 'css' });
     this.last = await this.survey();
     this.kept.share();
     return `Picture: ${file}`;
@@ -534,7 +537,7 @@ export class Table {
     try {
       here = await within(10_000, this.survey());
       this.last = here;
-      await within(10_000, this.page.screenshot({ path: path.join(this.kept.dir, `${name}.png`) })).then(() => { picture = `${name}.png`; }, () => undefined);
+      await within(10_000, this.page.screenshot({ path: path.join(this.kept.dir, `${name}.png`), scale: 'css' })).then(() => { picture = `${name}.png`; }, () => undefined);
       write(here, picture, { page: null, why: 'The page gave no answer while the report was made.' });
       const own = await within(25_000, this.ownReport(text)).catch((e: unknown) => ({ page: null, why: `The page's own report failed: ${String(e).split('\n')[0]!}` }));
       write(here, picture, own);

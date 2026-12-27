@@ -1,5 +1,5 @@
 /**
- * What is worn on a head: a felt hood drawn up, a cloth bound round it, a cloth laid over it. None of them may be taken for hair, so each has an
+ * What is worn on a head: a felt hood drawn up, a cloth bound round it, a cloth laid over it, a cloth knotted round the hair. None of them may be taken for hair, so each has an
  * edge that is folded over and stands off the brow, and its thread runs round the face and not down it.
  */
 import { fade, palette, shade } from '@holds/cloth';
@@ -8,8 +8,9 @@ import { STUFF, type Head } from './head.ts';
 import { combed, form, type P3 } from './solid.ts';
 import { woven, type Worn } from './wear.ts';
 
-export type CoverKind = 'hood' | 'bound' | 'laid';
-export interface Cover { kind: CoverKind; dyes: [string, string] }
+export type CoverKind = 'hood' | 'bound' | 'laid' | 'knotted';
+/** `before`: a knotted cloth has its knot over the brow, as at work, and not in the neck. */
+export interface Cover { kind: CoverKind; dyes: [string, string]; before?: boolean }
 
 const bell = (d: number): number => Math.exp(-d * d);
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -47,6 +48,26 @@ export function cover(h: Head, c: Cover, roll: () => number): Worn {
       worn.parts.push({ form: tube([{ p: [x, -22, z], r: 7 }, { p: [x + side * 5, 18, z - 2], r: 10 }, { p: [x + side * (3 + dx), 60, z], r: 12 }, { p: [x + side * (dx - 6), long, z + 12], r: 13 }], { cols: 18, rows: 22, stuff: STUFF.hood, layer, flat: 0.3, fold: (a, t) => 1.4 * Math.sin(a * 3 + t * 5 + ph) }), cloth: woven([c.dyes[0]], { long: 12 }) });
     };
     tail(6, 116, 9);
+    return worn;
+  }
+
+  if (c.kind === 'knotted') {
+    // One cloth over the hair, drawn tight towards its knot. The ears stay free, and so does the hair in the neck.
+    const low = (a: number): number => 5 * side * Math.sin(a) - 3 * Math.cos(a * 2) + mix(-45, 30, step(0.75, 2.4, Math.abs(a))) - 5 * step(0.9, 1.5, Math.abs(a)) * step(2.3, 1.7, Math.abs(a)), knot: [number, number] = c.before ? [side * 0.16, -52] : [side * 2.7, 26];
+    const pulled = (a: number, y: number): number => { const d = Math.hypot((a - knot[0]) * 62, y - knot[1]); return 9 + 2.6 * Math.sin(Math.atan2(y - knot[1], (a - knot[0]) * 62) * 7 + ph) * step(8, 45, d) * step(150, 70, d) + 4 * bell(d / 20) + 5 * step(1.2, 2.6, Math.abs(a)); };
+    const sheet = form(84, 44, true, STUFF.hood, 8, (i, j) => {
+      const a = ((i / 84) * 2 - 1) * Math.PI, y = mix(crown, 40, (j / 43) ** 1.1);
+      return { p: on(a, y, pulled(a, y), 1), along: [1, 0.1], u: a, v: y };
+    }, (a, y) => y < low(a));
+    worn.parts.push({ form: sheet, cloth: woven([c.dyes[0]], { long: 14, w: 1.2, gap: 1.1 }) });
+    const hem = (d: number): P3[] => Array.from({ length: 50 }, (_, i) => { const a = mix(-1.9, 1.9, i / 49), y = low(a) - d; return on(a, y, pulled(a, y) + 1.5, 1); });
+    worn.seams.push({ points: hem(1.5), w: 1.5, thread: shade(c.dyes[0], -70) }, { points: hem(7), w: 1.2, thread: c.dyes[1] });
+    // Folds that run together in the knot.
+    if (!c.before) for (const s of [-1, 1]) for (const [a0, y0, y1] of [[0.1, -88, -34], [0.32, -72, -22], [0.55, -60, -12]] as const) { const fold = Array.from({ length: 18 }, (_, i): [number, number] => { const t = i / 17; return [s * mix(a0, 1.75, t), mix(y0, y1, t ** 1.5) + 3 * Math.sin(t * 5 + ph)]; }).filter(([a, y]) => y < low(a) - 9); if (fold.length > 4) worn.seams.push({ points: fold.map(([a, y]) => on(a, y, pulled(a, y) + 1.5, 1)), w: (t) => 0.5 + 0.8 * t, thread: shade(c.dyes[0], -80) }); }
+    if (c.before) for (const w of [-2.75, -2.25, -1.75, -1.2, -0.7, -0.2]) { const fold = Array.from({ length: 16 }, (_, i): [number, number] => { const r = mix(12, 74, i / 15); return [knot[0] + (r * Math.cos(w)) / 62, knot[1] + r * Math.sin(w) + 5 * Math.sin((i / 15) * 3)]; }).filter(([a, y]) => y < low(a) - 9 && y > crown + 7); if (fold.length > 4) worn.seams.push({ points: fold.map(([a, y]) => on(a, y, pulled(a, y) + 1.5, 1)), w: (t) => 1.3 - 0.8 * t, thread: shade(c.dyes[0], -85) }); }
+    const [x, y, z] = on(knot[0], knot[1], 11, 1), end = (dx: number, dy: number, layer: number): void => { worn.parts.push({ form: tube([{ p: [x, y, z], r: 5 }, { p: [x + dx * 0.55, y + dy * 0.6, z + 9], r: 8 }, { p: [x + dx, y + dy, z + 6], r: 10.5 }], { cols: 14, rows: 14, stuff: STUFF.hood, layer, flat: 0.32, ends: [true, false] }), cloth: woven([shade(c.dyes[0], 30)], { long: 9 }) }); };
+    if (c.before) { end(-33, -20, 10); end(35, -13, 10); } else { end(side * 30, 66, 9); end(side * 47, 50, 9); }
+    worn.parts.push({ form: tube([{ p: [x - 8, y + 1, z + 3], r: 8 }, { p: [x, y, z + 5], r: 10.5 }, { p: [x + 8, y - 1, z + 3], r: 8 }], { cols: 16, rows: 12, stuff: STUFF.hood, layer: 11, ends: [true, true] }), cloth: woven([shade(c.dyes[0], 25)], { long: 7 }) });
     return worn;
   }
 
