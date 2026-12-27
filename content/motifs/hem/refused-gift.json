@@ -4,9 +4,9 @@
     {"path": "M-20 915C180 902 420 926 640 912C800 902 920 918 1020 908", "stitch": "stem", "thread": "clay", "angle": -1}
   ],
   "anchors": {
-    "person": [620, 0],
-    "put-1.cloak": [415, 872],
-    "cast-1.gives": [215, 915],
-    "cast-2.holds": [860, 912]
+    "person": [530, 0],
+    "cast-1.gives": [90, 918],
+    "put-1.horse": [465, 912],
+    "cast-2.holds": [905, 914]
   }
 }

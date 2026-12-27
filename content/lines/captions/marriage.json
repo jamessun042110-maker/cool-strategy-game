@@ -9,6 +9,6 @@
   {"key": "caption.marriage.fond", "text": "{a} TOOK THE COLD SIDE OF THE BED.", "when": {}, "slots": ["a"]},
   {"key": "caption.marriage.fond", "text": "AFTERWARDS {a} CARRIED THE BENCHES BACK.", "when": {}, "slots": ["a"]},
   {"key": "caption.marriage.sour", "text": "{a} LOOKED AT THE PRESENTS FIRST.", "when": {}, "slots": ["a"]},
-  {"key": "caption.marriage.sour", "text": "NOBODY FROM {a}'S HOUSE WASHED A BOWL.", "when": {}, "slots": ["a"]},
-  {"key": "caption.marriage.sour.you", "text": "{a} TOLD THE COOK LAST.", "when": {}, "slots": ["a"]}
+  {"key": "caption.marriage.sour", "text": "THE SHEEP FROM {a}'S HOUSE LIMPED.", "when": {}, "slots": ["a"]},
+  {"key": "caption.marriage.sour.you", "text": "{a} HAD A RIDER WAITING IN THE YARD.", "when": {}, "slots": ["a"]}
 ]
