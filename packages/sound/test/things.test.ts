@@ -1,10 +1,12 @@
 /** Arrivals, thread and the room. Whether keys sound like keys only an ear can say. That no two things are alike, and that all are short and equally loud, a test can. */
 import { describe, expect, it } from 'vitest';
-import { room } from '../src/room.ts';
+import { LOUD, type Making } from '../src/making.ts';
+import { room, type Where } from '../src/room.ts';
 import { cut, stitch, unpick } from '../src/thread.ts';
 import { arrival, hammering, made, materialOf, THING_NAMES, type Somebody, type Thing } from '../src/things.ts';
-import { peak, RATE, type Samples } from '../src/tone.ts';
+import { db, peak, RATE, type Samples } from '../src/tone.ts';
 import { hull, loudest, middle, spectrum } from './measure.ts';
+import { mix } from './mix.ts';
 
 const PEOPLE: Somebody[] = [{ seed: 1207, they: 'she', age: 34 }, { seed: 3310, they: 'he', age: 51 }, { seed: 7743, they: 'he', age: 63 }, { seed: 88, they: 'she', age: 19 }];
 
@@ -87,4 +89,20 @@ describe('the room', () => {
   });
   it('is dull: high tones go first', () => expect(middle(left, 0.15, 0.35)).toBeLessThan(middle(left, 0, 0.05)));
   it('has two sides', () => { let both = 0, l = 0, r = 0; left.forEach((x, i) => { both += x * right[i]!; l += x * x; r += right[i]! ** 2; }); expect(Math.abs(both / Math.sqrt(l * r))).toBeLessThan(0.6); });
+});
+
+/** The music lies at -31.5 LUFS. A thing may stand 8 above it at most (docs/taste/sound.md), and whatever somebody has to recognise at least 4. */
+describe('as loud as it reaches the ear, room and all', () => {
+  const who = PEOPLE[1]!, heard = (make: Making, loud: number, where: Where) => loudest(...mix([{ at: 0.1, make, gain: db(loud), pan: 0.28, where }], 3.4));
+  it.each([...THING_NAMES, null])('%s', (thing) => {
+    const l = heard({ does: 'arrival', thing, who, latch: true, key: 'k' }, LOUD.arrival, 'door');
+    expect(l).toBeLessThan(-23);
+    expect(l).toBeGreaterThan(-27.5);
+  });
+  it('the hammering, the shears, unpicking, and a stitch that is hardly there', () => {
+    const [h, c, u, s] = [heard({ does: 'hammering', key: 'k' }, LOUD.hammering, 'door'), heard({ does: 'cut', key: 'k' }, LOUD.cut, 'table'), heard({ does: 'unpick', key: 'k' }, LOUD.unpick, 'cloth'), heard({ does: 'stitch', tight: true, key: 'k' }, LOUD.stitch, 'cloth')];
+    for (const x of [h, c, u]) { expect(x).toBeLessThan(-23); expect(x).toBeGreaterThan(-28); }
+    expect(s).toBeLessThan(-29);
+    expect(s).toBeGreaterThan(-36);
+  });
 });

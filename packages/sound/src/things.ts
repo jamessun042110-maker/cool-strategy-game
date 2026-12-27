@@ -167,7 +167,7 @@ function latch(out: Samples, at: number, now: Hand): void {
   strike(out, at + between(now, 0.055, 0.075), [{ f: 128, t60: 0.1, loud: 1 }, { f: 233, t60: 0.08, loud: 0.7 }, { f: 418, t60: 0.05, loud: 0.35 }, { f: 1120, t60: 0.03, loud: 0.12 }], 0.34, 0.003);
 }
 /** In dB. Set so that every thing is equally loud to an ear (-25 LUFS in its loudest four tenths of a second), whatever its peaks are. */
-const LEVEL: Record<Thing, number> = { keys: 6, toggles: 8, staff: 3.3, knock: 0.3, boots: 7, claws: 9.5, cloak: -6, creak: 8, feet: 5, cough: 0.2, whistle: -7, stamp: 5 };
+const LEVEL: Record<Thing, number> = { keys: 6, toggles: 8, staff: 1.3, knock: -1.7, boots: 7, claws: 9.5, cloak: -6, creak: 8, feet: 5, cough: 0.2, whistle: -7, stamp: 5 };
 
 /** The thing alone, without the latch. */
 export function made(thing: Thing, who: Somebody, key: string, now: Hand = hand(`${key}/now`)): Samples {
@@ -175,11 +175,11 @@ export function made(thing: Thing, who: Somebody, key: string, now: Hand = hand(
   THINGS[thing][1]({ out, own: hand(`${who.seed}/${thing}`), now, who, key });
   return scale(lift(dull(out, 6500), 70), db(LEVEL[thing]));
 }
-/** Somebody comes in. `thing` is null for a stranger: then only the latch is heard, and a step. */
-export function arrival(thing: Thing | null, who: Somebody, key: string): Samples {
+/** Somebody comes in. `thing` is null for a stranger: then only the latch is heard, and a step. On a road there is no latch. */
+export function arrival(thing: Thing | null, who: Somebody, key: string, latched = true): Samples {
   const now = hand(`${key}/now`), body = thing ? made(thing, who, key, now) : silence(1.18), door = silence(1.18);
   const end = thing ? Math.min(0.95, lastOf(body) + between(now, 0.02, 0.06)) : 0.02;
-  latch(door, end, now);
+  if (latched) latch(door, end, now);
   if (!thing) step({ out: door, own: now, now, who, key }, end + 0.24, 0.5, 0.3);
   // Whoever has a sound of their own does not need the door to be loud as well.
   scale(dull(door, 5000), thing ? 0.6 : 1.5);

@@ -1,0 +1,220 @@
+/**
+ * From what the player sees to what can be heard. It is given one View after another, compares each with the one before it, and says
+ * who comes in, what thread and shears do, and what the moment asks of the music. It knows nothing that is not in a View, so a sound
+ * can never tell the player something that the page does not show.
+ */
+import type { Face, KnownPlace, Minute, PersonId, View } from '@holds/contracts';
+import { hand, hash, pick } from './chance.ts';
+import { LOUD, type Making, type Sounding } from './making.ts';
+import { SEATS } from './parts.ts';
+import { BEAT, type Look, type Mood } from './score.ts';
+import { THINGS, THING_NAMES, materialOf, type Thing } from './things.ts';
+import { db } from './tone.ts';
+
+/** What has to outlive the page: what everybody brings along, and when somebody's stool fell empty. */
+export interface Kept { reign: string; brings: Record<PersonId, Thing>; gone: Record<PersonId, Minute> }
+export interface Heard {
+  /** Null on the title. A new key begins a new piece. */
+  piece: { key: string; look: Look } | null;
+  mood: Mood;
+  /** `at` counts in seconds from now. Things and music have a slider each, and the strokes of a muster are music. */
+  things: Sounding[];
+  strokes: Sounding[];
+  /** The table has changed. */
+  wake: 'coming' | 'going' | null;
+  /** Whose notes return once, a year after their stool fell empty. */
+  remember: PersonId[];
+  /** Whoever comes in is heard first and seen afterwards: after so many seconds. */
+  waits: Record<PersonId, number>;
+}
+
+const YEAR = 518400;
+/** An arrival is over after so many seconds, latch and all, and the next person comes in so much later. When a crowd comes, three are heard. */
+const COMES = 1, NEXT = 0.8, CROWD = 3;
+/** Whoever would have to wait longer than this for a quiet moment comes in unheard. */
+const PATIENCE = 1.6;
+/** The same numbers as in packages/cloth/src/change.ts, so that eye and ear agree. */
+const PULL = { town: 0.9, next: 0.6, wave: 5.5, tail: 1.35 } as const;
+/** There is one door, and it is a little to the right. */
+const DOOR = 0.28;
+
+export interface Listener {
+  /** `running`: time runs, a View for each day. `clock`: seconds, for what may not sound on top of another. */
+  next(view: View | null, running: boolean, clock: number): Heard;
+  kept(): Kept;
+}
+
+export function listener(before?: unknown): Listener {
+  let { reign, brings, gone } = whole(before);
+  let last: View | null = null, cloth: View | null = null, door = 0, needle = 0, after: { from: Minute; seats: (PersonId | null)[] } | null = null;
+
+  function next(v: View | null, running: boolean, clock: number): Heard {
+    const out: Heard = { piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], waits: {} };
+    if (v === null) { last = cloth = after = null; return out; }
+    // An older copy, or another reign: nobody comes in and nothing is torn, it is simply so.
+    const was = last !== null && v.now >= last.now && v.me.id === last.me.id && v.me.seed === last.me.seed ? last : null;
+    if (was === null) cloth = after = null;
+    // Another reign has other people, even if some have the same names.
+    const tag = `${v.me.seed}/${v.look.root}`;
+    if (tag !== reign) { reign = tag; brings = {}; gone = {}; }
+    out.piece = { key: tag, look: { root: 110 + ((((v.look.root - 110) % 38) + 38) % 38), scale: v.look.scale >= 0 && v.look.scale <= 2 ? v.look.scale : 0 } };
+    deal(v);
+    const quiet = isDark(v) || v.scene.kind === 'field' || v.scene.kind === 'muster';
+    if (isDark(v) && !(was && isDark(was))) out.things.push({ at: 0.4, make: { does: 'hammering', key: `${v.me.seed}/hammering` }, gain: db(LOUD.hammering), pan: DOOR, where: 'door' });
+    if (was && !quiet) comeIn(v, was, clock, out);
+    if (was) stools(v, was, out);
+    needles(v, was, running, clock, out);
+    if (v.scene.kind === 'end') deeds(v, was, out);
+    if (v.scene.kind === 'muster') muster(v, was, out);
+    out.mood = mood(v, running);
+    last = v;
+    return out;
+  }
+
+  /** Everybody at the table brings something, and no two of them the same material. It is theirs for life. */
+  function deal(v: View): void {
+    const here = v.table.filter((f) => f !== null).map((f) => f.id), mine = (id: PersonId) => (brings[id] ? materialOf(brings[id]) : null);
+    here.forEach((id, i) => {
+      if (brings[id] && !here.slice(0, i).some((x) => mine(x) === mine(id))) return;
+      const others = here.filter((x) => x !== id).map(mine), known = Object.keys(brings).filter((x) => x !== id && !(x in gone)).map((x) => mine(x as PersonId));
+      const free = THING_NAMES.filter((t) => !others.includes(materialOf(t))), fresh = free.filter((t) => !known.includes(materialOf(t)));
+      brings[id] = pick(hand(`${reign}/brings/${id}`), fresh.length > 0 ? fresh : free);
+    });
+  }
+
+  function comeIn(v: View, was: View, clock: number, out: Heard): void {
+    const before = isDark(was) ? new Map<PersonId, Face>() : inside(was), come = [...inside(v).values()].filter((f) => !before.has(f.id));
+    if (come.length === 0) return;
+    // No door on a road, nor in the tent of whoever holds you.
+    const latch = typeof v.at === 'string' && v.captive === null && !(v.scene.kind === 'meeting' && v.scene.venue === 'road');
+    let at = Math.max(0, door - clock);
+    if (at > PATIENCE) return;
+    for (const f of come.slice(0, CROWD)) {
+      const thing = v.table.some((x) => x?.id === f.id) ? brings[f.id] ?? null : null;
+      out.things.push({ at, make: { does: 'arrival', thing, who: { seed: f.seed, they: f.they, age: f.age }, latch, key: `${f.id}/${v.now}` }, gain: db(LOUD.arrival), pan: DOOR, where: 'door' });
+      out.waits[f.id] = at + COMES;
+      at += NEXT;
+    }
+    door = clock + at + COMES - NEXT;
+    // The rest of a crowd comes in behind them.
+    for (const f of come.slice(CROWD)) out.waits[f.id] = at + COMES - NEXT;
+  }
+
+  function stools(v: View, was: View, out: Heard): void {
+    if (v.scene.kind === 'end') return;
+    const now = new Set(v.table.map((f) => f?.id)), then = new Set(was.table.map((f) => f?.id));
+    const left = was.table.filter((f) => f !== null && !now.has(f.id)).map((f) => f!.id);
+    for (const f of v.table) if (f) delete gone[f.id];
+    if (v.table.some((f) => f && !then.has(f.id))) out.wake = 'coming';
+    // A whole table that is not there any more is not a death. It is another place.
+    if (left.length > 0 && (now.size > 1 || left.length === 1)) {
+      for (const id of left) gone[id] = v.now;
+      // Whoever brings the news comes in first.
+      out.things.push(one({ does: 'cut', key: `${left[0]!}/gone` }, Math.max(0.25, ...Object.values(out.waits).map((s) => s + 0.7)), LOUD.cut, 0, 'table'));
+      out.wake = 'going';
+    }
+    for (const id of Object.keys(gone) as PersonId[]) if (v.now - gone[id]! >= YEAR) { out.remember.push(id); delete gone[id]; }
+  }
+
+  /** While somebody speaks, the needle rests. What has changed meanwhile is heard when the map lies open again. */
+  function needles(v: View, was: View | null, running: boolean, clock: number, out: Heard): void {
+    if (v.scene.kind !== 'map') return;
+    const then = cloth ?? v;
+    cloth = v;
+    const of = new Map(then.places.map((p) => [p.id, p])), wasOf = (p: KnownPlace) => of.get(p.id)?.whose.value ?? null;
+    const torn = v.places.filter((p) => wasOf(p) !== null && wasOf(p) !== p.whose.value).sort((a, b) => a.whose.asOf - b.whose.asOf || (a.id < b.id ? -1 : 1));
+    const step = torn.length < 2 ? 0 : Math.min(PULL.next, (PULL.wave - PULL.town * PULL.tail) / (torn.length - 1)), less = torn.length < 2 ? 0 : 10 * Math.log10(step / PULL.next);
+    torn.forEach((p, i) => {
+      const at = i * step, pan = panOf(p), key = `${p.id}/${p.whose.asOf}`;
+      out.things.push(one({ does: 'unpick', key }, at, LOUD.unpick + less, pan, 'cloth'));
+      // The new thread follows the old one out.
+      if (p.whose.value !== null && (torn.length < 2 || step > 0.4)) out.things.push(one({ does: 'stitch', tight: p.proven, key: `${key}/new` }, at + PULL.town * 0.75, LOUD.stitch + less, pan, 'cloth'));
+    });
+    if (torn.length > 0) { needle = clock + (torn.length - 1) * step + PULL.town * PULL.tail + 0.3; return; }
+    if (was === null || v.woken !== null || clock < needle) return;
+    const sewn = v.places.filter((p) => p.whose.value !== null && (wasOf(p) === null || of.get(p.id)!.proven !== p.proven)).slice(0, 2);
+    const hem = v.hem.length > then.hem.length ? v.hem[v.hem.length - 1]! : null;
+    let end = 0;
+    const row = (tight: boolean, from: number, apart: number, pan: number, key: string): void => {
+      for (let i = 0; i < 3; i++) out.things.push(one({ does: 'stitch', tight, key: `${key}/${i}` }, from + apart * (i + 0.06 * (hash(`${key}/${i}`) % 3)), LOUD.stitch, pan, 'cloth'));
+      end = Math.max(end, from + 3 * apart);
+    };
+    // A deed on the hem is sewn slowly, by somebody who sits with it. Places are sewn side by side.
+    if (hem && !running) row(!hem.loose, 0.3, 0.85, -0.2, `hem/${hem.at}`);
+    else sewn.forEach((p, i) => row(p.proven, i * 0.17, 0.36, panOf(p), `${p.id}/${v.now}`));
+    needle = clock + end + (running ? 2.5 : 0.3);
+  }
+
+  /** At the end each visitor does one thing to the cloth, some time after they have come in. */
+  function deeds(v: View, was: View | null, out: Heard): void {
+    if (v.scene.kind !== 'end') return;
+    const done = was?.scene.kind === 'end' ? was.scene.did.length : 0;
+    if (was === null || v.scene.did.length <= done) return;
+    const d = v.scene.did[v.scene.did.length - 1]!, from = Math.max(0, ...Object.values(out.waits)) + 1.4, key = `${d.who}/end`, p = v.places.find((x) => x.id === d.at), pan = p ? panOf(p) : 0;
+    if (d.how === 'cut') out.things.push(one({ does: 'cut', key }, from, LOUD.cut, pan, 'table'));
+    if (d.how === 'unpicked') out.things.push(one({ does: 'unpick', key }, from, LOUD.unpick, pan, 'cloth'));
+    if (d.how === 'sewed' || d.how === 'mended') for (let i = 0; i < 4; i++) out.things.push(one({ does: 'stitch', tight: true, key: `${key}/${i}` }, from + i * 0.7 + 0.05 * (hash(`${key}/${i}`) % 3), LOUD.stitch, pan, 'cloth'));
+  }
+
+  /** One stroke for each standard that came, and a silent beat for each that did not. The last beat is always a stroke. */
+  function muster(v: View, was: View | null, out: Heard): void {
+    if (v.scene.kind !== 'muster') return;
+    const { came, missing } = v.scene, before = was?.scene.kind === 'muster' ? was.scene.came.length : null;
+    const beats: boolean[] = before === null ? came.map(() => true) : came.slice(before).map(() => true), h = hand(`${v.me.seed}/muster/${v.now}`);
+    if (before === null) for (const _ of missing) beats.splice(Math.floor(h() * beats.length), 0, false);
+    beats.slice(-14).forEach((here, i, all) => { if (here) out.strokes.push(one({ does: 'drum', at: 0.04, loud: 0.62, key: `${v.now}/standard${i}` }, 0.5 + i * BEAT, -8, all.length < 2 ? 0 : -0.4 + (0.8 * i) / (all.length - 1), 'table')); });
+  }
+
+  function mood(v: View, running: boolean): Mood {
+    const seats = Array.from({ length: SEATS }, (_, i) => v.table[i]?.id ?? null), winter = v.date.season === 'winter', { scene } = v;
+    if (scene.kind === 'end') {
+      if (scene.stage === 'they-come') return { how: 'vigil', seats: whoCame(scene, seats) };
+      if (scene.stage !== 'years-after') return { how: 'still', seats: [] };
+      // Thirty years go by, and one after the other falls silent.
+      after ??= { from: v.now, seats: last?.scene.kind === 'end' ? whoCame(last.scene, seats) : seats };
+      const left = 1 - (v.now - after.from) / (30 * YEAR), all = after.seats.filter((x) => x !== null).length;
+      let stay = Math.ceil(all * left);
+      return { how: 'vigil', seats: after.seats.map((x) => (x !== null && stay-- > 0 ? x : null)) };
+    }
+    if (isDark(v) || scene.kind === 'muster') return { how: 'still', seats };
+    if (running) return { how: 'run', seats, winter };
+    if (scene.kind === 'field') return { how: 'talk', seats, here: scene.told.flatMap((t) => t.captain ?? []), winter };
+    if (scene.kind === 'meeting' && scene.venue !== 'letter') return { how: 'talk', seats, here: [...inside(v).keys()], winter };
+    return { how: 'table', seats, winter };
+  }
+  return { next, kept: () => ({ reign, brings: { ...brings }, gone: { ...gone } }) };
+}
+
+/** The base `dark`: it is night, and somebody without a name wants to be let in. */
+const isDark = (v: View): boolean => v.woken !== null && v.woken.by === null;
+const one = (make: Making, at: number, loud: number, pan: number, where: Sounding['where']): Sounding => ({ at, make, gain: db(loud), pan, where });
+/** The country is about 1100 wide. No place lies quite at the side. */
+const panOf = (p: KnownPlace): number => Math.max(-0.45, Math.min(0.45, ((p.x - 550) / 550) * 0.45));
+
+/** Everybody who can be seen in the room or at its door, but the leader. */
+function inside(v: View): Map<PersonId, Face> {
+  const all = new Map<PersonId, Face>(), known = new Map([...v.people.map((p) => p.who), ...v.table.filter((f) => f !== null), ...v.door.map((d) => d.who)].map((f) => [f.id, f]));
+  const add = (id: PersonId | null | undefined): void => { const f = id && id !== v.me.id ? known.get(id) ?? { ...v.me, id, seed: hash(id), age: 40 } : null; if (f) all.set(f.id, f); };
+  for (const d of v.door) add(d.who.id);
+  add(v.woken?.by);
+  if (v.scene.kind === 'meeting' && v.scene.venue !== 'letter') { v.scene.who.forEach(add); v.scene.behind?.forEach((b) => add(b.who)); }
+  if (v.scene.kind === 'end') for (const f of v.scene.who) if (f.id !== v.me.id) all.set(f.id, f);
+  return all;
+}
+/** Whoever comes at the end brings their part back, on their own stool if they have one. Whoever cuts something out of the cloth does not. */
+function whoCame(scene: Extract<View['scene'], { kind: 'end' }>, table: readonly (PersonId | null)[]): (PersonId | null)[] {
+  const cut = new Set(scene.did.filter((d) => d.how === 'cut').map((d) => d.who)), came = [...new Set([...scene.did.map((d) => d.who), ...scene.who.map((f) => f.id)])].filter((id) => !cut.has(id));
+  const seats = table.map((id) => (id !== null && came.includes(id) ? id : null));
+  for (const id of came) { const free = seats.indexOf(null); if (!seats.includes(id) && free >= 0) seats[free] = id; }
+  return seats;
+}
+/** What was kept may be from an older build, or no longer be there. */
+function whole(x: unknown): Kept {
+  const { reign, brings, gone } = (typeof x === 'object' && x !== null ? x : {}) as { reign?: unknown; brings?: unknown; gone?: unknown };
+  const rows = (o: unknown): [string, unknown][] => (typeof o === 'object' && o !== null ? Object.entries(o) : []);
+  return {
+    reign: typeof reign === 'string' ? reign : '',
+    brings: Object.fromEntries(rows(brings).filter(([, t]) => typeof t === 'string' && Object.hasOwn(THINGS, t))) as Kept['brings'],
+    gone: Object.fromEntries(rows(gone).filter(([, t]) => typeof t === 'number')) as Kept['gone'],
+  };
+}
