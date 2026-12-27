@@ -1,14 +1,15 @@
 [
-  {"key": "caption.moved-seat.flat", "text": "THE WHOLE BENCH HAD TO SHIFT.", "when": {}, "slots": []},
-  {"key": "caption.moved-seat.flat", "text": "{a} GOT THE PLACE AT THE TABLE LEG.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.flat.nearer", "text": "{a} CAN REACH THE SALT NOW.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.flat.further", "text": "THE DISH IS COLD WHEN IT GETS TO {a}.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.flat.yours", "text": "{b} DID IT BETWEEN THE SOUP AND THE FISH.", "when": {}, "slots": ["b"]},
-  {"key": "caption.moved-seat.fond", "text": "{a} WENT WITHOUT ASKING WHY.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.fond.further", "text": "{a} STILL SENDS THE BREAD UP THE TABLE.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.fond.nearer", "text": "{a} PUT A BONE ASIDE FOR THE LOWER END.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.sour", "text": "THE CRUMBS WERE LEFT FOR WHOEVER SITS THERE NEXT.", "when": {}, "slots": []},
-  {"key": "caption.moved-seat.sour", "text": "{a} SAT DOWN THERE BEFORE IT WAS WIPED.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.sour.nearer", "text": "{a} DOES NOT LOOK DOWN THE TABLE ANY MORE.", "when": {}, "slots": ["a"]},
-  {"key": "caption.moved-seat.sour.further", "text": "{a} TOLD PEOPLE IT WAS THE DRAUGHT.", "when": {}, "slots": ["a"]}
+  {"key":"caption.moved-seat.plain","text":"{b} GAVE {a} ANOTHER SEAT.","when":{},"slots":["b","a"]},
+  {"key":"caption.moved-seat.flat","text":"THE WHOLE BENCH HAD TO SHIFT.","when":{},"slots":[]},
+  {"key":"caption.moved-seat.flat","text":"{a} GOT THE PLACE AT THE TABLE LEG.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.flat.nearer","text":"{a} CAN REACH THE SALT NOW.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.flat.further","text":"THE DISH IS COLD WHEN IT GETS TO {a}.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.flat.yours","text":"{b} DID IT BETWEEN THE SOUP AND THE FISH.","when":{},"slots":["b"]},
+  {"key":"caption.moved-seat.fond","text":"{a} WENT WITHOUT ASKING WHY.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.fond.further","text":"{a} STILL SENDS THE BREAD UP THE TABLE.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.fond.nearer","text":"{a} PUT A BONE ASIDE FOR THE LOWER END.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.sour","text":"THE CRUMBS WERE LEFT FOR WHOEVER SITS THERE NEXT.","when":{},"slots":[]},
+  {"key":"caption.moved-seat.sour","text":"{a} SAT DOWN THERE BEFORE IT WAS WIPED.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.sour.nearer","text":"{a} DOES NOT LOOK DOWN THE TABLE ANY MORE.","when":{},"slots":["a"]},
+  {"key":"caption.moved-seat.sour.further","text":"{a} TOLD PEOPLE IT WAS THE DRAUGHT.","when":{},"slots":["a"]}
 ]

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.gate-opened.plain","text":"{a} HAD THE GATE OF {place} OPENED.","when":{},"slots":["a","place"]},
   {"key":"caption.gate-opened.flat","text":"THE HINGES WANTED GOOSE FAT.","when":{},"slots":[]},
   {"key":"caption.gate-opened.flat","text":"{place} PUT THEM IN WITH THE GOATS.","when":{},"slots":["place"]},
   {"key":"caption.gate-opened.flat.night","text":"{b} HAD TO LOOK FOR THE KEY IN THE DARK.","when":{},"slots":["b"]},

@@ -1,4 +1,5 @@
 [
+  {"key":"caption.arriving-late.plain","text":"{a} DID NOT COME WHEN PROMISED.","when":{},"slots":["a"]},
   {"key":"caption.arriving-late.flat","text":"THE BOWL WAS PUT BACK ON THE SHELF.","when":{},"slots":[]},
   {"key":"caption.arriving-late.flat","text":"A CHILD WAS SENT UP THE HILL TO LOOK.","when":{},"slots":[]},
   {"key":"caption.arriving-late.flat","text":"{b} WAITED AND THEN ATE.","when":{},"slots":["b"]},

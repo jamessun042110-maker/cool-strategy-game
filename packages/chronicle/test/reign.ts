@@ -6,6 +6,8 @@ import { anything } from '@holds/whole/robot';
 
 export const YOU: PersonId = 'p:you';
 export const withStubs = (more: More = {}): Kernel => whole(content, PARTS, { watched: true, ...more });
+/** What somebody says is wanted in words, and only Voice has them. */
+export const withVoice = (more: More = {}): Kernel => whole(content, PARTS.filter((p) => p !== 'voice'), { watched: true, ...more });
 
 export class Reign {
   s: State;

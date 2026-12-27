@@ -1,4 +1,6 @@
 [
+  {"key":"caption.building.plain.granary","text":"{place} HAS A GRANARY NOW.","when":{},"slots":["place"]},
+  {"key":"caption.building.plain.stone-wall","text":"{place} HAS A STONE WALL NOW.","when":{},"slots":["place"]},
   {"key":"caption.building.flat","text":"SOMEBODY'S HAMMER IS STILL IN THERE.","when":{},"slots":[]},
   {"key":"caption.building.flat","text":"THE PIGS OF {place} USED TO LIE THERE.","when":{},"slots":["place"]},
   {"key":"caption.building.flat","text":"IN {month} THE LADDER WENT BACK TO ITS OWNER.","when":{},"slots":["month"]},
