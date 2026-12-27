@@ -1,0 +1,11 @@
+{
+  "id": "hem.kept-word",
+  "strokes": [
+    {"path": "M20 912C240 904 470 920 690 908C800 902 900 914 985 906", "stitch": "stem", "thread": "clay", "angle": -1},
+    {"path": "M412 560C414 730 446 816 514 818C582 816 612 730 616 560L572 560C570 700 552 766 514 768C476 766 458 700 456 560Z", "stitch": "satin", "thread": "ox-red", "angle": 0},
+    {"path": "M412 560C414 730 446 816 514 818C582 816 612 730 616 560M572 560C570 700 552 766 514 768C476 766 458 700 456 560", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M486 752L544 752L544 834L486 834Z", "stitch": "satin", "thread": "saffron", "angle": 90},
+    {"path": "M486 752L544 752L544 834L486 834Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"person": [640, 0], "cast-1.gives": [215, 915], "cast-2.gives.left": [812, 915]}
+}

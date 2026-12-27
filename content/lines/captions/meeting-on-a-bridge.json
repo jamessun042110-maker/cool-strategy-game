@@ -1,0 +1,14 @@
+[
+  {"key":"caption.meeting-on-a-bridge.flat","text":"THE MEN WHO WAITED TALKED ABOUT HORSES.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"{a} TRIED THE PLANKS WITH ONE FOOT FIRST.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.flat","text":"SOMEBODY'S HOOD FELL IN AND WENT DOWNSTREAM.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat.spring","text":"THEY HAD TO SHOUT OVER THE WATER.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat.summer","text":"BOYS WERE SWIMMING THERE AND WERE SENT AWAY.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.flat.night","text":"{a}'S SIDE HAD BROUGHT THE ONLY LAMP.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.fond","text":"{a} LET {b} FINISH.","when":{},"slots":["a","b"]},
+  {"key":"caption.meeting-on-a-bridge.fond","text":"{a} LEFT THE SWORD WITH THE HORSES.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.fond.winter","text":"{a} BROUGHT SOUP FOR BOTH SIDES.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.sour","text":"A CART OF EGGS WAS KEPT WAITING FOR THEM.","when":{},"slots":[]},
+  {"key":"caption.meeting-on-a-bridge.sour","text":"{a} WAS COUNTING SPEARS THE WHOLE TIME.","when":{},"slots":["a"]},
+  {"key":"caption.meeting-on-a-bridge.sour.you","text":"{a} CAME HOME AND TALKED ABOUT THE EELS.","when":{},"slots":["a"]}
+]

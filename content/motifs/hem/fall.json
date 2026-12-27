@@ -1,0 +1,9 @@
+{
+  "id": "hem.fall",
+  "strokes": [
+    {"path":"M-50 505C80 495 230 512 395 500C425 560 400 640 432 720C446 790 430 860 470 915L-35 925Z","stitch":"satin","thread":"clay","angle":12},
+    {"path":"M-50 505C80 495 230 512 395 500C425 560 400 640 432 720C446 790 430 860 470 915","stitch":"stem","thread":"ink","angle":-1},
+    {"path":"M470 915C640 925 830 910 1040 922","stitch":"stem","thread":"oak","angle":-1}
+  ],
+  "anchors": {"person":[570,0],"crowd-1.bows":[250,508],"cast-1.lies":[735,925]}
+}
