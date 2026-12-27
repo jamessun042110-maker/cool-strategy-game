@@ -31,10 +31,11 @@ export interface Plan {
   /** So many years more once the leader is gone. */
   after?: Int;
   /** Goes on from here. The state is used up. */
-  from?: { s: State; acts: Act[] };
+  from?: Omit<Reign, 'world'>;
   each?: (m: Moment) => void;
 }
-export interface Reign { world: World; s: State; acts: Act[] }
+/** `at`: when each act was begun. */
+export interface Reign { world: World; s: State; acts: Act[]; at: Minute[] }
 
 /** One who does so much in one minute is going round in circles. */
 const TOO_MANY = 500;
@@ -43,7 +44,7 @@ const TOO_MANY = 500;
 export function campaign(k: Kernel, plan: Plan): Reign {
   const { world: { seed, setup }, who, each } = plan, author = who.make(), dice = diceOf(seed ^ 0x20b07);
   let s = plan.from?.s ?? k.begin(seed, setup), seen = 0, still = 0;
-  const acts: Act[] = [...(plan.from?.acts ?? [])];
+  const acts: Act[] = [...(plan.from?.acts ?? [])], at: Minute[] = [...(plan.from?.at ?? [])];
   const look = (v: View | null, before: Minute, played: Played | null): void => {
     each?.({ k, s, nth: played ? acts.length : 0, v, before, played, made: since(s, seen) });
     seen = s.slices.time.seq;
@@ -52,6 +53,7 @@ export function campaign(k: Kernel, plan: Plan): Reign {
     const before = s.slices.time.now, played = k.play(s, act);
     s = played.state;
     acts.push(played.act);
+    at.push(before);
     author.did?.(played.act);
     still = s.slices.time.now === before ? still + 1 : 0;
     if (still > TOO_MANY) throw new Error(`${who.id} did ${TOO_MANY} things on day ${Math.floor(before / DAY)}, and no time passed. The last was "${act.verb}".`);
@@ -68,7 +70,7 @@ export function campaign(k: Kernel, plan: Plan): Reign {
     const until = s.slices.time.now + plan.after * YEAR;
     while (s.slices.time.now < until) step(waiting(k.view(s, leaderOf(s)), until), null);
   }
-  return { world: plan.world, s, acts };
+  return { world: plan.world, s, acts, at };
 }
 /** The world after the reign goes on by itself for as long as somebody watches. */
 function waiting(v: View, until: Minute): Act {
