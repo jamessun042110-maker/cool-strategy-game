@@ -5,13 +5,13 @@
   ],
   "anchors": {
     "person": [480, 0],
-    "crowd-1.spear": [60, 895],
-    "crowd-2.spear": [190, 900],
-    "cast-1.spear": [320, 905],
-    "put-1.shield": [110, 905],
-    "put-2.shield": [240, 910],
-    "put-3.shield": [375, 915],
+    "crowd-1.spear": [82, 895],
+    "crowd-2.spear": [205, 900],
+    "cast-1.spear": [332, 905],
+    "put-1.shield": [130, 905],
+    "put-2.shield": [255, 910],
+    "put-3.shield": [387, 915],
     "crowd-3.lies": [722, 940],
-    "cast-2.runs": [872, 868]
+    "cast-2.runs": [840, 868]
   }
 }
