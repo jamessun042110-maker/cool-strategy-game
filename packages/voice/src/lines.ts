@@ -22,15 +22,23 @@ export function index(all: readonly VoiceLine[]): Lines {
   return { of: (family) => families.get(family) ?? [], one: (id) => ids.get(id) ?? null };
 }
 
-/** `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. The first word alone is no family. */
+/**
+ * `because.owed.R4`, then without the position `because.owed.R`, then `because.owed`. `sentence.F5.bad` keeps what it ends on: `sentence.F.bad`,
+ * `sentence.bad`. The first word alone is no family. Whatever has to be told somehow ends at `tell.any`.
+ */
 export function wider(family: LineKey): LineKey[] {
-  const all: LineKey[] = [];
-  for (let key = family; key.includes('.');) {
-    all.push(key);
-    key = /\.[FSERITPL][1-8]$/.test(key) ? key.slice(0, -1) : key.slice(0, key.lastIndexOf('.'));
+  const [first = '', ...rest] = family.split('.'), all: LineKey[] = [];
+  const end = /^(?:good|bad)$/.test(rest.at(-1) ?? '') ? [rest.pop() as string] : [];
+  while (rest.length > 0) {
+    all.push([first, ...rest, ...end].join('.'));
+    const last = rest.pop() as string;
+    if (/^[FSERITPL][1-8]$/.test(last)) rest.push(last.slice(0, 1));
   }
+  if (end.length > 0) all.push([first, ...end].join('.'));
+  if (ANY.test(first) && family !== first + '.any') all.push(first + '.any');
   return all;
 }
+const ANY = /^(?:tell|done|bent|say)$/;
 
 /** Whole numbers only, the same in Node and in every browser. */
 export function hash(text: string): Int {

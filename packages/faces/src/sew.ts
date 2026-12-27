@@ -19,18 +19,18 @@ export function chance(...key: (string | number)[]): () => number {
 /** The edge of an area, walked with the inside on the right. `beyond` is the point of the view on its other side, -1 at the rim of the picture. */
 export interface Edge { label: number; points: XY[]; beyond: number[]; within: number[] }
 
-/** The edges of all areas at once. `label` says what a point belongs to, 0 is nothing. */
-export function edges(s: Seen, label: Uint8Array): Edge[] {
-  const { w, h, grain } = s, wide = w + 1;
+/** The edges of all areas at once. `label` says what a point belongs to, 0 is nothing. `rows`: outside of these there is nothing. */
+export function edges(s: Seen, label: Uint8Array, [y0, y1]: readonly [number, number] = [0, s.h]): Edge[] {
+  const { w, h, grain } = s, wide = w + 1, first0 = y0 * wide * 4;
   // At a corner of the raster up to four steps begin, one for each point round it: where they lead, and the points on both sides.
-  const to = new Int32Array(wide * (h + 1) * 4).fill(-1), over = new Int32Array(to.length), under = new Int32Array(to.length), starts: number[] = [];
+  const to = new Int32Array(wide * (y1 - y0 + 1) * 4).fill(-1), over = new Int32Array(to.length), under = new Int32Array(to.length), starts: number[] = [];
   const add = (from: number, next: number, beyond: number, within: number): void => {
-    let k = from * 4;
+    let k = from * 4 - first0;
     while (to[k] !== -1) k++;
     to[k] = next; over[k] = beyond; under[k] = within;
     starts.push(k);
   };
-  for (let y = 0, m = 0; y < h; y++) for (let x = 0; x < w; x++, m++) {
+  for (let y = y0, m = y0 * w; y < y1; y++) for (let x = 0; x < w; x++, m++) {
     const l = label[m]!;
     if (l === 0) continue;
     const c = y * wide + x;
@@ -42,15 +42,15 @@ export function edges(s: Seen, label: Uint8Array): Edge[] {
   const used = new Uint8Array(to.length), found: Edge[] = [];
   for (const first of starts) {
     if (used[first]) continue;
-    const l = label[under[first]!]!, start = first >> 2, e: Edge = { label: l, points: [], beyond: [], within: [] };
+    const l = label[under[first]!]!, start = (first + first0) >> 2, e: Edge = { label: l, points: [], beyond: [], within: [] };
     for (let k = first; k >= 0;) {
       used[k] = 1;
-      const at = k >> 2, next = to[k]!;
+      const at = (k + first0) >> 2, next = to[k]!;
       e.points.push([(at % wide) / grain, Math.floor(at / wide) / grain]);
       e.beyond.push(over[k]!);
       e.within.push(under[k]!);
       k = -1;
-      if (next !== start) for (let i = next * 4; i < next * 4 + 4 && to[i] !== -1; i++) if (!used[i] && label[under[i]!] === l) { k = i; break; }
+      if (next !== start) for (let i = next * 4 - first0, e4 = i + 4; i < e4 && to[i] !== -1; i++) if (!used[i] && label[under[i]!] === l) { k = i; break; }
     }
     if (e.points.length >= 4) found.push(e);
   }
@@ -136,7 +136,7 @@ export function satin(s: Seen, l: Laying): Stitch[] {
   for (const a of new Set(l.area)) if (a > 0) lays.set(a, l.how(a));
   if (lays.size === 0) return [];
   const least = Math.min(...[...lays.values()].map((x) => x.gap)), { grain, w: sw, h: sh } = s, { area } = l;
-  const fine = Math.max(2, Math.ceil(2.6 / least)), W = Math.ceil((sw / grain) * fine), H = Math.ceil((sh / grain) * fine);
+  const fine = Math.max(2, Math.ceil(2.3 / least)), W = Math.ceil((sw / grain) * fine), H = Math.ceil((sh / grain) * fine);
   const taken = new Uint8Array(W * H), roll = chance(l.key), found: Stitch[] = [];
   const at = (x: number, y: number): number => {
     const i = Math.floor(x * grain), j = Math.floor(y * grain);
