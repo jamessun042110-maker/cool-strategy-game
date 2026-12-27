@@ -33,7 +33,7 @@ export interface HairStyle {
 const deg = 180 / Math.PI;
 
 export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
-  const cols = 84,  low = Math.max(st.nape, st.fall), rows = 56 + Math.round(Math.max(0, low - 60) / 4), phase = roll() * 6, phase2 = roll() * 6;
+  const cols = 72, low = Math.max(st.nape, st.fall), rows = 46 + Math.round(Math.max(0, low - 60) / 5), phase = roll() * 6, phase2 = roll() * 6;
   const crown = h.d.levels[0]![0], widest = h.level(-20);
   const line = (a: number): number => {
     const d = Math.abs(a) * deg, [mid, corner, temple] = st.line;
@@ -118,14 +118,18 @@ export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
   const jaw = h.level(90);
   const keep = (x: number, y: number): boolean => {
     const ax = Math.abs(x);
-    if (st.only > 0 && ax > st.only) return false;
+    // On the lip it is thickest under the nose and runs out in two ends beside the mouth.
+    if (st.lip && ax < mouth.wide + 8) {
+      const t = ax / (mouth.wide + 8), edge = h.lips(Math.max(-1, Math.min(1, x / mouth.wide))).top;
+      if (y > mix(nose.base + 4, mouth.y + 1, t ** 2.2) && y < edge + 2 + 7 * t ** 4) return true;
+    }
+    if (st.only > 0 && ax > st.only * (1.1 - 0.35 * step(mouth.y, chin.y, y))) return false;
     const l = h.level(Math.min(y, 99));
     // Down the cheek in a curve: high at the ear, low towards the mouth.
     const line = mix(mouth.y - 3, st.cheek, step(mouth.wide * 0.9, l[1] * 0.98, ax));
     const under = h.lips(Math.max(-1, Math.min(1, x / mouth.wide)));
     if (ax < mouth.wide + 3 && y > under.top - 1.6 && y < under.bottom + 3.2 + 2 * bell(x / 9)) return false;
-    if (st.lip && y > nose.base + 3 + ax * 0.12 && y < under.top + 2 && ax < mouth.wide + 9) return true;
-    if (ax < mouth.wide + 4 && y < under.bottom + 2) return st.lip && ax > mouth.wide - 1 && y > nose.base + 8;
+    if (ax < mouth.wide + 4 && y < under.bottom + 2) return st.lip && st.only === 0 && ax > mouth.wide - 1 && y > mouth.y - 4;
     return y > line + 1.6 * Math.sin(ax * 0.7 + phase);
   };
   const shell = form(cols, rows, false, STUFF.beard, 7, (i, j) => {
