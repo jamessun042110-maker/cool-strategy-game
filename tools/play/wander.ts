@@ -33,7 +33,7 @@ if (!o['in']) {
 /** Desks as people have them. */
 const DESKS: Size[] = [[1920, 1080, 1], [1536, 864, 1.25], [1280, 720, 1], [1440, 900, 2]];
 /** What leads out of the reign, or only to the leaves about the game itself. */
-const AWAY = /^(?:Report|Settings|Keys|Open a copy|New reign|Go on|End it|Save|Copy|Give)/i;
+const AWAY = /^(?:Report|Settings|Keys|Open a (?:saved )?copy|New (?:reign|game)|Go on|Continue|End it|Save|Copy|Give)/i;
 const WORDS = ['Marrec', '12', 'grain', 'Because I said so.', '0', 'It was always like that, and nobody ever asked why.'];
 
 interface Press { n: string; name: string; field: boolean }
@@ -55,10 +55,13 @@ async function walk(i: number): Promise<Walk> {
     return text;
   };
   // Every other one is in a hurry, or nobody would see the second week.
-  const hurry = i % 2 === 1 ? /^(?:Let (?:me sleep|time run)|Until )/ : /^$/;
+  const hurry = i % 2 === 1 ? /^(?:Let (?:me sleep|time (?:run|pass))|Until )/ : /^$/;
   let steps = 0, before = new Set<string>(), end = '';
   await say('open');
-  await say('click', 'New reign');
+  for (const words of [/^New (?:reign|game)/, /^Begin the first night/]) {
+    const first = presses(await say('read')).find((p) => words.test(p.name));
+    if (first) await say('click', first.n);
+  }
   while (Date.now() < until && broke.length < 3) {
     const text = await say('read'), all = presses(text).filter((p) => !AWAY.test(p.name));
     if (all.length === 0) { end = `Nothing could be pressed any more:\n${text}`; break; }

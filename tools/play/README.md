@@ -30,8 +30,8 @@ dist/play/play help
 | Parts of the page | landmarks with a name: `<section aria-label="Map">`. A section without a label is called by its heading |
 | `<html>` | `data-settled` is `true` or `false`, `data-state` the base, `data-leaf` the open leaf, `data-now` the minute of the View. Without `data-settled`, play waits until the page stands still for a quarter of a second |
 | Controls | real buttons, links and fields, each with a name that nobody else on the page has |
-| Report | a button *Report* opens one text field and *Make the report*. That gives a file and shows the same text in a field called *The report as text*. Escape closes it, and then the leaf that was open before should stand there again |
-| A kept copy | *Open a copy* opens a file field, a text field, and *Open it* |
+| Report | a button *Report a problem* (or *Report*) opens one text field and *Make the report*. That gives a file and shows the same text in a field called *The report as text*. Escape closes it, and then the leaf that was open before should stand there again |
+| A kept copy | *Open a saved copy* (or *Open a copy*) opens a file field, a text field, and *Open it* |
 
 The page's own report is one JSON object: `{ report: 1, said, build, save, state, leaf, viewHash, clicks, size, browser, error, tried }`. `error` is the text of the last error, or null. `tried` is the act that was being done when the rules failed, or null: such an act stands in no list of acts, so without it the crash cannot be brought back. Where the page has no report yet, one of `play` still holds the picture, the words on the screen and the last 200 commands.
 

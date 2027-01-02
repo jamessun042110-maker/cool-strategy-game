@@ -388,7 +388,7 @@ function atTwo(n: Night): Night {
 }
 /** The one talk there is time for before it gets light. */
 const LATE: Partial<Record<PersonId, (n: Night) => string>> = {
-  'p:ulpet': (n) => `${n.barn === false ? 'Nessit says that you never promised to pay me for my beans. ' : 'Drusk and his riders come at dawn, and you need people behind you. '}I can bring thirty of my people into the yard. But first promise me ${beds(n) === BARN || !opened(n) ? 'to pay back the beans that the farmers eat' : 'one sack of grain to sow'}.`,
+  'p:ulpet': (n) => `${n.barn === false ? 'Nessit says that you never promised to pay me for my beans. ' : 'Drusk and his riders come at dawn, and you need people behind you. '}I can bring thirty of my people into the yard. But first promise me ${!opened(n) ? 'to pay back the beans that the farmers will eat in my barn' : beds(n) === BARN ? 'to pay back the beans that the farmers eat' : 'one sack of grain to sow'}.`,
   'p:ferryman': () => "I've sold rope to Drusk, the leader of the riders, for ten years. He's a hard man, but he pays what he owes. Ask me what you want to know about him.",
   'p:harket': () => "I can bring ten of my men into the yard at dawn. Then you don't face Drusk alone. If only Ulpet's people stand there, everybody will think that she made you warden.",
 };
@@ -409,7 +409,7 @@ function late(n: Night, who: PersonId, a: Act): Night {
 }
 function atDawn(n: Night): Night {
   const first = dawn.scene.said[0]!;
-  return { ...n, step: 'dawn', lines: [...n.lines, first], view: { ...dawn, scene: { ...dawn.scene, behind: [{ of: 'p:drusk' as const, who: null, men: moment(DAWN).saw(3) }, ...behindYou(n)] }, can: dawn.can.map((f) => (n.people === 'ulpet' ? f : { ...f, to: f.to.filter((p) => p !== 'p:ulpet') })) } };
+  return { ...n, step: 'dawn', lines: [...n.lines, first], view: { ...dawn, scene: { ...dawn.scene, behind: [{ of: 'p:drusk' as const, who: null, men: moment(DAWN).saw(4) }, ...behindYou(n)] }, can: dawn.can.map((f) => (n.people === 'ulpet' ? f : { ...f, to: f.to.filter((p) => p !== 'p:ulpet') })) } };
 }
 function behindYou(n: Night) {
   const m = moment(DAWN);
@@ -429,8 +429,8 @@ function afterSleep(n: Night): View {
   ];
   return {
     ...afternoon, scene: { ...afternoon.scene, said }, names: { ...afternoon.names, 'v:boat': 'the leaking boat' },
-    // To say what something means you have to have something to say about it.
-    can: [...afternoon.can.filter((f) => f.verb !== 'name' && f.verb !== 'wait' && (f.verb !== 'tell' || n.went !== 'gate')), form('wait', HOME, 'hall', [], 0, { untils: [on(3, 6), HEARING, { that: 'comes', who: 'l:long-table', what: HOME }] })],
+    // Nothing that could be told here would be true in every night.
+    can: [...afternoon.can.filter((f) => f.verb !== 'name' && f.verb !== 'wait' && f.verb !== 'tell'), form('wait', HOME, 'hall', [], 0, { untils: [on(3, 6), HEARING, { that: 'comes', who: 'l:long-table', what: HOME }] })],
   };
 }
 const waits = (at: Minute): Form[] => [
