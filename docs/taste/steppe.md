@@ -39,7 +39,7 @@
 
 - **Cover hats and coats with your hand. Eight faces are still eight people.** That is the test for every sheet. Age, weight, nose, brow, width of the jaw, a scar, somebody who finds this funny. If the clothes do all the work, the faces are one face.
 - **Nobody is drawn as *a Mongol*.** No eyes as slits, no yellow skin, no moustache as a sign for cruelty, no sneer. Skin is what wind and sun make of it: brown, red on the cheeks, paler under the hat.
-- **Strangers are asked which of them is the villain, the fool and the hero.** If most name the same person, or people from the same people, the sheet is drawn again.
+- **Strangers are asked which of them is the villain, the fool and the hero.** If most name the same person, or people from the same people, the sheet is drawn again. A face that fails twice is not repaired a third time: a smile that was added made our clerk worse. Draw somebody else for the same work.
 - **Clothes are well made.** These are people who own good felt, good leather and now and then silk from the south, and who notice how a coat is cut. Fur is for winter and for edges. Dirt is for work. A poor herder's coat is worn, mended and clean.
 - **Rank is in the cloth, the belt, the horse and who stands up for whom.** No crown, no throne of skulls, no fur cape on a khan. The khan has the seat opposite the door.
 - **As many women as men, and they decide things.** A khan's mother and wives ran camps, herds and wars while the men were away. They are at the table and in the field, old ones too.
