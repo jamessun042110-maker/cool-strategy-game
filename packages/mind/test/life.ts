@@ -21,6 +21,7 @@ export class Living extends World {
       this.tell(whole);
     }
   }
+  looks(): Ctx<'mind'> { return this.ctx(); }
   begin(): this { this.put(this.sys.begin({ first: false, lastNight: [], rivals: 0 }, this.ctx(), [])); return this; }
   /** Everybody hears of it: first the systems, then whoever saw it. */
   tell(f: Fact): Fact {

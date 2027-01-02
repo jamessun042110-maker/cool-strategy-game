@@ -100,9 +100,11 @@ export function refused(act: Act, s: S): Goal[] {
   if (!about || isFact(about)) return [];
   return act.to.map((to) => [cardOf(to, s).want, cardOf(to, s).settlesFor].find((g) => g.what === about) ?? goal('gets', to, about));
 }
+/** What an act gives, without what only comes back: whoever lends twenty has gained nothing when they have them again. */
+export const gains = (act: Act): Goal[] => act.give.filter((g) => g.who === act.by || !act.want.some((w) => w.that === 'gets' && g.that === 'gets' && w.who === act.by && w.what === g.what && w.n === g.n));
 /** What an act brings nearer in the moment it is said or done, for whoever has to do with it. */
 export function effects(act: Act, s: S): Goal[] {
-  const out: Goal[] = [...act.give], { by, about } = act;
+  const out: Goal[] = gains(act), { by, about } = act;
   if (act.verb !== 'refuse' && act.verb !== 'ask') out.push(...act.want);
   for (const to of act.to) {
     // Whoever is asked to give way before his own people is shamed by it, and alone he is not.

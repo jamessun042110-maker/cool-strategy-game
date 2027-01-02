@@ -99,6 +99,21 @@ describe('bad news', () => {
     expect(empty).toBeGreaterThan(real / 2);
     expect(empty).toBeLessThan(real * 2);
   });
+  it('a custom explained in the same days covers nothing up', () => {
+    const custom = (w: Living): Fact => w.fact('sign', { line: 'custom.third-no.told' }, { by: null, who: [ANN], seenBy: [ANN] });
+    const signs = (first: boolean): number => {
+      const w = table(['LSI-NHDC', 'SEI-HNCD', 'ESE-NHCD'], { [ANN]: { honesty: 1 } });
+      w.s.slices.rivals.powers['w:you'] = { id: 'w:you', name: 'w:you', head: YOU, seat: 'l:ferry', council: [], heir: null, under: null, custom: '' };
+      lost(w);
+      if (first) w.tell(custom(w));
+      return w.pass(40).made.filter((x) => x.kind === 'sign').length;
+    };
+    expect(signs(false)).toBeGreaterThan(0);
+    expect(signs(true)).toBe(signs(false));
+    const w = table(['LSI-NHDC', 'SEI-HNCD']), said = w.tell(w.does('ask', [ANN], { about: 'l:ferry' }, 'asked'));
+    w.tell(custom(w));
+    expect(w.s.slices.mind.landed[ANN]!.fact).toBe(said.id);
+  });
   it('goes deeper when somebody who spoke is punished', () => {
     const w = table(['LSI-NHDC', 'SEI-HNCD', 'ESE-NHCD'], { [ANN]: { honesty: 3 } });
     lost(w);

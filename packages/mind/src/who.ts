@@ -5,6 +5,8 @@ import type {
 import { fresh, parse, placeOf, type Psyche } from './shs/rules.ts';
 
 export const DAY = 1440, MONTH = 43200, QUARTER = 90 * DAY, YEAR = 518400;
+/** What is said within four hours is said in one sitting. */
+export const SITTING = 4 * 60;
 export type S = Readonly<State>;
 
 export const clamp = (x: Int, low: Int, high: Int): Int => Math.max(low, Math.min(high, x));
@@ -195,4 +197,5 @@ export function distance(who: PersonId, other: PersonId, venue: Venue, s: S): Ve
   if (!isPrivate(venue) || near(who, other, s)) return venue;
   return (other === leaderOf(s) || who === leaderOf(s)) && turned(who === leaderOf(s) ? other : who, s) ? venue : 'hall';
 }
-
+/** What a fact is, for the dice. Its number shifts with everything else that happens, and then a choice seems to matter that did not. */
+export const marks = (f: Fact | undefined): string[] => (f ? [f.kind, f.by ?? '', f.where ?? '', String(f.at)] : []);
