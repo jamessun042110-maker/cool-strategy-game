@@ -3,7 +3,7 @@
  * sewn on. Null: nobody would ever sew that. Who stands where in each picture is told in content/motifs/hem.
  */
 import type { Act, Fact, FactId, Goal, Int, PersonId, Vow } from '@holds/contracts';
-import { base, causes, caused, DAY, headOf, holderOf, homeOf, isNight, leaderOf, powerOf, seasonOf, uniq, alive, type S } from './look.ts';
+import { base, causes, caused, DAY, headOf, holderOf, homeOf, isNight, leaderOf, polite, powerOf, seasonOf, uniq, alive, type S } from './look.ts';
 
 export interface Deed {
   shows: string;
@@ -59,7 +59,7 @@ function find(f: Fact, as: Fact['data'], s: S): Deed | null {
     // ---- giving, asking, a word
     case 'shared': return to.length > 1 || who.length > 2 ? show('sharing-out', [by, ...to], counted(grain(act))) : seen(f, s, 'gift', [by, to[0] ?? others[0]], counted(grain(act)));
     case 'answered': {
-      if (f.data.does !== 'refuses' || !act) return null;
+      if (f.data.does !== 'refuses' || !act || polite(f)) return null;
       return act.verb === 'offer' ? show('refused-gift', [act.by, by]) : act.say?.aim === 'open' ? show('left-outside', [act.by, by]) : null;
     }
     case 'vow.made': {

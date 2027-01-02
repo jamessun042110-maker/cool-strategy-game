@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Act, EndScene, Kernel, Kit, Minute, PersonId, PlaceId, Stance, State } from '@holds/contracts';
+import type { Act, EndScene, Kernel, Kit, Make, Minute, PersonId, PlaceId, Stance, State } from '@holds/contracts';
+import { stubs } from '@holds/stubs';
 import { copy } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { gesture, sewable, visitors } from '../src/end.ts';
@@ -84,17 +85,23 @@ describe('the end of a played reign', () => {
     r.do('name', { words: 'It held while somebody was there' });
     expect(r.view.hem.at(-1)!.caption).toMatchObject({ who: r.s.slices.chronicle.sewer, text: 'IT HELD WHILE SOMEBODY WAS THERE' });
     const came: PersonId[] = [], sewer = r.s.slices.chronicle.sewer;
+    const words: string[] = [];
+    let quiet = 0;
     while (scene(r).stage === 'they-come') {
       const e = scene(r);
       expect(e.who).toHaveLength(1);
       expect(e.did.at(-1)!.who).toBe(e.who[0]!.id);
       expect(e.codes).toEqual({});
-      expect(e.said, 'each says one thing over what they do').toMatchObject([{ who: e.who[0]!.id, key: `end.visit.${e.did.at(-1)!.how}` }]);
-      expect(e.said[0]!.text).not.toMatch(/[(){}]|visit/);
+      // One who would only say what somebody before them has said keeps quiet.
+      if (e.said.length === 0) quiet++;
+      else expect(e.said, 'each says one thing over what they do').toMatchObject([{ who: e.who[0]!.id, key: `end.visit.${e.did.at(-1)!.how}`, text: expect.not.stringMatching(/[(){}]|visit/) }]);
+      words.push(...e.said.map((l) => l.text));
       came.push(e.who[0]!.id);
       next(r);
     }
     expect(new Set(came).size).toBe(came.length);
+    expect(new Set(words).size).toBe(words.length);
+    expect(quiet).toBeLessThanOrEqual(2);
     expect(scene(r).stage).toBe('years-after');
     expect(r.now - death).toBeLessThan(4 * DAY);
     const many = r.view.hem.length;
@@ -112,6 +119,19 @@ describe('the end of a played reign', () => {
     expect(became!.key).toMatch(/^end\.became\.(?:open|kept|broken)$/);
     expect(Object.fromEntries(others.map((l) => [l.who, l.key]))).toEqual({ 'p:steward': 'end.again.yes', 'p:boatmaster': 'end.again.no' });
     expect(r.s.slices.chronicle.sewer === sewer || r.s.slices.chronicle.sewer === r.s.slices.chronicle.child).toBe(true);
+  }, 60_000);
+  it('lets nobody say what another visitor has just said', () => {
+    // A voice that knows ten sentences and picks by the minute. Visitors come every four hours, so all of them would pick the same one.
+    const poor: Make<'voice'> = (kit) => { const v = stubs.voice(kit); return { ...v, api: { ...v.api, text: (x, s) => (x.key.startsWith('end.visit.') ? `Sentence ${x.at % 10}.` : v.api.text(x, s)) } }; };
+    const r = new Reign(withVoice({ instead: { chronicle: make, voice: poor } }), 5, copy(dying)), said: string[] = [];
+    while (scene(r).stage !== 'years-after') {
+      const e = scene(r);
+      if (e.stage === 'they-come') said.push(e.said[0]!.text);
+      expect(scene(r).said).toEqual(e.said);
+      next(r);
+    }
+    expect(said.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(said).size).toBe(said.length);
   }, 60_000);
   it('takes the words from under a picture when somebody unpicks them, and they stay gone', () => {
     const r = new Reign(k, 5, copy(dying)), s = r.s, [first] = s.slices.chronicle.pictures, whom = first!.cast.find((p) => p !== YOU && s.slices.court.people[p]!.dead === null) ?? 'p:head-grey-stairs';

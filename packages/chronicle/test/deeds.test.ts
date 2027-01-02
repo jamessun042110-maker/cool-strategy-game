@@ -20,6 +20,14 @@ describe('which deed gets which picture', () => {
     const b = bench(), v = b.vow(act('promise', YOU, [KIT], { give: [grain(40, MARSH)] }));
     expect(deedOf(b.fact('vow.broken', { vow: v.id }, { by: YOU, who: [KIT] }), b.s)!.cast).toEqual([YOU]);
   });
+  it('sews a refused gift, but not the first no of somebody who only says it to be polite', () => {
+    const b = bench(), no = (line: string) => b.fact('answered', { does: 'refuses', asksFor: null }, { by: KIT, who: [YOU], act: act('offer', YOU, [KIT], { give: [grain(20, KIT)] }), because: [{ kind: 'custom', weight: 1, fact: null, fn: null, line }] as never });
+    const meant = no('custom.third-no.broken'), polite = no('custom.third-no.told');
+    expect(deedOf(meant, b.s)).toMatchObject({ shows: 'refused-gift', cast: [YOU, KIT] });
+    expect(deedOf(polite, b.s)).toBeNull();
+    const later = b.fact('quarrel', null, { by: YOU, who: [KIT], cause: [meant.id, polite.id] });
+    expect(behind(later, b.s)).toEqual([later.id, meant.id]);
+  });
   it('knows a town that opened its gate from a town that was taken', () => {
     const b = bench(), siege = b.fact('siege.set', null, { by: MARSH, where: 'l:cold-kitchen' }), where = 'l:cold-kitchen';
     expect(deedOf(siege, b.s)!.shows).toBe('gate-shut');

@@ -139,13 +139,25 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
     },
   };
 
-  /** One sentence over what their hands do, with the deed they came for, if there is one. It stays the same for as long as they stand there. */
+  /** One sentence over what their hands do, with the deed they came for, if there is one. It stays the same for as long as they stand there, and nobody repeats another. */
   function saying(who: PersonId, s: S): Line[] {
-    const x = feels(who, s), about = x.hurt ?? x.owes, kind = x.hurt ? 'injury' as const : 'owed' as const, did = s.slices.chronicle.end?.did?.at(-1);
-    if (did?.who !== who) return [];
-    const at = (nextOf(s) ?? s.slices.time.now) - WATCH, fact = about && s.facts[about.fact] ? about.fact : null, key = `end.visit.${did.how}`;
-    const text = kit.ask.voice.text({ at, who, key, slots: {}, fact, because: fact ? { kind, weight: 1, fact, fn: null, line: key } : null }, s);
-    return /^\(|\{/.test(text) ? [] : [{ who, text, key, fact, at }];
+    const did = s.slices.chronicle.end?.did ?? [], now = (nextOf(s) ?? s.slices.time.now) - WATCH, said = new Set<string>();
+    let line: Line | null = null;
+    for (const [i, x] of did.entries()) {
+      line = sentence(x, now - (did.length - 1 - i) * WATCH, said, s);
+      if (line) said.add(line.text);
+    }
+    return line?.who === who ? [line] : [];
+  }
+  function sentence({ who, how }: Did, at: Int, said: ReadonlySet<string>, s: S): Line | null {
+    const x = feels(who, s), about = x.hurt ?? x.owes, kind = x.hurt ? 'injury' as const : 'owed' as const, fact = about && s.facts[about.fact] ? about.fact : null, key = `end.visit.${how}`;
+    // Voice picks by the minute, among others. A minute earlier it is another line.
+    for (let back = 0; back < 9; back++) {
+      const text = kit.ask.voice.text({ at: at - back, who, key, slots: {}, fact, because: fact ? { kind, weight: 1, fact, fn: null, line: key } : null }, s);
+      if (/^\(|\{/.test(text)) return null;
+      if (!said.has(text)) return { who, text, key, fact, at };
+    }
+    return null;
   }
 }
 
