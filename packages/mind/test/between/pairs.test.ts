@@ -1,7 +1,7 @@
 /** What one of two on a job says aloud about the other: people.md, section 10. */
 import { describe, expect, it } from 'vitest';
-import type { Fact, Letter, PersonId } from '@holds/contracts';
-import { aloud, catches } from '../../src/between/pairs.ts';
+import type { Act, Fact, Letter, PersonId } from '@holds/contracts';
+import { aloud, catches, finishes } from '../../src/between/pairs.ts';
 import { relation } from '../../src/between/contact.ts';
 import { fnAt } from '../../src/shs/rules.ts';
 import { T } from '../../src/shs/table.ts';
@@ -71,5 +71,27 @@ describe('two on one job', () => {
     expect(aloud(begins(), w.s)).toBeNull();
     w.now += 31 * DAY;
     expect(aloud(begins(), w.s)).not.toBeNull();
+  });
+});
+
+describe('two who complete each other', () => {
+  const [a, b] = pairs('dual')[0]!;
+  /** Ann was told to guard the ford, and breaks down over it. */
+  const over = (w: World, hard = true): Act | null => {
+    if (hard) w.s.slices.mind.pairs[`${ANN}|${BO}`]!.hardship = 'f:0';
+    w.fact('order.given', null as never, { by: YOU, who: [ANN], act: w.act('order', [ANN], { say: say('guard', 'l:hill', { at: 'l:hill' }) }), seenBy: [YOU, ANN] });
+    return finishes(BO, w.fact('broke-down', null, { by: ANN, seenBy: [ANN, BO] }), w.s);
+  };
+  it('finish what the other had to drop, once they have been through something together', () => {
+    const w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6);
+    expect(over(w)).toMatchObject({ by: BO, verb: 'go', at: 'l:hill', say: { aim: 'guard' }, cause: ['f:1'] });
+    expect(over(two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6), false)).toBeNull();
+    expect(over(two(`${a}-${ORDER.D}`, `${a}-${ORDER.H}`, 6))).toBeNull();
+  });
+  it('and not if it was done already', () => {
+    const w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6);
+    expect(over(w)).not.toBeNull();
+    w.fact('order.done', { aim: 'guard' }, { by: ANN });
+    expect(finishes(BO, w.fact('broke-down', null, { by: ANN, seenBy: [ANN, BO] }), w.s)).toBeNull();
   });
 });

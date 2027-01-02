@@ -2,7 +2,7 @@
 import type { Act, Fact, Fn, NewFact, PersonId, Sentence } from '@holds/contracts';
 import { fnAt } from '../shs/rules.ts';
 import { temptation } from '../person/fill.ts';
-import { between, codeOf, DAY, leaderOf, letterOf, MONTH, monthsOf, placeIn, QUARTER, type S, whereIs } from '../who.ts';
+import { between, codeOf, DAY, leaderOf, letterOf, MONTH, monthsOf, pairOf, placeIn, QUARTER, type S, whereIs } from '../who.ts';
 import { relation } from './contact.ts';
 
 type Sign = NewFact<'sign'>;
@@ -48,4 +48,24 @@ export function aloud(f: Fact, s: S): Sign | null {
   if (!x || !c || !here(x.by, s) || said(x.by, x.who, what, now - (slip ? QUARTER : MONTH), s) || now - f.at > 60 * DAY) return null;
   const fn: Fn = fnAt(c.type, 1);
   return { kind: 'sign', at: now, where: whereIs(x.by, s), by: x.by, who: [x.who], act: null, data: { line: `${what}${fn}` }, charges: [], cause: [f.id], seenBy: [...new Set([leaderOf(s), x.by, ...(here(x.who, s) ? [x.who] : [])])] };
+}
+
+/** What this person was told last and has not finished, if it is not older than a season. */
+function unfinished(who: PersonId, s: S): Fact | null {
+  const list = s.about[who] ?? [];
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = s.facts[list[i]!];
+    if (!f || s.slices.time.now - f.at > QUARTER) return null;
+    if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by === who) return null;
+    if (f.kind === 'order.given' && f.who.includes(who) && f.act?.say) return f;
+  }
+  return null;
+}
+/** Somebody has broken down, has been taken or has died over a piece of work. Their other half, once the two have been through something together, finishes it unasked. */
+export function finishes(who: PersonId, f: Fact, s: S): Act | null {
+  const x = f.kind === 'broke-down' ? f.by : f.kind === 'person.died' || f.kind === 'person.taken' ? f.who[0] : null, at = whereIs(who, s);
+  if (!x || x === who || !at || s.slices.time.bodies[who]?.doing || relation(who, x, s) !== 'dual' || !pairOf(who, x, s)?.hardship) return null;
+  const order = unfinished(x, s), say = order?.act?.say;
+  if (!order || !say || order.who.includes(who) || order.act!.by === who) return null;
+  return { by: who, verb: 'go', to: [], venue: 'road', at: say.at ?? at, before: [], about: say.about, say: { ...say, left: [] }, give: [], want: [], until: null, cause: [order.id] };
 }

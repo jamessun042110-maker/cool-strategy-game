@@ -4,7 +4,7 @@ import { fnAt, fresh } from './shs/rules.ts';
 import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
-import { aloud } from './between/pairs.ts';
+import { aloud, finishes } from './between/pairs.ts';
 import { council, falls, strife } from './between/quarrels.ts';
 import { behind, beside, company, fades, present, seasonOf, spent, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
@@ -353,6 +353,8 @@ export function system(k: Kit): System<'mind'> {
       take(k, who, h, c, out);
       // What my customer begins before my eyes I take up the same day.
       if (h.at === c.s.slices.time.now && carries(who, f, c.s)) { const did = own(k, who, c.s); if (did) out.acts.push(did.does); }
+      const rest = finishes(who, f, c.s);
+      if (rest) out.acts.push(rest);
       return out;
     },
   };
