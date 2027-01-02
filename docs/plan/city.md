@@ -109,6 +109,7 @@ Each community has one card: where it comes from, how many tents, a **speaker** 
 
 Press a trade or a quarter on the picture of the camp and go there. It takes a part of the day, as every visit does. What you meet:
 
+- **You see from the picture of the camp who needs you:** for each open matter somebody stands before your door, up to five. And you see the month: in April they mend tents, in June they milk, in July they roll felt. Where nothing is waiting for you, the line under a place shows something odd and true ("A stranger works at the anvil"), so that one goes there unasked. In the first drawing everybody went only where a number stood.
 - **The place,** drawn: the smiths' row with its fires, the felt being dragged behind a horse, the widows' tents in the lee of the hill.
 - **Three to five signs,** each of which is true in the program: how much charcoal lies there, a cold forge, a new face at the anvil, a cart without wheels, a child carrying water from far away. Whoever has looked often can read the place at a glance.
 - **Two or three people who belong there,** who talk to you about what they are doing. They are named and stay the same people over the years.
@@ -118,7 +119,7 @@ Press a trade or a quarter on the picture of the camp and go there. It takes a p
 
 **Going to look is also a message.** Whoever's work you check hears distrust, unless you take them along, ask to be taught, or say why.
 
-**The count.** One page says in plain numbers what you have: tents, people, herds, horses fit to ride, bows, arrows, iron, grain, silver, riders who can be called, who runs what, and what changed since last month. Each number says who counted it and when, and whether it was counted or only told. Goods, animals and riders are numbers. What people feel never is.
+**The count.** One page says in plain numbers what you have: tents, people, herds, horses fit to ride, bows, arrows, iron, grain, silver, riders who can be called, who runs what, and what changed since last month. Each number says who counted it and when, and whether it was counted or only told. **Somebody can have counted wrong,** and the game never says so by itself. Whoever asks for a second count or walks into the stores finds out. Goods, animals and riders are numbers. What people feel never is.
 
 ## 6. What reaches you
 
@@ -253,7 +254,7 @@ It may also stay a camp. Some of your people will say that a khan who lives behi
 
 ## 13. What is tested
 
-1. A robot that says nothing for three peaceful years: the camp still stands, feeds itself, and has changed in at least five ways that can be named with a person each.
+1. A robot that says nothing for three peaceful years: the camp still stands, feeds itself, and has changed in at least five ways that can be named with a person each. *(Shown by Land on 2 January in 60 worlds of 60. In twenty silent years one camp in twenty shrinks to a third after two killing winters in a row. That stays, because it can be seen coming in autumn, and there are four things to do about it.)*
 2. Ten strangers walk through the camp for ten minutes. Eight can say what two workshops make, what one of them lacks, and who told them.
 3. For every shortage in a hundred reigns, "why?" leads through at most five links to a person, the weather or the player.
 4. War is felt: in the month after a call, at least two trades make less, and a stranger who walks through can tell.

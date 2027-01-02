@@ -115,6 +115,8 @@ If all of them were conquered in the same way, the second would be boring. So ea
 | **Fear:** you have beaten somebody, and everybody saw what happened to those who came early and to those who came late | you look as if you will win | quiet, until you lose once |
 | **War** | your captains say so | what you decide on the evening afterwards |
 
+**When a ruler gives in** he adds up reasons that he could say aloud. Against it: the land is his and was his father's, which always weighs most. He holds to the one he answers to now. You have wronged him. Those who came to you early fared no better than the others. For it: you have three times as many riders within reach, or six. His own people would rather leave him. He fears somebody you could keep away. Those who came early did well. The marriage, or what he himself most wants. **Silver and presents never count.** Rivals keeps the numbers and the page on the Suldus, with all four ways worked out.
+
 Every ruler can also simply outlive you, lose a battle against somebody else, or die and leave two sons. **A khan who watches gets half of the steppe for the asking,** and has to know it when the moment comes, because it lasts a season.
 
 **What they do without you.** They marry, raid, fall out and make leagues whether you look or not. Each has an intent for the season that can be found out, and a price for keeping still. Nobody attacks you because you are ahead. They attack because of something: a brother who was shot, a winter without grass, a grave, a promise to somebody, an empire that pays.

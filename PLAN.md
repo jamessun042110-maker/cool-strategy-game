@@ -643,7 +643,7 @@ About 28 threads can run at once in the project. We stay below that, and nobody 
 - **When the first neighbour can be won:** Rivals, Mind, Proving, Robots.
 - **Not now:** Sound (its music of string, reed, drum and drone fits the steppe as it is), Rivals 2, Mind 2, and Harbour between releases.
 
-**What must not wait.** Three questions could change the design, so they are answered first, without pictures: does the camp run for three years without a word from the player and still change in ways one can name (Land)? Does a battle of 400 riders against 600 with arrows, spare horses and a pretended flight have reasons that can be told (War)? Do sixty real lands give a map on which a newcomer sees at once what is whose (Cloth)? Each team reports yes or no to Direction on a page.
+**What did not wait.** Three questions could have changed the design, so they were answered first, and all three with yes on 2 January (verdict 78): does the camp run for three years without a word from the player and still change in ways one can name (Land)? Does a battle of 400 riders against 600 with arrows, spare horses and a pretended flight have reasons that can be told (War)? Do sixty real lands give a map on which a newcomer sees at once what is whose (Cloth)?
 
 ---
 
