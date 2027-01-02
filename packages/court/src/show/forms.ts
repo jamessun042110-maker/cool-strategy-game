@@ -81,8 +81,8 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
     if (loose.length > 0) add(form(at('appoint', stay, { about: loose })));
     for (const p of posts) if (p.who && near.includes(p.who)) add(...said(at('dismiss', [p.who], { about: [p.id] }), [], reasonsFor(p.who)));
     if (leader && !talk && base(spot) === own.seat) add(form(at('seat', mine, { about: [1, 2, 3, 4, 5, 6, 7].map((x): PostId => `j:seat-${x}`) })));
-    // From the twelfth year on a leader can hand over their own place.
-    if (leader && t >= 12 * YEAR) add(form({ ...loud('appoint', stay, { about: [postAt('warden', own.seat)] }), venue: 'hall' }));
+    // From the twelfth year on a leader can hand over their own place, at home and before everybody, not in the middle of a talk.
+    if (leader && !talk && base(spot) === own.seat && t >= 12 * YEAR) add(form({ ...loud('appoint', stay, { about: [postAt('warden', own.seat)] }), venue: 'hall' }));
   }
   return talk ? list : [...list, ...letters()];
 
