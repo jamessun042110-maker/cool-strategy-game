@@ -31,8 +31,8 @@ if (o.go !== undefined && !go) stop('--go takes no value.');
 const owners = json('OWNERS.json');
 const came = Date.now(), mine = () => path.join(shared, 'main/turns', `${number}-${process.pid}.json`);
 const ROUNDS = 20;
-/** A ticket is good for so long after its last sign of life, because a worker can vanish while holding it. Nobody waits longer than LONGEST. */
-const GOOD = 5 * 60_000, LONGEST = 30 * 60_000;
+/** A ticket is good for so long after its last sign of life, because a worker can vanish while holding it. Whoever only waits gives a sign every few seconds. Nobody waits longer than LONGEST. */
+const GOOD = 5 * 60_000, WAITING = 60_000, LONGEST = 30 * 60_000;
 /** Where the branches of those before us are kept while this waits. */
 const AHEAD = `refs/holds/ahead-${process.pid}`;
 
@@ -161,7 +161,7 @@ async function turn() {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
   let said = '', seen = '', next = null, list = '', asked = 0;
   while (Date.now() - came < LONGEST) {
-    ticket();
+    ticket(WAITING);
     const first = before();
     if (first.length > 0 && said !== first[0].who) console.log(`wait for ${said = first[0].who}`);
     const those = first.map((t) => `${t.who} ${t.head}`).join();
@@ -181,6 +181,7 @@ async function turn() {
     }
     await sleep(3000);
   }
+  ticket();
   if (trial && !trial.over) trial.end();
   if (before().length > 0) console.log('That was long enough. Main may move while this one lands.');
   return good;
@@ -220,10 +221,10 @@ function rehearse(of) {
   child.on('exit', (code) => { trial.says = code ?? 2; });
   return trial;
 }
-function ticket() {
+function ticket(good = GOOD) {
   try {
     mkdirSync(path.dirname(mine()), { recursive: true });
-    writeFileSync(mine(), JSON.stringify({ who: `[${team}] ${number}`, came, until: Date.now() + GOOD, head }));
+    writeFileSync(mine(), JSON.stringify({ who: `[${team}] ${number}`, came, until: Date.now() + good, head }));
   } catch (e) { console.log(`Nobody can see that this one lands: ${e.message}`); }
 }
 /** The tickets that came before ours and are still good. One that is being written just now cannot be read, and counts from the next look on. */

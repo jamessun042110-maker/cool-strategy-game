@@ -2,7 +2,7 @@
  * One breath of a battle, as war.md, section 8, has it. There are no dice in here. Whatever steps 1 to 5 give and take is added up first
  * and lands in step 6, so nobody goes because somebody else was counted before them.
  */
-import type { Act, Band, BandId, Because, Field, FieldPart, Goal, Int, NerveWhy, Part, Ref, Sentence } from '@holds/contracts';
+import type { Act, Band, BandId, Because, Field, FieldPart, Goal, Int, NerveWhy, Part, PersonId, Ref, Riding, Sentence } from '@holds/contracts';
 import { choose, type Choice, type Fill, stays } from './captain.ts';
 import {
   BESIDE, counts, FACES, facing, frontAt, FRONTS, type Front, goesRound, hasGone, hasReserve, inLine, isFront, isSmall, LAST_BREATH, lastMove, type Leads, nobody, NOT_YET, other, partOf,
@@ -15,7 +15,12 @@ import {
  * `shaken`: which fronts have lost nerve today. Fresh men steady nobody else. `ran`: whose place the reserve has taken. They are in no part any more.
  */
 export interface Fight { field: Field; leads: Leads; coming: { side: Side; act: Act }[]; heart: { side: Side; part: Part; by: Int }[]; gone: [Front[], Front[]]; shaken: [Front[], Front[]]; ran: Ran[] }
-export interface Asks { fill: Fill; band(id: BandId): Pick<Band, 'men' | 'mounted'> | undefined }
+export interface Asks {
+  fill: Fill;
+  band(id: BandId): Pick<Band, 'men' | 'mounted'> | undefined;
+  /** How often somebody has been there when others rode off as if beaten. */
+  tricked?(who: PersonId): Int;
+}
 export interface Lost { side: Side; part: Part; by: Int; why: NerveWhy }
 /** A captain who did something of their own accord, or who stayed when the men would have gone. */
 export interface Own { side: Side; part: Part; did: Choice['move'] | 'stay'; because: Because }
@@ -29,8 +34,8 @@ export interface Breath {
   end: { holds: Side | null; how: 'beaten' | 'night' | 'camp' } | null;
 }
 
-type Sums = [Record<Part, Int>, Record<Part, Int>];
-const zero = (): Record<Part, Int> => ({ left: 0, middle: 0, right: 0, reserve: 0 });
+export type Sums = [Record<Part, Int>, Record<Part, Int>];
+export const zero = (): Record<Part, Int> => ({ left: 0, middle: 0, right: 0, reserve: 0 });
 
 const on = (fight: Fight, side: Side): boolean => fight.coming.some((x) => x.side === side && x.act.verb === 'loose');
 
@@ -47,13 +52,19 @@ function join(fight: Fight, side: Side, part: Front): void {
     const by = (fight.shaken[side].includes(part) ? 1 : 0) + (p.memo.helpBy === null ? 0 : 1);
     if (by > 0 && many) heart.push({ side, part, by });
     p.memo.helpBy = null;
+    if (p.riding && from.riding) {
+      // Whoever comes to men who are leaving has the word for both, and whoever was told to strike strikes with them.
+      if (p.memo.moves.at(-1) === 'give' || p.told?.aim === 'draw') { p.captain = from.captain ?? p.captain; p.told = sentence('hold'); }
+      if (from.told?.aim === 'take') p.told = sentence('take');
+      pool(p.riding, from.riding);
+    }
   } else {
     // Whoever ran after the enemy finds their place taken, and stands there with the others.
     const back = p.state === 'away' ? p : null;
     if (hasGone(p)) fight.ran.push({ side, part, how: p.state === 'off' ? 'off' : 'broken', breath: p.memo.moves.length, bands: p.bands, captain: p.captain });
     f.parts[side][part] = {
       ...from, bands: [...from.bands, ...(back?.bands ?? [])], men: from.men + (back?.men ?? 0), ground: p.ground,
-      told: { ...(from.told ?? sentence('hold')), aim: p.state === 'spent' ? 'take' : 'hold', ifThen: null }, memo: { ...from.memo, gone: true },
+      told: { ...(from.told ?? sentence('hold')), aim: p.state === 'spent' || (from.riding && from.told?.aim === 'take') ? 'take' : 'hold', ifThen: null }, memo: { ...from.memo, gone: true },
     };
     fight.shaken[side] = fight.shaken[side].filter((x) => x !== part);
   }
@@ -61,8 +72,16 @@ function join(fight: Fight, side: Side, part: Front): void {
   for (const x of f.standards) if (x.part === 'reserve' && x.who === from.captain && sideOf(f, leads, x.who) === side) x.part = part;
 }
 
+/** What two parts have together. The fresher horses lead. */
+function pool(a: Riding, b: Riding): void {
+  for (const k of ['bows', 'arrows', 'lances', 'armour'] as const) a[k] += b[k];
+  a.wind = Math.max(a.wind, b.wind);
+  a.fresh = Math.max(a.fresh, b.fresh);
+  a.strung = 0;
+}
+
 /** Step 1, at the end of the breath before, so that everybody chooses with the arrivals before their eyes. */
-function arrive(fight: Fight): void {
+export function arrive(fight: Fight): void {
   const f = fight.field, t = f.breath + 1, order = ['loose', 'send-rider', 'ride'];
   const coming = [...fight.coming].sort((a, b) => order.indexOf(a.act.verb) - order.indexOf(b.act.verb));
   fight.coming = [];
@@ -71,7 +90,7 @@ function arrive(fight: Fight): void {
     if (act.verb === 'loose' && isFront(part)) join(fight, side, part);
     const p = f.parts[side][part];
     if (act.verb === 'send-rider' && (inLine(p) || p.state === 'away')) {
-      if (act.say) p.told = act.say;
+      if (act.say) p.told = toldTo(p, act.say);
       if (act.give.some((g) => g.that === 'comes')) p.memo.helpBy = t + 2;
     }
     if (act.verb === 'ride') {
@@ -85,24 +104,18 @@ function arrive(fight: Fight): void {
   }
   for (const side of SIDES) for (const part of PARTS) {
     const p = f.parts[side][part], then = p.told?.ifThen;
-    if (p.state === 'away' && p.memo.moves.slice(-3).every((m) => m === 'chase')) { p.state = 'line'; p.memo.gone = true; }
+    if (p.state === 'away' && p.memo.moves.slice(-3).every((m) => m === 'chase' || m === 'plunder')) { p.state = 'line'; p.memo.gone = true; }
     if (!inLine(p) || !then || !comesTrue(fight, side, part, then.sign)) continue;
-    follows(p);
+    const where = partOf(then.sign.who) ?? (then.sign.that === 'breaks' ? null : FACES[theirsIn(then.sign, part)]);
+    follows(p, where !== part && where && isFront(where) && !partOf(then.sign.who) ? where : null);
     // Its captain needs nobody to tell him that the time has come.
-    const where = partOf(then.sign.who);
     if (part === 'reserve' && where && isFront(where)) join(fight, side, where);
   }
 }
 
-export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
-  const f = fight.field, { leads, gone: before } = fight, t = f.breath + 1, sum: Sums = [zero(), zero()], firm: [Part | null, Part | null] = [null, null];
-  const out: Breath = { lost: [], own: [], went: [], met: [], end: null };
-  const at = (side: Side, part: Part): FieldPart => f.parts[side][part];
-  const loses = (side: Side, part: Part, by: Int, why: NerveWhy): void => { sum[side][part] -= by; out.lost.push({ side, part, by, why }); };
-  for (const { side, part, by } of fight.heart) sum[side][part] += by;
-  fight.heart = [];
-
-  // 2. Everybody who has something to say here does one thing.
+/** Step 2. Everybody who has something to say here does one thing. Gives back where each leader has stood still. */
+export function speaks(fight: Fight, acts: readonly Act[], loses: (side: Side, part: Part, by: Int, why: NerveWhy) => void): [Part | null, Part | null] {
+  const f = fight.field, { leads } = fight, t = f.breath + 1, firm: [Part | null, Part | null] = [null, null], at = (side: Side, part: Part): FieldPart => f.parts[side][part];
   for (const act of acts) {
     const side = sideOf(f, leads, act.by), standard = standardOf(f, act.by), part = partOf(act.about), here = standard?.part ?? null;
     if (side === null) continue;
@@ -128,7 +141,7 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
       case 'shout': {
         const p = here && at(side, here);
         if (!p) break;
-        if (act.say) p.told = act.say; else p.memo.warned = true;
+        if (act.say) p.told = toldTo(p, act.say); else p.memo.warned = true;
         if (act.give.some((g) => g.that === 'returns')) p.memo.backBy = NOT_YET;
         break;
       }
@@ -141,16 +154,27 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
       default:
     }
   }
-  // A reserve that somebody led in themselves is there in this very breath.
-  for (const { side, part, by } of fight.heart) sum[side][part] += by;
-  fight.heart = [];
   /** The standard goes from here. Whoever was told does not mind, and whoever was promised a return begins to count. */
   function leaves(side: Side, part: Front, who: Act['by']): void {
     const p = at(side, part), told = p.memo.warned || namesStandard(p.told, who, null);
     if (p.memo.backBy === NOT_YET) p.memo.backBy = t + 3; else if (!told) loses(side, part, 1, 'standard-went');
     p.memo.warned = false;
   }
+  return firm;
+}
 
+export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
+  const f = fight.field, { leads, gone: before } = fight, t = f.breath + 1, sum: Sums = [zero(), zero()];
+  const out: Breath = { lost: [], own: [], went: [], met: [], end: null };
+  const at = (side: Side, part: Part): FieldPart => f.parts[side][part];
+  const loses = (side: Side, part: Part, by: Int, why: NerveWhy): void => { sum[side][part] -= by; out.lost.push({ side, part, by, why }); };
+  for (const { side, part, by } of fight.heart) sum[side][part] += by;
+  fight.heart = [];
+
+  const firm = speaks(fight, acts, loses);
+  // A reserve that somebody led in themselves is there in this very breath.
+  for (const { side, part, by } of fight.heart) sum[side][part] += by;
+  fight.heart = [];
   // 3. Every part in line picks one move. All of them see the same field.
   const moves: [Partial<Record<Part, Choice>>, Partial<Record<Part, Choice>>] = [{}, {}];
   for (const side of SIDES) {
@@ -236,7 +260,7 @@ export function breath(fight: Fight, acts: readonly Act[], ask: Asks): Breath {
 
 /** How much of a side still stands. A reserve nobody has loosed counts as one part. */
 export const standing = (f: Field, side: Side): Int => PARTS.filter((part) => { const { state } = f.parts[side][part]; return (state === 'line' || (part !== 'reserve' && state === 'away')) && counts(f, side, part); }).length;
-function ending(fight: Fight): Breath['end'] {
+export function ending(fight: Fight): Breath['end'] {
   const f = fight.field, small = isSmall(f), left = SIDES.map((side) => standing(f, side)) as [Int, Int];
   // Whoever has put nearly everybody into one part has only that one to lose.
   const least = (side: Side): Int => (small ? 0 : Math.min(1, PARTS.filter((part) => counts(f, side, part)).length - 1));
@@ -272,10 +296,18 @@ function namesStandard(told: Sentence | null, who: Ref, to: Part | null): boolea
   const sign = told?.ifThen?.sign;
   return sign?.that === 'moves' && sign.who === who && (to === null || sign.what === null || partOf(sign.what) === to);
 }
-/** From now on they do what the second half of the sentence says. */
-function follows(p: FieldPart): void { if (p.told?.ifThen) p.told = { ...p.told, aim: p.told.ifThen.then, ifThen: null }; }
+/** From now on they do what the second half of the sentence says, on their own front or on `where`. */
+function follows(p: FieldPart, where: Front | null = null): void { if (p.told?.ifThen) p.told = { ...p.told, aim: p.told.ifThen.then, about: where ? `x:${where}` : p.riding ? null : p.told.about, ifThen: null }; }
+/** A sentence is said to the men of one part, so riders need no part in it. In what they are told, a part is the front they go round to. */
+export const toldTo = (p: FieldPart, say: Sentence): Sentence => (p.riding ? { ...say, about: null } : say);
+/** Which of their parts a sign means. If it names none, it is the one in front of you, and for the men behind the line the middle. */
+const theirsIn = (sign: Goal, part: Part): Front => { const x = partOf(sign.what); return x && isFront(x) ? x : isFront(part) ? FACES[part] : 'middle'; };
 /** A captain sees what happened in their own part and beside it, a breath ago. `who` is one of ours by its part, or the enemy as a whole with the part in `what`. */
 function comesTrue({ field: f, gone }: Fight, side: Side, part: Part, sign: Goal): boolean {
+  if (sign.that === 'wavers' || sign.that === 'follows') {
+    const theirs = theirsIn(sign, part), e = f.parts[other(side)][theirs];
+    return inLine(e) && (part === 'reserve' || FACES[theirs] === part || BESIDE[part].includes(FACES[theirs])) && (sign.that === 'wavers' ? e.nerve <= 2 : (e.riding?.strung ?? 0) > 0);
+  }
   if (sign.that !== 'breaks') return false;
   const sees = (p: Part): p is Front => isFront(p) && (p === part || BESIDE[part].includes(p)), ours = partOf(sign.who), theirs = partOf(sign.what);
   if (ours) return sees(ours) && gone[side].includes(ours);
