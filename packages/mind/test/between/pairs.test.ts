@@ -7,6 +7,7 @@ import { watched } from '../../src/person/fill.ts';
 import { fnAt } from '../../src/shs/rules.ts';
 import { T } from '../../src/shs/table.ts';
 import { codeOf, MONTH } from '../../src/who.ts';
+import { Living } from '../life.ts';
 import { DAY, say, World, YOU } from '../world.ts';
 
 const ANN: PersonId = 'p:ann', BO: PersonId = 'p:bo', ORDER: Record<Letter, string> = { D: 'DCNH', C: 'CDHN', N: 'NHDC', H: 'HNCD' };
@@ -85,6 +86,20 @@ describe('what readers found', () => {
       expect([sign.by, sign.who, watched(ANN, [BO], w.s)], `${a}-${x} ${b}-${y} ${months}`).toEqual([BO, [ANN], true]);
     }
     expect(n).toBeGreaterThan(20);
+  });
+  it('nobody finds the same fault twice when you hear of a thing again', () => {
+    const [a, b] = pairs('customer')[0]!, w = new Living(), CY: PersonId = 'p:cy';
+    w.now = 400 * DAY;
+    w.place('l:ferry', { holder: YOU });
+    for (const [who, code] of [[ANN, b], [BO, a], [CY, 'SEI']] as const) { w.person(who, `${code}-DCNH`); w.body(who); }
+    w.body(YOU);
+    expect(relation(BO, ANN, w.s)).toBe('customer');
+    const f = w.fact('order.given', null as never, { by: ANN, who: [CY], act: w.act('order', [CY], { by: ANN, say: say('build', 'l:ferry') }), seenBy: [ANN, CY, BO] }), faults = () => w.made.filter((x) => x.kind === 'sign' && x.data.line.startsWith('sign.fault.')).length;
+    w.news(YOU, f, ANN, 'told');
+    expect(faults()).toBe(1);
+    w.now += 31 * DAY;
+    w.news(YOU, f, CY, 'told');
+    expect(faults()).toBe(1);
   });
   it('nobody finds fault with the dead', () => {
     const [a, b] = pairs('reviser').find(([x, y]) => { const w = two(`${x}-${ORDER.D}`, `${y}-${ORDER.D}`, 1); return aloud(done(w), w.s) !== null; })!, w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.D}`, 1), f = done(w);

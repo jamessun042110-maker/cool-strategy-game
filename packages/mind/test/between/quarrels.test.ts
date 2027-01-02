@@ -138,17 +138,28 @@ describe('two in revision', () => {
     for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.war.taken[x] = { by: YOU, since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts)).toEqual([]); }
     for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.mind.inner[x] = { load: 10, state: 'broken', since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask'))).toEqual([]); }
   });
+  it('and not if the other one has asked', () => {
+    for (const w of at(8)) {
+      w.pass(20);
+      const all = [ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask')), other = all[0]!.by === ANN ? BO : ANN;
+      expect(all).toHaveLength(1);
+      w.does('ask', [YOU], { ...all[0]!, by: other, about: all[0]!.by }, 'asked');
+      expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask'))).toEqual([]);
+    }
+  });
   it('and nobody asks twice in one morning, also between two such neighbours', () => {
     let asked = 0;
     for (const a of T.types) for (const b of T.types) for (const c of T.types) {
       if (T.relation[a][b] !== 'reviser' || T.relation[a][c] !== 'revised') continue;
-      const w = table(`${a}-${ORDER.H}`, `${b}-${ORDER.N}`);
-      w.person(CY, `${c}-${ORDER.N}`);
+      for (const x of 'DCNH') for (const y of 'DCNH') {
+      const w = table(`${a}-${ORDER[x as Letter]}`, `${b}-${ORDER[y as Letter]}`);
+      w.person(CY, `${c}-${ORDER[y as Letter]}`);
       Object.assign(w.s.slices.court.seats, { 1: CY, 6: null });
       for (const other of [BO, CY]) w.s.slices.mind.pairs[`${ANN}|${other}`] = { since: w.now - 41 * MONTH, hardship: null, flipsAt: 40, parts: 0 };
       const n = strife(w.kit, ANN, w.s).acts.filter((x) => x.verb === 'ask').length;
       expect(n).toBeLessThanOrEqual(1);
       asked += n;
+      }
     }
     expect(asked).toBeGreaterThan(0);
   });
@@ -201,7 +212,7 @@ describe('what three readers found', () => {
     expect(falls(w).length).toBeGreaterThan(1);
     expect(tells(w)).toHaveLength(1);
     const other = two('terms'), g = other.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
-    other.s.slices.court.heard[YOU] = [{ fact: g.id, as: g.data, from: CY, at: other.now, how: 'told' }, ...Array.from({ length: 300 }, () => ({ fact: f.id, as: null, from: null, at: other.now, how: 'saw' as const }))];
+    other.s.slices.court.heard[YOU] = [{ fact: g.id, as: g.data, from: CY, at: other.now, how: 'told' }, ...Array.from({ length: 300 }, () => ({ fact: 'f:other' as const, as: null, from: null, at: other.now, how: 'saw' as const }))];
     other.pass(57);
     expect(tells(other)).toEqual([]);
   });
@@ -223,6 +234,14 @@ describe('what three readers found', () => {
     expect([falls(w).length, tells(w).length]).toEqual([1, 1]);
     w.pass(100);
     expect(visits(w)).toHaveLength(1);
+    for (let n = 1; n < 20; n++) {
+      const x = two('terms');
+      x.seed = n;
+      x.dues[0]!.at += (n % 7) * DAY;
+      council(x);
+      x.pass(100);
+      expect(visits(x), String(n)).toHaveLength(1);
+    }
     const quiet = two('silent');
     council(quiet);
     expect(falls(quiet).map((f) => f.seenBy)).toEqual([[ANN, BO]]);

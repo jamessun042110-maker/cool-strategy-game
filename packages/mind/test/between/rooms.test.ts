@@ -1,10 +1,12 @@
 /** What a full table does to whoever sits there: people.md, section 10. */
 import { describe, expect, it } from 'vitest';
 import type { Act, Fact, PersonId, Sentence } from '@holds/contracts';
-import { moods } from '../../src/between/rooms.ts';
+import { holdsBack, moods } from '../../src/between/rooms.ts';
 import { room } from '../../src/between/contact.ts';
 import { charge } from '../../src/person/charge.ts';
 import { decide } from '../../src/person/decide.ts';
+import { effects } from '../../src/person/goals.ts';
+import { T } from '../../src/shs/table.ts';
 import { Living } from '../life.ts';
 import { DAY, say, YOU } from '../world.ts';
 
@@ -58,6 +60,30 @@ describe('at such a table', () => {
       if (does) expect(now).toMatchObject({ does, because: [{ kind: 'habit', fact: f.id }] }); else expect(now.does).not.toBe('stalls');
     }
   });
+  it('and it is changed if they want the change themselves', () => {
+    let glad = 0;
+    for (const t of T.types) {
+      const does = [false, true].map((plan) => {
+        const w = table('DDDNN'), now = order(w);
+        w.s.slices.court.people[ANN]!.code = `${t}-DCNH`;
+        w.fact('order.given', null as never, { by: YOU, who: [ANN], act: order(w, { aim: 'guard' }), seenBy: plan ? [YOU, ...FIVE] : [YOU, ANN] });
+        w.now += 2 * DAY;
+        w.s.slices.mind.cards[ANN]!.want = effects(now, w.s)[0]!;
+        return answer(w, now).does;
+      });
+      if (does[0] !== 'as-you-would') continue;
+      glad++;
+      expect(does[1], t).toBe('as-you-would');
+    }
+    expect(glad).toBeGreaterThan(2);
+  });
+  it('nobody comes with a proposal of their own where nobody starts anything', () => {
+    const offers = (w: Living) => w.act('offer', [YOU], { by: ANN, venue: 'hall' });
+    expect(holdsBack(ANN, offers(table('NHNHD')), 2, table('NHNHD').s)).toBe(true);
+    for (const [a, month, letters] of [[offers(table('NHNHD')), 3, 'NHNHD'], [offers(table('NHNHD')), 2, 'NHCDD'], [table('NHNHD').act('tell', [YOU], { by: ANN, venue: 'hall' }), 2, 'NHNHD'], [table('NHNHD').act('offer', [BO], { by: ANN, venue: 'hall' }), 2, 'NHNHD']] as const) {
+      expect(holdsBack(ANN, a, month, table(letters).s)).toBe(false);
+    }
+  });
   it('what everybody is to do nobody does, and whoever is named does it', () => {
     const w = table('CCCHH'), both = order(w, { aim: 'guard' }, { to: [ANN, BO], before: REST });
     expect(answer(w, both).does).toBe('says-yes-does-little');
@@ -84,6 +110,10 @@ describe('at such a table', () => {
       expect(w.s.slices.mind.landed[ANN]?.fact === one.id).toBe(!twice);
       const two = warns(w);
       expect(w.s.slices.mind.landed[ANN]?.fact).toBe(two.id);
+      // After a season it has to be said twice again.
+      w.now += 100 * DAY;
+      const later = warns(w);
+      expect(w.s.slices.mind.landed[ANN]?.fact === later.id).toBe(!twice);
     }
   });
 });
