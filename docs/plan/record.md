@@ -14,21 +14,21 @@ It has a model. The oldest book in the Mongolian tongue, the *Secret History*, t
 |---|---|---|
 | **by time** | every decision in order, with filters: war, camp, people, promises, judgements, left alone | new |
 | **as pictures** | the decisions that people talk about, sewn on the cloth. Press a picture, and its page opens | the hem |
-| **by person, land or matter** | everything between you and Toghrul, everything about the winter pasture. Open promises stand on top, with their dates | *What was said* |
+| **by person, land or matter** | everything between you and Togrul, everything about the winter pasture. Open promises stand on top, with their dates | *What was said* |
 
 ## 2. One entry
 
 An entry is written in the moment in which you decide something, and then it goes on growing.
 
 > **14 April 1190. At the ford, before sunrise.**
-> **What was asked.** Jamukha's cousin Taichu came with forty riders and wanted the herder who shot Jamukha's brother.
-> **What you knew.** The brother had been stealing your herder's horses. Your captain said that Jamukha has three times as many riders as you.
+> **What was asked.** Jamuka's cousin Bolad came with forty riders and wanted the herder who shot Jamuka's brother.
+> **What you knew.** The brother had been stealing your herder's horses. Your captain said that Jamuka has three times as many riders as you.
 > **What you said.** "I will not give you the herder. I offer you nine horses for the dead man."
-> **What you left open.** You didn't say what happens if Jamukha wants more.
+> **What you left open.** You didn't say what happens if Jamuka wants more.
 > **What came of it.**
-> *The same morning:* Taichu took the nine horses and said that Jamukha would decide.
+> *The same morning:* Bolad took the nine horses and said that Jamuka would decide.
 > *Nine days later:* two families came over to you, because you had stood by a poor man.
-> *In September:* Jamukha came with 3,000 riders. His reason was this morning.
+> *In September:* Jamuka came with 3,000 riders. His reason was this morning.
 > *Two years later:* the herder saved your brother at the Khalkha.
 
 | Part | Where it comes from |
@@ -38,7 +38,7 @@ An entry is written in the moment in which you decide something, and then it goe
 | what you knew | up to three things you had been told about it, each with its teller. If one of them later proves wrong, the entry says so |
 | what you said | your own sentence, word for word |
 | what you left open, who carried it out and how they filled it | the gaps and their reasons |
-| what came of it | every fact that has this decision among its causes, up to five links away, as far as you have learned of it |
+| what came of it | every fact that follows from this decision, up to five links away, as far as you have learned of it. The chain runs through causes and through the reasons people had. It ends at a quarrel, an illness or a thing that broke, unless the entry is about that person |
 
 **What you left alone is an entry too:** "You did not answer. Mungke decided in your place."
 
@@ -81,8 +81,8 @@ Your own acts may be counted. What people feel is never a number, here either, a
 
 ## 6. For the builders
 
-- The kernel forgets facts after three years. So Chronicle writes its entries when things happen, short, with everything an entry needs inside. About 300 bytes for an entry and 80 for each thing that came of it. Thirty years with 1,500 entries stay under 1.5 MB.
-- The kernel tells with each new fact which act of the leader is nearest in its chain of causes, if it can do that cheaply. Otherwise Chronicle keeps an index of the last three years.
+- The kernel forgets facts after three years. So Chronicle writes its entries when things happen, short, with everything an entry needs inside. Measured on saved reigns: 9 to 76 entries a year, and between 0.1 and 1.2 MB in thirty years.
+- Chronicle follows causes and reasons itself and keeps an index of the last three years. Without the reasons half of what came of a decision stays invisible, because people mostly answer what you did and not what it caused.
 - An entry stores keys and slots and not finished sentences, so that better words also reach old books.
 - `View.book` is read in pages of thirty. Screens builds the three ways in, Cloth the jump from picture to page, Voice and Chronicle the sentences.
 - The shelf lies beside the saves, under a name of its own, and survives a new version of the game. A version that cannot read an old book says so and keeps it.

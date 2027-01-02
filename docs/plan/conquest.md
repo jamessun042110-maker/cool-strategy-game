@@ -12,18 +12,18 @@
 | clear borders | every stretch of ground belongs to exactly one land, and every ruler's lands have one drawn line around them | section 3 |
 | a king, later an emperor | you are khan, the Mongol word for king. Once the peoples of the steppe raise you, you are Great Khan, which is emperor | section 2 |
 | a detailed army, true to its time, and technology that develops | bands with real bows, arrows, horses and armour that your own workshops made. About forty skills that come with people, grow in workshops and can be lost | [war.md](war.md), [city.md](city.md) |
-| a place that runs by itself, with industries and communities to walk into and develop | the great camp on the Kherlen works from the first day, month after month, without an order from you. You are asked only what nobody below you can settle | [city.md](city.md) |
+| a place that runs by itself, with industries and communities to walk into and develop | your great camp works from the first day, month after month, without an order from you. You are asked only what nobody below you can settle | [city.md](city.md) |
 | a saved history of every decision | one book, kept while you play and after the reign | [record.md](record.md) |
 
 ## 2. Who you are
 
 It is spring 1190. Some days ago the Mongol clans on the Onon and the Kherlen lifted you on a white felt and swore to follow you. You are their khan. They are few and quarrelsome, every neighbour is stronger, and some of your own people swore only because nobody could agree on anybody else.
 
-**In history this was Temüjin, later called Genghis Khan.** In this game that place is yours, under a name you choose. Temüjin and his companions do not appear. The people around you, your family included, are invented and dealt new for every reign.
+**In history this was Temüjin, later called Genghis Khan.** In this game that place is yours, under a name you choose. Temüjin and his companions do not appear. The people around you, your family included, are invented and dealt new for every reign. You are not married when you begin, and the game never says he or she about you. Whom you marry, if you do, is one of the largest decisions of a reign, because a marriage is a treaty between two peoples.
 
-**The land, the peoples and the rulers of 1190 are real.** The neighbours have the rulers they had, with the age, the family, the quarrels and the wishes that are known of them: Toghrul of the Keraits, Jamukha of the Jadaran, the old khan of the Naimans, the young emperor of the Jin. Two rules keep that fair:
+**The land, the peoples and the rulers of 1190 are real.** The neighbours have the rulers they had, with the age, the family, the quarrels and the wishes that are known of them: Togrul of the Keraits, Jamuka of the Jadaran, the old khan of the Naimans, the young emperor of the Jin. Two rules keep that fair:
 
-- **Their lives are history, their characters are dealt.** Somebody who has read about Toghrul knows what he owns, whom he fears and that his son is jealous. How he takes an insult has to be found out, in every reign again. So history helps, and it never solves the game.
+- **Their lives are history, their characters are dealt.** Somebody who has read about Togrul knows what he owns, whom he fears and that his son is jealous. How he takes an insult has to be found out, in every reign again. So history helps, and it never solves the game.
 - **From the first day nothing is fixed.** What happened after 1190 is written nowhere as a plan. Events that did not depend on people (a killing winter, a drought, a river in flood) fall differently in every reign.
 
 No living person and nobody from the last three hundred years is ever a character.
@@ -43,9 +43,11 @@ Others can offer you titles as well. The Jin emperor may name you his commander 
 
 The player must be able to answer three questions by looking at the map: what is mine, what is his, and what happens if I cross that line.
 
+**One of your own lands is the first thing you want.** Avarga, the best winter ground on the Kherlen, belongs to the proudest clan that swore to you, as it did in 1190. It is striped on your map from the first day. It can be asked for, bargained for, married into, taken, or left alone, and your other chiefs watch which.
+
 **Every stretch of ground is part of one *land*.** The first map has about sixty, each with a name, a main place and edges that follow real rivers, ridges, lakes, walls and the rim of the desert. Together they cover the map without holes. Empty country (the Gobi, the deep forest) is its own kind of ground and is drawn as bare cloth.
 
-**Every ruler has one border line.** It is a thick double seam in the ruler's colour round all lands that answer to that ruler, always drawn, at every size of the map. Inside it there are three kinds of land, and no others:
+**Every ruler has one border line.** It is a thick double seam in the ruler's colour round all lands that answer to that ruler, always drawn, at every size of the map. Inside the seam the colour is strongest, and calmer towards the middle, so that one can see on which side one stands even when only a piece of the line is on the page. Inside it there are three kinds of land, and no others:
 
 | Kind | How it looks | What it means |
 |---|---|---|
@@ -60,16 +62,16 @@ How firmly a place holds is never a number. It is shown by these three kinds and
 **What a border does.**
 
 - Your own herds and riders move freely inside it. Across it, families with herds need leave, and traders need safe conduct.
-- **Riders under arms across a border are an act of war,** and the game says so before you order it: "The Tuul is Toghrul's border. If your men cross it armed, he will take it as an attack." A handful may hunt a thief across it, and then somebody has to explain it.
+- **Riders under arms across a border are an act of war,** and the game says so before you order it: "Togrul's border is the river Tuul. If your men cross it armed, he will take it as an attack." A handful may hunt a thief across it, and then somebody has to explain it.
 - A border can be agreed. Two rulers name a river, a hill and a spring before witnesses, for a term, and something is always left out that each remembers in their own favour.
 - Each stretch has somebody who answers for it. Name a captain and say how far they may act without asking. Stolen herds, a runaway, a well, a marriage and a toll are settled there, or start the next war there.
 - The Jin have a real wall and ditch with forts along it. The Kherlen has nothing but a ford and a custom.
 
-**Every land tells its state in one line** when you point at it: whose it is, who runs it, how many tents and riders, who told you and when. "Kerait land. Toghrul's brother runs it. About 900 tents, 1,100 riders, says a trader who was there in March."
+**Every land tells its state in one line** when you point at it: whose it is, who runs it, how many tents and riders, who told you and when. "Kerait land. Togrul's brother runs it. About 900 tents, 1,100 riders, says a trader who was there in March."
 
 ## 4. A year of conquest
 
-Grass decides the year. Horses are thin in spring and strong in autumn. So the year has a rhythm that everybody shares: in winter you hold the camp, train, judge and plan. In spring the animals are weak, lambs are born and raids hurt most. In summer peoples meet, marry and swear, and envoys ride. In autumn you go to war. A bold khan breaks the pattern and rides in spring or over the ice, and pays for it in horses.
+Grass decides the year. When the winter ends the horses are weak, and in September they are at their best. From May to September every hand is needed at home for lambs, milk and wool. So the year has a rhythm that everybody shares: in winter you hold the camp, train, judge and plan. In spring the animals are weak, lambs are born and raids hurt most. In summer peoples meet, marry and swear, and envoys ride. In autumn you go to war. A bold khan breaks the pattern and rides in spring or over the ice, and pays for it in horses.
 
 One war is a chain of ten decisions. Each is a sentence to somebody, as everything is, and each can be handed to somebody else.
 
@@ -85,6 +87,8 @@ One war is a chain of ten decisions. Each is a sentence to somebody, as everythi
 10. **The shares,** and the morning on which everybody who helped you stands at your tent at once.
 
 **Wars that are already decided are not played out.** When an honest captain judges that the outcome is not in doubt, you can give the fight to somebody in one sentence, and it comes back as a short report. It was done in that person's manner, with their mercy and their harshness, and they have become more important by it.
+
+**Grass is the reason for the first conquest.** Around one camp there is winter grass for so many tents and no more, and the camp is not far from that line when you begin. Whoever wants more people needs more land. Nobody has to be told it: the herders say it themselves in the first winter.
 
 ## 5. What becomes of the beaten
 
@@ -120,7 +124,7 @@ Each rule is something the program does, not advice that the game gives. Nobody 
 
 | Rule | In the game | The reverse side | Seen in | Built by |
 |---|---|---|---|---|
-| **1. People can leave.** They ask five things: am I safe, am I paid fairly, am I heard, is this khan winning, is there somewhere better? | a *following* (a captain, riders, families) asks after a battle, a sharing, a judgement and a long silence. Two noes: slow and quiet. Three, and somebody who would take them: gone by morning | forbid leaving, and the same anger comes as silence and one big revolt | Temüjin and Jamukha | Land, Mind |
+| **1. People can leave.** They ask five things: am I safe, am I paid fairly, am I heard, is this khan winning, is there somewhere better? | a *following* (a captain, riders, families) asks after a battle, a sharing, a judgement and a long silence. Two noes: slow and quiet. Three, and somebody who would take them: gone by morning | forbid leaving, and the same anger comes as silence and one big revolt | Temüjin and Jamuka | Land, Mind |
 | **2. One enemy at a time.** | every neighbour has an intent for the season and a price for keeping still. A khan whose two neighbours are both unpaid and both think him weak is attacked by both | each payment teaches the price. Lose the one battle you bought time for, and every bought peace ends | Philip, Temüjin | Rivals |
 | **3. War needs a reason, and the reason runs out.** | the aim is stored with everybody who joined for it. Once it is reached they ask about home, and a new aim has to win them again, one after the other | the stronger the case, the harder it is to stop early | Alexander, Caesar | War, Rivals |
 | **4. Nobody takes until all is won.** | you set the rule for the spoils before the fight: each keeps what he grabs, or all into one heap and then shares. With the first, bands break off at the enemy's tents. With the second the line holds. Each fair sharing moves the riders' trust from their lord to you | the great lords lose what they paid their men with, and they know it. Break your own rule once and it is remembered longer than the victory | Temüjin against the Tatars, 1202 | War, Court |

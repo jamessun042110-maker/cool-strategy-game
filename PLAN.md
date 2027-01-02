@@ -14,7 +14,7 @@
 
 **What a player would tell a friend:** I gave up nine horses and kept a poor man alive, and in the autumn three thousand riders came because of it. I lost. By the next spring the people who had beaten me were coming over to me, tent by tent, and I could name the reason for every one of them.
 
-It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just lifted you on a white felt. You are their khan, which means their king. You have a great camp with workshops, a few thousand riders if everybody comes, and neighbours who are all stronger: the Keraits in the west, your sworn brother Jamukha with the other half of your people, the Tatars, the Merkits, the Naimans, and behind the desert the empire of the Jin. Win them one after the other, by riding, by marriage, by a bargain or by fear. If the peoples of the steppe raise you to Great Khan, which is emperor, the walled countries of the south and the west lie open.
+It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just lifted you on a white felt. You are their khan, which means their king. You have a great camp with workshops, a few thousand riders if everybody comes, and neighbours who are all stronger: the Keraits in the west, your sworn brother Jamuka with the other half of your people, the Tatars, the Merkits, the Naimans, and behind the desert the empire of the Jin. Win them one after the other, by riding, by marriage, by a bargain or by fear. If the peoples of the steppe raise you to Great Khan, which is emperor, the walled countries of the south and the west lie open.
 
 **The world moves only when you do.** You can think for an hour with a rider waiting outside your tent, and it costs nothing. But seeing someone, going somewhere, or sitting down to explain an order properly takes part of a day, and three other people wanted that part of the day. The pressure is meant to come from there, and never from a ticking clock.
 
@@ -41,7 +41,7 @@ It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just
 | **Clear borders** | every land has one owner, every ruler one drawn border, and three kinds of land inside it: yours, sworn to you, held by force |
 | **A king, later an emperor** | khan, and Great Khan once the peoples of the steppe raise you |
 | **A detailed army, realistic for its time, and technology that develops** | riders with real bows, arrows, spare horses and armour from your own workshops. About forty skills that come with people, grow by use and can be lost ([war.md](docs/plan/war.md), [city.md](docs/plan/city.md)) |
-| **A town that sustains itself,** with complex industries and small communities you can walk into, support and develop, and a leader who is its public figure and decides what is above others | the great camp on the Kherlen, from the first day ([city.md](docs/plan/city.md)) |
+| **A town that sustains itself,** with complex industries and small communities you can walk into, support and develop, and a leader who is its public figure and decides what is above others | your great camp on the Kherlen, from the first day ([city.md](docs/plan/city.md)) |
 | **A saved history of the leadership** | one book ([record.md](docs/plan/record.md)) |
 | **To know what you run before you start,** and words one understands | the page *Your people* before the first decision ([opening.md](docs/plan/opening.md)), and the rule for every word ([PLAIN.md](docs/PLAIN.md)) |
 | **To decide as a leader, and not as a player who repeats a routine** (the first request) | The same order works with one person and fails with the next, so you have to know your people, and knowing them has to be what wins. Robots with fixed habits play thousands of campaigns, and a robot that pays attention to its people must beat the best of them in at least 65 worlds of 100 (section 8) |
@@ -59,8 +59,8 @@ It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just
 Each can be changed later at a cost. None has to be answered now.
 
 1. **You take the place that Temüjin had, under your own name.** He and his companions do not appear. Anybody who wants to can call themselves Temüjin.
-2. **Real rulers, dealt characters.** Toghrul, Jamukha and the others have the lives history gives them, and a new character in every reign. So reading about them helps, and it never solves the game.
-3. **The camp stays at one place.** The khans of the Mongols had workshops and winter quarters at Avarga on the Kherlen. In the game they stand there all year, while the herds move. So there is a town from the first day, and it can grow into a walled capital, or remain a camp if you want it so.
+2. **Real rulers, dealt characters.** Togrul, Jamuka and the others have the lives history gives them, and a new character in every reign. So reading about them helps, and it never solves the game.
+3. **The camp stays at one place.** Genghis Khan had workshops in his winter camp, and they have been dug up. In the game they stand in your camp at Blue Lake all year, while the herds move. So there is a town from the first day, and it can grow into a walled capital, or remain a camp if you want it so.
 4. **No code is visible while you play.** At the end of a reign every code is shown.
 5. **There is no score and no victory screen.** At the end you see what became of what you wanted, who would follow you again, and how you led.
 6. **There is one running save.** You live with what you decided. You can open an old copy, and the cloth shows the seam.
@@ -120,7 +120,7 @@ The player never picks a gear. The clock drops into watches on the first day, wh
 
 Under the map runs a **strip** of the days ahead with known dates pegged to it, and every peg names whoever told you. Some people are bad with time, and you will learn who.
 
-A year takes a little over an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it in stage 2. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty-five hours, or about thirty-five if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
+A year takes a little over an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it as soon as the first year of the new game plays through. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty-five hours, or about thirty-five if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
 
 *Detail: [time-and-trouble.md](docs/plan/time-and-trouble.md).*
 
@@ -299,7 +299,7 @@ There is no score. There are two questions, never added together: what became of
 
 There is no tutorial. **One page comes before the first decision:** what you are, how many people are yours and what they live from, who decides what, what has happened and how you came to be khan, who is stronger than you and where, and what you can do. It stays within reach for the whole reign as *Your people*. Every later page says in plain words what is going on and what you can do ([PLAIN.md](docs/PLAIN.md)).
 
-Then you are woken at ten in the night, and there are two parts of a night until dawn. Yesterday one of your herders shot a horse thief, and the dead man was the brother of Jamukha, who has three times your riders. Three things need you, and you can be at one of them. At dawn a captain of Jamukha's comes across the ford, and who stands behind you is what the night produced. The next morning you hand out the offices, in the first week you walk through your camp, and before the summer is over you can have won your first neighbour, or lost one of your own clans. *Words, people and the first year: [opening.md](docs/plan/opening.md).*
+Then you are woken at ten in the night, and there are two parts of a night until dawn. Yesterday one of your herders shot a horse thief, and the dead man was the brother of Jamuka, who has more riders than you. Three things need you, and you can be at one of them. At dawn a captain of Jamuka's comes across the ford, and who stands behind you is what the night produced. The next morning you hand out the offices, in the first week you walk through your camp, and before the summer is over you can have won your first neighbour, or lost one of your own clans. *Words, people and the first year: [opening.md](docs/plan/opening.md).*
 
 **Test:** of ten newcomers, eight can say afterwards what uses up time and what happens to things they do not go to, and who is their strongest neighbour and why he is angry. After the first year, six can say why one people follows them.
 
@@ -312,7 +312,7 @@ Then you are woken at ten in the night, and there are two parts of a night until
 | The first season | the count, herds and grass; your table; a stronger khan's request; a first supper; something you begin yourself; a land changes its ruler, and somebody who was there says why |
 | The first year | the call; the first war or the first refusal to fight; the shares; the beaten; the reckoning in White Month |
 | Years 2 to 5 | a second people and somebody to lead it; a ruler with a council; new skills; people who wear out |
-| Later | waves, leagues, the army in thousands, the great assembly, walls and engines, heirs, two more maps |
+| Later | waves, leagues, the army in thousands, the great assembly, walls and stone throwers, heirs, two more maps |
 
 ## 2.13 What it looks, sounds and reads like
 
@@ -407,13 +407,13 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `packages/robots`, `apps/league` | Robots | contracts, whole, and robots for the league |
 | `apps/game` | Screens (`src/plain`, the plain page: Keel) | contracts, voice, cloth, faces, sound. Its workers alone import whole. Never `State` |
 | `apps/lab`, `e2e`, `tools/play` | Proving (Keel writes `e2e/skeleton.spec.ts`) | contracts, whole, faces, cloth, apps/game |
-| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. In stage 1 `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's | contracts, whole and the Lab, and robots for the rules |
+| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's, because nobody tests their own work | contracts, whole and the Lab, and robots for the rules |
 | `content/lines/**` | Voice (`world/**`, with the names of the months: World. `captions/**`: Chronicle) | |
 | `content/world/**` (peoples, customs, place names, and *loose stones*: rare events set loose by conditions, run by Tempo once a month) | World | |
 | `content/affairs/**`, with `first-night/**` | Tempo | |
 | `content/posts/**` | Mind | |
 | `content/motifs/**`, `content/heads/**` | Cloth (`hem/**`, the compositions: Chronicle), Faces | |
-| `tuning/<team>.json` | that team, from stage 3 Balance alone | |
+| `tuning/<team>.json` | that team, and Balance alone once Direction says so | |
 | `tools/**` except `tools/play`, root files, lockfile, `OWNERS.json` | Harbour | |
 | `PLAN.md`, `docs/PLAIN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
 | `docs/taste/**`, with `things.md` and `banned.json` | Taste (`notes/**`: anybody) | |
@@ -576,7 +576,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **Needs:** `View`. **First:** the arrival sound of each person at the table, thread through cloth, one piece of music that thins out as people leave.
 **Done when** Taste passes it, and the game is complete with sound off.
 
-### 19. Robots (one worker, joined by Balance in stage 3)
+### 19. Robots (one worker, later joined by Balance)
 **For:** finding the recipe before a player does.
 **Needs:** `whole`. **First:** the monkey, the fixed players, twin runs, `accept/rules/`, the nightly table of section 8. Later the breeder and the chatbot.
 **Done when** the table of section 8 is produced every night and each number has an owner.
@@ -593,7 +593,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 |---|---|---|
 | **0.1.5** | play the last of the old river town, in plain words | it is published. Nothing of the new game is in it |
 | **0.1.6 Khan** | read who they are and what they rule, see the real map with every border, live through the first night as khan, give out the offices, walk through the camp and its workshops, win the first neighbour, and read back every decision | eight of ten strangers pass the tests of [opening.md](docs/plan/opening.md), section 5, points 1 to 3, and the three border questions of [conquest.md](docs/plan/conquest.md), section 10 |
-| **0.1.7 The first year** | fight the war with Jamukha with bands that are equipped from their own workshops, divide the shares, decide about the beaten, hold the great hunt, answer for their promises in White Month, and see new skills grow | one whole year plays from start to finish without a stand-in, and the camp passes [city.md](docs/plan/city.md), section 13 |
+| **0.1.7 The first year** | fight the war with Jamuka with bands that are equipped from their own workshops, divide the shares, decide about the beaten, hold the great hunt, answer for their promises in White Month, and see new skills grow | one whole year plays from start to finish without a stand-in, and the camp passes [city.md](docs/plan/city.md), section 13 |
 | **0.1.8 The steppe** | conquer all of the first map, be raised to Great Khan, take a fort of the Jin, die, and see thirty years after | a full reign plays to the end. The nightly targets of section 8 hold. Then the ten strangers of section 9 |
 | **0.2 The south** | take walled towns with their quarters and trades, and a capital | as 0.1.8, with the second map |
 | **0.3 The west** | go as far as Samarkand | as 0.1.8, with the third |
@@ -610,7 +610,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 | 4 | *Your people*, the name, the first night about one shot, the offices on the next morning | World and Voice (words), Tempo (rules), Screens (pages), Court (people) | 1, and the frame of the old first night, which stays |
 | 5 | The camp: the month for six trades and five communities, walking in, the count, twelve matters | Land (rules in `packages/city`), Tempo (matters), Voice and World (words), Screens, Cloth and Faces (pictures) | 2 |
 | 6 | The book, first version | Chronicle, Screens | 2 |
-| 7 | The first neighbour can be won in four ways: letter, marriage, night ride, battle. The border moves. What becomes of them | War, Land, Rivals, Court | 1, 2 |
+| 7 | The first neighbour, the Suldus, can be won in four ways: letter, marriage, night ride, battle. Jamuka decides for himself whether he comes, and can be held off in at least three ways. The border moves. What becomes of them | War, Land, Rivals, Court | 1, 2 |
 | 8 | The page of skills, to read | War (list), City, Screens | 5 |
 | 9 | Strangers read and play it, and what they do not understand is written again | Proving, Taste | all |
 
@@ -619,7 +619,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 | Stands as it is | Stands and gets new content or numbers | Goes |
 |---|---|---|
 | the kernel, acts and facts, replay, saves, the gate, landing and releases | **Land:** ties, doors, waves and the monthly round stay. Herds, grass and winter in place of fields and the harvest. Real lands in place of made ones | the region maker and its list of seeds |
-| **Mind:** SHS, reading, deciding, filling gaps, load, silence | **War:** breaths, captains, nerve, the call, ransom and the hour after stay. New: equipment, shooting, drawing on, spare horses, spoils, the beaten, later engines | the river country with its 338 names, five peoples and invented months |
+| **Mind:** SHS, reading, deciding, filling gaps, load, silence | **War:** breaths, captains, nerve, the call, ransom and the hour after stay. New: equipment, shooting, drawing on, spare horses, spoils, the beaten, later stone throwers | the river country with its 338 names, five peoples and invented months |
 | **Court:** news, posts, hiring, vows, kin | **Tempo:** affairs, door, knots, undertakings and the frame of the first night stay. New: the gate of matters from the camp, demands of 1190 | the warden, the two families, Oxwait |
 | **Rivals:** beliefs, councils, plans, leagues, succession | **Screens:** the page with a choice, the sentence, the meeting, the field. New: the map with borders, the camp, the visit, the count, the book | all lines in the old, clever manner |
 | **Cloth's** stitcher and **Faces'** people, hands, glances, ageing | **Cloth and Faces:** new map, new dress, riders, workshops | the boats, mills and harbours among the motifs |
