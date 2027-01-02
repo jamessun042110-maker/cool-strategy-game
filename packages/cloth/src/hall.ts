@@ -53,7 +53,10 @@ export function drawDoor(canvas: HTMLCanvasElement, { w, h }: Room, how: { open:
   }
   stitches.push(
     // The leaf has swung into the room, on the side away from the table, and one sees it nearly from its edge.
-    ...(how.open ? [0, 1, 2].flatMap((i) => { const a = r + (11 + i * 7) * k, b = a + 6.4 * k, low = (x: number): number => foot + (x - r) * 0.16, high = (x: number): number => top + 12 * k + (x - r) * 0.34; return rows([[a, high(a)], [b, high(b)], [b, low(b)], [a, low(a)]], 90, wood([34, 27, 38][i]!), `leaf ${i}`, 'rows', 1, 1.1 * k); }) : []),
+    ...(how.open ? (() => {
+      const low = (x: number): number => foot + (x - r) * 0.16, high = (x: number): number => top + 12 * k + (x - r) * 0.1, from = r + 10.5 * k, to = r + 24 * k, across = (y: number): Stitch[] => rows([[from, y - 6 * k], [to, y - 5 * k], [to, y + 8 * k], [from, y + 7 * k]], 4, wood(66), `leaf ${y}`, 'rows', 1, 1.1 * k);
+      return [...[0, 1].flatMap((i) => { const a = from + i * 6.9 * k, b = a + 6.2 * k; return rows([[a, high(a)], [b, high(b)], [b, low(b)], [a, low(a)]], 90, wood([46, 38][i]!), `leaf ${i}`, 'rows', 1, 1.1 * k); }), ...across(top + 58 * k), ...across(foot - 62 * k)];
+    })() : []),
     ...rows(quad(l - 10 * k, top + 10 * k, l, foot + 2 * k), 90, wood(52), 'post', 'rows', 1, 1.1 * k), ...rows(quad(r, top + 10 * k, r + 10 * k, foot + 2 * k), 90, wood(52), 'post b', 'rows', 1, 1.1 * k),
     ...rows(quad(l - 19 * k, top, r + 19 * k, top + 12 * k), 0, wood(64), 'lintel', 'rows', 1, 1.1 * k), ...stem([[l - 16 * k, foot + 3 * k], [r + 16 * k, foot + 3 * k]], 3.4 * k, wood(58), 'sill'),
   );
@@ -83,14 +86,14 @@ const FACING: Readonly<Record<string, string>> = { short: 'front', long: 'front-
 export function drawGuest(canvas: HTMLCanvasElement, way: Doorway, how: { key: string; looks?: Looks; light?: 'left' | 'right' }): void {
   const night = shade(palette.soot, 4), rim = how.looks ? palette.ink : palette.grey, side = how.light === 'right' ? 1 : -1, k = way.w / 70;
   const dark = { head: 'hood', dress: 'cloak', 'cloth-a': night, 'cloth-b': night, skin: fade(palette.clay, palette.soot, 70), hair: night, ink: rim, bone: night, clay: night } as Looks;
-  const looks = how.looks ?? dark, all = figure('stands', [way.x, way.y], Math.min(way.h * 0.84, way.w * 2.3), { dress: 'cloak', ...looks, head: FACING[looks.head] ?? looks.head }, how.key, { yarn: 0.8 * k, mirrored: side < 0 });
+  const looks = how.looks ?? dark, all = figure('faces', [way.x, way.y], Math.min(way.h * 0.84, way.w * 2.2), { dress: 'cloak', ...looks, head: FACING[looks.head] ?? looks.head }, how.key, { yarn: 0.8 * k, mirrored: side < 0 });
   const g = canvas.getContext('2d')!, step = 2 * k, first = new Map<number, number>();
   // How far the shape reaches towards the light, from the crown to the feet. Along that edge runs a thread of candle light, and it breaks where the edge springs back.
   for (const s of all) for (const t of [0, 0.5, 1]) { const x = side * (s.x1 + (s.x2 - s.x1) * t), n = Math.round((s.y1 + (s.y2 - s.y1) * t) / step); if (x > (first.get(n) ?? -Infinity)) first.set(n, x); }
   const lit: Point[][] = [[]], down = [...first.keys()].sort((x, y) => x - y);
   for (const n of down) {
     const x = side * (first.get(n)! - 0.6 * k), last = lit[lit.length - 1]!, from = last[last.length - 1];
-    if (from && Math.abs(from[0] - x) > 5 * k) lit.push([]);
+    if (from && Math.abs(from[0] - x) > 3.2 * k) lit.push([]);
     lit[lit.length - 1]!.push([x, n * step]);
   }
   const high = way.y - down[0]! * step, warmth = (y: number): string => ((way.y - y) / high > 0.62 ? shade(palette.saffron, 40) : (way.y - y) / high > 0.3 ? fade(palette.saffron, palette.clay, 40) : fade(palette.clay, palette.saffron, 25));

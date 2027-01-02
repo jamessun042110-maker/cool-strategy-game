@@ -213,7 +213,7 @@ export function groups(view: FieldView, f: FieldScene, plan: Plan, how: FieldHow
   const all = plan.places.map((p): Group => {
     const { seen } = p, stance = seen?.stance ?? 'straight', id = `${p.side} ${p.part}`, saw = seen?.how === 'saw' && (seen.asOf === view.now || f.phase === 'eve' || f !== view.scene), age = !seen ? 'never' : view.now - seen.asOf <= FRESH ? 'fresh' : 'old';
     const thread = p.side === 'ours' ? threadOf(power) : them, down = p.side === 'ours' ? 1 : -1, home: Point = [p.at[0] + (hash(id) % 2 ? -1 : 1) * p.size * (down > 0 ? 1.5 : 5), p.at[1] + down * p.size * (down > 0 ? 3.4 : 2.7)];
-    const things = f.phase === 'eve' ? fireside(p, id, plan.k) : saw ? sewn(p, stance, id, f.phase === 'after', plan.room, { power: p.side === 'ours' ? power : foe, thread, home }, taken) : outlined(p, stance, id, age, plan.room);
+    const things = f.phase === 'eve' ? fireside(p, id, plan.k) : saw ? sewn(p, stance, id, f.phase === 'after', plan.room, { power: p.side === 'ours' ? power : foe, thread, home }, taken) : outlined(p, stance, id, age, plan.room, groundOf(view));
     return { id, sig: `${stance} ${saw || age} ${f.phase}`, z: p.at[1] + (p.near ? 40 * plan.k : 0), things: things.sort((a, b) => a.y - b.y), home, thread };
   });
   // You stand nearest to whoever looks. Nobody ever pulls you out, whatever becomes of the others.
@@ -229,7 +229,7 @@ function you(plan: Plan, f: FieldScene, more: Partial<Looks>): Thing {
 }
 
 /** How far to the right of its middle your standard stands. That of the reserve keeps clear of the part in front of it. */
-const pole = (p: Place): number => (p.part === 'reserve' ? 1.5 : 0.62);
+const pole = (p: Place): number => (p.part === 'reserve' ? 1.66 : 0.62);
 /** Men in thread. Yours are seen from behind and theirs from the front, unless they have turned round. */
 function sewn(p: Place, stance: Stance, key: string, after: boolean, room: Box, who: { power: KnownPower | undefined; thread: string; home: Point }, taken: Box[]): Thing[] {
   const ours = p.side === 'ours', down = ours ? 1 : -1, s = p.size, n = p.near ? 17 : ours ? 12 : 24, yarn = Math.min(0.72, Math.max(0.4, s / 140)), things: Thing[] = [];
@@ -239,12 +239,13 @@ function sewn(p: Place, stance: Stance, key: string, after: boolean, room: Box, 
     return { head: HEADS[back ? 'back' : 'front'][of('head') % 6]!, dress: (['short', 'riders', 'cloak', 'short', 'riders'] as const)[of('dress') % 5]!, 'cloth-a': cloth, 'cloth-b': LEGS[of('legs') % LEGS.length]!, skin: palette.skin[of('skin') % palette.skin.length]!, hair: palette.hair[of('hair') % 5]! };
   };
   const man = (m: Man, i: number): Thing => {
-    const foot = at(m), away = m.does !== undefined, pose = m.does === 'runs' ? 'runs' : m.does === 'home' ? 'walks' : i % 5 === 3 ? 'stands' : 'spear', mirrored = away ? m.x < 0 : i % 3 === 1;
+    const foot = at(m), away = m.does !== undefined, pose = m.does === 'runs' ? 'runs' : m.does === 'home' ? 'walks' : i % 5 === 3 || (p.near && m.y > 0.3 && Math.abs(m.x + 0.2) < 0.4) ? 'stands' : 'spear', mirrored = away ? m.x < 0 : i % 3 === 1;
     return { y: foot[1], stitches: tilt(figure(pose, foot, s * (0.96 + (hash(`${key} tall ${i}`) % 9) / 100), looks(i, ours !== away), `${key} ${i}`, { yarn, mirrored }), foot, m.lean ?? 0) };
   };
   const stood = men(n, 'straight', key), crowd = men(n, stance, key);
   if (stance === 'running' || stance === 'gone') things.push(...left(p, stood.map(at), key, who, stance === 'running'));
-  things.push(...crowd.map(man));
+  // Behind the cloth of the reserve's standard nobody stands, or he would have no head.
+  things.push(...crowd.filter((m) => !p.near || p.part !== 'reserve' || m.does !== undefined || m.y > 0.3 || m.x < pole(p)).map(man));
   const high = s * (ours ? 1.95 : 1.8), foot: Point = [p.at[0] + (ours ? pole(p) : 0.08) * s, p.at[1] + down * s * (ours ? 0.2 : 0.3)];
   // It is upright as long as anybody stands round it.
   const falls = stance === 'gone' ? 84 : stance === 'running' ? 58 : stance === 'leaking' ? 9 : 0, side = p.at[0] < (room.left + room.right) / 2 ? 1 : -1;
@@ -273,18 +274,19 @@ function trail(from: Point, home: Point, share: number, seed: number): Point[] {
   const dx = home[0] - from[0] + ((seed % 100) - 50) * 1.1, dy = home[1] - from[1], whole = Math.hypot(dx, dy) * share, ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy), n = Math.max(2, Math.round(whole / 4)), phase = (seed % 63) / 10, long = 17 + (seed % 9);
   return Array.from({ length: n + 1 }, (_, i): Point => { const t = (i / n) * whole, off = Math.sin(t / long + phase) * Math.min(7, t * 0.2) + Math.sin(t / 7.3 + phase * 2) * 1.4; return [from[0] + ux * t - uy * off, from[1] + uy * t + ux * off]; });
 }
+const dropped = ([x, y]: Point, s: number, key: string): Stitch[] => [...stem([[x, y], [x + 1.02 * s, y - 0.05 * s]], Math.max(1.4, s * 0.03), shade(palette.clay, -20), key), ...stem([[x + 1.02 * s, y - 0.05 * s], [x + 1.13 * s, y - 0.056 * s]], Math.max(1.8, s * 0.045), palette.birch, `${key} tip`)];
 /** The hour after. The worse a part stood, the more of them lie there, on their backs or on their faces, and beside some of them what they held. */
 function fallen(p: Place, stance: Stance, key: string, looks: (i: number, back: boolean) => Looks, yarn: number, room: Box, taken: Box[]): Thing[] {
   const n = { straight: 1, leaning: 2, bunching: 3, leaking: 4, running: 5, gone: 6 }[stance], h = hand(`${key} after`), ahead = p.side === 'ours' ? -1 : 1, things: Thing[] = [];
   // Each of them lies alone, and none of them behind a standard.
   for (let tries = 0, i = 0; i < n && tries < 400; tries++) {
-    const at = { x: (h() - 0.5) * 4.4, y: 0.75 + h() * 1.4 }, s = p.size * (1 + 0.13 * ahead * at.y), foot = within([p.at[0] + at.x * p.size, p.at[1] + ahead * at.y * p.size], s * 1.1, room, at);
-    const box: Box = { left: foot[0] - s * 0.66, right: foot[0] + s * 0.66, top: foot[1] - s * 0.36, bottom: foot[1] + s * 0.14 };
+    const at = { x: (h() - 0.5) * 4.4, y: 0.75 + h() * 1.4 }, s = p.size * (1 + 0.13 * ahead * at.y), foot = within([p.at[0] + at.x * p.size, p.at[1] + ahead * at.y * p.size], s * (i % 3 === 2 ? 1.1 : 2.3), room, at);
+    const box: Box = { left: foot[0] - s * (i % 3 === 0 ? 0.95 : 0.68), right: foot[0] + s * (i % 3 === 0 ? 0.95 : 0.68), top: foot[1] - s * 0.36, bottom: foot[1] + s * 0.14 };
     if (taken.some((t) => box.left < t.right && t.left < box.right && box.top < t.bottom && t.top < box.bottom)) continue;
     taken.push(box);
     const face = h() < 0.45, mirrored = h() < 0.5, lean = about(h, 9), put = (all: Stitch[]): Stitch[] => tilt(all, foot, lean);
     things.push({ y: foot[1], stitches: [
-      ...(i % 2 === 0 ? put(tilt(stand(motif(i % 4 === 0 ? 'thing.shield' : 'thing.spears-b'), [foot[0] + (mirrored ? -0.34 : 0.34) * s, foot[1] - 0.1 * s], s * 0.46, { owner: shade(palette.birch, -20) }, `${key} dropped ${i}`, { yarn: yarn * 0.9 }), foot, mirrored ? -8 : 8)) : []),
+      ...(i % 3 === 0 ? put(stand(motif('thing.shield'), [foot[0] + (mirrored ? -0.84 : 0.84) * s, foot[1] + 0.02 * s], s * 0.4, { owner: shade(palette.birch, -20) }, `${key} dropped ${i}`, { yarn: yarn * 0.9 })) : i % 3 === 1 ? dropped([foot[0] - 0.55 * s, foot[1] + 0.13 * s], s, `${key} dropped ${i}`) : []),
       ...put(figure(face ? 'sprawls' : 'fallen', foot, s, { ...looks(40 + i, face), ...(!face && { head: 'asleep' }) }, `${key} fallen ${i}`, { yarn, mirrored })),
     ] });
     i++;
@@ -293,19 +295,18 @@ function fallen(p: Place, stance: Stance, key: string, looks: (i: number, back: 
 }
 
 /** Only the line of them, in long loose stitches. The older the news, the paler. */
-function outlined(p: Place, stance: Stance, key: string, age: 'fresh' | 'old' | 'never', room: Box): Thing[] {
+function outlined(p: Place, stance: Stance, key: string, age: 'fresh' | 'old' | 'never', room: Box, dye: string): Thing[] {
   const s = p.size, down = p.side === 'ours' ? 1 : -1, thread = shade(palette.bone, { fresh: -28, old: -78, never: -118 }[age]), size = Math.max(0.5, s / 92);
-  const body: Point[] = [[-0.17, 0], [-0.14, -0.62], [-0.05, -0.72], [0.05, -0.72], [0.14, -0.62], [0.17, 0]], head: Point[] = Array.from({ length: 13 }, (_, i): Point => [Math.sin(0.4 + i * 0.457) * 0.115, -0.89 + Math.cos(0.4 + i * 0.457) * 0.115]), spear: Point[] = [[0.25, 0], [0.25, -1.14]];
+  const body: Point[] = [[-0.16, 0], [-0.19, -0.48], [-0.11, -0.71], [0.11, -0.71], [0.19, -0.48], [0.16, 0]], head: Point[] = [[-0.09, -0.75], [-0.13, -0.9], [-0.05, -1.01], [0.05, -1.01], [0.13, -0.9], [0.09, -0.75]];
   const put = (m: Man, line: Point[], name: string): Stitch[] => { const foot = within([p.at[0] + m.x * s, p.at[1] + m.y * s * down], s, room, m); return tilt(basting(line.map(([u, v]): Point => [foot[0] + u * s, foot[1] + v * s]), thread, name, size), foot, m.does === 'runs' ? (m.x < 0 ? -24 : 24) : m.lean ?? 0); };
   const all = men(13, stance === 'gone' ? 'straight' : stance, key), list = all.filter((m, i) => m.does !== undefined || i < 7).slice(0, 9).map((m, i): Man => ({ ...m, y: m.does ? m.y * 0.8 : m.y + (i % 2) * 0.17 }));
-  const man = (m: Man, i: number): Stitch[] => [...put(m, body, `${key} b${i}`), ...put(m, head, `${key} h${i}`), ...(i % 3 === 0 && m.does === undefined ? put(m, spear, `${key} s${i}`) : [])];
+  const man = (m: Man, i: number): Stitch[] => [...put(m, body, `${key} b${i}`), ...put(m, head, `${key} h${i}`)];
   // They have gone, he says. So nothing is sewn there, only the ground they stood on.
-  // A few ends of the basting hang there still, and the rest of it lies where somebody dropped it.
+  // One sees the furrows where the basting lay, and a few ends of it hang there still.
   if (stance === 'gone') {
-    const was = list.flatMap(man), h = hand(`${key} ends`), old = shade(palette.bone, -60), at: Point = [p.at[0] - 0.9 * s, p.at[1] + 0.12 * s];
-    const ends = was.filter(() => h() < 0.2).map((t): Stitch => ({ ...t, x2: t.x2 + about(h, 4 * size), y2: t.y2 + (2 + h() * 4) * size, bend: about(h, 3), thread: old }));
-    const coil = Array.from({ length: 70 }, (_, i): Point => { const a = i * 0.33, r = (0.08 + 0.1 * Math.abs(Math.sin(i * 0.09 + 1))) * s; return [at[0] + i * 0.024 * s + Math.cos(a) * r, at[1] + Math.sin(a) * r * 0.5 + Math.sin(i * 0.11) * 0.06 * s]; });
-    return [{ y: p.at[1], stitches: ends, holes: was.flatMap((t): Point[] => [[t.x1, t.y1], [(t.x1 + t.x2) / 2, (t.y1 + t.y2) / 2], [t.x2, t.y2]]), cords: [{ line: coil, w: 1.7 * size, thread: old }] }];
+    const was = list.flatMap(man), h = hand(`${key} ends`), old = shade(palette.bone, -60);
+    const ends = was.filter(() => h() < 0.1).map((t): Stitch => ({ ...t, x2: t.x2 + about(h, 4 * size), y2: t.y2 + (2 + h() * 4) * size, bend: about(h, 3), thread: old }));
+    return [{ y: p.at[1], stitches: [...was.map((t): Stitch => ({ ...t, w: 1.5 * size, thread: shade(dye, -95) })), ...ends], holes: was.flatMap((t): Point[] => [[t.x1, t.y1], [t.x2, t.y2]]) }];
   }
   const runs = stance === 'running' ? [0, 1, 2].flatMap((i) => basting(trail([p.at[0] + (i - 1) * s * 0.8, p.at[1] + s * 0.3 * down], [p.at[0] + (i - 1) * s * 1.5, p.at[1] + s * 1.5 * down], 1, hash(`${key} ${i}`)), thread, `${key} way ${i}`, size * 0.8)).filter((t) => Math.max(t.y1, t.y2) < room.bottom - 4 && Math.min(t.x1, t.x2) > room.left + 4 && Math.max(t.x1, t.x2) < room.right - 4) : [];
   return list.map((m, i): Thing => ({ y: p.at[1] + m.y * s * down, stitches: man(m, i) })).concat(runs.length > 0 ? [{ y: p.at[1] + s, stitches: runs }] : []);

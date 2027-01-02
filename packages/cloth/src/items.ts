@@ -366,7 +366,7 @@ function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>
   if (power && as !== 'burned') {
     // It stands behind the houses on the left, or on the right if the loose corner is there, a neighbour lies behind it or a road ends at its top, where the two would look like one line.
     const roadsIn = l.ways.filter((w) => w.road.a === p.id || w.road.b === p.id);
-    const [foot] = [-0.66, seat ? 0.74 : 0.44, -0.36, 0.12].map((k): [Point, number] => {
+    const [foot] = [-0.66, seat ? 0.88 : 0.44, -0.36, 0.12].map((k): [Point, number] => {
       const at: Point = [patch.at[0] + patch.radius * k, patch.at[1] - patch.radius * 0.24], cloth: Point = [at[0] + 6, at[1] - 36];
       return [at, (as === 'guarded' && patch.loose.fold.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0) + (roadsIn.some((w) => away([at[0], at[1] - 48], w.line) < 9 || away([at[0] + 8, at[1] - 36], w.line) < 9) ? 1.5 : 0)];
     }).reduce((a, b) => (b[1] < a[1] ? b : a));
