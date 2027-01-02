@@ -15,7 +15,7 @@ export const view = {
     kind: 'meeting', venue: 'table', who: ['p:oddoc'], leaving: false,
     said: [
       line('p:oddoc', "No. My men carried the old warden's body out of the river tonight. They want this man punished now, and I can't ask them for less.", 'answer.refuses.settle', { fact: 'f:cellar', at: on(1, 22, 10), act: 1 }),
-      line('p:oddoc', "All right, I agree, but on two conditions. The prisoner stays in our house until it's settled, and none of your people talk to him. Is that all right with you?", 'answer.own-way.settle', {
+      line('p:oddoc', "All right, I agree, but on two conditions. Until the hearing, the prisoner stays in the ferrymen's house, and none of your people talk to him. Is that all right with you?", 'answer.own-way.settle', {
         fact: 'f:hearing', act: 3,
         because: line('p:oddoc', 'If the prisoner disappears before then, my men will blame me for it.', 'because.fear.R8', { fact: 'f:cellar' }),
       }),

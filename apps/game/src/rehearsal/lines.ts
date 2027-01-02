@@ -2,20 +2,20 @@
 import type { PersonId, Ref, Venue } from '@holds/contracts';
 
 export const SAID: Record<string, string> = {
-  'nessit table p:dorrem': "Dorrem guards our gate. He's loyal, but he won't open it without an order from you.",
+  'nessit table p:dorrem': "Gorvin guards our gate. He's loyal, but he won't open it without an order from you.",
   'nessit table p:oddoc': "Oddoc leads the ferrymen. He's quiet, but they all do what he says.",
   'nessit table p:drusk': "Drusk leads the riders who are camped across the river. I think he's honest. He once found my aunt's goat, and he brought it back.",
   'nessit table l:long-table': 'Oxwait is a bigger town, two days up the river. Its ruler, Marroc, thinks that our town belongs to him. The old warden had to go there every autumn.',
-  'nessit late f:gate-open': 'Dorrem opened the gate and counted the farmers as they came in. Nobody made any trouble.',
+  'nessit late f:gate-open': 'Gorvin opened the gate and counted the farmers as they came in. Nobody made any trouble.',
   'nessit late p:ulpet': "Ulpet is the head of one of our two big families. She'll help you, but she always wants something back for it.",
   'nessit late p:harket': "Harket is the head of our other big family. He's old, and he pretends to be deaf when he doesn't like a question.",
   'nessit late p:drusk': 'Drusk leads the riders across the river. He asked twice who the new warden is. I think he wants to know how strong you are.',
-  'nessit late p:dorrem': "Dorrem has walked round the whole fence twice tonight. He's worried about the riders.",
+  'nessit late p:dorrem': "Gorvin has walked round the whole fence twice tonight. He's worried about the riders.",
   'nessit hall f:letter': 'A boy brought the letter from Oxwait. He wanted to wait for your answer, but I gave him some soup and sent him home.',
   'nessit hall p:marroc': 'Marroc rules Oxwait, the big town up the river. He thinks that our town has to obey him too.',
   'nessit hall f:bowl': "A second bowl in my room? I don't know anything about that.",
   'nessit hall f:mud': "Mud on the back stairs? I don't know whose boots that was. I'll clean it up.",
-  'nessit hall p:dorrem': 'Dorrem says that one hinge of the gate is breaking. He has asked for oil four times now.',
+  'nessit hall p:dorrem': 'Gorvin says that one hinge of the gate is breaking. He has asked for oil four times now.',
   'nessit hall p:ulpet': 'Ulpet is annoyed that the farmers eat her beans. She counts the sacks every evening, out loud, so that they hear it.',
   'nessit hall l:eel-weir/far-bank': "Drusk's horses graze down by the river. He checks every day that they don't get into our fields.",
 
@@ -23,7 +23,7 @@ export const SAID: Record<string, string> = {
   'oddoc hall p:caught': "He's a stranger. He was soaking wet when we caught him, and he won't tell us where he comes from.",
   'oddoc hall f:old-word': "The old warden promised everybody a hearing. But he's dead, and this man was there when it happened.",
   'oddoc hall p:old-warden': "He was a good warden. But he didn't know much about boats.",
-  'oddoc table f:drowned': "I lent the old warden my small boat tonight. It leaks. I knew that, and I didn't tell him. Do I have to tell everybody?",
+  'oddoc table f:drowned': "The old warden drowned because his boat leaked. It was my boat. I knew about the leak, and I lent it to him without telling him. Do I have to say that in front of everybody?",
   'oddoc table p:caught': "When we found them, the prisoner was holding the old warden in his arms. I think he tried to save him. I haven't told my men that.",
   'oddoc table f:old-word': 'The old warden would have given this man a hearing too. He listened to everybody, even when it took days.',
   'oddoc table p:old-warden': 'He owed me the ferry money for two winters. I never asked him for it, because I liked him.',
@@ -32,7 +32,7 @@ export const SAID: Record<string, string> = {
   'caught hall p:old-warden': "I had never seen him before tonight. I didn't even know that he was the warden.",
   'caught table f:drowned': "The old warden's boat was sinking. I jumped into the river to save him, but all I got hold of was his cloak.",
   'caught table p:old-warden': "I didn't know him. I only know that he was too heavy for me, and I couldn't hold him.",
-  'caught table f:shut-gate': 'My mother is out there with the farmers at your gate. I climbed over the fence to ask for bread for her. Then I heard somebody shouting in the river.',
+  'caught table f:shut-gate': 'My mother is out there with the farmers at your gate. I climbed over the fence to ask for bread for her. Then I heard a man shouting in the river, and I ran there to help him. It was the old warden.',
 
   'dorrem hall f:shut-gate': "There are sixty of them, farmers with their families. I counted them from the fence, and I didn't see any weapons.",
   'dorrem hall p:ulpet': "Ulpet has a big, dry barn. The farmers could sleep there. She'll tell you that it's full, but it isn't.",
@@ -45,7 +45,7 @@ export const SAID: Record<string, string> = {
   'dorrem table f:gate-open': "One of the women kissed my hand when I let her in. Please don't tell my men about that.",
   'dorrem table l:eel-weir/gate': 'I need two more guards for the gate. I hardly get any sleep.',
 
-  'drusk hall f:far-bank': "There's no grass left for our horses on the far bank. Your meadows are still green. We only want to graze there.",
+  'drusk hall f:far-bank': "There's no grass left for our horses on the other side of the river. Your meadows are still green. We only want to graze there.",
   'drusk hall l:nearly-there': 'Our camp is across the river. There are forty tents, and women and children live in them too.',
   'drusk hall p:drusk': 'I always do what I say. You can ask anybody on this river.',
 

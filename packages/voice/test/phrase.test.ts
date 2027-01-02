@@ -15,7 +15,7 @@ const goal = (that: Goal['that'], who: Ref, what: Ref | null, more: Partial<Goal
 describe('the parts of a sentence', () => {
   it('names people, things and places as they stand in a sentence', () => {
     expect([say('to', 'p:dorrem'), say('to', 'p:you'), say('about', 'f:drowned'), say('at', 'l:eel-weir'), say('at', 'l:eel-weir/cellar'), say('at', 'l:eel-weir/far-bank')])
-      .toEqual(['Dorrem', 'me', 'how the old warden drowned', 'at Eel Weir', 'in the cellar', 'on the far bank']);
+      .toEqual(['Gorvin', 'me', 'how the old warden drowned', 'in Eelford', 'in the cellar', 'on the other side of the river']);
   });
   it('says days as people do, and never an hour', () => {
     const on = (day: number, hour: number) => (day - 1) * 1440 + hour * 60;
@@ -25,10 +25,10 @@ describe('the parts of a sentence', () => {
     expect(say('day', on(-80, 6))).toMatch(/^the 10th.*(?:year|months) ago|last year$/);
   });
   it('speaks as the leader', () => {
-    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir belongs to me');
-    expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eel Weir finds out what Nessit promised Ulpet');
+    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('I stay in charge of Eelford');
+    expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eelford finds out what Nessit promised Ulpet');
     expect(phrase({ ...night, names: { ...night.names, 'f:what-for': 'what you came for' } }, 'claim', { that: 'learns', who: 'l:eel-weir', what: 'f:what-for' }))
-      .toBe('Eel Weir finds out what I came for');
+      .toBe('everybody in Eelford finds out what I came for');
     expect(goal('returns', 's:grain', 'p:you', { n: 40 })).toBe('I get my forty sacks back');
   });
   it('blames people as people do, and lets a verb follow its word', () => {
@@ -44,7 +44,7 @@ describe('the parts of a sentence', () => {
       goal('moves', 'p:drusk', 'l:eel-weir', { n: 10 }), goal('returns', 's:grain', 'p:ulpet'), goal('gets', 'p:you', 'b:drusk', { n: 2 }), goal('gets', 'p:nessit', 't:rest'),
     ]).toEqual([
       'the prisoner pays thirty pieces of silver', 'the prisoner stays alive', 'the gate is open', 'the gate stays shut',
-      'the river people are asked before anything is decided', 'the prisoner leaves Eel Weir', 'Drusk comes over to us, ten at a time', 'Ulpet gets her grain back',
+      'the river people are asked before anything is decided', 'the prisoner leaves Eelford', 'Drusk comes over to us, ten at a time', 'Ulpet gets her grain back',
       'I get two of some men', 'Nessit gets some rest',
     ]);
   });
@@ -56,7 +56,7 @@ describe('the parts of a sentence', () => {
       say('means', { stock: {}, bands: [], people: [] }), say('aim', 'find-out'),
     ]).toEqual([
       'And don\'t open the gate.', 'And don\'t promise anything.', 'If Drusk comes, come back.', 'Tell me if anything changes.', 'Because of the people at the gate.',
-      'So that nobody at Eel Weir goes hungry.', 'with Dorrem, forty workers and one sack', 'with whatever you have', 'find out about',
+      'So that nobody in Eelford goes hungry.', 'with Gorvin, forty workers and one sack', 'with whatever you have', 'find out about',
     ]);
   });
   it('tells what a body shows, the strongest thing first', () => {

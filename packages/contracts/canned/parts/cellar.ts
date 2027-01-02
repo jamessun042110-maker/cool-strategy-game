@@ -45,11 +45,11 @@ export function toOddoc(now: Minute, alone: boolean): Form[] {
     say('ask', { about: ['f:drowned', 'p:caught', 'f:old-word', 'p:old-warden'], parts: ['about'] }),
     say('offer', {
       about: ['f:cellar'], aims: ['settle'], parts: ['by', 'doNot', 'why'], full: TWO - now, nots: [{ aim: 'take', about: 'p:caught' }],
-      goals: { give: [heard, pays, sentAway], want: [untouched, { ...sentAway, not: true }], why: ['f:old-word'] },
+      goals: { give: [heard, pays], want: [untouched], why: ['f:old-word'] },
       also: [line(null, 'The hearing would be on the 4th, in front of the whole town.', 'also.owe-by', { at: HEARING })],
     }),
     say('promise', { goals: { give: [heard, pays, hangs] }, aims: ['promise'], parts: ['by'] }),
-    say('tell', { goals: { claim: [{ that: 'gets', who: 'p:you', what: 'l:eel-weir' }, { that: 'pays', who: 'p:old-warden', what: 's:silver', not: true }] } }),
+    say('tell', { goals: { claim: [{ that: 'gets', who: 'p:you', what: 'l:eel-weir' }] } }),
     say('threaten', { goals: { give: [{ that: 'loses', who: 'p:oddoc', what: 's:silver', n: 20 }], want: [untouched] } }),
     say('refuse', { about: ['f:cellar'], parts: ['why'], full: 5, goals: { why: ['f:old-word'] } }),
     // An act of a watch in a meeting that you opened ends it, and the rest of the watch pays for it.

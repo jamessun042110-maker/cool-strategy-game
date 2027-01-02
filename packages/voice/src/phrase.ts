@@ -47,15 +47,14 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
   const known = (ref: Ref): string | undefined =>
     v.names[ref] ?? v.people.find((p) => p.who.id === ref)?.who.name ?? v.places.find((p) => p.id === ref)?.name ?? v.powers.find((p) => p.id === ref)?.name;
   // "The riders of Drusk of Tave" and "Drusk's riders" are both "your riders" to Drusk.
-  const full = you && known(you), called = full?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
+  const called = you && known(you)?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
   return {
     now: v.now, i: me?.id ?? null, you, here: typeof at === 'string' ? at as PlaceId : null,
     name: (ref) => {
       const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me').replace(/^(?:the )?(\w+) of me$/, 'my $1') : own;
       if (ref.startsWith('p:')) return mine?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
-      if (!full || !called) return mine;
-      const short = mine?.replace(full, called), theirs = short?.endsWith(` of ${called}`) ? short.slice(0, -called.length - 4).replace(/^the /, 'your ') : short;
-      return theirs?.replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
+      if (!called) return mine;
+      return mine?.replace(new RegExp(`^(?:the )?(.+) of ${called}(?: of (?:the )?\\p{Lu}.*)?$`, 'u'), 'your $1').replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
     },
     they: (who) => v.people.find((p) => p.who.id === who)?.who.they,
   };
