@@ -1,11 +1,12 @@
 /** A place that is shut in: who holds the ring, what is still inside, who might open, and the morning on which it is over. War.md, section 13. */
-import type { Act, Band, Fact, FactId, Form, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
+import type { Act, Band, Fact, FactId, FactKind, Form, Goal, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
 import { friendsOf } from './call.ts';
 import { flee } from './day/end.ts';
 import { inBattle, meets } from './day/field.ts';
+import { ended } from './near.ts';
 import { home } from './road.ts';
 import {
-  act, also, bandsOf, base, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, standsAt, strongest, under, why,
+  act, also, bandsOf, base, BREATH, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, type S, say, standsAt, strongest, under, why,
 } from './world.ts';
 
 const FIVE = 5 * DAY, PROMISED = 180 * DAY, FILTH = 30 * DAY;
@@ -15,8 +16,21 @@ const STORM = [210, 250, 333] as const;
 export const siegeAt = (at: PlaceId | null, c: C): Siege | null => (at ? c.mine.sieges.find((x) => x.at === base(at)) ?? null : null);
 const inside = (p: Place, c: C): Int => menIn(garrison(p, c)) + Math.floor(handsAt(p, c.mine) / 2);
 const garrison = (p: Place, c: C): Band[] => bandsOf(c, (b) => standsAt(b) === p.id && p.answersTo !== null && friendsOf(p.answersTo, c).includes(b.of));
-const ring = (x: Siege, c: C): Band[] => { const sides = friendsOf(x.by, c); return bandsOf(c, (b) => standsAt(b) === x.at && sides.includes(b.of)).sort(strongest); };
-const eldest = (x: Siege, c: C): PersonId | null => ring(x, c).find((b) => isFree(b.captain, c.s) && placeOf(b.captain, c.s) === x.at)?.captain ?? null;
+const ring = (x: Pick<Siege, 'at' | 'by'>, c: C): Band[] => { const sides = friendsOf(x.by, c); return bandsOf(c, (b) => standsAt(b) === x.at && sides.includes(b.of)).sort(strongest); };
+/** Whoever is inside a ring stays there, except those whose ring it is and whom they hold. On the day of a battle people get through. */
+export function shut(who: PersonId, s: S): boolean {
+  const c = { s, mine: s.slices.war } as C, x = siegeAt(placeOf(who, s), c);
+  if (!x || inBattle(x.at, c)) return false;
+  const sides: (PowerId | null | undefined)[] = friendsOf(x.by, c), [fought] = lately(s, x.at, s.slices.time.now - DAY / 2, 'field.won', 'field.lost');
+  // Whoever has been set free there is let through.
+  for (const f of lately(s, who, s.slices.time.now - DAY, 'after.free' as FactKind)) if (f.where === x.at && f.who.includes(who)) return false;
+  return !fought && !sides.includes(under(who, s)) && !sides.includes(s.slices.war.taken[who]?.by);
+}
+/** Who leads outside: the head of that power if they are there, then their own captains, and a friend's only if there is nobody else. */
+function eldest(x: Pick<Siege, 'at' | 'by'>, c: C): PersonId | null {
+  const head = c.s.slices.rivals.powers[x.by]?.head ?? null, there = ring(x, c).filter((b) => isFree(b.captain, c.s) && placeOf(b.captain, c.s) === x.at);
+  return there.length > 0 && isFree(head, c.s) && placeOf(head, c.s) === x.at ? head : (there.find((b) => b.of === x.by) ?? there[0])?.captain ?? null;
+}
 /** Days of bread left inside: four sacks a month for a household, one for a man of the garrison, and half of it if the holder says so. */
 export function daysInside(p: Place, half: boolean, c: C): Int {
   const month = 4 * p.households + menIn(garrison(p, c));
@@ -29,8 +43,18 @@ export function begins(a: Act, of: PowerId, cause: FactId[], c: C): Out {
   if (!place || (old && friendsOf(of, c).includes(old.by))) return nothing(c);
   const x: Siege = { at: place.id, by: of, since: now, halfRations: false, offer: null };
   c.mine.sieges.push(x);
-  if (ring(x, c).reduce((n, b) => n + b.men, 0) < inside(place, c)) { c.mine.sieges.pop(); return few(a, c, cause); }
+  if (menIn(ring(x, c)) < inside(place, c)) {
+    c.mine.sieges.pop();
+    // Whoever is on the last stretch to them will be here today.
+    const sides = friendsOf(of, c), coming = bandsOf(c, (b) => typeof b.at !== 'string' && base(b.at.road[1]) === place.id && b.at.due <= now + DAY / 2 && sides.includes(b.of)), last = Math.max(...coming.map((b) => (typeof b.at === 'string' ? now : b.at.due)));
+    return menIn(ring(x, c)) + menIn(coming) >= inside(place, c) ? { ...nothing(c), dues: [due('siege.set', last + BREATH, { of, cause }, a)] } : few(a, c, cause);
+  }
   return { ...nothing(c), facts: [{ ...here(c.s, place.id, a.by, cause, { act: a, who: [place.holder, place.voice].filter((p, i, all): p is PersonId => p !== null && all.indexOf(p) === i) }), kind: 'siege.set', data: { of } }], dues: [due('siege', now + FIVE, { at: place.id, since: now }), ...(typeof a.say?.by === 'number' ? [due('siege.date', a.say.by, { at: place.id, since: now, act: a } as unknown as Json)] : [])] };
+}
+/** They waited for the last of theirs, and lie down together. */
+export function late(d: Json, a: Act | undefined, c: C): Out {
+  const { of, cause } = d as { of: PowerId; cause: FactId[] }, at = a && base(a.at);
+  return !a || !isFree(a.by, c.s) || placeOf(a.by, c.s) !== at || siegeAt(at, c) || placeAt(at, c.s)?.answersTo === of ? nothing(c) : begins(a, of, cause, c);
 }
 /** Fewer than stand inside: nobody can keep them there. */
 const few = (a: Act, c: C, cause: Made['cause']): Out => ({ ...nothing(c), facts: [order(a, c, 'take', cause, why('because.too-few', 2))], acts: home(a.say!.means.bands.flatMap((id) => c.mine.bands[id] ?? []).filter((b) => standsAt(b) === base(a.at)), c, [], base(a.at)) });
@@ -39,11 +63,13 @@ const few = (a: Act, c: C, cause: Made['cause']): Out => ({ ...nothing(c), facts
 export function ringHolds(c: C): Out {
   const outs: Out[] = [nothing(c)];
   for (const x of [...c.mine.sieges]) {
-    const place = placeAt(x.at, c.s), outside = ring(x, c);
-    if (inBattle(x.at, c) || (place && place.answersTo !== x.by && menIn(outside) >= Math.max(1, inside(place, c)))) continue;
+    const place = placeAt(x.at, c.s), outside = ring(x, c), peace = place?.answersTo ? ended(x.by, place.answersTo, c) : null;
+    // The besieged do not get out of it because their own call has come to an end.
+    const over = peace && peace.at >= x.since && (peace.kind !== 'war.over' || peace.data.how === 'treaty' || peace.by === c.s.slices.rivals.powers[x.by]?.head) ? peace : null;
+    if (inBattle(x.at, c) || (place && place.answersTo !== x.by && !over && menIn(outside) >= Math.max(1, inside(place, c)))) continue;
     c.mine.sieges = c.mine.sieges.filter((y) => y !== x);
     if (!place || place.answersTo === x.by) continue;
-    const lead = eldest(x, c), set = setOf(x, c), facts: Made[] = lead && set?.act ? [order({ ...set.act, by: lead }, c, 'take', [set.id], why('because.too-few', 2))] : [{ ...here(c.s, x.at, null, set ? [set.id] : []), kind: 'field.none', data: null }];
+    const lead = eldest(x, c), set = setOf(x, c), facts: Made[] = lead && set?.act && !over ? [order({ ...set.act, by: lead }, c, 'take', [set.id], why('because.too-few', 2))] : [{ ...here(c.s, x.at, null, [...(set ? [set.id] : []), ...(over ? [over.id] : [])]), kind: 'field.none', data: null }];
     outs.push({ ...nothing(c), facts, acts: home(outside, c, set ? [set.id] : [], x.at) });
   }
   return also(...outs);
@@ -60,7 +86,7 @@ export function fifth(d: Json, c: C): Out {
   const sign = (line: string, seenBy: PersonId[]): void => { if (seenBy.length > 0 && !signed(at, line, x.since, c)) out.facts.push({ ...here(c.s, at, null, cause, { seenBy }), kind: 'sign', data: { line } }); };
   // A holder who is not the player halves the measure while there is still something to halve.
   const left = daysInside(place, x.halfRations, c), within = present(at, c.s).filter((p) => !ring(x, c).some((b) => b.captain === p) && powerOf(p, c.s)?.id !== x.by), outside = present(at, c.s).filter((p) => !within.includes(p));
-  if (left < 40 && place.holder !== leaderOf(c.s)) x.halfRations = true;
+  if (left < 40 && place.holder !== leaderOf(c.s) && !spoken(x, c)) x.halfRations = true;
   if (place.larder * 4 <= place.households * 27) sign('sign.siege.larder', within);
   if (left <= 10) { sign('sign.siege.last-bread', within); sign('sign.siege.no-smoke', outside); }
   // Many men in one place, for longer than a month.
@@ -93,7 +119,7 @@ function opens(who: PersonId, lead: PersonId, p: Place, by: PowerId, because: Fa
 const lastFor = (who: PersonId, c: C): FactId[] => { for (const f of lately(c.s, who, c.s.slices.time.now - PROMISED, 'answered')) if (f.by === who) return [f.id]; return []; };
 /** In the night after a host has come: somebody who has said yes before is asked once more. */
 export function secretly(at: PlaceId, by: PowerId, c: C): Out | null {
-  const p = placeAt(at, c.s), head = c.s.slices.rivals.powers[by]?.head, lead = eldest({ at: base(at), by, since: 0, halfRations: false, offer: null }, c);
+  const p = placeAt(at, c.s), head = c.s.slices.rivals.powers[by]?.head, lead = eldest({ at: base(at), by }, c);
   if (!p || !head || !lead) return null;
   for (const who of keepers(p, { by }, c)) for (const f of lately(c.s, who, c.s.slices.time.now - PROMISED, 'answered')) {
     if (f.by !== who || f.act?.by !== head || f.act.say?.aim !== 'open' || base((f.act.say.about ?? f.act.about ?? 'l:') as PlaceId) !== p.id) continue;
@@ -128,6 +154,25 @@ export function can(who: PersonId, c: C): Form[] {
   const mine = friendsOf(own.id, c), bands = bandsOf(c, (b) => standsAt(b) === at && mine.includes(b.of)).map((b) => b.id);
   if (bands.length === 0 || (x && x.by !== own.id && p.answersTo !== own.id) || (p.answersTo !== null && p.answersTo !== own.id && mine.includes(p.answersTo))) return [];
   return [form({ verb: 'go', at, venue: 'road', about: [at], aims: ['take'], parts: p.answersTo === own.id ? ['aim', 'about', 'means'] : ['aim', 'about', 'by', 'means'], means: { stock: {}, bands, people: [] } })];
+}
+/** Whoever rules a place that is shut in, and is in there, can set the measure of bread: half of it lasts twice as long. */
+export function rations(who: PersonId, c: C): Form[] {
+  const own = powerOf(who, c.s), at = placeOf(who, c.s), x = siegeAt(at, c), p = at && placeAt(at, c.s), talk = who === leaderOf(c.s) ? c.s.slices.affairs.meeting : null;
+  if (!own || !x || !p || p.answersTo !== own.id) return [];
+  const to = [...new Set([p.holder, p.voice, ...garrison(p, c).map((b) => b.captain)])].filter((q): q is PersonId => q !== who && isFree(q, c.s) && placeOf(q, c.s) === p.id && (!talk || talk.who.includes(q)));
+  return to.length > 0 ? [form({ verb: 'order', at: talk?.at ?? p.id, venue: talk?.venue ?? 'table', to, about: ['s:grain'], aims: ['feed'], parts: ['about'], goals: { want: [HALF(p.id, x.halfRations)] } })] : [];
+}
+/** "Half of the bread is held back." The same with `not`: nobody holds anything back any more. */
+const HALF = (at: PlaceId, not: boolean): Goal => ({ that: 'holds', who: at, what: 's:grain', ...(not ? { not: true as const } : {}) });
+const measure = (a: Act | null): Goal | undefined => (a?.verb === 'order' && a.say?.aim === 'feed' ? a.want.find((y) => y.that === 'holds' && y.what === 's:grain') : undefined);
+/** Whoever rules the place has already said how much they eat. */
+function spoken(x: Siege, c: C): boolean {
+  for (const f of lately(c.s, leaderOf(c.s), x.since, 'order.given')) if (f.by === leaderOf(c.s) && measure(f.act)?.who === x.at) return true;
+  return false;
+}
+export function measured(f: Fact, c: C): void {
+  const a = f.act, g = measure(a), x = g?.who.startsWith('l:') ? siegeAt(g.who as PlaceId, c) : null;
+  if (a && g && x && placeAt(x.at, c.s)?.answersTo === powerOf(a.by, c.s)?.id) x.halfRations = !g.not;
 }
 /** Somebody has won a day before the walls. If the ring was theirs it stays, unless the place is theirs now. */
 export function after(at: PlaceId, winner: PowerId | null, took: boolean, c: C): void {

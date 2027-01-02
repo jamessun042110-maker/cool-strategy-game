@@ -245,7 +245,10 @@ function ending(fight: Fight): Breath['end'] {
   const over = f.breath >= LAST_BREATH ? 'night' as const : f.quiet >= 3 ? 'camp' as const : null;
   if (!over) return null;
   if (small && f.fronts[0]!.met > 0) { const [a, b] = SIDES.map((side) => { const p = f.parts[side].middle; return hasGone(p) ? 0 : p.nerve; }) as [Int, Int]; return { holds: a === b ? null : a > b ? 0 : 1, how: over }; }
-  return { holds: over === 'camp' || left[0] === left[1] ? null : left[0] > left[1] ? 0 : 1, how: over };
+  // Where one of them has nearly everybody in one part, everybody who is still there is counted, large or small.
+  const lone = SIDES.some((side) => PARTS.filter((part) => counts(f, side, part)).length < 2), there = (side: Side): Int => PARTS.filter((part) => inLine(f.parts[side][part]) || f.parts[side][part].state === 'away').length;
+  const [a, b] = lone ? [there(0), there(1)] : left;
+  return { holds: over === 'camp' || a === b ? null : a > b ? 0 : 1, how: over };
 }
 
 /** Men times ground, in hundredths. No more of them count than there is room for. */
