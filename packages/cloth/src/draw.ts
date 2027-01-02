@@ -1,6 +1,7 @@
 /** Paints stitches. Every stitch lies in its own small shade and has a little light on it, so nobody hands in more than the stitch. */
 import { cut, type Shape, type Stitch } from './sew.ts';
 import type { Point } from './path.ts';
+import { about, hand } from './chance.ts';
 import { shade } from './palette.ts';
 
 export type Canvas2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
@@ -131,6 +132,50 @@ export function felt(g: Canvas2D, area: Shape, hex: string): void {
   trace(g, area);
   g.fillStyle = hex;
   g.fill('evenodd');
+}
+/**
+ * A piece cut out of the cloth. One looks down on the table: oak, with its grain. The cloth is as thick as a finger and throws its shade on the wood from the
+ * upper left. `wood` goes from its dark to its light. The edge is clean, because shears went through it, and it is paler than the dye, which never reached the middle of the wool.
+ */
+export function gap(g: Canvas2D, { edge, snips, hanging }: { edge: readonly Point[]; snips: readonly (readonly Point[])[]; hanging: readonly Stitch[] }, ground: string, wood: readonly [string, string, string]): void {
+  const path = (by: number): void => { edge.forEach(([x, y], i) => (i === 0 ? g.moveTo(x + by, y + by * 1.2) : g.lineTo(x + by, y + by * 1.2))); g.closePath(); };
+  const xs = edge.map((q) => q[0]), ys = edge.map((q) => q[1]), left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys), h = hand(`wood ${Math.round(left)} ${Math.round(top)}`);
+  g.save();
+  g.beginPath(); path(0); g.clip();
+  g.fillStyle = wood[1];
+  g.fillRect(left, top, right - left, bottom - top);
+  g.lineCap = 'round';
+  // The grain runs round a knot, and two boards meet.
+  const knot: Point = [left + (right - left) * (0.3 + h() * 0.4), top + (bottom - top) * (0.24 + h() * 0.2)], seam = top + (bottom - top) * 0.66;
+  for (let y = top - 6; y < bottom; y += 1.9 + h() * 2.6) {
+    const off = y - knot[1], push = y < seam ? Math.sign(off || 1) * 5.5 * Math.exp(-((off / 9) ** 2)) : 0, by = about(h, 1.2);
+    g.beginPath();
+    for (let x = left - 4, first = true; x <= right + 4; x += 4, first = false) { const at = y + push * Math.exp(-(((x - knot[0]) / 13) ** 2)) + by * Math.sin((x - left) / 31); if (first) g.moveTo(x, at); else g.lineTo(x, at); }
+    g.lineWidth = 0.6 + h() * 0.8;
+    g.strokeStyle = h() < 0.45 ? wood[0] : wood[2];
+    g.stroke();
+  }
+  g.beginPath(); g.moveTo(left, seam); g.lineTo(right, seam + 0.8);
+  g.lineWidth = 1.7; g.strokeStyle = shade(wood[0], -30); g.stroke();
+  const shadeOn = (stitches: readonly Stitch[]): void => {
+    g.beginPath();
+    for (const s of stitches) { g.moveTo(s.x1 + 4, s.y1 + 5); g.lineTo(s.x2 + 4, s.y2 + 5); }
+    g.lineWidth = 3; g.strokeStyle = shade(wood[0], -14); g.stroke();
+  };
+  shadeOn(hanging);
+  g.beginPath(); path(0); path(4.4);
+  g.fillStyle = shade(wood[0], -26);
+  g.fill('evenodd');
+  g.restore();
+  g.lineCap = 'butt'; g.lineJoin = 'miter';
+  g.beginPath(); path(0);
+  g.lineWidth = 1.5; g.strokeStyle = shade(ground, 74); g.stroke();
+  for (const [off, wide, colour] of [[0.9, 1.1, shade(ground, 74)], [0, 1.5, shade(wood[0], -20)]] as const) {
+    g.beginPath();
+    for (const [a, b] of snips) if (a && b) { g.moveTo(a[0] + off, a[1] + off); g.lineTo(b[0] + off, b[1] + off); }
+    g.lineWidth = wide; g.strokeStyle = colour; g.stroke();
+  }
+  draw(g, hanging);
 }
 /** Paints only inside a shape. */
 export function within(g: Canvas2D, area: Shape, paint: () => void): void {

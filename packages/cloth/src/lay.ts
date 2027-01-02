@@ -16,8 +16,8 @@ export interface Patch {
   loose: { edge: Point[]; fold: Point[] };
 }
 export interface Way { id: RoadId; road: Road; line: Point[] }
-/** A whole river, downstream, and how wide it is at each point. */
-export interface Water { line: Point[]; wide: number[] }
+/** A whole river, downstream, and how wide it is at each point. It keeps its name as more of it becomes known. */
+export interface Water { id: string; line: Point[]; wide: number[] }
 export interface Lay { patches: Map<Place['id'], Patch>; ways: Way[]; rivers: Water[]; coast: Point[] | null }
 
 const plus = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
@@ -51,8 +51,10 @@ function wander(line: Point[], key: string, by: number): Point[] {
   });
 }
 
-export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
-  const known = new Map(v.places.map((p) => [p.id, p]));
+/** `once` says how many households a place had while anybody lived there. What burned is as large as it was. */
+export function lay(v: Pick<View, 'places' | 'roads'>, once?: ReadonlyMap<Place['id'], number>): Lay {
+  const places = once ? v.places.map((p) => (p.households?.value === 0 && once.has(p.id) ? { ...p, households: { ...p.households, value: once.get(p.id)! } } : p)) : v.places;
+  const known = new Map(places.map((p) => [p.id, p]));
   const at = (id: Place['id']): Point => { const p = known.get(id)!; return [p.x, p.y]; };
   const roads = v.roads.filter((r) => known.has(r.a) && known.has(r.b)).sort((a, b) => (a.id < b.id ? -1 : 1));
 
@@ -71,7 +73,7 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
   const lengths: Water[] = flow.map((r) => {
     const a = banks.get(r.a)!, b = banks.get(r.b)!, size = far(a.at, b.at) * 0.9;
     const line = wander(bow(a.at, b.at, plus([0, 0], a.way, size), plus([0, 0], b.way, size)), r.id, 9);
-    return { line, wide: line.map(wide) };
+    return { id: r.id, line, wide: line.map(wide) };
   });
   // Where nobody has said how it goes on, it runs a little further and is lost.
   for (const [id, bank] of banks) for (const [open, sign] of [[!before.has(id), -1], [!next.has(id), 1]] as const) if (open) {
@@ -80,13 +82,13 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
     const mouth = sign > 0 ? coast?.filter((q) => far(q, bank.at) < 210 && ahead(q) > 0).sort((a, b) => far(a, bank.at) - far(b, bank.at))[0] : undefined;
     if (mouth) {
       const end = plus(mouth, [0, 1], 16), size = far(bank.at, end) * 0.9, line = bow(bank.at, end, plus([0, 0], bank.way, size), [0, size]);
-      lengths.push({ line, wide: line.map(wide) });
+      lengths.push({ id: '~', line, wide: line.map(wide) });
       continue;
     }
     const end = plus(plus(bank.at, bank.way, sign * 88), side(bank.way), about(hand(`${id}${sign}`), 40));
     const line = bow(bank.at, end, plus([0, 0], bank.way, sign * 80), plus([0, 0], bank.way, sign * 60));
     const less = line.map((p, i) => wide(p) * (1 - (0.6 * i) / (line.length - 1)));
-    lengths.push(sign < 0 ? { line: line.reverse(), wide: less.reverse() } : { line, wide: less });
+    lengths.push(sign < 0 ? { id: '~', line: line.reverse(), wide: less.reverse() } : { id: '~', line, wide: less });
   }
   const rivers = whole(lengths);
 
@@ -95,7 +97,7 @@ export function lay(v: Pick<View, 'places' | 'roads'>): Lay {
     return { id: road.id, road, line: wander(bow(a, b, d, d), road.id, Math.min(16, 5 + long([a, b]) * 0.05)) };
   });
 
-  const patches = new Map(v.places.map((p): [Place['id'], Patch] => [p.id, { id: p.id, at: [p.x, p.y], radius: radius(p), ...scrap(edge(p, v.places, roads, rivers), ways.filter((w) => w.road.a === p.id || w.road.b === p.id)) }]));
+  const patches = new Map(places.map((p): [Place['id'], Patch] => [p.id, { id: p.id, at: [p.x, p.y], radius: radius(p), ...scrap(edge(p, places, roads, rivers), ways.filter((w) => w.road.a === p.id || w.road.b === p.id)) }]));
   return { patches, ways, rivers, coast };
 }
 
@@ -109,7 +111,7 @@ function whole(lengths: readonly Water[]): Water[] {
       if (!o) break;
       left.splice(i, 1);
       const [a, b]: [Water, Water] = same(last(o), first(r)) ? [o, r] : [r, o];
-      r = { line: [...a.line, ...b.line.slice(1)], wide: [...a.wide, ...b.wide.slice(1)] };
+      r = { id: a.id < b.id ? a.id : b.id, line: [...a.line, ...b.line.slice(1)], wide: [...a.wide, ...b.wide.slice(1)] };
     }
     done.push(r);
   }
@@ -189,8 +191,8 @@ function shore(roads: readonly Road[], known: ReadonlyMap<Place['id'], KnownPlac
 /** How near a point is to a line, looked at every few points. */
 export function away(p: Point, line: readonly Point[]): number {
   let least = Infinity;
-  for (let i = 0; i < line.length; i += 2) least = Math.min(least, far(p, line[i]!));
-  return least;
+  for (let i = 0; i < line.length; i += 2) { const q = line[i]!, x = p[0] - q[0], y = p[1] - q[1], d = x * x + y * y; if (d < least) least = d; }
+  return Math.sqrt(least);
 }
 
 /** Points along a road where something may stand beside it, clear of patches, water and other roads. */

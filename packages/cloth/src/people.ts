@@ -14,10 +14,7 @@ export function figure(pose: string, foot: Point, size: number, looks: Looks, ke
   const [fx, fy] = place({ x: 0, y: 0, size: box, ...(more.mirrored && { mirrored: true }) })(body.anchors['foot']!);
   const at = { x: foot[0] - fx, y: foot[1] - fy, size: box, ...more };
   const [hx, hy] = place(at)(body.anchors['head']!), tilt = (body.anchors['tilt']?.[0] ?? 0) * (more.mirrored ? -1 : 1), small = (body.anchors['scale']?.[0] ?? 1000) / 1000;
-  const over = motifs.get(`body.${pose}.over`);
-  return [
-    ...sew(body, at, roles, key),
-    ...sew(motif(`head.${name}`), { ...at, x: hx, y: hy, size: box * 0.5 * small, turn: tilt }, roles, `${key} head`),
-    ...(over ? sew(over, at, roles, `${key} over`) : []),
-  ];
+  const over = motifs.get(`body.${pose}.over`), hands = over ? sew(over, at, roles, `${key} over`) : [], own = sew(motif(`head.${name}`), { ...at, x: hx, y: hy, size: box * 0.5 * small, turn: tilt }, roles, `${key} head`);
+  // What lies before the face lies behind the head of somebody who turns their back.
+  return [...sew(body, at, roles, key), ...(name.startsWith('back') ? [...hands, ...own] : [...own, ...hands])];
 }
