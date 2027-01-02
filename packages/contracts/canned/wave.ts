@@ -1,6 +1,6 @@
 /**
- * The seventh day after the lost field at Grey Stairs (land-and-rivals.md, section 8). You went home. Nine Kilns has gone, and the news of it is on the
- * road to Sallow Weir and Oxwait. Whether they hold depends on who reaches their market first. The map still shows both of them as yours.
+ * The seventh day after the lost field at Jorva (land-and-rivals.md, section 8). You went home. Bellmarket has gone, and the news of it is on the
+ * road to Fenmoor and Galder. Whether they hold depends on who reaches their market first. The map still shows both of them as yours.
  */
 import type { View } from '@holds/contracts';
 import { as, empty, form, onDate, pose } from './parts/say.ts';
@@ -28,45 +28,45 @@ export const view = {
     known(at.nessit, saw(HOME), 'keeps the door'),
     known(at.teske, saw(HOME), 'keeps the stores'),
     known(at.tibbroc, saw(HOME), 'leads the guard'),
-    known(at.kolmet, saw(HOME), 'leads the men of Eel Weir'),
+    known(at.kolmet, saw(HOME), 'leads the men of Eelford'),
     known(at.oddoc, saw(HOME), 'keeps the boats'),
     known(at.bannet, saw(HOME), 'keeps the shrine'),
     known(older(dorrem, 5), saw(`${HOME}/gate`), 'keeps the gate'),
-    known(older(tovrel, 5), told('p:kolmet', 'l:grey-stairs', LOST), 'led the men of Nine Kilns'),
-    known(older(pell, 5), told('p:rider', 'l:nine-kilns', days(3)), 'held Nine Kilns for you', [
+    known(older(tovrel, 5), told('p:kolmet', 'l:grey-stairs', LOST), 'led the men of Bellmarket'),
+    known(older(pell, 5), told('p:rider', 'l:nine-kilns', days(3)), 'held Bellmarket for you', [
       line('p:pell', 'I hear the stair was steep. Are you well? Write to me that you are well.', 'letter.pell', { at: days(2) }),
     ]),
-    known(older(sivra, 5), told('p:rider', 'l:nine-kilns', days(3)), 'has the mill at Nine Kilns', [
-      line('p:rider', 'She walked a stranger round the mill. He had boots from Red Weir.', 'heard.sivra', { at: days(3) }),
+    known(older(sivra, 5), told('p:rider', 'l:nine-kilns', days(3)), 'has the mill at Bellmarket', [
+      line('p:rider', 'She walked a stranger round the mill. He had boots from Varrow.', 'heard.sivra', { at: days(3) }),
     ]),
-    known(older(dorrim, 5), told('p:nessit', 'l:sallow-weir', days(19)), 'holds Sallow Weir', [
+    known(older(dorrim, 5), told('p:nessit', 'l:sallow-weir', days(19)), 'holds Fenmoor', [
       line('p:kolmet', 'He counts what you take and says the number aloud at supper.', 'heard.dorrim', { at: days(30) }),
     ]),
-    known(older(anwe, 5), saw('l:sallow-weir', days(61)), 'keeps the shrine at Sallow Weir'),
-    known(older(teml, 5), told('p:nessit', 'l:oxwait', days(26)), 'judges at Oxwait for you'),
-    known(older(ruvane, 5), told('p:kolmet', 'l:grey-stairs', LOST), 'rules Red Weir'),
+    known(older(anwe, 5), saw('l:sallow-weir', days(61)), 'keeps the shrine at Fenmoor'),
+    known(older(teml, 5), told('p:nessit', 'l:oxwait', days(26)), 'judges at Galder for you'),
+    known(older(ruvane, 5), told('p:kolmet', 'l:grey-stairs', LOST), 'rules Varrow'),
   ],
   strip: [
-    { at: NOW + 2 * 1440, label: line('p:rider', 'By then they talk of it in the market at Oxwait.', 'strip.news'), sure: 'guessed' },
+    { at: NOW + 2 * 1440, label: line('p:rider', 'By then they talk of it in the market at Galder.', 'strip.news'), sure: 'guessed' },
     { at: onDate(6, 7, 1, 6), label: line('p:kolmet', 'The cut.', 'strip.cut'), sure: 'told' },
     { at: onDate(6, 8, 1, 12), label: line('p:anwe', 'The winter grain you swore the shrine.', 'strip.vow', { fact: 'f:shrine' }), sure: 'told' },
   ],
   matters: [
     {
       about: 'f:kilns-left', at: 'l:nine-kilns',
-      line: line('p:rider', 'They shut the gate at Nine Kilns and hung her cloth on it. The miller did it, before Pell had his boots on.', 'place.left', {
+      line: line('p:rider', 'They shut the gate at Bellmarket and hung her cloth on it. The miller did it, before Pell had his boots on.', 'place.left', {
         fact: 'f:kilns-left', because: line('p:rider', 'They said you went down that stair faster than anybody.', 'because.sentence-bad.F', { fact: 'f:stairs' }),
       }),
       due: null, nearest: 'p:kolmet',
     },
     {
       about: 'f:sallow-hears', at: 'l:sallow-weir',
-      line: line('p:nessit', 'Whoever was in that market is on the road to Sallow Weir now. A horse is quicker than a cart.', 'matter.wave', { fact: 'f:kilns-left', couldSay: ['p:anwe'] }),
+      line: line('p:nessit', 'Whoever was in that market is on the road to Fenmoor now. A horse is quicker than a cart.', 'matter.wave', { fact: 'f:kilns-left', couldSay: ['p:anwe'] }),
       due: guessed('p:nessit', NOW + 1440), nearest: 'p:tibbroc',
     },
     {
       about: 'f:prisoners', at: 'l:grey-stairs',
-      line: line('p:kolmet', 'She holds sixty of ours. Some of them are from Thin Acre.', 'matter.captives', { fact: 'f:prisoners' }), due: null, nearest: 'p:oddoc',
+      line: line('p:kolmet', 'She holds sixty of ours. Some of them are from Larkacre.', 'matter.captives', { fact: 'f:prisoners' }), due: null, nearest: 'p:oddoc',
     },
   ],
   places: [
@@ -102,16 +102,16 @@ export const view = {
         },
       },
       state: saw('open', days(61)),
-      text: 'The shrine at Sallow Weir has its winter grain from you.',
+      text: 'The shrine at Fenmoor has its winter grain from you.',
     },
   ],
   names: {
-    ...names, 'p:rider': 'the rider', 'f:kilns-left': 'the shut gate at Nine Kilns', 'f:sallow-hears': 'the news on the road to Sallow Weir', 'f:stairs': 'the lost field at Grey Stairs',
-    'f:prisoners': 'the sixty at Grey Stairs', 'f:shrine': 'the grain for the shrine', 'v:shrine': 'the oath at Sallow Weir', 'b:tibbroc': 'the guard', 'b:ruvane': "Ruvane's host",
-    'j:judge@l:oxwait': 'the judge at Oxwait', 'l:sallow-weir/market': 'the market at Sallow Weir', 'l:oxwait/market': 'the market at Oxwait',
+    ...names, 'p:rider': 'the rider', 'f:kilns-left': 'the shut gate at Bellmarket', 'f:sallow-hears': 'the news on the road to Fenmoor', 'f:stairs': 'the lost field at Jorva',
+    'f:prisoners': 'the sixty at Jorva', 'f:shrine': 'the grain for the shrine', 'v:shrine': 'the oath at Fenmoor', 'b:tibbroc': 'the guard', 'b:ruvane': "Ruvane's host",
+    'j:judge@l:oxwait': 'the judge at Galder', 'l:sallow-weir/market': 'the market at Fenmoor', 'l:oxwait/market': 'the market at Galder',
   },
   meanwhile: [
-    line('p:rider', 'They shut the gate at Nine Kilns and hung her cloth on it.', 'place.left', { fact: 'f:kilns-left' }),
+    line('p:rider', 'They shut the gate at Bellmarket and hung her cloth on it.', 'place.left', { fact: 'f:kilns-left' }),
     line(null, 'Two of the stools in the yard have been turned to face the road.', 'sign.stools', { at: days(2) }),
     line('p:teske', 'Tovrel came back with eleven. He left with ninety.', 'heard.count', { fact: 'f:stairs', at: days(4) }),
   ],
