@@ -117,10 +117,10 @@ export function weekly(who: PersonId, x: Silence, s: S): Silence {
 export const told = (x: Silence): Silence => ({ ...x, rung: 1 });
 export const down = (who: PersonId, x: Silence, s: S): Silence => ({ ...x, rung: step(x.rung, 1, honestyOf(who, s)), because: x.because === 'kindness' ? 'fear' : x.because });
 const underway = (who: PersonId, x: Silence, s: S): boolean => (s.about[who] ?? []).slice(-30).some((id) => { const f = s.facts[id]; return f?.by === who && f.act?.verb === 'tell' && f.act.about === x.fact && f.act.to.includes(x.about); });
-/** Whoever is ready to say it says it to them, or writes, if nobody nearer to it does. */
-export function says(who: PersonId, x: Silence, s: S): Act | null {
+/** Whoever is ready to say it says it to them, or writes, if nobody nearer to it does. `asked`: they have just sat down together, so it no longer counts how long ago the last evening was. */
+export function says(who: PersonId, x: Silence, s: S, asked: boolean = false): Act | null {
   const here = whereIs(who, s), there = whereIs(x.about, s);
-  if (x.rung !== 1 || !here || sees(x.about, s.facts[x.fact]!, s) || (x.about === leaderOf(s) && distant(who, s)) || underway(who, x, s)) return null;
+  if (x.rung !== 1 || !here || sees(x.about, s.facts[x.fact]!, s) || (!asked && x.about === leaderOf(s) && distant(who, s)) || underway(who, x, s)) return null;
   const same = there !== null && placeIn(there) === placeIn(here);
   return { by: who, verb: 'tell', to: [x.about], venue: same ? 'table' : 'letter', at: here, before: [], about: x.fact, say: null, give: [], want: [], until: null, cause: [x.fact] };
 }

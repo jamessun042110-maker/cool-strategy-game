@@ -1,14 +1,14 @@
 /** Nobody hands over their own lord, whatever is offered. Whoever does it is despised, and so is whoever rewards it. */
 import type { Act, Aim, Fact, FactId, Goal, PersonId, Ref } from '@holds/contracts';
-import { between, homeOf, isPerson, leaderOf, placeAt, powerOf, type S, serves } from '../who.ts';
+import { between, holds, homeOf, isPerson, leaderOf, placeAt, powerOf, type S, serves } from '../who.ts';
 import { alive, answer, answersTo, broken, custom, type Custom, type Does, free, isKilling, keeps, knows, nothing, said, tells, withCharge, wrongs } from './common.ts';
 
 const ID = 'lay-hands', HANDS = new Set<Aim>(['take', 'chase', 'raid', 'burn', 'bring']), HARM = new Set<Goal['that']>(['dies', 'loses', 'is-away']);
-/** Whose they are: whoever heads their power, holds their home, or has given them a post or an order. */
+/** Whose they are: whoever heads their power or has the oath of a place of theirs, holds their home, or has given them a post or an order. */
 function isLord(whom: PersonId, who: PersonId, s: S): boolean {
   if (who === whom) return false;
-  const own = powerOf(who, s), head = own ? s.slices.rivals.powers[own]?.head : null;
-  if (head === whom || placeAt(homeOf(who, s), s)?.holder === whom || serves(who, whom, s)) return true;
+  const own = [powerOf(who, s), ...holds(who, s).map((p) => p.answersTo)];
+  if (own.some((x) => x && s.slices.rivals.powers[x]?.head === whom) || placeAt(homeOf(who, s), s)?.holder === whom || serves(who, whom, s)) return true;
   for (const f of between(who, whom, s)) if (f.by === whom && (f.kind === 'order.given' || f.kind === 'post.given' || f.kind === 'war.called') && f.act?.to.includes(who)) return true;
   return false;
 }

@@ -148,6 +148,10 @@ export function answersTo(who: PersonId, asked: Act, s: S, whole: boolean = fals
   return out;
 }
 export const said = (f: Fact, id: string, how: 'told' | 'broken'): boolean => f.because?.[0].line === line(id, how);
+/** They have done it for the sake of this custom. */
+export const isTold = (f: Fact, id: string): boolean => !!f.because?.some((r) => r.line === line(id, 'told'));
+/** What goods are worth in silver, one of each. A sheep is the measure. */
+export const SILVER: Readonly<Record<string, Int>> = { 's:horses': 7, 's:cattle': 7, 's:sheep': 1, 's:silver': 1 };
 /** An answer that a custom gives in place of theirs. */
 export const answer = (who: PersonId, asked: Act, does: Decision['does'], why: Because): Decision => ({ by: who, about: asked, does, asksFor: null, hides: null, because: why });
 export const custom = (id: string, fact: FactId | null = null): Reason => ({ kind: 'habit', weight: 0, fact, fn: null, line: line(id, 'told') });

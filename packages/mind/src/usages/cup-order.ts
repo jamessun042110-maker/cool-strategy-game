@@ -1,16 +1,21 @@
 /** Whoever gets the first cup stands highest. With a chief at the table, the order in which the leader names the guests is the order of the cups. */
-import type { Act, Fact, Int, PersonId } from '@holds/contracts';
-import { holds, leaderOf, type S } from '../who.ts';
+import type { Act, Fact, Int, PersonId, PowerId } from '@holds/contracts';
+import { leaderOf, type S } from '../who.ts';
 import { type Custom, type Does, free, keeps, nothing, withCharge, wrongs } from './common.ts';
 
 const ID = 'cup-order';
+/** Whoever heads a power has all the tents that answer to it behind them. */
+const heads = (who: PersonId, s: S): PowerId[] => (Object.keys(s.slices.rivals.powers) as PowerId[]).filter((id) => s.slices.rivals.powers[id]!.head === who);
 /** How many tents follow them. Nobody is a chief without any. */
-const tents = (who: PersonId, s: S): Int => holds(who, s).reduce((n, p) => n + p.households, 0);
+function tents(who: PersonId, s: S): Int {
+  const own = heads(who, s);
+  return Object.values(s.slices.land.places).reduce((n, p) => n + (p.holder === who || (p.answersTo !== null && own.includes(p.answersTo)) ? p.households : 0), 0);
+}
 const isParent = (who: PersonId, s: S): boolean => !!s.slices.court.people[leaderOf(s)]?.kin.some((k) => k.who === who && k.as === 'parent');
-/** The leader's own parents, then the chiefs by the number of their tents, then everybody else by age. Below 0: `a` drinks before `b`. */
+/** The leader's own parents, then the chiefs by the number of their tents, a khan before whoever has sworn to him, then everybody else by age. Below 0: `a` drinks before `b`. */
 function before(a: PersonId, b: PersonId, s: S): Int {
   const own = Number(isParent(b, s)) - Number(isParent(a, s)), born = (who: PersonId): Int => s.slices.court.people[who]?.born ?? 0;
-  return own !== 0 ? own : tents(b, s) - tents(a, s) || born(a) - born(b);
+  return own !== 0 ? own : tents(b, s) - tents(a, s) || heads(b, s).length - heads(a, s).length || born(a) - born(b);
 }
 /** Who drank first at this table, and who should have. Null if nobody minds. */
 function cups(f: Fact, s: S): { first: PersonId; due: PersonId } | null {

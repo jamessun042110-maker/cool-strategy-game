@@ -131,7 +131,7 @@ describe('a gift is answered', () => {
     w.later(700);
     const d = w.asks(ANN, ask);
     expect(['refuses', 'stalls', 'asks-for']).toContain(no);
-    expect([d.does, d.because.some((r) => r.kind === 'owed')]).toEqual(['own-way', true]);
+    expect(words(d)).toBe('own-way custom.gift-returned.told');
     w.later(100);
     expect(w.asks(ANN, ask).does).toBe(no);
   });
