@@ -29,7 +29,7 @@
   {"key":"book.you.judge","text":"You gave your judgement on {to}.","when":{},"slots":["to"]},
   {"key":"book.you.share.give","text":"You gave {to} {gift}.","when":{},"slots":["to","gift"]},
   {"key":"book.you.share","text":"You shared out the stores.","when":{},"slots":[]},
-  {"key":"book.you.name","text":"You spoke of {to} before the others.","when":{},"slots":["to"]},
+  {"key":"book.you.name","text":"You praised {to} before everybody.","when":{},"slots":["to"]},
   {"key":"book.you.call.place","text":"You called {to} to war for {about}.","when":{},"slots":["to","about"]},
   {"key":"book.you.call","text":"You called {to} to war.","when":{},"slots":["to"]},
   {"key":"book.you.yield","text":"You gave way to {to}.","when":{},"slots":["to"]},

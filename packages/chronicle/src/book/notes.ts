@@ -50,7 +50,7 @@ export function actKeys(a: Partial<Act>): string[] {
 
 const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];
 /** What is told of a fact, as `as` has it. The most exact first. */
-function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean): string[] {
+function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean, apart: boolean): string[] {
   const you = leaderOf(s), mine = powerOf(you, s), d = (as ?? {}) as Record<string, unknown>, a = f.act, toYou = !!a?.to.includes(you);
   // `yours`: somebody you had sent did it in your name.
   const side = f.by === you ? 'yours' : toYou || (f.by !== a?.by && a?.by === you) ? 'you' : 'others';
@@ -58,6 +58,7 @@ function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean): string[] {
   switch (f.kind) {
     case 'answered': {
       const does = YES.includes(f.data.does) ? 'yes' : f.data.does === 'says-yes-does-little' ? (known ? 'yes' : 'little') : f.data.does;
+      if (apart && a?.by === you && a.verb !== 'ask') return [`answered.apart.${does}`];
       return side === 'you' || a?.by === you ? [`answered.${a?.verb}.${does}`, ...(a?.verb === 'ask' ? [] : [`answered.${does}`])] : [`answered.others.${does}`];
     }
     // What somebody was not sent to do has no sentence yet.
@@ -67,9 +68,9 @@ function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean): string[] {
     case 'place.left': case 'place.joined': return [d['from'] === mine ? `${f.kind}.lost` : d['to'] === mine ? `${f.kind}.won` : `${f.kind}.others`];
     case 'field.won': case 'field.lost': return d['of'] === mine ? [`${f.kind}.yours`] : d['over'] === mine || d['to'] === mine ? [] : [`${f.kind}.others`];
     case 'yielded': return [`yielded.${of(d['to'])}${d['place'] ? '.place' : ''}`];
-    case 'raid.done': case 'siege.set': return [`${f.kind}.${of(d['of'])}`];
+    case 'raid.done': case 'siege.set': return [`${f.kind}.${of(d['of'])}.of`, `${f.kind}.${of(d['of'])}`];
     case 'person.died': return [`person.died.${f.data.of}`, 'person.died'];
-    case 'war.over': return [`war.over.${f.data.how}`];
+    case 'war.over': return [...(f.by && f.by !== you ? [`war.over.${f.data.how}.others`] : []), `war.over.${f.data.how}`];
     case 'post.given': case 'post.taken': case 'post.empty': case 'hired': case 'left-service': return [`${f.kind}.${side === 'others' && f.by !== you && f.kind === 'post.given' ? 'others' : 'yours'}`, f.kind];
     default: return [f.kind];
   }
@@ -78,8 +79,9 @@ function slotOf(words: Words, slot: string, f: Fact, as: Fact['data'], s: S): st
   const d = (as ?? {}) as Record<string, never>, untold: readonly string[] = d['untold'] ?? [], a = f.act, act = a ? actSlots(words, a, s) : {};
   const men = d['men'] as Int | [Int, Int] | undefined, power = (w: unknown): string | null => (typeof w === 'string' ? w : null);
   switch (slot) {
-    case 'who': return (f.kind.startsWith('vow.') ? [...f.who, ...(a ? [...a.to, a.by] : [])] : f.who).find((p) => p !== f.by) ?? f.who[0] ?? null;
+    case 'who': return f.kind.startsWith('vow.') && a?.verb === 'tell' ? a.to[0] ?? null : (f.kind.startsWith('vow.') ? [...f.who, ...(a ? [...a.to, a.by] : [])] : f.who).find((p) => p !== f.by) ?? f.who[0] ?? null;
     case 'by': return f.by;
+    case 'deed': { const x = a && deedOf(words, a, s); return x ? `k:${x.key}` : null; }
     // Whoever you had sent, when something is done in your name.
     case 'envoy': return caused(f, s, 'order.given')?.act?.to[0] ?? null;
     case 'other': return f.who.find((p) => p !== f.by && p !== f.who[0]) ?? f.who[1] ?? null;
@@ -112,10 +114,10 @@ export function first(words: Words, keys: readonly string[], slot: (name: string
   }
   return null;
 }
-/** `known`: as the leader was told. Otherwise as it was. */
-export function noteOf(words: Words, f: Fact, as: Fact['data'], s: S, known = false): Note | null {
-  const x = first(words, keysOf(f, as, s, known).map((k) => `book.came.${k}`), (slot) => slotOf(words, slot, f, as, s));
-  return x && { at: f.at, who: f.by ?? f.who[0] ?? null, ...x };
+/** `known`: as the leader was told. Otherwise as it was. `apart`: below another decision than the one it answers, so it says what that was. */
+export function noteOf(words: Words, f: Fact, as: Fact['data'], s: S, known = false, apart = false): Note | null {
+  const x = first(words, keysOf(f, as, s, known, apart).map((k) => `book.came.${k}`), (slot) => slotOf(words, slot, f, as, s));
+  return x && { at: f.at, who: f.by ?? f.who[0] ?? null, key: x.key, slots: { ...(x.slots['deed'] && deedOf(words, f.act!, s)!.slots), ...x.slots } };
 }
 /** What somebody asked of the leader. */
 export function askOf(words: Words, f: Fact, s: S): Note | null {

@@ -94,10 +94,12 @@ export function telling(words: Words, s: S, e: Entry, over: boolean): Written {
   /** What was left open, the most important first, and no more than three. */
   function open(): string | null {
     const left = (['about', 'at', 'means', 'by', 'why'] as Gap[]).filter((g) => a.say?.left?.includes(g) && !(g === 'at' && (a.about ?? a.say?.about)?.startsWith('l:'))).flatMap((g) => line(`gap.${a.verb === 'order' ? g : `${g}.${a.verb}`}`) ?? []).slice(0, 3);
+    if (word && !a.give?.length && !a.want?.length) left.unshift(line('gap.give')!);
     return left.length > 0 ? line('open', { gaps: left.length < 2 ? left[0]! : `${left.slice(0, -1).join(', ')} or ${left.at(-1)}` }) : null;
   }
+  const word = (['promise', 'swear', 'threaten'] as (string | undefined)[]).includes(a.verb);
   const knew = e.knew.flatMap((x) => came(x)), opened = open(), by = came(e.by), rows = e.came.flatMap((x) => came(x, by.length > 0)).sort((p, q) => p.at - q.at);
-  const word = (['promise', 'swear', 'threaten'] as (string | undefined)[]).includes(a.verb), fate = e.came.find((x) => (x.heard !== null || over) && /^book\.came\.vow\.(?:kept|broken|released)/.test(x.key));
+  const fate = e.came.find((x) => (x.heard !== null || over) && /^book\.came\.vow\.(?:kept|broken|released)/.test(x.key));
   const seen = [...[e.by, ...e.came].filter((x): x is Came => !!x && (x.heard !== null || over)), ...(e.asked ? [e.asked] : [])].flatMap((x) => [x.who, ...Object.values(x.slots)]);
   return {
     n: e.n, at: e.at, where: e.where, how: e.how, sorts: sortsOf(e), text: head ?? '', words: a.words ?? null, open: opened && tidy(opened), asked, knew, by: by[0] ?? null, came: [...by.slice(1), ...rows],

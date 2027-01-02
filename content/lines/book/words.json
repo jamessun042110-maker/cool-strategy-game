@@ -57,7 +57,7 @@
   {"key":"book.gap.why","text":"why","when":{},"slots":[]},
   {"key":"book.gap.by.promise","text":"by when","when":{},"slots":[]},
   {"key":"book.gap.by.swear","text":"by when","when":{},"slots":[]},
-  {"key":"book.gap.why.tell","text":"why","when":{},"slots":[]},
   {"key":"book.gap.by.call","text":"when","when":{},"slots":[]},
-  {"key":"book.year","text":"of year {n}","when":{},"slots":["n"]}
+  {"key":"book.year","text":"of year {n}","when":{},"slots":["n"]},
+  {"key":"book.gap.give","text":"what you would do","when":{},"slots":[]}
 ]
