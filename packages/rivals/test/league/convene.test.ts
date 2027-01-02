@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import type { Fact, PersonId, PowerId } from '@holds/contracts';
+import type { Fact, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { leagues, shareOf, under } from '../../src/league/pacts.ts';
 import { headOf } from './country.ts';
 import { Country } from './play.ts';
@@ -7,6 +7,7 @@ import { Country } from './play.ts';
 const GREY: PowerId = 'w:grey-stairs', OXWAIT: PowerId = 'w:oxwait', WELL: PowerId = 'w:white-well', FERRY: PowerId = 'w:low-ferry';
 const well = headOf('white-well'), sarn = headOf('sarn-ford'), grey = headOf('grey-stairs'), ferry = headOf('low-ferry');
 const offers = (w: Country, by: PersonId): Fact[] => w.made('asked').filter((f) => f.act!.verb === 'offer' && f.by === by);
+const sent = (w: Country, who: PersonId, at: PlaceId): PersonId[] => w.inside((c) => under(c, who, at));
 const commands = (list: Fact[]): PersonId[] => [...new Set(list.map((f) => f.act!.say!.means.people[0]!))];
 
 it('begins with letters to those who live beside the same enemy, and each is offered something else', () => {
@@ -46,12 +47,12 @@ it('nobody is offered the command who lives too far from the prize to go there',
 it('whoever commands sends for everybody who sits in it, and only against what it was made for', () => {
   const w = new Country((who) => (who === sarn || who === headOf('cold-kitchen') ? 'usual' : 'refuses')).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), [l] = leagues(w);
   expect(l!.members.map((m) => m.with).sort()).toEqual([headOf('cold-kitchen'), sarn]);
-  expect(under(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen'), sarn]);
-  expect(under(w, well, shareOf(l!.members[0]!)!)).toEqual([headOf('cold-kitchen'), sarn]);
-  expect(under(w, well, 'l:grey-stairs')).toEqual([]);
-  expect(under(w, sarn, 'l:red-ford')).toEqual([]);
+  expect(sent(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen'), sarn]);
+  expect(sent(w, well, shareOf(l!.members[0]!)!)).toEqual([headOf('cold-kitchen'), sarn]);
+  expect(sent(w, well, 'l:grey-stairs')).toEqual([]);
+  expect(sent(w, sarn, 'l:red-ford')).toEqual([]);
   w.s.slices.war.taken[sarn] = { by: GREY, since: w.now };
-  expect(under(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen')]);
+  expect(sent(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen')]);
 });
 
 it('nobody calls a second league against somebody after the first came to nothing, until they are struck', () => {

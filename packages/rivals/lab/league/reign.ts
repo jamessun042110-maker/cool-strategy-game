@@ -116,6 +116,7 @@ for (let seed = from; seed <= to; seed++) {
     ...(new Set(heads).size < heads.length ? ['somebody heads two powers'] : []),
     ...powers.filter((p) => p.head && s.slices.court.people[p.head]?.dead !== null).map((p) => `${p.id} is ruled by the dead`),
     ...powers.filter((p) => !p.head && land(p.id) > 0 && !s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.what === 'heir.funeral')).map((p) => `${p.id} has land and no head`),
+    ...powers.flatMap((p) => { const over = p.under ? s.slices.rivals.powers[p.under] : null; return over && (over.under || !over.head || land(over.id) === 0) ? [`${p.id} answers to ${over.id}, who ${over.under ? 'answers to somebody' : 'rules nothing'}`] : []; }),
   ];
   if (process.argv.includes('--tell')) for (const f of facts.sort((a, b) => a.at - b.at)) console.log(Math.floor(f.at / DAY), f.kind, f.by ?? '-', f.who.slice(0, 3).join(' '), f.act?.verb ?? '', f.act?.about ?? '', JSON.stringify(f.data));
   const mine = s.slices.time.queue.filter((q) => 'due' in q.what && /^(league|heir|claim)\./.test(q.what.due.what)).length;

@@ -1,5 +1,5 @@
 /** The ground a battle stands on: who faces whom, who stands beside whom, and small questions about one part. */
-import type { Aim, Field, FieldPart, Int, Move, Part, PersonId, Sentence } from '@holds/contracts';
+import type { Aim, BandId, Field, FieldPart, Int, Move, Part, PersonId, Sentence } from '@holds/contracts';
 
 export type Side = 0 | 1;
 export type Front = Exclude<Part, 'reserve'>;
@@ -51,11 +51,13 @@ export function sideward(f: Field, side: Side, part: Front, t: Int): Front | nul
   return best;
 }
 
-/** The side somebody fights on: the one they lead, or the one a part of which they lead. */
-export function sideOf(f: Field, leads: Leads, who: PersonId): Side | null {
+/** Somebody whose part has gone in that breath, and the reserve stands where he stood. */
+export interface Ran { side: Side; part: Front; how: 'broken' | 'off'; breath: Int; bands: BandId[]; captain: PersonId | null }
+/** The side somebody fights on: the one they lead, or the one a part of which they lead, or led until it ran. */
+export function sideOf(f: Field & { between?: { ran: Ran[] } }, leads: Leads, who: PersonId): Side | null {
   for (const side of SIDES) if (leads[side] === who) return side;
   for (const side of SIDES) if (PARTS.some((p) => f.parts[side][p].captain === who)) return side;
-  return null;
+  return f.between?.ran.find((x) => x.captain === who)?.side ?? null;
 }
 /** Whoever has the acts of a side: its leader, or the captain who stands in for them. */
 export type Leads = [PersonId | null, PersonId | null];
