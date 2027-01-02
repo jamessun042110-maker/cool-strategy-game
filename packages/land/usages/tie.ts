@@ -1,6 +1,7 @@
 /** Customs that change what ties somebody: what an oath is worth by where it was sworn, and how long a post outlives whoever had it. */
 import type { FactOf, Int, PersonId, Place, PlaceId, PostId, PowerId, State, Vow } from '@holds/contracts';
 import { recent } from '../src/ties/asking.ts';
+import { homeOf, townOf } from '../src/travel.ts';
 import { DAY, keeps, YEAR } from './common.ts';
 
 const WATER = /\/(bridge|ford|ferry|boat|bank|quay|landing)/;
@@ -24,9 +25,9 @@ export function widowsYear(s: Readonly<State>, at: Place, of: PowerId, given: re
     const who = f.who[0], dead = who ? people[who]?.dead : null, post = f.data.post;
     if (seen.has(post)) continue;
     seen.add(post);
-    if (!who || dead === null || dead === undefined || dead < now - YEAR || !f.data.faceToFace || people[who]!.home !== at.id) continue;
+    if (!who || dead === null || dead === undefined || dead < now - YEAR || !f.data.faceToFace || homeOf(s, who) !== at.id) continue;
     if (posts[post] && (posts[post].of !== of || (posts[post].who !== null && posts[post].who !== who))) continue;
-    if (Object.values(people).some((p) => p.dead === null && p.home === at.id && p.born <= now - 16 * YEAR && p.id !== who && people[who]!.kin.some((k) => k.who === p.id))) got.push({ who, long: now - f.at });
+    if (Object.values(people).some((p) => p.dead === null && townOf(p.home) === at.id && p.born <= now - 16 * YEAR && p.id !== who && people[who]!.kin.some((k) => k.who === p.id))) got.push({ who, long: now - f.at });
   }
   return got;
 }
@@ -43,7 +44,7 @@ export function mender(s: Readonly<State>, p: Place): PowerId | null {
   if (!p.works.some((w) => w.what === 'bridge' && w.left === 0) || !keeps(s, p.people, 'menders-toll')) return null;
   const last = recent(s, p.id, 0, 'work.done').filter((f) => f.data.what === 'bridge').sort((a, b) => b.at - a.at)[0]?.by, { powers } = s.slices.rivals, { people, posts } = s.slices.court;
   if (!last) return null;
-  const served = Object.values(powers).find((w) => w.head === last)?.id ?? Object.values(posts).find((j) => j.who === last)?.of, home = people[last]?.home as PlaceId | undefined;
+  const served = Object.values(powers).find((w) => w.head === last)?.id ?? Object.values(posts).find((j) => j.who === last)?.of, home = homeOf(s, last);
   return served ?? (home ? s.slices.land.places[home]?.answersTo ?? null : null);
 }
 /** A finished work that is three years old can be mended by anybody, for a quarter of its hands and no silver. */

@@ -7,7 +7,7 @@ import type {
 } from '@holds/contracts';
 import { DAY, YEAR, yearOf } from './calendar.ts';
 import { numbers } from './numbers.ts';
-import { townOf } from './travel.ts';
+import { homeOf, townOf } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
 
 const NAMES = ['knownDays', 'provenDays', 'commonNewsDays', 'countDays', 'toldGrain', 'toldSilver', 'toldHands', 'toldHouseholds'] as const;
@@ -58,7 +58,7 @@ const last = (from: Iterable<Piece>, kind: FactKind): Piece | null => newest(fro
 
 function eyesOf(who: PersonId, c: Ctx<'land'>): Eyes {
   const { s } = c, { people, heard: all } = s.slices.court, { powers } = s.slices.rivals, now = s.slices.time.now;
-  const home = people[who]?.home ?? null, at = s.slices.time.bodies[who]?.at ?? home;
+  const home = homeOf(s, who), at = s.slices.time.bodies[who]?.at ?? home;
   const x: Eyes = {
     s, who, now, n: numbers(NAMES, c.tune), home, own: null, heads: false, seat: null,
     heard: new Map(), from: new Map(), bands: new Map(), stood: new Map(), named: new Set(), known: new Map(),
@@ -153,9 +153,9 @@ function knownOf(x: Eyes, at: PlaceId): Known {
     } else if (knows) seats = false;
     else if (seats) before(k, f);
   }
-  // Whoever is paid the tenth rules there, but a ruler's own seat pays whoever stands above that ruler. The payment itself comes after the change.
+  // Whoever is paid the tenth rules there, but a ruler's own seat pays whoever stands above that ruler, so it never shows whose it is. The payment itself comes after the change.
   const paid = last(newsOf(x, at), 'tenth.paid'), own = k.whose ? x.s.slices.rivals.powers[k.whose] : undefined;
-  if (paid && paid.f.at > k.word.asOf && !(own?.seat === at && own.under === (paid.h.as as FactData['tenth.paid']).to)) {
+  if (paid && paid.f.at > k.word.asOf && own?.seat !== at) {
     const { to } = paid.h.as as FactData['tenth.paid'];
     if (to !== k.whose) k.since = paid.f.at - 1;
     Object.assign(k, { whose: to, word: wordOf(paid) });
@@ -174,7 +174,7 @@ function before(k: Known, f: Fact): void {
 
 /** Under whom somebody lives, as far as `x` knows. */
 const realmOf = (x: Eyes, who: PersonId | null): PowerId | null => {
-  const home = who && x.s.slices.court.people[who]?.home;
+  const home = who && homeOf(x.s, who);
   return who === x.who ? x.own : home ? knownOf(x, home).whose : null;
 };
 /** The news says whose band it is. The band itself is never asked: by now it may be somewhere else, or no more. */

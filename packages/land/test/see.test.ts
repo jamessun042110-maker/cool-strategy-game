@@ -72,8 +72,8 @@ describe('whose a place is', () => {
     rideOff(s, YOU, seat, 170 * DAY);
     s.slices.rivals.powers[YOURS]!.under = null;
     pays(placeOf(s, seat), they);
-    // Somebody nobody has heard of standing above you would be news.
-    expect(at(s, seat).whose.value).toBe(they);
+    // Also once the one who was above stands there no longer.
+    expect(at(s, seat).whose.value).toBe(YOURS);
     s.slices.rivals.powers[YOURS]!.under = they;
     expect(at(s, seat).whose.value).toBe(YOURS);
     // From any other place it means what it always meant.

@@ -64,15 +64,12 @@ export function terms(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>
       }
       return out;
     },
-    /** Somebody who rules has said yes to giving up what they rule: by an answer, or by a promise about the request, as the player does. Or somebody has yielded. */
+    /** Somebody who rules has said yes to giving up what they rule: by an answer, or by a promise about the request, as the player does. Or somebody has yielded a place. */
     hear(f, c) {
       if (f.kind === 'yielded') {
         const to = c.s.slices.rivals.powers[f.data.to], p = f.data.place ? c.mine.places[f.data.place] : null;
-        if (!to || !f.by || p?.answersTo === to.id) return null;
-        if (p) return comeIn(c, { ruler: f.by, power: null, places: [p] }, to, f.id, 'because.yielded');
-        // Whoever yields a field gives up nothing else.
-        const x = c.s.slices.war.field ? null : smallOf(c, f.by);
-        return x && x.power !== to ? comeIn(c, x, to, f.id, 'because.yielded') : null;
+        // Without a place a ruler gives in with all they have: they come under the other one and keep every place, and Rivals writes that.
+        return to && f.by && p && p.answersTo !== to.id ? comeIn(c, { ruler: f.by, power: null, places: [p] }, to, f.id, 'because.yielded') : null;
       }
       const about = f.kind === 'vow.made' && f.act?.verb === 'promise' ? f.act.about : null;
       const asked = f.kind === 'answered' && YES.includes(f.data.does) ? f.act : about?.startsWith('f:') ? c.s.facts[about as FactId]?.act : null;

@@ -59,13 +59,9 @@ it('is what anybody means who says yes to it, whatever the guards are', () => {
   expect(w.hears({ kind: 'answered', by: 'p:small', act: { ...a, want: [{ that: 'gets', who: GREAT, what: 'l:seat' }] } as never, data: { does: 'as-you-would', asksFor: null } })).not.toBe(null);
   expect(w.whose()).toBe('great great great none');
 });
-it('turns a place that somebody yields, or everything they rule, and nothing for a field', () => {
+it('turns a place that somebody yields, and none of a ruler who gives in with all they have', () => {
   const w = world(), yields = (place: PlaceId | null): unknown => w.hears({ kind: 'yielded', by: 'p:small', where: 'l:seat', data: { to: GREAT, place } });
   yields('l:mill');
   expect(w.whose()).toBe('small great small none');
-  w.s.slices.war.field = {} as never;
   expect([yields(null), w.whose()]).toEqual([null, 'small great small none']);
-  w.s.slices.war.field = null;
-  yields(null);
-  expect(w.whose()).toBe('great great great none');
 });

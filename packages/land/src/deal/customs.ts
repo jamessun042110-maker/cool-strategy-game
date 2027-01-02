@@ -2,12 +2,14 @@
 import type { Int, PeopleId, State, Usage } from '@holds/contracts';
 import type { Country } from '../region/realms.ts';
 
-/** Nobody can settle on empty land yet, so nobody can carry a fire there. */
-const LATER: readonly string[] = ['carried-fire'];
+/** No package plays these yet. Dealt all the same, they would be told and never happen. Whoever writes the rule for one takes it out here, or tells Land. */
+const LATER: ReadonlySet<string> = new Set([
+  'first-hay', 'asked-in-person', 'shares-first', 'no-two-quarrels', 'market-news', 'death-walks', 'smoke-line', 'bread-oath', 'cord', 'until-when', 'young-witness', 'carried-fire',
+]);
 
 type Dealt = State['slices']['land']['usages'];
 export function customs(usages: readonly Usage[], country: Pick<Country, 'settled' | 'moving'>, many: Int, roll: (low: Int, high: Int, ...key: string[]) => Int): Dealt {
-  const moving = country.moving.map((m) => m.people), all: PeopleId[] = [...country.settled, ...moving], left = usages.map((u) => u.id).filter((id) => !LATER.includes(id)), got: Dealt = [], most = Math.ceil(many / Math.max(1, all.length)) + 1;
+  const moving = country.moving.map((m) => m.people), all: PeopleId[] = [...country.settled, ...moving], left = usages.map((u) => u.id).filter((id) => !LATER.has(id)), got: Dealt = [], most = Math.ceil(many / Math.max(1, all.length)) + 1;
   while (left.length > 0 && got.length < many) {
     const u = usages.find((x) => x.id === left[roll(0, left.length - 1, 'custom', String(left.length))])!;
     left.splice(left.indexOf(u.id), 1);

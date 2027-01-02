@@ -1,5 +1,5 @@
 /** The fastest way for somebody on foot, a rider, a cart or a boat. The kernel asks again at every place, so a way must go on as it began. */
-import type { Int, LandApi, Minute, PlaceId, Road, State } from '@holds/contracts';
+import type { Int, LandApi, Minute, PersonId, PlaceId, Road, State } from '@holds/contracts';
 import { DAY, isWinter, YEAR } from './calendar.ts';
 import { finished } from './month/works.ts';
 import { recent } from './ties/asking.ts';
@@ -19,6 +19,8 @@ const TAKES: Record<Mode, Partial<Record<Road['kind'], [Minute, Minute]>>> = {
 
 /** A spot inside a place extends its id, and walking between spots costs nothing. */
 export const townOf = (id: PlaceId): PlaceId => id.split('/')[0] as PlaceId;
+/** The town somebody lives in. The household of a ruler lives under a roof of its own there. */
+export const homeOf = (s: Readonly<State>, who: PersonId): PlaceId | null => { const home = s.slices.court.people[who]?.home; return home ? townOf(home) : null; };
 
 interface Step { to: Int; minutes: Minute }
 interface Net {

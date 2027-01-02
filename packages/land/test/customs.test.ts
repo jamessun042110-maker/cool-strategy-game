@@ -1,4 +1,6 @@
 /** What the customs of a people change in Land: content/world/customs.md, the rows for tie, burden, door and draw. */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { FactId, NewFact, PeopleId, PersonId, Place, PlaceId, PowerId, State } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
@@ -205,5 +207,12 @@ describe('the deal', () => {
       const sets = got.flatMap((g) => { const u = usages.find((x) => x.id === g.id)!; expect(u.of === 'all' ? g.people === null : u.of === 'settled' ? country.settled.includes(g.people!) : u.of !== 'moving' || !country.settled.includes(g.people!)).toBe(true); return u.set ? [`${g.people} ${u.set}`] : []; });
       expect(new Set(sets).size).toBe(sets.length);
     }
+  });
+  it('gives no custom that nobody plays: what is told has to happen', () => {
+    const code = ['court', 'land', 'mind', 'rivals', 'war'].flatMap((name) => ['src', 'usages'].map((dir) => path.join(import.meta.dirname, '../..', name, dir))).filter((dir) => existsSync(dir))
+      .flatMap((dir) => readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts') && f !== path.join('deal', 'customs.ts')).map((f) => readFileSync(path.join(dir, f), 'utf8'))).join('\n');
+    const dealt = new Set(Array.from({ length: 200 }, (_, seed) => customs(usages, country, 10, (low, high, ...key) => diceOf(seed).int(low, high, ...key)).map((g) => g.id)).flat());
+    expect(dealt.size).toBeGreaterThan(25);
+    expect([...dealt].filter((id) => !code.includes(`'${id}'`))).toEqual([]);
   });
 });

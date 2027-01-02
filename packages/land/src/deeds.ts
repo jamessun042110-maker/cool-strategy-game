@@ -10,7 +10,7 @@ import { priceOf } from './month/works.ts';
 import { numbers } from './numbers.ts';
 import { isHeadOfOther, placeOf, recent } from './ties/asking.ts';
 import { isMarket } from './ties/need.ts';
-import { townOf, wayLoss } from './travel.ts';
+import { homeOf, townOf, wayLoss } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
 import { keeps } from '../usages/common.ts';
 import { ownScales, seedJar } from '../usages/draw.ts';
@@ -139,23 +139,25 @@ function chestOf(who: PersonId, c: C): Place | undefined {
 export const share = (a: Act, c: C): Out => {
   const from = at(c, a.at), n = read(c);
   if (!from) return nothing(c);
-  const left = { grain: free(a, c, from, from.stock.grain), silver: from.stock.silver }, got = new Map<Place | null, Goal[]>(), sentTo = new Map<Goal, { seat: Place; sent: Int }>();
+  const left = { grain: free(a, c, from, from.stock.grain), silver: from.stock.silver }, got = new Map<Place | null, Goal[]>(), sentTo = new Map<Goal, { seat: Place | null; sent: Int }>();
   let noWay = false;
   for (const g of a.give) {
     const stock = g.what === 's:grain' ? 'grain' : g.what === 's:silver' ? 'silver' : null, to = at(c, g.who) ?? null;
-    const sent = stock && g.that === 'gets' ? Math.min(g.n ?? 0, left[stock]) : 0;
+    let sent = stock && g.that === 'gets' ? Math.min(g.n ?? 0, left[stock]) : 0;
     if (!stock || sent <= 0 || !(to || g.who.startsWith('p:'))) continue;
-    const ruler = to ? undefined : chestOf(g.who as PersonId, c), seat = ruler === from ? undefined : ruler;
+    const ruler = to ? undefined : chestOf(g.who as PersonId, c), seat = ruler === from ? undefined : ruler, house = to || ruler || a.venue !== 'letter' ? undefined : at(c, homeOf(c.s, g.who as PersonId)), end = to ?? seat ?? house;
     let came = sent;
-    if ((to ?? seat) && stock === 'grain') {
-      const loss = lossOf(c, n, from, (to ?? seat)!);
+    if (end && stock === 'grain') {
+      const loss = lossOf(c, n, from, end);
       if (loss === null) { noWay = true; continue; }
-      came = arrives(sent, loss);
+      // To a person's house goes as much more as is lost on the way, so that what was promised arrives.
+      if (house) sent = Math.min(loadFor(sent, loss), left.grain);
+      came = house ? Math.min(came, arrives(sent, loss)) : arrives(sent, loss);
       if (to) { from.stock.grain -= sent; to.larder += came; }
     }
     left[stock] -= sent;
     const goal: Goal = { ...g, who: to?.id ?? g.who, n: came };
-    if (seat) sentTo.set(goal, { seat, sent });
+    if (seat || house) sentTo.set(goal, { seat: seat ?? null, sent });
     got.set(to, [...(got.get(to) ?? []), goal]);
   }
   if (got.size === 0) return bent(a, c, a.give[0]?.what === 's:silver' ? 'spend' : 'feed', noWay ? 'because.no-way' : 'because.store-empty');
@@ -321,6 +323,12 @@ export function can(who: PersonId, c: C): Form[] {
   if (power?.head === who && power.seat === p.id) {
     const heads = Object.values(c.s.slices.rivals.powers).filter((w) => w.head && w.head !== who && people[w.head]?.dead === null && at(c, w.seat)).sort((a, b) => (a.id < b.id ? -1 : 1));
     const give = heads.flatMap((w) => [...(w.seat === p.id || lossOf(c, n, p, at(c, w.seat)!) === null ? [] : gets(w.head!, 's:grain', grain)), ...gets(w.head!, 's:silver', silver)]);
+    // What was promised can be sent to whoever waits for it.
+    for (const v of Object.values(c.s.slices.court.vows)) if (v.by === who && v.state === 'open') for (const g of v.words.give) {
+      const home = at(c, homeOf(c.s, g.who as PersonId));
+      if (g.that !== 'gets' || g.not || (g.what !== 's:grain' && g.what !== 's:silver') || people[g.who as PersonId]?.dead !== null || !home || give.some((x) => x.who === g.who && x.what === g.what)) continue;
+      if (g.what === 's:silver' || lossOf(c, n, p, home) !== null) give.push(...gets(g.who, g.what, g.n ?? 1));
+    }
     if (give.length > 0) forms.push({ ...form, venue: 'letter', to: [...new Set(give.map((g) => g.who as PersonId))], seenBy: [], goals: { give } });
   }
   if (beside.length > 0) {

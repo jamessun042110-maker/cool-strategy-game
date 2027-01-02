@@ -1,6 +1,7 @@
 import type { Card, FactId, Goal, Int, PersonId, Tie, Vow } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
 import { keeps } from '../../usages/common.ts';
+import { homeOf } from '../travel.ts';
 import { runningWater, widowsYear, type Held } from '../../usages/tie.ts';
 import { forAll, lives, recent, stormed, years, type Asking } from './asking.ts';
 
@@ -34,7 +35,7 @@ export function word(x: Asking): Tie | null {
   };
 
   // The one who gave the word may be dead, and this person has not heard it yet.
-  const speaksFor = (p: PersonId): boolean => (p === head || (court.people[p]?.dead !== null && court.people[p]?.home === x.power?.seat)) && lives(x, p);
+  const speaksFor = (p: PersonId): boolean => (p === head || (court.people[p]?.dead !== null && homeOf(x.s, p) === x.power?.seat)) && lives(x, p);
   const vows = recent(x.s, x.who, -40 * YEAR, 'vow.made').flatMap((fact) => { const v = court.vows[fact.data.vow]; return v ? [{ fact, v }] : []; });
   const had = vows.flatMap(({ v }) => (v.state === 'kept' ? owedBy(v, x.who) : []));
   for (const { fact, v } of vows) {
@@ -72,8 +73,7 @@ export function word(x: Asking): Tie | null {
       const named = recent(x.s, head, -40 * YEAR, 'ruler.named')[0];
       found(named && since && since.at < named.at && k.who !== head ? 1 : 2, k.who, since ? [since.id] : [], old(k.who));
     }
-    const child = court.people[mine];
-    if (k.as === 'foster' && k.who === head && child?.home === x.power?.seat) {
+    if (k.as === 'foster' && k.who === head && x.power && homeOf(x.s, mine) === x.power.seat) {
       const evening = recent(x.s, mine, x.now - x.n.fosterEveningDays * DAY, 'met').some((f) => f.data?.evening === true && (f.by === head || f.who.includes(head)));
       found(evening ? 2 : 1, mine, since ? [since.id] : []);
     }
@@ -90,7 +90,7 @@ export function office(x: Asking): Tie | null {
   for (const id in posts) {
     const j = posts[id as keyof typeof posts]!;
     if (j.of !== x.to || !j.who || j.handedOver === null || j.unpaid > 0) continue;
-    if (j.who !== x.who && people[j.who]?.home !== x.at.id) continue;
+    if (j.who !== x.who && homeOf(x.s, j.who) !== x.at.id) continue;
     held.push({ who: j.who, long: x.now - Math.max(j.handedOver, purge ?? j.handedOver) });
   }
   if (keeps(x.s, x.person?.people, 'widows-year')) held.push(...widowsYear(x.s, x.at, x.to, recent(x.s, x.at.id, -40 * YEAR, 'post.given')).filter((h) => !held.some((o) => o.who === h.who)));
@@ -113,7 +113,7 @@ export function office(x: Asking): Tie | null {
 /** Deeds of the last three years for something this person shares with the ruler: a people, a cause, a field their men were in. */
 export function deeds(x: Asking, by: PersonId): FactId[] {
   const { people } = x.s.slices.court, { places } = x.s.slices.land, { powers } = x.s.slices.rivals, since = years(x, x.n.deedYears);
-  const ours = x.person?.people, home = (p: PersonId): boolean => p !== by && people[p]?.home === x.at.id;
+  const ours = x.person?.people, home = (p: PersonId): boolean => p !== by && homeOf(x.s, p) === x.at.id;
   const foreign = (id: keyof typeof powers | null | undefined): boolean => { const h = id && powers[id]?.head; return !!h && people[h]?.people !== ours; };
   // Once no stranger rules over any of them, nobody is thanked for driving strangers out.
   const strangers = (): boolean => people[by]?.people === ours && Object.values(places).some((p) => p.people === ours && foreign(p.answersTo));

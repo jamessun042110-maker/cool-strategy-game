@@ -10,6 +10,7 @@ import { claims, givenTo } from './ties/doors.ts';
 import { watches } from './ties/index.ts';
 import { MOURNING, withIron } from '../usages/burden.ts';
 import { keeps } from '../usages/common.ts';
+import { homeOf, townOf } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
 import { yardAt } from './yard.ts';
 
@@ -53,10 +54,13 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     const left: FactId[] = [];
     let of = 0;
     for (const id of watches(s, p.id, t.doorDays)) {
-      const now = s.slices.land.places[id]!.answersTo;
-      const went = now === to ? undefined : recent(s, id, s.slices.time.now - n.goneDays * DAY, 'place.left', 'place.joined').find((f) => f.data.from === to && f.data.to !== to && knows(s, who, f));
+      // What a place did without their having heard of it, it has not done yet.
+      let held = s.slices.land.places[id]!.answersTo;
+      const turns = held === to ? [] : recent(s, id, s.slices.time.now - n.goneDays * DAY, 'place.left', 'place.joined').filter((f) => f.where === id);
+      while (turns[0] && !knows(s, who, turns[0])) held = turns.shift()!.data.from;
+      const went = held === to ? undefined : turns.find((f) => f.data.from === to && f.data.to !== to && knows(s, who, f));
       if (went) left.push(went.id);
-      if (went || now === to) of++;
+      if (went || held === to) of++;
     }
     // One who has only one neighbour to look at takes it for all of them, but only in a realm that was more than a handful.
     const only = left.length === 1 && of === 1 && Object.values(s.slices.land.places).filter((q) => q.answersTo === to).length + 1 >= n.goneHeld;
@@ -128,7 +132,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       return and(c, [fact(c, 'place.split', p, who, null, hold, news)], goes);
     }
     // Men enough inside keep it, whatever it wants.
-    const inside = Object.values(s.slices.war.bands).reduce((sum, b) => sum + (b.of === from && b.at === p.id ? b.men : 0), 0);
+    const inside = Object.values(s.slices.war.bands).reduce((sum, b) => sum + (b.of === from && typeof b.at === 'string' && townOf(b.at) === p.id ? b.men : 0), 0);
     if (inside * t.housesPerMan >= p.households) return nothing(c);
     const doors = api.doors(p.holder ?? who, s);
     if (doors.length === 0) return nothing(c);
@@ -194,7 +198,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       case 'vow.made': case 'asked': return f.by !== head && f.by !== who && (f.act?.verb === 'offer' || f.act?.verb === 'swear' || f.act?.verb === 'promise');
       case 'war.called': return f.by !== head && near(f.where);
       case 'set-out': return false;
-      default: return f.by === head || f.who.some((x) => x === head || x === who || x === other(p, who) || serves(s, x, to!) || s.slices.court.people[x]?.home === p.id);
+      default: return f.by === head || f.who.some((x) => x === head || x === who || x === other(p, who) || serves(s, x, to!) || homeOf(s, x) === p.id);
     }
   }
 

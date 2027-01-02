@@ -4,7 +4,7 @@ import { keeps } from '../../usages/common.ts';
 import { MONTH, monthOf, YEAR } from '../calendar.ts';
 import { recent } from '../ties/asking.ts';
 import { isMarket } from '../ties/need.ts';
-import { wayLoss } from '../travel.ts';
+import { homeOf, wayLoss } from '../travel.ts';
 import { daysBetween, ways } from '../ways.ts';
 import { awayFrom, besieged, both, headOf, plain, present, type C, type Month, type MonthNumbers } from './common.ts';
 import { daysShut } from './siege.ts';
@@ -80,7 +80,7 @@ function open(c: C, p: Place, id: PlaceId | undefined): Place | null {
 export const inTheField = (c: C, p: Place): boolean => keeps(c.s, p.people, 'field-tenth');
 export function fetcher(c: C, p: Place, power: PowerId): boolean {
   const { court, war } = c.s.slices, theirs = [...headOf(c.s, power), ...Object.values(war.bands).flatMap((b) => (b.of === power ? [b.captain] : [])), ...Object.values(court.posts).flatMap((j) => (j.of === power && j.who ? [j.who] : []))];
-  return present(c.s, p, theirs).some((who) => court.people[who]?.home !== p.id);
+  return present(c.s, p, theirs).some((who) => homeOf(c.s, who) !== p.id);
 }
 /** The seat of its own ruler, to which a place brings its dues and sends its young families. Null at the seat itself, and for a place that stands alone. */
 export const seatOf = (c: C, p: Place): Place | null => open(c, p, p.answersTo ? c.s.slices.rivals.powers[p.answersTo]?.seat : undefined);

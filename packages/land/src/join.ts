@@ -3,7 +3,7 @@ import type { BandId, Ctx, Fact, FactId, Int, Outcome, PersonId, Place, PowerId 
 import { DAY, YEAR } from './calendar.ts';
 import { alive, both, monthOn, move, plain, settle } from './month/common.ts';
 import { refuge } from './month/index.ts';
-import { townOf } from './travel.ts';
+import { homeOf, townOf } from './travel.ts';
 import { nothing } from './wave.ts';
 
 type C = Ctx<'land'>;
@@ -93,7 +93,7 @@ export function follow(f: Fact, c: C, turn: (f: Fact, c: C) => Out, mourning: In
   }
   for (const { p, holder, voice } of was) {
     // Whoever has given up a seat leaves the town in the same minute.
-    const left = f.kind === 'set-out' && p.holder === null && f.by !== null && f.by !== p.voice && s.slices.court.people[f.by]?.home === p.id;
+    const left = f.kind === 'set-out' && p.holder === null && f.by !== null && f.by !== p.voice && homeOf(s, f.by) === p.id;
     if (left || p.holder !== holder || p.voice !== voice) (mine.kept[p.id] ??= []).push(f.id);
     if (voice && f.kind === 'person.died' && f.who.includes(voice)) later(mourning, 'voice', p, voice);
   }

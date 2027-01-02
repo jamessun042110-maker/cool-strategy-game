@@ -1,5 +1,5 @@
 /** Land's part of the game: the country, what it eats and pays, and what holds its places to a ruler. */
-import type { Ctx, Due, Hold, Int, LandApi, Make, Minute, Outcome, PlaceId } from '@holds/contracts';
+import type { Ctx, Due, Hold, Int, KnownPlace, LandApi, Make, Minute, Outcome, PersonId, PlaceId } from '@holds/contracts';
 import { DAY, MONTH, YEAR } from './calendar.ts';
 import { deal } from './deal/index.ts';
 import { can, deeds, share } from './deeds.ts';
@@ -11,7 +11,7 @@ import { see } from './see.ts';
 import { stays } from './stays.ts';
 import { terms } from './terms.ts';
 import { answers } from './ties/index.ts';
-import { travel } from './travel.ts';
+import { townOf, travel } from './travel.ts';
 import { nothing, wave } from './wave.ts';
 import { yard } from './yard.ts';
 
@@ -81,6 +81,11 @@ export const make: Make<'land'> = (kit) => {
     }
   }
 
+  /** The leader is told why a place stays: one of their own, and the one they stand in. Nobody else's map says it, because nobody reads it there. */
+  const ours = ({ s }: C, who: PersonId, p: KnownPlace): boolean => {
+    const { leader } = s.slices.court, here = s.slices.time.bodies[who]?.at, own = Object.values(s.slices.rivals.powers).find((w) => w.head === who);
+    return who === leader && (p.whose.value === own?.id || (typeof here === 'string' && townOf(here) === p.id));
+  };
   return {
     api,
     system: {
@@ -105,7 +110,7 @@ export const make: Make<'land'> = (kit) => {
       see(who, c) {
         const seen = see(who, c), name = (key: string): string =>
           names.get(key) ?? c.ask.voice.text({ at: c.s.slices.time.now, who: null, key, slots: {}, fact: null, because: null }, c.s);
-        return { ...seen, ...(seen.places ? { places: seen.places.map((p) => ({ ...p, name: name(p.name), stays: stays(c, api, who, p, c.mine.places[p.id]!) })) } : {}) };
+        return { ...seen, ...(seen.places ? { places: seen.places.map((p) => ({ ...p, name: name(p.name), ...(ours(c, who, p) ? { stays: stays(c, api, who, p, c.mine.places[p.id]!) } : {}) })) } : {}) };
       },
       can,
     },

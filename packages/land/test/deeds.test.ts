@@ -384,6 +384,17 @@ describe('forms', () => {
     expect([placeOf(s, 'l:seat').stock.grain, placeOf(s, 'l:seat').stock.silver, placeOf(s, 'l:mill').stock.silver]).toEqual([500, 200, 200]);
     expect([came > 400 && came < 500, facts[0]!.act!.give[0]!.n, facts[0]!.kind, facts[0]!.who]).toEqual([true, came, 'shared', ['p:pell']]);
   });
+  it('let a ruler send what was promised, and as much arrives as was said', () => {
+    const s = world(), { vows } = s.slices.court, letters = (): (Goal[] | undefined)[] => can('p:you', ctxOf(s, kit)).filter((f) => f.venue === 'letter').map((f) => f.goals!.give);
+    here(s, 'p:you', 'l:seat');
+    expect(letters()).toEqual([]);
+    vows['v:x'] = { id: 'v:x', kind: 'promise', by: 'p:you', to: ['p:pell'], words: act({ verb: 'promise', to: ['p:pell'], give: [gets('p:pell', 's:grain', 50)] }), heard: [], due: 90 * DAY, state: 'open' };
+    expect(letters()).toEqual([[gets('p:pell', 's:grain', 50)]]);
+    const facts = run(s, act({ venue: 'letter', to: ['p:pell'], give: letters()[0]! })), left = 1000 - placeOf(s, 'l:seat').stock.grain;
+    expect([facts[0]!.kind, facts[0]!.who, facts[0]!.act!.give[0]!.n, left > 50 && left < 70, placeOf(s, 'l:mill').stock.grain]).toEqual(['shared', ['p:pell'], 50, true, 1000]);
+    vows['v:x'].state = 'kept';
+    expect(letters()).toEqual([]);
+  });
   it('say why if there is nothing to share', () => {
     const s = world();
     here(s, 'p:teml', 'l:ford');

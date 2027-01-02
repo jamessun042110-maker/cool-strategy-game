@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { Fact, NewFact, PersonId, Place, PlaceId, PowerId, Road, State, TieKind } from '@holds/contracts';
 import { holdWith, type Weights } from '../lab/mind.ts';
 import { fresh, simOf, type Sim } from '../lab/sim.ts';
-import { emptyState, personOf, store, tuneWith } from '../lab/state.ts';
+import { emptyState, kitWith, personOf, store, tuneWith } from '../lab/state.ts';
+import { answers } from '../src/ties/index.ts';
 
 const DAY = 1440, YEAR = 518400;
 const usual: Record<TieKind, number> = { force: 1, need: 1, word: 1, office: 1, name: 1 };
@@ -91,6 +92,15 @@ describe('one loss', () => {
     sim.run(40 * DAY);
     expect(left).toEqual([{ place: 'l:nine-kilns', day: 4, to: 'w:ruvane' }, { place: 'l:sallow-weir', day: 8, to: 'w:ruvane' }, { place: 'l:oxwait', day: 17, to: 'w:ruvane' }]);
   });
+  it('counts a town as yours for as long as nobody here has heard that it went', () => {
+    // Your seat lies out of sight of Oxwait, and your realm is large, so whoever can watch only one town takes it for all of them. On day 9 Oxwait has heard of
+    // Nine Kilns, and not of Sallow Weir, which went the day before.
+    s.slices.land.roads = s.slices.land.roads.filter((r) => r.a !== 'l:home');
+    for (const id of ['l:far-one', 'l:far-two', 'l:far-three'] as PlaceId[]) s.slices.land.places[id] = place(id, 'p:x', 'p:x', 'w:you', 200);
+    lose();
+    sim.run(40 * DAY);
+    expect(left.map((l) => [l.place, l.day])).toEqual([['l:nine-kilns', 4], ['l:sallow-weir', 8], ['l:oxwait', 17]]);
+  });
   it('takes one if you ride to Sallow Weir and stay', () => {
     lose();
     stand('l:sallow-weir', 2);
@@ -124,5 +134,15 @@ describe('one loss', () => {
     sim.run(4 * DAY - 1);
     expect(left).toEqual([]);
   });
+});
+it('holds a voice by the child that grows up in the ruler’s house, under a roof of its own or not', () => {
+  const word = (home: PlaceId): string[] => {
+    const { people } = s.slices.court, child: PersonId = 'p:little';
+    people['p:you'] = personOf({ id: 'p:you', as: 'head', at: 'l:home', people: 'n:river' }, 3);
+    people[child] = { ...personOf({ id: child, as: 'household', at: 'l:home', people: 'n:river' }, 3), home, kin: [{ who: 'p:sivra', as: 'parent' }, { who: 'p:you', as: 'foster' }] };
+    people['p:sivra']!.kin = [{ who: child, as: 'child' }];
+    return answers(kitWith()).ties('p:sivra', 'w:you', s).filter((t) => t.kind === 'word').map((t) => t.carrier);
+  };
+  expect([word('l:home'), word('l:home/upper-house'), word('l:oxwait')]).toEqual([['p:little'], ['p:little'], []]);
 });
 it('uses the numbers of tuning/', () => expect(tuneWith()('land.presenceDays')).toBe(10));

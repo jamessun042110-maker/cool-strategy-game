@@ -2,6 +2,7 @@
 import type { Fact, FactId, FactKind, FactOf, Int, Kit, Minute, Person, PersonId, Place, Power, PowerId, Ref, State } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
 import { numbers } from '../numbers.ts';
+import { homeOf } from '../travel.ts';
 
 const NAMES = [
   'forceFirmDays', 'forceThinDays', 'housesPerMan', 'endingDays', 'safeFirmMonths', 'safeThinMonths', 'raidersDays', 'cameWithinDays',
@@ -33,7 +34,7 @@ const COMMON: ReadonlySet<FactKind> = new Set<FactKind>([
 ]);
 
 export function placeOf(s: Readonly<State>, who: PersonId): Place | null {
-  const { places } = s.slices.land, home = places[s.slices.court.people[who]?.home ?? 'l:nowhere'];
+  const { places } = s.slices.land, home = places[homeOf(s, who) ?? 'l:nowhere'];
   if (home?.holder === who) return home;
   let speaks: Place | null = null;
   for (const id in places) {

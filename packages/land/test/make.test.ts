@@ -110,7 +110,10 @@ it.each([1, 2, 3])('goes through a year in world %i', (seed) => {
   const waits = time.queue.flatMap((q) => ('due' in q.what && q.what.due.to === 'land' ? [q.what.due.what] : []));
   expect(waits.filter((w) => w === 'month')).toHaveLength(1);
   expect(waits.filter((w) => w === 'income')).toHaveLength(1);
-  expect(made('tenth.paid')).toBeGreaterThan(15);
+  // Most places that answer to a seat somewhere else have paid, and there are such places in every country. Where the tenth is taken in the field, somebody has to come for it.
+  const pay = new Set(all.flatMap((f) => (f!.at >= 0 && f!.kind === 'tenth.paid' ? [f!.where] : []))), owe = Object.values(land.places).filter((p) => p.answersTo && rivals.powers[p.answersTo]?.seat !== p.id && !land.usages.some((u) => u.id === 'field-tenth' && u.people === p.people));
+  expect(owe.length).toBeGreaterThan(5);
+  expect(owe.filter((p) => pay.has(p.id)).length * 4, `of ${owe.length}`).toBeGreaterThanOrEqual(owe.length * 3);
   expect(land.sky.at(-1)!.until).toBeGreaterThan(time.now);
   for (const p of Object.values(land.places)) {
     expect([p.larder, p.stock.grain, p.stock.silver, p.stock.hands, p.households].every((n) => Number.isInteger(n) && n >= 0), p.id).toBe(true);

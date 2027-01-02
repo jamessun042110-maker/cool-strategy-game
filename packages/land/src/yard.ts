@@ -4,6 +4,7 @@
  */
 import type { Ctx, Due, FactId, Hold, Int, Kit, Minute, NewFact, Outcome, PersonId, Place, PowerId } from '@holds/contracts';
 import { DAY } from './calendar.ts';
+import { homeOf } from './travel.ts';
 
 type C = Ctx<'land'>;
 type Out = Outcome<'land'>;
@@ -19,7 +20,7 @@ export function hands(c: C, p: Place, power: PowerId, voice: PersonId, thinks: (
     const b = war.bands[id as `b:${string}`]!;
     if (b.of === power && b.at === p.id) got.ruler += b.men;
   }
-  const table = new Set(Object.values(court.posts).flatMap((j) => (j.of === power && j.who && j.who !== voice && j.who !== head && court.people[j.who]?.home === p.id && court.people[j.who]!.dead === null ? [j.who] : [])));
+  const table = new Set(Object.values(court.posts).flatMap((j) => (j.of === power && j.who && j.who !== voice && j.who !== head && homeOf(c.s, j.who) === p.id && court.people[j.who]!.dead === null ? [j.who] : [])));
   for (const who of table) got[(thinks(who)?.margin ?? 0) < 0 ? 'voice' : 'ruler'] += family;
   return got;
 }
