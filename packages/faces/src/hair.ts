@@ -28,6 +28,14 @@ export interface HairStyle {
   curl: number;
   bun?: 'top' | 'nape' | 'side';
   braid?: 'one' | 'two' | 'crown';
+  /** Shorn to the skin: what the first form shows is a shadow, and not hair. */
+  shorn?: boolean;
+  /** A lock that is left standing over the forehead. */
+  tuft?: boolean;
+  /** Plaits looped up behind the ears, or open locks before them. */
+  sides?: 'loops' | 'locks';
+  /** The ends of plaits and loops are tied with something. It is a form of cloth among the forms of hair. */
+  tied?: boolean;
 }
 
 const deg = 180 / Math.PI;
@@ -92,6 +100,15 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
       return { p: [p[0] - k * Math.cos(a), p[1], p[2] + k * 0.8 * Math.sin(a)], along: [0.9 * (Math.floor(t * n) % 2 ? 1 : -1), 1], u: 0, v: t };
     }));
   };
+  // Seen from the front a loop is a drop of plaited hair below each ear.
+  const tie = (at: P3, r: number): void => { if (st.tied) forms.push(form(14, 6, true, STUFF.cloth, 7, (i, j) => { const a = (i / 14) * 2 * Math.PI; return { p: [at[0] - r * Math.cos(a), at[1] + 8 * (j / 5 - 0.5), at[2] + r * 0.85 * Math.sin(a)], along: [1, 0], u: 0, v: 0 }; })); };
+  if (st.sides === 'loops') for (const s of [-1, 1]) {
+    rope((t) => { const w = Math.PI * t; return [s * (widest[1] + 7 - 11.5 * Math.cos(w) * Math.sin(w * 0.94 + 0.1) ** 0.25), 10 + 70 * Math.sin(w) ** 0.75, -14 + 32 * Math.sin(w) + 6 * t]; }, 6, 19, s < 0 ? 5 : 6);
+    tie([s * (widest[1] + 7), 22, 2], 13);
+  }
+  if (st.sides === 'locks') for (const s of [-1, 1]) forms.push(combed(form(12, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 11) * 2 - 1, t = j / 21, y = mix(-40, 62, t), l = h.level(y), a = s * (1.28 + 0.16 * f * (1 - 0.6 * t)); return { p: [(l[1] + 4.5 - 2.5 * f * f) * Math.sin(a), y, Math.max(h.z(l[1] * Math.sin(a) * 0.99, y), 10) + 4], along: [0, 1], u: a, v: y }; }, (_, y) => y < 58), () => [0, 1, 0]));
+  if (st.tuft) forms.push(combed(form(22, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 21) * 2 - 1, t = j / 21, y = mix(-78, h.d.brow.y + 1, t), x = f * mix(19, 27, t ** 0.7); return { p: [x, y, h.z(x, y) + 0.5 + 6.5 * step(0, 0.5, t) * Math.sqrt(1 - f * f)], along: [0, 1], u: x, v: y }; }, (x, y) => y > -76 + 0.012 * x * x + 3 * Math.sin(x * 1.1 + phase2) && y < h.d.brow.y - 6 + 3.4 * Math.sin(x * 0.9 + phase) - 0.16 * Math.abs(x)), (p) => [p[0] * 0.012, 1, 0.1]));
+  if (st.braid === 'two') for (const s of [-1, 1]) tie([s * (widest[1] + 2 + 6 * Math.sin(2.3)), 130, 54], 10);
   if (st.braid === 'two') for (const s of [-1, 1]) rope((t) => [s * (widest[1] + 2 + 6 * Math.sin(t * 2.6)), 16 + t * 128, mix(-14, 58, step(0.1, 0.8, t))], 11, 9, s < 0 ? 5 : 6);
   if (st.braid === 'one') rope((t) => [-(widest[1] * 0.75) + 12 * t, 34 + t * 118, mix(-46, 60, step(0, 0.7, t))], 14, 8, 5);
   if (st.braid === 'crown') {
@@ -117,6 +134,18 @@ export interface BeardStyle {
   /** Only on the chin: half its width. 0: the whole jaw. */
   only: number;
   curl: number;
+  /** It never closes: so many single hairs on the lip and on the chin, and one sees the skin between them. */
+  few?: [lip: number, chin: number, jaw: number];
+}
+
+/** A beard of single hairs, each a line on the face. */
+export function wisps(h: Head, st: BeardStyle, roll: () => number): P3[][] {
+  const { mouth, nose, chin } = h.d, [lip, tuft, jaw] = st.few ?? [0, 0, 0], all: P3[][] = [], z = (x: number, y: number): number => (y < 96 ? h.z(x, y) : h.z(x * 0.8, 95) - (y - 96) * 0.35) + 2.2;
+  const hairOf = (x: number, y: number, dx: number, dy: number, bend: number): void => { all.push(Array.from({ length: 5 }, (_, i) => { const t = i / 4, a = x + dx * t + bend * t * (1 - t) * 4, b = y + dy * t; return [a, b, z(a, b)]; })); };
+  for (const s of [-1, 1]) for (let i = 0; i < lip; i++) { const f = (i + roll()) / lip, x = s * mix(3, mouth.wide * 0.98, f), y = mix(nose.base + 5, mouth.y - 4, f ** 1.5); hairOf(x, y, s * (2 + 3 * f), Math.min(8, Math.max(3, mouth.y - mouth.upper - y - 1)) + 7 * f ** 4, s); }
+  for (let i = 0; i < tuft; i++) { const f = (roll() + roll()) - 1, x = f * (st.only || 16), y = mix(chin.y - 8, chin.y + 9, roll()); hairOf(x, y, -x * 0.25 + (roll() - 0.5) * 4, st.long * mix(0.55, 1.1, roll()) * (1 - 0.45 * f * f), (roll() - 0.5) * 3); }
+  for (const s of [-1, 1]) for (let i = 0; i < jaw; i++) { const y = mix(st.cheek, 84, (i + roll()) / jaw), w = h.level(y)[1]; hairOf(s * w * mix(0.78, 0.94, roll()), y, -s * 2, 8 + 4 * roll(), 0); }
+  return all;
 }
 
 export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {

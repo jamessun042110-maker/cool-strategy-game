@@ -24,20 +24,20 @@ const EDGE = 28;
 /** `over=20`: a table with a red cloth stands before each row, and hands lie on it. */
 const over = Number(ask.get('over') ?? 0);
 function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248) / 170)): void {
-  const foot = cells.some((x) => x.note) ? 26 : 2 * over, wide = w + 2 * EDGE;
+  const foot = (cells.some((x) => x.note) ? 26 : 0) + 2 * over, wide = w + 2 * EDGE;
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!;
   c.width = (cols * w + 2 * EDGE) * ratio; c.height = Math.ceil(cells.length / cols) * (h + foot) * ratio;
   c.style.width = `${cols * w + 2 * EDGE}px`;
   g.scale(ratio, ratio);
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
-  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]] as const) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, foot - y); }
+  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]] as const) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, 2 * over - y); }
   let ms = 0, n = 0;
   for (const turn of [1, 0]) cells.forEach((cell, i) => {
     if ((i % cols) % 2 !== turn) return;
     const t = performance.now(), work = portrait(cell.face, { w: wide, h, venue: cell.venue ?? 'hall', look: cell.look ?? null, ...(cell.dark && { dark: cell.dark }), ...(over && { over }), ...(ask.has('loose') && { loose: true }) });
     g.save();
     g.translate((i % cols) * w, Math.floor(i / cols) * (h + foot));
-    if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, wide / 2, h + 18); }
+    if (cell.note) { g.fillStyle = palette.bone; g.font = '16px serif'; g.textAlign = 'center'; g.fillText(cell.note, wide / 2, h + 2 * over + 18); }
     g.beginPath(); g.rect(0, 0, wide, h + over); g.clip();
     for (const f of work.felt) felt(g, f.outline, f.colour);
     draw(g, work.stitches);
@@ -55,6 +55,24 @@ const row = (at: (i: number) => { look: number | null; bearing: Bearing }): Cell
 
 if (page === 'idle') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from * 14 + i), note: `${i}` })), 7);
 if (page === 'peoples') sheet(PEOPLES.flatMap((people) => Array.from({ length: 7 }, (_, i) => ({ face: face(from + i * 3 + PEOPLES.indexOf(people) * 5, { people, ...(ask.has('habits') && { bearing: { ...rest, habit: HABITS[(i * 3) % 4]! } }) }) }))), 7);
+/** Somebody with this head who is dealt what we look for. */
+const found = (head: number, more: Partial<Face>, want: (w: ReturnType<typeof someone>) => boolean, skip = 0): Face => { for (let seed = head, n = 0; seed < 14 * 3000; seed += 14) { const f = face(seed, more); if (want(someone(f)) && n++ === skip) return f; } return face(head, more); };
+const on = (...what: string[]): Face['wears'] => what.map((w) => ({ what: w, from: null }));
+/** Eight people of the first map, of different peoples and ranks. */
+const EIGHT = (): Cell[] => [
+  { note: 'Mongol, herds sheep, 64', face: found(1, { people: 'n:mongol', they: 'she', age: 64, wears: on('rank 0'), bearing: { ...rest, pose: 'laughing', habit: 'sideways' } }, (w) => w.cover?.kind === 'knotted' && w.skin === 3 && w.build.wide < 1) },
+  { note: 'Mongol, captain of the guard, 29', face: found(6, { people: 'n:mongol', they: 'he', age: 29, wears: on('plates', 'rank 1', 'bare'), bearing: { ...rest, pose: 'jaw-set', habit: 'square' } }, (w) => w.style?.id === 'two-loops' && w.skin === 2 && !w.beard && w.build.wide > 1.05) },
+  { note: 'Kerait, sister of a khan, 41', face: found(10, { people: 'n:kerait', they: 'she', age: 41, wears: on('rank 3', 'cross'), bearing: { ...rest, habit: 'upright' } }, (w) => w.cover?.kind === 'cap' && w.skin === 1 && !!w.furred) },
+  { note: 'Merkit, smith, 48', face: found(4, { people: 'n:merkit', they: 'he', age: 48, wears: on('smith', 'rank 1'), bearing: { ...rest, habit: 'sleeves-up' } }, (w) => w.style?.id === 'two-loops' && w.skin === 3 && !!w.beard?.few && w.build.wide > 1.15) },
+  { note: 'Onggirat, daughter of a good house, 19', face: found(5, { people: 'n:onggirat', they: 'she', age: 18, wears: on('rank 2', 'bare'), bearing: { ...rest, pose: 'leaning-in', habit: 'good-seat' } }, (w) => w.style?.id === 'looped' && w.skin === 2 && !w.scars?.length) },
+  { note: 'Jin, clerk of the border, 53', face: found(8, { people: 'n:jin', they: 'he', age: 53, wears: on('office', 'rank 2'), bearing: { ...rest, pose: 'amused', tired: 2, habit: 'cup-in-hands' } }, (w) => w.skin === 1 && !!w.beard?.few) },
+  { note: 'Tangut, sells horses, 35', face: found(7, { people: 'n:tangut', they: 'she', age: 35, wears: on('rank 2'), bearing: { ...rest, habit: 'sideways' } }, (w) => w.cover?.kind === 'petals' && w.skin === 3) },
+  { note: 'Uyghur, trader, 38', face: found(13, { people: 'n:uyghur', they: 'he', age: 38, wears: on('rank 1'), bearing: { ...rest, pose: 'looking-at', habit: 'feet-up' } }, (w) => w.cover?.kind === 'tall' && !!w.beard && !!w.deel?.figured) },
+];
+if (page === 'eight') sheet(EIGHT().map((c) => ({ ...c, ...(ask.get('hats') === 'off' && { face: { ...c.face, wears: on('hat off', 'rank 0') } }), venue: 'hall' as const, look: c.face.bearing.pose === 'looking-at' ? 0.6 : null })), 4);
+// The peoples of the first map, seven of each.
+const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur'] as const, words = (ask.get('wears') ?? '').split(',').filter(Boolean).map((what) => ({ what, from: null }));
+if (page === 'steppe') sheet((ask.get('of') ?? '').split(',').filter(Boolean).concat(ask.has('of') ? [] : STEPPE.map((p) => p.slice(2))).flatMap((n, k) => Array.from({ length: 7 }, (_, i) => ({ face: face(from + i * 3 + k * 5, { people: `n:${n}` as Face['people'], wears: words, bearing: { ...rest, habit: HABITS[(i * 3) % 4]! } }), venue: ask.has('road') ? 'road' as const : 'hall' as const }))), 7);
 if (page === 'folk') sheet(Array.from({ length: 24 }, (_, i) => ({ face: face(from + i) })), 8);
 if (page === 'heads') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from + i, { age: 30, they: ask.get('they') === 'she' ? 'she' : 'he' }) })), 7);
 // Every head in the skins one asks for. Nobody may look like a mockery of anybody.
