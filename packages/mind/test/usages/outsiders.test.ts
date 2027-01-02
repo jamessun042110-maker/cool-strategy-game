@@ -204,7 +204,7 @@ describe('a question', () => {
 });
 
 describe('the stones', () => {
-  const morning = (): Village => { const w = people(new Village('wash-stones'), ANN, CY); w.lives(BO, 'ILI-CNDH'); w.now = 20 * DAY + 8 * HOUR; return w; };
+  const morning = (): Village => { const w = people(new Village('wash-stones'), ANN, CY); w.lives(BO, 'SLE-CNDH'); w.now = 20 * DAY + 8 * HOUR; return w; };
   const secret = (w: Village, who = ANN): Fact => { const f = w.fact('store.short', { sacks: 30 }, { by: CY, charges: [{ fn: 'S', size: 1, sign: -1, mode: 'pressed', on: [], harm: true }] }); w.keeps(who, f, 3); return f; };
   const listen = (w: Village, yes = true): void => { Object.assign(w.s.slices.mind.cards[BO]!, yes ? { want: goal('learns', YOU, STONES), line: w.s.slices.mind.cards[CY]!.line } : { line: goal('learns', YOU, STONES) }); expect(w.asks(BO, { verb: 'order', say: say('find-out', STONES) }).does).toBe(yes ? 'own-way' : 'refuses'); };
   const said = (w: Village, days: number): PersonId[] => { w.acts.splice(0); w.pass(days); return w.acts.filter((a) => a.at === STONES).map((a) => a.by); };
