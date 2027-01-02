@@ -94,7 +94,7 @@ function comforts(who: PersonId, fact: Fact, s: S): boolean {
   return fact.charges.some((c) => c.mode !== 'pressed' && !c.flat && c.on.includes(who) && [4, 5].includes(placeOf(code.type, c.fn)));
 }
 /** What somebody gives at their own cost and wants nothing for. */
-const isGift = (who: PersonId, fact: Fact, s: S): boolean => !!fact.by && fact.charges.some((c) => c.good && c.size >= 2 && c.on.includes(who)) && !wantedOf(who, fact.by, fact, s);
+export const isGift = (who: PersonId, fact: Fact, s: S): boolean => !!fact.by && fact.charges.some((c) => c.good && c.size >= 2 && c.on.includes(who)) && !wantedOf(who, fact.by, fact, s);
 /** Said before others, true, and they know it: whoever can bear it has no reason to complain. */
 function fair(who: PersonId, fact: Fact, took: Taken, s: S): boolean {
   const act = fact.act, deed = isFact(act?.about) ? s.facts[act.about] : undefined;
