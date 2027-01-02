@@ -1,6 +1,8 @@
 # Look, sound and words
 
-*For Taste, Cloth, Faces, Voice, Chronicle, World and Sound. Where this file differs from [PLAN.md](../../PLAN.md) on what the player experiences, PLAN.md wins. What exists in this world and what does not stands in [things.md](../taste/things.md), and every picture, line and name obeys it.*
+> **Since 2 January 2027** the cloth shows the real steppe. The stitcher, colour, type, portraits as such, the hem, the end, because lines, sound and the look test hold. **New:** the map (section 5) has one thick seam for each ruler and three kinds of land inside it ([conquest.md](conquest.md), section 3), drawn on real rivers and ranges. Dress, hair and rank come from sources. How people speak (section 9) is read in the light of [PLAIN.md](../PLAIN.md), which wins. The world kit (section 11) gives way to World's customs of 1190 with their sources. The only foreign word in the game is *khan*.
+
+*For Taste, Cloth, Faces, Voice, Chronicle, World and Sound. Where this file differs from [PLAN.md](../../PLAN.md) on what the player experiences, PLAN.md wins. What exists in this world and what does not stands in [things.md](../taste/things.md), and every picture, line and name obeys it. Every word the player reads follows [PLAIN.md](../PLAIN.md), also where an older sentence on this page sounds otherwise.*
 
 *Numbers are first guesses for `tuning/<team>.json` unless marked computed, or measured in a throwaway drawing in headless Chromium. Codes appear for builders only. Names are placeholders until World has checked them.*
 
@@ -169,33 +171,28 @@ On the road `state` and `tired` outweigh both letters. In state `bare` neither h
 
 **Not the Bayeux embroidery.** Everybody will think of it, so its features are banned: a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin, a border above, odd-coloured horse legs, knotted trees. Our models are textiles of the right age and lend structure only: the mantles of Paracas (borders filled with rows of stem stitch, which is how we fill, and a figure repeated in changing colours), the felt hangings from Pazyryk, about 250 BC (shapes of felt sewn on and edged with cord), the woven portraits found along the Tarim desert (large eyes, banded shading, for faces only).
 
-**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most three lines of 18 characters, 54 in all. A word is never cut, but a line may end on a hyphen. Capitals, no reason given, no adjective about a person. At most one in three has two sentences, and most hold no number, because whoever writes captions copies the shape of the first ones. They report what nobody at the table would have chosen to report.
+**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most four lines of 24 characters, 90 in all. A word is never cut, but a line may end on a hyphen. Capitals. **A caption says what happened: who did it, to whom, and how much or why if it is short.** The player is YOU. Somebody who reads only the captions of three years can tell the story of those years. No adjective about a person. A second sentence may look at something small beside the deed, and never stands alone.
 
 ```text
-NOBODY ASKED TESKE.
-THE MEN OF SALLOW WEIR WERE NOT THERE.
-BROLD GAVE BACK MOST OF THE GRAIN.
-THE WARDEN RODE LEFT AND THE MIDDLE RAN.
-THE BRIDGE AT OXWAIT. THREE MEN ARE UNDER IT.
-THE GATE WAS SHUT ON SIXTY PEOPLE. IT FROZE.
-TWO WOMEN HELD THE STAIR. ONE IS ME.
-PETTOC MARRIED. NOTHING ELSE THIS YEAR.
-THE MEN OF COLD KITCHEN LIE IN THE MEADOW.
-TIBBROC BURNED THE GRANARY AT THIN ACRE.
-TWO HOUSES AT RED WEIR STARVED IN THE SNOW.
-NINE GRAVES CAME OVER AND SENT ITS TERMS.
-OSLET WAS BURIED BEFORE THE THAW.
-HESK CAME HOME WITHOUT THE OXEN.
-THE KING'S ENVOY WAITED FROM NOON TO DARK.
+TESKE KEPT TWELVE SACKS BACK AND ASKED NOBODY.
+THE MEN OF FENMOOR DID NOT COME TO THE BATTLE.
+BROLD GAVE BACK MOST OF THE GRAIN HE HAD TAKEN.
+YOU RODE TO THE LEFT. THE MEN IN THE MIDDLE RAN.
+THE BRIDGE AT GALDER IS FINISHED. THREE MEN DIED BUILDING IT.
+YOU LEFT SIXTY PEOPLE OUTSIDE THE GATE IN THE FROST.
+PETTOC MARRIED THE BOATMASTER. NOTHING ELSE HAPPENED THIS YEAR.
+TIBBROC BURNED THE GRANARY AT LARKACRE.
+TWO FAMILIES IN VARROW STARVED IN THE WINTER.
+THE KING'S ENVOY WAITED ALL AFTERNOON AND WAS NOT RECEIVED.
 ```
 
-**The old woman's bias.** She has a code and a `Stance` like anyone. Each caption has a fond, a flat and a sour wording, and her stance picks one. Fond makes you a tenth larger, sour a fifth smaller. She leaves out whoever she cannot stand. **She never sews what she knows to be untrue.**
+**The old woman's bias.** She has a code and a `Stance` like anyone. Each caption has a fond, a flat and a sour wording, and her stance picks one. All three tell the same event, and each can be understood without the other two. Fond makes you a tenth larger, sour a fifth smaller. She leaves out whoever she cannot stand. **She never sews what she knows to be untrue.**
 
 **The child,** her apprentice, begins at nine. In the margin she sews the kitchen's gossip, right about three times in four, without words. Everyone in the household is an object (a spoon, a boot, a bent nail), dealt by dice and never by code, and never an animal. After a battle she asks how many dead to sew. You give a number, true or not, and nothing counts it. Her drawing improves at 14 and at 20. When the old woman dies she takes over, with her own code.
 
 **The back** can be turned from the first midwinter after the deed, for all pictures alike. It shows up to three true links from `behind`, each with the reason on that fact (`Fact.because`), who knew it and when. A link somebody still hides is absent, and so is a lie you were told. The rule is in screens.md, section 9. Without it the back would be a free lie detector.
 
-**By-names** come, for each people, from the deed they retell most. It needs eight hearers and two retellings, and gives way only to a deed told half as much again. World writes the pool in `content/lines/world/`: Short Loaf, Wrote First, Goat Thief, Left by Water, Shut the Gate, Burned Oxwait, Took Nine, Came at Night. Others earn them too.
+**By-names** come, for each people, from the deed they retell most. It needs eight hearers and two retellings, and gives way only to a deed told half as much again. World writes the pool in `content/lines/world/`: Short Loaf, Wrote First, Goat Thief, Left by Water, Shut the Gate, Burned Galder, Took Nine, Came at Night. Others earn them too.
 
 ## 8. The end, as staged pictures
 
@@ -208,72 +205,74 @@ THE KING'S ENVOY WAITED FROM NOON TO DARK.
 
 ## 9. How people speak
 
-**Rules for a line.** At most 30 words, usually 8 to 18. It names a person, or a thing you could drop on your foot. The speaker wants something. Nobody states their own feeling. No weekdays and no month of our own calendar: people say *the ninth* or *after the hay*, and name the month (`month.1` to `month.12`, written by World) only for a day more than 30 days off. Length and turn by letter are in people.md, section 17. If a line would suit another person, delete it.
+**First comes [PLAIN.md](../PLAIN.md): a line is understood at one reading.** Only then does this section begin.
 
-- At most one line in four may end on a short sentence that turns the one before it. The others say the thing and stop, run on, or break off.
+**Rules for a line.** The first sentence says what has happened, what the answer is, or what the speaker wants. Somebody who comes with something new has two to four sentences and up to 50 words. An answer has one or two. A sentence rarely has more than 18 words. It names who and what. The reason stands in common words. Feelings may be said ("I am afraid of him"). No weekdays and no month of our own calendar: people say *the ninth* or *after the hay*, and name the month (`month.1` to `month.12`, written by World) only for a day more than 30 days off. What the letters do to length and order is in people.md, section 17. If a line would suit another person just as well, look for the reason or the request only this one would have. Never make it different by making it harder.
+
 - At least a third of what people say concerns something that can kill, ruin or shame them, and those lines are not funny.
-- **Nobody says the same sentence twice in one talk.** Asked about the same thing again, they say once, in their own manner, that they have said it (`again.<letter>`). After that the question is not offered in this talk.
-- **A dodge sounds like a dodge.** At rung 3 somebody answers with a true thing beside the point, and never with a general remark. Whoever does not know says so and names somebody who might, with who that is: "Ulpet might, the barns are hers." Three strangers heard one sentence three times and could not tell a secret from an empty drawer.
+- **Nobody says the same sentence twice in one talk.** Asked about the same thing again, they say once, shorter, what they said before (`again.<letter>`): "As I said, I do not know who opened the gate." After that the question is not offered in this talk.
+- **Whoever will not answer is seen not to answer.** At rung 3 somebody says "I do not want to talk about that", or talks about something else. In both cases the page adds: "He has not answered your question." Whoever does not know says so and names somebody who might, with who that is: "I do not know. Ask Ulpet, the barns belong to her."
+- **A lie is a plain sentence that is not true.**
 - **A real question to the leader has a yes and a no,** written with it ([people.md](people.md), section 6). The family `ask.<key>` comes in threes: `ask`, `yes`, `no`.
 
 **From fact to text**
 
 1. Take speaker, venue, the fact **as the speaker heard it**, the first `Reason` in its `because`, and `manner`. Voice hears every fact last, so it speaks about what the others have settled.
 2. `Reason.line` names a **family**, such as `because.owed.R4` or `answer.refuses.hold`. Voice picks the member, and Mind never picks a sentence.
-3. Drop members whose `when` conflicts, whose slots the speaker cannot fill, that were used this reign, or that open like one of the last three lines.
-4. Score what matches: reason 8, function and position 5, state 4, letter 3, venue 2, people 1. Keyed dice settle a tie.
-5. One line in four gets a **tail** of at most ten words from the accentuated function.
-6. With no member left, drop the position, then the function. With none even then, the bearing answers.
+3. Take the **core:** `core.<does>.<reason>` says yes, no, not yet, only if, or "I did it another way", with the matter named in it and the reason in common words. Every core exists for each of the four letters and for somebody without one. The core alone has to be enough.
+4. In at most one answer of three a **colour** is added, one sentence of at most fifteen words by this person. Drop members whose `when` conflicts, whose slots the speaker cannot fill, that were used this reign, or that open like one of the last three lines.
+5. Score what matches: reason 8, function and position 5, state 4, letter 3, venue 2, people 1. Keyed dice settle a tie.
+6. With no member left there is no colour. Nothing is missing then.
 
-Slots are `{you} {who} {whom} {place} {thing} {n} {when} {kin}`, filled from `Heard.as`, so somebody told a wrong number says the wrong number. The choice is made once and recorded. A family ships with at least three members without conditions. For because lines, 64 cells of function and position with 24 each make 1,536.
+Slots are `{you} {who} {whom} {place} {thing} {n} {when} {kin}`, filled from `Heard.as`, so somebody told a wrong number says the wrong number. The choice is made once and recorded. A core ships with at least four wordings for each letter. What was written for the sixteen types before January 2027 is colour. Whatever in it cannot be understood by itself goes out, and nobody rewrites it line by line.
 
-**Two more families.** What comes back from an order is `done.<aim>` or `bent.<aim>`, for the facts `order.done` and `order.bent`, in the words of whoever carried it. The first time a room is heated, closed or deaf (people.md, section 10), somebody present says so: `room.<heat, closure or hearing>.<high or low>`, such as "Nobody has said no yet."
+**Two more families.** What comes back from an order is `done.<aim>` or `bent.<aim>`, for the facts `order.done` and `order.bent`, in the words of whoever carried it. The first time a room is heated, closed or deaf (people.md, section 10), somebody present says so: `room.<heat, closure or hearing>.<high or low>`, such as "You ask for their opinion, and nobody dares to say no. Ask them one by one."
 
-**Worked example: the twelve sacks.** You swore on bread to send Cold Kitchen forty sacks before the ice. Teske held twelve back as seed and told the doorkeeper. Twenty-eight arrived.
+**Worked example: the twelve sacks.** You swore on bread to send Brenska forty sacks before the ice. Teske held twelve back as seed and told the doorkeeper. Twenty-eight arrived.
 
 | Who | Code | Line | What the code did |
 |---|---|---|---|
-| Teske, stores | LSI-NC-T | "Twelve of the forty were seed. If they eat seed now, nobody there eats next year. There was a ring round the moon the whole night." | exact in public; tail from T |
-| Tibbroc, captain | SLE-DH | "The carts got through. The men with axes are still up there, and I'm going tonight." | F, and what is next |
-| Luzeme, trader | SEE-CN | "They'd set the big pot in the yard where all the neighbours could see it, and they had to carry it in again." | shame before others |
-| Pettoc, builder | ILE-CD | "Twelve sacks would have paid for the second axle, and with two axles you get your forty." | a possibility, then its use |
-| Ilvane, healer | EII-HN | "There were nineteen children at the gate and I counted eleven bowls. Could somebody go up to Oslet before the thaw?" | R first, then the right moment |
-| Ossimer, advocate | LII-NH | "The oath was for forty. Twenty-eight is a gift, and forty are still owed." | divides the thing in two |
-| Hesk, carter | SLI-HN | "Two sacks got wet at the ford and I'm drying them by my own fire, would you count those as whole?" | the grain itself, then a figure |
-| Bannet, priestess | EIE-DC | "They sang until the last cart stopped, and tonight I'm lighting the shrine for Cold Kitchen." | a crowd and its mood, and what is next |
+| Teske, keeps the stores | LSI-NC-T | "I kept twelve of the forty sacks here, because they are seed. If Brenska eats the seed now, nobody there has a harvest next year. I told your doorkeeper so on the ninth." | the count, the rule, and that it was reported |
+| Tibbroc, captain | SLE-DH | "The carts got through to Brenska. But there are armed men on that road, and next time they will take the grain. I am riding out tonight to drive them off." | F, and what is next |
+| Luzeme, trader | SEE-CN | "All the neighbours stood and watched when the carts came in. Brenska had told everybody that forty sacks were coming, and then there were twenty-eight. They feel shamed, and they blame you for it." | shame before others |
+| Pettoc, builder | ILE-CD | "Give me what twelve sacks are worth and I build you a second cart. With two carts you can send the rest before the snow." | a possibility, then its use |
+| Ilvane, healer | EII-HN | "The children in Brenska do not get enough to eat. I counted nineteen children and eleven bowls. Could we send the missing sacks before the snow closes the road?" | R first, then the right moment |
+| Ossimer, advocate | LII-NH | "You swore to send forty sacks, and twenty-eight arrived. So you still owe Brenska twelve. As long as you have not sent them, the oath is broken." | what was sworn, and what follows |
+| Hesk, carter | SLI-HN | "Two of the sacks got wet when we crossed the river. I am drying the grain by my fire, and it can still be eaten. Do you want to count those two as delivered?" | the grain itself, then the count |
+| Bannet, priestess | EIE-DC | "They sang when the carts came in. Then they counted the sacks, and the singing stopped. Send me to Brenska now, before they turn against you." | a crowd and its mood, and what is next |
 
-**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes TWENTY-EIGHT SACKS CROSSED IN THE SNOW. Flat, COLD KITCHEN WAS SENT LESS THAN IT WAS SWORN. Sour, THE WARDEN COUNTED TO TWENTY-EIGHT. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Cold Kitchen decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
+**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes YOU SENT BRENSKA TWENTY-EIGHT SACKS THROUGH THE SNOW. Flat, YOU SWORE BRENSKA FORTY SACKS AND SENT TWENTY-EIGHT. Sour, YOU BROKE YOUR OATH TO BRENSKA. TWELVE SACKS NEVER CAME. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Brenska decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
 
 ## 10. Because lines
 
-One function in two positions must sound like two people.
+A because line gives the answer and the reason. One function in two positions must sound like two people, by what counts for them and not by how hard they are to follow.
 
 | Fn | Position, mode | Reason | Letter | Line |
 |---|---|---|---|---|
-| F | 5 own ground, pressed | line | D | "You can walk round my yard, but whoever touches those barrels loses the hand." |
-| F | 8 eye, pressed | injury | H | "Did you need six spears to ask me about a fence, with my mother at the door?" |
-| S | 3 mask, asked | habit | N | "There's bread out, and a seat by the wall. Now say what you came for." |
-| E | 6 hunger, gave | sentence-good | N | "You said my name in front of the whole yard, and I had the count done by noon." |
-| E | 7 brake, pressed | load | C | "When they began shouting for his head I went out and stood with the horses until it was over." |
-| R | 1 lead, shown | hurts-loved | N | "He carried my brother home across the ice, and I won't stand by while you shame him." |
-| R | 4 starter, gave | owed | D | "You kept me the place by the fire, so tomorrow I'll look at your bridge." |
-| I | 2 tool, asked | want | C | "Once the bridge stands the ferryman will sell cheap, and I want his landing." |
-| I | 7 brake, pressed | fear | H | "You want me to choose the road on the day, with four hundred men behind me looking at my back?" |
-| T | 1 lead, asked | season | N | "Not before the ice is out, or you'll be pulling drowned men from that river till the hay." |
-| T | 8 eye, asked | order | H | "New moon. Yes. How many days is that?" |
-| P | 4 starter, gave | want | D | "Give me the wall at Short Ford, I have sat in this house since harvest." |
-| P | 8 eye, asked | cannot | H | "I'll find the silver, I said so. What does a goat fetch now?" |
-| L | 1 lead, shown | line | N | "A sack that wasn't weighed is stolen. Put it back on the beam." |
-| L | 3 mask, asked | habit | N | "The rule is one loaf each, I read it out, and the girl with the brother had two." |
-| L | 7 brake, pressed | load | C | "He wanted it written down house by house. I put my name on it and gave it back." |
+| F | 5 own ground, pressed | line | D | "No. You can look at everything in my yard, but nobody touches those barrels. Whoever tries has to fight me." |
+| F | 8 eye, pressed | injury | H | "Why did you send six men with spears to ask me about a fence? My mother was frightened. I am not going to help you today." |
+| S | 3 mask, asked | habit | N | "Sit down, there is bread for every guest. Now tell me what you came for." |
+| E | 6 hunger, gave | sentence-good | N | "Yes, gladly. You praised me in front of everybody, and nobody has done that before." |
+| E | 7 brake, pressed | load | C | "I left the yard when they began to shout for his head. I cannot bear shouting. I stood with the horses until it was over, and I do not know what was decided." |
+| R | 1 lead, shown | hurts-loved | N | "I am against this. He carried my brother home across the ice, and I will not help you to shame him." |
+| R | 4 starter, gave | owed | D | "Yes. You kept a place by the fire for me, so tomorrow I look at your bridge." |
+| I | 2 tool, asked | want | C | "I will help you to build the bridge. When it stands, nobody needs the ferryman any more, and then he will sell me his landing cheaply." |
+| I | 7 brake, pressed | fear | H | "Please do not let me choose the road on the day itself. Four hundred men will be waiting for my word. What if I choose the wrong one?" |
+| T | 1 lead, asked | season | N | "Not before the ice has melted. If we cross earlier, men will drown." |
+| T | 8 eye, asked | order | H | "Yes, I will be there at the new moon. How many days is that from today?" |
+| P | 4 starter, gave | want | D | "Let me build the wall at Short Ford. I have sat at home since the harvest, and I want work." |
+| P | 8 eye, asked | cannot | H | "I promised you the silver, and I do not have it. I do not know how to get it. What could I sell?" |
+| L | 1 lead, shown | line | N | "Put that sack back on the scales. Every sack is weighed before it leaves the store, also when you are the one who takes it." |
+| L | 3 mask, asked | habit | N | "The rule is one loaf for each person, and I read it out. I gave the girl two, because one is for her brother." |
+| L | 7 brake, pressed | load | C | "You asked me for a list of every house and what it owes. I tried for three days and I cannot do it. Please give the work to somebody else." |
 
-The letter is the one the line was written for. By the ear in people.md, section 3, all sixteen are noticed in the hall at size 2 (computed). Four of the sixteen end on a short turn, and that is the most the rule allows.
+The letter is the one the line was written for. By the ear in people.md, section 3, all sixteen are noticed in the hall at size 2 (computed).
 
 ## 11. The world kit
 
-**Six peoples,** one `PeopleKind` file each. A campaign deals two settled and two moving ones. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of, and how strongly, from 0 to 3 (3: that people under another name). If two give the same answer at 2 or more, or one says 3, the people is rewritten. At 1 the detail they name goes, if that costs nothing. A people that falls a third time is cut.
+**Five peoples,** one `PeopleKind` file each. Every campaign has the two settled ones and deals two of the three that move. Manners belong to a people. Character never does. Three readers are asked which real people each one reminds them of, and how strongly, from 0 to 3 (3: that people under another name). If two give the same answer at 2 or more, or one says 3, the people is rewritten. At 1 the detail they name goes, if that costs nothing. A people that falls a third time is cut.
 
-River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
+The Sail Roofs (id `n:salt`) and Immery are settled. Walkers, Low Boats and Twice-Housed move. How each lives, dresses, talks and is named, what they find funny or rude, and what they argue about stands in one place only, [PEOPLES.md](../../content/world/PEOPLES.md), which World keeps and has tried on fresh readers. The rules know only which of them move, and how.
 
 **Customs** are `Usage` files. `Usage.rule` names a function in the `usages/` folder of the package that owns the hook: `tie` and `burden` are Land's, `call` War's, `vow` Court's, `decide` and `silence` Mind's. The first fifteen of forty follow, and [customs.md](../../content/world/customs.md) has them all. The five that also stand in [land-and-rivals.md](land-and-rivals.md), section 16, follow the effect given there. A people has at most one of the first three, and each party judges a vow by its own.
 
@@ -297,7 +296,7 @@ River Towns, Salt Houses and Immery are settled. Walkers, Low Boats and Twice-Ho
 
 **Place names** are `PlaceName` files, at most 16 characters, each with a reason. At most one in eight may be funny. The others say what was grown, built, buried, sworn or feared there. A stranger who reads the map aloud should not smile twice.
 
-> Two Ovens, Cold Kitchen, Oxwait, Widow's Ford, Horse Burial, Oath Stone, Red Weir, Nine Graves, Burned Granary, Wolf Gate, Drowned Field, Iron Stair, Salt Pans, High Cut, Ash Landing, Broken Dam, Black Reeds, Thin Acre, Sallow Weir, Short Ford, Lower Argument, Upper Argument, Short Wall, Seven Smokes, Salt Stair, Sister's Share, Cartbreak, Turnback, Wet Shrine, Quiet Bell, Tallow End, Long Table, Nine Steps, Lost Anchor, Two Fathers, Mudgate, Empty Saddle, Sour Apple, Winter Door, Counting Stone.
+> Two Ovens, Brenska, Galder, Widow's Ford, Horse Burial, Oath Stone, Varrow, Nine Graves, Burned Granary, Wolf Gate, Drowned Field, Kestrand, Salt Pans, High Cut, Ashmouth, Broken Dam, Black Reeds, Larkacre, Fenmoor, Short Ford, Lower Argument, Upper Argument, Short Wall, Seven Smokes, Salt Stair, Sister's Share, Cartbreak, Turnback, Wet Shrine, Quiet Bell, Tallow End, Oxwait, Nine Steps, Lost Anchor, Two Fathers, Mudgate, Empty Saddle, Sour Apple, Winter Door, Counting Stone.
 
 Upper Argument lies lower than Lower Argument, because that is what the argument was about. The pair is the one joke of a map. Captions use the name a place's own people use.
 

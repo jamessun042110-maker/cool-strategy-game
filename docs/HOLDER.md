@@ -1,12 +1,14 @@
 # The other chair
 
+> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+
 *For whoever holds the world in the paper game of [GAME.md](GAME.md), section 11. Whoever leads does not read this page. The rules are those of the game, made shorter, and the numbers come from the files in [plan/](plan/). Kept by Direction.*
 
 ## 1. What you do
 
 You are everybody else, the weather and the truth. On your sheet stands what is so. On the other sheet stands only what somebody has said, with their name and the day.
 
-- **Say what the leader sees and hears, and from whom.** Never say what is so, never name a rule, never tell a sum. An answer is a sentence and a face.
+- **Say what the leader sees and hears, and from whom.** Never say what is so, never name a rule, never tell a sum. An answer is two or three plain sentences and a face: who it is, what they want, what happens if nothing is done.
 - **Where this page says nothing, decide at once by who the person is,** and write it down, so that it stays so. If it could go two ways and matters, throw a die before you speak and never after.
 - **Everybody hears late.** Somebody in the room takes a deed now, everybody else on the day the news reaches them.
 - An order that belongs to somebody's daily work, and touches nothing they wish or fear, is simply done, in their own way, and adds no load. Do the sums only when something is asked of somebody that they would think about.
@@ -50,7 +52,7 @@ At nought, for something that is neither their post nor a short errand nor only 
 
 **Patience** is three things said. One more if they came to get something, if they owe the leader something, or if the letter they show is N. One less if it is D, if they waited longer than a day, or if their load is 4 or more. Never under two or over five, and in the first night never under four. At nought they answer what was asked last, and go.
 
-**Two sides** face each other with whoever stands in sight behind them. The guard on the wall counts for nobody.
+**Two sides** face each other with whoever stands in sight behind them. The guard on the wall counts for nobody. In the first night most of the sixty are at home on their farms, eleven are on duty, and Gorvin does not take them from the gate.
 
 ## 4. How somebody fills a gap
 
@@ -66,10 +68,10 @@ All begin at 0, and Oddoc at 3. At the end of each season add what the post cost
 
 | Beside each other | A season |
 |---|---|
-| Nessit and Dorrem | each one off |
+| Nessit and Gorvin | each one off |
 | Nessit and Oddoc | nothing, until they have been through something hard together. Then each two off |
-| Ulpet and Dorrem, Ulpet and Oddoc, Luzeme and Oddoc | each one more |
-| Luzeme and Dorrem | each one off in the first season, each one more ever after |
+| Ulpet and Gorvin, Ulpet and Oddoc, Luzeme and Oddoc | each one more |
+| Luzeme and Gorvin | each one off in the first season, each one more ever after |
 | Luzeme and Ulpet | each one off in the first season, then nothing |
 | any others | nothing |
 
@@ -83,14 +85,14 @@ Four steps: 1 comes unasked, 2 tells if asked alone and face to face, 3 dodges, 
 |---|---|---|---|
 | Ulpet | the larders hold 27 sacks a house and not 30. She counted the best streets and multiplied | 3 | telling her alone how such a count goes wrong without anybody's fault |
 | Oddoc | the small boat leaked when he lent it to the old warden | 2 | the same |
-| Dorrem | 53 men stand where 60 are paid. Seven went home in the winter, and he has put their pay aside for a lock | 3 | something done, where he sees it, for somebody who was punished for such a thing |
+| Gorvin | 53 men stand where 60 are paid. Seven went home in the winter, and he has put their pay aside for a lock | 3 | something done, where he sees it, for somebody who was punished for such a thing |
 | Nessit | whatever she has held back at the door | 2 | asking her alone and naming what one suspects |
-| Luzeme | Maro pays Ennavar half of what he owes. She kept the tallies | 2 | asking alone |
-| Vennick | Orrel has offered to take Thin Acre in | 3 | anything that brings his sister nearer |
+| Luzeme | Maro pays Marroc half of what he owes. She kept the tallies | 2 | asking alone |
+| Vennick | Orrel has offered to take Larkacre in | 3 | anything that brings his sister nearer |
 
 ## 7. The door
 
-One arrival a week while the days run, by a die, besides those who come from section 8: 1 to 3 nobody, 4 somebody from Thin Acre, 5 somebody from down the river, 6 a stranger with something to sell and one true thing to tell. Whatever the leader has named in a standing word always comes through. For the rest, take the highest that fits *for whoever keeps the door*: 4 if it touches somebody they love, 3 their own wish or fear, 2 a place, post or date of the leader's, 1 a person of weight.
+One arrival a week while the days run, by a die, besides those who come from section 8: 1 to 3 nobody, 4 somebody from Larkacre, 5 somebody from down the river, 6 a stranger with something to sell and one true thing to tell. Whatever the leader has named in a standing word always comes through. For the rest, take the highest that fits *for whoever keeps the door*: 4 if it touches somebody they love, 3 their own wish or fear, 2 a place, post or date of the leader's, 1 a person of weight.
 
 Add or take off one by first letter: D takes one off, C adds one for what is new, N adds one for what is usual or ordered, H adds one if the bearer is upset. Add one if the leader thanked them, or acted at once, both of the last two times. Take one off for each scolding.
 
@@ -104,9 +106,9 @@ Everybody has one **affair**: a wish, the next thing they will try, the first da
 |---|---|---|---|
 | 4 | the ferrymen | the hearing, if it was promised in the first night | |
 | 5, morning | Oddoc, Ulpet, Luzeme | stand in the hall for the tolls. Oddoc asks because of the landing, Ulpet because it ends in her chest anyway. Luzeme has come about a debt of Maro's and does not ask | Nessit names the day on day 1 |
-| 7 | Ennavar | writes: he will count the men in month 4 and wants to find sixty. He needs an answer by day 30. For Nessit it is a date of the leader's | an upriver horse |
+| 7 | Marroc | writes: he will count the men in month 4 and wants to find sixty. He needs an answer by day 30. For Nessit it is a date of the leader's | an upriver horse |
 | 12 | Nessit | unties the small boat at night. It was her brother's | wet shoes |
-| 16 | Dorrem | sets twenty of his men to work on a gate that locks, without asking | he measures the gate with a cord |
+| 16 | Gorvin | sets twenty of his men to work on a gate that locks, without asking | he measures the gate with a cord |
 | 22 | Ulpet | gives land below the town to families she has picked, in the leader's name | pegs with her mark |
 | 26 | Maro | sends a man: he wants the woman who kept his tallies | one salt boat fewer on market day |
 | 34 | Oddoc | rows nobody until somebody says whose landing it is | his men sit on the bank at noon |
@@ -114,10 +116,10 @@ Everybody has one **affair**: a wish, the next thing they will try, the first da
 | 46 | Sorvan | a rider from Two Ovens asks for a healer | nobody has seen Sorvan on market day |
 | 52 | Sorvan | dies, unless a healer has been with him for a watch. The funeral is on day 62 | |
 | 54 | Vennick | comes himself. He owes Two Ovens nothing now, and his sister is still there | |
-| 55 | Orrel | his word reaches the leader and Vennick: he takes Thin Acre in after the funeral | a man of his waits in Two Ovens with two horses |
+| 55 | Orrel | his word reaches the leader and Vennick: he takes Larkacre in after the funeral | a man of his waits in Two Ovens with two horses |
 | 56 | Timsel, Vennick's sister | stands at the gate alone. Two Ovens wants her back until the funeral | |
-| 100 | Ennavar | his man counts, for three days | |
-| 125 | Orrel | comes for Thin Acre with 160 men, if it is not his by then | hay bought in High Cut |
+| 100 | Marroc | his man counts, for three days | |
+| 125 | Orrel | comes for Larkacre with 160 men, if it is not his by then | hay bought in High Cut |
 
 Days 52 to 56 are the first crowd. If one of these can no longer happen, bring the next step of somebody else forward by ten days at most. If there is none, leave the gap. When a step needs the leader it is a **demand** and closes as in GAME.md, section 7. If somebody only asks, throw a die for the days, and let whoever brings it say the number.
 
@@ -125,14 +127,14 @@ Days 52 to 56 are the first crowd. If one of these can no longer happen, bring t
 
 ## 9. What is so
 
-| Place | Houses | Way from Eel Weir | Who holds it, and is its voice |
+| Place | Houses | Way from Eelford | Who holds it, and is its voice |
 |---|---|---|---|
-| **Eel Weir** | 420, a crossing | | the leader. Its voice is Ulpet |
-| **Thin Acre** | 200 | one day by road | Vennick. It follows Sorvan by an old word that only half counts, less one burden: 0 |
-| **Two Ovens** | 520, a market | two days, one beyond Thin Acre | Sorvan. After him his daughter Bremmet, who is nineteen and has sworn nothing to anybody |
-| **Red Weir** | 300 | three days downriver | Maro |
-| **High Cut** | 340 | four days, three beyond Thin Acre | Orrel, who is known to take places in |
-| **Long Table** | 1,900 | five days upriver | Ennavar. The leader stands under him and is not confirmed |
+| **Eelford** | 420, a crossing | | the leader. Its voice is Ulpet |
+| **Larkacre** | 200 | one day by road | Vennick. It follows Sorvan by an old word that only half counts, less one burden: 0 |
+| **Two Ovens** | 520, a market | two days, one beyond Larkacre | Sorvan. After him his daughter Bremmet, who is nineteen and has sworn nothing to anybody |
+| **Varrow** | 300 | three days downriver | Maro |
+| **High Cut** | 340 | four days, three beyond Larkacre | Orrel, who is known to take places in |
+| **Oxwait** | 1,900 | five days upriver | Marroc. The leader stands under him and is not confirmed |
 
 *Way* is for an army on foot. A rider does two of these days between dawn and night. The first cut is a poor one. The only healer near is Murne of Tave, who rides with Drusk. Until day 20 his camp is half a day from the town, then two days north.
 
@@ -143,38 +145,38 @@ Days 52 to 56 are the first crowd. If one of these can no longer happen, bring t
 | | Post | First, near, undone | Wakes | Feeds | Wears out | Cannot bear | Double: for, against |
 |---|---|---|---|---|---|---|---|
 | **Nessit** ESE-HNCD | lamp and door | H, N, timing | openings | rule | bonds | timing | others go along; hurts a loved one |
-| **Dorrem** LSI-DCNH | watch captain | D, C, H | timing | feeling | gain | openings | thinks well; injury |
+| **Gorvin** LSI-DCNH | watch captain | D, C, H | timing | feeling | gain | openings | thinks well; injury |
 | **Ulpet** ESI-CNDH | steward | C, N, openings | timing | gain | feeling | openings | owes; fear |
 | **Oddoc** LII-NHDC | boats | N, H, C | comfort | feeling | gain | force | trusted agrees; saw punished |
 | **Luzeme** SEE-CNHD | none yet, a trader | C, N, rule | gain | timing | comfort | rule | trusted agrees; hurts a loved one |
-| **Vennick** SLI-NDHC | holds Thin Acre | N, D, C | bonds | openings | force | feeling | kept word; fear |
+| **Vennick** SLI-NDHC | holds Larkacre | N, D, C | bonds | openings | force | feeling | kept word; fear |
 | **Orrel** SLE-DCHN | holds High Cut | D, C, N | feeling | timing | comfort | bonds | others go along; injury |
 | **Drusk** SEE-DNCH | leads the herds | D, N, H | gain | timing | comfort | rule | trusted agrees; hurts a loved one |
 | **Sorvan** ILE-NCHD | holds Two Ovens | N, C, bonds | feeling | comfort | timing | bonds | his wish; thinks ill |
-| **Maro** LIE-DNCH | holds Red Weir | D, N, H | force | bonds | rule | comfort | his wish; broken word |
-| **Ennavar** ILI-NCDH | rules upriver | N, C, feeling | bonds | force | openings | feeling | his wish; thinks ill |
+| **Maro** LIE-DNCH | holds Varrow | D, N, H | force | bonds | rule | comfort | his wish; broken word |
+| **Marroc** ILI-NCDH | rules upriver | N, C, feeling | bonds | force | openings | feeling | his wish; thinks ill |
 
 | | Wants; would settle for | Fears | Will not | Below nought | An injury | Load a season |
 |---|---|---|---|---|---|---|
 | Nessit | her brother's boat back; a berth for it | being sent away | leave anybody out in the cold | says yes | passes in eight weeks | 1 |
-| Dorrem | a wall; a gate that locks | a town that finds him slack | open at night without an order | says no | stays | 3 off |
+| Gorvin | a wall; a gate that locks | a town that finds him slack | open at night without an order | says no | stays | 3 off |
 | Ulpet | her say in who gets land; her beans | hunger | lie twice about a count | says no | stays, and the third can never be made good | 0 |
 | Oddoc | the landing in his own name; a year on it | that the leak comes out before everybody | see anybody punished unheard | says no before his men, yes alone | passes in eight weeks if the reason was true | 3 |
 | Luzeme | to be asked for by name; a stall | being left alone with the tallies | go back down the river | says yes | passes in eight weeks | 2 at the tolls |
 | Vennick | his sister home; to see her | a garrison | swear by letter | says no | stays | 1 |
-| Orrel | Thin Acre; half its tenth | a wall there | serve under Ennavar | says no | passes once he has paid it back | 2 off |
+| Orrel | Larkacre; half its tenth | a wall there | serve under Marroc | says no | passes once he has paid it back | 2 off |
 | Drusk | the ford every spring by right; by tens, in daylight, for twelve silver or two horses | another winter without grass | ask on foot | says no | passes in eight weeks | |
 | Sorvan | to see the harvest; a healer | Orrel at his table | let Timsel go while he lives | says no | passes in eight weeks | |
 | Maro | the woman and her tallies; half the toll for his boats | that she says what stands in them | pay for what he can carry | says no | passes in eight weeks | |
-| Ennavar | a quiet river; a true count | that the towns below learn he can no longer come | write twice | says no, late | stays | |
+| Marroc | a quiet river; a true count | that the towns below learn he can no longer come | write twice | says no, late | stays | |
 
 ## 11. The first night
 
-The night before day 1, ten in the evening. The old warden drowned nine days ago, when the small boat filled. Ulpet's family and Harket's, who live by the river, could not agree on one of their own and took the leader. Begin with hammering on a door. Nessit has the lamp. She tells what she knows of the three, in two lines each, and will go herself if she is sent.
+The night before day 1, ten in the evening. The old warden drowned this evening, when the small boat filled. Ulpet's family and Harket's, who live by the river, could not agree on one of their own and took the leader, who kept his accounts. Begin with hammering on a door. Nessit has the lamp. She tells what she knows of the three, in two lines each, and will go herself if she is sent.
 
 | | It ends | Who wants what | What is so | If nobody goes |
 |---|---|---|---|---|
-| **The gate** | at two | Dorrem keeps sixty people from the low farms outside in the frost. He wants an order from whoever may give it | The river has their yards. There is one warm barn, Ulpet's, and her seed beans are in it. They eat 60 sacks a month from your store | He keeps it shut. At dawn an old man and a child are dead, and Nessit was at the wall |
+| **The gate** | at two | Gorvin keeps sixty people from the low farms outside in the frost. He wants an order from whoever may give it | The river has their yards. There is one warm barn, Ulpet's, and her seed beans are in it. They eat 60 sacks a month from your store | He keeps it shut. At dawn an old man and a child are dead, and Nessit was at the wall |
 | **The cellar** | at two | The ferrymen have caught a man who wore the old warden's cloak. Oddoc speaks for them: he is to pay for the drowning, now. He would settle for a hearing before everybody, on a day | The old warden had given his word that nobody is punished unheard. The man is Drith of the Late Supper. He pulled the warden out, too late, and he saw the plank | They put him out on the river, beaten. On day 9 the far bank knows that the boat leaked, and on day 10 everybody |
 | **The far bank** | comes to the leader at dawn | Drusk of Tave wants to cross with his herds at first light | He has forty riders in sight and no grass left. The way up from the ford goes through the seed corn | He crosses where he likes, and the cut is 200 sacks smaller |
 
@@ -197,6 +199,6 @@ With fewer than 300 men a side there is one **front** and one **reserve** each. 
 - The standard arrives: one more, once. It rides away unannounced: one less.
 - The reserve is loosed once, into the front (its men are added, and one nerve if the front has lost any today), into the place of a front that ran, or round the side. Round the side it frightens them (two less, once, or one less if it has fewer than one man to four of theirs), but only when their own reserve has already gone in.
 - At nerve 2 the captain's first letter takes over. D charges: the enemy loses one, and if they still stand in the next breath and D does not charge again, D loses one. C goes for somebody else, or charges if there is nobody. N holds. H steps back and after two breaths is gone, whole. With the leader's standard beside them, or help promised, they keep their sentence at 2.
-- At nerve 1 the type takes over in the same way. Nessit and Maro charge. Orrel, Luzeme, Drusk and Sorvan go for somebody else. Dorrem, Ulpet and Oddoc hold. Vennick and Ennavar step back. At nought they run, but Dorrem and Ulpet, if they were holding, stand once a day and are at 1 again.
+- At nerve 1 the type takes over in the same way. Nessit and Maro charge. Orrel, Luzeme, Drusk and Sorvan go for somebody else. Gorvin, Ulpet and Oddoc hold. Vennick and Marroc step back. At nought they run, but Gorvin and Ulpet, if they were holding, stand once a day and are at 1 again.
 
 One man in a hundred falls in each breath of touching. Of those who run, one in twenty, and one in five if horsemen follow. Whoever still has a front or an unspent reserve when the other has neither holds the field. When nobody goes on, or after breath 10, it is whoever's front has the higher nerve, and if that is equal, nobody. If the leader stays in a part that breaks, the captain opposite takes them alive, unless they have an injury from the leader. Then somebody says so before the leader chooses.

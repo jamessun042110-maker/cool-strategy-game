@@ -1,7 +1,7 @@
 /** One face as the View gives it, sewn for a picture of a certain size. No canvas is needed for this. */
 import type { Face, Venue } from '@holds/contracts';
 import { figure, type Work } from './figure.ts';
-import { withLamp, type Reach } from './gestures.ts';
+import { withFalcon, withLamp, writing, type Reach } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
 import type { Mood } from './head.ts';
@@ -18,11 +18,14 @@ export interface Portrait { w: number; h: number; venue: Venue; look: number | n
 
 export function portrait(face: Face, o: Portrait): Work {
   // Under a roof whoever is near takes off what is for out of doors.
-  const near = o.venue !== 'road' && isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed, face.wears.some((w) => /key|cord|knot|peg/.test(w.what)));
+  const near = o.venue !== 'road' && isNear(face.bearing, o.venue), who = someone(face, near, o.venue === 'road'), p = posture(face.bearing, o, face.seed);
   // Whatever the picture's shape, the head keeps its share of the height, and the shoulders may touch the sides.
   const scale = Math.min(o.h / 440, o.w / 165) * who.small * p.size;
   const head = o.h * 0.35 + (1 - who.small) * o.h * 0.36 + (p.down + who.tall) * scale;
-  if (face.wears.some((w) => w.what === 'lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
+  const has = (what: string): boolean => face.wears.some((w) => w.what === what), idle = !['face-in-hands', 'turned-away', 'laughing', 'slumped'].includes(face.bearing.pose) && !face.bearing.hands;
+  if (has('lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
+  else if (has('office') && idle) p.hands = writing(p.hands);
+  else if (has('falcon') && idle) p.hands = withFalcon(p.hands);
   // Where there is no table no hand lies on one, and nothing stands on it.
   if (o.loose) { const up = (r: Reach | null): Reach | null => (r && (r.face || r.up >= 40) ? r : null); p.hands = { ...p.hands, lead: up(p.hands.lead), other: up(p.hands.other), things: p.hands.things.filter((t) => t.up >= 40) }; }
   if (who.squints) p.mood.squint = Math.max(p.mood.squint, who.squints);
@@ -41,7 +44,7 @@ export function portrait(face: Face, o: Portrait): Work {
 /** Somebody on a horse, with a bow. `h` is the height of the picture, and the width follows from it. At 60 pixels one sees that it is a rider, at 160 who it is. */
 export interface Mounted { h: number; gait: Gait; way?: -1 | 1; /** Which horse. Without it chance deals one, and it stays theirs. */ coat?: number }
 export function rider(face: Face, o: Mounted): Work & { w: number; h: number } {
-  const who = someone(face, false, true), g = o.gait === 'gallop', way = o.way ?? (g ? 1 : -1), tall = 1452, wide = g ? 1760 : 1330, scale = o.h / tall, w = Math.round(wide * scale), p = posture({ ...face.bearing, pose: g ? 'still' : face.bearing.pose, habit: 'square' }, { venue: 'road', look: null }, face.seed, false);
+  const who = someone(face, false, true), g = o.gait === 'gallop', way = o.way ?? (g ? 1 : -1), tall = 1452, wide = g ? 1760 : 1330, scale = o.h / tall, w = Math.round(wide * scale), p = posture({ ...face.bearing, pose: g ? 'still' : face.bearing.pose, habit: 'square' }, { venue: 'road', look: null }, face.seed);
   const thread = Math.max(0.8, Math.min(1.7, 1.4 * (o.h / 560) ** 0.45));
   return { ...figure(who, { ...p.mood, ...(g && { gaze: [way * 0.35, 0], squint: 0.35, frown: 0.25 }) } as Mood, {
     w, h: o.h, place: { scale, x: w * (g ? (way > 0 ? 0.46 : 0.54) : way > 0 ? 0.43 : 0.57), y: 176 * scale }, yaw: way * (g ? 56 : 14), pitch: g ? 3 : 0, roll: way * (g ? 5 : 0), body: way * (g ? 14 : 30), tilt: way * (g ? 5 : 0), key: `${face.seed}`, thread, ride: { gait: o.gait, way, coat: o.coat ?? Math.floor(chance(face.seed, 'horse')() * HORSES) },
