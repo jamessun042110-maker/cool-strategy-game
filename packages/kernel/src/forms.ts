@@ -3,11 +3,12 @@ import type { Act, Body, Form, Goal, Line, LineKey, Minute, PersonId, Ref, State
 import { askedBy, askedIn, hasCarts, needsWalk, onArrival, price, spentUntil, type Price } from './prices.ts';
 import { bodyOf, FIELD_VERBS, inBattle, isBriefing, isOver, leaderOf, mayWhenTaken, meetingOf, presses, pressing, type Pressing } from './look.ts';
 import { same } from './plain.ts';
+import { warner } from './warn.ts';
 import type { Rules } from './rules.ts';
 
-export function lineOf(r: Rules, s: Readonly<State>, key: LineKey, more: Partial<Line> = {}): Line {
+export function lineOf(r: Rules, s: Readonly<State>, key: LineKey, more: Partial<Line> = {}, slots: Record<string, string> = {}): Line {
   const at = more.at ?? s.slices.time.now;
-  const text = r.ask.voice.text({ at, who: more.who ?? null, key, slots: {}, fact: more.fact ?? null, because: null }, s);
+  const text = r.ask.voice.text({ at, who: more.who ?? null, key, slots, fact: more.fact ?? null, because: null }, s);
   return { who: null, key, fact: null, at, ...more, text };
 }
 
@@ -18,7 +19,7 @@ export function forms(r: Rules, s: State, who: PersonId, only: Act | null = null
   // While somebody sits with you, what they interrupted is not on offer. A visit goes on by itself once they have gone.
   const paused = leader && !over && !only && !meetingOf(who, s) && !inBattle(who, s) ? bodyOf(who, s)?.paused : null;
   if (paused) found.push(again(paused.act, stillTo(r, s, who, paused)));
-  const taken = s.slices.war.taken[who] !== undefined, battle = leader && !over && inBattle(who, s);
+  const warnings = leader && !over && !only ? warner(r, s, who) : null, taken = s.slices.war.taken[who] !== undefined, battle = leader && !over && inBattle(who, s);
   for (const system of r.each) for (const f of system.can(who, r.ctxOf(s))) {
     if (only && (f.verb !== only.verb || f.at !== only.at || f.venue !== only.venue)) continue;
     // Between two breaths of a battle there is the battle, and nothing else.
@@ -37,6 +38,8 @@ export function forms(r: Rules, s: State, who: PersonId, only: Act | null = null
       // What is said in passing stays free. Only what has to be explained waits for the next evening.
       if (spent !== null && !line.takesWatch) add({ ...form, full: null, parts: form.parts.filter((p) => !explains(p)) }, line, null, names);
       if (spent !== null) form.blocked = lineOf(r, s, 'blocked.evening', { at: spent });
+      const warns = warnings?.(form);
+      if (warns && warns.length > 0) form.warns = warns;
       add(form, line, brief, names);
     }
   }

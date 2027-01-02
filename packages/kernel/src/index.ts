@@ -1,4 +1,4 @@
-import type { Act, Casting, Content, FactId, Int, Kernel, NewFact, Parts, PersonId, PlaceId, Played, Setup, SliceName, State, View } from '@holds/contracts';
+import type { Act, Casting, Content, FactId, Int, Kernel, Minute, NewFact, Parts, PersonId, PlaceId, Played, Setup, SliceName, State, View } from '@holds/contracts';
 import { OPENS } from './calendar.ts';
 import { onlyWhole, own } from './guard.ts';
 import { copy, hashOf } from './plain.ts';
@@ -43,14 +43,15 @@ export function kernel(content: Content, parts: Parts, options: Options = {}): K
     // Nobody outside gets hold of the state itself.
     view: (s, who) => copy(viewOf(r, s, who)),
     ledger: (s, who) => ledgerOf(r, s, who),
+    book: (s, ask) => copy(r.sys.chronicle.book?.(ask ?? {}, r.ctxOf(s).chronicle) ?? { entries: [], more: false }),
     hash: hashOf,
   };
 }
 
-const blank = (seed: Int): State => ({
+const blank = (seed: Int, opens: Minute): State => ({
   v: 1, seed, facts: {}, about: {}, ext: {},
   slices: {
-    time: { now: OPENS, seq: 0, gear: 'watch', nightsAwake: 0, evening: 0, bodies: {}, queue: [], night: { worked: false, slept: 0, owes: 0, busy: 0 } },
+    time: { now: opens, opened: opens, seq: 0, gear: 'watch', nightsAwake: 0, evening: 0, bodies: {}, queue: [], night: { worked: false, slept: 0, owes: 0, busy: 0 } },
     court: { leader: 'p:you', people: {}, posts: {}, seats: [null, null, null, null, null, null, null], doorkeeper: null, heard: {}, vows: {}, riders: {} },
     mind: { cards: {}, stances: {}, silences: {}, inner: {}, landed: {}, pairs: {} },
     land: { places: {}, roads: [], usages: [], rounds: {}, kept: {}, sky: [] },
@@ -64,7 +65,7 @@ const blank = (seed: Int): State => ({
 
 /** Each system in turn. Facts of the deal wait until Court has made the people, and Court alone hears them. */
 function deal(r: Rules, seed: Int, setup: Setup): State {
-  const s = blank(seed), m = machine(r, s), c = r.ctxOf(s), cast: Casting[] = [];
+  const opens = r.content.sheets?.find((x) => x.begins)?.begins?.opens ?? OPENS, s = blank(seed, opens), m = machine(r, s), c = r.ctxOf(s), cast: Casting[] = [];
   let court = false;
   const tell = (): void => {
     for (let f = m.facts.shift(); f; f = m.facts.shift()) {
@@ -73,7 +74,7 @@ function deal(r: Rules, seed: Int, setup: Setup): State {
       s.slices.court = o.mine;
       m.add(o.facts);
       o.dues.forEach(m.queueDue);
-      o.acts.forEach((a) => m.own(OPENS, 'act.begin', a));
+      o.acts.forEach((a) => m.own(opens, 'act.begin', a));
     }
   };
   const here: Partial<Record<PersonId, PlaceId>> = {};
@@ -85,7 +86,7 @@ function deal(r: Rules, seed: Int, setup: Setup): State {
     m.add((o.past ?? []) as NewFact[]);
     m.add(o.facts);
     o.dues.forEach(m.queueDue);
-    o.acts.forEach((a: Act) => m.own(OPENS, 'act.begin', a));
+    o.acts.forEach((a: Act) => m.own(opens, 'act.begin', a));
     court ||= name === 'court';
     if (court) tell();
   };
