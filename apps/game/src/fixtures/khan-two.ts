@@ -1,6 +1,6 @@
 import { form } from '@holds/contracts/canned/parts/say';
 import { CAMP, P, TENT, line, on, view as make } from './khan.ts';
-import { brief } from './brief.ts';
+import { brief } from '../country/brief.ts';
 
 const now = on(26);
 export const view = make(now, TENT, {

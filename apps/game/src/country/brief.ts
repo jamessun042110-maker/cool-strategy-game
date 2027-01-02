@@ -1,8 +1,8 @@
 /** The words of Taste's picture, until the rules give them. */
 import type { Plain } from '../plainly.ts';
-import { line, on } from './khan.ts';
+import type { Line } from '@holds/contracts';
 
-const l = (text: string) => line(null, text, on(22, 30));
+const l = (text: string): Line => ({ who: null, key: 'plain.brief', fact: null, text });
 export const brief: NonNullable<Plain['brief']> = {
   title: l('You are the new khan of the Mongols'), sub: l('Khan means king. It is April 1190. In history the clans chose Temüjin, whom the world later called Genghis Khan. In this game they chose you.'),
   figures: [{ n: 13500, of: l('people in 2,700 tents') }, { n: 2700, of: l('riders, if everybody comes') }, { n: 38000, of: l('horses') }, { n: 400, of: l('tents in your own camp') }],

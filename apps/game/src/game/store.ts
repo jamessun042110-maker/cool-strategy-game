@@ -6,6 +6,8 @@ import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
 import { named } from '../say.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
+import { brief } from '../country/brief.ts';
+import { MONGOLIA } from '../which.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
 import * as saves from './saves.ts';
 import { hearPage, soundKept } from './sound.ts';
@@ -124,9 +126,16 @@ export async function newReign(rivals: Setup['rivals']): Promise<void> {
     set({ desk: { ...emptyDesk(), settings: page.desk.settings, ...(player!.kind === 'rehearsal' ? { rehearsed: true as const } : {}) }, opened: [], read: null });
     take(turn, player!.kind);
     // Nobody begins without knowing what they rule.
-    if (plain(turn.view).brief) set({ leaf: { kind: 'town', first: true } });
+    if (plain(page.view).brief) set({ leaf: { kind: 'town', first: true } });
     if (player!.kind === 'rules') void saves.keepBefore({ reigns: before.reigns + 1, lastNight: turn.view.matters.map((m) => m.line.key) });
   });
+}
+/** You say what they shall call you before anything has happened, so the same reign simply begins once more, with that name. */
+export async function callYou(name: string): Promise<void> {
+  if (!player || !save || save.acts.length > 0) return;
+  // No sentence of this story says he or she about the khan. The type asks for one of them.
+  save.setup = { ...save.setup, you: { name, they: 'he' } };
+  take(await player.begin(save.seed, save.setup), player.kind);
 }
 export const goOn = (): Promise<void> => opening(async () => {
   const kept = await saves.load();
@@ -208,7 +217,8 @@ function watch(): () => void {
 export const keepWaiting = (): void => { set({ slow: false }); setTimeout(() => { if (page.doing === 'act') set({ slow: true }); }, TOO_LONG_MS); };
 
 function take(given: Turn, kind: Player['kind'], then: Leaf | null = null): void {
-  const t = { ...given, view: named(given.view) };
+  // Until the rules tell it themselves, the page says what you rule in Mongolia.
+  const t = { ...given, view: named(MONGOLIA && kind === 'rules' && !given.view.brief ? { ...given.view, brief } as View : given.view) };
   const last = page.phase === 'playing' ? page.view : null;
   const read = page.read === t.view.now ? page.read : null;
   const base = baseOf(t.view, read, page.met);

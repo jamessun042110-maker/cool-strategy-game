@@ -1,7 +1,7 @@
 import type { PlaceId } from '@holds/contracts';
 import { form, moment } from '@holds/contracts/canned/parts/say';
 import { CAMP, P, line, on, view as make } from './khan.ts';
-import { brief } from './brief.ts';
+import { brief } from '../country/brief.ts';
 
 const now = on(22, 10), m = moment(now), two = on(26), dawn = on(30), at = (spot: string) => `${CAMP}/${spot}` as PlaceId, maral = P.saran.id;
 export const view = make(now, CAMP, {

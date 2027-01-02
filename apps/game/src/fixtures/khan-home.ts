@@ -1,7 +1,7 @@
 import type { Form, KnownPlace, PlaceId } from '@holds/contracts';
 import { form, moment } from '@holds/contracts/canned/parts/say';
 import { CAMP, P, line, on, view as make } from './khan.ts';
-import { brief } from './brief.ts';
+import { brief } from '../country/brief.ts';
 
 const now = on(18, 30, 20), m = moment(now), day = (n: number) => on(6, 0, 20 + n);
 const place = (id: string, name: string, x: number, y: number, whose: string, tents: number | null, more: Partial<KnownPlace> = {}): KnownPlace => ({ id: `l:${id}`, name, kind: 'pasture' as KnownPlace['kind'], people: 'n:mongol', x, y, whose: m.saw(whose as never), proven: true, garrisoned: m.saw(false), households: tents === null ? null : m.told(P.arslan.id, tents, now - 30 * 1440), wall: null, works: null, holder: null, voice: null, ...more });

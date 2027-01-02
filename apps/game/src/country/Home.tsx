@@ -25,7 +25,7 @@ const shownOf = (v: View): Matter[] => v.matters.slice(0, v.matters.length === 4
 interface Pin { n: number; m: Matter; land: string }
 const pinned = (all: readonly Matter[]): Pin[] => all.flatMap((m, i) => { const land = m.at ? landId(m.at) : ''; return landOf(land) ? [{ n: i + 1, m, land }] : []; });
 /** The names of the rulers and of your own lands, and the number of each matter in the land where it happens. Nothing lies on anything else. */
-function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[] }) {
+export function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[] }) {
   const on = useMap();
   if (!on) return null;
   const held = new Map(heldIn(v).map((l) => [l.id, l.whose])), mine = whole ? [] : [...held].filter(([, w]) => w === YOU).map(([id]) => id);

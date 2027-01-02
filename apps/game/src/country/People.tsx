@@ -2,14 +2,16 @@
 import { useState } from 'react';
 import { namingForm } from '../game/base.ts';
 import { toAct } from '../game/draft.ts';
-import { closeLeaf, commit, usePage, useView } from '../game/store.ts';
+import { callYou, closeLeaf, commit, usePage, useView } from '../game/store.ts';
+import { MONGOLIA } from '../which.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { plain } from '../plainly.ts';
 import { typeset } from '../say.ts';
 import { AROUND, PEOPLE } from '../words.ts';
-import { At, Country, Named } from './Country.tsx';
+import { At, Country } from './Country.tsx';
+import { Over } from './Home.tsx';
 import { Num } from './Num.tsx';
-import { around, heldIn, home, YOU } from './world.ts';
+import { around, home } from './world.ts';
 
 const START = around([110.57, 48.1], 1445, 1340);
 
@@ -18,10 +20,10 @@ export function PeoplePage({ first }: { first: boolean }) {
   if (!b) return null;
   return (
     <div className="two people">
-      <Country v={v} frame={first ? START : home(v)} mute={first}>
+      <Country v={v} frame={first ? START : home(v)} mute>
         {first ? AROUND.map(([at, name, what, wide, quiet], i) => (
           <At key={name} at={at} className={`around${quiet ? ' quiet' : ''}${i === 0 ? ' you' : ''}`} style={{ width: wide }}><b>{typeset(name)}</b>{what && <span>{what}</span>}</At>
-        )) : heldIn(v).filter((l) => l.whose === YOU).map((l) => <Named key={l.id} land={l.id} />)}
+        )) : <Over v={v} whole={false} pins={[]} />}
       </Country>
       <section className="words brief" aria-labelledby="people">
         <h1 id="people" tabIndex={-1}>{b.title.text}</h1>
@@ -41,10 +43,10 @@ export function PeoplePage({ first }: { first: boolean }) {
 /** Your name, and the way into the first night. Whoever leaves the field empty gets the name that stands in it. */
 function Begin() {
   const v = useView(), form = namingForm(v), doing = usePage((p) => p.doing !== null), [name, setName] = useState('');
-  const go = () => { closeLeaf(); if (form) void commit({ ...toAct(v, form, { parts: {}, about: v.me.id }), words: name.trim() || PEOPLE.plain }); };
+  const go = () => { closeLeaf(); if (form) void commit({ ...toAct(v, form, { parts: {}, about: v.me.id }), words: name.trim() || PEOPLE.plain }); else if (MONGOLIA && name.trim()) void callYou(name.trim()); };
   return (
     <form className="begin" onSubmit={(e) => { e.preventDefault(); if (!doing) go(); }}>
-      {form && <label>{PEOPLE.field}<input value={name} maxLength={NAME_LONG} placeholder={PEOPLE.plain} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>}
+      {(form || MONGOLIA) && <label>{PEOPLE.field}<input value={name} maxLength={NAME_LONG} placeholder={PEOPLE.plain} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>}
       <button type="submit" className="commit" disabled={doing}>{PEOPLE.begin}</button>
     </form>
   );
