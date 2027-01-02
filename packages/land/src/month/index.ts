@@ -108,8 +108,8 @@ export function heard(f: Fact, c: Ctx<'land'>): void {
   if (f.kind !== 'stock.drawn') return;
   const { from, to, stock, n } = f.data, source = c.mine.places[from], goal = to === null ? undefined : c.mine.places[to];
   if (c.mine.city && stock !== 'grain' && stock !== 'silver' && stock !== 'hands') {
-    // A present to a whole land goes to those who have least, and what is due comes from everybody's herd. All else is the house's of whoever runs the place.
-    const gift = f.act?.say?.aim === 'feed' || (f.act?.verb === 'share' && f.act.give.some((g) => g.who === to)), due = f.act?.say?.aim === 'collect' || f.act?.verb === 'call';
+    // A present to a whole land goes to those who have least, one to somebody at home goes to their tents, and what is due comes from everybody's herd. All else is the house's of whoever runs the place.
+    const gift = from === to || f.act?.say?.aim === 'feed' || (f.act?.verb === 'share' && f.act.give.some((g) => g.who === to)), due = f.act?.say?.aim === 'collect' || f.act?.verb === 'call';
     if (!fromTraders(from)) drawn(c, from, stock, -n, due ? 'all' : 'house');
     if (to !== null) drawn(c, to, stock, n, gift ? 'poorest' : 'house');
     return;

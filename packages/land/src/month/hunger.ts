@@ -14,11 +14,13 @@ export const goesShort = (sacks: Int, bread: Int, n: MonthNumbers): boolean => s
 /** The nearest place within some days that has bread for a month for its own people and for these. `not`: they never go to whoever burned their homes. */
 export function refuge(c: C, from: Place, households: Int, at: Minute, n: Pick<MonthNumbers, 'leaveDays' | 'eats'>, not: PowerId | null = null): Place | null {
   const w = ways(c.mine, isWinter(at) ? 'winter' : 'summer');
-  let best: Place | null = null, days = n.leaveDays + 1;
+  // Where people live from herds they go to herders, and nobody asks for bread.
+  const { city } = c.mine, herders = new Set(Object.values(city?.quarters ?? {}).flatMap((q) => (q.kind === 'circle' && q.tents > 0 ? [q.at] : [])));
+  let best: Place | null = null, days = (city ? c.tune('land.grassDays') : n.leaveDays) + 1;
   for (const p of living(c)) {
     const d = daysBetween(w, from.id, p.id);
     if (p === from || d >= days || (not !== null && p.answersTo === not) || besieged(c.s, p.id)) continue;
-    if (p.larder + p.stock.grain < (p.households + households) * n.eats) continue;
+    if (city ? !herders.has(p.id) : p.larder + p.stock.grain < (p.households + households) * n.eats) continue;
     best = p;
     days = d;
   }

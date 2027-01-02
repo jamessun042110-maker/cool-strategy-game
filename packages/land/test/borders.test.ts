@@ -7,7 +7,9 @@ import { borderDue, bordersHear, besideOf, knownBorders } from '../src/borders.t
 import { nothing } from '../src/wave.ts';
 
 const DAY = 1440, YEAR = 518400, YOU: PowerId = 'w:you', T: PowerId = 'w:tayichiud', J: PowerId = 'w:jadaran', HIM: PersonId = 'p:targutai';
-const lands = steppe.lands!, realms = steppe.realms!, edges = steppe.edges!, beside = besideOf(steppe), head = (w: PowerId): PersonId => s.slices.rivals.powers[w]!.head!;
+/** As if Deluun were his own, and not a small ruler's who answers to him. */
+const realms = steppe.realms!.filter((w) => w.id !== 'w:suldus').map((w) => (w.id === T ? { ...w, lands: [...w.lands, { at: 'l:deluun' as const, held: 'sworn' as const }] } : w));
+const lands = steppe.lands!, edges = steppe.edges!, beside = besideOf(steppe), head = (w: PowerId): PersonId => s.slices.rivals.powers[w]!.head!;
 /** The stretches between two sets of lands, straight from the map. */
 const between = (a: readonly PlaceId[], b: readonly PlaceId[]): EdgeId[] => edges.filter(({ sides: [x, y] }) => y && ((a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x)))).map((e) => e.id).sort();
 const landsOf = (...of: PowerId[]): PlaceId[] => Object.values(s.slices.land.places).filter((p) => p.answersTo && of.includes(p.answersTo)).map((p) => p.id);

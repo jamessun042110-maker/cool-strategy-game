@@ -3,8 +3,8 @@
  * camp stand in packages/city. Here is what lies between the camps: the sky over all of them, whose grass is free, who takes in whom, and what is told.
  */
 import { cityContent, move, month, ripe, totalOf, type City as Laden, type CityContent, type Month as CampMonth, type News } from '@holds/city';
-import type { Animal, Camp, City, Ctx, Due, FactId, Good, Herd, Int, Minute, NewFact, Outcome, PersonId, Place, PlaceId, Quarter, Stock, Why } from '@holds/contracts';
-import { DAY, MONTH, monthOf, yearOf } from '../calendar.ts';
+import type { Animal, Camp, City, Craft, Ctx, Due, FactId, Good, Herd, Int, Minute, NewFact, Outcome, PersonId, Place, PlaceId, Quarter, Stock, Why } from '@holds/contracts';
+import { DAY, MONTH, monthOf, YEAR, yearOf } from '../calendar.ts';
 import { numbers } from '../numbers.ts';
 import { recent } from '../ties/asking.ts';
 import { townOf } from '../travel.ts';
@@ -46,11 +46,18 @@ export function drawn(c: C, at: PlaceId, stock: Stock, n: Int, of: 'house' | 'po
   let left = Math.abs(n);
   if (isAnimal(stock)) {
     const mine = quartersIn(s, p.id).sort((a, b) => (of === 'poorest' ? 1 : -1) * (Number(a.kind === 'house') - Number(b.kind === 'house')) || b.rung - a.rung || a.food * b.tents - b.food * a.tents || (a.id < b.id ? -1 : 1));
-    if (n > 0) { const to = mine[0]; if (to) to.herd[stock] += left; }
-    else if (of === 'all') {
-      const have = Math.max(1, mine.reduce((sum, q) => sum + q.herd[stock], 0));
-      for (const q of mine) q.herd[stock] -= Math.min(q.herd[stock], Math.floor((q.herd[stock] * left) / have));
-    } else for (const q of mine) { const took = Math.min(left, q.herd[stock]); q.herd[stock] -= took; left -= took; }
+    // Behind the wall and the desert nobody counts herds by quarters. What they are given is theirs all the same.
+    if (mine.length === 0) { p.stock[stock] = Math.max(0, (p.stock[stock] ?? 0) + n); return; }
+    if (n > 0) mine[0]!.herd[stock] += left;
+    else {
+      if (of === 'all') {
+        // From everybody by how many they have. What is left over by rounding comes from the first ones.
+        const have = mine.reduce((sum, q) => sum + q.herd[stock], 0), total = Math.min(left, have);
+        left = total;
+        for (const q of mine) { const took = Math.floor((q.herd[stock] * total) / Math.max(1, have)); q.herd[stock] -= took; left -= took; }
+      }
+      for (const q of mine) { const took = Math.min(left, q.herd[stock]); q.herd[stock] -= took; left -= took; }
+    }
   } else {
     // What the ruler has is in the stock of the place, and what the people have made for themselves lies in their camp.
     const stores: Partial<Record<Stock, Int>>[] = [p.stock, ...campsIn(s, p.id).flatMap((x) => (x.store ? [x.store] : []))];
@@ -58,6 +65,21 @@ export function drawn(c: C, at: PlaceId, stock: Stock, n: Int, of: 'house' | 'po
     else for (const x of stores) { const took = Math.min(left, x[stock] ?? 0); if (took > 0) x[stock] = (x[stock] ?? 0) - took; left -= took; }
   }
   mirror(c, p);
+}
+
+/** Whoever has died speaks for nobody any more. Around a seat it is always the chief and the voice of the land, in the camp somebody who lives there. */
+function spoken(c: C): void {
+  const { people, leader } = c.s.slices.court, { city, places } = c.mine, grown = c.s.slices.time.now - 16 * YEAR;
+  const lives = (who: PersonId | null): who is PersonId => alive(c.s, who);
+  for (const x of [...Object.values(city!.quarters), ...Object.values(city!.crafts)]) {
+    const p = places[townOf(x.at)]!, q = 'speaker' in x ? x : null, old = q ? q.speaker : (x as Craft).head;
+    const here = x.at === p.id ? [] : c.ask.court.under(x.at, c.s).filter((w) => w !== leader && lives(w) && people[w]!.born <= grown);
+    const kin = here.find((w) => people[w]!.kin.some((k) => k.who === old)), chief = x.kind === 'house' ? [p.holder, p.voice] : [p.voice, p.holder];
+    const next = [...(x.at === p.id ? chief : []), old, q?.second ?? null, kin ?? null, ...here, ...chief].find(lives) ?? old;
+    if (!q) { (x as Craft).head = next; continue; }
+    q.speaker = next;
+    if (q.second !== null && (q.second === next || !lives(q.second))) q.second = here.find((w) => w !== next) ?? null;
+  }
 }
 
 // ------------------------------------------------------------------ the sky
@@ -115,7 +137,10 @@ export function campsMonth(c: C, at: Minute): Out {
   const own = Object.values(s.camps).filter((x) => x.at !== townOf(x.at));
   for (const x of own) x.store = places[townOf(x.at)]!.stock as Partial<Record<Good, Int>>;
   const laden = s as unknown as Laden;
+  spoken(c);
   for (const camp of Object.values(laden.camps).sort((a, b) => (a.at < b.at ? -1 : 1))) {
+    // Nothing happens where nobody lives.
+    if (!quartersIn(s, townOf(camp.at)).some((q) => q.at === camp.at && q.tents > 0)) continue;
     const p = places[townOf(camp.at)]!, yours = camp.at !== p.id, power = p.answersTo ? rivals.powers[p.answersTo] : undefined, { rain, cold } = sky(c, year, p.id), key = [camp.at, String(year), String(now)];
     const last = (kind: `sky.${string}`): Why => recent(c.s, court.leader, at - 200 * DAY, kind).slice(0, 1).map((f) => f.id), away = Math.max(0, p.households - p.stock.hands), called = away > 0 ? wars(p) : [];
     const tell = ({ what, who, about, n: many, word, because }: News): FactId | null => {
@@ -151,10 +176,11 @@ export function campsMonth(c: C, at: Minute): Out {
         // They bring few animals, so what they look for is somebody with many, who needs people to herd them, and at home sooner than with strangers.
         const rich = (x: Place): Int => Math.min(450, Math.floor(totalOf(quartersIn(s, x.id), k) / Math.max(1, x.households))) * (2 + friendly(p, x));
         const to = near(p.id).filter((x) => friendly(p, x) > 0 && has(herders(x.id))).map((x) => ({ x, is: rich(x) })).sort((a, b) => b.is - a.is || (a.x.id < b.x.id ? -1 : 1))[0]?.x, into = to && herders(to.id);
-        if (!to || !into) { q.tents += tents; q.bare += bare; for (const a of ANIMALS) q.herd[a] += herd[a]; return; }
+        if (!to || !into) { q.tents += tents; q.bare += bare; for (const a of ANIMALS) q.herd[a] += herd[a]; return false; }
         into.tents += tents; into.bare += bare;
         for (const a of ANIMALS) into.herd[a] += herd[a];
         goes(p, to, tents, [...(q.leaving ?? []), ...q.why, ...(camp.why.winter ?? [])].slice(0, 2));
+        return true;
       },
       // Somebody who has too little grass or too few animals at home and hears that there is some here.
       comes(_, tents) {
@@ -189,5 +215,7 @@ export function scattered(c: C, from: Place, to: Place | null, lost: Int): void 
     if (into) { into.tents += go; into.bare += go; for (const a of ANIMALS) into.herd[a] += Math.floor(q.herd[a] / 3); }
     Object.assign(q, { tents: 0, bare: 0, food: 0, rung: 0, why: [], herd: { sheep: 0, cattle: 0, horses: 0 } });
   }
+  for (const x of campsIn(s, from.id)) if (x.store) x.store = {};
+  mirror(c, from);
   if (to) mirror(c, to);
 }

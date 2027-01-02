@@ -161,7 +161,8 @@ function go(camp: Camp, q: Quarter, all: Quarter[], n: Int, m: Month): void {
   q.tents -= tents; q.bare -= bare;
   const took: Herd = { sheep: 0, cattle: 0, horses: 0 };
   for (const k of ANIMALS) { took[k] = div(q.herd[k] * tents * 6, had * 10); q.herd[k] -= took[k]; if (to) to.herd[k] += took[k]; }
-  if (to) { to.tents += tents; to.bare += bare; } else m.goes(camp, q, tents, bare, took);
+  // With nobody to go to they stay, and then there is nothing to tell.
+  if (to) { to.tents += tents; to.bare += bare; } else if (!m.goes(camp, q, tents, bare, took)) return;
   tell(m, { what: to ? 'moved' : 'left', who: q.speaker, about: q.id, n: tents, ...(to ? { word: to.kind } : {}) }, ...(q.leaving ? [q.leaving] : q.why.length > 0 ? [q.why] : [camp.why.winter]));
 }
 

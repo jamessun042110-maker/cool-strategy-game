@@ -33,7 +33,7 @@ export function reign(seed: Int, tents = 400): Reign {
       riders: () => r.army.riders, realm: () => 5000,
       elsewhere: () => ({ who: 'p:neighbour' as PersonId, why: [], allows: diceOf(seed, () => r.at).chance(600, 'elsewhere') }),
       weather: (camp) => { const d = diceOf(seed, () => r.at); return { rain: d.int(0, 99, 'rain', camp.at), cold: d.int(0, 99, 'winter', camp.at), why: [] }; },
-      pasture: () => ({ at: null, who: null, worth: 0, why: [] }), goes: () => undefined,
+      pasture: () => ({ at: null, who: null, worth: 0, why: [] }), goes: () => true,
       comes: (_, n) => ({ tents: n, herd: { sheep: n * 42, cattle: n * 3, horses: n * 4 }, why: [] }),
       caravan: () => ({ who: 'p:trader' as PersonId, why: [], comes: r.roads }),
       officer: (_, of) => `p:${of}` as PersonId,

@@ -63,7 +63,7 @@ export interface Month {
   /** October: there are more animals than the grass can carry, by so many sheep. Whose grass takes them in, and who said yes or no to it. */
   pasture(camp: Camp, much: Int): { at: PlaceId | null; who: PersonId | null; worth: Int; why: Why };
   /** These families have left the camp with these animals. */
-  goes(camp: Camp, q: Quarter, tents: Int, bare: Int, herd: Herd): void;
+  goes(camp: Camp, q: Quarter, tents: Int, bare: Int, herd: Herd): boolean;
   /** There is grass to spare. How many families who have too little come, with what they own. */
   comes(camp: Camp, tents: Int): { tents: Int; herd: Herd; why: Why };
   /** Who decides in a place when nobody asks the ruler: the stores, the grass, the workshops. */

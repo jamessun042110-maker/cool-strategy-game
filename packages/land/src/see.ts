@@ -3,10 +3,10 @@
  * their knowing never shows, not even as a gap.
  */
 import type {
-  BandId, Claim, Ctx, Decision, Fact, FactData, FactId, FactKind, Heard, Int, KnownPlace, LandApi, Minute, PersonId, Place, PlaceId, PowerId, State, Stock, View,
+  BandId, Claim, Ctx, Decision, Fact, FactData, FactId, FactKind, Heard, Holding, Int, KnownPlace, LandApi, Minute, PersonId, Place, PlaceId, PowerId, State, Stock, View,
 } from '@holds/contracts';
 import { knownBorders } from './borders.ts';
-import { DAY, YEAR, yearOf } from './calendar.ts';
+import { DAY, MONTH, YEAR, yearOf } from './calendar.ts';
 import { numbers } from './numbers.ts';
 import { homeOf, townOf } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
@@ -237,14 +237,24 @@ function placeAs(x: Eyes, p: Place): KnownPlace {
     works: here ? claim(p.works.filter((w) => w.left <= 0).map((w) => w.what), here) : done ? claim(works.map(what), wordOf(done)) : empty && claim([], empty),
     holder: person(k.holder, here !== null || (x.own !== null && k.whose === x.own)),
     voice: person(k.voice, p.id === x.home),
-    ...(p.held === undefined ? {} : heldAs(x, p, k, word, here)),
+    ...(p.held === undefined ? {} : heldAs(x, p, k, word, here, empty || null)),
   };
 }
-/** Everybody on the grassland knows how large a people is, about. How many come to a call is another matter, and so is who has accepted whom. */
-function heldAs(x: Eyes, p: Place, k: Known, word: Word, here: Word | null): Pick<KnownPlace, 'held' | 'riders' | 'claimed' | 'households'> {
-  const heard = last(newsOf(x, p.id), 'place.held'), now = k.whose === p.answersTo ? p.held ?? null : null;
+/** How a land is held, as far as they know: over every change they have not heard of it goes back to what was before, like whose it is. */
+function heldBefore(x: Eyes, p: Place, k: Known, word: Word): Holding | null {
+  let old: Holding | null | undefined;
+  for (const f of after(x, p.id, word.asOf)) if (f.kind === 'place.held' && !x.heard.has(f.id) && !f.seenBy.includes(x.who)) old = f.data.was;
+  if (old !== undefined) return old;
+  // A land that has left everybody has no fact for how it was held. Most have sworn, and only a ruler's seat is their own.
+  return k.whose === p.answersTo ? p.held ?? null : k.whose === null ? null : x.s.slices.rivals.powers[k.whose]?.seat === p.id ? 'own' : 'sworn';
+}
+/** Everybody on the grassland knows how large a people was when the month began, about. How many come to a call is another matter, and so is who has accepted whom. */
+function heldAs(x: Eyes, p: Place, k: Known, word: Word, here: Word | null, empty: Word | null): Pick<KnownPlace, 'held' | 'riders' | 'claimed' | 'households'> {
+  const heard = last(newsOf(x, p.id), 'place.held'), now = here ? p.held ?? null : heldBefore(x, p, k, word);
   const held = heard && heard.f.at >= word.asOf ? claim((heard.h.as as FactData['place.held']).how, wordOf(heard)) : now ? claim(now, word) : null;
-  const about = (n: Int): Int => nearest(n, n >= 200 ? 50 : 10), counted = here ?? (k.whose === x.own ? told(Math.max(0, yearOf(x.now) * YEAR)) : told(0)), many = here || k.whose === x.own ? p.households : about(p.households);
+  // Families come and go when a month ends, so this is the count of that day. Whoever has heard of a fire since knows that nobody is left.
+  const month = Math.floor(x.now / MONTH) * MONTH, burned = !here && empty !== null && empty.asOf >= month, was = here ? p.households : burned ? 0 : backTo(x, p, month).households;
+  const many = here || k.whose === x.own ? was : nearest(was, was >= 200 ? 50 : 10), counted = here ?? (burned ? empty : told(month));
   return { held, households: claim(many, counted), riders: claim(here ? p.stock.hands : many, counted), claimed: (p.claimed ?? []).map((one) => one.by) };
 }
 

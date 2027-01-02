@@ -145,7 +145,7 @@ export class Ruler {
   /** They took something from somebody else and shared it out at home. */
   sharer(places: Place[]): void {
     const { t, head, r } = this, w = ways(t.c.mine), days = this.roll(150, 320, 'share'), near = (p: Place): Int => Math.min(...r.places.map((id) => daysBetween(w, id, p.id)));
-    const mine = (p: Place): boolean => p.answersTo === r.id || p.id === t.country.start || p.id === t.country.near[1] || (p.answersTo !== null && (p.answersTo === r.under || t.country.realms.some((o) => o.id === p.answersTo && o.under === r.id)));
+    const mine = (p: Place): boolean => p.answersTo === r.id || (t.herds === true && p.answersTo === 'w:you') || p.id === t.country.start || p.id === t.country.near[1] || (p.answersTo !== null && (p.answersTo === r.under || t.country.realms.some((o) => o.id === p.answersTo && o.under === r.id)));
     const robbed = Object.values(t.c.mine.places).filter((p) => !mine(p)).sort((a, b) => near(a) - near(b) || (a.id < b.id ? -1 : 1))[0]!;
     const { herds } = t, what = herds ? 's:horses' as const : 's:silver' as const;
     const gave = new Map(places.map((p) => [p, Math.ceil(p.households / (herds ? 50 : 8)) + this.roll(2, 12, 'share', p.id)])), silver = 2 * [...gave.values()].reduce((sum, x) => sum + x, 0);
@@ -205,7 +205,10 @@ export class Ruler {
     for (const p of this.places) for (const who of this.bare(p)) {
       if (this.held.has(who)) continue;
       const long = t.since[p.id] === undefined || t.since[p.id]! >= LONG + 130, single = t.cast.find((x) => x.id === t.third[p.id])?.kinOf?.who !== this.head;
-      const first = this.roll(1, 10, 'rest', who), wed = this.houses > 0 && single && (way === 'broker' ? first <= 8 : first <= 3), owes = this.owed > 0 && first >= (way === 'arbiter' ? 4 : 9);
+      const first = this.roll(1, 10, 'rest', who);
+      // You have been khan for three days and have married nobody into anybody's house. To some you owe what you said when they lifted you, and the others came for the oath alone.
+      if (t.herds && this.r.size === 'you') { if (first >= 7) this.owedOath(p, who, t.since[p.id] ?? 3); continue; }
+      const wed = this.houses > 0 && single && (way === 'broker' ? first <= 8 : first <= 3), owes = this.owed > 0 && first >= (way === 'arbiter' ? 4 : 9);
       if (wed || (!long && single && this.houses > -2)) {
         const days = t.since[p.id] ??= this.roll(500, 12 * Y, 'since', p.id);
         this.houses--;

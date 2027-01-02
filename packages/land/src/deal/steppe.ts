@@ -159,7 +159,7 @@ export function steppe(c: Ctx<'land'>): Dealt {
 /** Three days ago they lifted you on a white felt. Each of them swore to come when you call, and each had a reason of their own. */
 function yours(t: Table, you: Ruler): void {
   const chiefs = you.places.flatMap((p) => (p.holder ? [p.holder] : []));
-  const raised = t.past.add(ago(3, 12), 'ruler.named', { where: you.seat.id, by: null, who: [you.head], data: { of: you.r.id, heir: null } as never, seenBy: [you.head, ...you.folk([you.seat, ...you.places])] });
+  const raised = t.past.add(ago(3, 10), 'ruler.named', { where: you.seat.id, by: null, who: [you.head], data: { of: you.r.id, heir: null } as never, seenBy: [you.head, ...you.folk([you.seat, ...you.places])] });
   for (const p of you.places) {
     t.since[p.id] = 3;
     const came = t.past.add(ago(3, 11), 'place.joined', { where: p.id, by: p.holder, who: you.others(p), data: { from: null, to: you.r.id }, seenBy: [you.head, ...chiefs, ...you.folk([p])] }, raised);

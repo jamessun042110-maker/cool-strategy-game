@@ -44,7 +44,7 @@ function taken(f: Fact, p: Place, c: C, empty: Int): Out {
 /** One household in ten is lost. The others go wherever there is bread, but never to whoever did it, and nobody lives here any more. */
 function burned(f: Fact, p: Place, c: C): Out {
   const m = monthOn(c, f.at), by = f.by && c.ask.court.post(f.by, c.s)[0]?.of, band = Object.values(c.s.slices.war.bands).find((b) => b.captain === f.by);
-  Object.assign(p, { larder: 0, works: [], stock: { ...p.stock, grain: 0, silver: 0 } } satisfies Partial<Place>);
+  Object.assign(p, { larder: 0, works: [], stock: { ...(c.mine.city ? { hands: p.stock.hands } : p.stock), grain: 0, silver: 0 } as Place['stock'] } satisfies Partial<Place>);
   settle(p, -Math.ceil(p.households / 10));
   const to = refuge(c, p, p.households, f.at, m.n, band?.of ?? by ?? null);
   if (to && p.households > 0) move(m, p, to, p.households, [f.id]);
