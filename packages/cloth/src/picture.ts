@@ -98,6 +98,8 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
   draw(g, tacks);
   if (end) cord(g, end, 1.2 * Math.sqrt(by), palette.bone);
 }
+/** How much of each side a torn corner takes. */
+const TORN = 0.14;
 /** The shape of the scrap and the stitches that hold it, with the end of the thread if nobody fastened it. */
 function held(key: string, plan: Plan, sewn: readonly Stitch[], loose: boolean): { edge: Point[]; tacks: Stitch[]; end?: Point[] } {
   const h = hand(`scrap ${key}`), [left, top, right, bottom] = plan.scrap, by = plan.unit / 104, edge: Point[] = [];
@@ -107,8 +109,13 @@ function held(key: string, plan: Plan, sewn: readonly Stitch[], loose: boolean):
   corners.forEach((a, i) => {
     const b = corners[(i + 1) % 4]!, n = 14, bend = about(h, 1.6 * by);
     for (let k = 0; k < n; k++) {
-      const t = k / n, near = i === torn ? Math.max(0, 1 - t / 0.16) : (i + 1) % 4 === torn ? Math.max(0, 1 - (1 - t) / 0.16) : 0;
-      const nx = (a[1] - b[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]), ny = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), off = Math.sin(t * Math.PI) * bend + near * 9 * by + about(h, 0.35 * by);
+      const t = k / n;
+      if ((i === torn && t < TORN) || ((i + 1) % 4 === torn && t > 1 - TORN)) {
+        // Across the corner runs the tear, and it is not straight either.
+        if (i === torn) { const z = corners[(i + 3) % 4]!, u = (k + 0.5) / (n * TORN), on = (c: Point, q: number): number => a[q]! + (c[q]! - a[q]!) * TORN; edge.push([on(z, 0) * (1 - u) + on(b, 0) * u + about(h, 1.1 * by), on(z, 1) * (1 - u) + on(b, 1) * u + about(h, 1.1 * by)]); }
+        continue;
+      }
+      const nx = (a[1] - b[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]), ny = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), off = Math.sin(t * Math.PI) * bend + about(h, 0.35 * by);
       edge.push([a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off]);
     }
   });
@@ -117,7 +124,14 @@ function held(key: string, plan: Plan, sewn: readonly Stitch[], loose: boolean):
     inner.forEach((a, i) => {
       const b = inner[(i + 1) % 4]!, d = Math.hypot(b[0] - a[0], b[1] - a[1]), on = (s: number, off: number): Point => [a[0] + ((b[0] - a[0]) * s) / d - ((b[1] - a[1]) * off) / d, a[1] + ((b[1] - a[1]) * s) / d + ((b[0] - a[0]) * off) / d];
       const stop = (i + 1) % 4 === torn ? d * 0.8 : d;
-      for (let s = i === torn ? d * 0.2 : (5 + h() * 8) * by; s < stop - 8 * by; ) { const long = (10 + h() * 9) * by, p = on(s, about(h, 1.6 * by)), q = on(Math.min(stop - 3 * by, s + long), about(h, 1.6 * by)); tacks.push({ x1: p[0], y1: p[1], x2: q[0], y2: q[1], w: 1.5 * Math.sqrt(by), thread: palette.bone }); s += long + (7 + h() * 6) * by; }
+      // Of a few ways to begin the one that comes into nobody's hand, or the stitch looks like a stick.
+      const ways = Array.from({ length: 6 }, () => {
+        const done: Stitch[] = [];
+        for (let s = i === torn ? d * 0.2 : (5 + h() * 14) * by; s < stop - 8 * by; ) { const long = (10 + h() * 9) * by, p = on(s, about(h, 1.6 * by)), q = on(Math.min(stop - 3 * by, s + long), about(h, 1.6 * by)); done.push({ x1: p[0], y1: p[1], x2: q[0], y2: q[1], w: 1.5 * Math.sqrt(by), thread: palette.bone }); s += long + (7 + h() * 6) * by; }
+        const near = 4 * by, touched = sewn.filter((s) => done.some((t) => s.x1 > Math.min(t.x1, t.x2) - near && s.x1 < Math.max(t.x1, t.x2) + near && s.y1 > Math.min(t.y1, t.y2) - near && s.y1 < Math.max(t.y1, t.y2) + near)).length;
+        return { done, touched };
+      });
+      tacks.push(...ways.reduce((best, w) => (w.touched < best.touched ? w : best)).done);
     });
     // The end of the thread was never fastened.
     const end = tacks[tacks.length - 1];

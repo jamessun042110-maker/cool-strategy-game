@@ -36,7 +36,7 @@ export interface Doorway { x: number; y: number; w: number; h: number; day?: boo
  * daylight. Shut, it is planks and a latch. `wall` is how many px at the left, at the right and above are the wall round it. It is wattle and gets lost in the dark.
  */
 export function drawDoor(canvas: HTMLCanvasElement, { w, h }: Room, how: { open: boolean; day?: boolean; wall?: number; ratio?: number }): Doorway {
-  const wall = how.wall ?? 0, k = (w - 2 * wall) / 120, high = Math.min(h - wall - 10 * k, 300 * k), foot = h - 8 * k, top = foot - high, wood = (n: number): string => fade(palette.soot, palette.clay, n), l = wall + 25 * k, r = w - wall - 25 * k, stitches: Stitch[] = [];
+  const wall = how.wall ?? 0, k = (w - 2 * wall) / 120, high = Math.min(h - wall - 10 * k, 232 * k), foot = h - 8 * k, top = foot - high, wood = (n: number): string => fade(palette.soot, palette.clay, n), l = wall + 25 * k, r = w - wall - 25 * k, stitches: Stitch[] = [];
   if (wall > 0) stitches.push(...wattle({ left: l - 10 * k, right: r + 10 * k, top, foot: foot + 2 * k }, wall + 14 * k, k, { w, h }, wood));
   if (how.open && how.day) {
     const sky = fade(palette.sky, palette.birch, 30), far = foot - 62 * k;
@@ -52,6 +52,8 @@ export function drawDoor(canvas: HTMLCanvasElement, { w, h }: Room, how: { open:
     stitches.push(...stem([[r - 24 * k, (top + foot) / 2], [r + 2 * k, (top + foot) / 2 + 2 * k]], 4.4 * k, wood(62), 'latch'));
   }
   stitches.push(
+    // The leaf has swung into the room, on the side away from the table, and one sees it nearly from its edge.
+    ...(how.open ? [0, 1, 2].flatMap((i) => { const a = r + (11 + i * 7) * k, b = a + 6.4 * k, low = (x: number): number => foot + (x - r) * 0.16, high = (x: number): number => top + 12 * k + (x - r) * 0.34; return rows([[a, high(a)], [b, high(b)], [b, low(b)], [a, low(a)]], 90, wood([34, 27, 38][i]!), `leaf ${i}`, 'rows', 1, 1.1 * k); }) : []),
     ...rows(quad(l - 10 * k, top + 10 * k, l, foot + 2 * k), 90, wood(52), 'post', 'rows', 1, 1.1 * k), ...rows(quad(r, top + 10 * k, r + 10 * k, foot + 2 * k), 90, wood(52), 'post b', 'rows', 1, 1.1 * k),
     ...rows(quad(l - 19 * k, top, r + 19 * k, top + 12 * k), 0, wood(64), 'lintel', 'rows', 1, 1.1 * k), ...stem([[l - 16 * k, foot + 3 * k], [r + 16 * k, foot + 3 * k]], 3.4 * k, wood(58), 'sill'),
   );
@@ -75,12 +77,13 @@ function wattle(door: { left: number; right: number; top: number; foot: number }
 
 /**
  * Whoever stands in the open door. Against the night one sees a shape, and on the side that looks at the table the candle catches the edge: brow, nose, hand
- * and the hem of the cloak. `looks` are the clothes of somebody you have met before. `light` is the side the table is on.
+ * and the hem of the cloak. They look at whoever opened. `looks` are the clothes of somebody you have met before. `light` is the side the table is on.
  */
+const FACING: Readonly<Record<string, string>> = { short: 'front', long: 'front-long', knot: 'front-knot', beard: 'front-beard', hood: 'front-hood', band: 'front-band', bald: 'front-bald', wrap: 'front-wrap' };
 export function drawGuest(canvas: HTMLCanvasElement, way: Doorway, how: { key: string; looks?: Looks; light?: 'left' | 'right' }): void {
   const night = shade(palette.soot, 4), rim = how.looks ? palette.ink : palette.grey, side = how.light === 'right' ? 1 : -1, k = way.w / 70;
   const dark = { head: 'hood', dress: 'cloak', 'cloth-a': night, 'cloth-b': night, skin: fade(palette.clay, palette.soot, 70), hair: night, ink: rim, bone: night, clay: night } as Looks;
-  const all = figure('stands', [way.x, way.y], Math.min(way.h * 0.86, way.w * 2.1), { dress: 'cloak', ...(how.looks ?? dark) }, how.key, { yarn: 0.8 * k, mirrored: side < 0 });
+  const looks = how.looks ?? dark, all = figure('stands', [way.x, way.y], Math.min(way.h * 0.84, way.w * 2.3), { dress: 'cloak', ...looks, head: FACING[looks.head] ?? looks.head }, how.key, { yarn: 0.8 * k, mirrored: side < 0 });
   const g = canvas.getContext('2d')!, step = 2 * k, first = new Map<number, number>();
   // How far the shape reaches towards the light, from the crown to the feet. Along that edge runs a thread of candle light, and it breaks where the edge springs back.
   for (const s of all) for (const t of [0, 0.5, 1]) { const x = side * (s.x1 + (s.x2 - s.x1) * t), n = Math.round((s.y1 + (s.y2 - s.y1) * t) / step); if (x > (first.get(n) ?? -Infinity)) first.set(n, x); }

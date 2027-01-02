@@ -124,14 +124,14 @@ function selvedge(ground: string): Item {
 }
 
 /**
- * This cloth is older than the reign. Here a few rows are rubbed thin, there somebody has let in a piece whose rows run the other way, and in one corner the red
- * has gone browner. The spots are dealt once for each reign, and only those on bare ground show, so that none is taken for a sign.
+ * This cloth is older than the reign. Here a few rows are rubbed thin, and in one corner the red has gone browner. The spots are dealt once for each reign, and only
+ * those on bare ground show. A piece that somebody had let in was here too, until three strangers out of three asked what the square means.
  */
 function worn(v: MapView, l: Lay, ground: string): Item[] {
   const h = hand(`worn ${v.look.ground} ${v.look.scale} ${v.look.root}`), { left, top, right, bottom } = CLOTH;
   return Array.from({ length: 9 }, (_, i): Item | null => {
-    const at: Point = [left + 60 + h() * (right - left - 120), top + 50 + h() * (bottom - top - 100)], key = `worn ${i}`, kind = i % 3, room = [30, 24, 40][kind]!;
-    if (!free(at, l, room) || l.coast?.some((q) => q[1] < at[1] + room)) return null;
+    const at: Point = [left + 60 + h() * (right - left - 120), top + 50 + h() * (bottom - top - 100)], key = `worn ${i}`, kind = i % 3, room = [30, 0, 40][kind]!;
+    if (kind === 1 || !free(at, l, room) || l.coast?.some((q) => q[1] < at[1] + room)) return null;
     const [x, y] = at, sew = hand(`${key} ${v.look.root}`);
     return {
       id: key, sig: `${ground} ${Math.round(x)}`, layer: 'land', z: -0.5, box: round(at, room + 14),
@@ -141,10 +141,6 @@ function worn(v: MapView, l: Lay, ground: string): Item[] {
           // The upper threads are gone, and one sees the pale ones that run beneath.
           const half = 34 * Math.sqrt(1 - (row / 5) ** 2) * (0.75 + sew() * 0.35);
           for (let u = -half; u < half; u += 7 + sew() * 6) if (sew() < 0.78) stitches.push({ x1: x + u, y1: y + row * 2.7, x2: x + u + 4 + sew() * 4, y2: y + row * 2.7 + about(sew, 0.5), w: 1.1, thread: shade(ground, 28 + Math.round(sew() * 3) * 9) });
-        }
-        if (kind === 1) {
-          const turn = about(sew, 0.12), c = Math.cos(turn), s = Math.sin(turn), at2 = (u: number, w: number): Point => [x + u * c - w * s, y + u * s + w * c], area = [at2(-17, -14), at2(16, -15), at2(18, 13), at2(-16, 15)];
-          stitches.push(...rows(area, 90, shade(ground, 16), key, 'rows', 1.1, 0.75), ...basting([...area, area[0]!], shade(ground, 62), `${key} edge`, 0.42));
         }
         if (kind === 2) for (let n = 0; n < 420; n++) {
           // Thick in the middle and thin at the rim, like a stain.
@@ -368,10 +364,11 @@ function holding(p: KnownPlace, l: Lay, powers: ReadonlyMap<PowerId, KnownPower>
     make: () => ({ stitches: houses(p, patchAs, as, seat, wall) }),
   }];
   if (power && as !== 'burned') {
-    // It stands behind the houses on the left, or on the right if the loose corner is there or a neighbour lies behind it.
-    const [foot] = [-0.66, 0.44].map((k): [Point, number] => {
+    // It stands behind the houses on the left, or on the right if the loose corner is there, a neighbour lies behind it or a road ends at its top, where the two would look like one line.
+    const roadsIn = l.ways.filter((w) => w.road.a === p.id || w.road.b === p.id);
+    const [foot] = [-0.66, seat ? 0.74 : 0.44, -0.36, 0.12].map((k): [Point, number] => {
       const at: Point = [patch.at[0] + patch.radius * k, patch.at[1] - patch.radius * 0.24], cloth: Point = [at[0] + 6, at[1] - 36];
-      return [at, (as === 'guarded' && patch.loose.fold.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0)];
+      return [at, (as === 'guarded' && patch.loose.fold.some((q) => far(q, at) < 13 || far(q, cloth) < 17) ? 1 : 0) + ([...l.patches.values()].some((o) => o !== patch && far(cloth, o.at) < o.radius + 8) ? 2 : 0) + (roadsIn.some((w) => away([at[0], at[1] - 48], w.line) < 9 || away([at[0] + 8, at[1] - 36], w.line) < 9) ? 1.5 : 0)];
     }).reduce((a, b) => (b[1] < a[1] ? b : a));
     const mark = markSpot(p, l, patchAs, as, seat, p.garrisoned.value ? [...taken, { at: [foot[0] + 6, foot[1] - 32], room: 13 }] : taken);
     done.push({
@@ -499,7 +496,8 @@ function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 
   const roles: Roles = { 'cloth-a': roof, 'cloth-b': palette.bone, ...(!solid && ({ ink: palette.bone } as Roles)) };
   const stitches = put.flatMap((b, i) => stand(solid || as === 'free' ? motif(b.m) : hollow(motif(b.m)), b.at, b.size, roles, `${p.id} ${i}`, { mirrored: h() < 0.5 }));
   if (wall > 0 && as !== 'burned') {
-    const line = Array.from({ length: 13 }, (_, i): Point => [west + (i / 12) * (east - west), front + 5 - ((i / 6 - 1) ** 2) * 3]);
+    // It runs straight along the front of the houses. With its ends up it looked like a boat.
+    const line = Array.from({ length: 13 }, (_, i): Point => [west + (i / 12) * (east - west), front + 4.5 - ((i / 6 - 1) ** 2) * 0.8]);
     stitches.push(...bank(line, wall === 2 ? 2 : 1, solid, `wall ${p.id}`));
   }
   return stitches;
@@ -515,12 +513,16 @@ function bank(line: Point[], wall: 1 | 2, solid: boolean, key: string): Stitch[]
   if (!solid) return wall === 1 ? stem(line, 1.6, palette.clay, key, 1) : [...stem(line, 1.4, palette.bone, key, 0.8), ...stem(up(5), 1.4, palette.bone, `${key} b`, 0.8)];
   const earth = [...stem(line, 4.6, palette.ink, `${key} under`, 1.2), ...stem(up(0.7), 3, palette.clay, key, 1.1)];
   if (wall === 1) return earth;
-  const n = Math.round((last[0] - first[0]) / 2.6), level = Math.min(...line.map((p) => p[1])) - 8;
-  const battens = Array.from({ length: n }, (_, i): Point => [first[0] + ((i + 0.5) / n) * (last[0] - first[0]), walkY(line, (i + 0.5) / n)]);
+  // Battens as high as the door of a house, one rail, and in the middle the gate.
+  const n = Math.round((last[0] - first[0]) / 2.6) | 1, half = (n - 1) / 2, high = 8, gate = [half - 2, half + 2].map((i): Point => [first[0] + ((i + 0.5) / n) * (last[0] - first[0]), walkY(line, (i + 0.5) / n)]) as [Point, Point];
+  const battens = Array.from({ length: n }, (_, i): Point => [first[0] + ((i + 0.5) / n) * (last[0] - first[0]), walkY(line, (i + 0.5) / n)]).filter((_, i) => Math.abs(i - half) > 2);
+  const rail = (part: readonly Point[], i: number): Stitch[] => stem(part.map((p): Point => [p[0], p[1] - high + 3.2]), 1.2, palette.clay, `${key} rail ${i}`, 1), post = (p: Point, w: number, thread: string, to: number): Stitch[] => stem([[p[0], p[1] - 1], [p[0], p[1] - to]], w, thread, `${key} post ${p[0]} ${w}`, 1.5);
   return [
-    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], level - 0.6]], 3.3, palette.ink, `${key} b${i}`, 1.5)),
-    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], level + 0.5]], 1.7, shade(palette.bone, i % 4 === 1 ? -60 : -25), `${key} i${i}`, 1.5)),
-    ...stem([[first[0] + 0.5, level + 3.2], [last[0] - 0.5, level + 3.2]], 1.2, palette.clay, `${key} rail`, 1), ...earth,
+    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], p[1] - high - 0.6]], 3.3, palette.ink, `${key} b${i}`, 1.5)),
+    ...battens.flatMap((p, i) => stem([[p[0], p[1] - 1], [p[0], p[1] - high + 0.5]], 1.7, shade(palette.bone, i % 4 === 1 ? -60 : -25), `${key} i${i}`, 1.5)),
+    ...[battens.slice(0, battens.length / 2), battens.slice(battens.length / 2)].flatMap(rail), ...earth,
+    ...[0.1, 0.37, 0.63, 0.9].flatMap((t, i) => { const x = gate[0][0] + t * (gate[1][0] - gate[0][0]); return stem([[x, gate[0][1] + 1], [x, gate[0][1] - high - 1]], 3.4, palette.ink, `${key} gate ${i}`, 1.5); }),
+    ...gate.flatMap((p) => [...post(p, 3.6, palette.ink, high + 4), ...post(p, 2, palette.clay, high + 3.4)]), ...stem([[gate[0][0] - 2, gate[0][1] - high - 2], [gate[1][0] + 2, gate[1][1] - high - 2]], 2, palette.clay, `${key} lintel`, 1),
   ];
 }
 const walkY = (line: Point[], t: number): number => {

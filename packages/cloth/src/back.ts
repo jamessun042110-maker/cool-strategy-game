@@ -35,14 +35,14 @@ export function behind(front: readonly Stitch[], wide: number, yarn: number, key
       const a = about(h, 1.5 * yarn), b = about(h, 1.5 * yarn);
       stitches.push({ ...t, x1: t.x1 - ux * a, y1: t.y1 - uy * a, x2: t.x2 + ux * b, y2: t.y2 + uy * b, bend: (t.bend ?? 0) + about(h, 0.7 * yarn) });
     } else {
-      const cut = d * (0.16 + h() * 0.12);
+      const cut = d * (0.19 + h() * 0.15);
       stitches.push({ ...t, x1: t.x1 + ux * cut, y1: t.y1 + uy * cut, x2: t.x2 - ux * cut, y2: t.y2 - uy * cut });
     }
   }
   const floats: Loose[] = [], ends: Loose[] = [], grown = runs.filter((r) => r.many > 3), used = new Set<number>();
   // The needle goes on to the next place that wants the same thread.
   grown.forEach((r, i) => {
-    const j = grown.findIndex((o, n) => n > i && n < i + 9 && !used.has(n) && unlike(o.thread, r.thread) < 34 && far(o.from, r.to) > 22 * yarn && far(o.from, r.to) < wide * 0.42);
+    const j = grown.findIndex((o, n) => n > i && n < i + 9 && !used.has(n) && unlike(o.thread, r.thread) < 34 && far(o.from, r.to) > 22 * yarn && far(o.from, r.to) < wide * 0.33);
     if (j < 0 || h() < care) return;
     used.add(j);
     const o = grown[j]!, d = far(r.to, o.from), sag = (0.05 + h() * 0.09) * d * (h() < 0.5 ? -1 : 1), nx = -(o.from[1] - r.to[1]) / d, ny = (o.from[0] - r.to[0]) / d;
