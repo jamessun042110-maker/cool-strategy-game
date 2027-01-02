@@ -1,7 +1,7 @@
 /** What one core is asked for: a whole reign and what came of it, or two worlds that differ in one thing. Everything here is plain data. */
-import type { Content, FactKind, Int, PartName, PersonId } from '@holds/contracts';
+import type { Content, Int, PartName } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
-import { byRules, campaign, CHANGES, follow, held, isOver, leaderOf, Look, Memory, ownPower, playerCalled, rewinds, stepOf, takenByForce, twins, Watch, world, wouldComeAgain, yearOf, YEAR, type BredRule, type Change, type Step, type Year } from '@holds/robots';
+import { byRules, campaign, CHANGES, follow, held, isOver, Look, Memory, ownPower, playerCalled, rewinds, stepOf, takenByForce, twins, Watch, world, wouldComeAgain, yearOf, YEAR, type BredRule, type Change, type Step, type Year } from '@holds/robots';
 import { diceOf, whole } from '@holds/whole';
 
 /** `mild`: everybody is the same mild person. `strangers`: nobody is anything to anybody. */
@@ -17,13 +17,13 @@ export interface TrialJob { what: 'trial'; seed: Int; player: 'bred'; list: Bred
 export type Job = ReignJob | TwinsJob | StrangersJob | WinnerJob | TrialJob;
 
 export interface Reigned {
-  /** What stood at each midwinter of the reign. */
+  /** What stood at each midwinter: the first ten in any case, and the later ones as long as the reign lasted. */
   years: Year[];
   /** On the leader's last day, and how many people would come with them again. */
   end: { day: Int; places: Int; households: Int; again: Int };
   /** Thirty years later. This is the score. */
   after: { places: Int; households: Int };
-  /** The most places held at one midwinter, and how many there are. */
+  /** The most places the leader ever held at one time, and how many there are. */
   most: Int;
   of: Int;
   /** The years in which a place was taken by attacking it. */
@@ -43,24 +43,25 @@ export const worldOf = (seed: Int) => world(seed, { rivals: ([0, 1, 2] as const)
 
 async function reign(job: ReignJob, stub: readonly PartName[], broken: string[]): Promise<Reigned> {
   const k = kernelFor(stub, job.people), who = await playerCalled(job.player), watch = new Watch(), years: Year[] = [], forced: Int[] = [];
-  let own = null as ReturnType<typeof ownPower>, year = 1, end: Reigned['end'] | null = null, acts = 0;
+  let own = null as ReturnType<typeof ownPower>, year = 1, end: Reigned['end'] | null = null, acts = 0, most = 0;
   const { s } = campaign(k, {
     world: worldOf(job.seed), who, after: 30, ...(job.rewinds ? { second: rewinds(k, job.seed) } : {}),
     each(m) {
       watch.look(m);
       if (m.nth === 0) own = ownPower(m.s);
+      const now = Math.floor(m.s.slices.time.now / YEAR) + 1, over = isOver(m.s);
+      for (; year < now && (!over || year <= 10); year++) years.push({ ...yearOf(m.s, own), year });
       if (end) return;
       acts = m.nth;
-      const now = Math.floor(m.s.slices.time.now / YEAR) + 1, over = isOver(m.s);
       forced.push(...takenByForce(m.made, own));
-      for (; year < now && !over; year++) years.push({ ...yearOf(m.s, own), year });
+      if (m.nth === 0 || m.made.some((f) => f.kind.startsWith('place.'))) most = Math.max(most, held(m.s, own).places);
       if (over) end = { day: Math.floor(m.s.slices.time.now / 1440), ...bare(held(m.s, own)), again: wouldComeAgain(m.s) };
     },
   });
   watch.whole({ s, nth: acts });
   broken.push(...watch.broken.map((b) => `${b.rule}: day ${b.day}, act ${b.act}: ${b.what}`));
   const last = held(s, own);
-  return { years, end: end!, after: bare(last), most: Math.max(0, ...years.map((y) => y.places)), of: last.of, forced, acts };
+  return { years, end: end!, after: bare(last), most, of: last.of, forced, acts };
 }
 const bare = ({ places, households }: { places: Int; households: Int }): { places: Int; households: Int } => ({ places, households });
 
@@ -70,13 +71,14 @@ async function twinned(job: TwinsJob, stub: readonly PartName[]): Promise<Twinne
   return { pairs: twins(k, r, 4 * CHANGES.length, diceOf(job.seed ^ 0x7317)).map((x) => ({ change: x.change, verb: x.was.verb, seen: x.seen.length, further: x.further.length })) };
 }
 
-const TURNS: readonly FactKind[] = ['left-service', 'broke-down', 'quarrel', 'place.left', 'person.married'];
-/** Five years with relations and without, by the same acts at the same times: who left, broke down, fell out or made up. */
+/** Five years with relations and without, by the same acts at the same times: who left, who broke down, and who made it up with whom. */
 async function parted(job: StrangersJob, stub: readonly PartName[]): Promise<Parted> {
   const k = kernelFor(stub), where = worldOf(job.seed), r = campaign(k, { world: where, who: await playerCalled(job.player), days: 5 * 360 });
   const [a, b] = [k, kernelFor(stub, 'strangers')].map((x) => {
     const found = new Set<string>();
-    follow(x, r, (f, s) => { if (TURNS.includes(f.kind)) found.add([f.kind, ...[f.by, ...f.who].filter((p): p is PersonId => p !== null && p !== leaderOf(s)).sort()].join(' ')); });
+    // Who stood beside it, and on which day, is no difference.
+    const s = follow(x, r, (f) => { if ((f.kind === 'left-service' || f.kind === 'broke-down') && f.by) found.add(`${f.kind} ${f.by}`); });
+    for (const [who, all] of Object.entries(s.slices.mind.stances)) for (const { about, injuries } of all) if (injuries.some((i) => i.repairedBy !== null)) found.add(`made up ${who} ${about}`);
     return found;
   });
   return { with: [...a!].filter((x) => !b!.has(x)), without: [...b!].filter((x) => !a!.has(x)) };
@@ -91,7 +93,11 @@ async function won(job: WinnerJob, stub: readonly PartName[]): Promise<Won> {
   return { households: held(s).households, steps };
 }
 
-const tried = (job: TrialJob, stub: readonly PartName[]): Int => held(campaign(kernelFor(stub), { world: worldOf(job.seed), who: byRules('bred', () => job.list), after: 30 }).s).households;
+function tried(job: TrialJob, stub: readonly PartName[]): Int {
+  let own = null as ReturnType<typeof ownPower>;
+  const { s } = campaign(kernelFor(stub), { world: worldOf(job.seed), who: byRules('bred', () => job.list), after: 30, each(m) { if (m.nth === 0) own = ownPower(m.s); } });
+  return held(s, own).households;
+}
 
 export const doing = (stub: readonly PartName[]) => async (job: Job): Promise<Told> => {
   const from = performance.now(), broken: string[] = [], end = (): Int => Math.round(performance.now() - from);
