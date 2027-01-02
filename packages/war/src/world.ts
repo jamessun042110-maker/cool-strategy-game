@@ -93,6 +93,8 @@ export function* lately<K extends FactKind>(s: S, about: PersonId | PlaceId | Po
     if ((kinds as FactKind[]).includes(f.kind)) yield f as Extract<Fact, { kind: K }>;
   }
 }
+/** What they were told to do, so that the order and what became of it can be laid side by side. */
+const orders = (a: Act, c: C): FactId[] => (a.cause ?? []).filter((x) => c.s.facts[x]?.kind === 'order.given');
 /** A sentence has been carried out, or it was not possible and here is why. */
 export const order = (a: Act, c: C, aim: NonNullable<Act['say']>['aim'], cause: Made['cause'], because?: Because): Made =>
-  ({ ...here(c.s, placeOf(a.by, c.s) ?? a.at, a.by, cause, { act: a, seenBy: [a.by] }), kind: because ? 'order.bent' : 'order.done', data: { aim }, ...(because ? { because } : {}) });
+  ({ ...here(c.s, placeOf(a.by, c.s) ?? a.at, a.by, [...cause, ...orders(a, c).filter((x) => !cause.includes(x))], { act: a, seenBy: [a.by] }), kind: because ? 'order.bent' : 'order.done', data: { aim }, ...(because ? { because } : {}) });

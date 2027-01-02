@@ -73,4 +73,13 @@ describe('A war', () => {
     }
     expect([how(lost), how(won)]).toEqual([['gone-home'], ['aim-met']]);
   });
+  it('whose caller has died is over by nobody, once, and the fact still says whose it was', () => {
+    const r = called(), head = 'p:head-grey-stairs' as PersonId, f = r.made('war.called')[0]!;
+    Object.assign(f, { by: head, act: { ...f.act!, by: head } });
+    r.s.slices.war.calls = [{ fact: f.id, by: head, say: f.act!.say!, answers: { [ACRE]: 'full' } }];
+    (r.s.about[head] ??= []).push(f.id);
+    r.s.slices.court.people[head]!.dead = r.now;
+    r.until(6 * DAY);
+    expect(r.made('war.over').map((o) => [o.by, o.who, o.data.how])).toEqual([[null, [head, ACRE], 'head-gone']]);
+  });
 });

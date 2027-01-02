@@ -1,4 +1,4 @@
-import { chores, next, plays } from '../habit.ts';
+import { chores, inTurn, plays } from '../habit.ts';
 import { keepWord } from '../word.ts';
 
 export const player = plays('one-costly-promise', 'keeps one costly promise where everybody can see it, and only gives orders from then on', (l) => {
@@ -8,6 +8,6 @@ export const player = plays('one-costly-promise', 'keeps one costly promise wher
   if (word) return word;
   const kept = keepWord(l);
   if (kept) return kept;
-  const task = next(l, 'only-orders', chores(l)), who = next(l, 'only-orders', l.mine);
-  return task && who ? l.every(4, 'only-orders', () => l.do('order', { to: who, ...task })) : null;
+  const all = l.mine;
+  return inTurn(l, 4, 'only-orders', chores(l), (task, nth) => (all.length > 0 ? l.do('order', { to: all[nth % all.length]!, ...task }) : null));
 });
