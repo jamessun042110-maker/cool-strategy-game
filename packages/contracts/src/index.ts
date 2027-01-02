@@ -410,7 +410,7 @@ export interface Emits {
   rivals: 'ruler.named' | 'ruler.under' | 'claim.made' | 'place.claimed' | 'people.accepted' | 'title.raised' | 'league.made' | 'league.ended' | 'office' | 'sign';
   war:
     | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
-    | 'raid.done' | 'siege.set' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
+    | 'raid.done' | 'siege.set' | 'siege.lifted' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
     | 'spoils.rule' | 'spoils.shared' | 'men.divided' | 'stock.brought'
     | 'order.done' | 'order.bent' | `after.${string}`;
@@ -525,6 +525,8 @@ export interface FactData extends Record<CampFact, { about: PlaceId | QuarterId 
   'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
   /** `of`: who lies before the gate. */
   'siege.set': { of: PowerId | null } | null;
+  /** Nobody lies before the gate any more, and it was never opened. `gone`: nobody knows why. The `siege.set` stands among the causes. */
+  'siege.lifted': { of: PowerId | null; why: 'relief' | 'hunger' | 'peace' | 'order' | 'gone' };
   /** Null: the whole power, or a field. A place named here answers to the other side from now on. */
   'yielded': { to: PowerId; place: PlaceId | null };
   'league.made': { against: PowerId; vows: VowId[]; leads: PersonId; until: Minute };

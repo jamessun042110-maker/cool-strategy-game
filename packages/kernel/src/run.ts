@@ -143,7 +143,8 @@ export function machine(r: Rules, s: State) {
     const who = a.by, leader = who === leaderOf(s), past = leader && isOver(s), pace = led.get(a), alongside = led.delete(a);
     if (!s.slices.court.people[who] || (!alive(who, s) && !past)) return cannot(a, 'cannot.dead');
     const body = (t.bodies[who] ??= bodyAt(s.slices.court.people[who]!.home));
-    if (s.slices.war.taken[who] && !past && !mayWhenTaken(a.verb) && !hauled.delete(a)) return cannot(a, 'cannot.taken');
+    const dragged = hauled.delete(a);
+    if (s.slices.war.taken[who] && !past && !mayWhenTaken(a.verb) && !dragged) return cannot(a, 'cannot.taken');
     // What a ruler plans has to be open to them, as it would be to the player. What an affair or an order makes of them is like the act of anybody else.
     if (planned && !leader && headOf(who, s)) {
       const found = find(r, s, a.verb === 'go' ? deedOf(a) : a);
@@ -167,6 +168,9 @@ export function machine(r: Rules, s: State) {
       queueEnd(t.now, a);
       return true;
     }
+    // Whoever is led away waits no longer, and whoever goes along does not sit their wait out first.
+    if (dragged) body.then = [];
+    if (dragged || (alongside && body.doing?.act.verb === 'wait')) stop(body);
     // What somebody has put off comes before anything new.
     if (body.doing || (!next && !leader && body.then.length > 0)) {
       if (body.then.length >= 3) return cannot(a, 'cannot.too-much');

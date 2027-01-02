@@ -120,7 +120,8 @@ export function priceHere(q: Asked, now: Minute, ask: Services, s: S, press = pr
       if (q.briefing) return meeting?.opened && q.many <= 1 ? breath : aWatch();
       return meeting ? breath : free;
     case 'tell': case 'promise': case 'threaten': case 'refuse': case 'appoint': case 'dismiss': return meeting ? breath : free;
-    case 'offer': case 'yield': return meeting || !leader ? breath : null;
+    // A leader who is held has no table, and still talks to whoever holds them.
+    case 'offer': case 'yield': return meeting || !leader || s.slices.war.taken[q.who] ? breath : null;
     case 'swear': case 'judge': return meeting && q.venue !== 'hall' ? breath : aWatch();
     case 'share': return aWatch();
     case 'call': return meeting ? breath : aWatch();

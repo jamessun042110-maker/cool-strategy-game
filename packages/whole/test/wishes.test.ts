@@ -1,6 +1,6 @@
 /** Small things that single teams asked the clock for. */
 import { describe, expect, it } from 'vitest';
-import type { Act, Due, NewFact, PersonId, PlaceId, PowerId, WarApi } from '@holds/contracts';
+import type { Act, Due, Form, NewFact, PersonId, PlaceId, PowerId, WarApi } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import type { More } from '@holds/whole';
 import { DAY, HOME, Reign, say, stubbed, YOU } from './play.ts';
@@ -47,6 +47,26 @@ describe('whoever is held', () => {
     r.until(14 * DAY);
     expect(r.s.slices.time.bodies[STEWARD]!.at).toBe(STAIRS);
     expect(r.s.slices.time.bodies[PRIEST]!.at).toBe(HOME);
+  });
+  it('is led away from whatever they were at, the leader as well', () => {
+    for (const who of [STEWARD, YOU]) {
+      const host = say({ aim: 'come-back', means: { stock: {}, bands: [], people: [who] } });
+      const r = new Reign(stubbed({ instead: war(() => ({ acts: [act(FOE, { at: STAIRS, say: host })] })) }));
+      r.s.slices.war.taken[who] = { by: THEIRS, since: 0 };
+      r.s.slices.time.bodies[FOE]!.at = HOME;
+      const body = r.s.slices.time.bodies[who]!;
+      if (who !== YOU) body.doing = { act: act(who, { verb: 'wait', venue: 'hall', until: 90 * DAY }), began: 0, ends: 90 * DAY };
+      for (let i = 0; i < 40 && r.now < 14 * DAY; i++) r.wait(14 * DAY);
+      expect(r.s.slices.time.bodies[who]!.at, who).toBe(STAIRS);
+    }
+  });
+  it('can talk to whoever holds them, also if nobody has sat down', () => {
+    const r = new Reign(stubbed({ instead: { war: (kit) => { const x = stubs.war(kit); return { ...x, system: { ...x.system, can: () => [offer] } }; } } }));
+    const offer: Form = { verb: 'offer', at: HOME, venue: 'table', to: [STEWARD], about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [] };
+    const has = (): boolean => r.view.can.some((f) => f.verb === 'offer' && f.venue === 'table' && f.to.includes(STEWARD));
+    expect(has()).toBe(false);
+    r.s.slices.war.taken[YOU] = { by: THEIRS, since: 0 };
+    expect(has()).toBe(true);
   });
 });
 
