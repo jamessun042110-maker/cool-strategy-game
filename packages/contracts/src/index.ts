@@ -152,6 +152,8 @@ export interface Goal {
   that:
     | 'holds' | 'gets' | 'loses' | 'dies' | 'returns' | 'learns' | 'marries' | 'stays' | 'pays'
     | 'is-shamed' | 'is-asked' | 'is-away' | 'comes' | 'moves' | 'breaks'
+    /** In the field: they ride after somebody who rides off. They are shaken, and still there. */
+    | 'follows' | 'wavers'
     /** `who` goes over a border under arms: a power, a band or a person. `what` is the stretch of border, or the land they come into. */
     | 'crosses';
   who: Ref;
@@ -247,6 +249,10 @@ export type Verb =
 
 export type Aim =
   | 'hold' | 'take' | 'open' | 'bring' | 'find-out' | 'win-over' | 'guard' | 'feed' | 'build' | 'count'
+  /** What a part of the line can be told besides `hold` and `take`, which is the charge: ride up, shoot and ride off; ride off as if beaten; stay out of sight. */
+  | 'shoot' | 'draw' | 'wait'
+  /** What a leader says about the spoils before the fight, as an `order` to the captains. */
+  | 'each-keeps' | 'one-heap'
   | 'chase' | 'escort' | 'collect' | 'settle' | 'govern' | 'marry' | 'raid' | 'burn' | 'cross' | 'leave' | 'spend' | 'promise'
   | 'come-back' | 'send-word' | 'decide-yourself'
   | 'wake-me' | 'keep-from-me';                                           // the standing words given to a doorkeeper
@@ -375,6 +381,7 @@ export interface Emits {
     | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
     | 'raid.done' | 'siege.set' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
+    | 'spoils.rule' | 'spoils.shared' | 'men.divided'
     | 'order.done' | 'order.bent' | `after.${string}`;
   affairs:
     /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
@@ -390,7 +397,9 @@ export type FactKind = Emits[SliceName];
 /** Why a part of a battle line lost nerve. */
 export type NerveWhy =
   | 'standard-went' | 'even-fight' | 'outweighed' | 'charged' | 'struck-from-the-side'
-  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone';
+  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone'
+  /** In a battle of riders. */
+  | 'outshot' | 'even-arrows' | 'rode-through-arrows' | 'caught-strung-out' | 'caught-on-tired-horses' | 'caught-changing-horses' | 'ridden-down-while-shaken' | 'thought-they-ran';
 
 /**
  * What somebody says a person can do, themselves or another, and how they knew them. `n` is what is said, 0 to 5, not what is so. `as` is what they saw of
@@ -492,6 +501,12 @@ export interface FactData {
   'field.won': { of: PowerId; over: PowerId | null; men: [Int, Int]; lost: Int };
   'field.lost': { of: PowerId; to: PowerId | null; men: [Int, Int]; lost: Int };
   'nerve.lost': { side: 0 | 1; part: Part; by: Int; why: NerveWhy };
+  /** What holds for the spoils, said before the fight. `by` is whoever said it, `where` the muster or the field. It stands until the host goes home or somebody says otherwise. */
+  'spoils.rule': { of: PowerId; rule: SpoilsRule };
+  /** What was taken, and who got how many tenths of it. `broken`: it was done otherwise than it had been said before. Herds are counted in sheep. */
+  'spoils.shared': { of: PowerId; from: PowerId | null; rule: SpoilsRule; horses: Int; herds: Int; bows: Int; lances: Int; armour: Int; to: { who: PersonId; tenths: Int }[]; broken: boolean };
+  /** The riders of a beaten people ride in the bands of others from now on. `who` are the captains who took them in. */
+  'men.divided': { people: PeopleId; of: PowerId; men: Int; into: BandId[] };
 }
 
 export interface FactBase {
@@ -690,6 +705,32 @@ export interface Mood {
   begun: { kind: string; carrier: PersonId; agreed: Minute; on: Minute | null; rests: FactId[] } | null;
 }
 
+/** Each keeps what he grabs, or nobody takes until all is won and then it is shared. */
+export type SpoilsRule = 'each-keeps' | 'one-heap';
+/** Riders of one people in a band. `proven`: they have won a field or made a hard march together with the others, and the old name no longer calls them. */
+export interface Lot { people: PeopleId; men: Int; since: Minute; proven: boolean }
+/**
+ * What a band of riders is made of. Everything is counted and nothing is a level, so that anybody can say it aloud: 400 riders, 320 of them with a good bow.
+ * War fills it at the call from what their tents have (`LandApi.brings`) and from the stock of the camp (`stock.drawn`).
+ */
+export interface Outfit {
+  /** Their `men` together are the `men` of the band. */
+  lots: Lot[];
+  /** Men with a good bow. Single arrows, all of the band together. Pieces. All horses, ridden and spare. */
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  horses: Int;
+  /** How the horses are fed: failing, thin, fit, fat. It changes in weeks. */
+  flesh: 0 | 1 | 2 | 3;
+  /** Days of rest the horses need. */
+  worn: Int;
+  /** Months they have trained together, a mean over the men. */
+  drilled: Int;
+  /** Since when this captain leads them. */
+  under: Minute;
+}
 export interface Band {
   id: BandId;
   of: PowerId;
@@ -697,7 +738,10 @@ export interface Band {
   /** Null for the paid guard and for hired men. */
   from: PlaceId | null;
   men: Int;
-  mounted: boolean;
+  /** Only where some fight on foot. Where there is a `kit`, everybody rides. */
+  mounted?: boolean;
+  /** Missing: a band of the dealt country, where nobody counts bows. */
+  kit?: Outfit;
   at: Whereabouts;
   homeBy: Minute | null;
   /** In man-days, thirty to a sack. */
@@ -705,8 +749,32 @@ export interface Band {
   /** Months in which more than a tenth of the pay was missing. */
   unpaid: Int;
 }
-/** What a part of the line does in one breath. */
-export type Move = 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run';
+/** What a part of the line does in one breath, which every text calls an hour. The second row belongs to a battle of riders. */
+export type Move =
+  | 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run'
+  | 'shoot' | 'draw' | 'wait' | 'strike' | 'round' | 'follow' | 'change' | 'plunder';
+/** What a part of the line has left in a battle of riders. */
+export interface Riding {
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  drilled: Int;
+  /** Hard rides left in the horses they sit on, how many a fresh one of theirs has, and how often they can change to fresh ones. */
+  wind: Int;
+  best: Int;
+  fresh: Int;
+  /** For how many more hours they are strung out because they rode after somebody. */
+  strung: Int;
+  /** Hours in which they rode off as if beaten. */
+  drew: Int;
+  /** Hours in which they met somebody. */
+  met: Int;
+  /** Their nerve in the morning. */
+  from: Int;
+  /** They were broken once today and have come together again. */
+  rallied: boolean;
+}
 export interface FieldPart {
   bands: BandId[];
   captain: PersonId | null;
@@ -716,6 +784,8 @@ export interface FieldPart {
   ground: Int;
   men: Int;
   state: 'line' | 'broken' | 'off' | 'away' | 'spent';
+  /** Missing: a battle in which some fight on foot. */
+  riding?: Riding;
   /** What only the battle needs to remember. */
   memo: {
     /** What it did in each breath, the first breath first. */
@@ -734,6 +804,7 @@ export interface FieldPart {
     backBy: Int | null;
   };
 }
+export type Weather = 'dry' | 'rain' | 'storm';
 /** Three places and a reserve, or one front and a reserve. Breath 0 is the eve, 1 to 10 the day, 11 to 13 the hour after. */
 export interface Field {
   at: PlaceId;
@@ -746,6 +817,10 @@ export interface Field {
   fronts: { wet: boolean; width: Int | null; met: Int }[];
   riders: [Int, Int];
   standards: { who: PersonId; part: Part | null }[];
+  /** Known on the evening before. Rain halves every bow, and in a storm nobody shoots. */
+  weather?: Weather;
+  /** What each side has said about the spoils. Null: nothing, and then each keeps what he grabs. */
+  spoils?: [SpoilsRule | null, SpoilsRule | null];
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
 export interface Siege { at: PlaceId; by: PowerId; since: Minute; halfRations: boolean; offer: Act | null }
@@ -1137,6 +1212,10 @@ export interface LandApi {
   margins(at: PlaceId, s: Readonly<State>): { holder: Int; voice: Int };
   /** The lands that touch this one, each with the stretches of border between the two. Empty if the country was dealt without borders. */
   beside?(at: PlaceId, s: Readonly<State>): { at: PlaceId; over: EdgeId[] }[];
+  /** What a hundred riders of this land bring from their own tents: good bows, single arrows, lances, armour and horses, all hundred together. */
+  brings?(at: PlaceId, s: Readonly<State>): Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses', Int>;
+  /** For how many days that many horses of strangers can stand there in that month (1 is March) before they get thin. */
+  grazes?(at: PlaceId, horses: Int, month: Int, s: Readonly<State>): Int;
 }
 export interface WarApi {
   wouldCome(power: PowerId, say: Sentence, s: Readonly<State>): { who: PersonId; men: Int }[];
@@ -1204,7 +1283,7 @@ export interface AnswersAim {
   mind: never;
   land: 'feed' | 'spend' | 'collect' | 'build';
   rivals: never;
-  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn';
+  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn' | 'shoot' | 'draw' | 'wait' | 'each-keeps' | 'one-heap';
   affairs: 'open' | 'hold' | 'guard' | 'wake-me' | 'keep-from-me';
   chronicle: never;
   voice: never;
@@ -1449,12 +1528,16 @@ export interface FieldScene {
     part: Part;
     side: 'ours' | 'theirs';
     stance: 'straight' | 'leaning' | 'bunching' | 'leaking' | 'running' | 'gone';
+    /** What they did in the last hour, and whether they are strung out over the grass. */
+    does?: Move;
+    strung?: true;
     how: 'saw' | 'told';
     asOf: Minute;
   }[];
   told: { part: Part; captain: PersonId | null; say: Sentence | null }[];
   heard: Line | null;
   ridersLeft: Int;
+  weather?: Weather;
 }
 export interface EndScene {
   kind: 'end';
@@ -1525,7 +1608,17 @@ export interface KnownPower {
   /** You are at war with it. */
   war?: boolean;
 }
-export interface KnownBand { id: BandId; whose: PowerId; men: Claim<Int>; at: Claim<PlaceId> }
+export interface KnownBand {
+  id: BandId;
+  whose: PowerId;
+  men: Claim<Int>;
+  at: Claim<PlaceId>;
+  captain?: PersonId;
+  /** What they have with them. Of your own bands everything is counted. Of others only what somebody has seen stands here. */
+  has?: Partial<Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses' | 'flesh' | 'worn' | 'drilled', Claim<Int>>>;
+  /** Of which peoples they are. Only for your own bands. */
+  lots?: Lot[];
+}
 /** A demand you know of. `about` is its `Demand.id`. */
 export interface Matter { about: FactId; at: PlaceId | null; line: Line; due: Claim<Minute> | null; nearest: PersonId | null }
 

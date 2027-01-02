@@ -38,6 +38,9 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
     doors: () => [],
     margins: () => ({ holder: 1, voice: 1 }),
     beside: besides(kit.content),
+    brings: () => ({ bows: 80, arrows: 2400, lances: 15, armour: 5, horses: 250 }),
+    // From June to October there is grass for everybody, and in March for hardly a week.
+    grazes: (_at, horses, month) => Math.floor(((month >= 4 && month <= 8 ? 30 : month <= 2 ? 6 : 15) * 1000) / Math.max(1000, horses)),
   };
   return {
     api,
