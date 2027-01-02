@@ -117,6 +117,8 @@ In news and reasons `{doer}` is who did it, as a subject, and `{other}` whom it 
 
 A line without a full stop breaks off. Nothing is added to it, and the reason waits for *Why?*.
 
+"They say", "I've heard" and the like need `did=told`: whoever was there does not say so of what they did themselves.
+
 A line with a slot is passed over when the slot cannot be filled. In every family at least three lines have no slot and no condition, so that nobody falls silent.
 
 | Family | What is true |
@@ -159,7 +161,11 @@ A line with a slot is passed over when the slot cannot be filled. In every famil
 | `sentence.<Fn><place>.<good or bad>` | What they say about you to others. "You" are `{you}` or *the warden* here, never *you* |
 | `done.<aim>`, `bent.<aim>` | They carried out an order of yours, or did it otherwise |
 | `tell.<fact>` | They bring you this news. `{deed}` |
+| `tell.small` | Any news of every day: somebody came, set out, asked, was told. It never makes much of it. `tell.any` is for what somebody would stand outside your door with |
+| `bent.part.<aim, who, where, what, means, day, do-not>` | One part of your order came otherwise. `{was}` is what you said, `{is}` what they did instead |
+| `done.gap.<aim, who, where, what, means, do-not>` | You had left that part open. `{is}` is what they decided |
 | `say.<verb>` | They come to you with this on their own account |
+| `thing.<fact>` | What a fact is called when one asks about it: "the answer Hesk gave". One without a slot for each kind |
 | `end.visit.<cut, unpicked, mended, sewed, stood>` | At the end of the game somebody stands before the cloth and does this to it. You are dead or gone. `{deed}` is what they hold for or against you |
 | `end.again.<yes, no, unsure>` | The last page: would they come along again? They speak to you, and it is the last thing anybody says to the player |
 | `ask.<quiet, in-your-name, woken, bargain>` | A real question to you: may it stay between us, was I right to promise that `{give}` in your name, should I have knocked, will you if `{ask}`. **Each comes with a `.yes` and a `.no`, which are your own words**, and the check fails without them. A line that asks you for something you cannot answer with a button does not belong in any other family either |
