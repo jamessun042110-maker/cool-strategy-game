@@ -1,0 +1,13 @@
+[
+  {"key":"thing.spoils.rule","text":"what was said about the spoils","when":{},"slots":[]},
+  {"key":"tell.spoils.rule","text":"Before the fight it was said what happens with the spoils.","when":{},"slots":[]},
+  {"key":"thing.spoils.shared","text":"the sharing of the spoils","when":{},"slots":[]},
+  {"key":"tell.spoils.shared","text":"The spoils have been shared out.","when":{},"slots":[]},
+  {"key":"thing.men.divided","text":"the riders who were divided among other bands","when":{},"slots":[]},
+  {"key":"tell.men.divided","text":"The riders of a beaten people now ride in other bands.","when":{},"slots":[]},
+  {"key":"phrase.aim.shoot","text":"shoot at","when":{},"slots":[]},
+  {"key":"phrase.aim.draw","text":"ride off from","when":{},"slots":[]},
+  {"key":"phrase.aim.wait","text":"wait out of sight for","when":{},"slots":[]},
+  {"key":"phrase.aim.each-keeps","text":"let each keep what he takes at","when":{},"slots":[]},
+  {"key":"phrase.aim.one-heap","text":"let nobody take anything until all is won at","when":{},"slots":[]}
+]
