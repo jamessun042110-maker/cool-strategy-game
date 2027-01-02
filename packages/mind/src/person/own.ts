@@ -82,9 +82,9 @@ export function stirred(who: PersonId, s: S, days: Int = LATELY): Stir | null {
   if (innerOf(who, s).load >= (starts > -2 ? 4 : 7)) return { fact: null, about: card.want.what ?? card.want.who, kind: 'load' };
   return null;
 }
-/** What came to them last, if it asked nothing of them. */
 const ASKED = new Set<Fact['kind']>(['order.given', 'asked', 'unattended', 'war.called']);
-const lastly = (who: PersonId, s: S): FactId[] => { const id = (s.about[who] ?? []).slice(-40).reverse().find((x) => { const f = s.facts[x]; return f && !ASKED.has(f.kind) && !DULL.has(f.kind); }); return id ? [id] : []; };
+/** What weighed on them last. It is named as a cause only where weight is what moves them, because whatever merely came before explains nothing. */
+const weighing = (who: PersonId, s: S): FactId[] => { const last = s.slices.mind.landed[who], f = last && s.facts[last.fact]; return f && (last.load ?? 0) > 0 && !ASKED.has(f.kind) && s.slices.time.now - f.at < 60 * DAY ? [f.id] : []; };
 /** What only follows from a deed. The deed itself has a fact of its own. */
 const FOLLOWS = new Set<Fact['kind']>(['set-out', 'came', 'answered', 'wake', 'told', 'held', 'waited', 'sign']);
 /** Done of their own accord, or tried: nobody had ordered it, asked for it or waited for it. To go home is nothing. */
@@ -130,7 +130,7 @@ export function desk(k: Kit, who: PersonId, c: Psyche, cause: FactId[], s: S): D
 }
 /** What each function would do about it, as far as this person can. Nobody touches what is not theirs to touch. */
 function proposals(k: Kit, who: PersonId, c: Psyche, stir: Stir, s: S): Act[] {
-  const d = desk(k, who, c, stir.fact ? [stir.fact] : lastly(who, s), s), card = cardOf(who, s), leader = leaderOf(s);
+  const d = desk(k, who, c, stir.fact ? [stir.fact] : stir.kind === 'load' ? weighing(who, s) : [], s), card = cardOf(who, s), leader = leaderOf(s);
   if (!d) return [];
   const { out, at, place, hall, boss, close, mine, aims, near, people, band, alive, put, deed } = d;
   if (band || mine || aims.includes('guard')) deed(HELPS.F, `${at}/gate`, band ? { bands: [band.id] } : {});
@@ -189,7 +189,7 @@ const instead = (g: Goal, to: PersonId): Goal => (isPerson(g.who) ? { ...g, who:
 
 /** Load begins to show. The first letter shows how: a quarrel out of nothing, something new elsewhere, silence, or not being where they should be. */
 function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
-  const d = desk(k, who, c, lastly(who, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
+  const d = desk(k, who, c, weighing(who, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
   if (!d) return null;
   // Before a post breaks somebody they ask to be let go, once.
   if (post && innerOf(who, s).load >= 7) { d.put({ verb: 'ask', to: [post.givenBy && d.alive(post.givenBy) ? post.givenBy : leader], venue: samePlace(leader, d.at, s) ? 'table' : 'letter', about: post.id, want: [{ that: 'loses', who, what: post.id }] }); return d.out[0]!; }
@@ -210,7 +210,7 @@ function homeward(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   const home = homeOf(who, s), here = whereIs(who, s), lead = whereIs(leaderOf(s), s);
   if (!home || !here || placeIn(home) === placeIn(here) || (lead && placeIn(lead) === placeIn(here)) || bandsOf(who, s).length > 0 || holds(who, s).length > 0) return null;
   if (postsOf(who, s).some((p) => p.at.some((x) => placeIn(x) === placeIn(here))) || inHand(who, s)) return null;
-  const d = desk(k, who, c, lastly(who, s), s);
+  const d = desk(k, who, c, [], s);
   d?.put({ verb: 'go', say: sentence('come-back', home, home, {}), about: home, at: home });
   return d?.out[0] ?? null;
 }

@@ -241,6 +241,9 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   // How it was asked alone makes nobody refuse a mere question. They step around it, and it has no price.
   if (does === 'refuses' && merelyTalk(asked) && on.length + extra.length === 0) does = 'stalls';
   if (load >= 7 && place === 7) does = 'says-yes-does-little';
+  // Nobody is glad to who has something against it.
+  const glad = (sum === 0 || sum === 1) && does !== 'says-yes-does-little' && [...weighed, ...extra].every((r) => r.weight >= 0) ? blind(k, who, asked, s) : null;
+  if (glad) return customs.turned(k, who, asked, says('says-yes-does-little', [reason(who, 'habit', 1, null, s, glad)]), s);
   const tipped = w.manner !== 0 && doesAt(plus([...weighed, ...extra], 0)) !== does;
   const all = [...weighed, ...extra], manner = w.manner === 0 ? [] : [reason(who, 'manner', w.manner, lands.fact, s, lands.fn)];
   const why = because(tipped ? [...manner, ...all] : [...all, ...manner], theirs ? reason(who, 'habit', 0, null, s) : plain);
@@ -249,6 +252,12 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const asks = names ? asksOf(who, asked, s) : [], asksFor = asks.find((g) => couldGive(asked.by, g, s)) ?? null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
   return customs.turned(k, who, asked, says(does, why, asksFor, hides), s);
+}
+/** What nobody has asked them to be good at and they do not see in themselves: asked for a good deal of it, they are glad to, and it turns out badly. */
+export function blind(k: Kit, who: PersonId, asked: Act, s: S): Fn | null {
+  const code = codeOf(who, s), fn = needs(asked, s);
+  if (!code || !asked.to.includes(who) || !['order', 'ask', 'offer'].includes(asked.verb) || merelyTalk(asked) || placeOf(code.type, fn) !== 8) return null;
+  return isTheirs(k, who, asked.by, asked.say?.aim, s) || sizeOfAsk(asked, k, s) < 2 ? null : fn;
 }
 /** The table of answers. The lowest row that fits wins. */
 function outcomeOf(k: Kit, who: PersonId, asked: Act, sum: Int, theirs: boolean, s: S): Decision['does'] {
