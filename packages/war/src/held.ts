@@ -39,7 +39,7 @@ export function month(c: C): Out {
     // Nobody is left to hold them, or whoever does is now the one they answer to.
     if (!captor || x.speaks === captor || (!isMan && (age >= LETS_GO || unguarded(x.about as PersonId, x.by, c)))) { outs.push(goes(x, null, [], c)); continue; }
     if (isMan && age === TOO_LONG) outs.push(tooLong(x, captor, c));
-    if (age > 0 && age % 30 === 0) outs.push({ ...nothing(c), acts: asks(x, captor, age / 30, c) });
+    if (age > 0 && age % 30 === 0) outs.push({ ...nothing(c), acts: asks(x, captor, Math.floor(age / 30), c) });
   }
   return also(...outs);
 }
