@@ -181,6 +181,18 @@ describe('faces', () => {
     expect(fold).toBeGreaterThan(60);
     expect(fold).toBeLessThan(140);
   });
+  it('deals no people more sly, more hard or more merry faces than another', () => {
+    const all = STEPPE.flatMap((people) => Array.from({ length: 200 }, (_, i) => {
+      const w = someone(face(i * 37 + 5, { people, age: 18 + ((i * 13) % 55), they: i % 2 ? 'she' : 'he' })), { eye, brow, mouth, fold, levels } = w.design, jaw = Math.max(...levels.filter(([y]) => y > 60 && y < 90).map((l) => l[1]));
+      // What strangers named when they called somebody sly: small eyes, a brow drawn up, one corner of the mouth. And hard: a low thick straight brow, a broad jaw, the corners down.
+      return { people, sly: 8 * (w.squints ?? 0) - 0.5 * (eye.up + eye.down - Math.max(...eye.low)) + eye.tilt + 0.5 * brow.arch + 1.2 * Math.abs(w.uneven!.mouth), hard: 0.5 * brow.thick + 0.4 * (brow.ridge + brow.y) - 0.5 * brow.arch + 0.12 * jaw - 0.6 * mouth.corner + 0.1 * fold, merry: mouth.corner };
+    }));
+    for (const what of ['sly', 'hard', 'merry'] as const) {
+      const from = all.map((f) => f[what]).sort((a, b) => b - a)[Math.floor(all.length / 5)]!;
+      // A fifth of everybody, give or take a few, whoever they belong to.
+      for (const people of STEPPE) { const n = all.filter((f) => f.people === people && f[what] > from).length; expect([people, what, n > 30 && n < 52]).toEqual([people, what, true]); }
+    }
+  });
   it('keeps cut, coat and beard of somebody on the steppe for life', () => {
     for (let seed = 0; seed < 40; seed++) for (const they of ['he', 'she'] as const) {
       const [young, old] = [30, 72].map((age) => someone(face(seed, { age, they, people: 'n:merkit' })));

@@ -85,7 +85,8 @@ export const FOLK: Readonly<Record<string, Folk>> = {
 /** What is common here: the brow and the root of the nose stand out less, cheekbones are higher and wider. `k` 0 leaves a head as it is, and its strong fact stays at any `k`. */
 export function likeHere(d: HeadDesign, k: number, lid: number): void {
   const less = (v: number, by: number): number => v * (1 - by * k);
-  d.brow.ridge = less(d.brow.ridge, 0.5); d.brow.y -= 1.6 * k; d.brow.thick = less(d.brow.thick, 0.12);
+  // A low heavy brow reads as a hard character, so it is eased for everybody alike, and no people has more of it than another.
+  const same = Math.max(k, 0.9); d.brow.ridge *= 1 - 0.5 * same; d.brow.y -= 1.6 * same; d.brow.thick *= 1 - 0.12 * same;
   d.eye.socket = less(d.eye.socket, 0.42); d.eye.tilt += 0.5 * k; d.eye.x += 0.8 * k;
   d.nose.out = less(d.nose.out, 0.13); d.nose.dip = less(d.nose.dip, 0.25); d.nose.top += 2.5 * k; d.nose.bridge = less(d.nose.bridge, -0.1); d.nose.bump = less(d.nose.bump, 0.25);
   const room = Math.max(0, 1 - Math.max(0, d.cheek.out - 3) / 3); d.cheek.x += 1.8 * k * room; d.cheek.y -= 2.2 * k; d.cheek.out += 2 * k * room; d.cheek.full += 0.5 * k;

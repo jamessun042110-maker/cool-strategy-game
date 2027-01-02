@@ -68,7 +68,8 @@ export function posture(b: Bearing, room: Room, seed: number, shows = false): Po
     case 'still': case 'looking-at': break;
     case 'leaning-in': p.size *= 1.083; p.down += 13; p.pitch += 3; m.brow = [2, 2]; break;
     case 'eyes-shut': lids(1); break;
-    case 'amused': m.corners = side > 0 ? [0.4, 5.4] : [5.4, 0.4]; m.brow = side > 0 ? [0, 2.5] : [2.5, 0]; m.squint = 0.35; p.roll += side * 6; break;
+    // Both corners go up, one a little more: one alone is a sneer.
+    case 'amused': m.corners = side > 0 ? [2.8, 5.4] : [5.4, 2.8]; m.brow = side > 0 ? [0.8, 2.5] : [2.5, 0.8]; m.squint = 0.35; p.roll += side * 6; break;
     case 'jaw-set': m.press = 1; m.frown = 0.8; m.corners = [-1, -1]; break;
     case 'nodding-fast': p.yaw = 0; m.gaze[0] = 0; m.brow = [4, 4]; m.corners = [1.4, 1.4]; m.squint = -0.25; break;
     case 'looking-down': p.pitch += 17; p.yaw *= 0.3; m.gaze = [0, 1]; lids(0.5); break;
