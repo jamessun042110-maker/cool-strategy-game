@@ -4,7 +4,6 @@ import type { Bearing, Face } from '@holds/contracts';
 import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
-import { WEARS, cuff, voyages } from '../../contracts/uses/faces.ts';
 
 const rest: Bearing = { pose: 'still', at: null, tired: 0, hands: null };
 const face = (seed: number, more: Partial<Face> = {}): Face => ({ id: `p:${seed}`, name: 'Somebody', they: 'he', seed, age: 34, people: 'n:river', bearing: rest, wears: [], ...more });
@@ -169,7 +168,9 @@ describe('faces', () => {
   });
   it('knows every word that it says it knows', () => {
     const drawn = (wears: Face['wears']): string => JSON.stringify(portrait(face(1, { people: 'n:none', wears }), { ...seat, venue: 'road' }).stitches), bare = drawn([]);
-    expect([...WEARS, cuff(1), voyages(2)].filter((what) => drawn([{ what, from: null }]) === bare)).toEqual([]);
+    // The same list as in packages/contracts/uses/faces.ts, which no test may import.
+    const words = ['cloak', 'headcloth', 'knotted-cloth', 'back-cloth', 'keys', 'shrine key', 'lamp', 'tally cord', 'mourning thread', 'scar', 'scale coat', 'horse bridle', 'door-peg', 'reed-whistle', 'cuff 1', 'voyages 2'];
+    expect(words.filter((what) => drawn([{ what, from: null }]) === bare)).toEqual([]);
     expect(drawn([{ what: 'a word nobody knows', from: null }])).toBe(bare);
   });
 });
