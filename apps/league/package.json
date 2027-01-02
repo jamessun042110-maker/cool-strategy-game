@@ -6,7 +6,8 @@
   "scripts": {
     "campaigns": "node src/campaigns.ts",
     "night": "node src/night.ts",
-    "saves": "node src/saves.ts"
+    "saves": "node src/saves.ts",
+    "judge": "node src/judge.ts"
   },
   "dependencies": {
     "@holds/contracts": "*",
