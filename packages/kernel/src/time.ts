@@ -1,7 +1,8 @@
 /** The kernel's own system: where bodies are, going and waiting. The clock itself stands in run.ts. */
 import type { Act, Aim, Body, Ctx, Form, NewFact, Outcome, PersonId, PlaceId, Slices, System, View } from '@holds/contracts';
 import { clockOf, DAY, dateOf, isMidwinter, isWatchStart, morning, nextWatch, YEAR } from './calendar.ts';
-import { base, headOf, isOver, leaderOf, LOOKS, meetingOf, openDemands, placeOf } from './look.ts';
+import { alive, base, headOf, isOver, leaderOf, LOOKS, meetingOf, openDemands, placeOf } from './look.ts';
+import { byWork } from './prices.ts';
 
 type C = Ctx<'time'>;
 const nothing = (c: C): Outcome<'time'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
@@ -30,6 +31,13 @@ export const time = (): System<'time'> => ({
       const p = c.s.slices.court.people[who];
       if (p && !c.mine.bodies[who]) c.mine.bodies[who] = bodyAt(p.home);
     }
+    // Somebody dies who sits with the leader. The rest of the watch is given back.
+    const me = leaderOf(c.s), host = c.mine.bodies[me], meeting = meetingOf(me, c.s);
+    if (f.kind === 'person.died' && host && alive(me, c.s) && meeting?.opened && f.who.some((p) => meeting.who.includes(p))) {
+      if (host.paused?.act.verb === 'see') host.paused = null;
+      if (host.doing?.act.verb === 'see') host.doing = null;
+      if (c.mine.night) c.mine.night.busy = Math.min(c.mine.night.busy, c.mine.now);
+    }
     if (f.kind === 'person.died' || f.kind === 'person.taken') for (const who of f.who) {
       const body = c.mine.bodies[who];
       if (!body) continue;
@@ -44,29 +52,29 @@ export const time = (): System<'time'> => ({
     const { now, gear, bodies } = c.mine;
     return {
       now, gear, ...(who === leaderOf(c.s) ? { evening: c.mine.evening } : {}), at: bodies[who]?.at ?? c.s.slices.court.people[who]?.home ?? 'l:nowhere', date: dateOf(now),
-      look: { ground: c.dice.pick(GROUNDS, 'look'), scale: 0, root: c.dice.int(0, 359, 'look-root') },
+      look: { ground: c.dice.pick(GROUNDS, 'look'), scale: c.dice.int(0, 2, 'look-scale'), root: c.dice.int(0, 359, 'look-root') },
       pause: isMidwinter(now) ? 'midwinter' : null,
     };
   },
   can(who, c) {
-    // While the visitors come, Chronicle says how long each of them stays.
+    // While the visitors come, Chronicle says how long each of them stays. Then thirty years pass, and after that there is nothing left to do.
     const { end } = c.s.slices.chronicle;
-    if (end && end.stage !== 'the-back') return [];
+    if (end && end.stage !== 'years-after') return [];
     const { now } = c.mine, here = placeOf(who, c.s), leader = who === leaderOf(c.s), at = c.mine.bodies[who]?.at;
     if (!at) return [];
     const wait: Form = { ...blank, verb: 'wait', at: here ?? (at as { road: [PlaceId, PlaceId] }).road[1], venue: here ? 'hall' : 'road', untils: untils(who, c) };
     if (meetingOf(who, c.s)) return [wait];
     const list: Form[] = [];
-    const bands = here === null ? [] : bandsHere(who, here, c);
-    for (const place of Object.values(c.s.slices.land.places)) {
-      if (place.id === here) continue;
-      list.push({ ...blank, verb: 'go', at: place.id, venue: 'road', ...(leader ? {} : { aims: [...IN_PERSON], about: [place.id] }) });
-      if (leader && bands.length > 0) list.push({
-        ...blank, verb: 'go', at: place.id, venue: 'road', about: [place.id], aims: [...WITH_A_BAND], parts: ['aim', 'about', 'means'],
-        means: { stock: {}, bands, people: [] },
-      });
+    const bands = here === null ? [] : bandsHere(who, here, c), store = here === null ? undefined : c.s.slices.land.places[here];
+    // What a band can take along is what lies in a store of theirs.
+    const bread = store && store.answersTo !== null && store.answersTo === headOf(who, c.s)?.id ? store.stock.grain : 0;
+    const go = (at: PlaceId, aims: readonly Aim[], more: Partial<Form> = {}): Form => ({ ...blank, verb: 'go', at, venue: 'road', about: [at], aims: [...aims], parts: ['aim', 'about'], ...more });
+    for (const { id } of Object.values(c.s.slices.land.places)) {
+      if (id === here) continue;
+      list.push({ ...blank, verb: 'go', at: id, venue: 'road' }, go(id, leader ? LOOKS : IN_PERSON));
+      if (bands.length > 0) for (const aims of byWork(WITH_A_BAND)) list.push(go(id, aims, { parts: ['aim', 'about', 'by', 'means'], means: { stock: bread > 0 ? { grain: bread } : {}, bands, people: [] } }));
     }
-    if (here) list.push({ ...blank, verb: 'go', at: here, venue: 'road', about: [here, ...spots(here, c)], aims: leader ? [...LOOKS] : [...IN_PERSON], parts: ['aim', 'about'] });
+    if (here) list.push(go(here, leader ? LOOKS : IN_PERSON, { about: [here, ...spots(here, c)] }));
     return [...list, wait];
   },
 });
