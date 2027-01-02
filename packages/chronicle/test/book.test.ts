@@ -154,6 +154,13 @@ describe('what came of it', () => {
     told(b, two);
     expect(lines(read(b)[0]!)).toEqual([expect.stringMatching(/happened again/)]);
   });
+  it('tells what riders brought home, with a word for everything a camp can have', () => {
+    const b = bench(), f = orders(b), got = (what: object): void => told(b, happens(b, 'stock.brought', { to: HOME, got: what }, { by: STEWARD, cause: [f.id] }));
+    got({ horses: 40, sheep: 1, armour: 2 });
+    for (const what of ['cattle', 'wool', 'hides', 'sinew', 'horn', 'wood', 'charcoal', 'iron', 'salt', 'furs', 'cloth', 'felt', 'tents', 'bows', 'arrows', 'lances', 'carts', 'gear']) got({ [what]: 20 });
+    expect(lines(read(b)[0]!)).toHaveLength(19);
+    expect(lines(read(b)[0]!)[0]).toBe('Your riders brought home 40 horses, one sheep and two coats of armour.');
+  });
   it('closes a question that a gift has answered', () => {
     const b = bench(), a = act('promise', YOU, [MARSH], { give: [grain(40, MARSH)] }), made = does(b, 'vow.made', a, { data: { vow: b.vow(a).id } } as never);
     const ask = happens(b, 'asked', null, { by: MARSH, who: [YOU], act: act('ask', MARSH, [YOU], { want: [grain(40, MARSH)] }) });

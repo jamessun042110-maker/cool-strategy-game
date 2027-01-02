@@ -98,5 +98,10 @@
   {"key":"book.you.call.burn.place","text":"You called {to} to war to burn {about}.","when":{},"slots":["to","about"]},
   {"key":"book.you.call.guard.place","text":"You called {to} to war to guard {about}.","when":{},"slots":["to","about"]},
   {"key":"book.you.call.hold.place","text":"You called {to} to war to hold {about}.","when":{},"slots":["to","about"]},
-  {"key":"book.you.judge.want","text":"You judged {to}. {ruling}.","when":{},"slots":["to","ruling"]}
+  {"key":"book.you.judge.want","text":"You judged {to}. {ruling}.","when":{},"slots":["to","ruling"]},
+  {"key":"book.task.each-keeps","text":"let every rider keep what he took","when":{},"slots":[]},
+  {"key":"book.task.one-heap","text":"let nobody take anything until you had won, and then share it out","when":{},"slots":[]},
+  {"key":"book.task.train","text":"train with the riders","when":{},"slots":[]},
+  {"key":"book.task.divide","text":"put the riders of the beaten people into your other bands","when":{},"slots":[]},
+  {"key":"book.task.free","text":"let the prisoners go home","when":{},"slots":[]}
 ]

@@ -38,7 +38,11 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
   const all = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
   const job = (post: string): string | null => line(`job.${post.slice(2).split('@')[0]}`);
   const goods = (sign: string): string | null => {
-    const parts = sign.split('+').map((x) => { const [what, n] = x.slice(2).split(' ') as [string, string]; return (Number(n) < 2 ? line(`goods.${what}.${n === '1' ? 'one' : 'none'}`) : null) ?? line(`goods.${what}`, { n: count(Number(n)) }); });
+    const parts = sign.split('+').map((x) => {
+      const [what, n] = x.slice(2).split(' ') as [string, string], one = n === '1' ? '.one' : n === '0' ? '.none' : '';
+      const said = [`book.goods.${what}${one}`, `phrase.stock.${what}${one}`, `book.goods.${what}`, `phrase.stock.${what}`].map((k) => words.get(k)?.text).find((t) => t);
+      return said?.replace('{n}', count(Number(n))) ?? null;
+    });
     return parts.every((x) => x !== null) ? all(parts as string[]) : null;
   };
   /** In a country that exists the year changes with January, and elsewhere with the spring. */

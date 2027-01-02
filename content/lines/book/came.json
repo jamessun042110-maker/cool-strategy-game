@@ -203,5 +203,11 @@
   {"key":"book.came.vow.broken.threat.others","text":"{by} did not do what {byHe} had threatened.","when":{},"slots":["by","byHe"]},
   {"key":"book.came.vow.released.threat.yours","text":"Your threat no longer counted.","when":{},"slots":[]},
   {"key":"book.came.vow.released.threat.you","text":"The threat of {by} no longer counted.","when":{},"slots":["by"]},
-  {"key":"book.came.vow.released.threat.others","text":"The threat of {by} no longer counted.","when":{},"slots":["by"]}
+  {"key":"book.came.vow.released.threat.others","text":"The threat of {by} no longer counted.","when":{},"slots":["by"]},
+  {"key":"book.came.spoils.shared.yours","text":"Your people shared out what they had taken: {loot}.","when":{},"slots":["loot"]},
+  {"key":"book.came.spoils.shared.yours.broken","text":"Your people shared out {loot}. It was not done as you had said before.","when":{},"slots":["loot"]},
+  {"key":"book.came.spoils.shared.others","text":"The people of {of} shared out what they had taken.","when":{},"slots":["of"]},
+  {"key":"book.came.men.divided.yours","text":"From then on {men} of {people} rode in your bands.","when":{},"slots":["men","people"]},
+  {"key":"book.came.men.divided.others","text":"From then on {men} of {people} rode in the bands of {of}.","when":{},"slots":["men","people","of"]},
+  {"key":"book.came.stock.brought","text":"Your riders brought home {loot}.","when":{},"slots":["loot"]}
 ]

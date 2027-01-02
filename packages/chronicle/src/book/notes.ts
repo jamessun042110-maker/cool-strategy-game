@@ -12,7 +12,7 @@ export const bare = (id: FactId): string => id.slice(2);
 export const twins = (x: Came, y: Came): boolean => x.key === y.key && x.who === y.who && x.why === y.why && JSON.stringify([x.slots, x.told ?? null]) === JSON.stringify([y.slots, y.told ?? null]);
 
 export type Words = ReadonlyMap<LineKey, VoiceLine>;
-export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (/^(?:book|month|people)\./.test(l.key) ? [[l.key, l] as const] : [])));
+export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (/^(?:book|month|people|phrase\.stock)\./.test(l.key) ? [[l.key, l] as const] : [])));
 
 const num = (n: Int | null | undefined): string | null => (n ? `#${n}` : null);
 /** People counted like goods: one fighter, nobody. */
@@ -101,6 +101,9 @@ function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean, apart: boolean)
     case 'ruler.under': return f.data.of === mine ? [`ruler.under.${f.data.to ? 'you' : 'free'}`] : f.data.to === mine ? ['ruler.under.yours'] : f.data.from === mine ? ['ruler.under.lost'] : f.data.to ? ['ruler.under.others'] : [];
     case 'post.empty': return s.slices.court.posts[f.data.post]?.of === mine ? [`${f.kind}.yours`, f.kind] : [];
     case 'post.given': case 'post.taken': case 'hired': case 'left-service': return [`${f.kind}.${side === 'others' && f.by !== you && f.kind === 'post.given' ? 'others' : 'yours'}`, f.kind];
+    case 'spoils.shared': return [...(f.data.of === mine && f.data.broken ? [`${f.kind}.yours.broken`] : []), `${f.kind}.${of(f.data.of)}`];
+    case 'men.divided': return [`${f.kind}.${of(f.data.of)}`];
+    case 'stock.brought': return base(f.data.to) === homeOf(you, s) ? [f.kind] : [];
     default: return [f.kind];
   }
 }
@@ -133,6 +136,8 @@ function slotOf(words: Words, slot: string, f: Fact, as: Fact['data'], s: S): st
     case 'job': return d['post'] ?? act['job'] ?? null;
     case 'work': return d['what'] ? `k:book.work.${d['what']}` : null;
     case 'took': return goods(d['took']);
+    // Herds are counted in sheep.
+    case 'loot': return f.kind === 'spoils.shared' ? goods({ horses: d['horses']!, sheep: d['herds']!, bows: d['bows']!, lances: d['lances']!, armour: d['armour']! }) : goods(d['got']);
     case 'goods': return untold.includes('means') ? null : act['goods'] ?? null;
     case 'at': return untold.includes('at') ? null : act['at'] ?? null;
     default: return act[slot] ?? null;
