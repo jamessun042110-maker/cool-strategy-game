@@ -25,8 +25,8 @@ A part's `memo` holds what only the battle needs, such as its moves so far, whet
 
 | You name | Example | Who takes it as pressed on them (F) | You can stop when |
 |---|---|---|---|
-| one place | the toll house at Sarn Ford | its holder and their ruler, size 1 | it is yours |
-| one place of yours, to keep it (`hold`) | Thin Acre stays with us | whoever comes for it, size 1 | the host that came has gone home or yielded, and the ten days below count from then |
+| one place | the toll house at Sarnwall | its holder and their ruler, size 1 | it is yours |
+| one place of yours, to keep it (`hold`) | Larkacre stays with us | whoever comes for it, size 1 | the host that came has gone home or yielded, and the ten days below count from then |
 | one ruler | Ormec gives back the valley | that ruler and all who have a Word with them, size 2 | they yield, swear or are gone |
 | no end | no more kings on this river | every ruler within 10 days, size 3 | nobody can say |
 
@@ -293,7 +293,7 @@ Every five days your standing offer goes through `mind.decide` to the holder, th
 
 ## 14. A battle followed through
 
-You called for the toll house at Sarn Ford, and Ormec has come to keep it. You have 1,040 men, and he has been told of 800. He has 1,200, who have not eaten since yesterday.
+You called for the toll house at Sarnwall, and Ormec has come to keep it. You have 1,040 men, and he has been told of 800. He has 1,200, who have not eaten since yesterday.
 
 **The eve.** You walk the ground: a bank before your middle, a soft meadow before your right. You question a prisoner, who tells you that Merrun has Ormec's middle. You sit with Daro on the left, who was set over his men a week ago, and sleep among his fires.
 

@@ -32,13 +32,13 @@ At dawn the horses come over, and behind you stand the people the night gave you
 
 You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, and then the others will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
 
-You ask the carter where he knew her. *On the road. She sold my spare wheel twice, and both times I was glad of it.* You ask the priest. *In the hall at Red Weir. She had the whole yard laughing and the count was still wrong at dusk.* Both are true.
+You ask the carter where he knew her. *On the road. She sold my spare wheel twice, and both times I was glad of it.* You ask the priest. *In the hall at Varrow. She had the whole yard laughing and the count was still wrong at dusk.* Both are true.
 
 You take the stranger. For a month the tolls are better than they have ever been.
 
-**Then you give a supper.** Seven stools, five of them warm. Beside Dorrem she is easy, and he, who does not talk at table, talks. You put her next to Oddoc because the boats and the tolls belong together. At the third supper he says one thing the whole evening, and says it last. Nobody has quarrelled. You move one stool.
+**Then you give a supper.** Seven stools, five of them warm. Beside Gorvin she is easy, and he, who does not talk at table, talks. You put her next to Oddoc because the boats and the tolls belong together. At the third supper he says one thing the whole evening, and says it last. Nobody has quarrelled. You move one stool.
 
-In the autumn it is Dorrem who stops talking, and she who still thinks that they are friends.
+In the autumn it is Gorvin who stops talking, and she who still thinks that they are friends.
 
 **Always:** three candidates, one of whom does not want it, and patience in the room for one question each. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
 
@@ -52,13 +52,13 @@ In the autumn it is Dorrem who stops talking, and she who still thinks that they
 
 Two small lines are sewn under *Meanwhile*, on different days. *The miller's sons are cutting reeds, and it is not the season.* *Somebody has put a new bar on the lower store.* They mean nothing to you. You could open them again later, and you will.
 
-A man from Thin Acre stands in the yard and wants to pay in timber what he owes in grain. You ask Ulpet at council whether the store will last. Four people look at her. *It was counted,* she says. You can hear that it is not an answer. The doorkeeper is looking at her own hands.
+A man from Larkacre stands in the yard and wants to pay in timber what he owes in grain. You ask Ulpet at council whether the store will last. Four people look at her. *It was counted,* she says. You can hear that it is not an answer. The doorkeeper is looking at her own hands.
 
 What did you do to the last one who told you something bad? You sent him back to the wall in the snow, before everybody, in the autumn. You remember that you were right.
 
 **So you spend the week's evening on her,** alone, although two others were promised it. You say it aloud: that she said thirty sacks a house in the first spring and it was twenty-seven, that you have known for a year, and that anybody could have miscounted in that week. There is a pause of one breath. *It was twenty-seven,* she says. *And there are nine hundred fewer now than on the stick, and I can tell you which night they went.*
 
-It is the end of the second month. The cut is five months away. Now you can do something: buy, share out, send people to Red Weir while its gates are open, ask a debt back, or call in a promise. In four weeks you could not.
+It is the end of the second month. The cut is five months away. Now you can do something: buy, share out, send people to Varrow while its gates are open, ask a debt back, or call in a promise. In four weeks you could not.
 
 **Always:** the figure that is wrong has a name on it, and somebody at your table knows. Two signs that stood on the screen before the telling, and that you can find again afterwards. A reason for the silence that comes from what you did or from who they are, and an opener that fits that reason and no other. Hunger that could have been reckoned months before.
 
@@ -88,15 +88,15 @@ And then you remember that there was a line for it. *If my standard moves left, 
 
 ## 5. The morning after, when everybody wants land
 
-**You have won.** It is the loudest hour of the game and you have three breaths of it. The gate of Sarn Ford stands open and nobody of yours is in it yet. Ormec sits on an upturned cart and will give his sword to you, and not to Sunnet. Daro's riders are after the ones who ran. Somebody is shouting your name from the meadow, where your own men lie. You can be in three of six places. You choose, and the faces of those who stand at the other three are told to you later, one by one.
+**You have won.** It is the loudest hour of the game and you have three breaths of it. The gate of Sarnwall stands open and nobody of yours is in it yet. Ormec sits on an upturned cart and will give his sword to you, and not to Sunnet. Daro's riders are after the ones who ran. Somebody is shouting your name from the meadow, where your own men lie. You can be in three of six places. You choose, and the faces of those who stand at the other three are told to you later, one by one.
 
-At noon they come with what they are owed. Kolmet held the middle and wants the toll house. Yessa arrived last, turned the day, and says so. The holder of Thin Acre brought forty men and lost eleven, and asks for nothing, and stands where you can see him. The people of Sarn Ford want to know who their judge is. You have one toll house, two captains, one gate and four winters of rain in the walls.
+At noon they come with what they are owed. Kolmet held the middle and wants the toll house. Yessa arrived last, turned the day, and says so. The holder of Larkacre brought forty men and lost eleven, and asks for nothing, and stands where you can see him. The people of Sarnwall want to know who their judge is. You have one toll house, two captains, one gate and four winters of rain in the walls.
 
 **You could give everybody a little.** You try it in your head, with the draft open, and show it to the table. Two nod quickly. One does not nod. You notice that you cannot tell which of the three is the good sign.
 
 Whatever you share out, everybody sees what everybody got. Whoever gets less than half of what the others had will know it by evening. A post given to the man from outside is a post taken from the town. The one who asks for nothing goes home on the third day, and what he tells there is what the next four towns will have heard.
 
-In the hem a new picture is sewn that week. It is not the one you expected. THIN ACRE ASKED FOR NOTHING AND WENT HOME.
+In the hem a new picture is sewn that week. It is not the one you expected. LARKACRE ASKED FOR NOTHING AND WENT HOME.
 
 **Always:** three breaths, six places, and the three you missed are settled by whoever stood there, in their way. More just claims than things to give. What you do on this one day is still a reason in people's mouths ten years later.
 
@@ -106,9 +106,9 @@ In the hem a new picture is sewn that week. It is not the one you expected. THIN
 
 ## 6. The second town, held by somebody who is not you
 
-**Thin Acre has come over.** You rode there twice, you swore something to its holder and something else to its priest, and you brought a sister home. Now the patch on the cloth is sewn tight in your colour. It is a day away. You will be there perhaps six times a year.
+**Larkacre has come over.** You rode there twice, you swore something to its holder and something else to its priest, and you brought a sister home. Now the patch on the cloth is sewn tight in your colour. It is a day away. You will be there perhaps six times a year.
 
-You leave Dorrem. He is the best you have, and he is glad of the order: a wall, a watch, a list of who owes what. You give him a proper briefing, and it takes the afternoon.
+You leave Gorvin. He is the best you have, and he is glad of the order: a wall, a watch, a list of who owes what. You give him a proper briefing, and it takes the afternoon.
 
 His letters are good. The wall is a hand higher. The dues came to the sack. In the fourth letter there is a sentence you read twice. *There is less noise in the lane now.* You ask the carter, because he goes there. *The market moved to Two Ovens,* he says. *Did he not write that?*
 
@@ -116,7 +116,7 @@ He had not kept it from you. He did not know that it was worth writing.
 
 **You go and look,** and it costs you half a day there, a watch and half a day back. The priest, whom people would follow if it came to that, has not been to supper with anybody since the spring. The town pays, answers, and comes when you call. It is held by a man at the gate and by an oath, and the oath was to you, and you have not been here.
 
-You can bring Dorrem home, and he will know what that means. You can send somebody to sit beside him who hears what he does not. You can stay a week. You can leave it, and it will hold, for as long as nothing happens.
+You can bring Gorvin home, and he will know what that means. You can send somebody to sit beside him who hears what he does not. You can stay a week. You can leave it, and it will hold, for as long as nothing happens.
 
 By the winter new people swear, and they swear to him.
 
@@ -128,17 +128,17 @@ By the winter new people swear, and they swear to him.
 
 ## 7. The wave, theirs and yours
 
-**Theirs comes first.** You have beaten Ormec in the field, and for eleven days riders arrive at your door whom you did not send for. Nine Kilns wants to know what you would ask. Then Oxwait. Then a place you had to look for on the cloth. Nobody was fought for. You think that this is what it is like to be good at the game.
+**Theirs comes first.** You have beaten Ormec in the field, and for eleven days riders arrive at your door whom you did not send for. Bellmarket wants to know what you would ask. Then Galder. Then a place you had to look for on the cloth. Nobody was fought for. You think that this is what it is like to be good at the game.
 
-**Four years later** you stand on the losing side of a field at Grey Stairs with half a band left, and it is raining, and somebody has already ridden.
+**Four years later** you stand on the losing side of a field at Jorva with half a band left, and it is raining, and somebody has already ridden.
 
-You open the map. It is all still sewn tight, which means only that nobody has told you anything. You know three things. Nine Kilns came to you because you won. Sallow Weir watches Nine Kilns. News walks, and a horse is faster.
+You open the map. It is all still sewn tight, which means only that nobody has told you anything. You know three things. Bellmarket came to you because you won. Fenmoor watches Bellmarket. News walks, and a horse is faster.
 
-There is a road home with your wounded on it. There is a road to Nine Kilns, three days, where the army of whoever beat you will also be. There is the road to Sallow Weir. What do you know about Sallow Weir? You open the page: a holder who likes spoils, a priest to whom you once promised winter grain. You sent it, every year. You had forgotten.
+There is a road home with your wounded on it. There is a road to Bellmarket, three days, where the army of whoever beat you will also be. There is the road to Fenmoor. What do you know about Fenmoor? You open the page: a holder who likes spoils, a priest to whom you once promised winter grain. You sent it, every year. You had forgotten.
 
-You ride for Sallow Weir, and you stand in the market there when the news comes in on foot, and you say it yourself before anybody else can.
+You ride for Fenmoor, and you stand in the market there when the news comes in on foot, and you say it yourself before anybody else can.
 
-**Then you see it.** On the cloth the thread at Nine Kilns comes loose on the side the news came from, and is pulled out row by row, back along the road, and the holes stay. The needle stops at the next town. You are standing in it. It holds.
+**Then you see it.** On the cloth the thread at Bellmarket comes loose on the side the news came from, and is pulled out row by row, back along the road, and the holes stay. The needle stops at the next town. You are standing in it. It holds.
 
 You never learn how close it was, until a midwinter evening when you lift the corner.
 
@@ -156,11 +156,11 @@ The whole cloth is unrolled for the first time. It is longer than the table. You
 
 **Then they come,** one at a time, and each of them hears the door as you used to. Ulpet, very old. She looks for the beans, finds them, and sews one stitch. A captain you dismissed and never thought of again, who cuts out a town with small scissors, folds it and takes it along. Somebody you do not recognise. She was among the sixty at the gate. She stands for a while. Oddoc does not come, and his stool stands there.
 
-**Then you are gone,** and the map goes on. It runs fast and you can stop it. The places that were yours by your word go in the first winter. The band that was yours goes to whoever was with it. The judges you set at Oxwait, whom you had almost not paid, are still judging. A child you taught rides to a market and stands there, and you did not tell her to, and you know where she has seen it.
+**Then you are gone,** and the map goes on. It runs fast and you can stop it. The places that were yours by your word go in the first winter. The band that was yours goes to whoever was with it. The judges you set at Galder, whom you had almost not paid, are still judging. A child you taught rides to a market and stands there, and you did not tell her to, and you know where she has seen it.
 
 After thirty years a third of it holds. It has another name.
 
-**Last, the cloth is turned over.** You read who knew about the store, and that somebody had tried twice to tell you. You read why Nine Kilns went. Beside every name stand seven letters, and you find that you had been right about Dorrem and wrong for eighteen years about your own doorkeeper. And there is one code for you, the one you came closest to, made from what they saw.
+**Last, the cloth is turned over.** You read who knew about the store, and that somebody had tried twice to tell you. You read why Bellmarket went. Beside every name stand seven letters, and you find that you had been right about Gorvin and wrong for eighteen years about your own doorkeeper. And there is one code for you, the one you came closest to, made from what they saw.
 
 Two questions stand there, side by side. What became of what you said, on the first morning, that you had come for. Who would come with you again. Nobody adds them up.
 

@@ -97,9 +97,9 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 | Part | Question | Reads as | Values from |
 |---|---|---|---|
-| `to` | Who? | *Dorrem,* | `Form.to` |
+| `to` | Who? | *Gorvin,* | `Form.to` |
 | `aim`, `about` | To do what? | *hold the mill road* | `Form.aims`, `Form.about`. Every sentence has an aim. A refusal takes over the aim of the request. A promise, an offer or an oath with no other aim has `promise`. Only an order that begins an undertaking has no sentence |
-| `at` | Where? | *at Cold Kitchen* | known places |
+| `at` | Where? | *at Brenska* | known places |
 | `by` | By when? | *before the ford closes* | pegs, then 3, 7, 14, 30 days |
 | `means` | With what? | *with forty hands* | `Form.means` as ceilings |
 | `doNot` | One thing not to do | *Do not cross the river.* | `Form.nots` |
@@ -111,11 +111,11 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 ### How it begins
 
-An order begins with the name and one open line, and up to four whole sentences under it, each with the reason in small words: *take Nine Kilns. Kolmet has asked for it twice.* They come only from what people have brought before you (`View.matters`, `View.asked`), the soonest first and never the best first, or we would play for the player. Below them stands *Something else*, which opens all other verbs. Over the map it reads *Something else, or point at the map*. It is the same with the keyboard.
+An order begins with the name and one open line, and up to four whole sentences under it, each with the reason in small words: *take Bellmarket. Kolmet has asked for it twice.* They come only from what people have brought before you (`View.matters`, `View.asked`), the soonest first and never the best first, or we would play for the player. Below them stands *Something else*, which opens all other verbs. Over the map it reads *Something else, or point at the map*. It is the same with the keyboard.
 
 - **The way back is on every page,** as a button and in the same place: *Nothing for now*. Beside it stands *Ask him something first*.
 - **Who hears it stands above the sentence,** and a press on that line takes him aside: "Sunnet and Kolmet hear it. Say it to him alone." That costs what an aside costs.
-- **He asks back, once an order at most.** He repeats what he has understood and asks for one of the parts left to him: "Nine Kilns. By when?" It is the part for which nothing in him leans either way (`leaning()` in Mind is 0). What he would do in his own way anyhow he does not ask about, so whoever listens learns where he has already made up his mind. H asks most often, D hardly ever (`speaks.asks`). He never says what he thinks of what you chose. For that you ask him, or show the plan to the table. Otherwise one could press through all values and read the best one off his face. Mind names the part, it comes with the form, and Voice writes `hears.<gap>`. It is built after the sheet.
+- **He asks back, once an order at most.** He repeats what he has understood and asks for one of the parts left to him: "Bellmarket. By when?" It is the part for which nothing in him leans either way (`leaning()` in Mind is 0). What he would do in his own way anyhow he does not ask about, so whoever listens learns where he has already made up his mind. H asks most often, D hardly ever (`speaks.asks`). He never says what he thinks of what you chose. For that you ask him, or show the plan to the table. Otherwise one could press through all values and read the best one off his face. Mind names the part, it comes with the form, and Voice writes `hears.<gap>`. It is built after the sheet.
 - The first order of the first night has one line under *Left to Nessit*, and it is the one that comes back an hour later.
 
 Three strangers of three knew from this page what Daro would decide and how they knew it, and three judges of three took it over the seven dashed gaps of before. What they stumbled over is repaired in these sentences.
@@ -146,7 +146,7 @@ Above the commit button stand plain lines that hold only what is certain.
 
 - **Time.** "Said in passing. Takes no time." Once *do not*, *if* or *why* is filled the price becomes `Form.full`: "Explained properly. Takes the afternoon." Those parts say so before anything is picked. Going to somebody: "Takes the rest of the morning, however short the talk." When it takes the week's evening: "Takes this week's evening, and it is hers." Everybody else in `to` is named after it: "Oddoc keeps you company." At home in a quiet week: "Seven days go by." The lamp shows a notch where it would stand, and the strip a hatched bar over the days used, with the pegs still readable beneath.
 - **What leaves you.** "Forty hands. The seat beside Ulpet would be empty. By the road you know, there on the 12th." A letter: "One rider, back on the 16th. Two would be left." A second letter to the same place, written before time moves on: "Goes with the same rider."
-- **Who hears.** "Dorrem hears this, and so do the four at the table." Or: "Nobody else hears it."
+- **Who hears.** "Gorvin hears this, and so do the four at the table." Or: "Nobody else hears it."
 - **What else is certain** (`Form.also`). What you promised about this before. "You lose tomorrow morning", when a night is worked through.
 
 What must not stand there is in section 15.
@@ -154,7 +154,7 @@ What must not stand there is in section 15.
 ### Commit and undo
 
 - The commit button names the deed: *Say it, Send it, Swear it before these four, Go.* Nothing asks "are you sure", except starting a new reign over a running one. Giving away your place has the line "Your reign ends here."
-- Before commit every change can be undone (*Undo*, Ctrl+Z). Closing the leaf keeps the draft, one for each person, and marks them: "A sentence for Dorrem, not said yet."
+- Before commit every change can be undone (*Undo*, Ctrl+Z). Closing the leaf keeps the draft, one for each person, and marks them: "A sentence for Gorvin, not said yet."
 - If somebody died or a place closed since, that part is open again and a line says what went.
 - After commit nothing is undone, and a second press does nothing. *Send after him* stands on the person while the message is on the road.
 
@@ -162,11 +162,11 @@ What must not stand there is in section 15.
 
 ### Showing a plan to the table
 
-*Show this to the table* stands beside commit when a `show` form exists. It takes a breath. The act has `to` the seated, `about` the person who would carry the plan, and `say` the draft (`give` and `want` for an offer). The bearings are also listed as text: "Dorrem leans in. Ulpet has her eyes shut." The draft can still be committed, changed or dropped, and keeps the line "They have seen this." Screens never adds the faces up.
+*Show this to the table* stands beside commit when a `show` form exists. It takes a breath. The act has `to` the seated, `about` the person who would carry the plan, and `say` the draft (`give` and `want` for an offer). The bearings are also listed as text: "Gorvin leans in. Ulpet has her eyes shut." The draft can still be committed, changed or dropped, and keeps the line "They have seen this." Screens never adds the faces up.
 
 ### Worked example
 
-The first night of section 5, at Eel Weir. Sixty farm people stand outside the gate in the frost, and Dorrem, the gate captain, opens only on an order. The player opens Nessit, who holds the lamp, and picks *Order*. The form has `aims: ['open', 'find-out', 'decide-yourself']`, `parts: ['aim', 'about', 'means', 'doNot', 'tellMe']`, `costs: 0`, `full: 235`, `seenBy: []`.
+The first night of section 5, at Eelford. Sixty farm people stand outside the gate in the frost, and Gorvin, the gate captain, opens only on an order. The player opens Nessit, who holds the lamp, and picks *Order*. The form has `aims: ['open', 'find-out', 'decide-yourself']`, `parts: ['aim', 'about', 'means', 'doNot', 'tellMe']`, `costs: 0`, `full: 235`, `seenBy: []`.
 
 The leaf reads: *Nessit, open the gate to them. `______ with what`. `______ one thing not to do`. Tell me when it is done.* Below: "Said in passing. Takes no time." Nessit: "I am going now. I need the lamp, so you will sit in the dark until I am back." "Nobody else hears it." Explaining would take half the night, so the player leaves both open and presses *Say it*:
 
@@ -183,23 +183,25 @@ The leaf reads: *Nessit, open the gate to them. `______ with what`. `______ one 
 
 ### Before the first night: *Your town*
 
-The owner began to play and did not know what town they ran, who governs it, how many people live there or what had happened. So a new reign opens with one page that says it, before the first knock and before the first decision. It is one page with the sewn town beside it, without scrolling at 1280 by 720, and it closes with one button, *Begin the first night*. **The same page can be opened at any time** from the foot of the screen, under *Your town*. There it is always as of today. A person, a place or a number on it can be pressed and leads to its own page.
+The owner began to play and did not know what town they ran, who governs it, how many people live there or what had happened. So a new reign opens with one page that says it, before the first knock and before the first decision. It is one page with the sewn town beside it, without scrolling at 1280 by 640, and it closes with one button, *Begin the first night*. **The same page can be opened at any time** from the foot of the screen, under *Your town*. There it is always as of today. A person, a place or a number on it can be pressed and leads to its own page.
 
-It answers seven questions in this order, each under a short heading and in two or three sentences. These are the words for Eel Weir:
+It answers seven questions in this order, each under a short heading and in two or three sentences. These are the words for Eelford:
 
-> **You are the new warden of Eel Weir**
+> **You are the new warden of Eelford**
 >
-> **The town.** Eel Weir is a small town on a river. About 2,100 people live here, and most of them are farmers. The town matters because of its crossing: for two days' walk in either direction, this is the only place where carts, herds and armies can get across the river.
+> **The town.** Eelford is a small town on a river, and most of its people are farmers. The town matters because of its crossing: for two days' walk in either direction, this is the only place where carts, herds and armies can get across the river.
 >
-> **Who decides.** The warden leads the town. The warden commands the guard, judges crimes, keeps the town's grain and silver, and decides who may cross the river. Two families own most of the land, Ulpet's and Harket's. They choose the warden. If they lose faith in you, they can choose somebody else.
+> *2,100 people. 60 guards. 180 pieces of silver. 1,400 sacks of grain in your store.*
 >
-> **What happened.** The old warden drowned tonight. Each family wanted one of its own people to follow him, and neither would give in. So they chose you. You kept the old warden's accounts, and you belong to neither family. You know the town well, but you have never led it.
+> **Who decides.** You command the guard, judge crimes, keep the town's grain and silver, and decide who may cross the river. Two families own most of the land: Ulpet's family has the fields, and Harket's has the river bank. They choose the warden. If they lose faith in you, they can choose somebody else.
 >
-> **Who is stronger than you.** Ennavar rules Long Table, a big city two days' ride up the river. He takes a part of your harvest every year. He has not agreed yet that you are the warden. Four smaller places lie around your town, and each has a leader who would like to have your crossing.
+> **What happened.** The river has flooded the farms below the town. Tonight the old warden went out in a small boat to help there, and he drowned. Each family wanted one of its own people to follow him, and neither would give in. So they chose you. You kept the old warden's accounts, and you belong to neither family. You have never led a town.
 >
-> **What you have.** 60 guards. Most of them are farmers who sleep at home, and only eleven are on duty tonight. 180 pieces of silver. Enough grain until the harvest, if nothing goes wrong.
+> **Who is stronger than you.** Marroc rules Oxwait, a big town two days' walk up the river. Every year he takes one sack in twenty of your harvest, and he has not accepted you as warden yet. Four smaller places lie around you. So far none of them belongs to him, and none belongs to you.
 >
-> **What you can do.** Keep your people fed, and keep them on your side. Then you can win other towns, by war, by marriage, by bargains or by fear. You do all of it by telling people what you want, and they do it in their own way. Time passes only when you do something, so think as long as you like.
+> **What you can do.** Keep your people fed, and keep them on your side. Then you can win other towns, by war, marriage, bargains or fear. You do it by telling people what you want, and they do it in their own way. Time passes only when you do something.
+
+Beside it lies the town as Taste drew it (`build/taste/plain/your-town.png` in the shared folder): your hall, the gate with *eleven guards on duty tonight*, the crossing, both families with their faces and what they own, Oxwait in its own colour, and the four places, each with its name and one small line on what it is to you.
 
 Opened later, *Your town* has the same headings with what is so today, and three more: **Who matters here** (everybody you have met: name, job, one line on what they do and what they have asked you for), **What is waiting** (the open matters, each with its last day), and **What you said you came for.** Every figure says who counted it and when. With a second town the page is called *Your towns* and begins with a list of them.
 
@@ -240,7 +242,7 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 
 *Computed with the rules of time-and-trouble.md and [people.md](people.md). The codes are for builders.*
 
-- `shut-gate` (a person, 02:00): Dorrem keeps sixty farm people outside in the frost.
+- `shut-gate` (a person, 02:00): Gorvin keeps sixty farm people outside in the frost.
 - `cellar` (a word, 02:00): the ferrymen caught a man on the bank and want him to pay for the drowning now. The old warden had given his word that nobody is punished unheard.
 - `far-bank` (a place, dawn): Drusk of Tave means to bring his herds across at first light.
 
@@ -258,7 +260,7 @@ Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9
 | 02:00 | Goes to Ulpet, ESI-CNDH, head of one family, for people. Sum 0, and no errand of hers: `asks-for`. Promises her beans back within the month: +1, `own-way`. The night is gone | "Yes. You get thirty of my people in the morning. They will stand behind you in the yard, but they will not go down to the river." |
 | 06:00 | Offers Drusk, SEE-DNCH, the ford by tens and in daylight, for twelve silver. Patience 4, the least on this night. His want, +1. Thirty-two behind you, forty behind him: neither has half as many more. Sum 1: `own-way`. Alone you would get 0, and he would ask for the ford for good, without a toll | Ulpet, thirty of hers, Nessit. "Agreed, twelve silver. But I decide who crosses first. Ten riders come over now, and the last ones are across by noon." |
 | 06:05 | Answers the heads of both families, Ulpet and Harket: nobody takes this place. Then sleeps. The second night watch was worked, so the one from 10:00 is lost | the same yard. Ulpet looks at Drusk |
-| 14:00 | Dorrem, LSI-DCNH, waited for you and got Nessit. Unless a reason reaches him within three days it counts −1, with load 2 and no injury | he walks in. "I waited for you at the gate last night, and you sent Nessit. I opened it, because she said it was your order. Sixty people came in, and one of them had to be carried." |
+| 14:00 | Gorvin, LSI-DCNH, waited for you and got Nessit. Unless a reason reaches him within three days it counts −1, with load 2 and no injury | he walks in. "I waited for you at the gate last night, and you sent Nessit. I opened it, because she said it was your order. Sixty people came in, and one of them had to be carried." |
 | the 17th | A letter came from upriver on the 7th. To Nessit it touched a date of yours, 2, and she wakes for 3. H holds it 10 days | `woken`. "This letter came on the 7th, ten days ago. You were asleep, and I did not wake you. I think now that I should have. Was that wrong?" |
 
 ## 6. How new things enter
@@ -286,7 +288,7 @@ Below are **one** rider with his news, the riders left as a word, and the acts i
 |---|---|
 | **Somebody refuses** | The first reason is already in the refusal. *Why?* beside it is an `ask`, costs a breath, and is answered or met with silence |
 | **Something went wrong elsewhere** | *Why?* beside the report opens the teller's reason (`because`), free |
-| **The teller does not know** | *Why?* names who might (`Line.couldSay`): "Nessit does not know. Dorrem was there, and he is at the mill." |
+| **The teller does not know** | *Why?* names who might (`Line.couldSay`): "Nessit does not know. Gorvin was there, and he is at the mill." |
 | **Something was held back** | The line says by whom, since when, and their reason. The two signs still stand under *Meanwhile* |
 | **It cannot be done now** | The verb stays with its reason from `blocked`: "The pass is shut until the thaw, says Ulpet." "All four riders are out. One is back on the 14th." No grey control stands without a sentence |
 
@@ -325,7 +327,7 @@ A *Why?* that opens nothing is a fault.
 - Nothing is told only by colour, sound or movement. What pointing shows, focus shows too.
 - New lines go to a polite live region. Focus goes to the heading of a new base, and back to its opener when a leaf closes.
 - Reading text is 18 px, never under 17, labels never under 14, contrast at least 4.5 to 1.
-- Below 1280 x 720 the page scrolls.
+- **The page is whole at 1280 x 640.** A browser on a laptop leaves about 660 points of height, and that is what the owner plays in: there the candle or the strip of days was always cut off. Below that it scrolls, and what is said and the answers come first.
 - Keys: 1 to 7 seats, M places, D door, T let time run, N notebook, L what was said, B what you began, F6 next region, Esc close. They are off in text fields, and none commits an act.
 
 **Settled.** `<html data-settled="true">` means no act running, no sewing, fonts loaded, visible map drawn. Blinking does not count. It turns `false` at the instant of a commit.
@@ -420,7 +422,7 @@ Strangers here are helpers that Proving starts, each used once.
 
 1. The first-night test of PLAN.md 2.12 passes with five different deals. After the first year six of ten can say why one town obeys them.
 2. The first year can be played by keyboard alone, and in the plain view alone.
-3. At 1280 x 720 and the largest text, no control is covered or cut in any canned view.
+3. At 1280 x 640 and the largest text, no control is covered or cut in any canned view.
 4. Every `Form` met in 60 monkey campaigns is drawn and gives an `Act` the kernel accepts.
 5. Unless somebody interrupted, the time, stocks, riders and hearers shown before an act match what the rules did.
 6. Every *Why?* opens a line or a name.

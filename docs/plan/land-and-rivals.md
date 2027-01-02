@@ -166,26 +166,26 @@ Each place **watches** the nearest two places within 4 days and the largest of t
 
 ## 8. One loss followed through
 
-**Before.** Ruvane (ESI) wants Grey Stairs back, a toll town that was her brother's. She has taken two places in within ten years, so she is a door for everybody within 4 days of her. She believes your towns follow you for two won fields, and that your one band nearby, Tovrel's, goes home at the cut. Her best plan is to shut the river (9 points). Her master of boats lives by it and refuses. Taking Grey Stairs in month 6 (8 points) wins over her captain and steward. Hay is bought in two towns, and her envoy rides to Oxwait. You hear of the hay.
+**Before.** Ruvane (ESI) wants Jorva back, a toll town that was her brother's. She has taken two places in within ten years, so she is a door for everybody within 4 days of her. She believes your towns follow you for two won fields, and that your one band nearby, Tovrel's, goes home at the cut. Her best plan is to shut the river (9 points). Her master of boats lives by it and refuses. Taking Jorva in month 6 (8 points) wins over her captain and steward. Hay is bought in two towns, and her envoy rides to Galder. You hear of the hay.
 
-**Day 0.** You lose at Grey Stairs in person and Tovrel's band is broken. Name and Force end wherever the news arrives. From there Nine Kilns is 3 days on foot, Sallow Weir 5, Oxwait 6. Nine Kilns is 2 from Sallow Weir and 4 from Oxwait, Sallow Weir 2 from Oxwait.
+**Day 0.** You lose at Jorva in person and Tovrel's band is broken. Name and Force end wherever the news arrives. From there Bellmarket is 3 days on foot, Fenmoor 5, Galder 6. Bellmarket is 2 from Fenmoor and 4 from Galder, Fenmoor 2 from Galder.
 
 **If you go home:**
 
 | Day | Who hears what | Reckoning | Result |
 |---|---|---|---|
-| 4 | Nine Kilns, of the loss. Holder Pell (LSI-NHCD) | no tie, 1 burden: −1 | would wait 6 days |
+| 4 | Bellmarket, of the loss. Holder Pell (LSI-NHCD) | no tie, 1 burden: −1 | would wait 6 days |
 | 4 | Voice Sivra, a miller (IEE-CDNH) | the same: −1 | acts at once, and the town goes to Ruvane |
-| 6 | Sallow Weir, of the loss. Holder Dorrim (SEE-DCNH) | thin Need, loud, 2 − 2 burdens = 0 | wavers |
+| 6 | Fenmoor, of the loss. Holder Dorrim (SEE-DCNH) | thin Need, loud, 2 − 2 burdens = 0 | wavers |
 | 6 | Voice Anwe, a priest (EII-HNCD). You swore her shrine its winter grain, four years ago | thin Word, loud, 2 − 1 burden = 1 | holds |
-| 7 | Sallow Weir, of Nine Kilns | Dorrim 2 − 2 − 1 = −1. Anwe has a door now, you are beaten, and she moves first: 2 − 1 − 1 − 1 = −1 | leaves on day 8 |
-| 7 | Oxwait, of the loss. Teml (ILI-NCDH), your judge for 4 years, paid and appointed face to face, is holder and voice | thin Office, loud, 2 − 1 burden = 1 | holds |
-| 9 | Oxwait, of Nine Kilns | 2 − 1 − 1 = 0 | wavers |
-| 11 | Oxwait, of Sallow Weir. It watches only these | 2 − 1 − 3 = −2 | leaves on day 17 |
+| 7 | Fenmoor, of Bellmarket | Dorrim 2 − 2 − 1 = −1. Anwe has a door now, you are beaten, and she moves first: 2 − 1 − 1 − 1 = −1 | leaves on day 8 |
+| 7 | Galder, of the loss. Teml (ILI-NCDH), your judge for 4 years, paid and appointed face to face, is holder and voice | thin Office, loud, 2 − 1 burden = 1 | holds |
+| 9 | Galder, of Bellmarket | 2 − 1 − 1 = 0 | wavers |
+| 11 | Galder, of Fenmoor. It watches only these | 2 − 1 − 3 = −2 | leaves on day 17 |
 
-**If you ride to Sallow Weir** you arrive on day 2 and keep a watch open in the market. On day 7 Dorrim and Anwe both stand at −1 + 2 = 1, and the town answers. On day 9 Oxwait hears of Nine Kilns, and of you in the market: 2 − 1 − 1 + 1 = 1. One town is lost. If you leave on day 3, both reckon without you on day 13. Swear again with Anwe face to face and her tie is firm, 4 − 1 − 1 − 1 = 1. Take one burden from Dorrim and he has 2 − 1 − 1 = 0. Then the town stays and sends 8 tenths.
+**If you ride to Fenmoor** you arrive on day 2 and keep a watch open in the market. On day 7 Dorrim and Anwe both stand at −1 + 2 = 1, and the town answers. On day 9 Galder hears of Bellmarket, and of you in the market: 2 − 1 − 1 + 1 = 1. One town is lost. If you leave on day 3, both reckon without you on day 13. Swear again with Anwe face to face and her tie is firm, 4 − 1 − 1 − 1 = 1. Take one burden from Dorrim and he has 2 − 1 − 1 = 0. Then the town stays and sends 8 tenths.
 
-**If you ride to Nine Kilns** you arrive on day 1. Pell and Sivra both stand at −1 + 2 = 1, so all three towns stay while you do and ten days longer. Ruvane's army is three days away.
+**If you ride to Bellmarket** you arrive on day 1. Pell and Sivra both stand at −1 + 2 = 1, so all three towns stay while you do and ten days longer. Ruvane's army is three days away.
 
 You are shown Pell's letter asking after your health, and hear of the miller with a stranger.
 

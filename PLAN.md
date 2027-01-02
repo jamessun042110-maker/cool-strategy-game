@@ -135,7 +135,7 @@ Ties are worked out from facts whenever somebody has to decide. No loyalty numbe
 
 **The wave.** When a tie breaks, everyone who hangs on the same carrier decides again as the news reaches them, and each looks at the two or three places they watch. A collapse is a front moving along roads, and it can be outridden: be standing in the market of the town the others watch before the news arrives. The same thing works for you. Beat a king who stood on his Name, and nine gates may open in eleven days.
 
-**The muster.** You do not own an army. You keep a paid guard and *call* the rest, saying what for and for how long. Once a year, or in danger, you stand on a field and see who came. It is the only cheap, true measurement of your realm. You can see, for example, that the men of Sallow Weir have not come.
+**The muster.** You do not own an army. You keep a paid guard and *call* the rest, saying what for and for how long. Once a year, or in danger, you stand on a field and see who came. It is the only cheap, true measurement of your realm. You can see, for example, that the men of Fenmoor have not come.
 
 **The map shows evidence.** A place is sewn tight in your colour if it did something for you this year, loosely if somebody only says it is yours, and it fades as your news of it ages.
 
@@ -513,7 +513,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **For:** the table, the map, the sentence, the meeting, the field, the end. Everything the player touches.
 **Needs:** canned views first, then `whole`. **Gives:** the game as people see it.
 **First:** 1. The first night from canned views, clickable from beginning to end, with grey shapes. 2. The sentence builder, which draws itself from `Form`. 3. The meeting, hall and table plainly different. 4. The strip, the door, letting time run. 5. The field, the muster, the end.
-**Done when** the first-night test of 2.12 is passed, everything works at 1280 by 720 and by keyboard, and the rules of [screens.md](docs/plan/screens.md) for blind testers hold.
+**Done when** the first-night test of 2.12 is passed, everything works at 1280 by 640 and by keyboard, and the rules of [screens.md](docs/plan/screens.md) for blind testers hold.
 
 ### 12. World (one worker, closes when its content is finished)
 **For:** a country no history contains.

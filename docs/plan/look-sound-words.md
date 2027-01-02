@@ -169,18 +169,18 @@ On the road `state` and `tired` outweigh both letters. In state `bare` neither h
 
 **Not the Bayeux embroidery.** Everybody will think of it, so its features are banned: a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin, a border above, odd-coloured horse legs, knotted trees. Our models are textiles of the right age and lend structure only: the mantles of Paracas (borders filled with rows of stem stitch, which is how we fill, and a figure repeated in changing colours), the felt hangings from Pazyryk, about 250 BC (shapes of felt sewn on and edged with cord), the woven portraits found along the Tarim desert (large eyes, banded shading, for faces only).
 
-**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most four lines of 24 characters, 90 in all. A word is never cut, but a line may end on a hyphen. Capitals. **A caption says what happened: who did it, to whom, and how much or why if it is short.** Somebody who reads only the captions of three years can tell the story of those years. No adjective about a person. A second sentence may look at something small beside the deed, and never stands alone.
+**Captions** are written by Chronicle and sewn at the foot of the opened picture (420 px). In the hem the picture stands alone, and pointing or focus gives the words. At most four lines of 24 characters, 90 in all. A word is never cut, but a line may end on a hyphen. Capitals. **A caption says what happened: who did it, to whom, and how much or why if it is short.** The player is YOU. Somebody who reads only the captions of three years can tell the story of those years. No adjective about a person. A second sentence may look at something small beside the deed, and never stands alone.
 
 ```text
 TESKE KEPT TWELVE SACKS BACK AND ASKED NOBODY.
-THE MEN OF SALLOW WEIR DID NOT COME TO THE BATTLE.
+THE MEN OF FENMOOR DID NOT COME TO THE BATTLE.
 BROLD GAVE BACK MOST OF THE GRAIN HE HAD TAKEN.
-THE WARDEN RODE TO THE LEFT. THE MEN IN THE MIDDLE RAN.
-THE BRIDGE AT OXWAIT IS FINISHED. THREE MEN DIED BUILDING IT.
-THE WARDEN LEFT SIXTY PEOPLE OUTSIDE THE GATE IN THE FROST.
+YOU RODE TO THE LEFT. THE MEN IN THE MIDDLE RAN.
+THE BRIDGE AT GALDER IS FINISHED. THREE MEN DIED BUILDING IT.
+YOU LEFT SIXTY PEOPLE OUTSIDE THE GATE IN THE FROST.
 PETTOC MARRIED THE BOATMASTER. NOTHING ELSE HAPPENED THIS YEAR.
-TIBBROC BURNED THE GRANARY AT THIN ACRE.
-TWO FAMILIES IN RED WEIR STARVED IN THE WINTER.
+TIBBROC BURNED THE GRANARY AT LARKACRE.
+TWO FAMILIES IN VARROW STARVED IN THE WINTER.
 THE KING'S ENVOY WAITED ALL AFTERNOON AND WAS NOT RECEIVED.
 ```
 
@@ -190,7 +190,7 @@ THE KING'S ENVOY WAITED ALL AFTERNOON AND WAS NOT RECEIVED.
 
 **The back** can be turned from the first midwinter after the deed, for all pictures alike. It shows up to three true links from `behind`, each with the reason on that fact (`Fact.because`), who knew it and when. A link somebody still hides is absent, and so is a lie you were told. The rule is in screens.md, section 9. Without it the back would be a free lie detector.
 
-**By-names** come, for each people, from the deed they retell most. It needs eight hearers and two retellings, and gives way only to a deed told half as much again. World writes the pool in `content/lines/world/`: Short Loaf, Wrote First, Goat Thief, Left by Water, Shut the Gate, Burned Oxwait, Took Nine, Came at Night. Others earn them too.
+**By-names** come, for each people, from the deed they retell most. It needs eight hearers and two retellings, and gives way only to a deed told half as much again. World writes the pool in `content/lines/world/`: Short Loaf, Wrote First, Goat Thief, Left by Water, Shut the Gate, Burned Galder, Took Nine, Came at Night. Others earn them too.
 
 ## 8. The end, as staged pictures
 
@@ -226,20 +226,20 @@ Slots are `{you} {who} {whom} {place} {thing} {n} {when} {kin}`, filled from `He
 
 **Two more families.** What comes back from an order is `done.<aim>` or `bent.<aim>`, for the facts `order.done` and `order.bent`, in the words of whoever carried it. The first time a room is heated, closed or deaf (people.md, section 10), somebody present says so: `room.<heat, closure or hearing>.<high or low>`, such as "You ask for their opinion, and nobody dares to say no. Ask them one by one."
 
-**Worked example: the twelve sacks.** You swore on bread to send Cold Kitchen forty sacks before the ice. Teske held twelve back as seed and told the doorkeeper. Twenty-eight arrived.
+**Worked example: the twelve sacks.** You swore on bread to send Brenska forty sacks before the ice. Teske held twelve back as seed and told the doorkeeper. Twenty-eight arrived.
 
 | Who | Code | Line | What the code did |
 |---|---|---|---|
-| Teske, keeps the stores | LSI-NC-T | "I kept twelve of the forty sacks here, because they are seed. If Cold Kitchen eats the seed now, nobody there has a harvest next year. I told your doorkeeper so on the ninth." | the count, the rule, and that it was reported |
-| Tibbroc, captain | SLE-DH | "The carts got through to Cold Kitchen. But there are armed men on that road, and next time they will take the grain. I am riding out tonight to drive them off." | F, and what is next |
-| Luzeme, trader | SEE-CN | "All the neighbours stood and watched when the carts came in. Cold Kitchen had told everybody that forty sacks were coming, and then there were twenty-eight. They feel shamed, and they blame you for it." | shame before others |
+| Teske, keeps the stores | LSI-NC-T | "I kept twelve of the forty sacks here, because they are seed. If Brenska eats the seed now, nobody there has a harvest next year. I told your doorkeeper so on the ninth." | the count, the rule, and that it was reported |
+| Tibbroc, captain | SLE-DH | "The carts got through to Brenska. But there are armed men on that road, and next time they will take the grain. I am riding out tonight to drive them off." | F, and what is next |
+| Luzeme, trader | SEE-CN | "All the neighbours stood and watched when the carts came in. Brenska had told everybody that forty sacks were coming, and then there were twenty-eight. They feel shamed, and they blame you for it." | shame before others |
 | Pettoc, builder | ILE-CD | "Give me what twelve sacks are worth and I build you a second cart. With two carts you can send the rest before the snow." | a possibility, then its use |
-| Ilvane, healer | EII-HN | "The children in Cold Kitchen do not get enough to eat. I counted nineteen children and eleven bowls. Could we send the missing sacks before the snow closes the road?" | R first, then the right moment |
-| Ossimer, advocate | LII-NH | "You swore to send forty sacks, and twenty-eight arrived. So you still owe Cold Kitchen twelve. As long as you have not sent them, the oath is broken." | what was sworn, and what follows |
+| Ilvane, healer | EII-HN | "The children in Brenska do not get enough to eat. I counted nineteen children and eleven bowls. Could we send the missing sacks before the snow closes the road?" | R first, then the right moment |
+| Ossimer, advocate | LII-NH | "You swore to send forty sacks, and twenty-eight arrived. So you still owe Brenska twelve. As long as you have not sent them, the oath is broken." | what was sworn, and what follows |
 | Hesk, carter | SLI-HN | "Two of the sacks got wet when we crossed the river. I am drying the grain by my fire, and it can still be eaten. Do you want to count those two as delivered?" | the grain itself, then the count |
-| Bannet, priestess | EIE-DC | "They sang when the carts came in. Then they counted the sacks, and the singing stopped. Send me to Cold Kitchen now, before they turn against you." | a crowd and its mood, and what is next |
+| Bannet, priestess | EIE-DC | "They sang when the carts came in. Then they counted the sacks, and the singing stopped. Send me to Brenska now, before they turn against you." | a crowd and its mood, and what is next |
 
-**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes THE WARDEN SENT COLD KITCHEN TWENTY-EIGHT SACKS THROUGH THE SNOW. Flat, THE WARDEN SWORE COLD KITCHEN FORTY SACKS AND SENT TWENTY-EIGHT. Sour, THE WARDEN BROKE THE OATH TO COLD KITCHEN. TWELVE SACKS NEVER CAME. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Cold Kitchen decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
+**The same event through the rest of this file.** Fourteen outsiders hear, and a vow is broken: 12 and 4 make 16, so *short measure* is sewn. Fond, the old woman writes YOU SENT BRENSKA TWENTY-EIGHT SACKS THROUGH THE SNOW. Flat, YOU SWORE BRENSKA FORTY SACKS AND SENT TWENTY-EIGHT. Sour, YOU BROKE YOUR OATH TO BRENSKA. TWELVE SACKS NEVER CAME. In the margin a ladle, which the whole kitchen knows is Teske, lies across a small sack. In the river towns you become Short Loaf, in the hills Owes Twelve. Should Brenska decide to leave, its patch is unpicked when the rider reaches you. After midwinter the corner turns, and the back reads: *You swore forty, over supper. Teske had twenty-eight, and told Hessa on the ninth. Hessa meant to tell you when you had slept.*
 
 ## 10. Because lines
 
@@ -294,7 +294,7 @@ The Sail Roofs (id `n:salt`) and Immery are settled. Walkers, Low Boats and Twic
 
 **Place names** are `PlaceName` files, at most 16 characters, each with a reason. At most one in eight may be funny. The others say what was grown, built, buried, sworn or feared there. A stranger who reads the map aloud should not smile twice.
 
-> Two Ovens, Cold Kitchen, Oxwait, Widow's Ford, Horse Burial, Oath Stone, Red Weir, Nine Graves, Burned Granary, Wolf Gate, Drowned Field, Iron Stair, Salt Pans, High Cut, Ash Landing, Broken Dam, Black Reeds, Thin Acre, Sallow Weir, Short Ford, Lower Argument, Upper Argument, Short Wall, Seven Smokes, Salt Stair, Sister's Share, Cartbreak, Turnback, Wet Shrine, Quiet Bell, Tallow End, Long Table, Nine Steps, Lost Anchor, Two Fathers, Mudgate, Empty Saddle, Sour Apple, Winter Door, Counting Stone.
+> Two Ovens, Brenska, Galder, Widow's Ford, Horse Burial, Oath Stone, Varrow, Nine Graves, Burned Granary, Wolf Gate, Drowned Field, Kestrand, Salt Pans, High Cut, Ashmouth, Broken Dam, Black Reeds, Larkacre, Fenmoor, Short Ford, Lower Argument, Upper Argument, Short Wall, Seven Smokes, Salt Stair, Sister's Share, Cartbreak, Turnback, Wet Shrine, Quiet Bell, Tallow End, Oxwait, Nine Steps, Lost Anchor, Two Fathers, Mudgate, Empty Saddle, Sour Apple, Winter Door, Counting Stone.
 
 Upper Argument lies lower than Lower Argument, because that is what the argument was about. The pair is the one joke of a map. Captions use the name a place's own people use.
 

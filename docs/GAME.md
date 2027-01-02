@@ -8,7 +8,7 @@
 
 You are the warden of a river town in an invented country, about two thousand years ago. You have just been chosen, because nobody could agree on anybody else. You take more towns, by war, marriage, bargain or fear, and you try to keep them. Eight to ten other rulers want the same land and play by the same rules. If you are very good, all 48 places on the map can be yours before you die.
 
-You never move a unit and never press a button that says *build*. **Everything you do is one sentence, spoken to one person.** "Dorrem, hold the mill road. Do not cross the river." Dorrem then does it in Dorrem's way. Whatever you left out, Dorrem fills in. So the game asks one question all the time: whom do you send, and what do you tell them?
+You never move a unit and never press a button that says *build*. **Everything you do is one sentence, spoken to one person.** "Gorvin, hold the mill road. Do not cross the river." Gorvin then does it in Gorvin's way. Whatever you left out, Gorvin fills in. So the game asks one question all the time: whom do you send, and what do you tell them?
 
 There are three things you never have enough of:
 
@@ -204,7 +204,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 
 **Set out.** Draw a strip of twelve months of 30 days: spring 1 to 3, summer 4 to 6, harvest 7 to 9, winter 10 to 12. Hay is first cut in month 4, grain in month 7. Accounts are read on day 315. Play begins at ten in the evening before day 1. The leader's sheet holds what the leader has been told, each thing with a name and a day beside it. The holder's sheet holds what is so.
 
-**What the leader has been told on the first evening:** You are the warden of **Eel Weir**, 420 houses and 2,100 people at the only crossing of a river for two days' walk. The warden commands the guard, judges, keeps the grain and the silver, and decides who crosses. Two families, Ulpet's and Harket's, own most of the land and choose the warden, and they can choose another. The old warden drowned tonight, they could not agree on one of their own, and you kept his accounts and belong to neither. One day away by road lies **Thin Acre**, two days away **Two Ovens** with its market, three days downriver **Red Weir**, behind Thin Acre **High Cut** in the hills, five days upriver **Long Table**, where Ennavar rules, who has not confirmed you. In the hall live Nessit, who has the lamp and the door, Dorrem, who has the watch and sixty paid men, and Ulpet, who has the stores. Oddoc has the boats and lives at the landing. The chest holds 180 silver and the store 1,400 sacks. Ulpet says that there are 30 sacks in every house. You have four riders.
+**What the leader has been told on the first evening:** You are the warden of **Eelford**, 420 houses and 2,100 people at the only crossing of a river for two days' walk. The warden commands the guard, judges, keeps the grain and the silver, and decides who crosses. Two families, Ulpet's and Harket's, own most of the land and choose the warden, and they can choose another. The old warden drowned tonight, they could not agree on one of their own, and you kept his accounts and belong to neither. One day away by road lies **Larkacre**, two days away **Two Ovens** with its market, three days downriver **Varrow**, behind Larkacre **High Cut** in the hills, five days upriver **Oxwait**, where Marroc rules, who has not confirmed you. In the hall live Nessit, who has the lamp and the door, Gorvin, who has the watch and sixty paid men, and Ulpet, who has the stores. Oddoc has the boats and lives at the landing. The chest holds 180 silver and the store 1,400 sacks. Ulpet says that there are 30 sacks in every house. You have four riders.
 
 **One step.**
 
@@ -215,7 +215,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 5. Everybody who saw it, and everybody else on the day they hear of it, takes it. Whoever was asked answers. Whoever was sent fills the gaps and goes.
 6. In dense days the next step is one watch. Otherwise the leader says what to wait for, and the days run.
 
-**The end of a month.** A house is five people and one hand, and eats four sacks a month. For Eel Weir:
+**The end of a month.** A house is five people and one hand, and eats four sacks a month. For Eelford:
 
 | | |
 |---|---|
@@ -223,7 +223,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 | Pay | 60 silver and 60 sacks from your chest and store for 60 guards. If it is not there, count the months. After one the captain says so, after three he may go |
 | Eating | larders lose 1,680 sacks (2,520 in month 11), one less for each hand under arms or at work elsewhere |
 | Rot | larders and store each lose 15 in 1,000 |
-| The cut, end of month 7, after everybody has eaten | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away the whole of that month, and 15 for each away the whole of month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver in month 8 if you still stand under Ennavar |
+| The cut, end of month 7, after everybody has eaten | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away the whole of that month, and 15 for each away the whole of month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver in month 8 if you still stand under Marroc |
 | Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in ten of those leaves. A second month running, one in twenty of those dies out as well, and two of the dead have names |
 
 One silver buys four sacks, when there is somebody to sell them. A third of your 420 hands are free for work, except in months 1 and 7. A gate that locks takes 30 of them for a month and 20 silver, a granary 400 and 40, a bank round the town 1,000 and none. Up to 40 hands you may send with an order. For more you call: a third of a place's hands come, half if it would do it as you would, a sixth if it comes short.
