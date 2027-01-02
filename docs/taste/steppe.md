@@ -47,9 +47,9 @@
 
 ## Words
 
-- **One foreign word: khan.** It is explained once, as king. Everything else has an English word that everybody knows: *tent* and not ger or yurt, *the great assembly* and not kurultai, *sworn brother* and not anda, *mare's milk* and not airag, *captain* and not noyan. Names of people, peoples and places are foreign enough. A new word is allowed where somebody shows you the thing and you will need the word again, at most one on a page.
-- **A name says what it is, each time it could be unclear.** "Toghrul's border is the river Tuul" and not "The Tuul is Toghrul's border". Toghrul, Tuul, Tatar, Tayang, Tangut and Toqto'a are six of the most important names, and they look the same to somebody who is new. So on one page never two names that begin alike, and where history forces it, each comes with what it is: *the Tatars, your neighbours in the east*.
-- **A real ruler is said to be real.** One line says what history knows, and one that the rest was dealt new: "Toghrul ruled the Keraits in 1190, and his son was known to be jealous. How he treats you is different in every game." People who like history will read every one of these. They open when asked for and never stand in the way.
+- **One foreign word: khan.** Seven readers in ten know it ([a study with 221,268 speakers](https://link.springer.com/10.3758/s13428-018-1077-9)), so the first page says *king*, and the first talks say it again. Everything else has an English word that everybody knows: *tent* and not ger or yurt, *the great assembly* and not kurultai, *sworn brother* and not anda, *mare's milk* and not airag, *captain* and not noyan. Names of people, peoples and places are foreign enough. A new word is allowed where somebody shows you the thing and you will need the word again, at most one on a page.
+- **A name says what it is, each time it could be unclear.** "Togrul's border is the river Tuul" and not "The Tuul is Togrul's border". Toghrul, Tuul, Tatar, Tayang, Tangut and Toqto'a look the same to somebody who is new, and Kerait, Kherlen, Khulun, Khitan, Khangai and Khingan are worse. We take the plainest spelling in use (*Togrul, Jamuka, Hulun, Hangai*). Two names on one page differ in at least two of these three: first letter, length, ending. Where history forces a pair on us, each comes with what it is: *the Tatars, your enemies in the east*. A person keeps the addition until you have met them often, because after two meetings six readers in ten have forgotten a new word ([study](https://publications.aston.ac.uk/id/eprint/39642/1/Hulme_et_al_2019_Language_Learning.pdf)).
+- **A real ruler is said to be real.** One line says what history knows, and one that the rest was dealt new: "Togrul ruled the Keraits in 1190, and his son was known to be jealous. How he treats you is different in every game." People who like history will read every one of these. They open when asked for and never stand in the way.
 - **People do not talk like the steppe.** No wolves, eagles, wind, grass or blue sky as a saying. Nobody begins with "My people say". Somebody swears by the sky when swearing an oath, and not when asking for salt. Old wise men with sayings are the costume of this setting, as the winking innkeeper was of the last.
 - **Words we do not use in our own voice:** *horde, barbarian, savage, Tartar, nomad* as a name for somebody, *tribe*. We say people, families, camp, riders, and the name. A Jin official may say *barbarian*. That tells you something about the official, and somebody in the room notices.
 - **Khan is said the way people say king.** Strangers say "Khan", people close to you use a name or nothing, and nobody says *my khan* or *great khan* before you are one.
@@ -62,6 +62,16 @@ The old rule was that nobody in this world is owned. In 1190 people were, and a 
 - Nobody is a number, a store, a price, a reward or a button that gives something. You decide about people with a name and a speaker, and they remember it.
 - Killing a beaten people is possible, and it is never a quick button, never praised by the page and never the cheap way. Afterwards the place is empty, and the page says who lived there.
 - No joke at the expense of the dead on the same page.
+
+## Details that somebody who knows the steppe looks for first
+
+- **A tent** is round and of felt, its door looks south, and on a map that is down. As one looks in, the khan sits at the back and faces us, men and weapons are on the left, women, milk and pots on the right, the fire in the middle. Nobody stands on the sill ([Rubruck, who was there in the 1250s](https://depts.washington.edu/silkroad/texts/rubruck.html)).
+- **A coat** closes with the wearer's left side on top, tied under the right arm. So seen from the front it closes towards our left. A figure may never simply be mirrored.
+- **Men** shave a part of the head, leave a tuft over the brow and loop their plaits behind the ears. The tall hat of noble wives belongs to a feast. Both are certain only for the time after 1206.
+- **Armour** is rows of small plates, laced. A coat full of round studs is four hundred years later, and [players saw it at once](https://admin-forum.paradoxplaza.com/forum/developer-diary/dev-diary-169-echoes-of-the-steppe.1735434/page-3) in another game.
+- **Guests** sit, get a bowl, and are asked afterwards what they want. A threat is calm here.
+- **No eagles and no throat singing** as a sign for the steppe. Today's famous eagle hunters in Mongolia are Kazakhs, and nobody can date the singing.
+- **Temüjin is named once, with respect,** and never mocked or killed. His name and face are not on a title, a button or a picture that sells the game. He is the father of a nation.
 
 ## The camp, if it is to be alive
 
