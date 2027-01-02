@@ -16,32 +16,36 @@ function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number 
 
 describe('twin runs', () => {
   it.each(['sends-the-best', 'attacks-the-weakest', 'every-free-act', 'monkey'])('find no difference where %s does the same, or says the same in other words', async (id) => {
-    // Five acts are looked at, and forty-five days after each. Somebody who acts every day shows as much with three, and in half the time.
-    const isBusy = id === 'every-free-act' || id === 'monkey', most = isBusy ? 3 : 5, r = await reign(id, isBusy ? 40 : 120), found: string[] = [];
+    // A daily player shows as much with three acts as others with five, and in half the time. Whoever is taken prisoner early shows little, so there are more worlds than one.
+    const isBusy = id === 'every-free-act' || id === 'monkey', most = isBusy ? 3 : 5, found: string[] = [];
     let looked = 0;
-    walk(r, (s, act, rest, nth) => {
-      // Going on with an interrupted act in other words is another act.
-      if (act.verb === 'wait' || looked === most || nth % 3 !== 0 || r.acts.slice(Math.max(0, nth - 9), nth).some((x) => same(x, act))) return;
-      looked++;
-      for (const now of [act, { ...act, words: 'Other words' }]) found.push(...apart(k, s, act, now, rest, isBusy ? 25 : 45).seen);
-    });
-    expect(looked).toBeGreaterThan(2);
+    for (const seed of [5, 6, 7, 8]) {
+      if (looked === most) break;
+      const r = campaign(k, { world: world(seed), who: await playerCalled(id), days: isBusy ? 40 : 120 });
+      walk(r, (s, act, rest, nth) => {
+        // Going on with an interrupted act in other words is another act.
+        if (act.verb === 'wait' || looked === most || nth % 3 !== 0 || r.acts.slice(Math.max(0, nth - 9), nth).some((x) => same(x, act))) return;
+        looked++;
+        for (const now of [act, { ...act, words: 'Other words' }]) found.push(...apart(k, s, act, now, rest, isBusy ? 25 : 45).seen);
+      });
+    }
+    expect(looked).toBe(most);
     expect(found).toEqual([]);
-  }, 30_000);
+  }, 60_000);
 
   it('see that a march was called off, also in what neither act has named', async () => {
     const r = await reign('attacks-the-weakest', 200), marches: number[] = [];
     walk(r, (s, act, rest) => { if (act.verb === 'go' && act.say?.aim === 'take') marches.push(apart(k, s, act, null, rest, 60).seen.length); });
     expect(marches.length).toBeGreaterThan(0);
     expect(Math.max(...marches)).toBeGreaterThan(3);
-  }, 30_000);
+  }, 60_000);
 
   it('are the same every time, and each names one act that was really played', async () => {
     const r = await reign('sends-the-best', 360), once = twins(k, r, 9, diceOf(1)), again = twins(k, r, 9, diceOf(1));
     expect(once.length).toBeGreaterThan(5);
     expect(again).toEqual(once);
     for (const x of once) { expect(x.was).toEqual(r.acts[x.nth]); expect(x.seen).toEqual(expect.arrayContaining(x.further)); expect(x.was).not.toEqual(x.now); }
-  }, 30_000);
+  }, 60_000);
 
   it('take a thing for the same although it has another number: an act that is none makes no difference, also for those who ask about what they have heard', async () => {
     const r = await reign('attentive', 300), found: string[] = [];
