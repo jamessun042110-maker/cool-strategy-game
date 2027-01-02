@@ -3,13 +3,12 @@
  *   node packages/voice/lab/lines.ts check draft.txt ...                       what a script can find
  *   node packages/voice/lab/lines.ts add content/lines/<file>.json draft.txt ... check, then put them into the game, sorted by key
  *   node packages/voice/lab/lines.ts show content/lines/<file>.json             back into plain text
- *   node packages/voice/lab/lines.ts count content/lines/<file>.json ...        how far the people lie apart, in hundredths of their lines
  * A line that is already there with the same key and words is replaced.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { VoiceLine } from '@holds/contracts';
-import { check, spread, together } from './rules.ts';
+import { check, together } from './rules.ts';
 
 export function parse(text: string): VoiceLine[] {
   return text.split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => {
@@ -22,7 +21,6 @@ const read = (file: string): VoiceLine[] => (file.endsWith('.json') ? (JSON.pars
 
 const [verb, ...files] = process.argv.slice(2);
 if (verb === 'show') for (const l of read(files[0] as string)) console.log([l.key, l.text, ...(Object.keys(l.when).length > 0 ? [Object.entries(l.when).map((c) => c.join('=')).join(' ')] : [])].join(' | '));
-if (verb === 'count') for (const by of ['type', 'letter'] as const) console.log(spread(files.flatMap(read), by).join('\n'));
 if (verb === 'check' || verb === 'add') {
   const lines = (verb === 'add' ? files.slice(1) : files).flatMap(read), found = [...lines.flatMap(check), ...together(lines)];
   for (const f of found) console.log(`${f.result.toUpperCase()}  ${f.says}${f.line ? `\n      ${f.line.key} | ${f.line.text}` : ''}`);

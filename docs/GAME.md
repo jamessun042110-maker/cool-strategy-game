@@ -1,12 +1,16 @@
 # What Holds: the game
 
+> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+
 *The living design, kept by Direction. It says what the player meets, in the order in which they meet it, and together with [HOLDER.md](HOLDER.md) it is complete enough to play the first year with pencil and paper (section 11). [PLAN.md](../PLAN.md) says who builds it, and the files in [plan/](plan/) hold the full rules and numbers. A decision that changes the game is written here first.*
 
 ## 1. The game in one page
 
+> *"It's a game about being a leader whose orders never arrive quite the way you gave them. You have to get to know your people, and live with what they do in your name."* (a stranger, after one picture)
+
 You are the warden of a river town in an invented country, about two thousand years ago. You have just been chosen, because nobody could agree on anybody else. You take more towns, by war, marriage, bargain or fear, and you try to keep them. Eight to ten other rulers want the same land and play by the same rules. If you are very good, all 48 places on the map can be yours before you die.
 
-You never move a unit and never press a button that says *build*. **Everything you do is one sentence, spoken to one person.** "Dorrem, hold the mill road. Do not cross the river." Dorrem then does it in Dorrem's way. Whatever you left out, Dorrem fills in. So the game asks one question all the time: whom do you send, and what do you tell them?
+You never move a unit and never press a button that says *build*. **Everything you do is one sentence, spoken to one person.** "Gorvin, hold the mill road. Do not cross the river." Gorvin then does it in Gorvin's way. Whatever you left out, Gorvin fills in. So the game asks one question all the time: whom do you send, and what do you tell them?
 
 There are three things you never have enough of:
 
@@ -54,13 +58,13 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 
 > *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are. **Tell me** when it changes. It is for the winter bread.
 
-You put it together from parts that you pick, and it reads as one sentence in your own mouth. The parts are: who, what, where, by when, with what, one *do not*, one *if*, when you want to hear, and what it is for. You must fill the first two. Each other part may stay open, and an open part is information: they will fill it by who they are, and you will find out who that is.
+You put it together from parts that you pick, and it reads as one sentence in your own mouth. The parts are: who, what, where, by when, with what, one *do not*, one *if*, when you want to hear, and what it is for. You must fill the first two. Whatever else you do not say is left to them, and it stands below your sentence under their name: *left to Kolmet: which way he goes*. They fill it by who they are, and you will find out who that is.
 
 - A line in passing is free. With a *do not*, an *if* or a reason it is a proper briefing, and that takes a watch.
 - A bare order, with no word on what it is for, is taken as a push. Some people like that.
 - A limit that somebody did not need is heard as distrust.
 - What they borrow, promise or take to get it done, they do in your name.
-- It comes back with the gaps filled in their hand: what they did, and why. A gap they say nothing about stays a gap, and you can ask.
+- It comes back with the gaps filled in their hand: what they did, and why. If they keep something back you see that too, and you can ask.
 
 The other things you can do are sentences too: see, ask, tell, offer, promise, swear, threaten, refuse, appoint, dismiss, seat, judge, share out, say what a thing means, call the men, yield. You may say what is not true.
 
@@ -159,7 +163,7 @@ You keep a small paid guard and *call* the rest, saying aloud what it is for and
 
 Before a battle you may use up to four watches: walk the ground, sit with a captain, question a prisoner, sleep among the men. Then every part of the line gets a captain and one sentence.
 
-The day has five to ten **breaths** of half an hour. You stand in one place, see about a third of the field and hear one rider. Each breath you do one thing: stand, ride, send a rider, loose the reserve, call out, break off. Then everybody moves at once. Lines do not die, they lose **nerve**, because the fight is even, because they are outweighed, because neighbours ran, or because *your standard went away and nobody had told them why*. When a captain's part is close to breaking, the captain stops following your sentence and becomes themselves: D charges, C strikes somebody else from the side, N holds, H steps back with everybody alive.
+The day has five to ten **breaths** of half an hour. You stand in one place, see about a third of the field and hear one rider. Each breath you do one thing: stand, ride, send a rider, send in the reserve, call out, break off. Then everybody moves at once. Lines do not die, they lose **nerve**, because the fight is even, because they are outweighed, because neighbours ran, or because *your standard went away and nobody had told them why*. When a captain's part is close to breaking, the captain stops following your sentence and becomes themselves: D charges, C strikes somebody else from the side, N holds, H steps back with everybody alive.
 
 In the hour after there are six places to be and time for three: the pursuit, the baggage, the enemy leader who will yield only to you, your wounded, the open gate, the captain claiming the credit. What you allow at the gate is what the next four towns will have heard.
 
@@ -193,7 +197,8 @@ Nobody announces a stage. There are many ways to rise, and each ends by succeedi
 - **No loss that nobody could have seen coming.** The sign was on your screen, and you can find it again afterwards.
 - **No written story.** If you can find the branch, we have failed.
 - **No reward for cruelty,** though you can be cruel. Nobody is owned, bought or sold. No people, sex or family has a type.
-- **No tutorial, no hints, no clock that runs while you think.**
+- **No tutorial, no hints, no clock that runs while you think.** What a page shows, it explains: who this is, what they want, what happens if you do nothing.
+- **No riddles.** You may be wrong about whether something is true. You are never in doubt about what was said ([PLAIN.md](PLAIN.md)).
 
 ## 11. The first year with pencil and paper
 
@@ -201,7 +206,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 
 **Set out.** Draw a strip of twelve months of 30 days: spring 1 to 3, summer 4 to 6, harvest 7 to 9, winter 10 to 12. Hay is first cut in month 4, grain in month 7. Accounts are read on day 315. Play begins at ten in the evening before day 1. The leader's sheet holds what the leader has been told, each thing with a name and a day beside it. The holder's sheet holds what is so.
 
-**What the leader has been told on the first evening:** You are the warden of **Eel Weir**, 420 houses at a crossing on a river, because the two families could not agree. One day away by road lies **Thin Acre**, two days away **Two Ovens** with its market, three days downriver **Red Weir**, behind Thin Acre **High Cut** in the hills, five days upriver **Long Table**, where Ennavar rules, who has not confirmed you. In the hall live Nessit, who has the lamp and the door, Dorrem, who has the watch and sixty paid men, and Ulpet, who has the stores. Oddoc has the boats and lives at the landing. The chest holds 180 silver and the store 1,400 sacks. Ulpet says that there are 30 sacks in every house. You have four riders.
+**What the leader has been told on the first evening:** You are the warden of **Eelford**, 420 houses and 2,100 people at the only crossing of a river for two days' walk. The warden commands the guard, judges, keeps the grain and the silver, and decides who crosses. Two families, Ulpet's and Harket's, own most of the land and choose the warden, and they can choose another. The old warden drowned tonight, they could not agree on one of their own, and you kept his accounts and belong to neither. One day away by road lies **Larkacre**, two days away **Two Ovens** with its market, three days downriver **Varrow**, behind Larkacre **High Cut** in the hills, five days upriver **Oxwait**, where Marroc rules, who has not confirmed you. In the hall live Nessit, who has the lamp and the door, Gorvin, who has the watch and sixty paid men, and Ulpet, who has the stores. Oddoc has the boats and lives at the landing. The chest holds 180 silver and the store 1,400 sacks. Ulpet says that there are 30 sacks in every house. You have four riders.
 
 **One step.**
 
@@ -212,7 +217,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 5. Everybody who saw it, and everybody else on the day they hear of it, takes it. Whoever was asked answers. Whoever was sent fills the gaps and goes.
 6. In dense days the next step is one watch. Otherwise the leader says what to wait for, and the days run.
 
-**The end of a month.** A house is five people and one hand, and eats four sacks a month. For Eel Weir:
+**The end of a month.** A house is five people and one hand, and eats four sacks a month. For Eelford:
 
 | | |
 |---|---|
@@ -220,7 +225,7 @@ Two people, two sheets, two dice, an afternoon. One **leads**. The other **holds
 | Pay | 60 silver and 60 sacks from your chest and store for 60 guards. If it is not there, count the months. After one the captain says so, after three he may go |
 | Eating | larders lose 1,680 sacks (2,520 in month 11), one less for each hand under arms or at work elsewhere |
 | Rot | larders and store each lose 15 in 1,000 |
-| The cut, end of month 7, after everybody has eaten | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away the whole of that month, and 15 for each away the whole of month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver in month 8 if you still stand under Ennavar |
+| The cut, end of month 7, after everybody has eaten | 27,720 sacks in an ordinary year, 22,200 in a poor one, 35,800 in a rich one. Less 40 for each hand away the whole of that month, and 15 for each away the whole of month 1. A tenth goes to the store, the rest to the larders. Half of that tenth goes upriver in month 8 if you still stand under Marroc |
 | Short | what the larders lack, only you can give from the store. If one house in ten still goes short, one in ten of those leaves. A second month running, one in twenty of those dies out as well, and two of the dead have names |
 
 One silver buys four sacks, when there is somebody to sell them. A third of your 420 hands are free for work, except in months 1 and 7. A gate that locks takes 30 of them for a month and 20 silver, a granary 400 and 40, a bank round the town 1,000 and none. Up to 40 hands you may send with an order. For more you call: a third of a place's hands come, half if it would do it as you would, a sixth if it comes short.

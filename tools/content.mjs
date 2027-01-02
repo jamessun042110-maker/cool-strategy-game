@@ -28,13 +28,18 @@ const KINDS = {
   'content/world/ways': 'ways',
   'content/world/realms': 'realms',
   'content/world/figures': 'figures',
+  // What a camp of herders lives on, what it is made of, and what people can learn to make.
+  'content/city/herds': 'herds',
+  'content/city/quarters': 'quarters',
+  'content/city/crafts': 'crafts',
+  'content/city/know-how': 'knowHow',
   tuning: 'knobs',
   // Not part of the rules. Cloth and Faces import these.
   'content/motifs': 'motifs',
   'content/heads': 'heads',
 };
 /** They turn the dealt country into the real one. */
-const REAL = ['sheets', 'lands', 'edges', 'marks', 'ways', 'realms', 'figures'];
+const REAL = ['sheets', 'lands', 'edges', 'marks', 'ways', 'realms', 'figures', 'herds', 'quarters', 'crafts', 'knowHow'];
 const DRAWN = { motifs: 'Motif[]', heads: 'Json[]' };
 
 const folders = Object.keys(KINDS).sort((a, b) => b.length - a.length);
