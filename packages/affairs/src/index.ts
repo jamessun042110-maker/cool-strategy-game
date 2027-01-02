@@ -10,6 +10,8 @@ import { dealNight, nightComes, nightHears } from './night.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
 import { due, fact, type Out, out, seatOfLeader } from './out.ts';
 import { shape } from './shape.ts';
+import { KIND } from './night/keep.ts';
+import { takes } from './night/shot.ts';
 import { begun, carrier, check, isBusyNews, isCarriedOut, isStep, plan, present, result, set, showSign, take } from './step.ts';
 import { loosen, stone } from './stones.ts';
 import { dates, fall } from './strip.ts';
@@ -23,7 +25,7 @@ const done = (c: C, o: Out): Outcome<'affairs'> => ({ mine: c.mine, ...o });
 function morning(c: C, o: Out): void {
   const { now } = c.s.slices.time, today = day(now);
   due(o, now + DAY, 'affair.day', null);
-  for (const a of Object.values(c.mine.open)) check(a, c, o);
+  for (const a of Object.values(c.mine.open)) if (a.kind !== KIND) check(a, c, o);
   for (const me of (Object.keys(c.s.slices.mind.cards) as PersonId[]).sort()) if (theirDay(me, today, c)) birth(me, c, o);
   if (today % 30 === 0) loosen(c, o);
   rhythm(c, o);
@@ -92,6 +94,7 @@ function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
 
 function heard(f: Fact, c: C, o: Out): void {
   const leader = boss(c);
+  if (takes(f, c, o)) return;
   breath(f, c, o);
   nightHears(f, c, o);
   if (f.kind === 'sign') { if (f.data.line.startsWith('sign.held.')) for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }

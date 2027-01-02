@@ -10,11 +10,14 @@ import { act, ageOf, alive, base, byId, type C, DAY, grown, headed, near, WATCH,
 import { enter } from './meeting.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { put, putGoal, type Roles } from './roles.ts';
+import { KIND, nightOf } from './night/keep.ts';
+import { shotForms } from './night/show.ts';
+import { busyThere, dealShot, hour } from './night/shot.ts';
 
 export const OPENS = 22 * 60, TWO = DAY + 2 * 60, DAWN = DAY + 6 * 60;
 const NIGHT = 'night.';
 export const isNight = (x: { kind: string } | { say?: string } | undefined): boolean => !!x && (('kind' in x ? x.kind : x.say) ?? '').startsWith(NIGHT);
-const mine = (c: C): Affair[] => Object.values(c.mine.open).filter(isNight);
+const mine = (c: C): Affair[] => Object.values(c.mine.open).filter((a) => isNight(a) && a.kind !== KIND);
 const rowOf = (a: Affair, c: C): FirstNight => c.content.firstNight.find((n) => NIGHT + n.id === a.kind) as FirstNight;
 /** Whether the lamp-bearer has said what is waiting. */
 const toldAll = (c: C): boolean => c.mine.demands.some(isNight);
@@ -88,6 +91,8 @@ export function legal(all: readonly FirstNight[], last: readonly string[]): Firs
 }
 /** Hands back where people are who are not at home that night. */
 export function dealNight(setup: Setup, c: C, o: Out): Partial<Record<PersonId, PlaceId>> {
+  // The country that exists has a night of its own.
+  if (c.content.sheets?.some((x) => x.begins)) return dealShot(setup, c, o) ?? {};
   const seat = seatOfLeader(c), left = legal(c.content.firstNight, setup.lastNight), here: Partial<Record<PersonId, PlaceId>> = {}, lamp = keeper(c);
   while (left.length > 0) {
     const [d] = left.splice(c.dice.int(0, left.length - 1, 'night', String(left.length)), 1) as [FirstNight[]];
@@ -118,7 +123,8 @@ export function frame(c: C): { how: string; by: string } {
 }
 
 /** Those who are somewhere in the town that night, and not in the hall. */
-export const elsewhere = (c: C): Set<PersonId> => new Set(c.s.slices.time.now >= DAWN ? [] : mine(c).filter((a) => c.mine.demands.some((d) => d.from === a.id && isOpen(d))).flatMap((a) => people(a, c)));
+export const elsewhere = (c: C): Set<PersonId> => { const n = nightOf(c); return n ? new Set(busyThere(n)) : hidden(c); };
+const hidden = (c: C): Set<PersonId> => new Set(c.s.slices.time.now >= DAWN ? [] : mine(c).filter((a) => c.mine.demands.some((d) => d.from === a.id && isOpen(d))).flatMap((a) => people(a, c)));
 
 // ------------------------------------------------------------------ 22:00
 
@@ -249,6 +255,7 @@ const held = (who: PersonId, a: Affair): boolean => who === a.roles?.['p:$caught
 function free(c: C, o: Out): void { for (const a of mine(c)) for (const x of people(a, c)) homeward(x, c, o); }
 
 export function nightComes(what: string, given: Json, c: C, o: Out): void {
+  if (what.startsWith(KIND)) { hour(what, c, o); return; }
   switch (what) {
     case 'night.opens': knocks((given as { again?: boolean } | null)?.again === true, c, o); break;
     case 'night.tells': if (!toldAll(c)) { if (c.mine.meeting) { c.mine.meeting = null; } tellAll(c, o, true); } break;
@@ -264,6 +271,7 @@ export function nightComes(what: string, given: Json, c: C, o: Out): void {
 type Make = (f: Pick<Form, 'verb' | 'at' | 'venue'> & Partial<Form>) => Form;
 export function nightForms(c: C, form: Make): Form[] {
   const { now } = c.s.slices.time, m = c.mine.meeting, me = boss(c), seat = seatOfLeader(c), list: Form[] = [];
+  if (nightOf(c)) return shotForms(c, form);
   if (now >= 5 * DAY || mine(c).length === 0) return list;
   if (knocking(c)) return [form({ verb: 'see', at: seat, venue: 'table', to: [m!.who[0]!] })];
   if (naming(c)) return [form({ verb: 'name', at: seat, venue: 'table', to: [m!.who[0]!], about: [me] })];
