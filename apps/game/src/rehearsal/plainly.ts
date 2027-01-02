@@ -21,7 +21,7 @@ function whoIs(n: Night): string | null {
     case 'caught': return "The ferrymen caught him tonight with the old warden's cloak. You have never seen him before.";
     case 'gate': case 'gate-close': return 'He is the captain of your guard. He has eleven men on duty tonight.';
     case 'report': return 'Your doorkeeper. You sent her out at ten.';
-    case 'late': return { [ulpet.id]: "She is the head of one of the two big families, and she keeps the town's grain.", [harket.id]: 'He is the head of the other big family. His people live by the river.' }[withHim(n)] ?? 'He takes people over the river at night. He has sold rope to Drusk for ten years.';
+    case 'late': return { [ulpet.id]: "She and Harket are the heads of the two big families. She keeps the town's grain.", [harket.id]: 'He and Ulpet are the heads of the two big families. They made you warden last night.' }[withHim(n)] ?? 'He takes people over the river at night. He has sold rope to Drusk for ten years.';
     case 'dawn': return 'He leads the horse herders on the other side of the river. You have never met him.';
     case 'asked': return 'They are the heads of the two big families. They made you warden last night.';
     case 'afternoon': return `He is the captain of your guard. ${n.went === 'gate' ? 'You were with him at the gate last night.' : 'You did not go to the gate last night.'}`;
@@ -35,7 +35,7 @@ function stands(n: Night, v: View): string[] {
   const can = (verb: Form['verb']) => v.can.some((f) => f.verb === verb);
   switch (n.step) {
     case 'map':
-      if (!n.nessit) return ['Three things cannot wait until morning. You can go to one of them yourself, and that takes until two. You can send Nessit to another.'];
+      if (!n.nessit) return ['Three things cannot wait until morning. You can go to one of them yourself, and that takes until two. You can send Nessit, your doorkeeper, to another.'];
       return [`Nessit is ${n.nessit.to === GATE ? 'at the gate' : n.nessit.to === CELLAR ? 'in the cellar' : 'down at the river'} and comes back at two. Until then you can go to one of the other two yourself.`];
     case 'cellar':
       if (n.verdict) return ['You have decided what happens to the prisoner. There is nothing more to do here.'];
@@ -64,7 +64,7 @@ function stands(n: Night, v: View): string[] {
       if (who !== ulpet.id) return ['He knows why the riders are here. You can ask him. Drusk comes at dawn.'];
       return can('refuse') ? ['She offers you thirty people for the morning, and she wants something for it. Without her you have only Nessit beside you when Drusk comes.'] : ['Drusk comes at dawn.'];
     }
-    case 'dawn': return [`He has 40 riders in your yard. You have ${BESIDE[n.people ?? 'nobody'][0]}, because your guards have to stay at the gate.`, 'The way up from the river goes through a field where your grain is growing.', 'If you do nothing, all his animals are across by noon.'];
+    case 'dawn': return [`He has 40 riders, and they are waiting at the river. You have ${BESIDE[n.people ?? 'nobody'][0]}, because your guards have to stay at the gate.`, 'The way up from the river goes through a field where your grain is growing.', 'If you do nothing, all his animals are across by noon.'];
     case 'asked': return can('promise') ? ['Both families are standing here. By tonight the whole town knows your answer, and people will measure you by it.'] : ['Your first night as warden is over. Now you can sleep.'];
     case 'afternoon': return ["You slept until after midday. All of Drusk's animals are across the river.", 'Nothing has to be decided now. When you are done here, end the talk and let time pass.'];
     case 'hearing': return n.verdict ? ['Everybody has heard what you decided.'] : [n.boat === 'aloud' ? 'Oddoc has said that his boat was leaking, and that he knew it.' : n.boat === 'kept' ? 'Oddoc has said nothing about the leaking boat. You and he are the only ones who know of it.' : 'You promised that the prisoner is heard today. Both of them have spoken.', 'Now you decide, and the whole town is listening.'];
@@ -74,7 +74,7 @@ function stands(n: Night, v: View): string[] {
   }
 }
 /** Who stands beside you at dawn, as it is said of them, and as it is held against his forty. */
-const BESIDE = { ulpet: ["thirty of Ulpet's people", 'thirty people'], harket: ["ten of Harket's men", 'ten men'], nobody: ['only Nessit', 'only Nessit'] } as const;
+const BESIDE = { ulpet: ["thirty of Ulpet's people with you", 'thirty people with you'], harket: ["ten of Harket's men with you", 'ten men with you'], nobody: ['only Nessit with you', 'one person with you'] } as const;
 
 type Answers = NonNullable<Plain['answers']>;
 /** One answer, if there is a form for it. */
@@ -88,14 +88,14 @@ const goal = (v: View, verb: Form['verb'], side: 'give' | 'want' | 'claim', is: 
 
 function couldSay(n: Night, v: View): Answers {
   const drusk: PersonId = 'p:drusk', alone = (to: PersonId, text: string, why: string) => answer(v, 'see', to, {}, text, why);
-  const hearing = (to: PersonId, text = 'Give him a hearing on the 4th, in front of the whole town') => answer(v, 'offer', to, { give: [heard] }, text, 'he stays alive until then');
+  const hearing = (to: PersonId, text = 'Give him a hearing before the whole town, in three days') => answer(v, 'offer', to, { give: [heard] }, text, 'he stays alive until the 4th');
   switch (n.step) {
     case 'cellar': {
       if (n.verdict) return [];
       // Before his men he has said no to a hearing already.
       const no = n.lines.some((l) => l.key === 'answer.refuses.settle'), aside = alone(oddoc.id, 'Talk to Oddoc alone', 'his men will not hear what he says');
       return [
-        ...(no ? aside : hearing(oddoc.id)), ...answer(v, 'judge', null, { want: [hangs] }, 'Hang him tonight', 'he dies without a hearing'), ...answer(v, 'judge', null, { want: [pays] }, 'Make him pay 30 pieces of silver', 'then he goes free, but he looks poor'),
+        ...(no ? aside : hearing(oddoc.id)), ...answer(v, 'judge', null, { want: [hangs] }, 'Hang him tonight', 'he dies without a hearing'), ...answer(v, 'judge', null, { want: [pays] }, 'Make him pay 30 pieces of silver', 'he has no money, so he has to work for the ferrymen until it is paid'),
         ...answer(v, 'judge', null, { want: [sentAway] }, 'Send him away over the river tonight', 'he may never come back'), ...answer(v, 'judge', null, { want: [] }, 'Let him go', 'the ferrymen still believe that he did it'),
         ...(no ? [] : aside), ...alone(caught.id, 'Talk to the prisoner alone', 'the ferrymen wait outside'),
       ];
@@ -106,14 +106,14 @@ function couldSay(n: Night, v: View): Answers {
         ...answer(v, 'promise', oddoc.id, { give: goal(v, 'promise', 'give', (g) => g.that === 'learns' && !g.not) }, 'Yes, the whole town has to hear it', "everybody learns that it was Oddoc's boat", 'f:drowned'),
         ...answer(v, 'promise', oddoc.id, { give: goal(v, 'promise', 'give', (g) => g.that === 'learns' && !!g.not) }, 'No, this stays between us', 'his men go on believing that it was the prisoner', 'f:drowned')];
       return [...hearing(oddoc.id), ...(n.boat ? [] : answer(v, 'ask', oddoc.id, {}, 'Ask him how the old warden drowned', 'his men cannot hear it', 'f:drowned'))];
-    case 'caught': return [...answer(v, 'promise', caught.id, { give: [heard] }, 'Promise him a hearing on the 4th', 'until then nobody may hurt him'), ...answer(v, 'refuse', caught.id, {}, 'Say that there will be no hearing', 'the ferrymen still want him dead'), ...(n.asked.some((k) => k.startsWith(`${caught.id} table f:drowned`)) ? [] : answer(v, 'ask', caught.id, {}, 'Ask him what happened at the river', 'the ferrymen cannot hear it', 'f:drowned'))];
+    case 'caught': return [...answer(v, 'promise', caught.id, { give: [heard] }, 'Promise him a hearing in three days', 'until the 4th nobody may hurt him'), ...answer(v, 'refuse', caught.id, {}, 'Say that there will be no hearing', 'the ferrymen still want him dead'), ...(n.asked.some((k) => k.startsWith(`${caught.id} table f:drowned`)) ? [] : answer(v, 'ask', caught.id, {}, 'Ask him what happened at the river', 'the ferrymen cannot hear it', 'f:drowned'))];
     case 'gate': case 'gate-close': return [
       ...answer(v, 'order', 'p:dorrem', { aim: 'open' }, 'Open the gate', 'sixty people need a warm place and food', GATE), ...answer(v, 'order', 'p:dorrem', { aim: 'hold' }, 'Keep it shut', 'they stay out in the frost until morning', GATE),
       ...alone('p:dorrem', 'Talk to Gorvin alone', 'his men will not hear what he says')];
     case 'report': return [...answer(v, 'promise', nessit.id, {}, 'Yes, I will pay Ulpet back', 'about four sacks of grain, out of your store'), ...answer(v, 'refuse', nessit.id, {}, 'No, I did not promise that', 'Nessit has to tell Ulpet tonight')];
     case 'late': { const give = v.can.find((x) => x.verb === 'promise')?.goals?.give?.slice(0, 1) ?? []; return [...answer(v, 'promise', ulpet.id, { give }, give[0]?.that === 'returns' ? 'Yes, I will pay back your beans' : 'Yes, you get a sack of grain', 'thirty of her people stand beside you at dawn'), ...answer(v, 'refuse', ulpet.id, {}, 'No', 'her people stay at home')]; }
     case 'dawn': {
-      const all = goal(v, 'offer', 'give', (g) => g.that === 'gets'), ten = goal(v, 'offer', 'give', (g) => g.that === 'moves'), silver = goal(v, 'offer', 'want', (g) => g.that === 'pays'), stop = goal(v, 'threaten', 'want', () => true), lose = goal(v, 'threaten', 'give', () => true), against = `he has 40 riders here, and you have ${BESIDE[n.people ?? 'nobody'][1]}`;
+      const all = goal(v, 'offer', 'give', (g) => g.that === 'gets'), ten = goal(v, 'offer', 'give', (g) => g.that === 'moves'), silver = goal(v, 'offer', 'want', (g) => g.that === 'pays'), stop = goal(v, 'threaten', 'want', () => true), lose = goal(v, 'threaten', 'give', () => true), against = `he has 40 riders, and you have ${BESIDE[n.people ?? 'nobody'][1]}`;
       return [
         ...answer(v, 'yield', drusk, { give: all }, 'Yes, cross now', 'the animals trample part of your grain'), ...answer(v, 'offer', drusk, { give: ten }, 'Cross, but only ten at a time', 'the grain is safe, and Drusk has to agree'),
         ...answer(v, 'offer', drusk, { give: all, want: silver }, 'Cross, and pay 12 pieces of silver for the grass', 'Drusk has to agree'), ...answer(v, 'refuse', drusk, {}, 'No, stay on your side', against), ...answer(v, 'threaten', drusk, { give: lose, want: stop }, 'If you cross, we will fight you', 'he may take you at your word'),
@@ -125,7 +125,7 @@ function couldSay(n: Night, v: View): Answers {
         'n:river': ['Nothing is decided here without asking you', 'you promise it in front of both families'], 'w:you': ['Eelford will rule all the towns on this river', 'you promise it, and your neighbours will hear of it'], 'p:you': ['I will stay your warden, whatever happens', 'you promise it in front of both families'],
       };
       const give = v.can.find((x) => x.verb === 'promise')?.goals?.give ?? [], claim = goal(v, 'tell', 'claim', () => true)[0];
-      return [...Object.keys(why).flatMap((k) => { const g = give.find((x) => x.who === k); return g ? answer(v, 'promise', null, { give: [g] }, ...why[k]!) : []; }), ...(claim ? answer(v, 'tell', null, { claims: claim }, 'I will tell you when I know it myself', 'you promise nothing') : [])];
+      return [...Object.keys(why).flatMap((k) => { const g = give.find((x) => x.who === k); return g ? answer(v, 'promise', null, { give: [g] }, ...why[k]!) : []; }), ...(claim ? answer(v, 'tell', null, { claims: claim }, 'I will tell you when I know it myself', 'they tell everybody that you gave no answer') : [])];
     }
     case 'hearing': return n.verdict ? [] : [
       ...answer(v, 'judge', null, { want: [] }, 'He is free', 'he can go home'), ...answer(v, 'judge', null, { want: [pays] }, 'He pays 30 pieces of silver', 'he works for the ferrymen until it is paid'),

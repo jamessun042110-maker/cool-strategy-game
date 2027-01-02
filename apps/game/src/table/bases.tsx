@@ -6,6 +6,7 @@ import { findForm, toAct } from '../game/draft.ts';
 import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
+import { plain } from '../plainly.ts';
 import { face, fullName, nameOf, onDay, pose, present, source } from '../say.ts';
 import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Replies, Said, doIt, stockWords } from './bits.tsx';
@@ -15,7 +16,7 @@ import { Board, NightDoor } from './Drawn.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
-import { Behind, Counts, Lines, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
+import { Behind, Counts, Lines, Stands, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
 export function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
@@ -29,8 +30,8 @@ export function Whole({ heading, middle, children }: { heading: boolean; middle:
 }
 /** News lies on birch at the right, where a leaf would lie, and never on the cloth. */
 export function MapBase({ leaf }: { leaf: ReactNode }) {
-  const news = useView().meanwhile.length > 0 && !leaf;
-  return <Whole heading middle={<MapRegion news={news} />}>{leaf ?? <Meanwhile />}</Whole>;
+  const v = useView(), news = v.meanwhile.length > 0 && !leaf, { plainly } = plain(v);
+  return <Whole heading middle={<MapRegion news={news} />}>{!leaf && plainly && (plainly.means || plainly.came) && <div className="today"><Stands v={v} /></div>}{leaf ?? <Meanwhile />}</Whole>;
 }
 
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */

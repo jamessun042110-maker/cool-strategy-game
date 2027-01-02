@@ -103,7 +103,7 @@ export function price(v: View, minutes: Minute, how: { explained: boolean; visit
   // In a quiet week a visit is the one evening of that week, and it belongs to the person you named first.
   if (minutes === WEEK) return how.visit ? `Takes your one free evening this week${how.whose ? `, for ${how.whose}` : ''}. ${how.company ? `${cap(how.company)}. ` : ''}Then seven days pass.` : `${how.explained ? 'You explain it in full. ' : ''}It is done at once, and then seven days pass.`;
   const takes = `takes ${span(v.now, minutes)}`;
-  if (how.visit) return `${cap(takes)}, however short the talk.`;
+  if (how.visit) return `${cap(takes)}, even if the talk is short.`;
   return how.explained ? `You explain it in full. ${cap(takes)}.` : `${cap(takes)}.`;
 }
 /** Beside a part that would make a proper briefing of it. */
@@ -315,10 +315,10 @@ export const MAP = {
 export const MATTER = {
   until: (until: string) => `It can wait ${until}.`, noDate: 'Nobody has said how long it can wait.',
   nearest: (who: string) => `${cap(who)} is nearest to it.`,
-  goes: 'you go there yourself', send: 'Send somebody', sendWho: (who: string) => `Send ${who}`, sends: (they: 'he' | 'she') => `${they} goes for you, and you stay here`, leave: 'Do nothing',
+  goes: 'you go there yourself', send: 'Send somebody', sendWho: (who: string) => `Send ${who}`, sends: (they: 'he' | 'she') => `you tell ${they === 'he' ? 'him' : 'her'} next what to do there, and you stay here`, leave: 'Do nothing',
   leaves: (who: string) => `${who} deals with it, without an order from you`,
   left: (who: string) => `You have given no order. ${cap(who)} is nearest and deals with it.`, leftNobody: 'You have given no order.',
-  then: 'If you do nothing:', what: 'What do you do?', meet: (who: string) => `there you meet ${who}`, stay: 'you stay here', takeUp: 'Do something after all', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
+  then: 'If you do nothing:', what: 'What do you do?', meet: (who: string, takes: string) => (takes ? `there you meet ${who}, and it ${takes}` : `there you meet ${who}`), stay: 'you stay here', takeUp: 'Do something after all', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
 };
 export const TALK = {
   you: 'You',

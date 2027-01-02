@@ -5,10 +5,12 @@
 .crowd { position: relative; } .theirs .crowd { position: absolute; left: 0; right: 0; bottom: 0; } .crowd span { display: block; } .crowd > span { position: absolute; transform-origin: 50% 100%; }
 /* Whoever stands further back goes on below their picture, behind the next row. */
 .theirs .crowd > span::after { content: ''; position: absolute; top: calc(100% - 2px); left: 6%; right: 6%; height: 60%; background: var(--soot); }
-.hearing { display: flex; flex-direction: column; min-height: 0; padding-top: 1.4rem; } .close-room .hearing > .talk { flex: 0 1 auto; margin: auto 0; max-width: 38rem; } .close-room .hearing > .leaf { flex: 0 1 auto; align-self: stretch; width: 100%; max-width: 46rem; margin: auto 0; }
+.hearing { display: flex; flex-direction: column; min-height: 0; padding-top: 1.4rem; } .close-room .hearing > .talk { flex: 0 1 auto; margin: auto 0; max-width: 46rem; } .close-room .hearing > .leaf { flex: 0 1 auto; align-self: stretch; width: 100%; max-width: 46rem; margin: auto 0; }
 .counts { margin-top: 0.5rem; color: var(--bone-quiet); } .counts p { font-size: 1.0625rem; line-height: 1.35; }
 .yours { flex: none; display: flex; align-items: end; gap: 0.8rem; } .yours figure { flex: none; } .yours figcaption { text-align: center; font-size: 1rem; line-height: 1.2; } .yours .behind { flex: 1; min-width: 0; }
 .yours figure { display: flex; flex-direction: column-reverse; }
+/* Whoever else is here stands at the right, above the candle, and never in the way of the words. */
+.yard .yours:not(:has(.behind)) { position: absolute; right: 0.6rem; top: 1.4rem; flex-direction: column; } .yard .hearing .talk { padding-right: 0.5rem; }
 .yard .letter.lying { align-self: center; } .yard.with-letter { grid-template-columns: auto minmax(0, 24rem) minmax(0, 1fr) !important; }
 
 /* Whoever comes to the cloth afterwards stands small beside the place they came for. */
@@ -40,11 +42,11 @@
 .near { position: relative; display: flex; flex-direction: column; align-items: center; } .beside { display: flex; margin-top: 0.6rem; justify-content: center; gap: 0.5rem; }
 .room .talk { max-width: 38rem; max-height: 100%; display: flex; flex-direction: column; min-height: 0; padding-right: var(--lamp); }
 .close-room .talk { padding-right: 0; margin-right: var(--lamp); }
-.room .talk h1 { font-size: 2rem; } .room .talk h1.many { font-size: 1.375rem; } .near > b { font-size: 1.125rem; margin-top: 0.2rem; } .room .talk .sub { font: italic 400 1.125rem/1.3 var(--said); }
-.room .talk .lines { flex: 0 1 auto; min-height: 5.6rem; overflow: auto; margin: 0.9rem 0; }
+.room .talk h1 { font-size: 2rem; } .room .talk h1.many { font-size: 1.375rem; } .near > b { font-size: 1.125rem; margin-top: 0.2rem; } .room .talk .sub { font: 400 1.125rem/1.3 var(--plain); }
+.room .talk .lines { flex: 0 50 auto; min-height: 5.6rem; overflow: auto; margin: 0.8rem 0 0.9rem; }
 .room .talk .lines .said p { font: 400 1.5rem/1.36 var(--said); } .room .talk .lines > div:not(.newest) .said p { font-size: 1.1875rem; } .room .talk .why { font-size: 1.0625rem; }
 .room .talk .because .said p { font-size: 1.1875rem; }
-.room .talk .can { flex: none; } .room .verbs.two { column-gap: 1.6rem; }
+.room .talk .can { flex: 0 1 auto; min-height: 7rem; overflow: auto; overscroll-behavior: contain; } .room .verbs.two { column-gap: 1.6rem; }
 .room.road { background: var(--ground-ox-red); } .room.road.ground-woad { background: var(--ground-woad); } .room.road.ground-alder { background: var(--ground-alder); } .room.road.ground-plum { background: var(--ground-plum); }
 .room .leaf { grid-area: auto; align-self: center; justify-self: start; width: calc(100% - var(--lamp)); height: auto; max-height: 100%; } .room .leaf.wide { min-height: min(100%, 27rem); }
 
@@ -97,4 +99,8 @@
 .can > h2 { font: 600 1.0625rem/1.2 var(--said); color: var(--quiet); margin-bottom: 0.1rem; }
 .ways { margin-top: 0.5rem; column-gap: 1.4rem; } .way { display: inline-flex; align-items: baseline; } .way .verb { width: auto; border-bottom: 1px solid var(--line); padding: 0.1rem 0.1rem 0.15rem; } .way small { margin-left: 0.5rem; }
 /* How things stand, beside a thread. */
-.stands { flex: none; margin: 0 0 0.9rem; padding: 0.05rem 0 0.1rem 0.85rem; border-left: 3px solid var(--saffron); } .stands p { font-size: 1.125rem; line-height: 1.34; } .stands .came { font-weight: 700; }
+.stands { flex: none; margin: 0 0 0.9rem; padding: 0.05rem 0 0.1rem 0.85rem; border-left: 3px solid var(--saffron); } .stands p { font-size: 1.125rem; line-height: 1.34; max-width: none; } .stands .came { font-weight: 700; }
+/* Above the table, beside whoever sits there: what the page itself has to say about today. */
+.today { position: absolute; left: 21rem; right: 12rem; top: 0; height: calc(var(--table) + 0.5rem); display: flex; align-items: center; } .today .stands { margin: 0; max-width: 46rem; }
+/* In a low window a leaf that needs more room than the cloth has goes on over the edge of the table. */
+@media (max-height: 899px) { .page.whole > .leaf:not(.says) { grid-row: table-start / hem-end; height: auto; max-height: calc(100% - 0.5rem); min-height: 0; } .leaf .rows .row { padding: 0.22rem 0.15rem 0.28rem; } }

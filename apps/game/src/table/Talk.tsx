@@ -1,5 +1,5 @@
 /** A talk: who stands there, what was said, and what you can do. The same panel on birch in the hall and on bare oak alone. */
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
 import { isBare } from '../game/draft.ts';
 import { face, fullName, nameOf, names, onDay, postOf, present, source, typeset } from '../say.ts';
@@ -24,9 +24,16 @@ export const letterIn = (v: View): Line[] => (v.woken && v.scene.kind === 'meeti
 /** What was said here, the newest last. Of several new lines the first stands at the top. */
 export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Line[]; alone: PersonId | null; beside?: (l: Line) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const b = box.current, first = b?.children[lines.reduce((n, l, i) => (heard.has(l) ? i + 1 : n), 0)] as HTMLElement | undefined;
-    if (b) b.scrollTop = first ? first.offsetTop - b.offsetTop : b.scrollHeight;
+    // The last thing that was said is never cut, however low the window is.
+    if (b) b.style.minHeight = `${Math.min((b.lastElementChild as HTMLElement | null)?.offsetHeight ?? 0, 260)}px`;
+    if (!b) return undefined;
+    // Older words that have no room as a whole are out of sight as a whole, and never half a line of them.
+    b.style.maxHeight = '';
+    const over = b.scrollHeight - b.clientHeight, whole = [...b.children].map((c) => (c as HTMLElement).offsetTop - b.offsetTop).find((y) => y >= over - 2);
+    if (over > 2 && whole !== undefined) b.style.maxHeight = `${b.scrollHeight - whole}px`;
+    b.scrollTop = first ? first.offsetTop - b.offsetTop : b.scrollHeight;
     const t = setTimeout(() => { for (const l of lines) heard.add(l); }, 400);
     return () => clearTimeout(t);
   }, [lines]);
@@ -80,12 +87,13 @@ export function TalkVerbs({ v, who, line, heading = true }: { v: View; who: read
       {kept && open === null && <ul className="rows"><li><button type="button" className="row" disabled={doing} onClick={() => doIt(v, kept.form, { to: [line!.who!], about: line!.fact! })}>{HANDS.ask(kept.what)}</button></li></ul>}
       {open === null && <Rows v={v} answers={answers} />}
       {open === 'ask' && <><h2>{TALK.first(whom0)}</h2><Rows v={v} answers={questions} /></>}
-      {open !== 'ask' && questions.length > 0 && <ul className="rows"><li><button type="button" className="row" onClick={() => setOpen('ask')}>{settled ? TALK.first(whom0) : SHORT.ask(whom0)}</button></li></ul>}
+      {open !== 'ask' && questions.length > 0 && !settled && <ul className="rows"><li><button type="button" className="row" onClick={() => setOpen('ask')}>{SHORT.ask(whom0)}</button></li></ul>}
       {all && open !== 'ask' && other.length > 0 && <Examples v={v} forms={other} known={known} to={who} />}
       {all && open !== 'ask' && them.map((p) => <div key={p}><h3>{cap(nameOf(v, p))}</h3><Examples v={v} forms={rest.filter((f) => f.to.length === 1 && f.to[0] === p)} known={{ to: [p] }} to={[p]} /></div>)}
       {all && open !== 'ask' && others.length > 0 && <><h3>{TALK.alsoHere}</h3><Examples v={v} forms={others} /></>}
-      {settled && open === null && other.length + them.length + others.length > 0 && <ul className="rows"><li><button type="button" className="row" onClick={() => setOpen('else')}>{COMPANY.more}</button></li></ul>}
       <div className="deeds ways">
+        {settled && open === null && questions.length > 0 && <span className="way"><button type="button" className="verb" onClick={() => setOpen('ask')}>{TALK.first(whom0)}</button></span>}
+        {settled && open === null && other.length + them.length + others.length > 0 && <span className="way"><button type="button" className="verb" onClick={() => setOpen('else')}>{COMPANY.more}</button></span>}
         {open !== null && <button type="button" className="word" onClick={() => setOpen(null)}>{settled ? TALK.answers : TALK.back}</button>}
         {open === null && <Ways v={v} forms={out} known={known} to={who} />}
       </div>

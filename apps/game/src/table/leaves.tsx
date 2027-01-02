@@ -102,7 +102,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
         <>
           <h3>{MATTER.what}</h3>
           <ul className="rows">
-            {first.map((f) => { const beside = [f.verb === 'see' && f.at.includes('/') && f.to.length > 0 ? MATTER.meet(names(v, f.to, 'or')) : '', small(priceOf(v, f))].filter(Boolean).join(', '); return <Chosen key={keyOf(f)} name={labelOf(v, f)} beside={beside} on={() => doIt(v, f, { about: m.about })} />; })}
+            {first.map((f) => { const takes = small(priceOf(v, f)), beside = f.verb === 'see' && f.at.includes('/') && f.to.length > 0 ? MATTER.meet(names(v, f.to, 'or'), takes) : takes; return <Chosen key={keyOf(f)} name={labelOf(v, f)} beside={beside} on={() => doIt(v, f, { about: m.about })} />; })}
             {sent.length <= 2 && sent.map((s) => <Chosen key={s.who} name={MATTER.sendWho(nameOf(v, s.who))} beside={MATTER.sends(face(v, s.who)?.they ?? 'he')} on={() => openFor(s.form, s.who, s.about)} />)}
             {sent.length > 2 && <Chosen name={MATTER.send} beside={MATTER.stay} on={() => openLeaf({ kind: 'send', matter: m.about })} />}
             <Chosen name={MATTER.leave} beside={near ? MATTER.leaves(near) : undefined} on={() => fold(m.about, true)} />
