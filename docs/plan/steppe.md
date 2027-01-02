@@ -62,6 +62,8 @@ Distance is said in days, because that is what a khan needs to know, and the kil
 
 **Winters differ,** and people can tell early what is coming. Mild, usual, hard (about one in four), killing (about one in twelve to seventeen). The worst is ice: a thaw, then frost, and no animal gets to the grass. It strikes valleys and not whole countries, so after a bad winter one people is poor and the next is not, and both know it.
 
+**The reign begins at the end of ten dry years,** and that too is real. So the herds are thin in spring, families are on the move and looking for a khan, and an enemy's poor herder steals horses. Everything that happens in the first night comes from it, and somebody in the camp says so.
+
 The fifteen years from 1211 on were the warmest and wettest in a thousand years, as the rings of old trees show. Grass was never better. In the game good years fall where they fall, and nobody knows it beforehand.
 
 ## 4. Every neighbour is a different problem
@@ -123,7 +125,11 @@ Every ruler can also simply outlive you, lose a battle against somebody else, or
 
 ## 6. The page about the real history
 
-Opened from *Your people*, from every real ruler and from the book, and never needed for playing. For each: two or three sentences on what is known, one on what nobody knows, one on what the game made up. It is written by World from the sources. Where the game stands on purpose beside the history, it says so: you take the place of Temüjin, he and his companions do not appear, workshops stand in one place some years early, and nothing that happened after 1190 happens because it happened.
+Opened from *Your people*, from every real ruler and from the book, and never needed for playing. For each: two or three sentences on what is known, one on what nobody knows, one on what the game made up. It is written by World from the sources. Where the game stands on purpose beside the history, it says so: you take the place of Temüjin, he and his companions do not appear, workshops stand in one place some years early, and nothing that people did after 1190 happens because it happened.
+
+**The sky and the earth keep their real dates,** because no khan can change them: the drought in the north of China in 1190 and 1191, the Yellow River that breaks its banks in September 1194, the sun that goes dark on 12 April 1195. They are felt here as dear grain, people who flee, a border that nobody pays for, and shamans who have to explain a dark noon. What rulers and peoples do about it is open.
+
+**What is counted low on purpose.** Nobody counted the steppe in 1190. Most estimates give the Keraits, the Naimans and the Tatars half as many riders again as this page does. We stay at the lower edge, so that a player can still feel what fifty riders are worth, and the page says so.
 
 ## 7. What is tested
 
