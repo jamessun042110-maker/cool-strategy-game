@@ -12,7 +12,8 @@ const as = <T>(d: Json): T => d as unknown as T;
 const json = (x: object): Json => x as unknown as Json;
 type State = 'kept' | 'broken' | 'released';
 /** `by` is whoever left, or did not hand over what was promised. */
-const ends = (c: C, vow: VowId, state: State, cause: FactId[], by: PersonId | null = null): Due => ({ at: c.s.slices.time.now, to: 'court', what: 'vow.ends', data: { vow, state, cause, by } });
+/** Court closes this vow in the same minute. */
+export const ends = (c: C, vow: VowId, state: State, cause: FactId[], by: PersonId | null = null): Due => ({ at: c.s.slices.time.now, to: 'court', what: 'vow.ends', data: { vow, state, cause, by } });
 
 // ------------------------------------------------------------------ on the calendar
 
