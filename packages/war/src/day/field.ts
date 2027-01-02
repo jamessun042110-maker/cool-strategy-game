@@ -40,7 +40,7 @@ export function meets(m: Meets, c: C): Out {
   // Nobody stands in two fields on one morning. Whoever has one before them already meets the other a day later, if they are still there.
   const later = DAY * others.filter((x) => x.how !== 'raid' && x.sides.some((w) => m.sides.some((v) => friendsOf(w, c).includes(v)))).length;
   // Whoever walks beside the leader arrives in the same minute, and after them.
-  return { ...nothing(c), dues: [due('field.eve', later === 0 ? now : dawn + later - DAY / 2, m as unknown as Json), due('field.dawn', dawn + later, m as unknown as Json)] };
+  return { ...nothing(c), dues: [due('field.eve', later === 0 ? now : dawn + later - Math.floor(DAY / 2), m as unknown as Json), due('field.dawn', dawn + later, m as unknown as Json)] };
 }
 /** Two hosts lie at one place, and there is time until the morning. */
 export function evening(m: Meets, c: C): Out {
