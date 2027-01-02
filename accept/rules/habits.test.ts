@@ -11,7 +11,12 @@ const reign = async (who: string | Player, days: number, seed = 2, each: (m: Mom
   return acts.map((act, i) => ({ act, day: Math.floor(at[i]! / 1440) }));
 };
 const many = (all: { act: Act }[], fits: (a: Act) => boolean): number => all.filter((x) => fits(x.act)).length;
-const view = (): View => { const s = k.begin(2, world(2).setup); return k.view(s, leaderOf(s)); };
+/** The first moment at which nobody sits with the leader, so that they can also ride. */
+const view = (): View => {
+  let s = k.begin(2, world(2).setup), v = k.view(s, leaderOf(s));
+  for (let n = 0; n < 40 && !v.can.some((f) => f.verb === 'go'); n++) { s = k.play(s, { by: v.me.id, verb: 'wait', to: [], venue: 'hall', at: v.can.find((f) => f.verb === 'wait')!.at, before: [], about: null, say: null, give: [], want: [], until: null }).state; v = k.view(s, leaderOf(s)); }
+  return v;
+};
 
 describe('a lent habit', () => {
   it('leaves the other one half of the turns, even if it always has something to do', async () => {
