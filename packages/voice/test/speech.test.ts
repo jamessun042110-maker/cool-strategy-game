@@ -26,14 +26,14 @@ describe('what the leader says', () => {
       said('judge', ['p:ulpet'], { about: CAUGHT, give: [goal('pays', CAUGHT, 's:silver', { n: 30 }), goal('is-away', CAUGHT, 'l:eel-weir')] }),
       said('judge', [CAUGHT], { about: CAUGHT, give: [goal('pays', CAUGHT, 's:silver', { n: 30 })] }),
     ]).toEqual([
-      'Drusk, you get the far bank, and I get two of your riders by the 9th.',
-      'Drusk, you get the far bank and forty sacks.',
-      'Oddoc, the man they caught is asked how the old warden drowned, and he stays alive.',
-      'Harket, nobody at Eel Weir goes hungry. You have my word.',
-      'Ulpet, Harket, the river people have a say in the yard. You have my word.',
-      'Drusk, you stay away, or you lose the far bank.',
-      'Ulpet, this is my word on the man they caught: he pays thirty weights of silver and is gone from Eel Weir.',
-      'This is my word on you: you pay thirty weights of silver.',
+      'Drusk, you get the other side of the river by the 9th. In return, I get two of your riders.',
+      'Drusk, I offer you this: you get the other side of the river and forty sacks.',
+      'Oddoc, the prisoner gets a hearing about how the old warden drowned. In return, he stays alive.',
+      'Harket, I promise: nobody in Eelford goes hungry.',
+      'Ulpet, Harket, I promise: the river people are asked before anything is decided.',
+      "Drusk, I warn you: you don't come over to us. Otherwise, you lose the other side of the river.",
+      'Ulpet, I find the prisoner guilty. He will pay thirty pieces of silver and will leave Eelford and never come back.',
+      'I find you guilty. You will pay thirty pieces of silver.',
     ]);
   });
   it('gives an order as a whole, and without its object as well', () => {
@@ -43,8 +43,8 @@ describe('what the leader says', () => {
       said('refuse', ['p:drusk']), said('refuse', ['p:drusk'], { about: 'l:eel-weir/gate' }), said('see', ['p:ulpet', 'p:harket'], { about: 'f:drowned' }),
     ]).toEqual([
       "Nessit, find out how the old warden drowned by the 9th. And don't promise anything. Tell me when it is done.",
-      'Nessit, find out what you can.', 'Drusk, will you open the gate by the 9th?', 'Dorrem, tell me how the old warden drowned.',
-      'Drusk, no.', 'Drusk, no. Not the gate.', "I'm going to see Ulpet and Harket about how the old warden drowned.",
+      'Nessit, find out what you can.', 'Drusk, will you open the gate by the 9th?', 'Gorvin, tell me how the old warden drowned.',
+      'No, Drusk.', 'No, Drusk. That is my answer about the gate.', "I'm going to see Ulpet and Harket about how the old warden drowned.",
     ]);
   });
   it('reads along while something is missing', () => {
@@ -52,7 +52,8 @@ describe('what the leader says', () => {
       said('offer', ['p:drusk'], {}, ['give', 'want', 'by']), said('offer', ['p:drusk'], { want: [riders] }), said('order', ['p:nessit'], { say: does('find-out') }, ['aim', 'about', 'at', 'why']),
       said('threaten', [], {}, ['to', 'want', 'give']),
     ]).toEqual([
-      'Drusk, <what you get>, and <what I get for it> <by when>.', 'Drusk, I get two of your riders.', 'Nessit, find out <what> <where>. <What it is for.>', '<Who>, <what I want>, or <what happens otherwise>.',
+      'Drusk, <what you get> <by when>. In return, <what I get for it>.', 'Drusk, this is what I want from you: I get two of your riders.', 'Nessit, find out <what> <where>. <Why I want it.>',
+      '<Who>, I warn you: <what I want>. Otherwise, <what happens otherwise>.',
     ]);
     expect(speech(night, act('offer', ['p:drusk'], { give: [bank] }), ['want']).map((x) => x.piece)).toEqual(['to', null, 'give', null, 'want', null]);
   });

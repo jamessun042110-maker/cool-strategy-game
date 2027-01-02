@@ -18,9 +18,9 @@ export function speech(v: View, a: Act, gaps?: readonly Piece[]): Spoken[] {
   out.splice(end < 0 ? out.length : end + 1, 0, { piece: null, text: ' ', open: false }, { ...at, text: SAY.sleep(at.text.trim()) });
   return out;
 }
-/** In these the matter is known to everybody who listens, and only what is given and wanted is said. */
+/** In these the matter is known to everybody who listens, and only what is given and wanted is said. What somebody wants to be warden for has words of its own. */
 const KNOWN = new Set<Act['verb']>(['offer', 'promise', 'swear', 'threaten', 'share', 'yield']);
-const plain = (a: Act): Act => (KNOWN.has(a.verb) ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : a);
+const plain = (a: Act): Act => (KNOWN.has(a.verb) && a.about !== 'f:what-for' ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : a);
 
 /** One value and no way to leave it out: it is part of the sentence and nothing to press. */
 export const isFixed = (f: Form, p: Piece): boolean =>

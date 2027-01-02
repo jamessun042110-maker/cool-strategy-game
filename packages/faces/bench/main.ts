@@ -2,6 +2,7 @@
 import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
 import { glance, openFace, portrait, someone } from '../src/index.ts';
+import { gestures, hands } from '../src/gestures.ts';
 import { chance } from '../src/sew.ts';
 
 const ask = new URLSearchParams(location.search), page = ask.get('page') ?? 'folk', from = Number(ask.get('from') ?? 0), size = Number(ask.get('size') ?? 170);
@@ -62,6 +63,8 @@ if (page === 'skins') {
   sheet(want.flatMap((k) => Array.from({ length: 14 }, (_, i) => { let seed = i; while (someone(face(seed, { age, they })).skin !== k) seed += 14; return { face: face(seed, { age, they }) }; }).filter((_, i) => !ask.has('only') || ask.get('only')!.split(',').includes(`${i + 1}`))), ask.has('only') ? 6 : 14, ask.has('only') ? 230 : 128);
 }
 if (page === 'ages') sheet([0, 1, 2].flatMap((k) => [8, 14, 22, 35, 47, 60, 78].map((age) => ({ face: face(from + k, { age }) }))), 7);
+// One thing on every head: `page=wear&what=mourning thread`.
+if (page === 'wear') sheet(Array.from({ length: 14 }, (_, i) => ({ face: face(from + i, { wears: [{ what: ask.get('what') ?? 'cloak', from: 'p:you' }], they: ask.get('they') === 'he' ? 'he' : 'she' }), venue: ask.has('road') ? 'road' as const : 'hall' as const })), 7);
 if (page === 'wears') sheet(['cloak', 'keys', 'mourning thread', 'tally cord', 'shrine key', 'horse bridle', 'scale coat', 'scar', 'lamp', 'lamp'].map((what, i) => ({ face: face(from + i, { wears: [{ what, from: 'p:you' }] }) })), 5);
 // Everything one can have on one's head, seen from the front and from the side: felt on the road, cloths in the hall.
 if (page === 'covers') sheet([0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [null, i % 2 ? 0.17 : 0.5].map((look) => ({ face: face(from + i * 5, { they: i % 3 ? 'she' : 'he', people: i < 4 ? 'n:river' : PEOPLES[i % 6]!, wears: i < 4 ? [] : [{ what: 'headcloth', from: null }], bearing: { ...rest, ...(look && { pose: 'looking-at', at: 'p:x' }) } }), look, venue: i < 4 ? 'road' as const : 'hall' as const }))), 8);
@@ -71,7 +74,12 @@ if (page === 'close') sheet([0, 1, 2].map((i) => ({ face: face(from + i * Number
 if (page === 'hands') {
   // Every gesture there is: the seed is tried until it deals the one we want.
   const fns = (ask.get('fn') ?? 'F,S,E,R,I,T,P,L').split(',');
-  sheet(fns.flatMap((f) => [0, 1, 2, 3].map((n) => ({ face: face(from + n * 5 + fns.indexOf(f), { bearing: { ...rest, hands: `gesture.${f}`, at: null } }), note: `${f}${n}` }))), Number(ask.get('cols') ?? 8));
+  sheet(fns.flatMap((f) => gestures(f).map((way, n) => {
+    const bearing: Bearing = { ...rest, hands: `gesture.${f}`, at: null };
+    let seed = from + n * 5 + fns.indexOf(f);
+    for (let i = 0; i < 400 && hands({ ...bearing, pose: 'leaning-in' }, seed).things !== way.things; i++) seed += 14;
+    return { face: face(seed, { bearing: { ...bearing, pose: 'leaning-in' } }), note: `${f}${n}` };
+  })), Number(ask.get('cols') ?? 8));
 }
 // Three look at a fourth, the others at the player.
 if (page === 'table') {

@@ -36,7 +36,9 @@ function towards(look: number | null, eager: number): Toward {
 }
 
 export function posture(b: Bearing, room: Room, seed: number, shows = false): Posture {
-  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, /** Somebody who is not in the room is somewhere to the side, or the eyes would rest on the player. */ look = b.pose === 'looking-at' && b.at !== null && room.look === null ? side * 0.5 : room.look, eye = towards(look, b.pose === 'looking-at' ? 1 : 0.85);
+  // Somebody who is not in the row is on the left, because the door is on the right. The eyes must not rest on the player.
+  if (b.pose === 'looking-at' && b.at !== null && room.look === null) room = { ...room, look: -0.5 };
+  const side = seed % 2 === 0 ? 1 : -1, w = 1 + (seed % 5) * 0.06, eye = towards(room.look, b.pose === 'looking-at' ? 1 : 0.85);
   const p: Posture = { yaw: eye.yaw, pitch: eye.pitch, roll: eye.roll, body: eye.body, tilt: 0, size: eye.size, down: eye.down, across: eye.across, hang: 0, mood: structuredClone(calm), hands: hands(b, seed, shows) }, m = p.mood;
   m.gaze[0] = eye.gaze;
   // Eyes alone would steal a glance. Whoever looks for a word turns the head after it.

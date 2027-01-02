@@ -52,12 +52,12 @@ export const view = {
   ],
   strip: [
     { at: onDate(1, 12, 9, 6), label: line('p:oddoc', 'The ice holds a cart from the ninth.', 'strip.ice'), sure: 'guessed' },
-    { at: onDate(2, 1, 1, 6), label: line('p:ilvane', 'They sow at Cold Kitchen as soon as the ground gives.', 'strip.sowing'), sure: 'told' },
+    { at: onDate(2, 1, 1, 6), label: line('p:ilvane', 'They sow at Brenska as soon as the ground gives.', 'strip.sowing'), sure: 'told' },
   ],
   matters: [
     {
       about: 'f:sacks', at: 'l:cold-kitchen',
-      line: line('p:ilvane', 'Cold Kitchen had twenty-eight sacks of the forty.', 'matter.short-measure', { fact: 'f:sacks' }), due: null, nearest: 'p:hesk',
+      line: line('p:ilvane', 'Brenska had twenty-eight sacks of the forty.', 'matter.short-measure', { fact: 'f:sacks' }), due: null, nearest: 'p:hesk',
     },
   ],
   places: [
@@ -81,7 +81,7 @@ export const view = {
         },
       },
       state: told('p:ilvane', 'open'),
-      text: 'Cold Kitchen has forty sacks from you before the ice.',
+      text: 'Brenska has forty sacks from you before the ice.',
     },
   ],
   names: {
