@@ -1,10 +1,51 @@
 # Words
 
-*Taste keeps this page. It is for Voice, World, Chronicle, Tempo and Screens, and for whoever judges a line. How to write one stands in Voice's [RULES.md](../../packages/voice/RULES.md) and in [look-sound-words.md](../plan/look-sound-words.md), sections 9 and 10. This page says how to hear whether it is good. What exists in this world stands in [things.md](things.md), and where the numbers come from in [notes/lines-taste.md](notes/lines-taste.md).*
+*Taste keeps this page. It is for Voice, World, Chronicle, Tempo and Screens, and for whoever judges a line. How to write one stands in Voice's [RULES.md](../../packages/voice/RULES.md) and in [look-sound-words.md](../plan/look-sound-words.md), sections 9 and 10. What exists in this world stands in [things.md](things.md), and where the numbers come from in [notes/lines-taste.md](notes/lines-taste.md).*
 
-## The one danger
+*On 2 January 2027 the owner played release 0.1.4 and wrote that the wording "feels unintuitive almost everywhere", and that they had "no clue what the characters are saying 95%" of the time. This page had asked for it: it praised people who answer another matter and skip the thing you need. Everything Taste passed for its wording before that day has to pass again.*
 
-Every rule we have (short, concrete, dry, no feelings named) describes **the game's manner.** Followed by everybody, it makes three hundred people with one voice: a tired, clever person who has just looked up from their work. Machine prose does the same thing in other clothes. So the question for a line is never "is it good?" alone. It is: **who else could have said it?** If the answer is "anybody at the table", it goes, however good it is.
+## First: it is understood
+
+**At one reading, by somebody who is tired and has never seen the game.** This comes before voice, wit, period and truth to life. A line that has to be worked out is wrong, however good it is.
+
+- **The fact comes whole, and it comes first.** What happened, or what I want from you, stands in the first sentence, with its noun in it. Who somebody is shows in **how** they say it, and never in what they leave out.
+- **They, it, that, there and this** only after the word they stand for, on the same page. "They're coming over now" is nothing. "My riders are coming over the river now" is something.
+- **Words everybody uses.** Workers, not hands. Retreat, not break off. Round 4 of 10, not before the fourth breath. A word of this world (warden, the Long Table) is explained where it first stands, in half a sentence: "the Long Table, the seven who rule from Marroc".
+- **Nobody is mysterious about business.** People lie, flatter, grumble, threaten and have bad reasons, but one always knows what they are talking about. A lie is a plain sentence that is not true.
+- **Feelings may be said.** "I'm scared", "I don't trust him" and "I'm angry with you" are things people say. What is hidden from the player is hidden because the speaker hides it, and then the game's own line says that something does not fit.
+
+### What a page with a choice always says
+
+| Where | What | Example |
+|---|---|---|
+| Under the name | who this is to you, in one line | "Leads forty riders. Their camp is across the river." |
+| In quotation marks | what they say, whole, in at most four sentences | "We have no grass left on our side of the river, and our horses are starving. We're bringing them over to your side this morning. I came first, so that you hear it from me." |
+| Beside the thread | the game: what it means, and **what happens if you do nothing,** as far as you know | "He is not asking you. He has 40 people here, and you have 30. If you do nothing, they are all across by noon." |
+| The choices | four to six **answers,** not verbs, and beside each what it costs or risks, as far as you know | "Let them cross for 12 silver *(he may not agree)*", "Say no *(they may come anyway)*" |
+| Last | everything else the rules allow | "Say something else" |
+
+What one has to know to follow the speech stands **above** it, and what is at stake stands **below** it, next to the choices. Pressing an answer puts the whole sentence there, ready to be said or changed, so no list of answers is ever fixed. The game's line says nothing that the leader cannot know. Where it is somebody's guess, it says whose: "Nessit thinks they will hang him tonight."
+
+### Say it back
+
+The only test that counts. Somebody new sees the page once, for as long as it takes to read it aloud. Then it is taken away, and they say: **who is this, what happened, what do they want from me, what happens if I do nothing, and what does each answer do?** *I think, probably, maybe* and *some kind of* count as wrong, also when the guess is right. Five of six people have to be right about everything. Readers who are machines are more patient than people, so nothing may be let through on their word that one of them had to work out.
+
+### Before and after
+
+| It said | It says |
+|---|---|
+| "The grass is finished on that side. They're coming over now, and I came first to say so." | "We have no grass left on our side of the river, and our horses are starving. We're bringing them over to your side this morning. I came first, so that you hear it from me." |
+| "He had the warden's cloak. In his hand. What more do you want?" | "We pulled the old warden out of the river tonight. He was dead, and this man was holding his cloak. We say that he killed him, and we want him hanged." |
+| "Sixty of them. I haven't opened and I haven't shut." | "There are sixty people outside the gate, all strangers, and it's freezing. I won't let them in unless you order it." |
+| Behind Drusk of Tave stand 40 people. Behind you stands Nessit. | He has 40 people here. You have only Nessit. |
+| He is heard before everybody. | Trial of the man in the cellar |
+| Half the night goes here. | This talk takes half the night. |
+
+## Then: it is somebody
+
+*Everything from here on is about **how** a thing is said, once it is said.*
+
+Our old rules (short, concrete, dry, no feelings named) describe **the game's manner.** Followed by everybody, it makes three hundred people with one voice: a tired, clever person who has just looked up from their work. Machine prose does the same thing in other clothes. So the second question for a line, after "is it understood?", is: **who else could have said it?** If the answer is "anybody at the table", it can be better.
 
 **Shape makes a voice, and wit does not.** People are told apart by how long they talk, how they start, what they put first, how sure they are, whose words they use and how they stop. We counted real talk beside our own first 24 model lines:
 
@@ -17,48 +58,48 @@ Every rule we have (short, concrete, dry, no feelings named) describes **the gam
 
 ## Twenty-six settings
 
-**Before the first line of a person, set six of them, and keep them through every situation.** Any two of the seven at a table may share two at most. The cheapest to hear in a single line are 1, 2, 5, 10, 14, 21 and 26. The easiest cheat is the subject: if only the trader ever mentions silver, covering the names proves nothing.
+**Before the first line of a person, set six of them, and keep them through every situation.** Any two of the seven at a table may share two at most. None of them is an excuse for a missing fact. The cheapest to hear in a single line are 1, 2, 5, 10, 14, 21 and 26. The easiest cheat is the subject: if only the trader ever mentions silver, covering the names proves nothing.
 
 | | Setting | From one end to the other | A line at one end |
 |---|---|---|---|
 | 1 | Length | four words or forty | "Six. Two lame." |
 | 2 | Opening | straight in, or a run-up | "Well no, the ferry's running, it's the rope I'd want you to look at." |
-| 3 | First fact | result, place, cost, or their own innocence | "I wasn't at the gate. What's been taken?" |
+| 3 | First fact | result, place, cost, or their own innocence | "I wasn't at the gate when they took the grain. Ask Dorrem." |
 | 4 | Where the request sits | first, buried, or on the way out | "The roof's on, and the girl's walking, and Orl sends you an eel. That's all. Oh, and we've had no salt since the ninth." |
 | 5 | Certainty | flat, or fenced | "Forty, or I'd call it forty, I never got round the back of them." |
 | 6 | Kind of exactness | the beam, or a known thing | "Up to the hub on the big cart." |
 | 7 | Repetition | never, or the same words again | "Put it on the beam. I'm not calling you anything, put it on the beam." |
 | 8 | Self-correction | none, or every noun | "My uncle's ox, no, he'd sold it by then, it was Drusk's." |
-| 9 | Digression | none, or by the scenic road | "It's in the yard behind the woman who does the cheese, she had twins, and anyway the axle's gone." |
+| 9 | Digression | none, or a second thing **after** the first is said | "The cart's axle is broken, so your grain isn't coming today. It broke outside the cheese woman's, she had twins, did you hear?" |
 | 10 | Whose words | their own claim, or everybody's talk | "He says, what iron? I says, the iron you're sitting on." |
-| 11 | I, we, nobody | who did it | "The gate was left open." (Nobody left it.) |
+| 11 | I, we, nobody | who did it | "The gate was left open all night." (And nobody says by whom. The game's line asks.) |
 | 12 | Address | post, kin, name, or nothing | "Cousin. Where is my half, dear cousin?" |
 | 13 | Questions | none, real ones, or sham ones | "Who had the key? And before him?" |
-| 14 | How they answer | yes, an echo, or another matter | "Did I count them? I counted the carts." |
-| 15 | What they skip | nothing, or the thing you need | "Iron's in, salt's in. Sit down, you'll want to eat." |
-| 16 | Evidence | saw it, was told it, everybody knows | "I had it from Orl, and Orl's never had a good word for him, so" |
+| 14 | How they answer | yes or no first, or the reason first | "I counted the carts and not the sacks. So no, I can't tell you how many." |
+| 15 | Bad news | said at once, or after the good | "The iron came, and the salt came. The grain didn't, and I don't know why." |
+| 16 | Evidence | saw it, was told it, everybody knows | "Orl told me that he stole it, and Orl has never had a good word for him." |
 | 17 | Time | the ninth, or by work and births | "I was carrying my second, so before the bridge." |
 | 18 | Joining | *and*, *because*, or *if* | "If the rope holds, two days, and if it doesn't, four." |
-| 19 | Praise and blame | said outright, or by what is lacking | "He's not lost anybody yet, no." |
+| 19 | Praise and blame | said outright, or by what is lacking | "He's a good captain. He hasn't lost anybody yet." |
 | 20 | Oaths | none, or all the time | "By the fire I was born at, I never touched that seal." |
 | 21 | Cost of asking | bare order, or wrapped | "If you were passing the smithy anyway, only if you were, there's a ploughshare of mine there." |
 | 22 | Grammar | whole sentences, or dropped words | "Came by mule. Saw nobody. Got wet." |
 | 23 | Comparison | none, or only from their own work | "That wall's still green wood." (Of a wall of new men.) |
 | 24 | Your own words | ignored, or held up to you | "Forty sacks, you said. Forty, before the ice." |
 | 25 | What it turns to | feelings, right, blood, or price | "What does he get for it?" |
-| 26 | How they stop | dead, trailing, with a shrug, or with an extra | "That's what I know about the bridge. I don't know any more about it." |
+| 26 | How they stop | dead, with a shrug, or with an extra | "That's what I know about the bridge. I don't know any more about it." |
 
-A line that breaks off has no full stop and no dash. It just
+A line that breaks off is rare, and never one that carries the fact.
 
 ## What a line must do
 
-- **It asks for something, gives something away, hides something, or makes you go and look.** A line that only informs belongs to the page and not to a person.
-- **It is the detail this person would notice.** A carter sees the axle, a healer sees who did not eat.
+- **It tells you something you need, or asks you for something.** You know after it what you did not know before, or what you have to decide.
+- **Then comes the detail this person would notice.** A carter sees the axle, a healer sees who did not eat.
 - **It stops when the business is said.** Cover the last clause, also the one after a comma. If the line is as good without it, cut it. Of a hundred ancient letters that were read for this, none closes on a wise sentence. They stop on a request, a threat, or something forgotten.
-- **It says the thing beside the feeling:** "He had Kemmu's boots on. If they come up they're Kemmu's." One small object for each death, and no more.
+- **A death is said with the name and how:** "Kemmu drowned at the ford this morning. We found his boots on the bank." One small object for each death, and no more, and never the object alone.
 - **To be repeated by a player,** it puts one odd word into plain grammar and wants something: "I'll have the ferry back, and the frogs can stay." A sentence that could hang on a wall is what a machine writes by itself.
-- **Clumsy is allowed.** One line in five is not well made. One in five goes against the type, because of something that happened.
-- **Not everybody has a line about it.** Of eight people who heard the news, two talk of something else.
+- **Simple is allowed.** Most good lines are ordinary ones. One in five goes against the type, because of something that happened.
+- **Funny by being clear.** "I can bring you ten men for dawn. They're old, but Drusk can't see that from across the river."
 
 ## How to hear a machine
 
@@ -73,42 +114,44 @@ A line that breaks off has no full stop and no dash. It just
 | **The stage direction** | "She looked at the river for a long time." | the page shows bodies, lines do not |
 | **The air** | something hung, shifted, settled, stretched | nothing did |
 | **The equal** | both people in a talk are quick, dry and right | one of them should be neither |
-| **The explained thing** | "He left his knife on the table, so he means to come back." | give the knife |
+| **The riddle** | "He left his knife on the table." | and? Say what it means: "so he means to come back" |
+| **The half sentence** | "Not since the ninth, no." | of what? The speaker sounds real, and nobody knows what was said |
 
 ## The editor's questions
 
-Answer in the bracket or the line goes back.
+The first four are about being understood. A line that fails one of them goes back, and the others are not asked.
 
-1. Do I know what the speaker wants from the listener now? (yes)
-2. Could another of the seven say it, with only the nouns changed? (no)
-3. Does the shape fit at least two of this person's six settings, and break none? (yes)
-4. Cover the last clause. Is it better? (no)
-5. Could it hang on a wall, or stand in another game? (no)
-6. Does the speaker name or admire their own feeling? (no)
-7. Would the listener say "I know"? (no)
-8. Is there a who, a when or a how many that could turn out wrong? (yes, in half of them)
-9. Can I tell how the speaker knows it? (yes, or the doubt is wanted)
-10. Is it a complete and exact answer, in good order? (not every time)
+1. Take away everything else on the page. Do I know what happened, or what the speaker wants from me? (yes)
+2. Does every *they, it, that, he* and *there* have its word before it, on this page? (yes)
+3. Is there a word or a turn that I would not use to a friend? (no, or it is explained on the spot)
+4. Said back in my own words, is it the same thing that the rules mean? (yes)
+5. Could another of the seven say it, with only the nouns changed? (no)
+6. Does the shape fit at least two of this person's six settings, and break none? (yes)
+7. Cover the last clause. Is it better? (no)
+8. Could it hang on a wall, or stand in another game? (no)
+9. Is there a who, a when or a how many that could turn out wrong? (yes, in half of them)
+10. Can I tell how the speaker knows it? (yes, or the game's line says that it is doubtful)
 11. Is somebody losing something, and is the line funny? (never both)
 12. Is it the fourth clever line in a row? (no)
 
 ## Sixty lines at once
 
-Read only the last clauses, one after another, then only the first three words, then only the verbs. Sameness shows at once. Then read all of it aloud, cross out the line you like best, and see whether the rest gets better. Then count. The direction is measured, the numbers are a first guess.
+First give ten of them to somebody, each alone, without key or context, and let them say what it means. Nine must be right. Then read only the last clauses, one after another, then only the first three words, then only the verbs. Sameness shows at once. Then read all of it aloud, cross out the line you like best, and see whether the rest gets better. Then count. The direction is measured, the numbers are a first guess.
 
 | In 60 lines of many speakers | |
 |---|---|
-| under 7 words, and over 20 words | at least 10 of each |
+| under 7 words | at most 10, and only as the answer to a question that stands above it |
+| over 20 words | 10 to 25 |
 | 13 to 18 words | at most 20 |
 | open with a small word | 12 to 25, always the same speakers |
 | hedge | 6 to 12 |
-| correct themselves, repeat, or break off. The correction changes who, when or how many | 5 to 10 |
+| correct themselves or repeat. The correction changes who, when or how many | at most 5 |
 | two halves joined by *, and*, *, so* or *, but* | at most 18 |
 | a last clause that lands | at most 10 |
 | hold a number | at most 20 |
 | tell of something past and particular | at least 30 |
 | could hang on a wall | at most 4 |
-| dry or funny | 15 |
+| dry or funny | at most 15 |
 
 An average that is right with everybody alike is still a failure: the longest speaker's middle line has three times the words of the shortest speaker's. Then come people who have not seen it: three lines of each of twelve speakers, one new line, who says it? Two in three must be right, and if they say they knew it by a noun, the voice is not proven.
 
@@ -125,7 +168,9 @@ Everybody in this world talks. The sentence the player puts together is the only
 ## The game's own voice, buttons and captions
 
 - **The game** gives a place, a date, a quantity and who said so. It has no opinion, no humour and no "you feel".
-- **A button** is what your hand does: *Send it, Take him aside, Put it down.* Never *Confirm, Continue, OK, Dismiss.*
-- **A caption** says what happened and lets us find out what it meant. FORTY SACKS PROMISED. ELEVEN CAME. If it could be the title of a chapter, it is wrong. A number stands beside its thing, or people ask "forty what?". Most captions are one sentence without a number. **Of the heaviest things one caption in three says the deed itself,** with a name or a place and the cause, as flat as a tally: a town burned, a town gone, an oath broken, a death. The others look past it at the hens. After three years somebody has to be able to read the cloth.
+- **A button** says what happens when I press it, in the words I would use: *Send the letter, Talk to him alone, Let time pass.* Never *Confirm, Continue, OK, Dismiss,* and never a picture of speech: *Put it down* and *Let time run* were ours.
+- **A heading** is the common word for what is under it: *Workers, Your plans, Your notes, Report a problem, After the battle.*
+- **What is not open now** says why, and what would open it.
+- **A caption** says what happened, who did it and to whom. HASK PROMISED FORTY SACKS. ELEVEN CAME. If it could be the title of a chapter, it is wrong. A number stands beside its thing, or people ask "forty what?". Most captions are one sentence without a number. **The heaviest things are always said themselves,** with a name or a place and the cause, as flat as a tally: a town burned, a town gone, an oath broken, a death. After three years somebody has to be able to read the cloth. A caption that looks past the thing at the hens may stand beside one that says it, and never instead of it.
 - **An empty place** says what is so: "Nobody sits here." It never invites.
 - **An error** is the only place where the machine speaks as a machine: what broke, and what can be done.
