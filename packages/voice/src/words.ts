@@ -17,13 +17,15 @@ export interface Eyes {
   they(who: PersonId): 'he' | 'she' | undefined;
   /** Where the speaker is. Whoever moves there comes, and does not go. */
   here?: PlaceId | null;
+  /** How a goal is meant, and templates of its own: "you may come over to us" is a gift, "you will be hanged" a judgement, "we will stop obeying Oxwait" what one wants to be warden for. */
+  as?: 'gift' | 'judged' | 'creed';
 }
 export type Slots = Record<string, string>;
 export interface Words {
   /** The template under this key, filled. Empty if there is none. Of several members of one key the first that finds all its slots is used. */
   say(key: string, slots?: Slots, who?: Int, what?: Int): string;
   has(key: string): boolean;
-  /** As it stands after a verb: "Dorrem", "the gate", "me". */
+  /** As it stands after a verb: "Gorvin", "the gate", "me". */
   name(ref: Ref, e: Eyes): string;
   /** "at Cold Kitchen", "in the cellar". */
   at(ref: Ref, e: Eyes): string;
@@ -35,6 +37,8 @@ export interface Words {
   goal(g: Goal, e: Eyes, would?: boolean): string;
   /** What somebody does or is told to do: "open the gate", "find out how the old warden drowned". */
   task(aim: Aim, about: Ref | null, e: Eyes): string;
+  /** The verb alone, which for some things is another one: "hold" a ford, but "keep" a gate shut. */
+  aim(aim: Aim, about: Ref | null, e: Eyes): string;
   /** What something is about: "about the gate", "how the old warden drowned". */
   about(ref: Ref, e: Eyes): string;
   /** Everything a sentence may need to know about somebody: who, whom, he, him, his, and the form its verb takes. */
@@ -96,7 +100,7 @@ const PRONOUNS: Record<They | 'i' | 'you', [string, string, string, string]> = {
   i: ['I', 'me', 'my', 'myself'], you: ['you', 'you', 'your', 'yourself'],
 };
 /** Several people under one name. A town may be called Two Men and is still one town. */
-const MANY = /\b(?:men|people|riders|families|hands)$/;
+const MANY = /\b(?:men|people|riders|families|hands|workers|farmers)$/;
 /** What kind of thing a goal speaks of. A gate opens, a promise is kept, and the four self ids have words of their own. */
 function kind(ref: Ref | null): string {
   if (!ref) return 'none';
@@ -135,17 +139,18 @@ export function words(lines: Lines): Words {
   const name: Words['name'] = (ref, e) => (ref === e.i ? 'me' : ref === e.you ? 'you' : plain(ref, e));
   const at: Words['at'] = (ref, e) => {
     const spot = `phrase.spot.${ref.slice(ref.indexOf('/') + 1)}`;
-    return say(ref.includes('/') && has(spot) ? spot : 'phrase.at', { what: name(ref, e) });
+    return say(ref.includes('/') && has(spot) ? spot : /^l:[^/]+$/.test(ref) ? 'phrase.in' : 'phrase.at', { what: name(ref, e) });
   };
   /** "How the old warden drowned" follows its verb without a word between them. */
   const CLAUSE = /^(?:what|how|who|why|where|when|whether)\b/;
   const about: Words['about'] = (ref, e) => { const what = name(ref, e); return CLAUSE.test(what) ? what : say('phrase.about', { what }); };
   const task: Words['task'] = (aim, ref, e) => {
-    const does = say('phrase.aim.' + aim), what = ref ? name(ref, e) : '', whole = `phrase.task.${aim}.${kind(ref)}`;
+    const own = `phrase.aim.${aim}.${kind(ref)}`, does = say(ref && has(own) ? own : 'phrase.aim.' + aim), what = ref ? name(ref, e) : '', whole = `phrase.task.${aim}.${kind(ref)}`;
     // "Build something at Two Ovens": nobody builds a town. It begins with the bare aim, because a screen shows the two apart.
     if (ref && has(whole)) return say(whole, { what, at: at(ref, e) });
     return [ref && !CLAUSE.test(what) ? does : does.replace(ref ? / about$/ : / (?:about|for|to)$/, ''), what].filter(Boolean).join(' ');
   };
+  const aimed: Words['aim'] = (aim, ref, e) => { const own = `phrase.aim.${aim}.${kind(ref)}`; return ref && has(own) ? say(own) : task(aim, null, e); };
   const amount: Words['amount'] = (stock, n) => say(`phrase.stock.${stock}${n === 1 ? '.one' : ''}`, { n: number(n) });
 
   const subject: Words['subject'] = (ref, e) => {
@@ -158,7 +163,7 @@ export function words(lines: Lines): Words {
   };
 
   const goal: Words['goal'] = (g, e, would = false) => {
-    // "Eel Weir holds Eel Weir" is how the rules say that it stands.
+    // "Eelford holds Eelford" is how the rules say that it stands.
     const [who, what] = [kind(g.who), g.what === g.who ? 'itself' : kind(g.what)];
     const { slots, form } = subject(g.who, e);
     const second = g.what ? subject(g.what, e) : null;
@@ -168,21 +173,23 @@ export function words(lines: Lines): Words {
       slots.what = n > 0 && what === 'stock' ? amount(g.what.slice(2) as Stock, n) : n > 0 && what === 'band' ? say('phrase.some', { n: number(n), what: name(g.what, e) }) : name(g.what, e);
       slots.at = at(g.what, e);
       slots.taker = second?.slots.who ?? slots.what;
+      slots.own = second?.slots.his ?? '';
       slots.about = say('phrase.about', slots);
       slots.of = CLAUSE.test(slots.what) ? slots.what : slots.about;
     }
     if (who === 'place') slots.there = at(g.who, e);
     slots.n = number(n);
-    const base = `phrase.goal.${g.that}`, not = g.not ? '.not' : '', stock = what === 'stock';
-    // "Eel Weir stays mine", "there are forty sacks at Eel Weir", "Drusk comes over": what a table would say in the same words every time.
+    const bases = [...(e.as ? [`phrase.${e.as}.${g.that}`] : []), `phrase.goal.${g.that}`], not = g.not ? '.not' : '', stock = what === 'stock';
+    // "Eelford stays mine", "there are forty sacks at Eelford", "Drusk comes over": what a table would say in the same words every time.
     const near = form === 2 ? 'me' : slots.who === 'you' ? 'you' : null;
-    const own = [...(near ? [`${base}.${near}-${what}`] : []), ...(g.what && e.here && g.what === e.here.split('/')[0] ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
+    const home = Boolean(g.what && e.here && g.what === e.here.split('/')[0]);
+    const own = (base: string): string[] => [...(near && home ? [`${base}.${near}-here`] : []), ...(near ? [`${base}.${near}-${what}`] : []), ...(home ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
     const counted = n > 0 && !stock && what !== 'band' ? '.n' : '';
-    const keys = [
-      ...own.flatMap((k) => (n > 0 ? [`${k}.n${not}`, ...(stock ? [] : [`${k}${not}`])] : [`${k}${not}`])),
+    const keys = bases.flatMap((base) => [
+      ...own(base).flatMap((k) => (n > 0 ? [`${k}.n${not}`, ...(stock ? [] : [`${k}${not}`])] : [`${k}${not}`])),
       ...[`${base}.${who}-${what}`, `${base}.${who}-`, `${base}.${what}`, base].flatMap((k) => (counted ? [`${k}${counted}${not}`, `${k}${not}`] : [`${k}${not}`])),
-    ];
-    return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
+    ]);
+    return say(keys.find(has) ?? `phrase.goal.${g.that}`, slots, would ? 3 : form, would ? 3 : second?.form);
   };
-  return { say, has, name, at, amount, time, day, goal, subject, task, about };
+  return { say, has, name, at, amount, time, day, goal, subject, task, aim: aimed, about };
 }

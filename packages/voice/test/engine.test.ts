@@ -87,7 +87,7 @@ describe('from a fact to a line', () => {
       told({ aim: 'hold', about: 'l:eel-weir', doNot: { aim: 'cross', about: null } }, { aim: 'cross', about: 'l:cold-kitchen' }), told({}, {}), told({}, {}, 'order.done'),
     ]).toEqual([
       'You said sixty sacks. I took forty sacks.', 'Forty sacks went.', "You didn't say who. Harl.",
-      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate at Eel Weir.',
+      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate in Eel Weir.',
       "You said, don't cross Cold Kitchen. I did.", 'Not as you said.', 'Done.',
     ]);
   });
@@ -221,7 +221,7 @@ describe('a caller that knows only ids', () => {
   it('hands them over, and Voice makes names, he and his of them', () => {
     const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));
     expect(api.text({ at: NOW, who: null, key: 'door.debt-due', slots: { who: 'p:harl', at: 'l:cold-kitchen' }, fact: null, because: null }, s))
-      .toBe('He owes somebody at Cold Kitchen, and Harl has his cloak shut.');
+      .toBe('He owes somebody in Cold Kitchen, and Harl has his cloak shut.');
   });
 });
 

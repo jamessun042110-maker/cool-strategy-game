@@ -1,9 +1,9 @@
 /** A face on a canvas: drawn once, kept, and alive in small ways. */
-import { draw, felt } from '@holds/cloth';
 import type { Face, Venue } from '@holds/contracts';
-import { portrait, type Portrait } from './portrait.ts';
+import type { Portrait } from './portrait.ts';
 import { chance } from './sew.ts';
-import { stool } from './things.ts';
+import type { Order } from './sheet.ts';
+import { atOnce, order, ready, type Sheet } from './workshop.ts';
 
 export interface How {
   /** CSS pixels. The table begins at `h`. */
@@ -35,43 +35,6 @@ export interface FaceCanvas {
   close(): void;
 }
 
-type Sheet = OffscreenCanvas;
-/** Pictures that were sewn already, the last used at the end, and how many dots they have together: at most 128 MB. */
-const kept = new Map<string, Sheet>(), KEEP = 32_000_000;
-let dots = 0;
-/** Work that waits: at most one picture is sewn between two frames, so a click is never far away. */
-interface Job { key: string; make: () => Sheet; done: (s: Sheet) => void; failed: (error: unknown) => void; soon: boolean; /** Whether anybody still waits for it. */ needed: () => boolean }
-const waiting: Job[] = [];
-let running = false;
-
-function sheet(key: string, make: () => Sheet): Sheet {
-  const old = kept.get(key), s = old ?? make();
-  if (old) kept.delete(key); else dots += s.width * s.height;
-  kept.set(key, s);
-  for (const [k, o] of kept) { if (dots <= KEEP || k === key) break; kept.delete(k); dots -= o.width * o.height; }
-  return s;
-}
-function next(): void {
-  for (let i = waiting.length - 1; i >= 0; i--) if (!waiting[i]!.needed()) waiting.splice(i, 1);
-  const i = waiting.findIndex((w) => w.soon), job = waiting.splice(Math.max(0, i), 1)[0];
-  if (!job) { running = false; return; }
-  try { job.done(sheet(job.key, job.make)); } catch (e) { job.failed(e); }
-  setTimeout(next, job.soon ? 0 : 60);
-}
-function later(job: Job): void {
-  waiting.push(job);
-  if (!running) { running = true; setTimeout(next, 0); }
-}
-
-function sewn(face: Face | null, o: Portrait, ratio: number, unknown: boolean | 'eyes'): Sheet {
-  const s = new OffscreenCanvas(Math.max(1, Math.round(o.w * ratio)), Math.max(1, Math.round((o.h + (o.over ?? 0)) * ratio))), g = s.getContext('2d')!;
-  g.scale(ratio, ratio);
-  const work = face ? portrait(face, unknown ? { ...o, dark: unknown } : o) : stool(o.w, o.h);
-  for (const f of work.felt) felt(g, f.outline, f.colour);
-  draw(g, work.stitches);
-  return s;
-}
-
 export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
   const g = canvas.getContext('2d')!;
   let now = '', timer = 0, beat = 0, open = true, quiet = false, wanted: (() => void) | null = null, done: (() => void) | undefined, failed: How['failed'], /** Sews the other picture of a face that blinks or nods, as soon as it may. */ stir: (() => void) | null = null;
@@ -93,12 +56,12 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
       now = key;
       stir = null;
       rest();
-      const picture = (more: Partial<Portrait>): [string, () => Sheet] => [`${key}${JSON.stringify(more)}`, () => sewn(face, { w, h, over, loose, venue, look, ...more }, ratio, unknown)];
+      const picture = (more: Partial<Portrait>): [string, Order] => [`${key}${JSON.stringify(more)}`, { face, ratio, o: { w, h, over, loose, venue, look, ...(unknown && { dark: unknown }), ...more } }];
       const [first, make] = picture({}), mine = beat = beat + 1, current = (): boolean => open && mine === beat;
       const alive = (s: Sheet): void => {
         if (!face || !b || unknown || b.pose === 'eyes-shut' || b.pose === 'face-in-hands') return;
         const nods = b.pose === 'nodding-fast', [k, other] = picture(nods ? { nod: 1 } : { shut: true });
-        stir = () => later({ key: k, make: other, soon: false, needed: current, failed: () => {}, done: (t) => {
+        stir = () => order({ key: k, order: other, soon: false, needed: current, failed: () => {}, done: (t) => {
           if (!current()) return;
           const roll = chance(face.seed, mine);
           const turn = (down: boolean): void => {
@@ -109,9 +72,9 @@ export function openFace(canvas: HTMLCanvasElement): FaceCanvas {
         wake();
       };
       const arrive = (s: Sheet): void => { if (!current() || !wanted) return; wanted = null; put(s); alive(s); done?.(); };
-      wanted = () => arrive(sheet(first, make));
-      const old = kept.get(first);
-      if (old) arrive(sheet(first, () => old)); else later({ key: first, make, done: arrive, soon: true, needed: current, failed: (e) => { if (!current()) return; wanted = null; now = ''; (failed ?? globalThis.reportError)?.(e); } });
+      wanted = () => arrive(atOnce(first, make));
+      const old = ready(first);
+      if (old) arrive(old); else order({ key: first, order: make, done: arrive, soon: true, needed: current, failed: (e) => { if (!current()) return; wanted = null; now = ''; (failed ?? globalThis.reportError)?.(e); } });
     },
     finish() { wanted?.(); },
     close() { open = false; wanted = null; rest(); },

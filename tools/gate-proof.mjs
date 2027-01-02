@@ -156,7 +156,7 @@ const CASES = [
   ['a stock phrase', 'voice', line('Mark my words, it freezes tonight.'), 'banned list', /stock-phrase/],
   ['a thing that does not exist', 'voice', line('He looked at the clock.'), 'banned list', /not-here/],
   ['an em dash', 'voice', line('She left \u2014 by the back.'), 'banned list', /dash/],
-  ['a line nobody listens to', 'voice', line(Array(31).fill('ho').join(' ')), 'banned list', /spoken-length/],
+  ['a line nobody listens to', 'voice', line(Array(60).fill('ho').join(' ')), 'banned list', /spoken-length/],
   ['a caption that begins with HERE', 'chronicle', caption('HERE THE GATE OPENED.'), 'banned list', /caption-here/],
   ['a caption of four lines', 'chronicle', caption('NOBODYASKEDTES KEANYTHIN GABOUTTHEBRID GEATOXWAIT NOW'), 'banned list', /caption-lines/],
   ['a caption that is too long once it is filled', 'chronicle', caption('TWO HOUSES AT {place} STARVED IN THE SNOW.'), 'banned list', /longest words in the slots/],

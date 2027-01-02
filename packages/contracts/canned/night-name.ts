@@ -10,10 +10,10 @@ export const view = {
   scene: {
     kind: 'meeting', venue: 'table', who: ['p:nessit'], leaving: false,
     said: [
-      line('p:nessit', "He drowned tonight. The two families stood round him and couldn't agree on each other, so they said you.", 'night.frame.drowned', {
+      line('p:nessit', "The old warden is dead, and you have to decide three things tonight. The ferrymen have locked a stranger in our cellar and want to hang him. Sixty farmers are freezing outside our gate. And forty riders are camped across the river.", 'night.frame.drowned', {
         fact: 'f:drowned', couldSay: ['p:oddoc'],
       }),
-      line('p:nessit', 'I have to shout something down the stairs. What do I call you?', 'night.name', {}),
+      line('p:nessit', 'But first tell me one thing. What shall we call you, now that you are the warden?', 'night.name', {}),
     ],
   },
   table: [nessit, null, null, null, null, null, null],

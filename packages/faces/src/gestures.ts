@@ -98,7 +98,7 @@ const REST: Record<NonNullable<Bearing['habit']>, readonly Hands[]> = {
   'feet-up': [
     { lead: held(24, 62, { to: [-0.6, -0.45, 0.65], back: [0.5, 0.75, 0.2], curl: HOLD }), other: null, things: [{ what: 'bird', x: 8, up: 86, z: 124 }] },
     { lead: held(30, 60, { to: [-0.62, -0.62, 0.45], back: [0.45, 0.6, 0.45], curl: PINCH, spread: 0.1 }), other: lying(40, { curl: LIMP }), things: [{ what: 'stone', x: 0, up: 90, z: 124 }] },
-    { lead: held(40, 44, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 26, up: 94, z: 122 }] },
+    { lead: held(40, 44, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 40, up: 58, z: 165 }] },
   ],
   'sleeves-up': [
     { ...both(lying(38, { curl: LOOSE, up: 13 })), things: [] },
@@ -148,7 +148,7 @@ const GESTURES: Record<string, readonly Hands[]> = {
     { lead: held(30, 60, { to: [-0.62, -0.62, 0.45], back: [0.45, 0.6, 0.45], curl: PINCH, spread: 0.1 }), other: lying(50), things: [{ what: 'stone', x: 0, up: 90, z: 124 }] },
     { lead: held(38, 42, { to: [-0.62, -0.1, 0.78], back: [0.8, -0.4, 0.45], curl: HOLD, spread: 0.1 }), other: held(34, 28, { to: [-0.8, -0.1, 0.58], back: [0.25, 0.85, 0.4], curl: LOOSE }), things: [{ what: 'cup', x: 6, up: 46, z: 116, lean: [0.55, 0.62, 0.56] }] },
     { lead: held(28, 48, { to: [-0.8, -0.32, 0.5], back: [0.4, 0.75, 0.5], curl: PINCH }), other: held(30, 44, { to: [-0.8, -0.2, 0.55], back: [0.5, 0.5, 0.7], curl: PINCH }), things: [{ what: 'tally', x: 0, up: 62, z: 120, lean: [0.93, -0.3, 0.2] }] },
-    { lead: held(42, 40, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 28, up: 90, z: 122 }] },
+    { lead: held(42, 40, { to: [-0.55, -0.18, 0.8], back: [0.1, 0.96, -0.2], curl: [0.2, 0.28, 0.24, 0.28, 0.34], spread: 0.3 }), other: null, things: [{ what: 'bone', x: 42, up: 54, z: 165 }] },
   ],
   // Goes still, and the eyes find the window.
   T: [
