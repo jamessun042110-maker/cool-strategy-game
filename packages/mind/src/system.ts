@@ -5,7 +5,7 @@ import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
 import { aloud } from './between/pairs.ts';
-import { falls, strife } from './between/quarrels.ts';
+import { council, falls, strife } from './between/quarrels.ts';
 import { behind, beside, company, fades, present, seasonOf, spent, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
 import { makeCard, renew } from './person/card.ts';
@@ -322,6 +322,7 @@ export function system(k: Kit): System<'mind'> {
         for (const x of new Set([...beside(who, c.s), ...company(k, who, c.s)])) if (c.mine.cards[x]) meet(who, x, f.at, c);
       }
       customs.answers(k, f, c, out);
+      out.facts.push(...council(k, f, c.s, () => c.dice.chance(500, 'council', f.id)));
       if (f.kind === 'answered' && f.by && f.act) {
         const asker = f.act.by, x = stanceOf(f.by, asker, c.s), yes = f.data.does === 'as-you-would' || f.data.does === 'own-way' || f.data.does === 'usual';
         const paid = yes && x.owes.length > 0 ? gather(k, f.by, f.act, c.s).on.find((r) => r.kind === 'owed')?.fact : undefined;

@@ -88,6 +88,26 @@ describe('two people fall out', () => {
   });
 });
 
+describe('a council', () => {
+  const MORE: PersonId[] = ['p:dee', 'p:eve'];
+  /** Five at the table: Ann and Bo, and three who make it hot or cool. */
+  const meets = (letters: string, apart = false): Living => {
+    const w = two('terms');
+    for (const [i, id] of MORE.entries()) { w.person(id, `SEI-${letters}`); w.body(id); w.s.slices.court.seats[i] = id; }
+    w.s.slices.court.people[CY]!.code = `SEI-${letters}`;
+    if (apart) Object.assign(w.s.slices.court.seats, { 3: null, 5: BO });
+    for (let i = 0; i < 6; i++) { w.now += DAY; w.tell(w.fact('met', null, { who: [ANN, BO, CY, ...MORE], act: w.act('see', [ANN, BO, CY, ...MORE]), seenBy: [YOU, ANN, BO, CY, ...MORE] })); }
+    return w;
+  };
+  it('brings it out at once if most of them take charge, before everybody', () => {
+    const w = meets('DCNH');
+    expect(falls(w)).toHaveLength(1);
+    expect(falls(w)[0]!.seenBy).toEqual(expect.arrayContaining([YOU, CY]));
+    expect(falls(meets('HNCD'))).toEqual([]);
+    expect(falls(meets('DCNH', true))).toEqual([]);
+  });
+});
+
 describe('two in revision', () => {
   const ORDER: Record<Letter, string> = { D: 'DCNH', C: 'CDHN', N: 'NHDC', H: 'HNCD' };
   const at = (parts: number): Living[] => T.types.flatMap((a) => T.types.filter((b) => T.relation[a][b] === 'reviser').map((b) => {
