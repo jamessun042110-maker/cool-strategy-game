@@ -116,5 +116,13 @@
   {"id": "land.steppe.deedSilver", "value": 100, "min": 30, "max": 300, "unit": "sheep", "why": "In the real country. A feast or a gift for a whole people counts as a deed from so many sheep."},
   {"id": "land.herdLoss", "value": 2, "min": 1, "max": 6, "unit": "days", "why": "One animal in a hundred is lost in so many days on the road."},
   {"id": "land.herdCustom", "value": 1, "min": 1, "max": 4, "unit": "per cent", "why": "What a land owes its ruler in a year, of all its animals."},
-  {"id": "land.tradersDays", "value": 60, "min": 20, "max": 90, "unit": "days", "why": "So long traders stay after they have come."}
+  {"id": "land.tradersDays", "value": 60, "min": 20, "max": 90, "unit": "days", "why": "So long traders stay after they have come."},
+  {"id": "city.by-hand.bows", "value": 80, "min": 40, "max": 150, "unit": "bows", "why": "So many good bows 100 riders of a land have who make everything themselves."},
+  {"id": "city.by-hand.arrows", "value": 3000, "min": 1000, "max": 6000, "unit": "arrows", "why": "One quiver of thirty for each rider."},
+  {"id": "city.by-hand.lances", "value": 15, "min": 0, "max": 60, "unit": "lances", "why": "Few have a lance in 1190. Who wants more needs a smith."},
+  {"id": "city.by-hand.armour", "value": 8, "min": 0, "max": 40, "unit": "suits", "why": "Chiefs and their guards have armour, and hardly anybody else."},
+  {"id": "city.by-hand.carts", "value": 130, "min": 50, "max": 250, "unit": "carts", "why": "For 100 tents. With fewer than one for each tent they no longer reach the far grass."},
+  {"id": "city.by-hand.gear", "value": 120, "min": 50, "max": 300, "unit": "pieces", "why": "Bits, stirrups, knives and kettles for 100 tents."},
+  {"id": "city.grass", "value": 320, "min": 200, "max": 450, "unit": "sheep", "why": "A family needs winter grass for so many animals, counted in sheep. World says for how many families each land has it."},
+  {"id": "city.herd", "value": 290, "min": 200, "max": 400, "unit": "sheep", "why": "So many animals, counted in sheep, a family of an ordinary land has in the first spring."}
 ]

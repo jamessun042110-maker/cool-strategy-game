@@ -10,7 +10,7 @@ import { cityContent, comeHome, found, month, rideOut, ripe, settle, tentsOf, wo
 import type { City, CityContent, Dice, Dispute, Month, News, Quarter } from '../src/index.ts';
 
 const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../content/city/${name}/camp.json`, import.meta.url), 'utf8')) as never;
-const knobs = JSON.parse(readFileSync(new URL('../../../tuning/city.json', import.meta.url), 'utf8')) as { id: string; value: Int }[];
+const knobs = JSON.parse(readFileSync(new URL('../../../tuning/land.json', import.meta.url), 'utf8')) as { id: string; value: Int }[];
 export const content = cityContent({ herds: read('herds'), crafts: read('crafts'), quarters: read('quarters') }, (id) => knobs.find((k) => k.id === id)!.value) as CityContent;
 
 /** The same roll for the same key, whatever else is rolled. */
