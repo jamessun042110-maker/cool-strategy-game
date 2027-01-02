@@ -92,3 +92,22 @@ describe('the first night', () => {
     }
   });
 });
+
+describe('the first letter', () => {
+  it('comes between the fourth and the twentieth day, and in the very first reign the doorkeeper keeps it for a week or two', () => {
+    let [came, kept] = [0, 0];
+    for (let seed = 1; seed <= 12; seed++) {
+      const r = new Reign(k, seed, { first: true }), a = Object.values(r.mine.open).find((x) => x.id.startsWith('a:0.'));
+      if (!a) continue;
+      r.until(45);
+      const f = r.all('asked').find((x) => x.by === a.of && x.act?.venue === 'letter' && x.act.to.includes(YOU)), late = r.all('told-late').find((x) => x.data.news === f?.id);
+      if (!f) continue;
+      came++;
+      expect([f.at >= 4 * DAY, f.at <= 21 * DAY], `world ${seed}`).toEqual([true, true]);
+      if (late && late.data.heldFor >= 6 * DAY && late.data.heldFor <= 12 * DAY) kept++;
+      if (late) expect((r.mine.demands.find((d) => d.id === f.id)?.closes ?? 0) - late.at, `world ${seed}`).toBeGreaterThanOrEqual(3 * DAY);
+    }
+    // Here one ruler alone could write, and some of those who keep the door would never keep a word of theirs back.
+    expect([came > 8, kept * 3 >= came * 2]).toEqual([true, true]);
+  }, 30_000);
+});

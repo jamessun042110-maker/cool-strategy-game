@@ -78,13 +78,13 @@ function stir(me: PersonId, f: Fact, c: C, o: Out): void {
   const power = f.by && powerOf(f.by, { s: c.s, ask: c.ask }), parties = new Set<Ref>([f.by, f.where && base(f.where), f.act?.about, power, ...f.who].filter((x): x is Ref => !!x && x !== me));
   birth(me, c, o, { since: f.id, soon: true, parties, ...(sore ? {} : { heard: true as const }) });
 }
-/** Somebody who has had enough: what they were preparing against the same person, or for the same thing, they do now. */
+/** Somebody who has had enough: what they were preparing against the same person, or for the same thing, they do now, and this is why. */
 function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
   const { now } = c.s.slices.time, hit = [f.by, f.where && base(f.where), f.act?.about, f.act?.by].filter((x) => x && x !== me);
   const a = Object.values(c.mine.open).find((x) => carrier(x) === me && !begun(x) && x.kind !== 'undertaking' && Object.values(x.roles ?? {}).some((r) => r && r !== me && hit.includes(r)));
   if (!a || isCarriedOut(a, c)) return false;
   if (!a.next) plan(a, c, o, { soon: true });
-  else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, f.id) * DAY; set(a, c, o); }
+  else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.since = f.id; a.moved = now; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, f.id) * DAY; set(a, c, o); }
   return true;
 }
 
@@ -140,7 +140,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'arrive.door': found(id, c, o); break;
     case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
     case 'stone.goes': stone(d.data as string, null, c, o); break;
-    default: if (!d.what.startsWith('night.')) throw new Error(`Tempo has no due "${d.what}".`); nightComes(d.what, c, o);
+    default: if (!d.what.startsWith('night.')) throw new Error(`Tempo has no due "${d.what}".`); nightComes(d.what, d.data, c, o);
   }
 }
 

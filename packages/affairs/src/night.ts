@@ -2,7 +2,7 @@
  * The first night (time-and-trouble.md, section 9). Three matters are dealt, one that comes to you at dawn and two that close at 02:00. Each is an
  * affair of somebody with a name, so whatever you do about it goes on by the same rules as everything after it.
  */
-import type { Act, Affair, Demand, Fact, FactId, FirstNight, Form, Meeting, PersonId, PlaceId, Ref, Setup } from '@holds/contracts';
+import type { Act, Affair, Demand, Fact, FactId, FirstNight, Form, Json, Meeting, PersonId, PlaceId, Ref, Setup } from '@holds/contracts';
 import { isDeed, toAct } from './act.ts';
 import { assign, boss, isOpen, knows } from './demand.ts';
 import { atHome, keeper, wake } from './door.ts';
@@ -52,6 +52,8 @@ const FIND: Record<string, Find> = {
     return [...all.flatMap((w) => [...w.council, w.heir]).filter((x) => x !== null), ...others(seat, 12, c).flatMap((x) => living(x, c)).filter((x) => !holds(x, c))];
   },
 };
+/** The lines about them say he or she, because the matter does. */
+const SEX: Record<string, 'f' | 'm'> = { 'p:$lender': 'm', 'p:$claims': 'm', 'p:$nephew': 'm', 'p:$caught': 'm', 'p:$taken': 'm', 'p:$sister': 'f' };
 const holds = (who: PersonId, c: C): boolean => headed(who, c.s) !== null || Object.values(c.s.slices.land.places).some((p) => p.holder === who || p.voice === who);
 
 /** Finds somebody for each role of this matter who has no part in another one. Null: it cannot be dealt here. */
@@ -62,7 +64,7 @@ function cast(n: FirstNight, seat: PlaceId, busy: ReadonlySet<PersonId>, c: C): 
   const roles = [...new Set([...n.who.map((g) => g.who as string), ...n.ways.map((w) => w.about ?? '').filter((x) => x.startsWith('p:$'))])];
   for (const role of roles) {
     const found = FIND[role]?.(c, seat, r) ?? [], outside = ['p:$taken', 'p:$rider', 'p:$claims', 'p:$brother', 'p:$lender', 'p:$envoy'].includes(role) || role === 'p:$husband';
-    const who = [...found, ...(outside ? [] : local)].find((x): x is PersonId => !!x && !used.has(x) && grown(x, c.s));
+    const who = [...found, ...(outside ? [] : local)].find((x): x is PersonId => !!x && !used.has(x) && grown(x, c.s) && (!SEX[role] || c.s.slices.court.people[x]?.sex === SEX[role]));
     if (!who) return null;
     r[role] = who;
     used.add(who);
@@ -100,7 +102,7 @@ export function dealNight(setup: Setup, c: C, o: Out): Partial<Record<PersonId, 
       for (const x of people(a, c)) if (base(c.s.slices.court.people[x]!.home) !== seat) here[x] = spot(a, c);
       c.mine.spots[spot(a, c)] = { is: n.id === 'shut-gate' ? 'shut' : 'open', by: of, since: OPENS };
     }
-    due(o, OPENS, 'night.opens', null);
+    due(o, OPENS, 'night.opens', { again: setup.lastNight.length > 0 });
     due(o, DAWN, 'night.dawn', null);
     due(o, DAY + 14 * 60, 'night.after', null);
     due(o, 4 * DAY + 10 * 60, 'night.free', null);
@@ -120,12 +122,12 @@ export const elsewhere = (c: C): Set<PersonId> => new Set(c.s.slices.time.now >=
 
 // ------------------------------------------------------------------ 22:00
 
-/** Somebody hammers on the door. */
-function knocks(c: C, o: Out): void {
+/** Somebody hammers on the door. Whoever has played before is not told the same thing again. */
+function knocks(again: boolean, c: C, o: Out): void {
   const lamp = keeper(c), leader = boss(c), at = seatOfLeader(c);
   if (!lamp || !atHome(c)) { tellAll(c, o, true); return; }
   c.mine.meeting = { venue: 'hall', at, who: [lamp], breath: 0, patience: { [lamp]: 5 }, said: [], opened: false };
-  const n = fact(o, c, 'sign', { where: at, by: lamp, data: { line: 'night.door' }, cause: [], seenBy: [lamp, leader] });
+  const n = fact(o, c, 'sign', { where: at, by: lamp, data: { line: again ? 'night.door.again' : 'night.door' }, cause: [], seenBy: [lamp, leader] });
   wake([], null, undefined, c, o, [n]);
   due(o, OPENS + 30, 'night.tells', null);
 }
@@ -246,9 +248,9 @@ const held = (who: PersonId, a: Affair): boolean => who === a.roles?.['p:$caught
 /** Nobody is kept for ever without a word about it. */
 function free(c: C, o: Out): void { for (const a of mine(c)) for (const x of people(a, c)) homeward(x, c, o); }
 
-export function nightComes(what: string, c: C, o: Out): void {
+export function nightComes(what: string, given: Json, c: C, o: Out): void {
   switch (what) {
-    case 'night.opens': knocks(c, o); break;
+    case 'night.opens': knocks((given as { again?: boolean } | null)?.again === true, c, o); break;
     case 'night.tells': if (!toldAll(c)) { if (c.mine.meeting) { c.mine.meeting = null; } tellAll(c, o, true); } break;
     case 'night.dawn': dawn(c, o); break;
     case 'night.after': after(c, o); break;
@@ -282,11 +284,11 @@ export function nightForms(c: C, form: Make): Form[] {
     if (a && isNight(d) && isOpen(d) && knows(me, d.id, c) && (d.closes === TWO)) list.push(form({ verb: 'see', at: d.at, venue: 'hall', to: people(a, c).filter((x) => !held(x, a)), upTo: 6, about: [d.id] }));
   }
   if (now >= TWO) {
-    const coming = (x: Demand) => isNight(x) && isOpen(x) && x.closes > DAWN, d = c.mine.demands.find(coming), lamp = keeper(c), say = (key: string) => ({ who: lamp, key, fact: d?.id ?? null, at: now, text: c.ask.voice.text({ at: now, who: lamp, key, slots: d?.who ? { who: d.who } : {}, fact: d?.id ?? null, because: null }, c.s) });
+    const coming = (x: Demand) => isNight(x) && isOpen(x) && x.closes > DAWN, d = c.mine.demands.find(coming), lamp = keeper(c), say = (key: string, who: PersonId) => ({ who: lamp, key, fact: d?.id ?? null, at: now, text: c.ask.voice.text({ at: now, who: lamp, key, slots: { who }, fact: d?.id ?? null, because: null }, c.s) });
     const busy = new Set<PersonId>(mine(c).flatMap((a) => people(a, c)));
     const knower = [...posted('factor', c), ...posted('steward', c), 'p:head-lower' as PersonId].find((x) => alive(x, c.s) && whereIs(x, c.s) === seat && !busy.has(x) && x !== lamp);
-    if (d && knower) list.push(form({ verb: 'see', at: seat, venue: 'table', to: [knower], about: [d.id], also: [say('night.offer.knows')] }));
-    for (const x of heads(c)) if (d && x !== d.who) list.push(form({ verb: 'see', at: c.s.slices.court.people[x]!.home, venue: 'table', to: [x], about: ['s:hands'], also: [say('night.offer.family')] }));
+    if (d && knower) list.push(form({ verb: 'see', at: seat, venue: 'table', to: [knower], about: [d.id], also: [say('night.offer.knows', knower)] }));
+    for (const x of heads(c)) if (d && x !== d.who) list.push(form({ verb: 'see', at: c.s.slices.court.people[x]!.home, venue: 'table', to: [x], about: ['s:hands'], also: [say('night.offer.family', x)] }));
   }
   return list;
 }
