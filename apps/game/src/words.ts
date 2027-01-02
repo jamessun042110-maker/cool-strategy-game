@@ -30,18 +30,21 @@ const PART: Record<PartOfDay, string> = {
 };
 const SEASON: Record<Season, string> = { spring: 'spring', summer: 'summer', harvest: 'harvest', winter: 'winter' };
 export const season = (s: Season): string => SEASON[s];
-export const theDay = (at: Minute): string => `the ${ordinal(dayOfMonth(at))}`;
-/** "today", "tomorrow", "the 14th", "the 14th of the fourth month". People name the month only when it is not this one. */
+/** The first month is March. Every month has thirty days. */
+const MONTHS = ['March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February'] as const;
+export const monthName = (at: Minute): string => MONTHS[monthOf(at) - 1]!;
+export const theDay = (at: Minute): string => `${dayOfMonth(at)} ${monthName(at)}`;
+/** The first day of the game's count is the first of March 1190, and a year begins in January. */
+export const yearOn = (at: Minute): number => 1190 + Math.floor((dayOf(at) + 60) / 360);
+/** "today", "tomorrow", "14 April", "14 April 1192". People name the year only when it is not this one. */
 export function when(now: Minute, at: Minute): string {
   const days = dayOf(at) - dayOf(now);
   if (days === 0) return 'today';
   if (days === 1) return 'tomorrow';
   // Before first light the evening still belongs to the same night.
   if (days === -1) return now - at < 600 && now % 1440 < 360 ? 'earlier tonight' : 'yesterday';
-  return monthOf(at) === monthOf(now) && Math.abs(days) < 30 ? theDay(at) : `${theDay(at)}${far(now, at)}`;
+  return yearOn(at) === yearOn(now) || Math.abs(days) < 90 ? theDay(at) : `${theDay(at)} ${yearOn(at)}`;
 }
-const MONTHS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
-const far = (now: Minute, at: Minute) => (Math.abs(dayOf(at) - dayOf(now)) < 25 ? '' : ` of the ${MONTHS[monthOf(at) - 1]} month`);
 /** A point in the nearest days, in the words people have for it. */
 export function moment(now: Minute, at: Minute): string {
   const part = partOfDay(at), fresh = watchFresh(at);
@@ -60,7 +63,8 @@ export const ago = (now: Minute, at: Minute): string => {
   return `${some(Math.floor(days / 30), 'month')} ago`;
 };
 export const dayNumber = (at: Minute): string => `Day ${dayOf(at) + 1}`;
-export const YEAR = (n: number): string => `year ${n}`;
+/** The View counts the years from the first. */
+export const YEAR = (n: number): string => String(n < 1000 ? 1189 + n : n);
 
 // ------------------------------------------------------------------ the lamp
 
@@ -254,6 +258,44 @@ export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them', a
 export const REGION = {
   table: 'Table', lamp: 'Lamp', tallies: 'Tallies', map: 'Map', meanwhile: 'Meanwhile', door: 'Door', strip: 'Days ahead', hem: 'Hem', foot: 'More', talk: 'Talk', leaf: 'Leaf',
 };
+/** Who stands on the map, in a few words. `ruler`: this people is called by the name of whoever rules it. */
+export const RULER: Record<string, { big: string; small?: string; ruler?: true; of: (ruler: string) => string }> = {
+  mongol: { big: 'You', of: () => '' },
+  kerait: { big: 'Togrul', small: 'khan of the Keraits', ruler: true, of: () => 'khan of the Keraits' },
+  jadaran: { big: 'Jamuka', small: 'Mongols too', ruler: true, of: () => 'Mongols too' },
+  tayichiud: { big: 'Targutai', small: 'Mongols too', ruler: true, of: () => 'Mongols too' },
+  tatar: { big: 'Tatars', of: (r) => `under ${r}` }, merkit: { big: 'Merkits', of: (r) => `under ${r}` },
+  naiman: { big: 'Naimans', small: 'the strongest of all', of: (r) => `under ${r}` }, onggirat: { big: 'Onggirat', small: 'your mother\'s people', of: () => 'your mother\'s people' },
+  oirat: { big: 'Oirat', small: 'hunters of the forest', of: (r) => `under ${r}` }, kyrgyz: { big: 'Kyrgyz', of: (r) => `under ${r}` },
+  jin: { big: 'Jin empire', small: 'northern China', of: () => 'northern China' }, ongut: { big: 'Ongut', small: 'they guard the wall', of: () => 'they guard the wall' },
+  xixia: { big: 'Tangut kingdom', of: (r) => `under ${r}` }, uyghur: { big: 'Uyghurs', of: (r) => `under ${r}` },
+};
+/** *Your people*: what stands on the map beside it, and how wide the words may run. Nobody rules the last kind. */
+export const AROUND: readonly (readonly [at: readonly [number, number], name: string, what: string, wide: number, quiet?: true])[] = [
+  [[110.0, 47.97], 'YOU', '', 135],
+  [[105.79, 47.18], 'Togrul', 'khan of the Keraits. He helps you as long as you call him father', 198],
+  [[112.76, 49.0], 'Jamuka', 'half of the Mongols follow him', 88],
+  [[115.48, 46.52], 'The Tatars', 'They killed your father', 191],
+  [[106.94, 51.4], 'The Merkits', 'They once attacked your family', 142],
+  [[107.01, 44.28], 'The desert', 'Nobody lives here', 146, true],
+  [[116.86, 43.3], 'The Jin empire', 'pays one people to fight the next', 144],
+  [[113.5, 51.48], 'Your cousins', 'Mongols too, with a khan of their own', 146],
+  [[118.82, 50.0], 'Your mother\'s people', '', 101],
+];
+export const PEOPLE = { field: 'What should they call you?', plain: 'Arslan', begin: 'Begin the first night', back: 'Back to the map', foot: 'Your people' } as const;
+/** What the country looks like in each month, from March on. */
+const GRASS = [
+  'The snow is melting, and the animals are thin.', 'The first grass is out. The horses are still thin from the winter.', 'The grass is green, and the mares are giving milk.', 'It is warm, and there is milk for everybody.',
+  'The days are hot. The herds stand in the rivers at noon.', 'The grass is high, and the horses grow fat.', 'The horses are strong now. This is when people go to war.', 'The nights are freezing. Every family kills the animals that it will eat in winter.',
+  'The rivers are freezing over. Riders can cross them anywhere.', 'Snow lies on the grass, and the animals dig for it.', 'It is the coldest month. Nobody travels who can stay at home.', 'The stores are nearly empty, and the animals are weak.',
+] as const;
+export const HOME = {
+  title: (v: View): string => `${cap(PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
+  need: (n: number) => (n === 1 ? 'One thing needs you' : `${cap(count(n))} things need you`), nothing: 'Nothing needs you now', quiet: 'Let time pass, or press a land to see what you can do there.',
+  more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => `Until ${day}.`, else: 'If you do nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
+  counts: 'What you can count on', pass: 'Let time pass', called: 'You are called as soon as somebody needs you', day: 'Only until a day that you choose', whole: 'Show the whole country', near: 'Back to your own land',
+  back: (n: number) => (n === 0 ? 'Back' : n === 1 ? 'Back to the one thing that needs you' : `Back to the ${count(n)} things that need you`), do: 'What do you want to do?', none: 'Nothing that you could do here now.',
+};
 /** *Your town*, and what stands beside the things on its picture. */
 export const TOWN = {
   begin: 'Begin the first night',
@@ -264,7 +306,7 @@ export const TOWN = {
   ] as readonly (readonly [number, number, string, string, number])[],
 };
 export const FOOT = {
-  town: 'Your town',
+  town: 'Your people',
   places: 'Places', people: 'People', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
 };
 export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
@@ -308,7 +350,7 @@ export const MAP = {
   shut: 'shut in winter', closed: 'shut until the thaw',
   soldiers: 'Soldiers stand there.', noSoldiers: 'No soldiers stand there.',
   wall: ['No wall.', 'An earth bank and a palisade.', 'A stone wall.'],
-  houses: (n: number) => `${n} households.`,
+  houses: (n: number) => `${n} households.`, tents: (n: number, riders: number | null) => `${n.toLocaleString('en-GB')} ${n === 1 ? 'tent' : 'tents'}${riders === null ? '' : ` and ${riders.toLocaleString('en-GB')} riders`}.`,
   holder: 'In charge', voice: 'People there listen to', works: 'Being built', roads: 'Roads from here', bands: 'Armed men seen there', men: (n: number) => `${n} men`,
   waits: 'What needs you here',
 };

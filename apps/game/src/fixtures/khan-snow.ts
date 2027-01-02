@@ -1,7 +1,7 @@
 import { P, line, on, view as make } from './khan.ts';
 
 const now = on(23, 40);
-export const view = make(now, 'l:avarga/outside', {
+export const view = make(now, 'l:blue-lake/outside', {
   scene: { kind: 'meeting', venue: 'hall', who: [P.esen.id, P.arslan.id], leaving: false, said: [line(P.esen.id, "We are forty families. We belonged to a clan of Jamuka's, and we don't want to go on paying for his wars. Our children have been in the snow since noon. Please let us come into your camp.", now)] },
   plainly: {
     where: line(null, 'On the hill above your camp, in the snow', now), who: line(null, 'Esen speaks for forty families, about two hundred people. Arslan is the captain of your guard.', now), came: null,

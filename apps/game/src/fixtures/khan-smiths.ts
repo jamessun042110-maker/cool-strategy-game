@@ -1,7 +1,7 @@
 import { P, line, on, view as make } from './khan.ts';
 
 const now = on(9, 30, 15), to = [P.altani.id];
-export const view = make(now, 'l:avarga/smiths', {
+export const view = make(now, 'l:blue-lake/smiths', {
   scene: { kind: 'meeting', venue: 'hall', who: to, leaving: false, said: [line(P.altani.id, "We have iron for nine more days. Two carts with new iron should have been here last week, and nobody knows where they are. And please send Temur away. He isn't one of our family, so he can't be a smith here.", now)] },
   signs: [{ mark: 'coal', says: line(null, 'The last charcoal', now) }, { mark: 'master', says: line(null, "Altani's son", now) }, { mark: 'out', says: line(null, 'This fire is out', now) }, { mark: 'newcomer', says: line(null, 'Temur. He came over to you from the Keraits', now) }, { mark: 'arrows', says: line(null, 'Finished arrowheads', now) }],
   plainly: {

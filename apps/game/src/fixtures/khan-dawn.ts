@@ -2,7 +2,7 @@ import { P, line, on, view as make } from './khan.ts';
 import { moment } from '@holds/contracts/canned/parts/say';
 
 const now = on(6, 0, 13), m = moment(now), to = [P.tegus.id];
-export const view = make(now, 'l:avarga/outside', {
+export const view = make(now, 'l:blue-lake/outside', {
   gear: 'breath',
   scene: { kind: 'meeting', venue: 'hall', who: to, leaving: false, behind: [{ of: P.tegus.id, who: null, men: m.saw(40) }, { of: 'p:you', who: P.kadan.id, men: m.saw(38) }, { of: 'p:you', who: P.mother.id, men: null }, { of: 'p:you', who: P.arslan.id, men: m.saw(20) }], said: [line(P.tegus.id, "Your herder Nogai shot Jamuka's brother last night. Give me Nogai, and we ride home. If you keep him, Jamuka will come for him with his whole army.", now)] },
   plainly: {

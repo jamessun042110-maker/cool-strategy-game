@@ -20,6 +20,8 @@ export interface Plain {
   /** Who rules which land, and who stands at the head of each people. `is`: one line on who that is to you. */
   lands?: KnownLand[];
   rulers?: { id: PowerId; name: string; head: PersonId | null; ruler: string; title: string; is: Line | null; true?: Line | null }[];
+  /** What you can count on, for the home page. `low`: too little of it. */
+  counts?: { n: string; of: string; low?: true }[];
   /** What a place shows when you walk into it. */
   signs?: Sign[];
 }

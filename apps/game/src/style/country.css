@@ -1,0 +1,29 @@
+/* The map of the country, and the words beside it. Taste's map-page.png and your-people.png are the measure. */
+.two.land { grid-template-columns: 66.4% minmax(0, 1fr); } .two.people { grid-template-columns: 54% minmax(0, 1fr); }
+.num { font-family: var(--plain); font-weight: 700; font-variant-numeric: lining-nums; letter-spacing: 0.005em; }
+.country { position: relative; overflow: hidden; min-width: 0; min-height: 0; background: var(--ground-alder); } .country.can { cursor: pointer; }
+.country .sewn, .country .sewn canvas { position: absolute; left: 0; top: 0; }
+.stands-at { position: absolute; transform: translate(-50%, -50%); } .around { transform: translate(-50%, 0); text-align: center; font: 500 1.0625rem/1.13 var(--plain); pointer-events: none; }
+/* A dark edge round every letter, so that it can be read on any dye. */
+.around, .land-name { -webkit-text-stroke: 3.5px var(--soot); paint-order: stroke fill; stroke-linejoin: round; }
+.around b { display: block; font: 600 1.375rem/1.1 var(--said); } .around.you b { font-size: 1.75rem; } .around.quiet { color: var(--bone-quiet); font-weight: 400; } .around span { display: block; }
+.land-name { position: absolute; transform: translate(-50%, -50%); font: 500 1.0625rem/1.1 var(--plain); white-space: nowrap; pointer-events: none; }
+.pin { display: block; min-width: 0; min-height: 0; padding: 0; width: 1.7rem; height: 1.7rem; font: 700 1.125rem/1.7rem var(--plain); font-style: normal; text-align: center; color: var(--soot); background: var(--saffron); border-radius: 50%; }
+.stands-at > .pin { outline: 3px solid var(--soot); } .stands-at > .pin:hover { background: var(--cream); }
+.country .whole { position: absolute; left: 1rem; bottom: 0.8rem; background: var(--soot); padding: 0.3rem 0.8rem; }
+.land .words { padding: 1.35rem 2.4rem 0.8rem 1.7rem; } .people .words { padding: 1.35rem 2.6rem 0.8rem 2rem; }
+.words .day-page, .words .land-page { display: flex; flex-direction: column; min-height: 100%; flex: 1 0 auto; } .words .day-page > *, .words .land-page > * { flex: none; }
+.words h2 { font: 600 1.25rem/1.2 var(--said); color: var(--saffron); margin: 0 0 0.35rem; }
+.land .words h1, .people .words h1 { font-size: 2.1rem; } .words .sub { font-size: 1.1875rem; line-height: 1.28; color: var(--bone-quiet); margin: 0.25rem 0 0.75rem; }
+.needs { list-style: none; margin: 0 0 0.7rem; padding: 0; display: grid; gap: 0.35rem; }
+.need { position: relative; display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: 0.9rem; align-items: center; width: 100%; min-height: 5.9rem; padding: 0.45rem 2.4rem 0.45rem 0; text-align: left; background: var(--oak); font: 400 1.15rem/1.24 var(--plain); } .need:hover { background: var(--oak-near); }
+.need > :first-child { align-self: start; margin: -0.35rem 0 0 0.1rem; } .need b { display: block; font-weight: 700; } .need small { display: block; font-size: 1.0625rem; line-height: 1.24; color: var(--bone-quiet); margin-top: 0.15rem; }
+.need .pin { position: absolute; right: 0.55rem; top: 0.6rem; width: 1.4rem; height: 1.4rem; font-size: 1rem; line-height: 1.4rem; }
+.have { margin: 0 0 0.8rem; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.1rem 0.7rem; font-size: 1.1rem; line-height: 1.35; } .have > div { display: contents; } .have dt { font-weight: 700; text-align: right; } .have dd { margin: 0; color: var(--bone-quiet); } .have .low dt { color: var(--rose); }
+.pass { margin-top: auto; padding-top: 0.4rem; } .pass .commit { width: 100%; } .pass p { text-align: center; color: var(--bone-quiet); font-size: 1.0625rem; margin: 0.25rem 0 0; } .pass .word { font-size: inherit; padding: 0 0.2rem; min-height: 0; }
+.land-page > p { font-size: 1.1875rem; line-height: 1.32; margin: 0 0 0.6rem; } .land-page .back { margin-top: auto; align-self: start; padding-left: 0; }
+.brief { font-size: 1.1875rem; line-height: 1.3; } .brief p { margin: 0 0 0.5rem; } .brief .sub { margin: 0.25rem 0 0.6rem; } .brief h2 { margin: 0 0 0.05rem; }
+.brief .figures { list-style: none; margin: 0 0 0.6rem; padding: 0; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 0.05rem 2.2rem; color: var(--bone-quiet); } .brief .figures b { font-weight: 700; font-size: 1.25rem; color: var(--bone); margin-right: 0.25rem; }
+.begin { display: flex; align-items: center; gap: 0.7rem; margin: auto 0 0; padding-top: 0.5rem; } .begin label { display: flex; align-items: baseline; gap: 0.6rem; color: var(--bone-quiet); } .begin input { width: 8.5rem; font: 500 1.25rem/1 var(--plain); } .begin .commit { margin-left: auto; }
+/* On the dark page a field is a line to write on. */
+.begin input { background: none; color: var(--bone); border: 0; border-bottom: 1px solid var(--bone-quiet); padding: 0.3rem 0.25rem; } .pass .commit { text-align: center; }

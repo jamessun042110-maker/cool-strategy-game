@@ -14,6 +14,7 @@ import { inCompany } from './find.ts';
 import { lastAsked } from './reply.ts';
 import { Board, NightDoor } from './Drawn.tsx';
 import { Scene } from '../scene/Scene.tsx';
+import { HomePage } from '../country/Home.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
@@ -29,10 +30,8 @@ export function Whole({ heading, middle, children }: { heading: boolean; middle:
     </>
   );
 }
-/** News lies on birch at the right, where a leaf would lie, and never on the cloth. */
 export function MapBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), news = v.meanwhile.length > 0 && !leaf, { plainly } = plain(v);
-  return <Whole heading middle={<MapRegion news={news} />}>{!leaf && plainly && (plainly.means || plainly.came) && <div className="today"><Stands v={v} /></div>}{leaf ?? <Meanwhile />}</Whole>;
+  return <HomePage leaf={leaf} />;
 }
 
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */

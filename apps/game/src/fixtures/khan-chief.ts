@@ -1,7 +1,7 @@
 import { P, line, on, view as make } from './khan.ts';
 
 const now = on(23, 10), to = [P.chagan.id];
-export const view = make(now, 'l:avarga/chief', {
+export const view = make(now, 'l:blue-lake/chief', {
   scene: { kind: 'meeting', venue: 'hall', who: [P.chagan.id, P.nogai.id], leaving: false, said: [line(P.chagan.id, 'This man shot the brother of Jamuka. I want to hand him over tonight, before Jamuka comes and takes it out on all of us. My men caught him, so I decide what happens to him.', now)] },
   plainly: {
     where: line(null, "In Chagan's camp beside yours, at night", now), who: line(null, 'Chagan leads the proudest of the clans that swore to you. Nogai is a poor herder of yours. He is the one who shot.', now), came: null,

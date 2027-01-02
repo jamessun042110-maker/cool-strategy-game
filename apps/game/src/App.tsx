@@ -14,7 +14,7 @@ import { BackBase, LastWordsBase, TheyComeBase, YearsAfterBase } from './ends/En
 import { CloseBase, DarkBase, HallBase, LetterBase, MapBase, MidwinterBase, NameBase, RunBase, TitleBase, WokenBase } from './table/bases.tsx';
 import { LeafOf } from './table/leaves.tsx';
 import { Foot } from './table/regions.tsx';
-import { TownPage } from './table/Town.tsx';
+import { PeoplePage } from './country/People.tsx';
 import { useFineness } from './style/grow.ts';
 import { BROKEN, FOOT, STRIP, TITLE } from './words.ts';
 
@@ -70,7 +70,7 @@ export function App() {
     <>
       <main key={fine} className={`page ${whole ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${town ? 'town' : base}`} data-light={view ? lightOf(view) : undefined}>
         {/* A leaf that breaks does not take the table with it, and a table that breaks does not take the report with it. */}
-        <Safe key={town ? 'town' : base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{leaf?.kind === 'town' ? <TownPage first={!!leaf.first} /> : draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
+        <Safe key={town ? 'town' : base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{leaf?.kind === 'town' ? <PeoplePage first={!!leaf.first} /> : draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
         {bare && !town && base !== 'title' && base !== 'the-back' && leaf && <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf} /></Safe>}
       </main>
       <Foot only={onlyReport(base)} title={base === 'title'} />

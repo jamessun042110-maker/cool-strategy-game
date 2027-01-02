@@ -12,6 +12,7 @@ import './style/page.css';
 import './style/leaf.css';
 import './style/scenes.css';
 import './style/two.css';
+import './style/country.css';
 import './table/lamp.css';
 
 export function open(root: Root): void {
