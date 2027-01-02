@@ -4,13 +4,14 @@
  */
 import type { Code, Due, EndScene, Fact, Form, Int, Kit, Line, Minute, Outcome, PersonId, Picture, PlaceId, Said, Stance } from '@holds/contracts';
 import { fits, type Captions } from './caption.ts';
-import { questions, wouldCome, type Again } from './whatfor.ts';
+import { questions, wouldCome } from './whatfor.ts';
 import { alive, byId, homeOf, leaderOf, nothing, stanceOf, uniq, YEAR, type C, type S } from './look.ts';
 
 /** Between two visitors, and the time for finding the last words. */
 const WATCH = 240, YEARS = 30, EVERY = 4;
-/** `again` is asked for, and not yet in the contract. */
-type End = NonNullable<C['mine']['end']> & { again?: Again[] };
+/** Visitors, and how old the youngest of them is. */
+const LEAST = 6, GROWN = 14 * YEAR;
+type End = NonNullable<C['mine']['end']>;
 type Did = EndScene['did'][number];
 
 /** What the end needs from the rest of the package. `sew`: the most talked-of deed that waits, also if it is midwinter. */
@@ -34,21 +35,25 @@ function feels(who: PersonId, s: S): Feels {
   return { owes: x?.owes[0], hurt: x?.injuries.filter((i) => !i.repairedBy).at(-1), thinks: x?.sentence.line.endsWith('.good') ? 1 : x?.sentence.line.endsWith('.bad') ? -1 : 0 };
 }
 
-/** Six to nine. Those come to whom it means most, some of them from the table and some whom the leader had long forgotten. The lightest comes first. */
+/**
+ * Six to nine. Those come to whom it means most, some of them from the table and some whom the leader had long forgotten. Where that leaves room, those who
+ * hold a town or lead a people come to be seen there, and after them whoever has nothing for or against the leader. The lightest comes first.
+ */
 export function visitors(c: C): PersonId[] {
-  const { s, dice } = c, { court, war } = s.slices, leader = leaderOf(s), many = dice.int(6, 9, 'visitors'), then = s.slices.time.now - 8 * YEAR;
-  const inCloth = new Set(c.mine.pictures.flatMap((p) => p.cast));
-  const all = (Object.keys(court.people) as PersonId[]).filter((p) => p !== leader && p !== c.mine.sewer && p !== c.mine.child && alive(p, s) && !war.taken[p]).sort(byId).map((who) => {
+  const { s, dice } = c, { court, war } = s.slices, leader = leaderOf(s), many = dice.int(LEAST, 9, 'visitors'), then = s.slices.time.now - 8 * YEAR;
+  const inCloth = new Set(c.mine.pictures.flatMap((p) => p.cast)), rank = new Set([...Object.values(s.slices.land.places).map((p) => p.holder), ...Object.values(s.slices.rivals.powers).map((w) => w.head)]);
+  const all = (Object.keys(court.people) as PersonId[]).filter((p) => p !== leader && p !== c.mine.sewer && p !== c.mine.child && alive(p, s) && !war.taken[p] && s.slices.time.now - court.people[p]!.born >= GROWN).sort(byId).map((who) => {
     const x = feels(who, s), seat = court.seats.includes(who), since = Math.min(...[x.owes?.fact, x.hurt?.fact].map((id) => (id && s.facts[id]?.at) || s.slices.time.now));
     const old = !seat && since < then;
-    return { who, seat, old, hurt: !!x.hurt, weight: 3 * (x.owes?.size ?? 0) + (x.hurt ? 6 : 0) + 2 * Math.abs(x.thinks) + (seat ? 4 : 0) + (old ? 4 : 0) + (inCloth.has(who) ? 2 : 0) };
-  }).filter((x) => x.weight > 0).sort((a, b) => b.weight - a.weight || byId(a.who, b.who));
+    return { who, seat, old, hurt: !!x.hurt, weight: 3 * (x.owes?.size ?? 0) + (x.hurt ? 6 : 0) + 2 * Math.abs(x.thinks) + (seat ? 4 : 0) + (old ? 4 : 0) + (inCloth.has(who) ? 2 : 0) + (rank.has(who) ? 1 : 0) };
+  }).sort((a, b) => b.weight - a.weight || byId(a.who, b.who));
   const chosen: typeof all = [], take = (from: typeof all, n: Int): void => { for (const x of from) if (n > 0 && chosen.length < many && !chosen.includes(x)) { chosen.push(x); n--; } };
   take(all.filter((x) => x.old), 2);
   take(all.filter((x) => x.hurt), 2);
   take(all.filter((x) => x.seat), 3);
-  take(all.filter((x) => !x.seat), many);
-  take(all, many);
+  take(all.filter((x) => !x.seat && x.weight > 0), many);
+  take(all.filter((x) => x.weight > 0), many);
+  take(all, LEAST - chosen.length);
   return chosen.sort((a, b) => a.weight - b.weight || byId(a.who, b.who)).map((x) => x.who);
 }
 
@@ -88,7 +93,7 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
       return { ...nothing(c), dues: [due('end.next', now + WATCH)] };
     }
     end.stage = 'years-after';
-    (end as End).again = wouldCome([...end.visitors, ...c.s.slices.court.seats.flatMap((p) => p ?? [])], c.s);
+    end.again = wouldCome([...end.visitors, ...c.s.slices.court.seats.flatMap((p) => p ?? [])], c.s);
     hands.handOver(c);
     return { ...nothing(c), dues: [due('end.years', now + YEARS * YEAR), ...Array.from({ length: YEARS - 1 }, (_, i) => due(i % EVERY === EVERY - 2 ? 'end.picture' : 'end.year', now + (i + 1) * YEAR))] };
   }
@@ -126,16 +131,17 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
       const end = s.slices.chronicle.end!, leader = leaderOf(s), who = end.stage === 'they-come' ? end.visitors[end.gone] : undefined, over = end.stage === 'the-back';
       const shown = over ? uniq([...s.slices.chronicle.pictures.flatMap((p) => [...p.cast, p.sewnBy]), ...s.slices.court.seats, ...end.visitors, s.slices.chronicle.sewer, s.slices.chronicle.child]).filter((p): p is PersonId => !!p && p !== leader).sort(byId) : [];
       return {
-        kind: 'end', stage: end.stage, who: who ? [kit.ask.court.face(who, leader, 'hall', s)] : [], said: who ? saying(who, s) : over ? questions((end as End).again ?? [], s, kit.ask.voice) : [], did: end.did ?? [],
+        kind: 'end', stage: end.stage, who: who ? [kit.ask.court.face(who, leader, 'hall', s)] : [], said: who ? saying(who, s) : over ? questions(end.again ?? [], s, kit.ask.voice) : [], did: end.did ?? [],
         codes: Object.fromEntries(shown.flatMap((p): [PersonId, Code][] => { const code = s.slices.court.people[p]?.code; return code ? [[p, code]] : []; })),
         nearest: over ? kit.ask.mind.nearestCode(end.visitors.flatMap((p) => stanceOf(p, leader, s)?.picture ?? [])) : null,
       };
     },
+    /** When the cloth lies on its face there is nothing left to wait for. But a page that finds nothing at all to do takes it for a fault. */
     can(s) {
       const end = s.slices.chronicle.end, leader = leaderOf(s), body = s.slices.time.bodies[leader]?.at, next = nextOf(s);
-      if (!end || typeof body !== 'string' && end.stage === 'the-back') return [];
+      if (!end) return [];
       const form: Form = { verb: 'wait', at: typeof body === 'string' ? body : body?.road[1] ?? 'l:nowhere', venue: typeof body === 'string' ? 'hall' : 'road', to: [], about: [], aims: [], parts: [], costs: 0, full: null, seenBy: [] };
-      return [...(end.stage === 'last-words' ? [{ ...form, verb: 'name' as const }] : []), ...(next === null ? [] : [{ ...form, untils: [next] }])];
+      return [...(end.stage === 'last-words' ? [{ ...form, verb: 'name' as const }] : []), next === null ? form : { ...form, untils: [next] }];
     },
   };
 
@@ -151,9 +157,9 @@ export function ending(kit: Kit, words: Captions, hands: Hands): Ending {
   }
   function sentence({ who, how }: Did, at: Int, said: ReadonlySet<string>, s: S): Line | null {
     const x = feels(who, s), about = x.hurt ?? x.owes, kind = x.hurt ? 'injury' as const : 'owed' as const, fact = about && s.facts[about.fact] ? about.fact : null, key = `end.visit.${how}`;
-    // Voice picks by the minute, among others. A minute earlier it is another line.
+    // Their own words first. If somebody like them has said those already, what anybody could say: Voice picks by the minute, so a minute earlier it is another line.
     for (let back = 0; back < 9; back++) {
-      const text = kit.ask.voice.text({ at: at - back, who, key, slots: {}, fact, because: fact ? { kind, weight: 1, fact, fn: null, line: key } : null }, s);
+      const text = kit.ask.voice.text({ at: at - back, who: back === 0 ? who : null, key, slots: {}, fact, because: fact ? { kind, weight: 1, fact, fn: null, line: key } : null }, s);
       if (/^\(|\{/.test(text)) return null;
       if (!said.has(text)) return { who, text, key, fact, at };
     }

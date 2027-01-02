@@ -5,7 +5,7 @@
  */
 import type { Fact, FactId, Heard, Int, PersonId, Talk } from '@holds/contracts';
 import { alive, DAY, homeOf, isOfTheHouse, leaderOf, sure, type C } from './look.ts';
-import { deedOf, isLoss, isTheirSide, type Deed } from './deeds.ts';
+import { deedOf, isLoss, isTheirSide, sameEvent, type Deed } from './deeds.ts';
 
 export type Tune = (id: string) => Int;
 /** Asked for, and not yet in the contract: how the leader was told of it last. */
@@ -50,10 +50,12 @@ export function points(t: Talk, f: Fact, d: Deed, c: C, tune: Tune): Int {
 export interface Waiting { t: Talk; f: Fact; d: Deed; known: Heard; points: Int; rather: Int }
 export function waiting(c: C, tune: Tune): Waiting[] {
   const { now } = c.s.slices.time, year = 360 * DAY, all: Waiting[] = [];
+  // One event, one picture, whatever else came of it in the same minute. People go on talking of it, and may call somebody after it.
+  const sewn = c.mine.pictures.filter((p) => (p.said?.at ?? p.at) >= now - 2 * year).flatMap((p) => c.s.facts[p.behind[0] ?? 'f:none'] ?? []);
   for (const t of talks(c)) {
     const f = c.s.facts[t.fact];
     // She sews what she has heard herself. As long as the leader has not heard it, the hem would betray whoever keeps it back.
-    if (!f || !t.known || !(t.open || c.mine.end)) continue;
+    if (!f || !t.known || !(t.open || c.mine.end) || sewn.some((x) => x.id === f.id || sameEvent(x, f))) continue;
     const known = asSewn(t, c), d = deedOf(f, c.s, known.as);
     if (!d) continue;
     const got = points(t, f, d, c, tune), had = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < 5 * year), tired = had.reduce((sum, p) => sum + (p.cast[0] === d.cast[0] ? 3 : 2) + (now - p.at < year ? 2 : 0), 0);

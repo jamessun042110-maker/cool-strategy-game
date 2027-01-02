@@ -90,6 +90,14 @@ describe('what is talked about', () => {
     b.mine.pictures.push({ at: b.s.slices.time.now - 400 * DAY, shows: 'quarrel', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: true });
     expect(waiting(b.c, tune).map((w) => w.d.shows)).toEqual(['marriage', 'quarrel']);
   });
+  it('sews one event once, whatever else came of it in the same minute, and lets people go on talking of it', () => {
+    const b = bench(), f = b.fact('field.won', { of: 'w:you', over: 'w:stairs', men: [400, 420], lost: 12 } as never, { by: KIT, who: [MARSH] }), g = b.fact('field.lost', { of: 'w:stairs', over: 'w:you', men: [420, 400], lost: 90 } as never, { by: MARSH, who: [KIT] });
+    for (const x of [f, g]) { listen(x, b.c); for (const p of [YOU, 'p:priest', ...b.strangers(9)] as PersonId[]) tell(b, p, x); }
+    expect(waiting(b.c, tune).length).toBeGreaterThan(0);
+    b.mine.pictures.push({ at: b.s.slices.time.now, shows: 'line', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [f.id], finished: false });
+    expect(waiting(b.c, tune)).toEqual([]);
+    expect(b.talk().map((t) => t.fact)).toContain(f.id);
+  });
   it('forgets after sixty days what nobody talks about, but keeps the best of it for an empty year', () => {
     const b = bench(), one = quarrel(b), two = quarrel(b);
     for (const f of [one, two]) for (const p of [YOU, 'p:priest'] as PersonId[]) tell(b, p, f);

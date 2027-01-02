@@ -9,10 +9,8 @@ import type { Captions } from './caption.ts';
 import { deedOf, isHeavy, sameEvent, scrapsOf, type Deed } from './deeds.ts';
 import { alive, byId, headOf, homeOf, leaderOf, powerOf, stanceOf, toneOf, YEAR, type C, type S, type Sewn } from './look.ts';
 
-/** Asked for, and not yet in the contract. `ears`: what heads of other powers have heard of the leader since the last midwinter. */
-export interface Theirs { of: PersonId; power: PowerId; pictures: Sewn[] }
-export type Mine = C['mine'] & { theirs?: Theirs; ears?: Record<PersonId, Heard[]> };
-export const theirsOf = (s: S): Theirs | undefined => (s.slices.chronicle as Mine).theirs;
+type Theirs = NonNullable<C['mine']['theirs']>;
+export const theirsOf = (s: S): Theirs | undefined => s.slices.chronicle.theirs;
 
 /** Pictures in a year, and how much the second one must weigh. The same thing over and over is sewn less and less, until some years have gone by. */
 const MOST = 2, WEIGHTY = 4, AGAIN = 5 * YEAR;
@@ -50,13 +48,13 @@ export function theirCloth(words: Captions, byNames: ByNames): TheirCloth {
   return {
     /** Written down when it arrives, because a list of what somebody has heard is cut short again. */
     hears(who, h, c) {
-      const { s } = c, mine = c.mine as Mine, w = mine.theirs ? mine.theirs.power : powerOf(who, s), f = s.facts[h.fact];
+      const { s } = c, { mine } = c, w = mine.theirs ? mine.theirs.power : powerOf(who, s), f = s.facts[h.fact];
       if (!w || who === leaderOf(s) || (mine.theirs && who !== keeper(mine.theirs, s)) || !f || !concerns(f, c) || !deedOf(f, s, h.as)) return;
       const ears = (mine.ears ??= {}), all = [...(ears[who] ?? []).filter((x) => x.fact !== h.fact), h];
       ears[who] = all.length < 2 * KEPT ? all : weigh(who, w, all, mine.theirs?.pictures ?? [], s).slice(0, KEPT).map((t) => t.h);
     },
     midwinter(c) {
-      const { s } = c, mine = c.mine as Mine, leader = leaderOf(s), ears = mine.ears ?? {};
+      const { s } = c, { mine } = c, leader = leaderOf(s), ears = mine.ears ?? {};
       // As long as nobody has their place, the year waits for whoever will.
       if (mine.theirs && !keeper(mine.theirs, s)) return;
       mine.ears = {};

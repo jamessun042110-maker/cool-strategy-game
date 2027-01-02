@@ -2,7 +2,6 @@
 import type { Dice, Fact, Int, LineKey, PersonId, Ref, Said, VoiceLine } from '@holds/contracts';
 import { leaderOf, type C, type S, type Sewn, type Tone } from './look.ts';
 import { isHeavy, type Deed } from './deeds.ts';
-import type { Mine } from './theirs.ts';
 
 const LONG = 54, WIDE = 18, MANY = 3;
 /**
@@ -81,7 +80,7 @@ export function captions(lines: readonly VoiceLine[]): Captions {
     const stand = d.cast, about = d.named ?? stand, either = about.map((p, i) => stand[i] ?? p);
     const by = (x: Caption): typeof about => (x.tone === 'plain' ? about : x.afar ? either : stand), slots = new Map([about, either, stand].map((all) => [all, slotsOf(d, all, f, c.s, on)] as const)), wordsFor = (x: Caption): Record<string, string> => slots.get(by(x))!;
     /** The two cloths lie side by side at the end, and no caption is on both. */
-    const used = new Set([...c.mine.pictures, ...((c.mine as Mine).theirs?.pictures ?? [])].map((p) => p.said?.key));
+    const used = new Set([...c.mine.pictures, ...(c.mine.theirs?.pictures ?? [])].map((p) => p.said?.key));
     const did: (string | undefined)[] = [f.kind, f.act?.verb];
     // A by-name is half a sentence. It can stand at the head of one and nowhere else, and nothing belongs to it.
     const awry = (x: Caption): boolean => { const it = on?.leader ? 'abc'[by(x).indexOf(leader)] : undefined; return !!it && x.line.text.search(new RegExp(`(?!^)\\{${it}\\}|\\{${it}\\}'S`)) >= 0; };

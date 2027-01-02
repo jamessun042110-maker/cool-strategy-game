@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { Fact, FactId, Kernel, Kit, Picture, State } from '@holds/contracts';
+import type { Fact, FactId, Kernel, Kit, PersonId, Picture, State } from '@holds/contracts';
 import { copy } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { shown } from '../src/deeds.ts';
@@ -117,6 +117,26 @@ describe('a year on the hem', () => {
     expect(shows).toContain('nothing');
     expect(shows.filter((x) => x === 'turning-back').length).toBeLessThanOrEqual(4);
     expect(b.mine.pictures).toHaveLength(6);
+  });
+});
+
+describe('the same kind of deed', () => {
+  const begun = () => { const b = bench(), { system } = make({ content, tune } as unknown as Kit), all = b.strangers(12); b.s.slices.time.now = MIDWINTER; return (by: PersonId): number => {
+    const f = b.fact('field.won', { of: 'w:you', over: null, men: [400, 420], lost: 12 }, { by, who: [AWAY[4]!] });
+    system.hear!(f, b.c);
+    for (const p of [YOU, 'p:steward' as const, ...all]) system.news!(p, b.hears(p, f), b.c);
+    system.due!({ at: b.s.slices.time.now, to: 'chronicle', what: 'needle', data: null }, b.c);
+    b.later(50);
+    return b.mine.pictures.filter((p) => p.shows === 'line').length;
+  }; };
+  it('is sewn again within the year if people talk of it, for somebody else and for the same person', () => {
+    const win = begun();
+    expect([win(AWAY[0]!), win(AWAY[0]!)]).toEqual([1, 2]);
+    expect(win(AWAY[1]!)).toBe(3);
+  });
+  it('is left out the fourth time it is the same person within the year', () => {
+    const win = begun();
+    expect([0, 1, 2, 3].map(() => win(AWAY[0]!))).toEqual([1, 2, 3, 3]);
   });
 });
 
