@@ -112,8 +112,9 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 An order begins with the name and one open line, and up to four whole sentences under it, each with the reason in small words: *take Nine Kilns. Kolmet has asked for it twice.* They come only from what people have brought before you (`View.matters`, `View.asked`), the soonest first and never the best first, or we would play for the player. Below them stands *Something else*, which opens all other verbs. Over the map it reads *Something else, or point at the map*. It is the same with the keyboard.
 
-- **The way back is on every page,** as a button and in the same place: *Not yet*. Asking him something first is a verb like any other.
+- **The way back is on every page,** as a button and in the same place: *Nothing for now*. Beside it stands *Ask him something first*.
 - **Who hears it stands above the sentence,** and a press on that line takes him aside: "Sunnet and Kolmet hear it. Say it to him alone." That costs what an aside costs.
+- **He asks back, once an order at most.** He repeats what he has understood and asks for one of the parts left to him: "Nine Kilns. By when?" It is the part for which nothing in him leans either way (`leaning()` in Mind is 0). What he would do in his own way anyhow he does not ask about, so whoever listens learns where he has already made up his mind. H asks most often, D hardly ever (`speaks.asks`). He never says what he thinks of what you chose. For that you ask him, or show the plan to the table. Otherwise one could press through all values and read the best one off his face. Mind names the part, it comes with the form, and Voice writes `hears.<gap>`. It is built after the sheet.
 - The first order of the first night has one line under *Left to Nessit*, and it is the one that comes back an hour later.
 
 Three strangers of three knew from this page what Daro would decide and how they knew it, and three judges of three took it over the seven dashed gaps of before. What they stumbled over is repaired in these sentences.
