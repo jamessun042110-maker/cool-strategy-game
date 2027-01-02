@@ -8,7 +8,7 @@ const OWNER: { [F in Exclude<keyof View, 'can' | 'scene'>]-?: { [K in SliceName]
   now: 'time', at: 'time', date: 'time', gear: 'time', evening: 'time', look: 'time', pause: 'time',
   me: 'court', table: 'court', people: 'court', vows: 'court', names: 'court', riders: 'court', asked: 'court',
   places: 'land', roads: 'land', stocks: 'land', powers: 'rivals', bands: 'war', captive: 'war',
-  door: 'affairs', strip: 'affairs', matters: 'affairs', begun: 'affairs', standing: 'affairs', woken: 'affairs',
+  door: 'affairs', strip: 'affairs', matters: 'affairs', begun: 'affairs', standing: 'affairs', woken: 'affairs', plainly: 'affairs', answers: 'affairs',
   hem: 'chronicle', myByNames: 'chronicle', meanwhile: 'voice',
 };
 const FIELDS = [...Object.keys(OWNER), 'scene', 'can'] as (keyof View)[];

@@ -1075,7 +1075,7 @@ export interface Shows {
   land: 'places' | 'roads' | 'stocks';
   rivals: 'powers';
   war: 'scene' | 'bands' | 'captive';
-  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken';
+  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken' | 'plainly' | 'answers';
   chronicle: 'scene' | 'hem' | 'myByNames';
   voice: 'meanwhile';
 }
@@ -1373,6 +1373,13 @@ export interface View {
   matters: Matter[];
   /** What somebody wants to hear yes or no to, the oldest first. */
   asked?: Question[];
+  /**
+   * In the page's own plain words, so that nobody has to guess what is going on: who is here and why, what is at stake, and what came of your last act.
+   * `who` of each line is null. Tempo fills it with the matter whose scene it is, and Voice has the words.
+   */
+  plainly?: { who: Line | null; means: Line | null; came: Line | null };
+  /** Two to four whole answers that would settle the open matter. Each act is covered by a form in `can`. `follows`: what it will lead to, as far as anybody can know. */
+  answers?: { act: Act; says: Line; follows: Line | null }[];
   /** What the leader began and has not ended. Three at most. */
   begun: Begun[];
   places: KnownPlace[];
