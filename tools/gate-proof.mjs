@@ -128,6 +128,7 @@ const CASES = [
   ['the first worker of a team, by the second', 'rivals-2', () => put('packages/rivals/src/zz.ts', 'export {};\n'), 'own paths', /belongs to rivals/],
   ['a test that switches off the others', 'land', () => put('packages/land/test/zz.test.ts', `import { expect, it } from 'vitest';\nit.only('adds', () => expect(1 + 1).toBe(2));\n`), '.only', /zz\.test\.ts:2/],
 
+  ['Math.random in the camp', 'land', () => put('packages/city/src/zz.ts', 'export const roll = () => Math.random();\n'), 'rules', /use c\.dice/],
   ['Math.random', 'land', src('export const roll = () => Math.random();'), 'rules', /use c\.dice/],
   ['Date', 'land', src('export const now = () => Date.now();'), 'rules', /slices\.time\.now/],
   ['localeCompare', 'land', src('export const sort = (a: string, b: string) => a.localeCompare(b);'), 'rules', /localeCompare/],

@@ -460,7 +460,7 @@ function village(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean): { put:
     for (const at of [y - 13, y - 6, y]) { const [a, b] = spans([{ points: patch.edge, closed: true }], at).reduce<readonly [number, number]>((best, q) => (q[1] - q[0] > best[1] - best[0] ? q : best), [patch.at[0], patch.at[0]]); from = Math.max(from, a); to = Math.min(to, b); }
     return from < to ? [from, to] : [patch.at[0], patch.at[0]];
   };
-  const [near, off] = reach(cy + 6), cx = (near + off) / 2, n = roofs(p), size = 23, camp = p.kind === 'camp', lines = camp ? 1 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4, kinds = HOMES[p.kind];
+  const [near, off] = reach(cy + 6), cx = (near + off) / 2, n = roofs(p), size = 23, camp = p.kind === 'camp', lines = camp ? 1 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4, kinds = HOMES[p.kind in HOMES ? (p.kind as keyof typeof HOMES) : 'camp'];
   // Two ways of building in each place, so that one can tell one town from the next.
   const first = hash(`${p.people} builds`) % kinds.length, own = [kinds[first]!, kinds[(first + 1 + (hash(p.id) % (kinds.length - 1))) % kinds.length]!];
   const put: Building[] = [];

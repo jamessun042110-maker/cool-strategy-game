@@ -2,13 +2,13 @@
  * Chronicle: the story the game leaves behind. An old woman of the leader's house sews the deeds people talk about along the hem of the map, and a child
  * sews what the kitchen says beside them. deeds.ts knows which deed gets which picture, talk.ts how much it is talked about, caption.ts finds the words.
  */
-import type { Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, Picture, Said } from '@holds/contracts';
+import type { EndScene, Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, Picture, Said } from '@holds/contracts';
 import { back } from './back.ts';
 import { behind } from './behind.ts';
 import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
-import { sameEvent, scrapsOf, type Deed } from './deeds.ts';
+import { scrapsOf, type Deed } from './deeds.ts';
 import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, sure, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
 import { gossip, whose } from './margin.ts';
 import { forget, heard, listen, waiting } from './talk.ts';
@@ -16,6 +16,8 @@ import { theirCloth, theirsOf } from './theirs.ts';
 import { became, keepWords, unsewn, WHAT_FOR } from './whatfor.ts';
 
 const OLD = 45 * YEAR, YOUNG = 14 * YEAR;
+/** So much may a deed have lost by having been sewn before. */
+const AGAIN = 8;
 
 export const make: Make<'chronicle'> = (kit: Kit) => {
   const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), { tune } = kit;
@@ -30,6 +32,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     if (!has(c.mine.child) || c.mine.child === c.mine.sewer) c.mine.child = free.filter((p) => p !== c.mine.sewer && age(p) < YOUNG)[0] ?? (c.mine.pictures.length === 0 ? free.filter((p) => p !== c.mine.sewer).at(-1) : null) ?? c.mine.sewer;
   }
 
+  /** All are finished at the first midwinter after the deed, so that an unfinished one betrays nothing. What is heard of later is finished as it is sewn. */
+  const late = (at: Int, s: S): boolean => yearOf(at) < yearOf(s.slices.time.now);
   /** One deed becomes a picture. She makes those she likes a tenth larger and those she does not a fifth smaller, and at the edge she may leave somebody out. */
   function sew(f: Fact, d: Deed, known: Heard | null, c: C): void {
     const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast];
@@ -40,10 +44,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
       places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
-      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: false, said,
+      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said,
     });
-    // One event, one picture: whatever else came of it in the same minute is not sewn again.
-    mine.talk = (mine.talk ?? []).filter((t) => { const x = s.facts[t.fact]; return x && x.id !== f.id && !sameEvent(x, f); });
   }
   /** What the leader came for is sewn as soon as she takes up the needle, or at the latest when the leader is gone, with whatever has become of it by then. */
   function answer(c: C): void {
@@ -57,15 +59,16 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   function needle(c: C, rest: boolean): void {
     const { now } = c.s.slices.time, others = c.mine.pictures.filter((p) => p.shows !== WHAT_FOR), last = others.at(-1)?.said?.at, year = yearOf(now - (rest ? 1 : 0));
     answer(c);
-    const sewn = others.filter((p) => yearOf((p.said?.at ?? p.at) - (rest ? 1 : 0)) === year).length;
+    // What she sews is counted by when she sews it, but whether a year stands empty by what hangs in it: some news arrives late.
+    const inYear = (at: Int): boolean => yearOf(at - (rest ? 1 : 0)) === year, sewn = others.filter((p) => inYear(rest ? p.at : p.said?.at ?? p.at)).length;
     if (!rest && (sewn >= tune('chronicle.sew.year') || (last !== undefined && now - last < tune('chronicle.sew.days') * DAY))) return;
     if (rest && sewn > 0) return;
-    // What she has just sewn has to be talked of even more to be sewn again.
-    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next[0] : next.find((w) => w.points >= enough && w.rather >= enough);
-    if (best) sew(best.f, best.d, best.t.known ?? null, c);
+    // What is talked of enough is sewn, the freshest first. Only the same thing of the same person is left out when it happens for the fourth time in a year.
+    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next.find((w) => w.rather >= 0 && inYear(w.f.at)) : next.find((w) => w.points >= enough && w.rather >= enough - AGAIN);
+    if (best) sew(best.f, best.d, best.known, c);
     else if (rest) quiet(c);
   }
-  /** Nothing happened all year. That is a picture too. */
+  /** Nothing happened all year, or nothing but the same again. That is a picture too. */
   function quiet(c: C): void {
     const { now } = c.s.slices.time, d: Deed = { shows: 'nothing', cast: [], marks: [] }, at = now - 1;
     const said: Said = { ...words.choose(d, 'flat', { id: `f:${now}` as FactId, at, where: null, kind: 'told', act: null } as Fact, c), fact: null };
@@ -85,7 +88,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     sewOwn: (said, c) => lastOf(said, c),
     sewHers: (c) => lastOf(null, c),
     /** A stretch of years in which nothing was told is one picture, however long it was. */
-    sewBest(c) { const best = waiting(c, tune)[0]; if (best) sew(best.f, best.d, best.t.known ?? null, c); else if (c.mine.pictures.at(-1)?.shows !== 'nothing') quiet(c); },
+    sewBest(c) { const best = waiting(c, tune)[0]; if (best) sew(best.f, best.d, best.known, c); else if (c.mine.pictures.at(-1)?.shows !== 'nothing') quiet(c); },
     forget: (c) => forget(c, tune),
     finish(c) { for (const p of c.mine.pictures) p.finished = true; },
     /** The thirty years are the child's to sew. */
@@ -99,7 +102,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   }
 
   /** Beside the back of the leader's own cloth hangs the other one. */
-  function other(s: S): { theirs?: { of: PersonId; hem: Picture[] } } {
+  function other(s: S): Pick<EndScene, 'theirs'> {
     const t = theirsOf(s);
     return t && s.slices.chronicle.end?.stage === 'the-back' ? { theirs: { of: t.of, hem: t.pictures.map((p) => picture(p, s)) } } : {};
   }
@@ -149,8 +152,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       },
       see(who, c) {
         if (who !== leaderOf(c.s)) return {};
-        // Some news arrives late, and belongs further back.
-        const hem = [...c.mine.pictures].sort((a, b) => a.at - b.at).map((p) => picture(p, c.s));
+        // In the order in which she sews, so the last one is new. Some news arrives late: whoever hangs them up goes by the day of the deed.
+        const hem = c.mine.pictures.map((p) => picture(p, c.s));
         return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: { ...end.scene(c.s), ...other(c.s) } }) };
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),

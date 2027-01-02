@@ -36,6 +36,14 @@ describe('from a fact to a line', () => {
     expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
     expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
+  it('says "strangers" of somebody who was seen coming and whom nobody could place', () => {
+    const swear = (who: 'w:nobody' | 'w:own:cold-kitchen') => fact('f:oath', 'vow.made', 'p:you', {
+      at: NOW - 40 * DAY, act: act('p:you', 'swear', { to: ['p:teske'], give: [{ that: 'comes', who, what: 'l:cold-kitchen' }] }), data: { vow: 'v:oath' },
+    });
+    const said = (who: 'w:nobody' | 'w:own:cold-kitchen') => when([swear(who), refusal()], [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You said that {word}.')]).text[0];
+    expect(said('w:nobody')).toBe('Not the gate. You said that strangers would come to Cold Kitchen.');
+    expect(said('w:own:cold-kitchen')).toMatch(/Cold Kitchen/);
+  });
   it('adds nothing to a line that breaks off, and keeps the reason for a question', () => {
     const { text, why } = when([oath, refusal()], [line('answer.refuses.open', 'No, it is only that the spider'), line('because.owed.R3', 'You swore.')]);
     expect([text, why]).toEqual([['No, it is only that the spider'], ['You swore.']]);
@@ -250,7 +258,8 @@ describe('what every kind of fact has', () => {
     'league.made': true, 'league.ended': true, 'war.called': true, 'war.over': true, 'call.not-asked': true, mustered: true, 'band.arrived': true, 'band.left': true,
     'enemy-in-sight': true, 'raid.done': true, 'siege.set': true, yielded: true, 'gate.opened': true, 'place.burned': true, 'person.taken': true, 'field.refused': true,
     'field.none': true, 'field.breath': true, 'field.won': true, 'field.lost': true, 'nerve.lost': true, wake: true, unattended: true, held: true, 'told-late': true, told: true,
-    met: true, waited: true,
+    met: true, waited: true, 'border.crossed': true, 'border.sworn': true, 'border.ended': true, 'people.accepted': true, 'place.claimed': true, 'place.held': true,
+    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true,
   };
   const bare = (key: string) => content.lines.some((l) => l.key === key && l.slots.length === 0 && Object.keys(l.when).length === 0);
   it('has a name that needs nothing, and words when somebody tells it who knows nothing more', () => {

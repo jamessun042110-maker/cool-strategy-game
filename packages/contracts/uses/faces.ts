@@ -29,6 +29,13 @@ export const WEARS = [
   // Their people's own, for whoever has nothing else round the neck. A gift to somebody of another people says more.
   'door-peg', 'reed-whistle',
 ] as const;
+/**
+ * The same for people of the first map, 1190. `office` is a clerk of the Jin, `plates` a coat of laced leather, `court` a lady of the Tangut court.
+ * `hat off` says: I am in your hand. Whoever has no `rank` is dealt one.
+ */
+export const WEARS_1190 = ['smith', 'office', 'plates', 'helmet', 'shaman', 'court', 'cross', 'winter', 'hat off', 'bare'] as const;
+/** 0 has few animals, 1 has enough, 2 is of a good house, 3 rules. It is seen in cloth, belt and fur. */
+export const rank = (n: 0 | 1 | 2 | 3): string => `rank ${n}`;
 /** Whoever holds a post from the hand of this lord. Their thread is at the wrists and the neck: 0 is yours, the others follow the order of the rivals. */
 export const cuff = (lord: Int): string => `cuff ${lord}`;
 /** A rope from shoulder to hip, with a knot for every voyage. */

@@ -27,9 +27,9 @@ Answer in the bracket, or it goes back to its owner.
 1. Does somebody bring it, with one fact about one place? (yes)
 2. Did you meet the person it is about before, on the screen? (yes)
 3. Was there a sign, and can you find it again now? (yes)
-4. Does it say what a choice would cost or bring, or stand over a list of answers? (no. What somebody counted, they may say.)
+4. Do I know after one reading who it happened to, how, and what I can still do about it? (yes. If there is something to decide, the answers stand there, each with what is known to follow.)
 5. After the words, does anything follow before you move? (no)
-6. Does the one who lost do something ordinary and explain nothing? (yes)
+6. Does the one who lost say what they need now, or what they will do? (yes)
 
 **A refusal**
 1. Does it hold the person or thing it protects? Given to another refuser, does it still work? (yes; no)
@@ -37,15 +37,49 @@ Answer in the bracket, or it goes back to its owner.
 3. Is it clear in one line whether it has a price? (yes)
 4. Asked again, is it the same no in other words, and do they know that you asked? (yes)
 
-**A town leaving**
-1. Is the first word a person from that town? (yes)
+**A people leaving you**
+1. Is the first word a person from that people? (yes)
 2. Does your own part stand among the reasons, as a deed with a day, without reproach? (yes)
-3. When several leave, does one of them have a face? (yes)
-4. A year later, is the hole still there, and does something happen if you go? (yes)
+3. When several clans leave, does one of them have a face? (yes)
+4. A year later, can you still see on the map where the border was, and does something happen if you go there? (yes)
+
+**A land won**
+
+*Added on 2 January 2027, when the game became one of conquest. These five moments rest on the plan and on what its first twelve readers said, and not yet on any player.*
+
+1. Is there one sentence, and then the border moves while you watch, and nothing else moves? (yes)
+2. Do you learn at once who lives there, how many they are, and who speaks for them? (yes)
+3. Is there something you want from them and something they want from you, on the first day? (yes)
+4. Was there another way to win it than the one you took, and could you have known? (yes)
+5. A year later, can somebody look at the border and tell how you got it? (yes: taken, given and only claimed look different)
+
+**Before a war**
+1. Do you know how many they are, how far it is, when your horses can go, and who told you each of these? (yes)
+2. Does somebody you trust speak against it, with a reason you can check? (yes)
+3. Is there one shortage that you could have repaired last autumn? (yes)
+
+**Walking into a place of your camp**
+1. Is the work already going on when you come in, and would it go on without you? (yes)
+2. Do you see, before you read, what is made here, who is good at it, and what is missing? (yes)
+3. Is there something to hear that is not a problem and wants nothing from you? (yes)
+4. Does the same place look different in another month, and after two years? (yes)
+5. Do you ever go in only because a number stood at it? (not only)
+
+**Something new**
+1. Does a person have the idea, and not a list? (yes)
+2. Can you see it standing in the camp afterwards, and somebody using it? (yes)
+3. Does somebody lose work, rank or sleep because of it? (yes)
+4. Do you notice in the next war or the next winter that you have it? (yes)
+
+**Standing before your people**
+1. Do they bring up what you promised and what you did, with the day? (yes)
+2. Is there an answer that is honest and costs you something? (yes)
+3. Does anybody who was against you say so aloud, and is that person still there tomorrow if you let them be? (yes)
+4. Could the same hour happen in a reign in which you had acted differently? (no)
 
 **A battle**
 1. In one breath, does one thing change, and can you see why without a number? (yes)
-2. Do at least two of the things you can do lead somewhere different? (yes)
+2. Do at least two of the things you can do lead somewhere different, and do six people choose differently? (yes. In our first drawing all six gave the same answer.)
 3. Is the first loss a person or a standard, before any count? (yes)
 4. Is breaking off offered before all is lost, and is somebody named afterwards who paid for it? (yes)
 5. Does the noise end before the first word? (yes)
@@ -56,7 +90,7 @@ Answer in the bracket, or it goes back to its owner.
 3. When time stops, can you do something that you could not do a moment ago? (yes)
 4. Do two matters of one year differ only in size? (no)
 
-**Somebody leaving the table**
+**Somebody leaving your side**
 1. Two signs before and one reason after, and does the reason point back at the signs? (yes)
 2. Offered the post again the same day, do they come back? (no)
 3. Does somebody tell you within a year what they do now? (yes)
@@ -86,13 +120,13 @@ Answer in the bracket, or it goes back to its owner.
 3. Does anybody make a speech? (no)
 
 **The first quarter of an hour**
-1. Does a person stand there before any rule is explained? (yes)
+1. Before the first decision, do I know what I run and since when, how many people live there, who decides what, who is stronger than me, and what has just happened? (yes, on one page with a picture, in a minute)
 2. Does something you did at minute four come back by minute fifteen? (yes)
 3. Does one thing go right, and does a person show that they saw it? (yes)
 4. Is there a minute without an act that matters? (no)
 5. Does every name come with who that is, and could two of the first six be mixed up by their first letter or their last syllable? (yes, no)
 
-**Why people leave early.** We read the beginnings of 168 negative reviews by players with two hours or less in eleven games like ours. 36 say that a choice changed nothing or was none, 28 that it was slow, 26 that they could not tell what to do or fought the page (20 of these in our two nearest relatives), 17 that it did not run or did not fit their screen, 16 that the writing was bland and everybody sounded alike. So question 2 comes before all the others.
+**Why people leave early.** We read the beginnings of 168 negative reviews by players with two hours or less in eleven games like ours. 36 say that a choice changed nothing or was none, 28 that it was slow, 26 that they could not tell what to do or fought the page (20 of these in our two nearest relatives), 17 that it did not run or did not fit their screen, 16 that the writing was bland and everybody sounded alike. So questions 1 and 2 come before all the others. The owner of this game missed exactly the first one.
 
 **Stopping for the night**
 1. Is one thing closed and one thing open, and do both have names? (yes)
@@ -101,11 +135,12 @@ Answer in the bracket, or it goes back to its owner.
 
 ## What breaks belief at once, worst first
 
-1. **Silence about what just happened.** You burned his barn and he talks about rope. The heaviest thing a person has heard comes first, or we see them avoid it.
+0. **I did not understand what was said.** Then nothing else on this page matters. See [words.md](words.md).
+1. **Silence about what just happened.** You burned his tents and he talks about rope. The heaviest thing a person has heard comes first, or we see them avoid it.
 2. **The same plea twice.** The odder a line, the sooner it is used up. Plain lines carry whatever must return.
 3. **One voice for everybody,** most of all a short, dry, clever one.
 4. **Somebody knows what nobody told them.**
-5. **Undone at a press.** Dismissed on the ninth and rehired on the ninth.
+5. **Undone at a press.** Sent away on the ninth and back in the tent on the ninth.
 6. **Drama on a schedule.** The third betrayal is a habit of the game.
 
 ## Not known by anybody

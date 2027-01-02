@@ -9,6 +9,7 @@ type State = 'has' | 'at' | 'lives' | 'knows' | 'wed' | 'pays' | 'shamed' | 'ask
 const STATE: Record<Goal['that'], [State, 1 | -1]> = {
   gets: ['has', 1], holds: ['has', 1], loses: ['has', -1], returns: ['at', 1], comes: ['at', 1], stays: ['at', 1], 'is-away': ['at', -1], moves: ['at', -1],
   dies: ['lives', -1], learns: ['knows', 1], marries: ['wed', 1], pays: ['pays', 1], 'is-shamed': ['shamed', 1], 'is-asked': ['asked', 1], breaks: ['breaks', 1],
+  crosses: ['at', 1],
 };
 const goal = (that: Goal['that'], who: Ref, what: Ref | null = null): Goal => ({ that, who, what });
 export const flip = ({ not, ...g }: Goal): Goal => (not ? g : { ...g, not: true });

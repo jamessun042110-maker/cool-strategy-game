@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Fact, Heard, PersonId, Stance } from '@holds/contracts';
 import { byNames } from '../src/bynames.ts';
-import { captions, hash } from '../src/caption.ts';
+import { captions, hash, type Cloth } from '../src/caption.ts';
+import type { Tone } from '../src/look.ts';
 import { theirCloth, theirsOf } from '../src/theirs.ts';
 import { act, AWAY, bench, comes, content, DAY, grain, HOME, YOU, type Bench } from './bench.ts';
 
@@ -76,6 +77,30 @@ describe("a rival's cloth of the same years", () => {
     expect(theirsOf(b.s)!.pictures).toHaveLength(2);
     expect(b.s.slices.time.now).toBeGreaterThan(9 * DAY);
   });
+  it('keeps the last year of a ruler who died just before midwinter for whoever comes after them', () => {
+    const b = bench(), sew = cloth(b), w = Object.values(b.s.slices.rivals.powers).find((x) => x.head === HEAD)!, next: PersonId = 'p:captain-grey-stairs';
+    hears(b, HEAD, late(b, HEAD));
+    sew();
+    b.later(360);
+    hears(b, HEAD, late(b, HEAD));
+    b.s.slices.court.people[HEAD]!.dead = b.later(5);
+    w.head = null;
+    sew();
+    expect(theirsOf(b.s)!.pictures).toHaveLength(1);
+    w.head = next;
+    b.later(360);
+    sew();
+    expect(theirsOf(b.s)).toMatchObject({ of: next });
+    expect(theirsOf(b.s)!.pictures).toHaveLength(2);
+  });
+  it('never calls anybody the warden', () => {
+    const b = bench(5), f = b.fact('place.left', { from: 'w:grey-stairs', to: 'w:you' }, { by: KIT }), d = { shows: 'town-leaving', cast: [KIT], named: [KIT, HEAD], marks: ['yours'] };
+    const said = (on?: Cloth): string[] => Array.from({ length: 200 }, (_, i) => words.text(words.choose(d, 'flat', { ...f, id: `f:x${i}` }, b.c, on)));
+    const had: Cloth['pictures'] = [{ at: 0, shows: 'town-leaving', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: HEAD, margin: null, behind: [], finished: true }];
+    b.mine.pictures.push(...had);
+    expect(said().some((x) => x.includes("THE WARDEN'S BENCH"))).toBe(true);
+    expect(said({ pictures: had, sewer: HEAD, leader: null }).filter((x) => x.includes('THE WARDEN'))).toEqual([]);
+  });
   it('remembers what arrived in spring, however much was heard after it, and what arrives late', () => {
     const b = bench(), sew = cloth(b), spring = late(b, HEAD);
     hears(b, HEAD, spring);
@@ -122,11 +147,20 @@ describe("a rival's cloth of the same years", () => {
     }
     expect(years).toEqual([1, 1, 1, 0, 0, 1, 1, 1]);
   });
-  it('gives nothing to half a sentence', () => {
+  it('puts half a sentence at the head of a caption, and gives it nothing', () => {
     const b = bench(5), own = captions(content.lines.filter((l) => !l.key.startsWith('caption.gift.') || /\{a\}/.test(l.text)));
-    const f = b.fact('shared', null, { by: YOU, who: [KIT], act: act('share', YOU, [KIT], { give: [grain(12, KIT)] }) }), said = (leader: string | null): string[] =>
-      Array.from({ length: 60 }, (_, i) => own.text(own.choose({ shows: 'gift', cast: [YOU, KIT], marks: [], n: 12 }, 'sour', { ...f, id: `f:x${i}` }, b.c, { pictures: [], sewer: HEAD, leader })));
+    const f = b.fact('shared', null, { by: YOU, who: [KIT], act: act('share', YOU, [KIT], { give: [grain(12, KIT)] }) }), said = (leader: string | null, tone: Tone = 'sour'): string[] =>
+      Array.from({ length: 60 }, (_, i) => own.text(own.choose({ shows: 'gift', cast: [YOU, KIT], marks: [], n: 12 }, tone, { ...f, id: `f:x${i}` }, b.c, { pictures: [], sewer: HEAD, leader })));
     expect(said(null).some((x) => x.includes("'S COOK"))).toBe(true);
-    expect(said('OWES US A LOAF').filter((x) => x.includes("LOAF'S"))).toEqual([]);
+    expect(said('OWES US A LOAF').filter((x) => /(?!^)OWES US A LOAF|LOAF'S/.test(x))).toEqual([]);
+    expect(said('OWES US A LOAF', 'fond').some((x) => x.startsWith('OWES US A LOAF'))).toBe(true);
+  });
+  it('says nothing in the words of the other cloth, as long as there are others', () => {
+    const b = bench(5), own = captions([...content.lines]), f = b.fact('shared', null, { by: YOU, who: [KIT], act: act('share', YOU, [KIT], { give: [grain(12, KIT)] }) }), d = { shows: 'gift', cast: [YOU, KIT], marks: [], n: 12 };
+    const keys = (on?: Cloth): Set<string> => new Set(Array.from({ length: 200 }, (_, i) => own.choose(d, 'flat', { ...f, id: `f:x${i}` }, b.c, on).key));
+    const mine = [...keys()][0]!, all = keys({ pictures: [], sewer: HEAD, leader: null });
+    expect(all).toContain(mine);
+    b.mine.pictures.push({ at: 0, shows: 'gift', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: false, said: { at: 0, who: null, key: mine, slots: {}, fact: null, because: null } });
+    expect(keys({ pictures: [], sewer: HEAD, leader: null })).not.toContain(mine);
   });
 });
