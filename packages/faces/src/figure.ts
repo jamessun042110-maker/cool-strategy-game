@@ -12,7 +12,7 @@ import { hand, mixed } from './hands.ts';
 import { thing } from './things.ts';
 import type { Uneven } from './person.ts';
 import { form, look, turned, turner, type Form, type P3, type Place } from './solid.ts';
-import { arm, chest, cloak, cowl, dress, kept, mourning, shoulders, woven, type Build, type Cloth, type Cut, type Garment, type Part, type Seam } from './wear.ts';
+import { arm, chest, cloak, cowl, dress, kept, mourning, shoulders, woven, type Build, type Cloth, type Cut, type Garment, type Part, type Seam, type Worn } from './wear.ts';
 
 /** `name` tells a test what it is looking at. */
 export interface Felt { outline: XY[]; colour: string; name?: 'pupil' }
@@ -59,7 +59,11 @@ export interface Looks {
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** On a horse, and nothing is at their hands but what the ride needs. */ ride?: Ride; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** On a horse, and nothing is at their hands but what the ride needs. */ ride?: Ride; /** At work, with everything that belongs to it, and how far they bend over it, in degrees. */ scene?: (who: Looks, on: Dressed, roll: () => number) => Worn; tip?: number; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
+/** What a scene without a table needs of the person in it. */
+export interface Dressed { hand: Cloth; flesh: Cloth; sleeve: Cloth; trunk: (p: P3) => P3; turn: (p: P3) => P3; grown: number }
+/** Where somebody bends who bends over their work, below their own eyes. */
+export const HIP = 430;
 
 /** Areas of the face that thread does not cross. */
 const PATCH = { skin: 1, lid: 2, white: 3, iris: 4, pupil: 5, upper: 6, lower: 7, gap: 8, teeth: 9 } as const;
@@ -87,14 +91,17 @@ const GROWN = 1.24;
 
 export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const { design: d, uneven } = who, h = head(d, uneven ? { ...mood, brow: [mood.brow[0] + uneven.brow[0], mood.brow[1] + uneven.brow[1]], corners: [mood.corners[0] + uneven.mouth, mood.corners[1] - uneven.mouth] } : mood), px = shot.place.scale, W = shot.thread ?? 1.4, /** Everything but skin, eyes and lips is sewn in the thread of the map. */ B = W * 1.6, roll = chance(shot.key, 'form');
-  const bent = turner({ yaw: shot.yaw, pitch: shot.pitch, roll: shot.roll, pivot: [0, 66, -22], move: [0, 0, 0] });
+  const side = Math.sin((shot.body * Math.PI) / 180), ahead = Math.cos((shot.body * Math.PI) / 180), tc = Math.cos(((shot.tip ?? 0) * Math.PI) / 180), ts = Math.sin(((shot.tip ?? 0) * Math.PI) / 180);
+  /** Forward from the hip, the way the body faces. */
+  const tip = (p: P3): P3 => { const a = p[0] * side + (p[2] + 18) * ahead, u = HIP - p[1], f = a * tc + u * ts - a; return [p[0] + f * side, HIP - (u * tc - a * ts), p[2] + f * ahead]; };
+  const neckTo = tip([0, 100, -20]), bent = turner({ yaw: shot.yaw, pitch: shot.pitch, roll: shot.roll, pivot: [0, 66, -22], move: [neckTo[0], neckTo[1] - 100, neckTo[2] + 20] });
   // One half of every face is a little wider than the other, and hangs a little lower.
   const turn = (p: P3): P3 => (uneven ? bent([p[0] * (1 + uneven.side * Math.sign(p[0])) + uneven.lean * p[1], p[1] + uneven.lean * p[0] * 1.4, p[2]]) : bent(p));
   // Everything below the neck is larger than the head was drawn for. Eighteen judges out of eighteen saw grown heads on children's bodies.
   const build = { ...who.build, neck: d.neck.wide * 1.1 }, at = shoulders(build), over = shoulders(build, true);
   const leant = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
   // The broadest are a little less so where the picture ends.
-  const grown = Math.min(GROWN, Math.max(1, (shot.w / 2 - 2) / px / (over(200)[1] + (who.cloak ? 22 : who.garment === 'cape' ? 17 : 11)))), trunk = (p: P3): P3 => leant([p[0] * grown, 112 + (p[1] - 112) * grown, -18 + (p[2] + 18) * grown]);
+  const grown = Math.min(GROWN, Math.max(1, (shot.w / 2 - 2) / px / (over(200)[1] + (who.cloak ? 22 : who.garment === 'cape' ? 17 : 11)))), trunk = (p: P3): P3 => tip(leant([p[0] * grown, 112 + (p[1] - 112) * grown, -18 + (p[2] + 18) * grown]));
 
   const skin = skinDyes(who.skin), /** On a pale face a rim as light as the light itself looks cut out. */ flesh: Cloth = { dyes: [skin], rim: who.skin < 3 ? fade(skin[4]!, skin[3]!, 35) : skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
@@ -130,9 +137,10 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const worn = [who.deel ? deel(at, who.dyes[0]!, { ...who.deel, ...(who.cuff && { trim: who.cuff }) }, chance(shot.key, 'dress')) : dress(who.garment, at, over, who.dyes, chance(shot.key, 'dress'), { ...who.cut, under: !!who.hood || who.cover?.kind === 'hood', ...(who.cuff && { trim: who.cuff }) }), ...(who.cloak ? [cloak(shoulders({ ...build, wide: Math.max(1, build.wide * 1.06) }, true), who.cloak[0], who.cloak[1], chance(shot.key, 'cloak'), who.cover?.kind === 'hood' ? 112 : 101)] : []), ...(who.hood && who.cover?.kind !== 'hood' ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, chance(shot.key, what)))];
   for (const w of worn) { for (const p of w.parts) add(p.form, p.cloth, trunk); for (const q of w.seams) seams.push({ ...q, turn: trunk }); }
 
-  if (shot.ride) {
+  const scene = shot.scene ?? (shot.ride && ((w: Looks, on: Dressed, r: () => number): Worn => riding(w, shot.ride!, on, r)));
+  if (scene) {
     const sleeve = woven([who.dyes[0]!, who.deel?.figured ?? who.dyes[0]!], { w: 1.25, gap: 1.14, pick: (u, t) => { if (!who.deel?.figured) return 0; const r = Math.floor(t * 9), a = ((u * 6 + (r % 2) * 0.5) % 1) - 0.5, b = ((t * 9) % 1) - 0.5, d = Math.abs(a) * 0.95 + Math.abs(b); return d < 0.3 && d > 0.07 ? 1 : 0; } });
-    const on = riding(who, shot.ride, { hand: handy, flesh, sleeve, trunk, turn, grown }, chance(shot.key, 'ride')), still = (p: P3): P3 => p;
+    const on = scene(who, { hand: handy, flesh, sleeve, trunk, turn, grown }, chance(shot.key, 'ride')), still = (p: P3): P3 => p;
     for (const p of on.parts) add(p.form, p.cloth, still);
     for (const q of on.seams) seams.push({ ...q, turn: still });
   }
@@ -164,7 +172,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
 
   // From here on `stuff` in the view is the number of the part, plus one.
-  const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt((shot.ride ? 700_000 : 240_000) / (shot.w * shot.h))), tall = shot.h + (shot.over ?? 0);
+  const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt((scene ? 700_000 : 240_000) / (shot.w * shot.h))), tall = shot.h + (shot.over ?? 0);
   const s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), shot.w, tall, grain, shot.place, shot.h);
   // Where nobody has sewn on: every few threads end at a height of their own.
   let ends: Int32Array | null = null;

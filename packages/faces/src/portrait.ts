@@ -1,12 +1,13 @@
 /** One face as the View gives it, sewn for a picture of a certain size. No canvas is needed for this. */
 import type { Face, Venue } from '@holds/contracts';
-import { figure, type Work } from './figure.ts';
+import { figure, HIP, type Work } from './figure.ts';
 import { withFalcon, withLamp, writing, type Reach } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
 import type { Mood } from './head.ts';
 import { HORSES, type Gait } from './rider.ts';
 import { chance } from './sew.ts';
+import { STANCES, working as scene, type Craft } from './work.ts';
 
 /** The seat is as wide as `w`, or narrower: shoulders and elbows may run out to its edges, and the head follows from `h` alone.
  * `shut`: the moment of a blink. `nod`: 0 to 1, how far down in a nod. `dark`: only the shape of somebody nobody has met yet, or the shape and the eyes. */
@@ -49,4 +50,14 @@ export function rider(face: Face, o: Mounted): Work & { w: number; h: number } {
   return { ...figure(who, { ...p.mood, ...(g && { gaze: [way * 0.35, 0], squint: 0.35, frown: 0.25 }) } as Mood, {
     w, h: o.h, place: { scale, x: w * (g ? (way > 0 ? 0.46 : 0.54) : way > 0 ? 0.43 : 0.57), y: 176 * scale }, yaw: way * (g ? 56 : 14), pitch: g ? 3 : 0, roll: way * (g ? 5 : 0), body: way * (g ? 14 : 30), tilt: way * (g ? 5 : 0), key: `${face.seed}`, thread, ride: { gait: o.gait, way, coat: o.coat ?? Math.floor(chance(face.seed, 'horse')() * HORSES) },
   }), w, h: o.h };
+}
+
+/** Somebody at work. `size` is how many pixels a grown person is high who stands, so that everybody in one scene has one measure, and `foot` is where they stand or kneel in the picture. */
+export interface Task { doing: Craft; size: number; way?: -1 | 1 }
+export function working(face: Face, o: Task): Work & { w: number; h: number; foot: [number, number] } {
+  const who = someone(face, false, false), st = STANCES[o.doing], way = o.way ?? 1, scale = (o.size / 1110) * who.small, w = Math.round((st.left + st.right) * scale), h = Math.round((st.over + HIP + st.hip + st.low) * scale), x = (way > 0 ? st.left : st.right) * scale;
+  const p = posture({ ...face.bearing, pose: face.bearing.pose === 'laughing' || face.bearing.pose === 'amused' ? face.bearing.pose : 'still', habit: 'square' }, { venue: 'road', look: null }, face.seed), idle = o.doing === 'idle';
+  return { ...figure(who, { ...p.mood, ...(!idle && { gaze: [way * 0.2, 0.45] }) } as Mood, {
+    w, h, place: { scale, x, y: st.over * scale }, yaw: way * (idle ? 10 : Math.min(44, st.yaw)), pitch: st.pitch, roll: 0, body: way * st.yaw, tilt: 0, key: `${face.seed}`, thread: Math.max(0.8, Math.min(1.7, 1.4 * ((1452 * scale) / 560) ** 0.45)), tip: st.tip, scene: (l, on, roll) => scene(l, o.doing, way, on, roll),
+  }), w, h, foot: [x, (st.over + HIP + st.hip) * scale] };
 }
