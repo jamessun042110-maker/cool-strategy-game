@@ -43,12 +43,13 @@ export const isNext = (k: Known, i: Idea, c: C): boolean =>
   i.whose !== null && i.whose !== k.power.id && k.at(i.id) === i.whose && i.days !== null && i.days <= RIDE && (c.ask.land.travel(k.power.seat, i.id, 'rider', k.now, c.s)?.minutes ?? Infinity) <= 4 * DAY;
 /** Such a seat with nobody at the gate. There is a chest in it, so somebody will come. */
 export const isBare = (k: Known, i: Idea, c: C): boolean => i.counted && i.men === 0 && isNext(k, i, c);
-/** Bands of their own that stand at the seat, and the men in them. With an enemy at the gate who is not much weaker, nobody can be spared. */
-export function atHome(k: Known): { bands: BandId[]; men: Int } {
+/** Bands of their own that stand at the seat, the men in them, and men of their friends beside them. With an enemy at the gate who is not much weaker, nobody can be spared. */
+export function atHome(k: Known): { bands: BandId[]; men: Int; beside: Int } {
   const others = k.v.bands.filter((b) => b.whose !== k.power.id && !k.friends.has(b.whose) && base(b.at.value) === k.power.seat && b.at.asOf > k.now - DAY).reduce((n, b) => n + b.men.value, 0);
   const here = k.troops.filter((t) => t.whose === k.power.id && t.at === k.power.seat && t.id.startsWith('b:') && k.v.bands.some((b) => b.id === t.id)).sort(byId);
   const men = here.reduce((n, t) => n + t.men, 0);
-  return 2 * others >= men ? { bands: [], men: 0 } : { bands: here.map((t) => t.id as BandId), men };
+  const beside = k.troops.reduce((n, t) => n + (t.whose !== null && t.whose !== k.power.id && t.at === k.power.seat && k.friends.has(t.whose) ? t.men : 0), 0);
+  return 2 * others >= men ? { bands: [], men: 0, beside: 0 } : { bands: here.map((t) => t.id as BandId), men, beside };
 }
 /** Who of those at home would carry it: whoever has the post for it, or else the first who is there. A war needs a captain. */
 export function carrierOf(say: Sentence, k: Known, c: C): PersonId | null {
@@ -78,13 +79,14 @@ const about = (aim: Sentence['aim'], i: Idea, what: Ref = i.id, means: Partial<S
   sentence({ aim, about: what, at: i.id, means: { stock: {}, bands: [], people: [], ...means }, tellMe: 'when-done' });
 
 const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
-  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too. */
+  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too, and whoever commands it calls them first. */
   take({ i, k, c, mine, guard }) {
     if (mine || k.friends.has(i.whose) || guard.men === 0) return [];
     const need = toStorm(c, i, i.men), least = onWall(c, i, i.men) + 1, others = k.word.find((x) => x.at === i.id)?.men ?? 0, say = about('take', i, i.id, { bands: guard.bands }), notice = c.tune('rivals.notice');
-    if (guard.men >= need) return [{ say, men: guard.men }];
-    const more = k.called ? 0 : k.levy, men = guard.men + more, called = { men, others, call: more > 0, ready: notice + (more > 0 ? 10 : 0) };
-    if (men >= need) return [{ ...called, say, hands: atTheCut(k.now, i.days! + 40) ? men - guard.men : 0 }];
+    const led = k.leads(i.id).length > 0, there = guard.men + (led ? guard.beside : 0);
+    if (there >= need) return [{ say, men: there }];
+    const more = k.called ? 0 : k.levy, calls = !k.called && (more > 0 || led), men = there + more, called = { men, others: k.called && led ? 0 : others, call: calls, ready: notice + (calls ? 10 : 0) };
+    if (men >= need || (led && calls && men + others >= need)) return [{ ...called, say, hands: atTheCut(k.now, i.days! + 40) ? men - guard.men : 0 }];
     return men + others >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (notice + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: atTheCut(k.now, i.days! + 100) ? men - guard.men : 0 }] : [];
   },
   /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */

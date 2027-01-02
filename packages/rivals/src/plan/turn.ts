@@ -220,7 +220,8 @@ function blow(w: Power, m: Mood, c: C): Out {
   // Whoever has agreed to do it does it, if they are still there.
   const p = now_.say.means.bands.length === 0 && !LETTER[kind] && k.here.includes(b.carrier) ? { ...now_, carrier: b.carrier } : now_;
   if (p.call) {
-    const call = legal(k.v, callOf(p, k, c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who)));
+    // Whoever commands a league calls its members too, and gives all of them the same day.
+    const own = c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who), led = k.leads(p.at), all = led.length > 0 ? legal(k.v, callOf({ ...p, say: { ...p.say, by: now + LATE * DAY } }, k, [...own, ...led])) : null, call = all ?? legal(k.v, callOf(p, k, own));
     if (!call) return wait();
     b.kind += CALLED;
     return { ...later(LATE), acts: [call] };
