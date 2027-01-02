@@ -1,5 +1,5 @@
 /** What somebody could do now, with its price. An act is legal if a form covers it. */
-import type { Act, Body, Form, Goal, Line, LineKey, Minute, PersonId, Ref, State } from '@holds/contracts';
+import type { Act, Body, Form, Goal, Line, LineKey, Minute, PersonId, Ref, State, Stock } from '@holds/contracts';
 import { askedBy, askedIn, hasCarts, needsWalk, onArrival, price, spentUntil, type Price } from './prices.ts';
 import { bodyOf, FIELD_VERBS, inBattle, isBriefing, isOver, leaderOf, mayWhenTaken, meetingOf, presses, pressing, type Pressing } from './look.ts';
 import { same } from './plain.ts';
@@ -114,7 +114,7 @@ export function covers(f: Form, a: Act, now: Minute): boolean {
   if (a.verb === 'go' && most && most.bands.length > 0 && say.means.bands.length === 0) return false;
   if (!noTwice(say.means.bands) || !noTwice(say.means.people)) return false;
   if (!say.means.bands.every((b) => most?.bands.includes(b)) || !say.means.people.every((p) => most?.people.includes(p))) return false;
-  return (['grain', 'silver', 'hands'] as const).every((k) => { const n = say.means.stock[k] ?? 0; return Number.isInteger(n) && n >= 0 && n <= (most?.stock[k] ?? 0); });
+  return (Object.keys(say.means.stock) as Stock[]).every((k) => { const n = say.means.stock[k] ?? 0; return Number.isInteger(n) && n >= 0 && n <= (most?.stock[k] ?? 0); });
 }
 
 /** Who hears it follows from where it is said, and the gaps follow from what was filled. Nobody can leave either out. What you do yourself has no gaps. */

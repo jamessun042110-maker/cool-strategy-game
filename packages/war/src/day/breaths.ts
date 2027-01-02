@@ -28,7 +28,8 @@ export function step(c: C, field: Fought, b: Between, ask: Asks): Step {
   if (side !== null) hears(c, field, b, side);
   return { out, facts: [...telling(c, field, b, standing, out), ...owning(c, field, b, side, out)] };
 }
-const DOES = { charge: 'take', turn: 'take', press: 'take', hold: 'hold', give: 'come-back', chase: 'chase', run: 'leave', stay: 'hold' } as const;
+const DOES = { charge: 'take', turn: 'take', press: 'take', hold: 'hold', give: 'come-back', chase: 'chase', run: 'leave', stay: 'hold',
+  shoot: 'shoot', draw: 'draw', wait: 'wait', strike: 'take', round: 'take', follow: 'chase', change: 'wait', plunder: 'collect' } as const;
 /** "You said hold, and I went for their standard." Once for each thing a captain does otherwise. Where his leader does not see it he says so when the day is over. */
 function owning(c: C, field: Field, b: Between, mine: Side | null, out: Breath): Made[] {
   const facts: Made[] = [], me = leaderOf(c.s);
