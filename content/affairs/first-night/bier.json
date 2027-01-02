@@ -1,0 +1,17 @@
+{
+  "id": "bier",
+  "say": "night.bier.say",
+  "who": [
+    {"that": "stays", "who": "p:$upper", "what": "l:$seat/yard"},
+    {"that": "stays", "who": "p:$lower", "what": "l:$seat/yard"}
+  ],
+  "wants": {"that": "holds", "who": "p:$upper", "what": "l:$seat"},
+  "hurts": "word",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "go", "aim": "bring", "about": "l:$seat/hall"},
+    {"verb": "swear", "aim": null, "about": "l:$seat"}
+  ],
+  "nearest": "night.bier.nearest"
+}

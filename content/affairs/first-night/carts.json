@@ -1,0 +1,16 @@
+{
+  "id": "carts",
+  "say": "night.carts.say",
+  "who": [
+    {"that": "stays", "who": "p:$nephew", "what": "l:$seat/granary"}
+  ],
+  "wants": {"that": "gets", "who": "p:$nephew", "what": "s:grain", "n": 120},
+  "hurts": "place",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "go", "aim": "collect", "about": "l:$seat/granary"},
+    {"verb": "offer", "aim": null, "about": "s:grain"}
+  ],
+  "nearest": "night.carts.nearest"
+}

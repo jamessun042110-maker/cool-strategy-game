@@ -1,0 +1,16 @@
+{
+  "id": "unpaid",
+  "say": "night.unpaid.say",
+  "who": [
+    {"that": "stays", "who": "p:$eldest", "what": "l:$seat/camp"}
+  ],
+  "wants": {"that": "gets", "who": "p:$eldest", "what": "s:silver", "n": 60},
+  "hurts": "word",
+  "closes": "dawn",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "s:silver"},
+    {"verb": "go", "aim": "take", "about": "l:$seat/granary"}
+  ],
+  "nearest": "night.unpaid.nearest"
+}

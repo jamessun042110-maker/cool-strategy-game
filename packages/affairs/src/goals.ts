@@ -53,6 +53,9 @@ const holds: Record<string, Row> = {
   'p v': (who: PersonId, v: VowId, k) => { const x = k.s.slices.court.vows[v]; return x?.state === 'open' && x.by === who; },
   'p w': (who: PersonId, x: PowerId, k) => { const own = k.s.slices.rivals.powers[x]; return own?.head === who; },
   'p s': (who: PersonId, _s: Ref, k) => happened(who, ['stock.drawn', 'shared'], k, (f) => f.by === who) !== null,
+  /** Rest, a seat at the leader's table, nobody's orders. */
+  'p t': (who: PersonId, t: Ref, k) => (t === 't:seat' ? k.s.slices.court.seats.includes(who) : t === 't:rest' ? (k.s.slices.mind.inner[who]?.load ?? 0) <= 3 : t === 't:freedom' && k.ask.court.post(who, k.s).length === 0),
+  'b s': (b: BandId, _s: Ref, k) => (k.s.slices.war.bands[b]?.unpaid ?? 0) === 0,
   'l -': (l: PlaceId, _none: null, k) => (works[spotOf(l)] ? stands(l, k) : safe(l, k)),
   'l s': (l: PlaceId, s: Ref, k, n) => (place(l, k)?.stock[s.slice(2) as 'grain'] ?? 0) >= (n ?? 1),
   'w p': (x: PowerId, who: PersonId, k) => { const own = headed(who, k.s); return own !== null && k.s.slices.rivals.powers[own]?.under === x; },
@@ -95,6 +98,7 @@ const ROWS: Record<string, Row> = {
   /** What everybody can see. What one person has heard of it stands in busy.ts, and steps wait for that. */
   'is-away p -': (who: PersonId, _none: null, k) => { const seat = seatOr(who, k); return seat !== null && whereIs(who, k.s) !== seat; },
 
+  'is-asked p -': (who: PersonId, _none: null, k) => happened(who, ['asked', 'named', 'judged'], k, (x) => x.by !== who && x.who.includes(who)) !== null,
   'is-asked p l': (who: PersonId, l: PlaceId, k) => place(l, k)?.voice === who,
   'is-asked p n': (who: PersonId, n: PeopleId, k) => {
     const me = k.s.slices.court.people[who], here = me && place(me.home, k);

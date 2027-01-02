@@ -3,6 +3,9 @@ import type { Act, Fact, FactId, PersonId, PostId, Ref, Venue } from '@holds/con
 import { boss, isOpen, went } from './demand.ts';
 import { again, atHome, comeForward, stillThere, tell } from './door.ts';
 import { alive, base, type C, DAY, isPlace, onRoad, sort, whereIs } from './look.ts';
+import { isNight, knocking, opensDoor, speaksUp } from './night.ts';
+import { nightOf, over } from './night/keep.ts';
+import { next as comesNext, sees } from './night/shot.ts';
 import { due, fact, type Out } from './out.ts';
 import { present } from './step.ts';
 
@@ -45,12 +48,14 @@ export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | n
   const m = c.mine.meeting;
   const room = [...new Set([...(m?.who ?? []), ...here])], least = forPost(room, c) ? 4 : 0;
   const left = Object.fromEntries(here.map((x) => [x, Math.max(least, patience(x, venue, c, a !== null && venue === 'table'))]));
-  if (m) { m.who = room; for (const x of room) m.patience[x] = Math.max(least, left[x] ?? m.patience[x] ?? 2); }
+  // Taken aside, out of sight of everybody who stood behind them.
+  if (m && a?.venue === 'table' && m.venue === 'hall') { m.venue = 'table'; m.who = here; m.patience = left; delete m.behind; }
+  else if (m) { m.who = room; for (const x of room) m.patience[x] = Math.max(least, left[x] ?? m.patience[x] ?? 2); }
   else c.mine.meeting = { venue, at, who: here, breath: 0, patience: left, said: [], opened };
   const news = c.mine.demands.filter((d) => isOpen(d) && ((d.who && here.includes(d.who) && whereIs(d.who, c.s) === base(at)) || d.at === at));
   c.mine.waiting = c.mine.waiting.filter((x) => !here.includes(x.who));
-  fact(o, c, 'met', { where: at, by: leader, who: here, act: a, data: null, charges: a ? c.ask.mind.charge(a, c.s) : [], cause: news.map((d) => d.id), seenBy: venue === 'hall' ? [leader, ...present(at, c), ...here] : [leader, ...here] });
-  for (const d of news) went(d, c, o);
+  fact(o, c, 'met', { where: at, by: leader, who: here, act: a, data: { evening: a !== null && c.s.slices.time.bodies[leader]?.doing?.evening === true }, charges: a ? c.ask.mind.charge(a, c.s) : [], cause: news.map((d) => d.id), seenBy: venue === 'hall' ? [leader, ...present(at, c), ...here] : [leader, ...here] });
+  for (const d of news) { if (isNight(d) && isOpen(d) && a) speaksUp(d, c, o); went(d, c, o); }
   const ends = c.s.slices.time.bodies[leader]?.doing?.ends;
   if (!m && opened && a && ends && ends > now) due(o, ends, 'door.close', { since: now });
 }
@@ -59,9 +64,12 @@ export function enter(who: PersonId[], opened: boolean, c: C, o: Out, a: Act | n
 export function see(a: Act, c: C, o: Out): void {
   const leader = boss(c);
   if (a.by !== leader) {
-    fact(o, c, 'met', { where: a.at, by: a.by, who: a.to, act: a, data: null, charges: c.ask.mind.charge(a, c.s), cause: a.cause ?? [], seenBy: [a.by, ...a.to] });
+    fact(o, c, 'met', { where: a.at, by: a.by, who: a.to, act: a, data: { evening: false }, charges: c.ask.mind.charge(a, c.s), cause: a.cause ?? [], seenBy: [a.by, ...a.to] });
     return;
   }
+  const night = nightOf(c);
+  if (night && !over(night) && sees(a, night, o)) return;
+  if (knocking(c) && c.mine.meeting?.who.some((x) => a.to.includes(x))) { opensDoor(a, c, o); return; }
   if (a.to.length > 0) { enter(a.to, true, c, o, a); return; }
   fact(o, c, 'waited', { where: a.at, by: leader, act: a, data: null, cause: [], seenBy: [leader, ...present(a.at, c)] });
   // Whoever was turned away and still stands there says now what the doorkeeper did not.
@@ -81,6 +89,7 @@ export function close(c: C, o: Out, since?: number): void {
   const m = c.mine.meeting;
   if (!m || (since !== undefined && (c.s.facts[m.said[0] as FactId]?.at ?? since) !== since)) return;
   c.mine.meeting = null;
+  if (comesNext(m, c, o)) return;
   next(c, o);
   if (!c.mine.meeting) again(c, o);
 }

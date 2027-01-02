@@ -1,0 +1,16 @@
+{
+  "id": "barred-door",
+  "say": "night.barred-door.say",
+  "who": [
+    {"that": "stays", "who": "p:$sister", "what": "l:$seat/old-room"}
+  ],
+  "wants": {"that": "is-away", "who": "p:$sister", "what": "l:$seat"},
+  "hurts": "person",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "refuse", "aim": null, "about": "l:$seat/old-room"},
+    {"verb": "offer", "aim": null, "about": "l:$seat/old-room"}
+  ],
+  "nearest": "night.barred-door.nearest"
+}

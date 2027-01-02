@@ -1,0 +1,18 @@
+{
+  "id": "cellar",
+  "say": "night.cellar.say",
+  "who": [
+    {"that": "stays", "who": "p:$boats", "what": "l:$seat/cellar"},
+    {"that": "stays", "who": "p:$caught", "what": "l:$seat/cellar"}
+  ],
+  "wants": {"that": "dies", "who": "p:$caught", "what": null},
+  "hurts": "word",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "p:$caught"},
+    {"verb": "threaten", "aim": null, "about": "p:$caught"},
+    {"verb": "go", "aim": "settle", "about": "p:$caught"}
+  ],
+  "nearest": "night.cellar.nearest"
+}

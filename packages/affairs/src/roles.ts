@@ -68,7 +68,7 @@ const FIND: Record<string, Find> = {
   'p:$kin': (me, _r, l, k) => kin(me, l).map((x) => x.who).filter((x) => (mayBeDead('p:$kin', k) ? !alive(x, l.s) : grown(x, l.s))),
   'p:$child': (me, _r, l) => kin(me, l).filter((x) => (x.as === 'child' || x.as === 'foster') && alive(x.who, l.s) && !grown(x.who, l.s)).map((x) => x.who),
   'p:$heir': (me, _r, l) => kin(me, l).filter((x) => x.as !== 'spouse' && x.as !== 'parent' && free(x.who, l)).map((x) => x.who),
-  'p:$friend': (me, r, l) => [...new Set([...(card(me, l)?.caresFor ?? []), ...(card(me, l)?.trusts ?? []), ...(card(me, l)?.talksTo ?? [])])].filter((x) => alive(x, l.s) && x !== r['p:$leader']),
+  'p:$friend': (me, r, l) => [...new Set([...(card(me, l)?.caresFor ?? []), ...(card(me, l)?.trusts ?? []), ...(card(me, l)?.talksTo ?? [])])].filter((x) => alive(x, l.s) && x !== me && x !== r['p:$leader']),
   'p:$lender': (me, _r, l) => (l.s.slices.mind.stances[me] ?? []).filter((x) => x.owes.some((o) => o.size > 1) && alive(x.about, l.s)).map((x) => x.about),
   'p:$pupil': (me, _r, l) => {
     const here = whereIs(me, l.s);

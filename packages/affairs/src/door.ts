@@ -4,9 +4,10 @@
  */
 import type { Demand, Fact, FactId, FactKind, Heard, Held, PersonId, PlaceId, Standing } from '@holds/contracts';
 import { boss, isOpen, knows, open, putOff, theirs } from './demand.ts';
-import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, rollOf, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
+import { isNight } from './night.ts';
 
 /** Without a named one, or while that one is out, whoever has lived there longest keeps the door. */
 export function keeper(c: C): PersonId | null {
@@ -14,6 +15,8 @@ export function keeper(c: C): PersonId | null {
   if (doorkeeper && alive(doorkeeper, c.s) && !onRoad(doorkeeper, c.s) && whereIs(doorkeeper, c.s) === seat) return doorkeeper;
   return c.ask.court.under(seat, c.s).find((x) => x !== leader && alive(x, c.s) && whereIs(x, c.s) === seat) ?? doorkeeper;
 }
+/** Everybody is out. Then whoever comes stands before the leader, and nobody can keep anything from them. */
+const nobody = (c: C): boolean => { const by = keeper(c), seat = seatOfLeader(c); return !by || !alive(by, c.s) || onRoad(by, c.s) || whereIs(by, c.s) !== seat; };
 export const atHome = (c: C): boolean => !onRoad(boss(c), c.s) && whereIs(boss(c), c.s) === seatOfLeader(c);
 const asleep = (c: C): boolean => { const t = clockOf(c.s.slices.time.now), verb = c.s.slices.time.bodies[boss(c)]?.doing?.act.verb; return (t >= 22 * 60 || t < 6 * 60) && (!verb || verb === 'wait'); };
 
@@ -26,7 +29,8 @@ export function alarm(f: Fact, c: C): boolean {
     case 'fire': return at !== null && at === here;
     case 'person.died': return f.who.some((x) => x !== leader && (c.s.slices.court.people[leader]?.kin.some((k) => k.who === x) || (c.s.slices.court.people[x] !== undefined && base((c.s.slices.court.people[x] as { home: PlaceId }).home) === seatOfLeader(c))));
     case 'office': return f.who.includes(leader) || (f.act !== null && f.act.about !== null && (f.act.about === headed(leader, c.s) || c.ask.court.post(leader, c.s).some((j) => j.id === f.act?.about)));
-    case 'sign': return f.data.line.startsWith('sign.siege') && at === here;
+    // Somebody stands there with bad news and is waiting to be asked to sit down.
+    case 'sign': return (f.data.line.startsWith('sign.siege') || f.data.line === 'custom.bearers-bowl.told') && at === here;
     default: return false;
   }
 }
@@ -68,7 +72,8 @@ const names = (f: Fact, w: Standing): boolean => (w.kind === null || w.kind === 
 /** Something has reached somebody. The leader hears it with their own ears, or whoever keeps the door has to decide. */
 export function arrives(who: PersonId, h: Heard, c: C, o: Out): void {
   const f = c.s.facts[h.fact], leader = boss(c), { now } = c.s.slices.time;
-  if (!f || !alive(leader, c.s) || f.by === leader || f.kind === 'wake' || f.kind === 'told') return;
+  // What was said or kept back at the door is no news for the door, also if somebody left a word about whoever keeps it.
+  if (!f || !alive(leader, c.s) || f.by === leader || ['wake', 'told', 'told-late', 'held'].includes(f.kind)) return;
   const by = keeper(c);
   if (who === leader) {
     const said1 = lastly(f, c), fresh = !said1 && alarm(f, c);
@@ -116,10 +121,10 @@ export const comeForward = (c: C): void => stand(kept(c), c);
 function letIn(f: Fact, by: PersonId | null, because: Held['because'] | undefined, c: C, o: Out): void {
   const all = atHome(c) ? kept(c).filter((d) => d.id !== f.id) : [];
   stand([...all, ...c.mine.demands.filter((x) => x.id === f.id)], c);
-  // Once they have to come in anyway, they also say what they did not want to come for.
-  const old = atHome(c) && by === keeper(c) ? c.mine.held.filter((x) => x.by === by && c.s.slices.time.now - x.since >= c.tune('door.held-least') * DAY) : [];
+  // Once they have to come in anyway, they also say what they did not want to come for. What the leader hears now is not said twice.
+  const old = atHome(c) && by === keeper(c) ? c.mine.held.filter((x) => x.by === by && (x.news === f.id || c.s.slices.time.now - x.since >= c.tune('door.held-least') * DAY)) : [];
   const late = old.map((x) => tells(x, c, o));
-  wake([...old.map((x) => x.news), ...all.map((d) => d.id), f.id], by, because, c, o, late);
+  wake([...old.map((x) => x.news).filter((id) => id !== f.id), ...all.map((d) => d.id), f.id], by, because, c, o, late);
 }
 
 /** Now, or not now. */
@@ -156,7 +161,7 @@ function ride(id: FactId, c: C, o: Out): void {
 export function found(id: FactId, c: C, o: Out): void { if (c.s.facts[id] && !said(id, c)) wake([id], keeper(c), undefined, c, o); }
 
 function hold(f: Fact, by: PersonId, tellBy: number, because: Held['because'], c: C, o: Out): void {
-  const { now } = c.s.slices.time, key = (n: string) => ['held', f.id, n] as const;
+  const { now } = c.s.slices.time, key = (n: string) => ['held', rollOf(f), n] as const;
   const held: Held = { news: f.id, by, since: now, tellBy: Math.max(now + c.tune('door.held-least') * DAY, Math.min(tellBy, now + 30 * DAY)), signs: [], because };
   c.mine.held.push(held);
   putOff(f.id, held.tellBy, c, o);
@@ -185,7 +190,8 @@ function innocent(news: FactId, c: C): FactId | null {
   return null;
 }
 /** Whoever brought it was sent away and has not gone. */
-export const stillThere = (d: Demand, c: C): boolean => !!d.who && isOpen(d) && c.s.facts[d.id]?.act?.venue !== 'letter' && !onRoad(d.who, c.s) && whereIs(d.who, c.s) === seatOfLeader(c);
+/** In the first night they are somewhere in the town and not at the door. */
+export const stillThere = (d: Demand, c: C): boolean => !!d.who && isOpen(d) && !isNight(d) && c.s.facts[d.id]?.act?.venue !== 'letter' && !onRoad(d.who, c.s) && whereIs(d.who, c.s) === seatOfLeader(c);
 /** The doorkeeper says it at last. Both signs have been there before, even if the telling comes early. The number is that of the fact in this outcome. */
 function tells(x: Held, c: C, o: Out): number {
   const { news } = x, d = c.mine.demands.find((y) => y.id === news), leader = boss(c), { now } = c.s.slices.time;
@@ -194,9 +200,12 @@ function tells(x: Held, c: C, o: Out): number {
   if (d) stand([d], c);
   return fact(o, c, 'told-late', { where: whereIs(leader, c.s), by: x.by, who: [leader], data: { news, heldFor: now - x.since }, because: x.because, cause: [news, ...x.signs], seenBy: [leader, x.by] });
 }
-export function tell(news: FactId, c: C, o: Out): void {
-  const x = c.mine.held.find((h) => h.news === news);
-  if (x && alive(boss(c), c.s)) wake([news], x.by, x.because, c, o, [tells(x, c, o)]);
+export function tell(news: FactId, c: C, o: Out, inPerson = false): void {
+  const x = c.mine.held.find((h) => h.news === news), f = c.s.facts[news];
+  if (!x || !alive(boss(c), c.s)) return;
+  // Whoever has to go in with it on that day takes along whoever waits for company.
+  if (inPerson && f && atHome(c) && !c.mine.meeting && x.by === keeper(c)) letIn(f, x.by, x.because, c, o);
+  else wake([news], x.by, x.because, c, o, [tells(x, c, o)]);
 }
 /** Asked face to face and alone, whoever keeps the door says everything they hold. */
 export function askedAlone(f: Fact, c: C, o: Out): void {
@@ -218,7 +227,9 @@ export function handOver(c: C, o: Out): void {
 /** The leader is free again, or back at home: everything that came meanwhile is thought about once more. */
 export function again(c: C, o: Out): void {
   const by = keeper(c), { now } = c.s.slices.time;
-  if (!by || !atHome(c)) return;
+  if (!atHome(c)) return;
+  if (nobody(c)) { const [first] = kept(c); if (first) letIn(c.s.facts[first.id] as Fact, null, undefined, c, o); }
+  if (!by) return;
   for (const d of c.mine.demands.filter((x) => isOpen(x) && x.closes > now)) {
     const f = c.s.facts[d.id], h = aware(by, d, c);
     if (!f || !h || said(f.id, c) || c.mine.held.some((y) => y.news === f.id) || (c.s.slices.time.gear === 'run' && now < keptUntil(d, by, c) && kept(c).length === 1)) continue;

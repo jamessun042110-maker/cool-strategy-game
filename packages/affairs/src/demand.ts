@@ -1,7 +1,8 @@
 /** From something that has happened to something that needs the leader (time-and-trouble.md, sections 6 and 7). */
 import type { Act, Affair, BandId, Demand, Fact, FactId, FactKind, Goal, PersonId, PlaceId, PostId, Ref, VowId } from '@holds/contracts';
 import { isDeed, isHostile } from './act.ts';
-import { act, alive, base, type C, DAY, headed, WATCH, isPlace, onRoad, sentence, sort, whereIs } from './look.ts';
+import { act, alive, base, type C, DAY, headed, WATCH, isPlace, onRoad, rollOf, sentence, sort, whereIs } from './look.ts';
+import { goesOn, isNight } from './night.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { carrier, isOf, present, result } from './step.ts';
 
@@ -97,12 +98,12 @@ export function open(f: Fact, c: C, o: Out): Demand | null {
   const t = opens(f, c);
   if (!t) return null;
   const { now } = c.s.slices.time, a = f.act, asked = a?.say?.by ?? null, spoken = !!a?.to.includes(boss(c)) && !isDeed(a);
-  const roll = (least: string, most: string): number => c.dice.int(c.tune(least), c.tune(most), 'closes', f.id);
+  const roll = (least: string, most: string): number => c.dice.int(c.tune(least), c.tune(most), 'closes', rollOf(f));
   const closes = asked !== null && asked > now + WATCH ? (f.kind === 'war.called' ? lastMorning(asked, a?.say?.at ?? t.at, c) : Math.min(asked, now + 30 * DAY))
     : a?.venue === 'letter' ? now + ride(t.at, c) + roll('demand.letter-least', 'demand.letter-most') * DAY
       : spoken ? now + roll('demand.least', 'demand.most') * DAY
         : now + ride(t.at, c) + roll('demand.deed-least', 'demand.deed-most') * WATCH;
-  const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, nearest: null, state: 'open', say: t.say };
+  const d: Demand = { id: f.id, from: t.from, who: t.who, at: t.at, about: t.about, hurts: t.hurts, opens: now, closes, told: null, nearest: null, state: 'open', say: t.say };
   // They have gone on to something else, so what they asked for before is over.
   if (d.from) for (const x of c.mine.demands) if (x.from === d.from && isOpen(x) && x.closes > now) { x.closes = now; due(o, now, 'demand.close', x.id); }
   c.mine.demands.push(d);
@@ -219,6 +220,7 @@ export function close(id: FactId, c: C, o: Out): void {
   unpeg(d, c);
   if (d.state === 'went') { d.state = 'past'; return; }
   d.state = d.state === 'open' ? 'past' : 'sent';
+  if (isNight(d) && d.state === 'past') goesOn(d, c, o);
   due(o, now + c.tune('demand.word') * DAY, 'demand.charge', id);
 }
 /** Whoever stood in the yard goes home again. */

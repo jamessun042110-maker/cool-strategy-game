@@ -1,0 +1,16 @@
+{
+  "id": "lender",
+  "say": "night.lender.say",
+  "who": [
+    {"that": "stays", "who": "p:$lender", "what": "l:$seat/yard"}
+  ],
+  "wants": {"that": "gets", "who": "p:$lender", "what": "s:silver", "n": 90},
+  "hurts": "word",
+  "closes": "dawn",
+  "outside": false,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "s:silver"},
+    {"verb": "go", "aim": "collect", "about": "l:$seat"}
+  ],
+  "nearest": "night.lender.nearest"
+}

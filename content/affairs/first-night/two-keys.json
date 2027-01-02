@@ -1,0 +1,16 @@
+{
+  "id": "two-keys",
+  "say": "night.two-keys.say",
+  "who": [
+    {"that": "stays", "who": "p:$clerk", "what": "l:$seat/toll-house"}
+  ],
+  "wants": {"that": "is-away", "who": "p:$clerk", "what": "l:$seat"},
+  "hurts": "place",
+  "closes": "02:00",
+  "outside": false,
+  "ways": [
+    {"verb": "go", "aim": null, "about": "l:$near"},
+    {"verb": "offer", "aim": null, "about": "s:silver"}
+  ],
+  "nearest": "night.two-keys.nearest"
+}

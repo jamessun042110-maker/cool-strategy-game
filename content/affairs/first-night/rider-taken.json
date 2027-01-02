@@ -1,0 +1,17 @@
+{
+  "id": "rider-taken",
+  "say": "night.rider-taken.say",
+  "who": [
+    {"that": "stays", "who": "p:$captain", "what": "l:$seat/guard-house"},
+    {"that": "stays", "who": "p:$taken", "what": "l:$seat/guard-house"}
+  ],
+  "wants": {"that": "learns", "who": "p:$captain", "what": "p:$taken"},
+  "hurts": "person",
+  "closes": "02:00",
+  "outside": true,
+  "ways": [
+    {"verb": "ask", "aim": null, "about": "p:$taken"},
+    {"verb": "go", "aim": "find-out", "about": "p:$taken"}
+  ],
+  "nearest": "night.rider-taken.nearest"
+}
