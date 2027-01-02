@@ -39,12 +39,13 @@ export const court: Make<'court'> = () => {
     api,
     system: {
       owns: 'court',
-      begin(_setup, c, cast) {
+      begin(setup, c, cast) {
         const me = cast.find((x) => x.as === 'head' && x.of === 'w:you')?.id ?? 'p:you', seat = cast.find((x) => x.id === me)?.at ?? 'l:two-ovens';
         const people = cast.find((x) => x.id === me)?.people ?? 'n:river';
         c.mine.leader = me;
         const make = maker(c);
         make(me, seat, people);
+        if (setup.you) Object.assign(c.mine.people[me]!, { name: setup.you.name, sex: setup.you.they === 'she' ? 'f' : 'm' });
         for (const [id] of HOUSE) make(id, seat, people);
         for (const x of [...cast].sort((a, b) => Number(b.at === seat) - Number(a.at === seat))) if (x.id !== me) make(x.id, x.at, x.people, x.kinOf ? [{ who: x.kinOf.who, as: OTHER_SIDE[x.kinOf.as] }] : []);
         for (const x of cast) if (x.kinOf) c.mine.people[x.kinOf.who]?.kin.push({ who: x.id, as: x.kinOf.as });
@@ -166,11 +167,14 @@ export const court: Make<'court'> = () => {
 
 /** Makes somebody, if there is nobody with that id. */
 const maker = (c: C) => (id: PersonId, at: PlaceId, of: Person['people'], kin: Person['kin'] = []): void => {
+  const real = c.content.figures?.find((x) => x.id === id);
   const known = c.content.peoples.find((x) => x.id === of)?.names ?? [], taken = Object.values(c.mine.people).map((p) => p.name);
   const free = (known.length > 0 ? known : NAMES).filter((x) => !taken.includes(x)), name = free.length === 0 ? id : known.length > 0 ? c.dice.pick(free, 'name', id) : free[0]!;
   c.mine.people[id] ??= {
     id, name, sex: c.dice.chance(500, 'sex', id) ? 'f' : 'm', people: of, born: c.s.slices.time.now - c.dice.int(22 * 360, 55 * 360, 'born', id) * DAY, dead: null,
     home: at, kin, code: id === c.mine.leader ? null : c.ask.mind.drawCode(id, 'town', c.dice), skill: {}, honesty: 3, courage: 3,
+    // Somebody who lived is who they were. Only the code is dealt.
+    ...(real ? { name: real.name, sex: real.sex, born: -((c.content.sheets?.find((x) => x.begins)?.begins?.year ?? 0) - real.born) * YEAR, kin: real.kin.map((x) => ({ ...x })), skill: { ...real.skill } } : {}),
   };
 };
 
