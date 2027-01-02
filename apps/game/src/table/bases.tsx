@@ -14,7 +14,7 @@ import { lastAsked } from './reply.ts';
 import { Board, NightDoor } from './Drawn.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
-import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW } from './regions.tsx';
+import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
 import { Behind, Counts, Lines, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
@@ -81,7 +81,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
       <div className={`room yard${letter.length > 0 ? ' with-letter' : ''}`}>
         <div className="stage" role="group" aria-label={TALK.stage} style={{ width: wide }}>
           <Behind v={v} side="theirs" w={wide} h={Math.round(h * 0.8)} />
-          <div className="visitors">{front.map((p) => <Portrait key={p} face={face(v, p)} w={w} h={h} venue="hall" />)}</div>
+          <div className="visitors">{front.map((p) => <Portrait key={p} face={face(v, p)} w={w} h={h} venue="hall" loose />)}</div>
         </div>
         {letter.length > 0 && (
           <section className="letter lying" aria-label={LETTER.from(nameOf(v, letter[0]!.who))}>
@@ -110,7 +110,7 @@ function Yours({ v, there }: { v: View; there: readonly PersonId[] }) {
   if (all.length === 0 && !many) return null;
   return (
     <div className="yours">
-      {all.map((p) => <figure key={p}><Portrait face={face(v, p)} w={Math.round(h * 0.9)} h={h} venue="hall" quiet /><figcaption>{cap(nameOf(v, p))}</figcaption></figure>)}
+      {all.map((p) => <figure key={p}><Portrait face={face(v, p)} w={Math.round(h * 0.9)} h={h} venue="hall" quiet loose /><figcaption>{cap(nameOf(v, p))}</figcaption></figure>)}
       {many && <Behind v={v} side="mine" w={large ? 340 : 280} h={h} />}
     </div>
   );
@@ -130,7 +130,7 @@ export function BoardBase({ leaf }: { leaf: ReactNode }) {
   const shown = more || rest.length <= 5 ? rest : [...rest.slice(0, 3), ...rest.filter((f) => f.verb === 'wait').slice(0, 1)];
   const look = (p: PersonId, i: number): number | null => {
     const bearing = face(v, p)?.bearing.at ?? (p === spoke ? null : spoke), other = bearing ? who.indexOf(bearing) : -1;
-    return other < 0 || other === i ? null : Math.max(-1, Math.min(1, (other - i) / 3));
+    return other < 0 || other === i ? null : Math.max(-1, Math.min(1, (other - i) / 6));
   };
   return (
     <>
@@ -139,7 +139,7 @@ export function BoardBase({ leaf }: { leaf: ReactNode }) {
           {who.map((p, i) => (
             <li key={p} style={{ width: size }}>
               <button type="button" className={`seat${p === spoke ? ' speaks' : ''}${p === to ? ' seen' : ''}`} data-seat={i + 1} aria-pressed={p === to} aria-label={`${COMPANY.turn(fullName(v, p))}, ${pose(v, p)}`} onClick={() => setTurned(p === to ? null : p)}>
-                <Portrait face={face(v, p)} w={(p === spoke ? near : size) + 2 * ELBOW} h={p === spoke ? near : size} venue="table" look={look(p, i)} quiet={p !== spoke} />
+                <Portrait face={face(v, p)} w={(p === spoke ? near : size) + 2 * ELBOW} h={p === spoke ? near : size} venue="table" look={look(p, i)} quiet={p !== spoke} over={REACH} />
                 <b>{nameOf(v, p)}</b><span className="tag" aria-hidden="true">{cap(pose(v, p))}.</span>
               </button>
             </li>
@@ -192,8 +192,8 @@ function AloneBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
     <>
       <div className={`room${road ? ` road ground-${v.look.ground}` : ' lamplit'}`}>
         <div className="near">
-          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} />{!road && <div className="wood" aria-hidden="true" />}{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
-          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} quiet /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
+          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} {...(road ? { loose: true } : { over: Math.round(px * 0.2) })} />{!road && <div className="wood" aria-hidden="true" />}{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
+          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} quiet loose /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
         </div>
         {leaf ?? <Talk v={v} />}
       </div>
@@ -239,7 +239,7 @@ export function NameBase() {
   const tell = () => void commit({ ...toAct(v, form, { parts: {}, about: v.me.id }), words: name.trim() || NAMING.plain });
   return (
     <div className="room lamplit">
-      <div className="near"><Portrait face={who ? face(v, who) : null} w={px} h={px} venue="table" /><div className="wood" aria-hidden="true" /></div>
+      <div className="near"><Portrait face={who ? face(v, who) : null} w={px} h={px} venue="table" over={Math.round(px * 0.2)} /><div className="wood" aria-hidden="true" /></div>
       <section className="talk" aria-labelledby="who">
         <header><h1 id="who" tabIndex={-1}>{who ? nameOf(v, who) : NAMING.label}</h1></header>
         <Lines v={v} lines={said} alone={who} />
