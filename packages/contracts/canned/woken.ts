@@ -49,7 +49,7 @@ export const view = {
   stocks: { grain: counted('p:oddoc', 1370, on(14, 10)), silver: null, hands: null },
   riders: { free: 3, back: [on(19, 12)] },
   vows: [],
-  names: { ...names, 'p:marroc': 'Marroc of Oxwait', 'f:letter': 'the letter from Oxwait', 'f:bowl': "the second bowl in Nessit's room", 'f:mud': 'the mud on the back stairs', 'j:doorkeeper@l:eel-weir': 'her job as doorkeeper' },
+  names: { ...names, 'p:marroc': 'Marroc of Oxwait', 'f:letter': 'the letter from Oxwait', 'f:bowl': "the second bowl in Nessit's room", 'f:mud': 'the mud on the back stairs', 'j:doorkeeper@l:eel-weir': 'the job of doorkeeper' },
   // Two signs of what was held back, and one that means nothing. Nobody speaks them, and all three look alike.
   meanwhile: [
     line(null, "There are two used bowls in Nessit's room, and she lives alone.", 'sign.second-bowl', { fact: 'f:bowl', at: on(8, 8) }),

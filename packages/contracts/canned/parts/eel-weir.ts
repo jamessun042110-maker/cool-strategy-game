@@ -58,8 +58,8 @@ export const names: View['names'] = {
   [walkers]: 'the Walkers',
   's:grain': 'grain',
   's:silver': 'silver',
-  's:hands': 'hands',
-  't:freedom': "nobody's orders",
+  's:hands': 'workers',
+  't:freedom': 'freedom',
 };
 
 /** Nobody touches the man until he has been heard before everybody, and what Oddoc's men want instead. */
