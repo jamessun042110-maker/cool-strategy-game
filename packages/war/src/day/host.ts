@@ -1,8 +1,12 @@
 /** Who stands on a field in the morning, in which part, and with what heart. War.md, sections 6 and 7. */
 import type { Band, BandId, Field, FieldPart, Int, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
-import { type Front, freshMemo, FRONTS, nobody, PARTS, sentence, type Side, SIDES } from '../field/shape.ts';
+import { manner } from '../field/hour.ts';
+import { FACES, type Front, freshMemo, FRONTS, inLine, isRiders, nobody, other, PARTS, sentence, type Side, SIDES } from '../field/shape.ts';
+import { outfit, rides, ridingOf, skyOn } from '../riders.ts';
+import { ruleOf } from '../spoils.ts';
 import { alive, bandsOf, type C, DAY, handsAt, isFree, lately, leaderOf, menIn, NOBODY, placeAt, placeOf, powerOf, standsAt, strongest, YEAR } from '../world.ts';
 import { friendsOf } from '../call.ts';
+import { asksOf } from './breaths.ts';
 import type { Between, Fought, Ground, Host, Troop } from './kept.ts';
 
 const SMALL_MEN = 300, SMALL_CAPTAINS = 3;
@@ -79,33 +83,37 @@ export function word(head: PersonId, to: (PersonId | null)[], c: C): Int {
 }
 
 /** The ground is dealt with the country and is the same on every visit: a bank before somebody, a wet meadow, the width of a gate. */
-function lie(g: Ground, small: boolean, c: C): { fronts: Field['fronts']; banks: [Front[], Front[]] } {
+function lie(g: Ground, small: boolean, open: boolean, c: C): { fronts: Field['fronts']; banks: [Front[], Front[]] } {
   const names: Front[] = small ? ['middle'] : [...FRONTS], place = placeAt(g.at, c.s);
-  if (g.how !== 'field') return { fronts: names.map(() => ({ wet: g.how === 'assault', width: g.how === 'raid' ? null : (place?.wall ?? 0) > 0 ? 200 : 400, met: 0 })), banks: [[], []] };
+  if (g.how !== 'field' && !open) return { fronts: names.map(() => ({ wet: g.how === 'assault', width: g.how === 'raid' ? null : (place?.wall ?? 0) > 0 ? 200 : 400, met: 0 })), banks: [[], []] };
   const dealt = (what: string, front: string): boolean => c.dice.chance(200, 'ground', g.at, what, front);
   return { fronts: names.map((n) => ({ wet: dealt('wet', n), width: null, met: 0 })), banks: SIDES.map((s) => names.filter((n) => dealt(`bank-${s}`, n))) as [Front[], Front[]] };
 }
+/** Months together before somebody dares to ride off as if beaten. */
+const TOGETHER = 6;
 /** What a man counts who stands behind it, in hundredths: an open place, a bank, stone. */
 const WALLS = [125, 150, 200] as const;
 
 /** Two hosts, put into their parts as each oldest captain would. Null if one side has nobody. */
 export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
   if (hosts.some((h) => menIn(h.troops) === 0)) return null;
-  const small = g.how !== 'field' || hosts.some((h) => menIn(h.troops) < SMALL_MEN || h.troops.filter((t) => t.captain).length < SMALL_CAPTAINS);
-  const { fronts, banks } = lie(g, small, c), wall = placeAt(g.at, c.s)?.wall ?? 0;
+  // Where everybody rides, an open camp is no fort. They fight for it on the grass before it.
+  const wall = placeAt(g.at, c.s)?.wall ?? 0, open = rides(c) && wall === 0 && g.how === 'assault';
+  const small = (g.how !== 'field' && !open) || hosts.some((h) => menIn(h.troops) < SMALL_MEN || h.troops.filter((t) => t.captain).length < SMALL_CAPTAINS);
+  const { fronts, banks } = lie(g, small, open, c);
   const parts = hosts.map((h) => {
     const at = g.how === 'raid' ? { middle: h.troops } : places(h.troops, small);
     return Object.fromEntries(PARTS.map((part) => {
       const p = partOfTroops(at[part] ?? [], h, part, c, g);
       if (part !== 'reserve' && banks[h.side].includes(part)) p.ground = 150;
-      if (g.how === 'assault' && h.side === 1) p.ground = WALLS[wall];
+      if (g.how === 'assault' && !open && h.side === 1) p.ground = WALLS[wall];
       return [part, p];
     })) as Record<Part, FieldPart>;
   }) as [Record<Part, FieldPart>, Record<Part, FieldPart>];
   // Where the head of the power is not there, a captain of its own men stands in for them, and a guest only if there is none.
   const own = (h: Host): PersonId | null => h.troops.find((t) => t.captain && (t.bands.length === 0 || t.bands.some((id) => c.mine.bands[id]?.of === h.power)))?.captain ?? null;
   const leads = hosts.map((h) => h.leader ?? own(h) ?? h.troops.find((t) => t.captain)?.captain ?? null) as Between['leads'];
-  return {
+  const field: Fought = {
     at: g.at, breath: 0, quiet: 0, sides: [hosts[0].power, hosts[1].power], parts, fronts, riders: [4, 4],
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => [...(h.leader ? [{ who: h.leader, part: 'middle' as Part }] : []), ...PARTS.flatMap((part) => { const who = parts[h.side][part].captain; return who && who !== h.leader && powerOf(who, c.s) ? [{ who, part }] : []; })]),
     between: {
@@ -113,6 +121,35 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
       hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false, sat: null, walked: false, dug: null, asked: [], shut: null,
     },
   };
+  if (!mounts(field, c)) return field;
+  field.weather = skyOn(g.at, c);
+  field.spoils = SIDES.map((s) => ruleOf(leads[s], c)) as NonNullable<Field['spoils']>;
+  for (const s of SIDES) wonts(field, s, c);
+  return field;
+}
+/** What everybody in each part has with them, if they all ride. */
+export function mounts(f: Field, c: C): boolean {
+  const place = placeAt(f.at, c.s), all = SIDES.flatMap((s) => PARTS.map((part) => f.parts[s][part])).filter((p) => p.men > 0);
+  const has = all.map((p) => { const home = p.men - p.bands.reduce((n, id) => n + (c.mine.bands[id]?.men ?? 0), 0); return ridingOf(p.bands, p.men, p.nerve, home > 0 && place ? outfit(place, place.answersTo ?? NOBODY, home, false, c) : null, c); });
+  const ok = has.length > 0 && has.every((r) => r !== null);
+  all.forEach((p, i) => { if (ok) p.riding = has[i]!; else delete p.riding; });
+  return ok;
+}
+
+/** What the captains of one side would do by themselves. It stands in the plan until somebody tells them something else. */
+function wonts(f: Fought, side: Side, c: C): void {
+  const mine = f.parts[side], foe = f.sides[other(side)], ask = asksOf(c, f.between?.how ?? 'field'), not = { doNot: { aim: 'chase' as const, about: null } }, when = (that: 'wavers' | 'follows', part: Front) => ({ ifThen: { sign: { that, who: foe, what: `x:${FACES[part]}` as const }, then: 'take' as const } });
+  let drawn: Front | null = null;
+  for (const part of FRONTS) {
+    const p = mine[part];
+    if (!inLine(p) || !isRiders(f)) continue;
+    const is = p.captain ? manner(f, p.captain, sentence('hold'), part, ask).is : 'stand';
+    if (is === 'elsewhere' && !drawn && p.riding!.drilled >= TOGETHER && inLine(mine.reserve)) { drawn = part; p.told = sentence('draw'); } else p.told = is === 'stand' ? sentence('hold', not) : is === 'away' ? sentence('shoot', not) : sentence('shoot', when('wavers', part));
+  }
+  const r = mine.reserve;
+  if (!inLine(r)) return;
+  const is = r.captain ? manner(f, r.captain, sentence('hold'), 'middle', ask).is : 'stand';
+  r.told = drawn ? sentence('wait', when('follows', drawn)) : sentence(is === 'on' || is === 'elsewhere' ? 'take' : 'hold');
 }
 /** Whether the head of a power commands here in person. */
 export const inPerson = (power: PowerId, at: PlaceId, c: C): boolean => headAt(power, at, c) !== null;

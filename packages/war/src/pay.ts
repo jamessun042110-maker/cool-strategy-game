@@ -1,15 +1,16 @@
 /** What the paid guard costs, how many they are, and what their captain does when nobody pays them. War.md, section 13. */
 import type { Act, Band, BandId, Fact, Form, Int, PersonId, Place, PlaceId, Power, PowerId, Stock } from '@holds/contracts';
+import { grows, outfit, rides } from './riders.ts';
 import { watchOf } from './road.ts';
 import { act, bandsOf, type C, DAY, due, form, here, isFree, lately, leaderOf, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, YEAR } from './world.ts';
 
-const MONTH = 30 * DAY, MOST = 1500, GROWS = 30, GUARD = 7;
+const MONTH = 30 * DAY, MOST = 1500, GROWS = 30, GUARD = 7, FOLLOWS = 12;
 const guardIn = (w: PowerId): BandId => `b:guard-${w.slice(2)}`;
-/** One man for seven households of the seat, and no fewer than forty. */
-export const guardOf = (w: Power, c: C): Int => Math.max(40, Math.floor((placeAt(w.seat, c.s)?.households ?? 300) / GUARD));
+/** One man for seven households of the seat, or for twelve tents, and no fewer than forty. */
+export const guardOf = (w: Power, c: C): Int => Math.max(40, Math.floor((placeAt(w.seat, c.s)?.households ?? 300) / (rides(c) ? FOLLOWS : GUARD)));
 export function raises(w: Power, captain: PersonId, men: Int, c: C): void {
-  const id = guardIn(w.id);
-  c.mine.bands[id] = { id, of: w.id, captain, from: null, men, mounted: false, at: w.seat, homeBy: null, food: 10 * men, unpaid: 0 };
+  const id = guardIn(w.id), seat = placeAt(w.seat, c.s), kit = seat && outfit(seat, w.id, men, true, c);
+  c.mine.bands[id] = { id, of: w.id, captain, from: null, men, ...(kit ? { kit } : { mounted: false }), at: w.seat, homeBy: null, food: 10 * men, unpaid: 0 };
 }
 /** Who could lead the guard of a power: whoever has its watch, or the captain it had at first. */
 const keeper = (w: Power, c: C): PersonId | null => [watchOf(w.id, c), `p:captain-${w.id.slice(2)}` as PersonId].find((p) => isFree(p, c.s) && placeOf(p, c.s) === w.seat && p !== leaderOf(c.s)) ?? null;
@@ -27,6 +28,8 @@ export function pays(c: C): Out {
   for (const b of bandsOf(c, (x) => x.from === null)) {
     const seat = placeAt(seatOf(b.of, c.s) ?? 'l:', c.s), goal = wanted(b, c);
     if (!seat) continue;
+    // Whoever rides with a khan eats at his fires and wears what he gives him. Nobody counts out money to them.
+    if (b.kit) { const n = goal === null ? 0 : Math.min(GROWS, goal - b.men); if (n > 0) grows(b, b.men + n, outfit(seat, b.of, n, true, c)); continue; }
     let short = false;
     for (const [stock, owed] of [['silver', b.men * (b.homeBy === null ? 1 : 2)], ['grain', b.men]] as const) {
       const n = Math.min(owed, has(seat, stock));
@@ -74,8 +77,8 @@ export function sized(f: Fact, c: C): Out {
   if (own && id === own.seat && !c.mine.bands[guardIn(own.id)] && f.act?.say?.aim === 'spend') { const n0 = sizeIn(f.act), who = keeper(own, c); if (n0 && who && f.act.to.includes(who)) raises(own, who, Math.min(GROWS, n0), c); return out; }
   const b = id?.startsWith('b:') ? c.mine.bands[id as Band['id']] : undefined, n = f.act && sizeIn(f.act), seat = b && placeAt(seatOf(b.of, c.s) ?? 'l:', c.s);
   if (!b || !seat || b.from !== null || !n || !isSize(f, b, c) || !f.by || powerOf(f.by, c.s)?.id !== b.of || n >= b.men) return out;
-  const pay = Math.min(b.men - n, seat.stock.silver);
-  b.men = n;
+  const pay = b.kit ? 0 : Math.min(b.men - n, seat.stock.silver);
+  grows(b, n);
   if (pay > 0) out.facts.push({ ...here(c.s, seat.id, b.captain, [f.id], { seenBy: [b.captain] }), kind: 'stock.drawn', data: { from: seat.id, stock: 'silver', n: pay, to: null } });
   return out;
 }

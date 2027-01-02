@@ -1,5 +1,6 @@
 /** A call, from both ends. It goes out with riders, whoever it reaches decides in that minute, and what they answer is not always what they do. War.md, section 3. */
 import type { Act, Aim, Band, BandId, Call, Fact, FactId, FactOf, Form, Goal, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
+import { inSaddle, outfit, rides } from './riders.ts';
 import {
   act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, reach, say, type S, seatOf, standsAt, under, YEAR,
 } from './world.ts';
@@ -8,6 +9,9 @@ export const SERVICE = 40 * DAY;
 const MUSTER = 10 * DAY, CUT = 180 * DAY, NEAR = 3 * DAY;
 /** One man of how many who are at home. */
 const FULL = 3, KEEN = 2, SHORT = 6;
+/** Where everybody rides, every tent owes a rider, and hardly anybody stays at home if the call is heeded. Out of a hundred. */
+const RIDE: Record<Int, Int> = { [KEEN]: 95, [FULL]: 80, [SHORT]: 30 };
+const coming = (hands: Int, part: Int, ride: boolean): Int => (ride ? Math.floor((hands * RIDE[part]!) / 100) : Math.floor(hands / part));
 
 // ------------------------------------------------------------------ what a call says
 
@@ -84,10 +88,11 @@ function term(place: Place, f: FactOf<'war.called'>, c: C): Minute | null {
 const levyOf = (place: Place): BandId => `b:levy-${place.id.slice(2)}`;
 /** The men of one place set out under somebody, with bread for ten days. If he is not at home, its voice leads them to him, or he fetches them. */
 function brings(who: PersonId, place: Place, of: PowerId, part: Int, f: FactOf<'war.called'>, c: C): Out {
-  const out = nothing(c), to = placeIn(f.act!), id = levyOf(place), men = part === 0 ? 0 : Math.floor(handsAt(place, c.mine) / part), { now } = c.s.slices.time, homeBy = term(place, f, c);
+  const out = nothing(c), to = placeIn(f.act!), id = levyOf(place), men = part === 0 ? 0 : coming(handsAt(place, c.mine), part, rides(c)), { now } = c.s.slices.time, homeBy = term(place, f, c);
   if (men < 1 || homeBy === null || c.mine.bands[id]) return out;
   const { voice } = place, captain = placeOf(who, c.s) !== place.id && voice !== c.s.slices.court.leader && isFree(voice, c.s) && placeOf(voice, c.s) === place.id ? voice : who;
-  c.mine.bands[id] = { id, of, captain, from: place.id, men, mounted: false, at: place.id, homeBy, food: 10 * men, unpaid: 0 };
+  const kit = outfit(place, of, men, false, c);
+  c.mine.bands[id] = { id, of, captain, from: place.id, men, ...(kit ? { kit } : { mounted: false }), at: place.id, homeBy, food: 10 * men, unpaid: 0 };
   // It takes until the morning to get them out of their houses.
   if (to !== place.id) out.dues.push(due('leaves', dawnAfter(now), id, act({ by: captain, verb: 'go', venue: 'road', at: to, about: to, cause: [f.id], say: say({ aim: 'hold', about: to, means: { stock: {}, bands: [id], people: [] } }) })));
   return out;
@@ -219,7 +224,7 @@ export function comers(of: PowerId, goal: Ref, at: PlaceId, aim: Aim, c: C): Ban
 export function wouldCome(power: PowerId, s: S): { who: PersonId; men: Int }[] {
   const head = s.slices.rivals.powers[power]?.head, call = s.slices.war.calls.find((x) => x.by === head), last = call && (s.facts[call.fact]?.at ?? 0) > s.slices.time.now - YEAR ? call.answers : {};
   return Object.values(s.slices.land.places).filter((p) => p.answersTo === power && isFree(p.holder, s) && p.holder !== head).sort(byId)
-    .map((p) => ({ who: p.holder!, men: Math.floor(handsAt(p, s.slices.war) / (last[p.holder!] === 'short' ? SHORT : FULL)) })).filter((x) => last[x.who] !== 'silent' && last[x.who] !== 'excuse');
+    .map((p) => ({ who: p.holder!, men: coming(handsAt(p, s.slices.war), last[p.holder!] === 'short' ? SHORT : FULL, inSaddle(s.slices.war)) })).filter((x) => last[x.who] !== 'silent' && last[x.who] !== 'excuse');
 }
 
 // ------------------------------------------------------------------ after a death

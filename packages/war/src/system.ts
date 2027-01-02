@@ -14,6 +14,7 @@ import { ends } from './over.ts';
 import { can as canPay, guardOf, payday, pays, posted, raises, sized } from './pay.ts';
 import { came, heirs, leads, leavesWith, setOut, sight, sighted } from './road.ts';
 import { begins, can as canSiege, dated, fifth, late, measured, offered, rations, sallies, shut, siegeAt } from './siege.ts';
+import { can as canShare, ruled } from './spoils.ts';
 import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 /** What stands at a place if somebody comes: the garrison, half the hands at home, and the wall. */
@@ -84,7 +85,7 @@ export const make: Make<'war'> = () => ({
         case 'person.died': heirs(f.who, c); for (const who of f.who) delete c.mine.taken[who]; return nothing(c);
         case 'yielded': return f.data.place ? rescues(f.data.place, f.data.to, c.s.slices.rivals.powers[f.data.to]?.head ?? null, [f.id], c) : nothing(c);
         case 'post.given': posted(c); return nothing(c);
-        case 'order.given': measured(f, c); if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
+        case 'order.given': { const rule = ruled(f, c); if (rule) return rule; } measured(f, c); if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
         case 'vow.made': return also(settles(f, c), deal(f, c), peace(f, c));
@@ -109,6 +110,6 @@ export const make: Make<'war'> = () => ({
       const taken = c.mine.taken[who], field = scene(who, c) ?? musterScene(who, c);
       return { bands: bandsFor(who, c), captive: taken ? { ...taken } : null, ...(field ? { scene: field } : {}) };
     },
-    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...rations(who, c), ...canPay(who, c), ...canFree(who, c)],
+    can: (who, c) => [...canFight(who, c), ...canCall(who, c), ...leads(who, c), ...canAsk(who, c), ...canSiege(who, c), ...rations(who, c), ...canPay(who, c), ...canShare(who, c), ...canFree(who, c)],
   },
 });

@@ -2,6 +2,7 @@
 import type { Band, FactId, FactOf, Form, Int, Json, PersonId, Place, PlaceId } from '@holds/contracts';
 import { inBattle } from './day/field.ts';
 import { cutAfter, friendsOf, SERVICE } from './call.ts';
+import { grazing, outfit } from './riders.ts';
 import { heir, home, strays } from './road.ts';
 import { daysInside, ringHolds, siegeAt } from './siege.ts';
 import {
@@ -17,6 +18,7 @@ export const first = (now: number): Out['dues'][number] => due('day', dawnAfter(
 export function day(c: C): Out {
   const { now } = c.s.slices.time, places = new Map<PlaceId, Band[]>(), outs: Out[] = [{ ...nothing(c), dues: [first(now)] }, ringHolds(c)];
   strays(c);
+  grazing(c);
   for (const b of bandsOf(c, () => true)) {
     const at = standsAt(b), place = at && placeAt(at, c.s);
     // At home everybody eats in his own house, and the guard at the seat's table.
@@ -28,7 +30,8 @@ export function day(c: C): Out {
     const shut = siegeAt(at, c);
     // Whoever is shut in eats what there is inside, and nobody leaves.
     if (place && shut && !friendsOf(shut.by, c).includes(b.of)) { b.food = daysInside(place, shut.halfRations, c) > 0 ? CARRY * b.men : Math.max(0, b.food - b.men); continue; }
-    b.food = Math.max(0, b.food - b.men);
+    // Riders live off their own animals, and off what the grass feeds.
+    b.food = b.kit ? CARRY * b.men : Math.max(0, b.food - b.men);
     if (place) places.set(place.id, [...(places.get(place.id) ?? []), b]);
   }
   for (const [at, bands] of [...places].sort(([a], [b]) => (a < b ? -1 : 1))) {
@@ -127,7 +130,8 @@ export function takesAlong(f: FactOf<'set-out'>, c: C): Out {
   const id = withYou(by), of = place.answersTo, hands = Math.min(SENT, stock.hands ?? 0, handsAt(place, c.mine));
   // Only where they begin, and not again at every place on the way.
   if (!of || started(by, a.at, f, c)) return out;
-  if (hands > 0 && !c.mine.bands[id]) c.mine.bands[id] = { id, of, captain: by, from: place.id, men: hands, mounted: false, at: place.id, homeBy: Math.min(dawnAfter(now) + SERVICE, cutAfter(now)), food: CARRY * hands, unpaid: 0 };
+  const kit = hands > 0 ? outfit(place, of, hands, false, c) : null;
+  if (hands > 0 && !c.mine.bands[id]) c.mine.bands[id] = { id, of, captain: by, from: place.id, men: hands, ...(kit ? { kit } : { mounted: false }), at: place.id, homeBy: Math.min(dawnAfter(now) + SERVICE, cutAfter(now)), food: CARRY * hands, unpaid: 0 };
   // Whoever has no band carries grain to somebody, and not for himself.
   const bands = bandsIn(a, c).filter((b) => standsAt(b) === place.id), n = a.say!.means.bands.length > 0 ? Math.min(stock.grain ?? 0, place.stock.grain) : 0;
   if (n < 1) return out;

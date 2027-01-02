@@ -6,7 +6,7 @@ import { make } from '../src/system.ts';
 
 export const YOU: PersonId = 'p:you', DAY = 1440;
 export const world = (more: More = {}): Kernel => whole(content, ['court', 'land', 'rivals', 'affairs', 'chronicle', 'voice'], { instead: { war: make }, watched: true, ...more });
-/** The real country from April 1190. */
+/** The real country from April 1190, where everybody rides. */
 export const grass = (more: More = {}): Kernel => whole(steppe, ['court', 'land', 'rivals', 'affairs', 'chronicle', 'voice'], { instead: { war: make }, watched: true, ...more });
 
 export class Reign {

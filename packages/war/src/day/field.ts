@@ -1,6 +1,7 @@
 /** A field in the world, from the evening on which two hosts stand at one place to the minute somebody holds it. War.md, sections 5 to 8 and 12. */
 import type { Act, Band, BandId, FactOf, Field, FieldPart, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
-import { facing, inLine, isFront, isSmall, LAST_BREATH, nobody, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
+import { toldTo } from '../field/breath.ts';
+import { facing, inLine, isFront, isRiders, isSmall, LAST_BREATH, nobody, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
   act, also, bandsOf, base, BREATH, type C, charge, DAY, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, strongest, under, why,
 } from '../world.ts';
@@ -10,7 +11,7 @@ import { hour, starts } from './after.ts';
 import { asksOf, captainsOf, type Step, step } from './breaths.ts';
 import { falls, over, raided, refusal, taken } from './end.ts';
 import { BANK, closed, digs, plans, refuses, sits, wary } from './eve.ts';
-import { fieldOf, hostAt, word } from './host.ts';
+import { fieldOf, hostAt, mounts, word } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host, fixed } from './kept.ts';
 
 /** What a due needs to find its field again. */
@@ -20,6 +21,8 @@ const howIs = (m: Meets, c: C): Ground['how'] => {
   if (m.how !== 'assault') return m.how;
   return (placeAt(m.at, c.s)?.wall ?? 0) === 0 && bandsOf(c, (b) => b.of === m.sides[1] && b.from !== null && standsAt(b) === m.at).length > 0 ? 'field' : 'assault';
 };
+/** A step of a day on foot, and an hour where everybody rides. */
+const stepOf = (f: Field): Int => (isRiders(f) ? 2 * BREATH : BREATH);
 const meetsOf = (d: Json): Meets => d as unknown as Meets;
 const hostsOf = (m: Meets, c: C): [Host, Host] => [hostAt(0, m.sides[0], m, c, m.sides[1]), hostAt(1, m.sides[1], m, c, m.sides[0])];
 /** Whether the leader stands there, with one of the sides theirs, or with men of their own in somebody else's line. */
@@ -87,14 +90,15 @@ export function dawn(m: Meets, c: C): Out {
   if (!fresh) { if (mine) c.mine.field = null; return gone(m, hosts, c); }
   if (!attended(m, c) || !standardOf(fresh, leaderOf(c.s)) || (old && !mine)) {
     if (mine) c.mine.field = null;
-    return { ...nothing(c), dues: [due('field.far', c.s.slices.time.now + BREATH * through(fresh, c).breath, m as unknown as Json)] };
+    return { ...nothing(c), dues: [due('field.far', c.s.slices.time.now + stepOf(fresh) * through(fresh, c).breath, m as unknown as Json)] };
   }
   const me = leaderOf(c.s), side = sideFor(fresh, c), field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
   b.phase = 'day';
+  if (mine && isRiders(field)) mounts(field, c);
   wary(field, b, c);
   b.slept = mine ? betweenOf(mine)!.sat ?? standardOf(field, me)?.part ?? null : null;
   c.mine.field = field;
-  return { ...nothing(c), dues: [due('field.breath', c.s.slices.time.now + BREATH, m.at)] };
+  return { ...nothing(c), dues: [due('field.breath', c.s.slices.time.now + stepOf(field), m.at)] };
 }
 /** The place may have changed hands since they came. Then whoever holds it now stands in the gate, and if it is one of their own, there is nothing left to do. */
 function today(m: Meets, c: C): Meets | Out {
@@ -189,7 +193,7 @@ export function far(was: Meets, c: C): Out {
 export function next(c: C): Out {
   const field = c.mine.field as Fought | null, b = betweenOf(field), me = leaderOf(c.s);
   if (!field || !b || b.phase === 'eve') return nothing(c);
-  const on = (facts: Made[]): Out => ({ ...nothing(c), facts, dues: [due('field.breath', c.s.slices.time.now + BREATH, b.at)] });
+  const on = (facts: Made[]): Out => ({ ...nothing(c), facts, dues: [due('field.breath', c.s.slices.time.now + (b.phase === 'after' ? BREATH : stepOf(field)), b.at)] });
   const done = (holds: Side | null, facts: Made[]): Out => { c.mine.field = null; return over(field, b, holds, facts, c); };
   if (b.phase === 'after') { const facts = hour(field, c); return b.after!.over ? done(b.after!.holds, facts) : on(facts); }
   // Whoever rides off the field has left his standard's place, and everybody there has seen it go.
@@ -255,7 +259,7 @@ export function said(a: Act, c: C): Out {
   if (b.phase === 'eve' && a.verb === 'break-off') return refuses(field, b, side, a, c);
   // A word to somebody that was begun in the evening reaches him before the first breath, and later it reaches nobody.
   const mine = standardOf(field, a.by)?.part ?? null;
-  if (b.phase === 'day' && a.verb === 'shout' && about && about !== mine) { if (field.breath === 0 && a.say && b.leads[side] === a.by) field.parts[side][about].told = a.say; return nothing(c); }
+  if (b.phase === 'day' && a.verb === 'shout' && about && about !== mine) { if (field.breath === 0 && a.say && b.leads[side] === a.by) field.parts[side][about].told = toldTo(field.parts[side][about], a.say); return nothing(c); }
   if (b.phase === 'eve') { if (a.verb === 'stand') sits(field, b, side, about); else if (a.say?.aim === 'build') digs(field, b, side, about); else plans(field, side, clear); } else b.acts.push(b.phase === 'after' ? a : clear);
   return nothing(c);
 }
@@ -263,6 +267,6 @@ export function said(a: Act, c: C): Out {
 export function briefed(who: readonly PersonId[], told: Sentence, c: C): void {
   const field = c.mine.field, b = betweenOf(field);
   if (!field || b?.phase !== 'eve') return;
-  for (const side of SIDES) for (const part of PARTS) { const p = field.parts[side][part]; if (p.captain && who.includes(p.captain)) p.told = told; }
+  for (const side of SIDES) for (const part of PARTS) { const p = field.parts[side][part]; if (p.captain && who.includes(p.captain)) p.told = toldTo(p, told); }
 }
 export type { Meets };

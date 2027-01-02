@@ -1,6 +1,7 @@
 /** The evening before: what a leader can still do for the morning, and what the ground, the men and somebody on the other side make of it. War.md, sections 5 and 6. */
 import type { Act, FactOf, Field, Form, Int, Part, PersonId, PlaceId } from '@holds/contracts';
 import { friendsOf } from '../call.ts';
+import { toldTo } from '../field/breath.ts';
 import { facing, FRONTS, inLine, isFront, isSmall, other, PARTS, partOf, sentence, type Side, sideOf, standardOf } from '../field/shape.ts';
 import { home } from '../road.ts';
 import { act, bandsOf, base, type C, DAY, form, here, isFree, leaderOf, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, standsAt } from '../world.ts';
@@ -39,7 +40,7 @@ export function plans(field: Field, side: Side, a: Act): void {
     [parts[from].ground, parts[to].ground] = ground as [Int, Int];
     [parts[from].memo.stood, parts[to].memo.stood] = stood as [boolean, boolean];
   }
-  if (a.say) parts[to].told = a.say;
+  if (a.say) parts[to].told = toldTo(parts[to], a.say);
 }
 
 /** Why a host cannot go back any more: they would be hungry before they came to bread, or somebody stands on every road. */

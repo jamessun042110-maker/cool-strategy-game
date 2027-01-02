@@ -1,6 +1,6 @@
 /** What somebody sees who stands in a field, and what they can say there. War.md, section 10. */
 import type { FactId, Field, FieldPart, FieldScene, Form, Goal, Line, Minute, Part, PersonId, PlaceId, Sentence } from '@holds/contracts';
-import { FACES, facing, goesRound, inLine, isFront, isSmall, LAST_BREATH, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
+import { FACES, facing, goesRound, inLine, isFront, isRiders, isSmall, LAST_BREATH, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
 import { type C, form, lately, leaderOf, placeOf, seatOf, powerOf } from '../world.ts';
 import { can as canAfter, scene as afterwards } from './after.ts';
 import { can as canEvening } from './eve.ts';
@@ -26,7 +26,10 @@ export function scene(who: PersonId, c: C): FieldScene | null {
   if (!at) return null;
   if (at.b.after) return afterwards(at.field, at.b);
   const { field, b, side, part } = at, { now } = c.s.slices.time, eve = b.phase === 'eve', mine = field.parts[side], see: Seen[] = [];
-  const saw = (p: Part, whose: Side, stance: Seen['stance']): void => { see.push({ part: p, side: whose === side ? 'ours' : 'theirs', stance, how: 'saw', asOf: now }); };
+  const saw = (p: Part, whose: Side, stance: Seen['stance']): void => {
+    const q = field.parts[whose][p], does = eve || !q.riding || stance === 'gone' ? undefined : q.memo.moves.at(-1);
+    see.push({ part: p, side: whose === side ? 'ours' : 'theirs', stance, ...(does ? { does } : {}), ...(does && q.riding!.strung > 0 ? { strung: true as const } : {}), how: 'saw', asOf: now });
+  };
   // On the evening you walk among your own fires, and theirs are too far away.
   if (eve) { for (const p of PARTS) if (inLine(mine[p])) saw(p, side, stanceOf(mine[p])); }
   else if (part && isFront(part)) {
@@ -36,8 +39,10 @@ export function scene(who: PersonId, c: C): FieldScene | null {
     if (isSmall(field) && b.behind[other(side)]) saw('reserve', other(side), inLine(behind) ? 'straight' : 'gone');
   } else if (part) for (const p of PARTS) if (was(mine[p])) saw(p, side, p === 'reserve' || inLine(mine[p]) ? 'straight' : look(mine[p], field.breath));
   if (!eve && side !== null && who === leaderOf(c.s)) for (const w of b.words) if (!see.some((x) => x.side === 'ours' && x.part === w.part)) see.push({ part: w.part, side: 'ours', stance: w.gone ? 'gone' : stanceOf(w), how: 'told', asOf: w.at });
-  const told = PARTS.filter((p) => was(mine[p])).map((p) => ({ part: p, captain: mine[p].captain, say: mine[p].told }));
-  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : Math.min(LAST_BREATH, field.breath + 1), see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side] };
+  // His captains can count. Arrows are for each rider, as somebody says it aloud.
+  const numbers = (p: FieldPart): Partial<FieldScene['told'][number]> => (p.riding ? { men: p.men, arrows: Math.floor(p.riding.arrows / Math.max(1, p.men)), fell: p.bands.reduce((n, id) => n + Math.floor((b.fell[side][id] ?? 0) / 100), 0) } : {});
+  const told = PARTS.filter((p) => was(mine[p])).map((p) => ({ part: p, captain: mine[p].captain, say: mine[p].told, ...numbers(mine[p]) }));
+  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : Math.min(LAST_BREATH, field.breath + 1), see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side], ...(field.weather ? { weather: field.weather } : {}) };
 }
 /** Whoever comes from there says how it stood when he left. */
 function rider({ field, b, side }: Stand, c: C): Line | null {
@@ -52,11 +57,12 @@ function lastLoss(field: Field, part: Part, side: Side, at: Minute, c: C): FactI
 }
 
 const ref = (p: Part): `x:${Part}` => `x:${p}`;
-const AIMS: Sentence['aim'][] = ['hold', 'take', 'come-back'];
-/** What can be said about one part: hold, go forward or come back, and one clause. */
+const AIMS: Sentence['aim'][] = ['hold', 'take', 'come-back'], RIDE: Sentence['aim'][] = ['hold', 'shoot', 'draw', 'wait', 'take'];
+/** What can be said about one part: hold, go forward or come back, and one clause. Riders also shoot, lead them on, or wait, and watch for what the others do. */
 const words = (field: Field, side: Side, who: PersonId, own: Part | null, evening: boolean): Pick<Form, 'aims' | 'parts' | 'nots' | 'goals'> => {
   const moves = PARTS.filter((p) => p !== own).map((p): Goal => ({ that: 'moves', who, what: ref(p) })), breaks = evening ? PARTS.filter((p) => isFront(p) && inLine(field.parts[side][p])).map((p): Goal => ({ that: 'breaks', who: ref(p), what: null })) : [];
-  return { aims: evening ? ['hold', 'take'] : AIMS, parts: ['aim', 'about', 'doNot', 'ifThen'], nots: [{ aim: 'chase', about: null }], goals: { sign: [...(own ? moves : []), ...breaks] } };
+  const theirs = isRiders(field) ? PARTS.filter((p) => isFront(p) && inLine(field.parts[other(side)][p])).flatMap((p) => (['follows', 'wavers'] as const).map((that): Goal => ({ that, who: field.sides[other(side)], what: ref(p) }))) : [];
+  return { aims: isRiders(field) ? [...RIDE, ...(evening ? [] : ['come-back' as const])] : evening ? ['hold', 'take'] : AIMS, parts: ['aim', 'about', 'doNot', 'ifThen'], nots: [{ aim: 'chase', about: null }], goals: { sign: [...(own ? moves : []), ...breaks, ...theirs] } };
 };
 
 const shut = (why: NonNullable<Between['shut']>, c: C): Line => { const at = c.s.slices.time.now, key = `blocked.no-way-back.${why}`; return { who: null, key, fact: null, at, text: c.ask.voice.text({ at, who: null, key, slots: {}, fact: null, because: null }, c.s) }; };

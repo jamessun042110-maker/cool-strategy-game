@@ -1,8 +1,9 @@
 /** One breath of a field that stands in the world: the seven steps, with Mind for the captains, and what everybody on it learns and loses. */
 import type { BandId, FactId, Field, Int, NerveWhy, Part, PersonId } from '@holds/contracts';
 import { breath, type Asks, type Breath } from '../field/breath.ts';
+import { hour } from '../field/hour.ts';
 import { leader } from '../field/leader.ts';
-import { BESIDE, FACES, hasGone, inLine, isFront, PARTS, type Side, SIDES, sideOf, standardOf, wayOf } from '../field/shape.ts';
+import { BESIDE, FACES, hasGone, inLine, isFront, isRiders, PARTS, type Side, SIDES, sideOf, standardOf, wayOf } from '../field/shape.ts';
 import { act, type C, charge, DAY, here, lately, leaderOf, type Made, why } from '../world.ts';
 import { type Between, type Fought, fightOf, type Ground, put } from './kept.ts';
 
@@ -11,7 +12,12 @@ export const asksOf = (c: C, how: Ground['how']): Asks => ({
   fill: (who, told, f) => c.ask.mind.fill(who, told, { ...c.s, slices: { ...c.s.slices, war: { ...c.mine, field: { ...f, breath: f.breath + 1 } } } }),
   // Nobody rides up a ladder.
   band: (id) => { const b = c.mine.bands[id]; return b && how === 'assault' ? { men: b.men, mounted: false } : b; },
+  tricked: (who) => seen(who, c),
 });
+
+/** How often somebody has been on a field where people rode off as if they were beaten, and were not. Once he has seen it he thinks of it, and the second time he knows. */
+const seen = (who: PersonId, c: C): Int => { let n = 0; for (const _ of lately(c.s, who, 0, DREW)) n++; return n; };
+export const DREW = 'after.drew' as const;
 
 export interface Step { out: Breath; facts: Made[] }
 export function step(c: C, field: Fought, b: Between, ask: Asks): Step {
@@ -22,7 +28,7 @@ export function step(c: C, field: Fought, b: Between, ask: Asks): Step {
   const fight = fightOf(field, b), acts = [...b.acts];
   for (const s of SIDES) if (b.leads[s] !== me) { const a = leader(fight, s); if (a) acts.push(a); }
   b.acts = [];
-  const out = breath(fight, acts, ask);
+  const out = (isRiders(field) ? hour : breath)(fight, acts, ask);
   put(b, fight);
   bleed(c, b, standing, out);
   if (side !== null) hears(c, field, b, side);
