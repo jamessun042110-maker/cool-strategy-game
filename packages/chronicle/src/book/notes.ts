@@ -148,7 +148,10 @@ export function roleOf(who: PersonId, s: S): string | null {
   const kin = court.people[you]?.kin.find((k) => k.who === who)?.as, holds = Object.values(land.places).find((x) => x.holder === who)?.id, home = homeOf(who, s);
   if (power) return `ruler ${power}`;
   if (kin && kin !== 'foster') return `${kin}.${p.sex}`;
-  if (post) return post.of === mine ? (post.at[0] && base(post.at[0]) !== homeOf(you, s) ? `job.at ${post.id} ${base(post.at[0])}` : `job ${post.id}`) : `job.of ${post.id} ${post.of}`;
+  if (post) {
+    const off = post.at[0] && base(post.at[0]) !== homeOf(you, s) ? base(post.at[0]) : null;
+    return (post.of !== mine ? ['job.of', post.id, post.of] : off ? ['job.at', post.id, off] : ['job', post.id]).join(' ');
+  }
   if (holds) return `holder ${holds}`;
   return court.seats.includes(who) ? 'seat' : home ? `from ${home}` : null;
 }
