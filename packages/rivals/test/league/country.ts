@@ -65,8 +65,9 @@ export const country: Make<'land'> = (kit) => {
         asks.push({ id: headOf('low-boats'), as: 'head', at: 'l:black-spring', people: 'n:boats', of: 'w:low-boats' });
         return { ...out, cast: asks };
       },
-      /** Whoever is named holds the seat, as every ruler does. */
+      /** Whoever is named holds the seat, as every ruler does, and a place that was given away turns. */
       hear(f, c) {
+        if (f.kind === 'yielded' && f.data.place) return { mine: c.mine, facts: [], dues: [turns(c.s.slices.time.now + 1, f.data.place, f.data.to, [f.id])], acts: [] };
         const w = f.kind === 'ruler.named' ? c.s.slices.rivals.powers[f.data.of] : null, seat = w && c.mine.places[w.seat];
         if (seat && seat.answersTo === w.id && w.head) seat.holder = w.head;
         return system.hear(f, c);
@@ -119,9 +120,8 @@ export const war: Make<'war'> = (kit) => {
         ...system.act,
         // A place, or themselves with everything that answers to them. Then nothing moves on the map.
         yield(a, c) {
-          const { now } = c.s.slices.time, to = Object.values(c.s.slices.rivals.powers).find((w) => w.head === a.to[0])!.id, out = { mine: c.mine, facts: [], dues: [], acts: [] };
-          if (a.about?.startsWith('l:')) return { ...out, dues: [turns(now + 1, a.about as PlaceId, to, a.cause as FactId[])] };
-          return { ...out, facts: [{ kind: 'yielded', at: now, where: c.s.slices.time.bodies[a.by]!.at as PlaceId, by: a.by, who: a.to, act: a, data: { to, place: null }, charges: [], cause: a.cause as FactId[], seenBy: [a.by, ...a.to] }] };
+          const to = Object.values(c.s.slices.rivals.powers).find((w) => w.head === a.to[0])!.id, place = a.about?.startsWith('l:') ? a.about as PlaceId : null, where = place ?? c.s.slices.time.bodies[a.by]!.at as PlaceId;
+          return { mine: c.mine, facts: [{ kind: 'yielded', at: c.s.slices.time.now, where, by: a.by, who: a.to, act: a, data: { to, place }, charges: [], cause: a.cause as FactId[], seenBy: [a.by, ...a.to] }], dues: [], acts: [] };
         },
       },
       can(who, c) {
