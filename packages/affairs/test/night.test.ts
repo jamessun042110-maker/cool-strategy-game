@@ -45,7 +45,7 @@ describe('the first night', () => {
       expect(v.matters).toEqual([]);
       does(r, (f) => f.verb === 'see' && f.at === seatOf(r));
       expect(r.view().scene).toMatchObject({ kind: 'meeting', venue: 'table' });
-      expect((r.view().scene as { said: { key: string }[] }).said.map((l) => l.key.split('.').slice(0, 2).join('.'))).toEqual(['night.frame', 'night.chosen', 'night.name']);
+      expect((r.view().scene as { said: { key: string }[] }).said.map((l) => l.key.split('#')[0]!.split('.').slice(0, 2).join('.'))).toEqual(['night.frame', 'night.chosen', 'night.name']);
       does(r, (f) => f.verb === 'name' && f.about.includes(YOU), { about: YOU, words: 'Teodra' });
       const w = r.view(), rows = ids(w).map((id) => all.find((n) => n.id === id) as FirstNight);
       expect(w.scene.kind).toBe('map');
