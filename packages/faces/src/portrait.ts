@@ -53,11 +53,11 @@ export function rider(face: Face, o: Mounted): Work & { w: number; h: number } {
 }
 
 /** Somebody at work. `size` is how many pixels a grown person is high who stands, so that everybody in one scene has one measure, and `foot` is where they stand or kneel in the picture. */
-export interface Task { doing: Craft; size: number; way?: -1 | 1 }
+export interface Task { doing: Craft; size: number; way?: -1 | 1; /** They look up because you came. Let it be one of them, the one who wants to talk. Everybody else looks at the work. */ looks?: boolean }
 export function working(face: Face, o: Task): Work & { w: number; h: number; foot: [number, number] } {
   const who = someone(face, false, false), st = STANCES[o.doing], way = o.way ?? 1, scale = (o.size / 1110) * who.small, w = Math.round((st.left + st.right) * scale), h = Math.round((st.over + HIP + st.hip + st.low) * scale), x = (way > 0 ? st.left : st.right) * scale;
-  const p = posture({ ...face.bearing, pose: face.bearing.pose === 'laughing' || face.bearing.pose === 'amused' ? face.bearing.pose : 'still', habit: 'square' }, { venue: 'road', look: null }, face.seed), idle = o.doing === 'idle';
-  return { ...figure(who, { ...p.mood, ...(!idle && { gaze: [way * 0.2, 0.45] }) } as Mood, {
-    w, h, place: { scale, x, y: st.over * scale }, yaw: way * (idle ? 10 : Math.min(44, st.yaw)), pitch: st.pitch, roll: 0, body: way * st.yaw, tilt: 0, key: `${face.seed}`, thread: Math.max(0.8, Math.min(1.7, 1.4 * ((1452 * scale) / 560) ** 0.45)), tip: st.tip, scene: (l, on, roll) => scene(l, o.doing, way, on, roll),
+  const p = posture({ ...face.bearing, pose: face.bearing.pose === 'laughing' || face.bearing.pose === 'amused' ? face.bearing.pose : 'still', habit: 'square' }, { venue: 'road', look: null }, face.seed), up = o.looks ?? o.doing === 'idle', lids = Math.max(...p.mood.lids, 0.42);
+  return { ...figure(who, { ...p.mood, ...(up ? { gaze: [0, 0] } : { gaze: [way * 0.8, 1], lids: [lids, lids], squint: Math.min(0, p.mood.squint) }) } as Mood, {
+    w, h, place: { scale, x, y: st.over * scale }, yaw: way * (up ? 12 : Math.min(44, st.yaw)), pitch: up ? 2 : st.pitch + 12, roll: 0, body: way * st.yaw, tilt: o.doing === 'idle' ? way * 3 : 0, key: `${face.seed}`, thread: Math.max(0.8, Math.min(1.7, 1.4 * ((1452 * scale) / 560) ** 0.45)), tip: st.tip, scene: (l, on, roll) => scene(l, o.doing, way, on, roll),
   }), w, h, foot: [x, (st.over + HIP + st.hip) * scale] };
 }

@@ -107,7 +107,7 @@ if (page === 'camp') sheet(CAMP.slice(from, from + Number(ask.get('n') ?? 8)).ma
 // People at work: everybody in the camp who has a trade.
 if (page === 'work') {
   const by = (name: string): Who => CAMP.find(([n]) => n === name)!, size = Number(ask.get('size') ?? 480), cast: [Craft, string][] = [['forge', 'Uruk'], ['charcoal', 'Ilugai'], ['beat', 'Sokatai'], ['roll', 'Borokchin'], ['feather', 'Taki'], ['string', 'Nekun'], ['wheels', 'Guletu'], ['milk', 'Degei'], ['idle', 'Jarchi']];
-  const works = cast.filter(([d]) => !ask.has('only') || ask.get('only')!.split(',').includes(d)).map(([doing, name]) => { const [, they, age, seed, words, , people] = by(name); return working(face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')) }), { doing, size, way: ask.get('way') === '-1' ? -1 : 1 }); });
+  const works = cast.filter(([d]) => !ask.has('only') || ask.get('only')!.split(',').includes(d)).map(([doing, name]) => { const [, they, age, seed, words, , people] = by(name); return working(face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')) }), { doing, size, way: ask.get('way') === '-1' ? -1 : 1, looks: doing === 'roll' || doing === 'idle' }); });
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!, wrap = Number(ask.get('wrap') ?? 1700), rows: (typeof works)[] = [[]];
   for (const w of works) { if (rows.at(-1)!.reduce((a, q) => a + q.w, w.w) > wrap) rows.push([]); rows.at(-1)!.push(w); }
   const wide = Math.max(...rows.map((r) => r.reduce((a, q) => a + q.w, 0))), highs = rows.map((r) => Math.max(...r.map((q) => q.foot[1])) + 90 * (size / 480));
