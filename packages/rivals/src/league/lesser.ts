@@ -1,8 +1,8 @@
 /** Rulers who answer to another ruler: how they come under, and how they go. What one of them pays is Land's, and who they bring is War's. */
-import type { Due, Fact, FactId, FactOf, Minute, PersonId, Power, PowerId } from '@holds/contracts';
-import { base, DAY, due, headed, nothing, YEAR, type C, type Out } from '../half.ts';
+import type { Due, Fact, FactId, FactOf, Minute, NewFact, PersonId, Power, PowerId } from '@holds/contracts';
+import { base, byId, DAY, due, headed, nothing, YEAR, type C, type Out } from '../half.ts';
 import { realm, waits } from './house.ts';
-import { alive, lately, powerOf, refusal, turned } from './words.ts';
+import { alive, lately, powerOf, present, refusal, turned } from './words.ts';
 
 type S = Pick<C, 's'>;
 /** A ruler has given up their whole power, and not a place or a field. Then it is said about that power. */
@@ -30,16 +30,23 @@ export function near(c: S, me: Power): PowerId[] {
 export function gaveIn(f: FactOf<'yielded'>, c: C): Out {
   const { powers } = c.mine, me = f.by ? headed(powers, f.by) : null, to = powers[f.data.to];
   if (!me || !whole(f, me.id) || !to || to.id === me.id) return nothing(c);
-  frees(c, me.id);
-  me.under = to.under ?? to.id;
-  const both = [me.head, powers[me.under]?.head], { vows } = c.s.slices.court;
+  // If the other one answered to them until now, he is free first, and stands above them from now on.
+  const freed = frees(c, me.id, f), over = to.under ?? to.id, facts = [...freed, answers(c, me, over, f)];
+  const both = [me.head, powers[over]?.head], { vows } = c.s.slices.court;
   const peace = Object.values(vows).filter((v) => v.kind === 'treaty' && v.state === 'open' && (v.words.about === me.id || v.words.about === me.under) && both.includes(v.by) && both.includes(v.to[0]));
-  return { ...nothing(c), dues: peace.map((v): Due => ({ at: c.s.slices.time.now, to: 'court', what: 'vow.ends', data: { vow: v.id, state: 'released', cause: [f.id], by: null } })) };
+  return { ...nothing(c), facts, dues: peace.map((v): Due => ({ at: c.s.slices.time.now, to: 'court', what: 'vow.ends', data: { vow: v.id, state: 'released', cause: [f.id], by: null } })) };
+}
+/** From now on this power answers to that one, or to nobody. Whoever saw what it came from has seen this too, and otherwise whoever is at home there. */
+function answers(c: C, w: Power, to: PowerId | null, f: Fact | undefined): NewFact<'ruler.under'> {
+  const from = w.under, other = to ?? from, high = other ? c.mine.powers[other]?.head : null;
+  w.under = to;
+  return {
+    kind: 'ruler.under', at: c.s.slices.time.now, where: f?.where ?? w.seat, by: w.head, who: high ? [high] : [], act: f?.act ?? null, data: { of: w.id, from, to }, charges: [],
+    cause: f ? [f.id] : [], seenBy: f ? [...new Set([...f.seenBy, ...(f.by ? [f.by] : [])])] : present(c, w.seat),
+  };
 }
 /** Nobody answers to this power any more. */
-export function frees(c: C, of: PowerId): void {
-  for (const w of Object.values(c.mine.powers)) if (w.under === of) w.under = null;
-}
+export const frees = (c: C, of: PowerId, f?: Fact): NewFact<'ruler.under'>[] => Object.values(c.mine.powers).filter((w) => w.under === of).sort(byId).map((w) => answers(c, w, null, f));
 /** One of the two has said to the other that it is over, and now the other knows. It is said about the lesser one's own power, so that no treaty is meant by it. */
 export function goes(who: PersonId, f: FactOf<'said'>, c: C): Out {
   const a = f.act, out = nothing(c);
@@ -49,7 +56,7 @@ export function goes(who: PersonId, f: FactOf<'said'>, c: C): Out {
     if (!low || !high || low.under !== high.id || a.about !== low.id) continue;
     // Whoever has given in again since it was written is under them by the newer word.
     const way = a.venue === 'letter' ? c.ask.land.travel(base(a.at), other!.seat, 'rider', f.at, c.s) : null;
-    if (!gave(c, low, f.at - (way?.minutes ?? 0))) low.under = null;
+    if (!gave(c, low, f.at - (way?.minutes ?? 0))) out.facts.push(answers(c, low, null, f));
   }
   return out;
 }
@@ -57,9 +64,7 @@ export function goes(who: PersonId, f: FactOf<'said'>, c: C): Out {
 export function gone(f: Fact, c: C): Out {
   const place = turned(f), w = place?.from ? c.mine.powers[place.from] : null;
   if (!w || realm(c, w).length > 0) return nothing(c);
-  frees(c, w.id);
-  if (w.under === place!.to) w.under = null;
-  return nothing(c);
+  return { ...nothing(c), facts: [...frees(c, w.id, f), ...(w.under !== null && w.under === place!.to ? [answers(c, w, null, f)] : [])] };
 }
 export interface Weighing { of: PowerId; cause: FactId | null }
 /**

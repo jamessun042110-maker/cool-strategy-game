@@ -35,7 +35,9 @@ export function meets(m: Meets, c: C): Out {
   const { now } = c.s.slices.time, raid = m.how === 'raid', dawn = dawnAfter(now);
   m = { ...m, how: howIs(m, c) };
   const others = waiting(m.at, c);
-  if (others.some((x) => sameField(x, m))) return nothing(c);
+  // Two captains of one ruler who were sent for the same thing fight one battle. The second has his answer the day after.
+  const same = others.find((x) => sameField(x, m));
+  if (same) return m.act && same.act && m.act.by !== same.act.by ? { ...nothing(c), dues: [due('field.dawn', dawn + DAY, m as unknown as Json)] } : nothing(c);
   if (raid) return { ...nothing(c), dues: [due('field.far', now + 4 * BREATH, m as unknown as Json)] };
   // Nobody stands in two fields on one morning. Whoever has one before them already meets the other a day later, if they are still there.
   const later = DAY * others.filter((x) => x.how !== 'raid' && x.sides.some((w) => m.sides.some((v) => friendsOf(w, c).includes(v)))).length;
@@ -44,6 +46,9 @@ export function meets(m: Meets, c: C): Out {
 }
 /** Two hosts lie at one place, and there is time until the morning. */
 export function evening(m: Meets, c: C): Out {
+  const now = today(m, c);
+  if ('facts' in now) return nothing(c);
+  m = now;
   if (attended(m, c) && !c.mine.field) {
     const field = fieldOf(m, hostsOf(m, c), c), b = betweenOf(field);
     if (field && b && standardOf(field, leaderOf(c.s))) { b.shut = closed(field, b, c); c.mine.field = field; }
@@ -108,6 +113,9 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
   const plan = Object.fromEntries(PARTS.map((p) => [p, from[p].flatMap(still)])) as Record<Part, BandId[]>;
   if (same || small) plan.reserve.push(...came);
   else [...plan.middle.splice(0), ...came].sort((a, b) => count([b]) - count([a]) || (a < b ? -1 : 1)).forEach((id, i) => plan[i === 0 ? 'middle' : i % 2 === 1 ? 'left' : 'right'].push(id));
+  // Nobody lies behind a line that is empty.
+  const steps = small && plan.middle.length === 0 && !(mine.middle.men > count(mine.middle.bands) && is.hands[side] > 0) && plan.reserve.length > 0;
+  if (steps) { plan.middle = plan.reserve; plan.reserve = []; from.middle = [...from.middle, 'reserve']; from.reserve = []; }
   const ours = (f: Fought) => f.standards.filter((x) => sideOf(f, betweenOf(f)!.leads, x.who) === side), whose = (who: PersonId): Part => PARTS.find((p) => plan[p].some((id) => came.includes(id) && c.mine.bands[id]?.of === powerOf(who, c.s)?.id)) ?? 'reserve';
   const guests = ours(fresh).filter((x) => !old.standards.some((y) => y.who === x.who)).map((x) => ({ who: x.who, part: whose(x.who) }));
   const here = new Set([...there.flatMap((id) => { const who = oldest([id], c); return who ? [who] : []; }), ...PARTS.flatMap((p) => now[p].captain ?? [])]);
@@ -122,7 +130,7 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
     const ground = was.dug !== null && from[part].includes(was.dug) ? BANK : same && was.walked ? p.ground : now[part].ground;
     return [part, { ...p, bands, men, captain, nerve, ground, state: 'line', told: p.told ?? mine.middle.told ?? sentence('hold'), memo: { ...p.memo } }];
   })) as Record<Part, FieldPart>;
-  const moved = (p: Part | null): Part | null => (p && isFront(p) && small ? 'middle' : p), standards = ours(old).map((x) => ({ ...x, part: moved(x.part) }));
+  const moved = (p: Part | null): Part | null => (p && small && (isFront(p) || steps) ? 'middle' : p), standards = ours(old).map((x) => ({ ...x, part: moved(x.part) }));
   for (const x of standards) if (x.part) parts[x.part].memo.stood = true;
   was.sat = moved(was.sat);
   const theirs = fresh.standards.filter((x) => sideOf(fresh, betweenOf(fresh)!.leads, x.who) !== side);
@@ -131,7 +139,7 @@ function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
 /** One of the two has left in the night, or nobody was there. */
 function gone(m: Meets, hosts: [Host, Host], c: C): Out {
   const [came, kept] = hosts.map((h) => h.troops.length > 0);
-  const who = hosts[0].leader ?? hosts[0].troops[0]?.captain ?? m.act?.by ?? null;
+  const own = hosts[0].troops.find((t) => t.captain && t.bands.some((id) => c.mine.bands[id]?.of === hosts[0].power))?.captain, who = hosts[0].leader ?? own ?? hosts[0].troops[0]?.captain ?? m.act?.by ?? null;
   if (came && !kept) return m.how === 'raid' ? raided(m, m.sides[0], hosts[0].troops.flatMap((t) => t.bands), who, true, [], c) : taken(m, c, m.sides[0], who, []);
   return { ...nothing(c), facts: [{ ...here(c.s, m.at, m.act?.by ?? null, m.cause), kind: 'field.none', data: null }] };
 }

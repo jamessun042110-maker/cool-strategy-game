@@ -217,7 +217,7 @@
         "qaghan", "ulus", "ordu", "orda", "tumen", "arban", "mingghan", "bagatur", "bahadur", "keshig", "kheshig", "yassa", "yasa", "jasagh", "tengri",
         "tengger", "darughachi", "paiza", "gerege", "boqta", "khadag", "ovoo", "jarlig", "kuriyen", "sulde"
       ] },
-    { "id": "later-name", "in": [ "content/lines/**", "content/affairs/**" ], "result": "fail", "why": "Nobody in 1190 knows this name. Temüjin became Genghis only in 1206, and in this game you have his place. People say the Jin, the south, the walled towns. Only the page itself may say ‘today’s Beijing’.",
+    { "id": "later-name", "in": [ "content/lines/**", "content/affairs/**" ], "except": [ "content/lines/opening/people.json" ], "result": "fail", "why": "Nobody in 1190 knows this name. Temüjin became Genghis only in 1206, and in this game you have his place. People say the Jin, the south, the walled towns. Only the page itself may use such a name: on the map (‘today’s Beijing’), and once on the first page, in opening/people.json, where nobody speaks.",
       "list": [
         "genghis", "chinggis", "genghis khan", "mongolia", "mongolian", "beijing", "peking", "china", "chinese", "russia", "russian", "siberia", "siberian",
         "europe", "asia", "asian", "korea"
