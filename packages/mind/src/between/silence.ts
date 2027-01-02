@@ -2,7 +2,7 @@
 import type { Act, Fact, Gap, Heard, PersonId, Place, Reading, Silence } from '@holds/contracts';
 import { leans, silence as natural } from '../shs/rules.ts';
 import { fit, fnAt } from '../shs/rules.ts';
-import { cardOf, codeOf, DAY, distant, holds, isPlace, isPrivate, leaderOf, near, placeAt, placeIn, postsOf, reports, serves, type S, whereIs, within } from '../who.ts';
+import { cardOf, codeOf, DAY, distant, holds, isPlace, isPrivate, leaderOf, near, placeAt, placeIn, postsOf, QUARTER, reports, serves, type S, whereIs, within } from '../who.ts';
 import { jobOf } from './contact.ts';
 import { answers, leftOut } from './untold.ts';
 import { subject } from '../person/charge.ts';
@@ -127,11 +127,24 @@ export function weekly(who: PersonId, x: Silence, s: S): Silence {
 export const told = (x: Silence): Silence => ({ ...x, rung: 1 });
 export const down = (who: PersonId, x: Silence, s: S): Silence => ({ ...x, rung: step(x.rung, 1, honestyOf(who, s)), because: x.because === 'kindness' ? 'fear' : x.because });
 const underway = (who: PersonId, x: Silence, s: S): boolean => (s.about[who] ?? []).slice(-30).some((id) => { const f = s.facts[id]; return f?.by === who && f.act?.verb === 'tell' && f.act.about === x.fact && f.act.to.includes(x.about); });
-/** Whoever is ready to say it says it to them, or writes, if nobody nearer to it does. */
-export function says(who: PersonId, x: Silence, s: S): Act | null {
+/** Whoever is ready to say it says it to them, or writes, if nobody nearer to it does. `asked`: they have just sat down together, so it no longer counts how long ago the last evening was. */
+export function says(who: PersonId, x: Silence, s: S, asked: boolean = false): Act | null {
   const here = whereIs(who, s), there = whereIs(x.about, s);
-  if (x.rung !== 1 || !here || sees(x.about, s.facts[x.fact]!, s, x.part) || (x.about === leaderOf(s) && distant(who, s)) || underway(who, x, s)) return null;
+  if (x.rung !== 1 || !here || sees(x.about, s.facts[x.fact]!, s, x.part) || (!asked && x.about === leaderOf(s) && distant(who, s)) || underway(who, x, s)) return null;
   const same = there !== null && placeIn(there) === placeIn(here);
   return { by: who, verb: 'tell', to: [x.about], venue: same ? 'table' : 'letter', at: here, before: [], about: x.fact, say: null, give: [], want: [], until: null, cause: [x.fact] };
 }
-export const known = (x: Silence, s: S): boolean => { const f = s.facts[x.fact]; return !f || sees(x.about, f, s, x.part); };
+const ASKING = new Set<Fact['kind']>(['asked', 'order.given', 'war.called']);
+/**
+ * You have heard of it, so they keep nothing from you any more. What somebody keeps back when they say yes and mean no is their no, and not your asking:
+ * that lasts until they have told you, until it is done all the same, or for a season.
+ */
+export function known(who: PersonId, x: Silence, s: S): boolean {
+  const f = s.facts[x.fact], no = f && f.by === x.about && ASKING.has(f.kind) && !!f.act?.to.includes(who);
+  if (!f || !no) return !f || sees(x.about, f, s, x.part);
+  if (s.slices.time.now - f.at > QUARTER) return true;
+  return (s.about[who] ?? []).slice(-60).some((id) => {
+    const g = s.facts[id];
+    return g?.by === who && g.at >= f.at && ((g.kind === 'answered' && g.act?.verb === 'ask' && g.act.about === f.id && g.data.does === 'as-you-would') || ((g.kind === 'order.done' || g.kind === 'order.bent') && g.cause.includes(f.id)));
+  });
+}

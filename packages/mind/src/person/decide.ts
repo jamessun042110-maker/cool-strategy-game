@@ -6,6 +6,7 @@ import { answered, brokenWord, carriesOn, keptAtCost, pricePaid } from '../past.
 import {
   bandsOf, cardOf, codeOf, DAY, distant, holds, innerOf, isFact, isPerson, isPlace, leaderOf, openInjury, placeAt, placeIn, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
 } from '../who.ts';
+import { atTable } from '../between/rooms.ts';
 import { beside } from '../between/seasons.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
 import { couldGive, effects, flip, gains, likes, nearer, outcome, serves as goalServes } from './goals.ts';
@@ -281,7 +282,8 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const wounded = kinds.includes('injury'), names = !merelyTalk(asked) && !home && (does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded)));
   const asksFor = names ? price()[0] ?? null : null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
-  return turned(says(does, why, asksFor, hides), realm);
+  const said = turned(says(does, why, asksFor, hides), realm);
+  return realm ? said : atTable(who, asked, said, s);
 }
 /** What nobody has asked them to be good at and they do not see in themselves: asked for a good deal of it, they are glad to, and it turns out badly. What they think up for themselves nobody has asked them for. */
 export function blind(k: Kit, who: PersonId, asked: Act, s: S): Fn | null {

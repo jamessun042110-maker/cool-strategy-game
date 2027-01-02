@@ -185,9 +185,9 @@ describe('two people', () => {
     expect(n / all).toBeGreaterThan(0.08);
     expect(n / all).toBeLessThan(0.28);
   });
-  it('say so once a season, and one of them began it', () => {
+  it('say so again as long as nothing changes, and one of them began it', () => {
     const w = pair('SLE-DCNH', 'LSE-DNCH');
-    w.pass(200);
+    w.pass(400);
     const all = w.made.filter((f) => f.kind === 'quarrel');
     expect(all.length).toBeGreaterThanOrEqual(2);
     expect(all.length).toBeLessThanOrEqual(3);
