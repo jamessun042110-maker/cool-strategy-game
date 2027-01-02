@@ -1,0 +1,31 @@
+{
+  "id": "steppe.town-xia",
+  "strokes": [
+    {"path": "M480 640L484 450L670 444L674 640Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M480 640L484 450L670 444L674 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M620 660L624 530L880 524L884 660Z", "stitch": "satin", "thread": "bone", "angle": 90},
+    {"path": "M620 660L624 530L880 524L884 660Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M140 690L140 612L167 612L167 546L194 546L194 492L389 492L389 546L416 546L416 612L440 612L440 690Z", "stitch": "satin", "thread": "cream", "angle": 0},
+    {"path": "M140 690L140 612L167 612L167 546L194 546L194 492L389 492L389 546L416 546L416 612L440 612L440 690Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M218 492C206 458 186 429 182 390C178 351 184 349 200 330C216 311 232 318 248 312C277 312 306 312 335 312C351 320 368 316 383 336C398 356 402 359 398 396C394 433 376 460 365 492C316 492 267 492 218 492Z", "stitch": "satin", "thread": "cream", "angle": 90},
+    {"path": "M218 492C206 458 186 429 182 390C178 351 184 349 200 330C216 311 232 318 248 312C277 312 306 312 335 312C351 320 368 316 383 336C398 356 402 359 398 396C394 433 376 460 365 492C316 492 267 492 218 492Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M245 312L272 150L248 144L251 126L284 120L290 90L299 120L332 126L335 144L311 150L338 312Z", "stitch": "satin", "thread": "cream", "angle": 0},
+    {"path": "M245 312L272 150L248 144L251 126L284 120L290 90L299 120L332 126L335 144L311 150L338 312Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M254 270L329 270M260 228L320 228M266 186L314 186", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M420 690L424 580L590 574L594 690Z", "stitch": "satin", "thread": "shell", "angle": 90},
+    {"path": "M420 690L424 580L590 574L594 690Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M530 640L534 540L590 538L592 640Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M530 640L534 540L590 538L592 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M20 896L60 664L946 660L986 898Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M20 896L60 664L946 660L986 898Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M50 760C81 761 106 766 180 766C254 766 317 761 360 760M620 760C663 761 718 766 800 766C882 766 923 760 962 758", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M60 904L92 612L232 610L264 904Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M60 904L92 612L232 610L264 904Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M744 904L772 606L914 608L946 904Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M744 904L772 606L914 608L946 904Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M430 898L450 720L560 718L584 898Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M430 898L450 720L560 718L584 898Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M420 706L594 702", "stitch": "stem", "thread": "grey", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}

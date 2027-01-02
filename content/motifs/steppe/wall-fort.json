@@ -1,0 +1,23 @@
+{
+  "id": "steppe.wall-fort",
+  "strokes": [
+    {"path": "M170 450L830 440L900 700L100 710Z", "stitch": "satin", "thread": "willow", "angle": 0},
+    {"path": "M150 420L160 350L842 340L850 410L820 470L180 480Z", "stitch": "satin", "thread": "grey", "angle": 90},
+    {"path": "M150 420L160 350L842 340L850 410L820 470L180 480Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M250 640L290 560L480 552L510 632Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M250 640L290 560L480 552L510 632Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M232 580C251 550 271 520 290 490C352 488 414 486 476 484C497 513 519 543 540 572C487 578 421 589 380 590C339 591 281 583 232 580Z", "stitch": "satin", "thread": "grey", "angle": 78},
+    {"path": "M232 580C251 550 271 520 290 490C352 488 414 486 476 484C497 513 519 543 540 572C487 578 421 589 380 590C339 591 281 583 232 580Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M150 420L160 350L214 350L210 470L170 700L60 710L66 640Z", "stitch": "satin", "thread": "clay", "angle": 70},
+    {"path": "M150 420L160 350L214 350L210 470L170 700L60 710L66 640Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M786 470L786 342L842 340L850 410L940 640L944 706L840 700Z", "stitch": "satin", "thread": "grey", "angle": 110},
+    {"path": "M786 470L786 342L842 340L850 410L940 640L944 706L840 700Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M40 900L60 640L150 636L154 668L210 668L214 634L360 630L362 590L630 586L634 630L780 630L784 664L840 662L846 630L938 632L962 900Z", "stitch": "satin", "thread": "clay", "angle": 90},
+    {"path": "M40 900L60 640L150 636L154 668L210 668L214 634L360 630L362 590L630 586L634 630L780 630L784 664L840 662L846 630L938 632L962 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M52 760C88 761 124 766 200 766C276 766 329 761 370 760M46 830C83 831 124 836 200 836C276 836 325 831 364 830M640 760C678 761 726 766 800 766C874 766 914 760 950 758M644 830C681 831 725 836 800 836C875 836 919 830 956 828", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M410 900L436 700L566 698L594 900Z", "stitch": "satin", "thread": "oak", "angle": 90},
+    {"path": "M410 900L436 700L566 698L594 900Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M400 690L604 686M402 676L602 672", "stitch": "stem", "thread": "bone", "angle": -1}
+  ],
+  "anchors": {"foot": [500, 900]}
+}
