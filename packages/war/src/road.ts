@@ -1,7 +1,8 @@
 /** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
 import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Form, Json, PersonId, PlaceId } from '@holds/contracts';
+import { comers } from './call.ts';
 import { feeds } from './food.ts';
-import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, withYou } from './world.ts';
+import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, under, withYou } from './world.ts';
 
 /** What nobody lets come near without a word at the gate. */
 const HARMS: readonly Aim[] = ['take', 'raid', 'burn', 'cross', 'chase'];
@@ -20,7 +21,13 @@ export function setOut(f: FactOf<'set-out'>, c: C): Out {
     if (body && typeof body !== 'string') b.at = { ...body, road: [...body.road] };
     out.facts.push(moves('band.left', b, by, f.where, f, c));
   }
-  for (const [who, bands] of others) out.acts.push(act({ by: who, verb: 'go', venue: 'road', at: a.at, about: a.say?.about ?? a.about, cause: [f.id], say: say({ aim: 'escort', about: a.say?.about ?? a.about, at: base(a.at), by: a.say?.by ?? null, means: { stock: {}, bands, people: [] } }) }));
+  const own = under(by, c.s), start = f.where && base(f.where);
+  if (own && start && a.say?.aim === 'take' && a.say.means.bands.length > 0) for (const b of comers(own, a.say.about ?? a.at, start, c)) if (b.captain !== leaderOf(c.s) && walks(b, by, c)) others.set(b.captain, [...(others.get(b.captain) ?? []), b.id]);
+  for (const [who, bands] of others) {
+    const goes = act({ by: who, verb: 'go', venue: 'road', at: a.at, about: a.say?.about ?? a.about, cause: [f.id], say: say({ aim: 'escort', about: a.say?.about ?? a.about, by: a.say?.by ?? null, means: { stock: {}, bands, people: [] } }) }), busy = c.s.slices.time.bodies[who]?.doing;
+    // Whoever has only just come catches up as soon as his men are settled.
+    if (busy && powerOf(who, c.s)) out.dues.push(due('leaves', busy.ends, bands[0]!, goes)); else out.acts.push(goes);
+  }
   return out;
 }
 const moves = (kind: 'band.left' | 'band.arrived', b: Band, by: PersonId, where: PlaceId | null, f: Fact, c: C): Made => ({ ...here(c.s, where, by, [f.id], { seenBy: f.seenBy }), kind, data: { band: b.id, of: b.of, men: b.men } });
@@ -64,7 +71,7 @@ export function leads(who: PersonId, c: C): Form[] {
   if (!own || !at || who === leaderOf(c.s)) return [];
   const bands = bandsOf(c, (b) => (b.captain === who || b.of === own.id) && standsAt(b) === at).map((b) => b.id);
   return bands.length === 0 ? [] : Object.values(c.s.slices.land.places).filter((p) => p.id !== at).sort(byId)
-    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'come-back'], parts: ['aim', 'about', 'means'], means: { stock: {}, bands, people: [] } }));
+    .map((p) => form({ verb: 'go', at: p.id, venue: 'road', about: [p.id], aims: ['hold', 'guard', 'take', 'raid', 'burn', 'escort', 'come-back'], parts: ['aim', 'about', 'by', 'means'], means: { stock: {}, bands, people: [] } }));
 }
 /** Where a band belongs: where its men come from, or else the seat, or else the nearest place that is still theirs. */
 export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | null {
@@ -81,9 +88,16 @@ export function home(bands: readonly Band[], c: C, cause: FactId[] = [], not: Pl
     let left = free.filter((b) => b.captain === who).flatMap((b) => { const to = homeOf(b, c, not); return to ? [{ id: b.id, to }] : []; });
     while (left[0]) {
       const { to } = left[0];
-      acts.push(act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause, say: say({ aim: 'come-back', about: to, at: to, means: { stock: {}, bands: left.map((x) => x.id), people: [] } }) }));
+      acts.push(act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause, say: say({ aim: 'come-back', about: to, means: { stock: {}, bands: left.map((x) => x.id), people: [] } }) }));
       left = left.filter((x) => x.to !== to);
     }
   }
   return acts;
+}
+/** Somebody else takes over the men of a captain who is dead or held, or they go home. */
+export function heirs(who: readonly PersonId[], c: C): void {
+  for (const b of bandsOf(c, (x) => who.includes(x.captain))) {
+    const heir = present(standsAt(b) ?? b.from ?? seatOf(b.of, c.s) ?? 'l:', c.s).filter((p) => p !== leaderOf(c.s) && !who.includes(p) && isFree(p, c.s) && under(p, c.s) === b.of).sort()[0];
+    if (heir) b.captain = heir; else delete c.mine.bands[b.id];
+  }
 }

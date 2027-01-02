@@ -65,6 +65,8 @@ export function leagueFact(c: S, by: PersonId, against: PowerId): FactId | null 
   return null;
 }
 export const everybody = (l: League): PersonId[] => [l.convener, ...l.members.map((m) => m.with)];
+/** Whom the commander of a league sends for when it goes against this place: everybody who sits in it, wherever they live. */
+export const under = (c: S, who: PersonId, at: PlaceId): PersonId[] => [...new Set(leagues(c).filter((l) => l.made && l.leads === who && l.aim === 'take' && [l.place, ...l.members.map(shareOf)].includes(at)).flatMap(everybody))].filter((x) => x !== who && alive(c, x)).sort();
 
 /** Who sits in a league as somebody has heard: those named when it was made, without those they know to have left, and with those they know to have come later. Null if they never heard of it, or heard that it is over. */
 export function sitting(c: C, who: PersonId, league: Fact): PersonId[] | null {

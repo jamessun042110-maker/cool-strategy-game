@@ -1,7 +1,8 @@
 /** A place that is shut in: who holds the ring, what is still inside, who might open, and the morning on which it is over. War.md, section 13. */
 import type { Act, Band, Fact, FactId, Form, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
 import { friendsOf } from './call.ts';
-import { flee, inBattle, meets } from './day/field.ts';
+import { flee } from './day/end.ts';
+import { inBattle, meets } from './day/field.ts';
 import { home } from './road.ts';
 import {
   act, also, bandsOf, base, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, standsAt, strongest, under, why,
@@ -12,7 +13,7 @@ const FIVE = 5 * DAY, PROMISED = 180 * DAY, FILTH = 30 * DAY;
 const STORM = [210, 250, 333] as const;
 
 export const siegeAt = (at: PlaceId | null, c: C): Siege | null => (at ? c.mine.sieges.find((x) => x.at === base(at)) ?? null : null);
-const inside = (p: Place, c: C): Int => menIn(garrison(p, c)) + Math.floor(handsAt(p, c.mine.bands) / 2);
+const inside = (p: Place, c: C): Int => menIn(garrison(p, c)) + Math.floor(handsAt(p, c.mine) / 2);
 const garrison = (p: Place, c: C): Band[] => bandsOf(c, (b) => standsAt(b) === p.id && p.answersTo !== null && friendsOf(p.answersTo, c).includes(b.of));
 const ring = (x: Siege, c: C): Band[] => { const sides = friendsOf(x.by, c); return bandsOf(c, (b) => standsAt(b) === x.at && sides.includes(b.of)).sort(strongest); };
 const eldest = (x: Siege, c: C): PersonId | null => ring(x, c).find((b) => isFree(b.captain, c.s) && placeOf(b.captain, c.s) === x.at)?.captain ?? null;
