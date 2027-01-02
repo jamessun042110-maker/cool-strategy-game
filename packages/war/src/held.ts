@@ -93,9 +93,15 @@ export function rescues(at: PlaceId | null, by: PowerId, lead: PersonId | null, 
 }
 /** With the war, the men go home whom one side holds of the other. After a treaty everybody does. */
 export function overWith(f: FactOf<'war.over'>, c: C): Out {
-  const sides = [f.by, ...f.who].flatMap((p) => (p ? powerOf(p, c.s)?.id ?? [] : [])), own = f.by && powerOf(f.by, c.s)?.id;
-  const between = (x: Held): boolean => { const of = x.about.startsWith('l:') ? placeAt(x.about as PlaceId, c.s)?.answersTo : under(x.about as PersonId, c.s); return of !== null && of !== undefined && sides.includes(of) && sides.includes(x.by) && (of === own || x.by === own); };
-  return also(nothing(c), ...held(c).filter((x) => between(x) && (x.about.startsWith('l:') || f.data.how === 'treaty')).map((x) => goes(x, headOf(x.by, c), [f.id], c)));
+  const own = (f.by && powerOf(f.by, c.s)?.id) ?? Object.values(c.s.slices.rivals.powers).find((w) => w.seat === f.where)?.id ?? null;
+  return frees(f, own, f.who.map((p) => powerOf(p, c.s)?.id), f.data.how === 'treaty', c);
+}
+/** Two rulers have given each other their word, and nobody had to be called out for it. */
+export const peace = (f: FactOf<'vow.made'>, c: C): Out => (f.by && c.s.slices.court.vows[f.data.vow]?.kind === 'treaty' ? frees(f, powerOf(f.by, c.s)?.id ?? null, (f.act?.to ?? f.who).map((p) => powerOf(p, c.s)?.id), true, c) : nothing(c));
+/** Whoever is held between one power and the others goes home. Without a treaty only those without a name do. */
+function frees(f: Fact, own: PowerId | null, others: readonly (PowerId | undefined)[], all: boolean, c: C): Out {
+  const between = (x: Held): boolean => { const of = x.about.startsWith('l:') ? placeAt(x.about as PlaceId, c.s)?.answersTo : under(x.about as PersonId, c.s); return own !== null && ((of === own && others.includes(x.by)) || (x.by === own && others.includes(of ?? undefined))); };
+  return also(nothing(c), ...held(c).filter((x) => between(x) && (all || x.about.startsWith('l:'))).map((x) => goes(x, headOf(x.by, c), [f.id], c)));
 }
 /** A sack a month for each of them, and one guard for ten, out of what the guards have left. Whoever has neither has to let them go. */
 export function boards(paid: readonly Made[], c: C): Out {

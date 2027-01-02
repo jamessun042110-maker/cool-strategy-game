@@ -4,7 +4,7 @@ import { call, called, callsFor, can as canCall, chooses, notAsked, reaches, set
 import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { bandsFor } from './known.ts';
 import { crosses, strangers } from './near.ts';
-import { boards, can as canFree, deal, gives, month, overWith, rescues } from './held.ts';
+import { boards, can as canFree, deal, gives, month, overWith, peace, rescues } from './held.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { bent, burns, giver, unwilling } from './day/end.ts';
 import { briefed, dawn, evening, far, meets, type Meets, next, said, turnsBack } from './day/field.ts';
@@ -88,7 +88,7 @@ export const make: Make<'war'> = () => ({
         case 'order.given': measured(f, c); if (f.act?.say) briefed(f.act.to, f.act.say, c); return sized(f, c);
         case 'claim.made': return chooses(f.data.of, f.data.as, f.id, c);
         case 'ruler.named': return also(nothing(c), ...Object.values(c.s.slices.rivals.powers).filter((w) => w.claims === f.data.of).map((w) => chooses(w.id, f.data.of, f.id, c)));
-        case 'vow.made': return also(settles(f, c), deal(f, c));
+        case 'vow.made': return also(settles(f, c), deal(f, c), peace(f, c));
         case 'answered': return also(deal(f, c), tempted(f, c));
         case 'order.done': return also(walks(f, c), finds(f, c));
         case 'war.over': return overWith(f, c);
