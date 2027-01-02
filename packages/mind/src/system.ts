@@ -4,6 +4,7 @@ import { fnAt, fresh } from './shs/rules.ts';
 import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
+import { costs, through } from './between/knots.ts';
 import { holdsBack, unheard } from './between/rooms.ts';
 import { aloud, finishes } from './between/pairs.ts';
 import { council, falls, strife } from './between/quarrels.ts';
@@ -138,6 +139,15 @@ function hearsay(who: PersonId, about: PersonId, from: PersonId, c: C): void {
   const { far, near } = stanceOf(from, about, c.s).picture;
   keep(c, who, { ...stranger(about), picture: { far: half(far), near: half(near) } });
 }
+/** Whoever worked on the same thing in the days when everything came at once has been through it together. */
+function gotThrough(c: C): void {
+  const knot = through(c.s), tired = new Set<PersonId>();
+  for (const a of knot?.who ?? []) for (const b of knot!.who) if (a < b) {
+    meet(a, b, c.s.slices.time.now, c).hardship ??= knot!.fact;
+    if (costs(a, b, c.s)) tired.add(a).add(b);
+  }
+  for (const who of tired) { const x = innerOf(who, c.s); settle(c, who, { ...x, load: clamp(x.load + 1, 0, 10) }); }
+}
 /** Something has turned in their life: they answer it on the spot or within three days, and at your own hearth they notice whether you do anything. */
 function turning(who: PersonId, f: Fact, c: C, out: Out): void {
   const now = c.s.slices.time.now, m = c.mine.cards[who] ? turns(who, f, c.s) : null, code = codeOf(who, c.s), asks = m && code && instead(who, code, f, c.s);
@@ -243,6 +253,7 @@ export function system(k: Kit): System<'mind'> {
       if (did && !holdsBack(who, did.does, Math.floor(n / every), c.s)) out.acts.push(did.does);
       if (foe) out.facts.push(falls(who, foe, c.s, 'load'));
     }
+    gotThrough(c);
     customs.week(c, out, c.s.slices.time.now + WEEK);
     return { ...out, dues: [...out.dues, next('week', c.s.slices.time.now + WEEK)] };
   };
