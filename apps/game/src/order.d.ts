@@ -10,4 +10,12 @@ declare module '@holds/contracts' {
     /** For each aim the places somebody could mean by *where*, spots of a town included, each with what one knows of it. An aim that is not in it has no *where*. Missing altogether: all known places. */
     ats?: Partial<Record<Aim, { at: PlaceId; because?: Line }[]>>;
   }
+  interface View {
+    /** What the page itself says: who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
+    plainly?: { who: Line | null; means: Line | null; came: Line | null };
+    /** Answers that would settle what you are asked, each a whole act. An empty `says` means that the act is read aloud. */
+    answers?: { act: Act; says: Line; follows: Line | null }[];
+    /** *Your town*: what anybody in your place knows, under its headings, as of today. */
+    brief?: { title: Line; figures: { n: number; of: Line }[]; parts: { head: Line; says: Line[] }[] };
+  }
 }

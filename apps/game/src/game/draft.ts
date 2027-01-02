@@ -132,6 +132,8 @@ export const leftTo = (s: { aim?: Aim; about?: Ref | null }, open: (p: Gap) => b
 /** The piece that has to be said before the sentence is a whole one. "Take" alone is none, even where the form would let it pass. */
 export function needs(f: Form, d: Draft): Piece | null {
   const must = lacks(f, d);
+  // "Tell me" is no question. What it is about has to be picked, wherever there is something to pick.
+  if (!must && f.verb === 'ask' && f.about.length > 0 && isOpen(d, 'about')) return 'about';
   if (must || !isTold(f) || !d.aim || !offers(f, 'about') || !isOpen(d, 'about')) return must;
   return d.aim === 'decide-yourself' || d.aim === 'come-back' || d.aim === 'send-word' || d.aim === 'leave' || gapsOf(d.aim, null).some(([p]) => p === 'about') ? null : 'about';
 }

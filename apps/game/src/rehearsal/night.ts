@@ -20,10 +20,14 @@ import { view as woken } from '@holds/contracts/canned/woken';
 import { spoken } from '../read.ts';
 import { ledgerOf, type EachDay, type Player, type Turn } from '../game/player.ts';
 import { CAME_FOR, HEARD, JUDGED, answerOf, type Verdict } from './lines.ts';
+import { cameOf, plainly } from './plainly.ts';
+import { brief } from './town.ts';
 
 type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'caught' | 'gate' | 'gate-close' | 'report' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'hearing' | 'woken' | 'after';
-interface Night {
+export interface Night {
   step: Step;
+  /** What came of the last thing you did, in the page's words. */
+  came: string | null;
   view: View;
   you: string;
   /** Where Nessit was sent before two in the morning, and what for. */
@@ -60,7 +64,7 @@ export function rehearsal(): Player {
   };
 }
 const opening = (): Night => ({
-  step: 'door', you: '', nessit: null, went: null, people: null, let: null, verdict: null, hearing: false, boat: null, barn: null, sworn: [], asked: [], lines: [],
+  step: 'door', came: null, you: '', nessit: null, went: null, people: null, let: null, verdict: null, hearing: false, boat: null, barn: null, sworn: [], asked: [], lines: [],
   // Whoever hammers at a door is asked who it is, and nobody picks from a list what to ask.
   view: { ...door, can: door.can.map((f) => (f.verb === 'ask' ? { ...f, about: [], parts: [] } : f)) },
 });
@@ -79,7 +83,7 @@ function truly(n: Night, v: View): View {
   const name = n.you || 'the Warden', known = n.step !== 'door' && n.step !== 'name';
   const line = (l: Line): Line => (PEGS[l.key] ? { ...l, text: PEGS[l.key]! } : l);
   return {
-    ...v,
+    ...v, ...plainly(n, v), brief: brief(n, v),
     names: { ...v.names, [HALL]: 'the hall', ...(known ? { [v.me.id]: name } : {}) }, ...(known ? { me: { ...v.me, name } } : {}),
     // Whoever was sent away is not at the table.
     table: n.nessit && v.now < TWO ? v.table.map(() => null) : v.table,
@@ -96,7 +100,7 @@ type Answer = (l: Line, more?: Partial<View>, minutes?: Minute) => Night;
 
 /** A canned View knows its own minute, and whoever talked for longer is later than that. */
 async function go(n: Night, a: Act, day: EachDay): Promise<Night> {
-  const next = await does(n, a, day);
+  const done = await does(n, a, day), next = { ...done, came: cameOf(n, a, done) };
   return next.view.now < n.view.now ? { ...next, view: { ...next.view, now: n.view.now } } : next;
 }
 async function does(n0: Night, a: Act, day: EachDay): Promise<Night> {
