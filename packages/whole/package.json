@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "campaigns": "node bin/campaigns.ts"
+    "campaigns": "node bin/campaigns.ts",
+    "replay": "node bin/replay.ts"
   },
   "exports": {
     ".": "./src/index.ts",

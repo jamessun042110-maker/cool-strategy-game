@@ -5,7 +5,13 @@ import { type Browser, expect, test } from '@playwright/test';
 async function map(browser: Browser, ratio: number, [width, height]: readonly [number, number]): Promise<string> {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: ratio, reducedMotion: 'reduce' });
   await page.goto('/?rehearsal');
-  for (const name of ['New reign', 'Open the door', 'Tell Nessit']) await page.getByRole('button', { name }).click();
+  const button = (name: RegExp) => page.getByRole('button', { name }), town = button(/^Begin the first night/), door = button(/^Open the door/);
+  await button(/^New (?:reign|game)/).click();
+  // A page that says what you run may lie before the door.
+  await town.or(door).first().waitFor();
+  if (await town.isVisible()) await town.click();
+  await door.click();
+  await button(/^Tell Nessit/).click();
   const all = page.getByRole('region', { name: 'Map' });
   await expect(all.getByRole('button', { name: /You are here/ })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-settled', /.*/, { timeout: 30_000 });
