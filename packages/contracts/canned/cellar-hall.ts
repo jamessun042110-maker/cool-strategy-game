@@ -11,7 +11,7 @@ export const view = {
   scene: {
     kind: 'meeting', venue: 'hall', who: ['p:oddoc'], leaving: false,
     behind: [{ of: 'p:oddoc', who: null, men: saw(5) }],
-    said: [line('p:oddoc', 'Six of us carried the warden out of the water. This one had his cloak.', 'night.cellar.oddoc', { fact: 'f:cellar' })],
+    said: [line('p:oddoc', "We caught this man on the riverbank tonight. He was holding the old warden's cloak, and the old warden was dead in the water. We think he killed him. My men want him hanged now.", 'night.cellar.oddoc', { fact: 'f:cellar' })],
   },
   can: toOddoc(NOW, false),
 } satisfies View;

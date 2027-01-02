@@ -55,4 +55,26 @@ describe('a face on a canvas', () => {
     vi.advanceTimersByTime(1);
     expect([c.width, c.height]).toEqual([100, 120]);
   });
+  it('sews beside the page when it can, everybody once, and on the page when the worker is lost', () => {
+    const asked: number[] = [], sent = { workers: 0, lost: false };
+    vi.stubGlobal('navigator', { hardwareConcurrency: 8 });
+    vi.stubGlobal('Worker', class {
+      onmessage = (_: object): void => {};
+      onerror = (_: object): void => {};
+      constructor() { sent.workers += 1; }
+      terminate(): void {}
+      postMessage(m: { face: Face }): void {
+        asked.push(m.face.seed);
+        setTimeout(() => (sent.lost ? this.onerror({ preventDefault() {} }) : this.onmessage({ data: { picture: new Sheet(100, 100) } })), 5);
+      }
+    });
+    const all = [1, 2, 3, 3].map((i) => { const x = open(); x.f.show(face(i), { ...how, still: true }); return x.c; });
+    vi.advanceTimersByTime(50);
+    expect([all.map((c) => c.put), asked, sewn, sent.workers]).toEqual([[1, 1, 1, 1], [1, 2, 3], [], 2]);
+    sent.lost = true;
+    const { c, f } = open();
+    f.show(face(4), { ...how, still: true });
+    vi.advanceTimersByTime(50);
+    expect([c.put, sewn.map((x) => x.seed)]).toEqual([1, [4]]);
+  });
 });

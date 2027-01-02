@@ -166,4 +166,11 @@ describe('faces', () => {
     expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
     expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
   });
+  it('knows every word that it says it knows', () => {
+    const drawn = (wears: Face['wears']): string => JSON.stringify(portrait(face(1, { people: 'n:none', wears }), { ...seat, venue: 'road' }).stitches), bare = drawn([]);
+    // The same list as in packages/contracts/uses/faces.ts, which no test may import.
+    const words = ['cloak', 'headcloth', 'knotted-cloth', 'back-cloth', 'keys', 'shrine key', 'lamp', 'tally cord', 'mourning thread', 'scar', 'scale coat', 'horse bridle', 'door-peg', 'reed-whistle', 'cuff 1', 'voyages 2'];
+    expect(words.filter((what) => drawn([{ what, from: null }]) === bare)).toEqual([]);
+    expect(drawn([{ what: 'a word nobody knows', from: null }])).toBe(bare);
+  });
 });

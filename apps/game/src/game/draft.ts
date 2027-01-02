@@ -35,6 +35,8 @@ export function offers(f: Form, p: Piece): boolean {
     default: return f.parts.includes(p);
   }
 }
+/** Nobody is asked who goes along where only grain or silver can be given. */
+const hasPeople = (f: Form): boolean => !!f.means && f.means.bands.length + f.means.people.length > 0;
 const hasMeans = (f: Form): boolean => !!f.means && (STOCKS.some((s) => (f.means!.stock[s] ?? 0) > 0) || f.means.bands.length > 0 || f.means.people.length > 0);
 
 /** May it be left open? What stands in `parts` may. Goals may, as long as one of them is there. The others have to be chosen. */
@@ -132,6 +134,8 @@ export const leftTo = (s: { aim?: Aim; about?: Ref | null }, open: (p: Gap) => b
 /** The piece that has to be said before the sentence is a whole one. "Take" alone is none, even where the form would let it pass. */
 export function needs(f: Form, d: Draft): Piece | null {
   const must = lacks(f, d);
+  // "Tell me" is no question. What it is about has to be picked, wherever there is something to pick.
+  if (!must && f.verb === 'ask' && f.about.length > 0 && isOpen(d, 'about')) return 'about';
   if (must || !isTold(f) || !d.aim || !offers(f, 'about') || !isOpen(d, 'about')) return must;
   return d.aim === 'decide-yourself' || d.aim === 'come-back' || d.aim === 'send-word' || d.aim === 'leave' || gapsOf(d.aim, null).some(([p]) => p === 'about') ? null : 'about';
 }
@@ -144,7 +148,7 @@ export function nextGap(f: Form, d: Draft, after: Piece | null): Gap | null {
 /** What could be said and has not been: what is left to them, whether something can be forbidden, and the rest. */
 export function unsaid(f: Form, d: Draft): { left: [Gap, string][]; forbid: boolean; more: Piece[] } {
   const all = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && (p !== 'at' || !f.ats || (d.aim !== undefined && !!f.ats[d.aim])) && mayStayOpen(f, p) && p !== 'about' && !(p === 'doNot' && notsFor(f, d).length === 0));
-  const left = isTold(f) ? leftTo(d, (p) => (p === 'about' ? offers(f, 'about') && isOpen(d, 'about') : (all as string[]).includes(p))) : [];
+  const left = isTold(f) ? leftTo(d, (p) => (p === 'about' ? offers(f, 'about') && isOpen(d, 'about') : (all as string[]).includes(p))).filter(([p, text]) => p !== 'means' || !text.startsWith('who') || hasPeople(f)) : [];
   return { left, forbid: isTold(f) && all.includes('doNot'), more: all.filter((p) => !left.some(([q]) => q === p) && !(isTold(f) && p === 'doNot')) };
 }
 /** What can be forbidden along with this aim. "Open the gate. Do not open the gate." is no order. */

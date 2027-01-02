@@ -15,7 +15,7 @@ export const view = {
   gear: 'breath',
   scene: {
     kind: 'meeting', venue: 'hall', who: ['p:dorrem'], leaving: false,
-    said: [line('p:dorrem', "Gate's open. Sixty in, one of them carried. I shut it behind the last of them.", 'night.shut-gate.after', { fact: 'f:gate-open' })],
+    said: [line('p:dorrem', 'I opened the gate last night, as you ordered. All sixty farmers are inside, and the gate is shut again. One of them was too weak to walk, so we carried her.', 'night.shut-gate.after', { fact: 'f:gate-open' })],
   },
   door: [{ who: stiff, since: on(2, 11) }],
   people: base.people.map((p) =>
@@ -24,12 +24,12 @@ export const view = {
   bands: [{ id: 'b:drusk', whose: 'w:own:nearly-there', men: saw(40, on(2, 6)), at: told('p:ferryman', 'l:nearly-there', on(2, 12)) }],
   strip: [
     ...base.strip,
-    { at: on(5, 6), label: line('p:nessit', 'Three people want the toll. They come on the fifth.', 'strip.hall-day', { fact: 'f:toll-post' }), sure: 'told' },
+    { at: on(5, 6), label: line('p:nessit', 'Three people want the job of toll keeper. They come to ask you for it.', 'strip.hall-day', { fact: 'f:toll-post' }), sure: 'told' },
   ],
-  names: { ...base.names, 'f:toll-post': 'the empty post at the toll', 'b:drusk': 'the riders of Drusk' },
+  names: { ...base.names, 'f:toll-post': "the toll keeper's job", 'b:drusk': "Drusk's riders" },
   meanwhile: [
-    line(null, 'You slept. It is past midday.', 'meanwhile.slept'),
-    line('p:ferryman', 'The last of the horses went over before noon. Nobody drowned.', 'done.cross', { fact: 'f:ford', at: on(2, 12) }),
+    line(null, 'You slept until after midday.', 'meanwhile.slept'),
+    line('p:ferryman', "All of Drusk's riders and horses had crossed the river before noon. Nobody drowned.", 'done.cross', { fact: 'f:ford', at: on(2, 12) }),
   ],
   can: [
     form('tell', 'l:eel-weir', 'hall', [...here], 5, {

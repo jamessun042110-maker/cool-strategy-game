@@ -52,7 +52,7 @@ export const view = {
     }),
     picture({
       at: burnt, shows: 'burning-town', scrap: 'wall hanging', cast: ['p:tibbroc'], places: ['l:grey-stairs'], sewnBy: 'p:hessa', loose: true,
-      caption: line('p:hessa', 'GREY STAIRS BURNED TWO DAYS. HARL WENT IN.', 'caption', { at: burnt }), back: [line('p:nessit', 'You told him to take it. You did not say what not to do.', 'back', { at: burnt })],
+      caption: line('p:hessa', 'JORVA BURNED TWO DAYS. HARL WENT IN.', 'caption', { at: burnt }), back: [line('p:nessit', 'You told him to take it. You did not say what not to do.', 'back', { at: burnt })],
     }),
     picture({
       at: heir, shows: 'appointment', scrap: 'linen', cast: ['p:timsel', 'p:you'], places: [HOME], sewnBy: 'p:mip', margin: 'two spoons',
