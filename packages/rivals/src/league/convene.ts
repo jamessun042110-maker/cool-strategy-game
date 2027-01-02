@@ -40,10 +40,10 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
   const wished = [say.at, card?.want.what, card?.settlesFor.what].find((x) => theirs.includes(x as PlaceId)) as PlaceId | undefined;
   const threat = rated(c, me, v).find((t) => t.of === foe), men = (w: Power): Int => menOf(c, w.id, v, () => true);
   // Whoever brings far more men than the convener will not march under them, unless the prize lies too far from their gate. To be offered the command is also a reason to come.
-  const strongest = asked.map((w) => ({ id: w.id, w, men: men(w) })).sort((a, b) => b.men - a.men || byId(a, b))[0];
+  const strongest = asked.filter((w) => !wished || days(c, w.seat, wished) <= NUMBERS.reachDays).map((w) => ({ id: w.id, w, men: men(w) })).sort((a, b) => b.men - a.men || byId(a, b))[0];
   return {
     aim: wished ? 'take' : 'guard', place: wished ?? null, by: say.by ?? now + NUMBERS.lastsDays * DAY, shares: new Map(),
-    leads: strongest && 2 * strongest.men > 3 * men(me) && (!wished || days(c, strongest.w.seat, wished) <= NUMBERS.reachDays) ? strongest.w.head! : me.head!,
+    leads: strongest && 2 * strongest.men > 3 * men(me) ? strongest.w.head! : me.head!,
     why: say.why, cause: threat?.rests.slice(0, 3) ?? [],
   };
 }
@@ -75,7 +75,7 @@ function discouraged(c: C, me: Power, foe: PowerId, v: View): boolean {
   const who = me.head!, { now } = c.s.slices.time;
   for (const f of lately(c, who, now - 3 * YEAR)) {
     const over = row(f, 'league.ended'), from = over && c.s.facts[over.league];
-    if (over && from?.by === who && row(from, 'league.made')?.against === foe && knows(c, who, f)) return over.how !== 'aim-met' && struck(c, who, foe, me.id, v, f.at) === 0;
+    if (over && from?.by === who && row(from, 'league.made')?.against === foe && knows(c, who, f)) return over.how !== 'aim-met' && over.how !== 'leader-gone' && struck(c, who, foe, me.id, v, f.at) === 0;
   }
   return false;
 }
