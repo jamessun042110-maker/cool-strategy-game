@@ -1,5 +1,5 @@
 /** What Court's tests need: whole reigns with somebody who watches every word that passes, and short words for playing by hand. */
-import type { Act, Decision, Fact, FactId, Form, Heard, Kernel, Kit, Make, Minute, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
+import type { Act, Ctx, Decision, Fact, FactId, Form, Heard, Kernel, Kit, Make, Minute, Outcome, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { stubs } from '@holds/stubs';
 import { diceOf, PARTS, whole, type More } from '@holds/whole';
@@ -16,6 +16,7 @@ export const placeOf = (who: PersonId, s: Readonly<State>): PlaceId | null => {
 
 /** One thing that somebody learnt: when, where they stood, and from whom. */
 export interface Learnt { who: PersonId; h: Heard; at: PlaceId | null }
+type Does = (a: Act, c: Ctx<'court'>) => Outcome<'court'>;
 /** Real Court, and whoever watches is asked about every line it hands on, in the moment it does. */
 export function overheard(told: (x: Learnt, f: Fact | undefined, s: Readonly<State>, kit: Kit) => void): Make<'court'> {
   return (kit) => {
@@ -24,7 +25,8 @@ export function overheard(told: (x: Learnt, f: Fact | undefined, s: Readonly<Sta
       for (const { who, news } of o.told ?? []) told({ who, h: news, at: placeOf(who, s) }, s.facts[news.fact], s, kit);
       return o;
     };
-    return { api, system: { ...system, due: (d, c) => watch(system.due(d, c), c.s), hear: (f, c) => watch(system.hear(f, c), c.s) } };
+    const all = (list: Partial<Record<string, Does>>): Partial<Record<string, Does>> => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, (a, c) => watch(f!(a, c), c.s)] as [string, Does]));
+    return { api, system: { ...system, due: (d, c) => watch(system.due(d, c), c.s), hear: (f, c) => watch(system.hear(f, c), c.s), act: all(system.act!) as NonNullable<typeof system.act>, aim: all(system.aim!) } };
   };
 }
 /** Everybody but Court is a stand-in, and `decide` says what the test wants it to. */
