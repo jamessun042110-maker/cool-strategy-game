@@ -22,5 +22,4 @@ export interface Player {
   field?: Habit;
   make(): Robot;
 }
-/** `did`: the act as the game took it down. A screen knows it too, and whoever wants to go on with something that was interrupted sends in the same act again. */
-export interface Robot extends Author { did?(act: Act): void }
+export type Robot = Author;

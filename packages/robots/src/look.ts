@@ -8,14 +8,8 @@ export class Memory {
   readonly last = new Map<string, Minute>();
   readonly times = new Map<string, Int>();
   readonly notes = new Map<string, string>();
-  /** The last things that took time, the newest first. One of them may have been interrupted. */
-  begun: Act[] = [];
-  did(act: Act): void { if (act.verb === 'go' || act.verb === 'see' || act.verb === 'share') this.begun = [act, ...this.begun].slice(0, 5); }
 }
 const base = (at: PlaceId): PlaceId => (at.includes('/') ? (at.slice(0, at.indexOf('/')) as PlaceId) : at);
-
-const meant = (f: Form, a: Act): boolean =>
-  f.verb === a.verb && f.at === a.at && f.venue === a.venue && f.aims[0] === a.say?.aim && f.about[0] === (a.about ?? undefined) && a.to.length === f.to.length && a.to.every((p) => f.to.includes(p));
 
 /** What somebody never does, whatever else they do. Such an act is no way to carry out an idea, so the next one is tried. */
 export type Never = (a: Act, l: Look) => boolean;
@@ -60,12 +54,10 @@ export class Look {
   private isWilling(a: Act): boolean { return !this.never.some((n) => n(a, this)); }
   /** Whether marching out for this would be against its nature. */
   wouldGo(aim: Aim): boolean { return this.isWilling({ by: this.me, verb: 'go', to: [], venue: 'road', at: this.seat ?? 'l:nowhere', before: [], about: null, say: { aim } as Act['say'], give: [], want: [], until: null }); }
-  /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
+  /** Goes on with what was interrupted, as the game offers it. A wait needs no going on with. */
   again(): Act | null {
-    const kept = this.v.can.find((x) => !x.blocked && x.again)?.again;
-    if (kept) return structuredClone(kept);
-    const f = this.v.can.find((x) => x.parts.length === 0 && !x.goals && x.costs > 0 && !x.blocked && this.mem.begun.some((a) => meant(x, a)));
-    return f ? this.mem.begun.find((a) => meant(f, a))! : null;
+    const kept = this.v.can.find((x) => !x.blocked && x.again && x.again.verb !== 'wait')?.again;
+    return kept ? structuredClone(kept) : null;
   }
   wait(until?: Minute): Act {
     const act = (until === undefined ? null : this.do('wait', { until })) ?? this.do('wait');

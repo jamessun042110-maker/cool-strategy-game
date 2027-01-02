@@ -21,7 +21,6 @@ export const monkey = (moods: readonly Mood[] = MOODS): Robot => {
   let nth = 0;
   return {
     name: 'monkey',
-    did: (act) => mem.did(act),
     choose(v: View, dice): Act {
       const key = `${v.now}/${nth++}`, mood = dice.pick(moods, 'mood', String(v.date.year));
       const open = v.can.filter((f) => !f.blocked), waits = open.filter((f) => f.verb === 'wait');
