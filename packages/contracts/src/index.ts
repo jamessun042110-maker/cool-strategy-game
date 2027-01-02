@@ -1217,7 +1217,7 @@ export interface Line {
    * On a line in which somebody reports on an order: when and what was said to them, and what they say they did (null: nothing). `silent`: the parts they have
    * said nothing about. Whoever makes the line fills it from what was told, never from what is true.
    */
-  order?: { at: Minute; given: Act; did: Act | null; silent: PhrasePart[] };
+  order?: { at?: Minute; given: Act; did: Act | null; silent: PhrasePart[] };
 }
 export interface Face {
   id: PersonId;
