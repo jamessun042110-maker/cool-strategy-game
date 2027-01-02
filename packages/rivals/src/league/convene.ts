@@ -1,7 +1,7 @@
 /** A ruler calls others together against somebody: whom they ask, what they offer each, who shall command. It leaves as letters, one for each. */
 import type { Act, Fact, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
-import { against, allies, leagues, offered, shareOf, unpaid } from './pacts.ts';
+import { against, allies, leagues, offered, shareOf, swornTo, unpaid } from './pacts.ts';
 import { isYearOfTwo } from '../../usages/year-of-two.ts';
 import { has, lastNamed } from './house.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
@@ -11,14 +11,14 @@ import { asKnown, days, knows, lately, may, NUMBERS, powerOf, row, YES } from '.
 export function convene(c: C, me: Power, say: Sentence): Out {
   const out = nothing(c), who = me.head, { now } = c.s.slices.time;
   if (!who || !say.about?.startsWith('w:')) return out;
-  const foe = say.about as PowerId, v = c.view(who), friends = allies(c, me);
-  if (friends.includes(foe)) return out;
+  const foe = say.about as PowerId, v = c.view(who), sworn = swornTo(c, me);
+  if (allies(c, me).includes(foe)) return out;
   // Among some peoples an heir calls nobody in their first year, unless they have been attacked.
   const named = has(c, me, 'year-of-two') ? lastNamed(c, me) : null;
   if (named && isYearOfTwo(named.at, now) && struck(c, who, foe, me.id, v, named.at) === 0) return out;
   // A second call against the same enemy fills up the league there is, on the terms the first ones came for.
   const old = leagues(c).find((l) => l.convener === who && l.against === foe), places = NUMBERS.asked - (old?.members.length ?? 0);
-  const asked = whom(c, me, foe, v).filter((w) => !friends.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);
+  const asked = whom(c, me, foe, v).filter((w) => !sworn.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);
   if (old) {
     Object.assign(terms, { aim: old.aim, place: old.place, by: old.until, leads: old.leads });
     for (const m of old.members) { const at = shareOf(m), of = powerOf(c, m.with)?.id; if (at && of) terms.shares.set(of, at); }
@@ -129,8 +129,8 @@ function letter(c: C, me: Power, to: Power, foe: PowerId, t: Terms, v: View): Ac
 export function haggle(c: C, me: Power, f: Extract<Fact, { kind: 'answered' }>, left: Int): Out {
   const out = nothing(c), who = me.head!, a = f.act, price = f.data.does === 'asks-for' ? f.data.asksFor : null, { now } = c.s.slices.time;
   if (!price || !a?.say || !f.by || a.by !== who || a.verb !== 'offer' || !a.about?.startsWith('w:') || (a.say.by ?? now) < now + NUMBERS.sharesDays * DAY) return out;
-  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other), friends = allies(c, me);
-  if (!w || w.id === foe || me.id === foe || friends.includes(foe) || friends.includes(w.id) || against(c, who).includes(w.id)) return out;
+  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other);
+  if (!w || w.id === foe || me.id === foe || allies(c, me).includes(foe) || swornTo(c, me).includes(w.id) || against(c, who).includes(w.id)) return out;
   // They have been offered a price once within the year, or something newer has been written to them since.
   const open = offered(c, who), named = (x: Act): boolean => (x.cause ?? []).some((id) => c.s.facts[id]?.kind === 'answered');
   if (open.some((x) => x.to === other && x.act.about === foe) || [...lately(c, who, now - YEAR)].some((x) => x.kind === 'asked' && x.act?.by === who && x.act.verb === 'offer' && x.act.about === foe && x.act.to.includes(other) && named(x.act))) return out;

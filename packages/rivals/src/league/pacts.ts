@@ -4,6 +4,7 @@
  */
 import type { Act, Fact, FactId, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, VowId } from '@holds/contracts';
 import { DAY, headed, YEAR, type C } from '../half.ts';
+import { near } from './lesser.ts';
 import { alive, asKnown, knows, lately, NUMBERS, powerOf, row, YES } from './words.ts';
 
 type S = Pick<C, 's'>;
@@ -91,11 +92,10 @@ export function sworn(c: C, who: PersonId): PersonId[] {
   with_.delete(who);
   return [...with_].sort();
 }
-/** The powers somebody does not touch: those they have peace with, everybody they know in their leagues, whoever they answer to, and whoever answers to them. */
-export const allies = (c: C, me: Power): PowerId[] => {
-  const { powers } = c.s.slices.rivals, with_ = me.head ? sworn(c, me.head).flatMap((who) => headed(powers, who)?.id ?? []) : [];
-  return [...new Set([...with_, ...(me.under ? [me.under] : []), ...Object.values(powers).filter((w) => w.under === me.id).map((w) => w.id)])].sort();
-};
+/** The powers somebody has sworn not to touch. They are not asked for what they have promised. */
+export const swornTo = (c: C, me: Power): PowerId[] => (me.head ? sworn(c, me.head).flatMap((who) => headed(c.s.slices.rivals.powers, who)?.id ?? []).sort() : []);
+/** The powers somebody does not touch: those they have peace with, everybody they know in their leagues, and whoever they answer to or who answers to them. */
+export const allies = (c: C, me: Power): PowerId[] => [...new Set([...swornTo(c, me), ...near(c, me)])].sort();
 /** Every league somebody has heard of in which this person sits, and who else does. */
 export function heardOf(c: C, who: PersonId, sits: PersonId): { fact: FactId; all: PersonId[] }[] {
   const out: { fact: FactId; all: PersonId[] }[] = [];

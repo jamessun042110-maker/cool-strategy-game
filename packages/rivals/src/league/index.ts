@@ -15,7 +15,8 @@ export const league: Half = {
   begin,
   due(d, c) {
     switch (d.what) {
-      case 'heir.year': { const x = as<{ of: PowerId }>(d.data), w = c.mine.powers[x.of]; return join(c, [year(x, c), w ? weighs(w, c) : undefined]); }
+      case 'heir.year': { const x = as<{ of: PowerId }>(d.data); return join(c, [year(x, c), weighs({ of: x.of, cause: null }, c)]); }
+      case 'heir.weigh': return weighs(as(d.data), c);
       case 'heir.word': return remembered(as(d.data), c);
       case 'heir.funeral': return funeral(as(d.data), c);
       case 'heir.grown': return grown(as(d.data), c);
@@ -47,7 +48,7 @@ export const league: Half = {
     switch (f?.kind) {
       case 'person.died': return heard(who, f, c);
       case 'place.left': return learns(who, f, c);
-      case 'ruler.named': { const w = headed(c.mine.powers, who); return join(c, [learns(who, f, c), onNews(who, f, c), w?.under === f.data.of ? weighs(w, c, true) : undefined]); }
+      case 'ruler.named': { const w = headed(c.mine.powers, who); return join(c, [learns(who, f, c), onNews(who, f, c), w?.under === f.data.of ? weighs({ of: w.id, cause: f.id }, c) : undefined]); }
       case 'league.ended': case 'answered': return onNews(who, f, c);
       case 'said': return goes(who, f, c);
       default: return nothing(c);
