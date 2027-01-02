@@ -41,9 +41,9 @@ export const view = {
     {
       about: 'f:shut-gate',
       at: 'l:eel-weir/gate',
-      line: line('p:nessit', 'Sixty farmers are standing outside our gate in the freezing cold. They want to come in, but Dorrem, who guards the gate, keeps it shut.', 'night.shut-gate.say', {
+      line: line('p:nessit', 'Sixty farmers are standing outside our gate in the freezing cold. They want to come in, but Gorvin, who guards the gate, keeps it shut.', 'night.shut-gate.say', {
         fact: 'f:shut-gate',
-        because: line('p:nessit', 'Dorrem only opens the gate at night if the warden orders it. That is you now.', 'night.shut-gate.why', { fact: 'f:shut-gate' }),
+        because: line('p:nessit', 'Gorvin only opens the gate at night if the warden orders it. That is you now.', 'night.shut-gate.why', { fact: 'f:shut-gate' }),
       }),
       due: nessitSays(TWO),
       nearest: 'p:second',

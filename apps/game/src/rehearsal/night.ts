@@ -21,7 +21,8 @@ import { spoken } from '../read.ts';
 import { ledgerOf, type EachDay, type Player, type Turn } from '../game/player.ts';
 import { CAME_FOR, HEARD, JUDGED, answerOf, type Verdict } from './lines.ts';
 import { cameOf, plainly } from './plainly.ts';
-import { brief } from './town.ts';
+import type { Plain } from '../plainly.ts';
+import { brief, isTo } from './town.ts';
 
 type Step = 'door' | 'name' | 'map' | 'cellar' | 'cellar-close' | 'caught' | 'gate' | 'gate-close' | 'report' | 'two' | 'late' | 'dawn' | 'asked' | 'afternoon' | 'hearing' | 'woken' | 'after';
 export interface Night {
@@ -79,11 +80,11 @@ const PEGS: Record<string, string> = {
   'strip.vow': 'The prisoner gets his hearing, in front of the whole town.',
 };
 /** A canned View knows one way through the night. This makes it the way that was gone. */
-function truly(n: Night, v: View): View {
+function truly(n: Night, v: View): View & Plain {
   const name = n.you || 'the Warden', known = n.step !== 'door' && n.step !== 'name';
   const line = (l: Line): Line => (PEGS[l.key] ? { ...l, text: PEGS[l.key]! } : l);
   return {
-    ...v, ...plainly(n, v), brief: brief(n, v),
+    ...v, ...plainly(n, v), brief: brief(n, v), isTo: isTo(v),
     names: { ...v.names, [HALL]: 'the hall', ...(known ? { [v.me.id]: name } : {}) }, ...(known ? { me: { ...v.me, name } } : {}),
     // Whoever was sent away is not at the table.
     table: n.nessit && v.now < TWO ? v.table.map(() => null) : v.table,
@@ -135,8 +136,8 @@ async function does(n0: Night, a: Act, day: EachDay): Promise<Night> {
       return a.verb === 'wait' ? atTwo({ ...n, reported: true }) : reportGoesOn(n, a, answer, say);
     case 'two': {
       if (a.verb === 'ask') return told('late');
-      if (a.verb === 'order') return answer(say('p:nessit', a.say?.about === FAR ? "All right. I'll go down to the river and watch the riders until morning." : a.say?.about === GATE ? "All right, I'll go to the gate. Dorrem won't like it, because he thinks that's his job." : "All right, I'll go to Ulpet's barn. I may have to wake her."), {}, 0);
-      if (a.verb === 'tell') return answer(say('p:nessit', "I'll tell Dorrem that before morning."), {}, 0);
+      if (a.verb === 'order') return answer(say('p:nessit', a.say?.about === FAR ? "All right. I'll go down to the river and watch the riders until morning." : a.say?.about === GATE ? "All right, I'll go to the gate. Gorvin won't like it, because he thinks that's his job." : "All right, I'll go to Ulpet's barn. I may have to wake her."), {}, 0);
+      if (a.verb === 'tell') return answer(say('p:nessit', "I'll tell Gorvin that before morning."), {}, 0);
       return to && LATE[to] ? late(n, to, a) : atDawn(n);
     }
     case 'late': {
@@ -233,7 +234,7 @@ function onTheMap(n: Night, a: Act, answer: Answer, say: Say, told: (venue: Act[
 }
 
 /** Two people who come in with news, and who have no canned face. */
-const second: Face = { ...dorrem, id: 'p:second', name: "Dorrem's second", seed: 9133, age: 31, bearing: pose('looking-down', { tired: 2 }), wears: [] };
+const second: Face = { ...dorrem, id: 'p:second', name: "Gorvin's second", seed: 9133, age: 31, bearing: pose('looking-down', { tired: 2 }), wears: [] };
 const cook: Face = { ...ulpet, id: 'p:cook', name: 'the cook', seed: 2718, age: 48, bearing: pose('looking-down', { tired: 2 }), wears: [] };
 
 /** The man they caught is in the room, so he can be spoken to, and there is one more thing to do with him than to punish him. */
@@ -295,7 +296,7 @@ function inTheCellar(n: Night, a: Act, answer: Answer, say: Say, told: (venue: A
   return answer(say('p:oddoc', text[a.verb]?.[n.step === 'cellar' ? 0 : 1] ?? 'As you wish.'), { can: without(a.verb) });
 }
 
-/** The gate has no canned view of its own. It borrows the cellar's, with Dorrem and his order. */
+/** The gate has no canned view of its own. It borrows the cellar's, with Gorvin and his order. */
 function gate(n: Night, venue: 'hall' | 'table', said: Line[]): View {
   const now = venue === 'hall' ? 1325 : n.view.now + 5, m = moment(now), ordered = n.step === 'gate' && !n.view.can.some((f) => f.verb === 'order');
   const talk = (verb: Form['verb'], more: Partial<Form>) => form(verb, GATE, venue, ['p:dorrem'], 5, { seenBy: venue === 'hall' ? ['p:second'] : [], ...more });
@@ -325,7 +326,7 @@ function errand(n: Night): Errand | null {
     const did: Act = { ...given, by: 'p:nessit', say: { ...said, aim: does, about: to, at: does === 'open' ? beds(n) : said.at, doNot: null, left: [] }, give };
     return { fact, did, silent: [silent], told, line: line('p:nessit', text, 'rehearsal', { fact, ...more, order: { given, at, did, silent: [silent] } }) };
   };
-  if (to === GATE && aim === 'find-out') return make('f:shut-gate', 'There are sixty-one people at the gate now, because a woman had her baby on the road. Dorrem still keeps it shut. He only opens if the order comes from you, not from me.', 'give', { text: "I didn't promise them anything. One of the women kissed my hand anyway." });
+  if (to === GATE && aim === 'find-out') return make('f:shut-gate', 'There are sixty-one people at the gate now, because a woman had her baby on the road. Gorvin still keeps it shut. He only opens if the order comes from you, not from me.', 'give', { text: "I didn't promise them anything. One of the women kissed my hand anyway." });
   const inside: Record<string, [string, string]> = {
     [HALL]: ["The sixty farmers are inside the walls now. They're sleeping in your hall, and it's so full that you can't get to the fire.", 'I gave them two sacks of your grain to eat. You were busy, so I decided that myself.'],
     [YARD]: ["The sixty farmers are inside the walls now, but they're sleeping out in the yard. I hung a sail over the children, and it has already frozen stiff.", "I haven't given them anything to eat. They asked me, and I told them to wait until morning."],
@@ -365,7 +366,7 @@ function atTwo(n: Night): Night {
   // Nobody was there, and nobody who was sent there kept them off him.
   const drowned = n.went !== 'cellar' && n.nessit?.to !== CELLAR;
   const dead: Line[] = [
-    ...(!open ? [line('p:second', 'The farmers are still standing outside the gate. Two of them have frozen to death.', 'rehearsal', { because: line('p:second', n.went === 'gate' ? 'It is freezing out there, and you told us to keep the gate shut.' : 'It is freezing out there, and nobody had ordered Dorrem to open the gate.', 'rehearsal') })] : []),
+    ...(!open ? [line('p:second', 'The farmers are still standing outside the gate. Two of them have frozen to death.', 'rehearsal', { because: line('p:second', n.went === 'gate' ? 'It is freezing out there, and you told us to keep the gate shut.' : 'It is freezing out there, and nobody had ordered Gorvin to open the gate.', 'rehearsal') })] : []),
     ...(drowned ? [line('p:cook', 'The ferrymen have killed their prisoner. They took him down to the river and drowned him.', 'rehearsal', { because: line('p:cook', "I couldn't stop them. There were six of them, and I was alone.", 'rehearsal') })] : []),
     ...(n.verdict === 'dies' ? [line('p:cook', 'The prisoner is dead, as you ordered. At the end he asked for his mother.', 'rehearsal', { because: line('p:cook', 'I was there. Somebody had to hold the lamp, and nobody else wanted to.', 'rehearsal') })] : []),
   ];

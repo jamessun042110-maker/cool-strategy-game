@@ -83,3 +83,18 @@
 .sewn { font: 700 1.6rem/1.3 var(--plain); letter-spacing: 0.14em; } .sewn span { display: block; }
 .years .map { flex: 1; min-height: 320px; } .codes { columns: 3; } .codes .verb { display: inline; width: auto; } code { font: 700 1.0625rem/1.3 var(--plain); letter-spacing: 0.06em; }
 .room.tent { background: var(--oak); } .room.tent .map { height: 100%; min-height: 20rem; }
+/* Your town: the sewn town beside the words. */
+.plain-room .room.town { display: flex; gap: 2.6rem; padding: 0 3rem 0 0; } .town .picture { position: relative; flex: none; height: 100%; overflow: hidden; } .town .picture > canvas, .town .dim { position: absolute; inset: 0; } .town .head { position: absolute; }
+.town .picture li { position: absolute; font-size: 1rem; line-height: 1.15; } .town .picture li b { display: block; font-size: 1.125rem; line-height: 1.1; } .town .picture li span { display: block; }
+.brief { flex: 1; max-width: 42rem; align-self: center; } .brief h1 { font-size: 1.9rem; margin-bottom: 0.7rem; } .brief h2 { display: inline; font-size: 1.1875rem; color: var(--saffron); margin-right: 0.5rem; } .brief h2::after { content: '.'; }
+.brief div { margin-bottom: 0.65rem; } .brief p { display: inline; font-size: 1.125rem; line-height: 1.33; } .brief .commit { margin-top: 0.5rem; padding: 0.55rem 1.6rem 0.65rem; font-size: 1.1875rem; }
+.brief .figures { display: flex; gap: 2.2rem; margin: 0.35rem 0 0; color: var(--bone-quiet); } .brief .figures b { font: 600 1.375rem/1.2 var(--said); color: var(--bone); margin-right: 0.3rem; }
+@media (min-width: 1440px) and (min-height: 900px) { .brief { align-self: start; padding-top: 2.6rem; } .brief h1 { font-size: 2.1rem; margin-bottom: 1rem; } .brief h2 { display: block; } .brief h2::after { content: none; } .brief p { display: block; } .brief div { margin-bottom: 0.9rem; } }
+
+/* Answers, questions and everything else that could be said: one thing to a row, and beside it what is sure to follow. */
+.rows { margin: 0 0 0.2rem; } .rows li { display: flex; align-items: baseline; border-bottom: 1px solid var(--line); } .rows .row { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.8rem; padding: 0.3rem 0.15rem 0.36rem; line-height: 1.25; } .rows .row:hover:not(:disabled) { background: var(--press); }
+.rows .row:disabled { color: var(--quiet); } .row b { font-weight: 500; } .row small { font-size: 1rem; line-height: 1.25; } .row q { font-size: 1.0625rem; line-height: 1.3; } .row small q { font-size: 1rem; } .rows .blocked { display: block; padding: 0.3rem 0.15rem; color: var(--quiet); } .rows .blocked b { font-weight: 500; }
+.can > h2 { font: 600 1.0625rem/1.2 var(--said); color: var(--quiet); margin-bottom: 0.1rem; }
+.ways { margin-top: 0.5rem; column-gap: 1.4rem; } .way { display: inline-flex; align-items: baseline; } .way .verb { width: auto; border-bottom: 1px solid var(--line); padding: 0.1rem 0.1rem 0.15rem; } .way small { margin-left: 0.5rem; }
+/* How things stand, beside a thread. */
+.stands { flex: none; margin: 0 0 0.9rem; padding: 0.05rem 0 0.1rem 0.85rem; border-left: 3px solid var(--saffron); } .stands p { font-size: 1.125rem; line-height: 1.34; } .stands .came { font-weight: 700; }

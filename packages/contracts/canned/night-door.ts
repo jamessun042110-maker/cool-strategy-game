@@ -12,11 +12,11 @@ export const view = {
   door: [{ who: voice, since: TEN }],
   places: [
     {
-      id: 'l:eel-weir', name: 'Eel Weir', kind: 'town', people: 'n:river', x: 420, y: 510, whose: saw(null), proven: false, garrisoned: saw(false),
+      id: 'l:eel-weir', name: 'Eelford', kind: 'town', people: 'n:river', x: 420, y: 510, whose: saw(null), proven: false, garrisoned: saw(false),
       households: null, wall: null, works: null, holder: null, voice: null,
     },
   ],
-  names: { 'p:you': 'you', 'p:nessit': 'a voice', 'l:eel-weir': 'Eel Weir', 'n:river': 'the river people', 'f:knock': 'the knocking on your door' },
+  names: { 'p:you': 'you', 'p:nessit': 'a voice', 'l:eel-weir': 'Eelford', 'n:river': 'the river people', 'f:knock': 'the knocking on your door' },
   can: [
     // Somebody came to you, so nobody pays for this meeting: every breath takes its five minutes and no more.
     form('see', 'l:eel-weir', 'hall', ['p:nessit'], 5),

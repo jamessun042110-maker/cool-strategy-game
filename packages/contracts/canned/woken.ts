@@ -12,7 +12,7 @@ export const view = {
   scene: {
     kind: 'meeting', venue: 'hall', who: ['p:nessit'], leaving: false,
     said: [
-      line('p:marroc', 'Write to me how many grown people live in Eel Weir, and who counted them. I hear that you call yourself warden there. I have not agreed to that.', 'letter.chief-counts', {
+      line('p:marroc', 'Write to me how many grown people live in Eelford, and who counted them. I hear that you call yourself warden there. I have not agreed to that.', 'letter.chief-counts', {
         fact: 'f:letter', at: on(5, 12),
       }),
     ],
@@ -34,7 +34,7 @@ export const view = {
     known(drusk, told('p:ferryman', 'l:nearly-there', on(9, 9)), 'leads the riders'),
   ],
   strip: [
-    { at: on(20, 18), label: line('p:marroc', 'Marroc of Oxwait wants your answer: how many grown people live in Eel Weir?', 'letter.chief-counts.by', { fact: 'f:letter', at: on(5, 12) }), sure: 'told' },
+    { at: on(20, 18), label: line('p:marroc', 'Marroc of Oxwait wants your answer: how many grown people live in Eelford?', 'letter.chief-counts.by', { fact: 'f:letter', at: on(5, 12) }), sure: 'told' },
     { at: on(24, 6), label: line('p:ulpet', 'The ground is soft enough to sow the fields.', 'strip.sowing', { at: on(12, 10) }), sure: 'guessed' },
   ],
   matters: [

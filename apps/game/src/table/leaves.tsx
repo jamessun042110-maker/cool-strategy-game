@@ -8,9 +8,10 @@ import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf,
 import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
-import { face, fullName, here, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
+import { face, fullName, here, labelOf, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
 import { BEGUN, COMPANY, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
-import { Doables, Figure, Folded, Replies, Said, doIt, nearestWord } from './bits.tsx';
+import { plain } from '../plainly.ts';
+import { Doables, Figure, Folded, Replies, Said, doIt, priceOf, small } from './bits.tsx';
 import { Hands } from './Hands.tsx';
 import { Lines, lastSaid } from './Talk.tsx';
 import { Portrait } from './Face.tsx';
@@ -41,6 +42,7 @@ export function LeafOf({ leaf }: { leaf: Leaf }) {
     case 'copy': return <Copy />;
     case 'keep': return <Keep />;
     case 'keys': return <Keys />;
+    case 'town': return null;
     case 'report': return <ReportLeaf />;
   }
 }
@@ -58,7 +60,8 @@ function Place({ id }: { id: PlaceId }) {
   const sent = senders(v, id), matters = v.matters.filter((m) => m.at && placeOf(m.at) === id);
   const ways = v.roads.filter((r) => r.a === id || r.b === id), bands = v.bands.filter((b) => b.at.value === id);
   return (
-    <LeafSheet heading={p.name} sub={placeOf(here(v)) === id ? MAP.you : undefined}>
+    <LeafSheet heading={cap(p.name)} sub={placeOf(here(v)) === id ? MAP.you : undefined}>
+      {plain(v).isTo?.[id] && <p>{plain(v).isTo![id]!.long.text}</p>}
       <Figure v={v} claim={p.whose}>{whose(v, p.whose, p.name)}</Figure>
       {p.holder && <Figure v={v} claim={p.holder}>{MAP.holder}: {nameOf(v, p.holder.value)}.</Figure>}
       {p.voice && <Figure v={v} claim={p.voice}>{MAP.voice} {nameOf(v, p.voice.value)}.</Figure>}
@@ -81,31 +84,38 @@ function Place({ id }: { id: PlaceId }) {
 function MatterLeaf({ id }: { id: Matter['about'] }) {
   const v = useView(), m = v.matters.find((x) => x.about === id), folded = useDesk().folded.includes(id);
   if (!m) return <LeafSheet heading={cap(nameOf(v, id))} />;
-  const sent = senders(v, m.about, m.at), forms = ofMatter(v, m), first = forms.filter(goes), rest = forms.filter((f) => !goes(f));
-  const near = m.nearest ? nameOf(v, m.nearest) : null;
+  const sent = senders(v, m.about, m.at), forms = ofMatter(v, m), first = forms.filter((f) => goes(f) && !f.blocked), rest = forms.filter((f) => !goes(f) || f.blocked);
+  const near = m.nearest ? nameOf(v, m.nearest) : null, then = v.strip.find((p) => p.label.fact === m.about && p.at >= v.now);
   return (
-    <LeafSheet heading={cap(nameOf(v, m.about))} sub={m.at ? cap(nameOf(v, m.at)) : undefined}>
+    <LeafSheet heading={cap(nameOf(v, m.about))} sub={m.at && !m.about.startsWith('l:') && m.at !== here(v) ? cap(nameOf(v, m.at)) : undefined}>
       <Said v={v} line={m.line} />
-      {m.due ? <Figure v={v} claim={m.due}>{MATTER.until(untilWhen(v, m.due.value))}</Figure> : <p>{MATTER.noDate}</p>}
-      {!folded && near && <p>{nearestWord(v, m.nearest)}</p>}
+      <div className="stands">
+        {m.due ? <p>{MATTER.until(untilWhen(v, m.due.value))}</p> : <p>{MATTER.noDate}</p>}
+        {then && then.label.text !== m.line.text && <p>{MATTER.then} {then.label.text}</p>}
+      </div>
       {folded ? (
         <>
           <p className="alone">{near ? MATTER.left(near) : MATTER.leftNobody}</p>
-          <ul className="verbs"><Row on={() => fold(m.about, false)}>{MATTER.takeUp}</Row></ul>
+          <ul className="rows"><Chosen name={MATTER.takeUp} on={() => fold(m.about, false)} /></ul>
         </>
       ) : (
         <>
-          <Doables v={v} forms={first} known={{ about: m.about }} />
-          <ul className="verbs">
-            {sent.length <= 2 && sent.map((s) => <Row key={s.who} on={() => openFor(s.form, s.who, s.about)}>{MATTER.sendWho(nameOf(v, s.who))}</Row>)}
-            {sent.length > 2 && <Row on={() => openLeaf({ kind: 'send', matter: m.about })}>{MATTER.send}</Row>}
-            <Row on={() => fold(m.about, true)}>{near ? MATTER.leaveTo(near) : MATTER.leave}</Row>
+          <h3>{MATTER.what}</h3>
+          <ul className="rows">
+            {first.map((f) => { const beside = [f.verb === 'see' && f.at.includes('/') && f.to.length > 0 ? MATTER.meet(names(v, f.to, 'or')) : '', small(priceOf(v, f))].filter(Boolean).join(', '); return <Chosen key={keyOf(f)} name={labelOf(v, f)} beside={beside} on={() => doIt(v, f, { about: m.about })} />; })}
+            {sent.length <= 2 && sent.map((s) => <Chosen key={s.who} name={MATTER.sendWho(nameOf(v, s.who))} beside={MATTER.sends(face(v, s.who)?.they ?? 'he')} on={() => openFor(s.form, s.who, s.about)} />)}
+            {sent.length > 2 && <Chosen name={MATTER.send} beside={MATTER.stay} on={() => openLeaf({ kind: 'send', matter: m.about })} />}
+            <Chosen name={MATTER.leave} beside={near ? MATTER.leaves(near) : undefined} on={() => fold(m.about, true)} />
           </ul>
           <Doables v={v} forms={rest} known={{ about: m.about }} />
         </>
       )}
     </LeafSheet>
   );
+}
+function Chosen({ name, beside, on }: { name: string; beside?: string | undefined; on: () => void }) {
+  const doing = usePage((p) => p.doing !== null);
+  return <li><button type="button" className="row" disabled={doing} onClick={on}><b>{name}</b>{beside && <small>{beside}</small>}</button></li>;
 }
 function Send({ id }: { id: Matter['about'] }) {
   const v = useView(), m = v.matters.find((x) => x.about === id);

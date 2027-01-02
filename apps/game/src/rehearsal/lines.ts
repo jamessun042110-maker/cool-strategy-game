@@ -2,20 +2,20 @@
 import type { PersonId, Ref, Venue } from '@holds/contracts';
 
 export const SAID: Record<string, string> = {
-  'nessit table p:dorrem': "Dorrem guards our gate. He's loyal, but he won't open it without an order from you.",
+  'nessit table p:dorrem': "Gorvin guards our gate. He's loyal, but he won't open it without an order from you.",
   'nessit table p:oddoc': "Oddoc leads the ferrymen. He's quiet, but they all do what he says.",
   'nessit table p:drusk': "Drusk leads the riders who are camped across the river. I think he's honest. He once found my aunt's goat, and he brought it back.",
   'nessit table l:long-table': 'Oxwait is a bigger town, two days up the river. Its ruler, Marroc, thinks that our town belongs to him. The old warden had to go there every autumn.',
-  'nessit late f:gate-open': 'Dorrem opened the gate and counted the farmers as they came in. Nobody made any trouble.',
+  'nessit late f:gate-open': 'Gorvin opened the gate and counted the farmers as they came in. Nobody made any trouble.',
   'nessit late p:ulpet': "Ulpet is the head of one of our two big families. She'll help you, but she always wants something back for it.",
   'nessit late p:harket': "Harket is the head of our other big family. He's old, and he pretends to be deaf when he doesn't like a question.",
   'nessit late p:drusk': 'Drusk leads the riders across the river. He asked twice who the new warden is. I think he wants to know how strong you are.',
-  'nessit late p:dorrem': "Dorrem has walked round the whole fence twice tonight. He's worried about the riders.",
+  'nessit late p:dorrem': "Gorvin has walked round the whole fence twice tonight. He's worried about the riders.",
   'nessit hall f:letter': 'A boy brought the letter from Oxwait. He wanted to wait for your answer, but I gave him some soup and sent him home.',
   'nessit hall p:marroc': 'Marroc rules Oxwait, the big town up the river. He thinks that our town has to obey him too.',
   'nessit hall f:bowl': "A second bowl in my room? I don't know anything about that.",
   'nessit hall f:mud': "Mud on the back stairs? I don't know whose boots that was. I'll clean it up.",
-  'nessit hall p:dorrem': 'Dorrem says that one hinge of the gate is breaking. He has asked for oil four times now.',
+  'nessit hall p:dorrem': 'Gorvin says that one hinge of the gate is breaking. He has asked for oil four times now.',
   'nessit hall p:ulpet': 'Ulpet is annoyed that the farmers eat her beans. She counts the sacks every evening, out loud, so that they hear it.',
   'nessit hall l:eel-weir/far-bank': "Drusk's horses graze down by the river. He checks every day that they don't get into our fields.",
 

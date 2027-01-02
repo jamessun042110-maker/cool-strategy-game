@@ -88,7 +88,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
             <h2>{LETTER.from(nameOf(v, letter[0]!.who))}</h2>
             {letter.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
             {letter[0]!.at !== undefined && <p className="sub">{LETTER.written(onDay(v, letter[0]!.at))}</p>}
-            <Replies v={v} line={lastAsked(letter, letter[0]!.who)} />
+            <Replies v={v} letter line={lastAsked(letter, letter[0]!.who)} />
           </section>
         )}
         <div className="hearing">
@@ -211,7 +211,7 @@ export function LetterBase({ leaf }: { leaf: ReactNode }) {
         <h1 id="who" tabIndex={-1}>{LETTER.heading(nameOf(v, from))}</h1>
         {m.said[0]?.at !== undefined && <p className="sub">{LETTER.written(onDay(v, m.said[0].at))}{v.woken ? ` ${LETTER.came(onDay(v, v.woken.came))}` : ''}</p>}
         <Lines v={v} lines={m.said} alone={from} />
-        <Replies v={v} line={lastAsked(m.said, from)} />
+        <Replies v={v} letter line={lastAsked(m.said, from)} />
         <TalkVerbs v={v} who={m.who} />
       </section>
       {leaf}

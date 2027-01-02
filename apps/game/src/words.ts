@@ -254,7 +254,17 @@ export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them', a
 export const REGION = {
   table: 'Table', lamp: 'Lamp', tallies: 'Tallies', map: 'Map', meanwhile: 'Meanwhile', door: 'Door', strip: 'Days ahead', hem: 'Hem', foot: 'More', talk: 'Talk', leaf: 'Leaf',
 };
+/** *Your town*, and what stands beside the things on its picture. */
+export const TOWN = {
+  begin: 'Begin the first night',
+  labels: [
+    [568, 92, 'Oxwait', 'the big town upriver', 105], [60, 300, 'Brenska', 'the poor town in the hills', 150], [724, 452, 'Tave', 'the riders\' camp', 125], [446, 976, 'Larkacre', 'the farm town downriver', 150], [752, 1002, 'Ashmouth', 'the harbour', 130],
+    [292, 482, 'Your hall', '', 130], [40, 512, 'The gate', '', 110], [505, 588, 'The crossing', '', 150], [280, 690, 'Your store', '', 130],
+    [162, 796, 'Ulpet\'s family', 'owns the fields and keeps the grain store', 165], [466, 796, 'Harket\'s family', 'owns the river bank', 165],
+  ] as readonly (readonly [number, number, string, string, number])[],
+};
 export const FOOT = {
+  town: 'Your town',
   places: 'Places', people: 'People', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
 };
 export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
@@ -308,7 +318,7 @@ export const MATTER = {
   goes: 'you go there yourself', send: 'Send somebody', sendWho: (who: string) => `Send ${who}`, sends: (they: 'he' | 'she') => `${they} goes for you, and you stay here`, leave: 'Do nothing',
   leaves: (who: string) => `${who} deals with it, without an order from you`,
   left: (who: string) => `You have given no order. ${cap(who)} is nearest and deals with it.`, leftNobody: 'You have given no order.',
-  takeUp: 'Do something after all', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
+  then: 'If you do nothing:', what: 'What do you do?', meet: (who: string) => `there you meet ${who}`, stay: 'you stay here', takeUp: 'Do something after all', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
 };
 export const TALK = {
   you: 'You',
@@ -316,7 +326,8 @@ export const TALK = {
   door: (who: string) => `${who} wants to leave.`,
   enough: (night: boolean) => `That is all for ${night ? 'tonight' : 'now'}`, leave: 'End the talk', leaveTable: 'Leave the table', nobodyBehind: 'You have nobody with you.',
   stage: 'Who is here', men: (n: number) => some(n, 'person', 'people'), with: (who: string, men: string) => `${who} with ${men}`,
-  has: (who: string, list: string) => `${who} has ${list} here`, both: (theirs: string, mine: string) => `${theirs}, and you have ${mine}.`, only: (who: string) => `only ${who}`, words: 'What was said', verbs: 'What you can do',
+  alsoHere: 'Also here', words: 'What was said', verbs: 'What you can do',
+  stand: (whose: string | null, names: string, n: number) => (whose ? `${whose} has ${names} here.` : `${cap(names)} ${n === 1 ? 'stands' : 'stand'} with you.`), back: 'Back',
   say: 'What do you say?', first: (whom: string) => `Ask ${whom} something first`, answers: 'Back to the answers',
 };
 /** What you say to somebody who has asked you something. */
@@ -411,7 +422,7 @@ export const TITLE = {
   name: 'What Holds', goOn: 'Continue', start: 'New game', kept: 'The game saves itself in this browser.', open: 'Open a saved copy', copyIs: 'A game that somebody sent you, or one of your own that you saved as a file.', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'You have a game that is not finished. A new one ends it.', startOver: 'End it and start a new one',
   advised: 'How clever are the other rulers?', advice: ['As in your first game', 'Cleverer', 'Very clever'], begin: 'Begin', noStore: 'This browser cannot save your game. Save a copy of it yourself.', where: (place: string, day: string, name: string) => `${place}, ${day}. ${name}.`,
   elsewhere: 'This game is open in another window.', bring: 'Play it here instead',
-  rehearsal: 'An early version: you can play the first days.',
+  rehearsal: 'This is an early version. You can play the first night and the two weeks after it.',
 };
 export const BROKEN = {
   rules: 'Something broke in the game itself.', back: 'Undo the last thing', midwinter: 'Go back to midwinter', picture: 'The picture could not be drawn. The words are all here.',

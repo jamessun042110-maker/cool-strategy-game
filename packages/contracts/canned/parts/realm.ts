@@ -1,6 +1,6 @@
 /**
  * The same campaign in later years, for the canned views that need a table, a map and a past. The people come from the worked examples:
- * the twelve sacks (look-sound-words.md, section 9), the battle at Sarn Ford (war.md, section 14), the wave (land-and-rivals.md, section 8).
+ * the twelve sacks (look-sound-words.md, section 9), the battle at Sarnwall (war.md, section 14), the wave (land-and-rivals.md, section 8).
  */
 import type { Claim, Face, KnownPlace, KnownPower, Minute, PeopleId, PersonId, PlaceId, PowerId, Road, View } from '@holds/contracts';
 import { moment, pose } from './say.ts';
@@ -37,27 +37,27 @@ export const tovrel = face('p:tovrel', 'Tovrel', 'he', 2239, 34, river);
 export const names: View['names'] = {
   ...first,
   'p:you': 'Sefke', 'p:hessa': 'Hessa', 'p:mip': 'Mip', 'p:timsel': 'Timsel',
-  'p:teske': 'Teske', 'p:tibbroc': 'Tibbroc', 'p:ilvane': 'Ilvane', 'p:bannet': 'Bannet', 'p:luzeme': 'Luzeme', 'p:marroc': 'Marroc of Long Table', 'p:vennick': 'Vennick',
-  'p:hesk': 'Hesk', 'p:oslet': 'Oslet of Cold Kitchen', 'p:daro': 'Daro', 'p:kolmet': 'Kolmet', 'p:sunnet': 'Sunnet', 'p:yessa': 'Yessa', 'p:ormec': 'Ormec',
+  'p:teske': 'Teske', 'p:tibbroc': 'Tibbroc', 'p:ilvane': 'Ilvane', 'p:bannet': 'Bannet', 'p:luzeme': 'Luzeme', 'p:marroc': 'Marroc of Oxwait', 'p:vennick': 'Vennick',
+  'p:hesk': 'Hesk', 'p:oslet': 'Oslet of Brenska', 'p:daro': 'Daro', 'p:kolmet': 'Kolmet', 'p:sunnet': 'Sunnet', 'p:yessa': 'Yessa', 'p:ormec': 'Ormec',
   'p:ruvane': 'Ruvane', 'p:pell': 'Pell', 'p:sivra': 'Sivra', 'p:dorrim': 'Dorrim', 'p:anwe': 'Anwe', 'p:teml': 'Teml', 'p:tovrel': 'Tovrel',
-  'l:thin-acre': 'Thin Acre', 'l:cold-kitchen': 'Cold Kitchen', 'l:ladder-ford': 'Ladder Ford', 'l:nine-kilns': 'Nine Kilns', 'l:sallow-weir': 'Sallow Weir',
-  'l:oxwait': 'Oxwait', 'l:grey-stairs': 'Grey Stairs', 'l:red-weir': 'Red Weir', 'l:sarn-ford': 'Sarn Ford', 'l:iron-stair': 'Iron Stair', 'l:ash-landing': 'Ash Landing',
-  'l:eel-weir/granary': 'the granary', 'l:eel-weir/lower-lane': 'the lower lane', 'l:eel-weir/bridge': 'a bridge at the weir', 'l:nine-kilns/market': 'the market at Nine Kilns',
-  'w:ormec': 'Iron Stair', 'w:ruvane': 'Red Weir', 'w:own:thin-acre': 'Thin Acre', 'w:own:cold-kitchen': 'Cold Kitchen', 'w:own:ash-landing': 'Ash Landing',
+  'l:thin-acre': 'Larkacre', 'l:cold-kitchen': 'Brenska', 'l:ladder-ford': 'Pikewater', 'l:nine-kilns': 'Bellmarket', 'l:sallow-weir': 'Fenmoor',
+  'l:oxwait': 'Galder', 'l:grey-stairs': 'Jorva', 'l:red-weir': 'Varrow', 'l:sarn-ford': 'Sarnwall', 'l:iron-stair': 'Kestrand', 'l:ash-landing': 'Ashmouth',
+  'l:eel-weir/granary': 'the granary', 'l:eel-weir/lower-lane': 'the lower lane', 'l:eel-weir/bridge': 'a bridge at the weir', 'l:nine-kilns/market': 'the market at Bellmarket',
+  'w:ormec': 'Kestrand', 'w:ruvane': 'Varrow', 'w:own:thin-acre': 'Larkacre', 'w:own:cold-kitchen': 'Brenska', 'w:own:ash-landing': 'Ashmouth',
   [hills]: 'the hill people', [salt]: 'the Salt Houses',
   'j:seat-1': 'the first seat', 'j:seat-2': 'the second seat', 'j:seat-3': 'the third seat', 'j:seat-4': 'the fourth seat', 'j:seat-5': 'the fifth seat',
   'j:seat-6': 'the sixth seat', 'j:seat-7': 'the seventh seat',
 };
 
 export const powers: KnownPower[] = [
-  { id: 'w:you', name: 'Eel Weir', head: 'p:you', thread: 0, mark: 'ring' },
-  { id: 'w:long-table', name: 'Long Table', head: 'p:marroc', thread: 2, mark: 'ladder' },
-  { id: 'w:ormec', name: 'Iron Stair', head: 'p:ormec', thread: 3, mark: 'comb' },
-  { id: 'w:ruvane', name: 'Red Weir', head: 'p:ruvane', thread: 4, mark: 'hook' },
-  { id: 'w:own:nearly-there', name: 'Nearly There', head: 'p:drusk', thread: 1, mark: 'fork' },
-  { id: 'w:own:thin-acre', name: 'Thin Acre', head: 'p:vennick', thread: 5, mark: 'bar' },
-  { id: 'w:own:cold-kitchen', name: 'Cold Kitchen', head: 'p:oslet', thread: 6, mark: 'two dots' },
-  { id: 'w:own:ash-landing', name: 'Ash Landing', head: null, thread: 7, mark: 'arrowhead' },
+  { id: 'w:you', name: 'Eelford', head: 'p:you', thread: 0, mark: 'ring' },
+  { id: 'w:long-table', name: 'Oxwait', head: 'p:marroc', thread: 2, mark: 'ladder' },
+  { id: 'w:ormec', name: 'Kestrand', head: 'p:ormec', thread: 3, mark: 'comb' },
+  { id: 'w:ruvane', name: 'Varrow', head: 'p:ruvane', thread: 4, mark: 'hook' },
+  { id: 'w:own:nearly-there', name: 'Tave', head: 'p:drusk', thread: 1, mark: 'fork' },
+  { id: 'w:own:thin-acre', name: 'Larkacre', head: 'p:vennick', thread: 5, mark: 'bar' },
+  { id: 'w:own:cold-kitchen', name: 'Brenska', head: 'p:oslet', thread: 6, mark: 'two dots' },
+  { id: 'w:own:ash-landing', name: 'Ashmouth', head: null, thread: 7, mark: 'arrowhead' },
 ];
 
 export const roads: Road[] = [
@@ -79,20 +79,20 @@ export const roads: Road[] = [
 ];
 
 const spots: Record<string, [string, KnownPlace['kind'], PeopleId, number, number]> = {
-  'l:eel-weir': ['Eel Weir', 'town', river, 420, 510],
-  'l:nearly-there': ['Nearly There', 'camp', 'n:walkers', 540, 455],
-  'l:long-table': ['Long Table', 'town', river, 300, 330],
-  'l:thin-acre': ['Thin Acre', 'town', river, 510, 590],
-  'l:cold-kitchen': ['Cold Kitchen', 'town', hills, 250, 590],
-  'l:ladder-ford': ['Ladder Ford', 'town', river, 620, 610],
-  'l:ash-landing': ['Ash Landing', 'harbour', salt, 560, 800],
-  'l:sarn-ford': ['Sarn Ford', 'fort', hills, 740, 590],
-  'l:iron-stair': ['Iron Stair', 'town', hills, 990, 520],
-  'l:nine-kilns': ['Nine Kilns', 'town', river, 620, 380],
-  'l:sallow-weir': ['Sallow Weir', 'town', river, 440, 260],
-  'l:oxwait': ['Oxwait', 'town', hills, 330, 130],
-  'l:grey-stairs': ['Grey Stairs', 'town', hills, 860, 250],
-  'l:red-weir': ['Red Weir', 'town', hills, 640, 120],
+  'l:eel-weir': ['Eelford', 'town', river, 420, 510],
+  'l:nearly-there': ['Tave', 'camp', 'n:walkers', 540, 455],
+  'l:long-table': ['Oxwait', 'town', river, 300, 330],
+  'l:thin-acre': ['Larkacre', 'town', river, 510, 590],
+  'l:cold-kitchen': ['Brenska', 'town', hills, 250, 590],
+  'l:ladder-ford': ['Pikewater', 'town', river, 620, 610],
+  'l:ash-landing': ['Ashmouth', 'harbour', salt, 560, 800],
+  'l:sarn-ford': ['Sarnwall', 'fort', hills, 740, 590],
+  'l:iron-stair': ['Kestrand', 'town', hills, 990, 520],
+  'l:nine-kilns': ['Bellmarket', 'town', river, 620, 380],
+  'l:sallow-weir': ['Fenmoor', 'town', river, 440, 260],
+  'l:oxwait': ['Galder', 'town', hills, 330, 130],
+  'l:grey-stairs': ['Jorva', 'town', hills, 860, 250],
+  'l:red-weir': ['Varrow', 'town', hills, 640, 120],
 };
 
 /** One place as the leader knows it: whose it is, who says so and when. Everything else is unknown unless it is given. */
