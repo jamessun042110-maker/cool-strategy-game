@@ -52,7 +52,7 @@ export const affairs: Make<'affairs'> = () => ({
       const me = c.s.slices.court.leader, { now } = c.s.slices.time;
       if (c.s.slices.chronicle.end) return nothing(c);
       const visit = f.by ? c.mine.open[`a:${f.by.slice(2)}`] : undefined, seat = seatOf(me, c.s);
-      if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, DAY + 600);
+      if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, now - (now % DAY) + DAY + 600);
       if (f.kind === 'came' && f.by && visit && f.where === seat) return opens(c, f, f.by, now + STAYS);
       if (f.kind === 'person.died') for (const who of f.who) {
         c.mine.waiting = c.mine.waiting.filter((x) => x.who !== who);
