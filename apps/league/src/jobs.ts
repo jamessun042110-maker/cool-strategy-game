@@ -37,7 +37,7 @@ export type Told = { job: Job; ms: Int; broken: string[] } & ({ ok: true; reign?
 
 const knob = (id: string, value: Int): Content => ({ ...content, knobs: content.knobs.map((x) => (x.id === id ? { ...x, value } : x)) });
 const strange = knob('mind.relations', 0);
-export const kernelFor = (stub: readonly PartName[], people?: People) => whole(people === 'strangers' ? strange : content, people === 'mild' ? [...new Set([...stub, 'mind' as const])] : stub);
+export const kernelFor = (stub: readonly PartName[], people?: People) => whole(people === 'strangers' ? strange : content, people === 'mild' ? [...new Set([...stub, 'mind' as const])] : stub, { silent: true });
 /** The same for everybody who plays in this world. Robots know the game, so nobody gets the first night. */
 export const worldOf = (seed: Int) => world(seed, { rivals: ([0, 1, 2] as const)[seed % 3]! });
 

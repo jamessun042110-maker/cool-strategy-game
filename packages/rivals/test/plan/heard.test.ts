@@ -1,5 +1,5 @@
 /** A ruler acts on what they have seen or heard, and on what custom makes known to everybody. A reader who had not written the rules found each of these. */
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { Decision, Due, Fact, FactId, FactKind, Goal, Heard, Make, PersonId, PlaceId, PowerId, Queued } from '@holds/contracts';
 import { nothing, sentence, type C, type Half } from '../../src/half.ts';
 import { league } from '../../src/league/index.ts';
@@ -13,6 +13,8 @@ import { court } from '../league/court.ts';
 import { Reign } from '../league/family.ts';
 import { mindful, type Answers } from '../league/play.ts';
 import { DAY, HEAD, HOME, NEIGHBOUR, withRulers, World, YOU } from '../play.ts';
+
+vi.mock('../../src/plan/year.ts', () => import('./always-autumn.ts'));
 
 const WELL: PowerId = 'w:white-well', GREY: PowerId = 'w:grey-stairs', OXWAIT: PowerId = 'w:oxwait', SEAT: PlaceId = 'l:white-well';
 const well = headOf('white-well'), sarn = headOf('sarn-ford'), ox = headOf('oxwait');

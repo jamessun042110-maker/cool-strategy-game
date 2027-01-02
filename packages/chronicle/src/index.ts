@@ -5,6 +5,7 @@
 import type { EndScene, Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, Picture, Said } from '@holds/contracts';
 import { back } from './back.ts';
 import { behind } from './behind.ts';
+import { bookOf } from './book/keep.ts';
 import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
@@ -20,7 +21,7 @@ const OLD = 45 * YEAR, YOUNG = 14 * YEAR;
 const AGAIN = 8;
 
 export const make: Make<'chronicle'> = (kit: Kit) => {
-  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), { tune } = kit;
+  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), book = bookOf(kit.content), { tune } = kit;
 
   /** Whoever sews lives under the leader's roof and has no work that gives orders. */
   function people(c: C): void {
@@ -36,7 +37,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   const late = (at: Int, s: S): boolean => yearOf(at) < yearOf(s.slices.time.now);
   /** One deed becomes a picture. She makes those she likes a tenth larger and those she does not a fifth smaller, and at the edge she may leave somebody out. */
   function sew(f: Fact, d: Deed, known: Heard | null, c: C): void {
-    const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast];
+    const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast], entry = book.entryOf(f.id, c);
     const loathed = (p: PersonId): boolean => { const x = stanceOf(sewer, p, s); return !!x && x.sentence.line.endsWith('.bad') && x.injuries.some((i) => !i.repairedBy); };
     while (cast.length > 1 && loathed(cast.at(-1)!)) cast.pop();
     const twice = cast.length > 0 && mine.pictures.some((p) => p.shows === d.shows && p.cast[0] === cast[0]);
@@ -44,7 +45,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
       places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
-      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said,
+      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said, ...(entry !== null && { entry }),
     });
   }
   /** What the leader came for is sewn as soon as she takes up the needle, or at the latest when the leader is gone, with whatever has become of it by then. */
@@ -117,6 +118,10 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
         return { ...nothing(c), dues: [due('needle', now + tune('chronicle.sew.look') * DAY), due('midwinter', now + (((MIDWINTER - now) % YEAR) + YEAR) % YEAR)] };
       },
       due(d, c) {
+        if (d.what === 'unanswered') {
+          if (!c.mine.end) book.unanswered(d.data as string, c);
+          return nothing(c);
+        }
         if (c.mine.end) {
           // The other house hears of the end, too.
           if (d.what === 'end.year') theirs.midwinter(c);
@@ -129,12 +134,15 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
           return { ...nothing(c), dues: [due('needle', d.at + tune('chronicle.sew.look') * DAY)] };
         }
         needle(c, true);
+        book.forget(c);
         for (const p of c.mine.pictures) p.finished = true;
         theirs.midwinter(c);
         return { ...nothing(c), dues: [due('midwinter', d.at + YEAR)] };
       },
       hear(f, c) {
         const leader = leaderOf(c.s);
+        book.quote(c);
+        if (!c.mine.end) book.hear(f, c);
         if (f.kind === 'named' && c.mine.end && f.by === leader) return end.named(f, c);
         // The leader has died, or has handed the seat to somebody else.
         if (!c.mine.end && ((f.kind === 'person.died' && f.who.includes(leader)) || (f.kind === 'post.given' && f.by === leader && f.data.post.startsWith('j:warden@')))) { answer(c); return end.begin(c); }
@@ -148,7 +156,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       news(who, h, c) {
         heard(who, h, c, tune);
         theirs.hears(who, h, c);
-        return nothing(c);
+        const waits = c.mine.end ? null : book.news(who, h, c);
+        return waits ? { ...nothing(c), dues: [{ ...due('unanswered', waits.at), data: waits.num }] } : nothing(c);
       },
       see(who, c) {
         if (who !== leaderOf(c.s)) return {};
@@ -157,6 +166,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
         return { hem, myByNames: names.of(who, c.s), ...(c.mine.end && { scene: { ...end.scene(c.s), ...other(c.s) } }) };
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),
+      /** A page of the book of the reign. With nothing asked for, the newest. */
+      book: (ask, c) => book.page(ask, c),
     },
   };
 };
