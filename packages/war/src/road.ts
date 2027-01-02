@@ -1,7 +1,7 @@
 /** Men on the road: whoever leads them takes them along, and the other captains walk beside with their own. */
 import type { Act, Aim, Band, BandId, Fact, FactId, FactOf, Form, Json, PersonId, PlaceId } from '@holds/contracts';
 import { feeds } from './food.ts';
-import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, under, withYou } from './world.ts';
+import { act, also, bandsIn, bandsOf, base, byId, type C, charge, DAY, due, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, withYou } from './world.ts';
 
 /** What nobody lets come near without a word at the gate. */
 const HARMS: readonly Aim[] = ['take', 'raid', 'burn', 'cross', 'chase'];
@@ -86,11 +86,4 @@ export function home(bands: readonly Band[], c: C, cause: FactId[] = [], not: Pl
     }
   }
   return acts;
-}
-/** Somebody else takes over the men of a captain who is dead or held, or they go home. */
-export function heirs(who: readonly PersonId[], c: C): void {
-  for (const b of bandsOf(c, (x) => who.includes(x.captain))) {
-    const heir = present(standsAt(b) ?? b.from ?? seatOf(b.of, c.s) ?? 'l:', c.s).filter((p) => p !== leaderOf(c.s) && !who.includes(p) && isFree(p, c.s) && under(p, c.s) === b.of).sort()[0];
-    if (heir) b.captain = heir; else delete c.mine.bands[b.id];
-  }
 }

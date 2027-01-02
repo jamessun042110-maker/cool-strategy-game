@@ -1,9 +1,7 @@
 /** What War remembers of a field beyond its parts: who came, what was said in this breath, who is on the way, and what each rider said last. */
 import type { Act, BandId, FactId, Field, Int, Minute, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
-import type { Breath, Fight } from '../field/breath.ts';
+import type { Fight } from '../field/breath.ts';
 import type { Front, Side } from '../field/shape.ts';
-import type { Made } from '../world.ts';
-import type { After } from './after.ts';
 
 /** `how`: a host against a host, an assault on a place, or a raid. */
 export interface Ground { at: PlaceId; how: 'field' | 'assault' | 'raid'; cause: FactId[]; act: Act | null }
@@ -24,14 +22,6 @@ export interface Between extends Omit<Fight, 'field'>, Ground {
   heard: Part | null;
   /** How each part of the player's side stood a breath ago. */
   before: Partial<Record<Part, { nerve: Int; gone: boolean }>>;
-  /** What captains on the player's side did of their own accord where the player could not see it. They say so when it is over. */
-  untold: Made[];
-  /** The part the player stood in has broken, and there is one breath to choose. `end`: the day ended with it. */
-  caught: { part: Part; end: Breath['end'] } | null;
-  /** The part in which the player slept, and whether the men have stood once more for them today. */
-  slept: Part | null;
-  held: boolean;
-  after?: After;
 }
 /** Until the contract has the line that was asked for. */
 export type Fought = Field & { between?: Between };

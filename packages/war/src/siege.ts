@@ -1,8 +1,7 @@
 /** A place that is shut in: who holds the ring, what is still inside, who might open, and the morning on which it is over. War.md, section 13. */
 import type { Act, Band, Fact, FactId, Form, Int, Json, Minute, PersonId, Place, PlaceId, PowerId, Siege } from '@holds/contracts';
 import { friendsOf } from './call.ts';
-import { flee } from './day/end.ts';
-import { inBattle, meets } from './day/field.ts';
+import { flee, inBattle, meets } from './day/field.ts';
 import { home } from './road.ts';
 import {
   act, also, bandsOf, base, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, standsAt, strongest, under, why,

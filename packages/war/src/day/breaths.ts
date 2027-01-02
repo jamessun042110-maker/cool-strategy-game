@@ -1,9 +1,9 @@
 /** One breath of a field that stands in the world: the seven steps, with Mind for the captains, and what everybody on it learns and loses. */
-import type { BandId, FactId, Field, Int, NerveWhy, Part, PersonId } from '@holds/contracts';
+import type { BandId, Field, Int, NerveWhy, Part, PersonId } from '@holds/contracts';
 import { breath, type Asks, type Breath } from '../field/breath.ts';
 import { leader } from '../field/leader.ts';
-import { BESIDE, FACES, hasGone, inLine, isFront, PARTS, type Side, SIDES, sideOf, standardOf, wayOf } from '../field/shape.ts';
-import { act, type C, charge, DAY, here, lately, leaderOf, type Made, why } from '../world.ts';
+import { BESIDE, FACES, hasGone, inLine, isFront, PARTS, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
+import { type C, charge, here, leaderOf, type Made, why } from '../world.ts';
 import { type Between, type Fought, fightOf, type Ground, put } from './kept.ts';
 
 /** A captain is asked with this very field in the State, in the breath that is being fought. */
@@ -26,24 +26,8 @@ export function step(c: C, field: Fought, b: Between, ask: Asks): Step {
   put(b, fight);
   bleed(c, b, standing, out);
   if (side !== null) hears(c, field, b, side);
-  return { out, facts: [...telling(c, field, b, standing, out), ...owning(c, field, b, side, out)] };
+  return { out, facts: telling(c, field, b, standing, out) };
 }
-const DOES = { charge: 'take', turn: 'take', press: 'take', hold: 'hold', give: 'come-back', chase: 'chase', run: 'leave', stay: 'hold' } as const;
-/** "You said hold, and I went for their standard." Once for each thing a captain does otherwise. Where his leader does not see it he says so when the day is over. */
-function owning(c: C, field: Field, b: Between, mine: Side | null, out: Breath): Made[] {
-  const facts: Made[] = [], me = leaderOf(c.s);
-  for (const { side, part, did, because } of out.own) {
-    const p = field.parts[side][part], who = p.captain, aim = DOES[did], told = p.told;
-    if (!who || !told || (did !== 'stay' && (wayOf(aim) === wayOf(told.aim) && aim !== 'chase' || p.memo.moves.slice(0, -1).includes(did)))) continue;
-    const at = did === 'turn' || did === 'charge' ? `x:${isFront(part) ? FACES[part] : part}` as const : `x:${part}` as const, near = field.standards.filter((x) => x.part && (x.part === part || (isFront(x.part) && BESIDE[x.part].includes(part as never)))).map((x) => x.who);
-    const deed = act({ by: who, verb: did === 'stay' ? 'stand' : 'order', at: b.at, about: at, say: { ...told, aim, about: at, ifThen: null, left: [] } }), seenBy = [...new Set([who, ...near.filter((x) => sideOf(field, b.leads, x) === side)])];
-    const fact: Made = { ...here(c.s, b.at, who, [...b.cause, ...orderTo(who, c)], { act: deed, seenBy }), kind: did === 'stay' ? 'order.done' : 'order.bent', data: { aim }, because };
-    if (side === mine && !seenBy.includes(me)) b.untold.push({ ...fact, seenBy: [who, me] }); else facts.push(fact);
-  }
-  return facts;
-}
-/** The last sentence somebody was given before today. */
-function orderTo(who: PersonId, c: C): FactId[] { for (const f of lately(c.s, who, c.s.slices.time.now - 40 * DAY, 'order.given')) if (f.act?.to.includes(who)) return [f.id]; return []; }
 type Stood = [Record<Part, { bands: BandId[]; men: Int; captain: PersonId | null }>, Record<Part, { bands: BandId[]; men: Int; captain: PersonId | null }>];
 
 /** One man in a hundred for a breath of contact, two if they were outweighed, five more when a part breaks. The weights stay those of the morning. */
