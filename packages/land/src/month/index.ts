@@ -1,5 +1,5 @@
 /** The last day of a month: silver comes in, whoever is owed something is paid, and in the evening come bread, spoiling, the cut, hunger, works and fire. */
-import type { Act, Ctx, Fact, Int, Minute, Outcome, PlaceId } from '@holds/contracts';
+import type { Act, Ctx, Fact, Int, Minute, Outcome, PlaceId, Stock } from '@holds/contracts';
 import { MONTH, monthOf } from '../calendar.ts';
 import { alive, besieged, both, crisis, living, monthOn, outcome, plain, present, type Month } from './common.ts';
 import { mender } from '../../usages/tie.ts';
@@ -8,6 +8,7 @@ import { growth } from './growth.ts';
 import { goesShort, hunger, type Hungry } from './hunger.ts';
 import { fromTraders } from '../herdsdeeds.ts';
 import { drawn } from './camps.ts';
+import { townOf } from '../travel.ts';
 import { breadUntil, eat } from './siege.ts';
 import { finished, works } from './works.ts';
 
@@ -95,6 +96,15 @@ export function lookIn(c: Ctx<'land'>, at: Minute): Act[] {
 
 /** The only place where a stock is drawn, whoever made the fact. */
 export function heard(f: Fact, c: Ctx<'land'>): void {
+  if (f.kind === 'stock.brought') {
+    // What riders bring home from a field or a raid. Their own part went to them before, so this is the ruler's.
+    const { to, got } = f.data, home = c.mine.places[townOf(to)];
+    for (const [stock, n] of Object.entries(got) as [Stock, Int][]) {
+      if (c.mine.city && stock !== 'grain' && stock !== 'silver' && stock !== 'hands') drawn(c, to, stock, n, 'house');
+      else if (home) home.stock[stock] = (home.stock[stock] ?? 0) + n;
+    }
+    return;
+  }
   if (f.kind !== 'stock.drawn') return;
   const { from, to, stock, n } = f.data, source = c.mine.places[from], goal = to === null ? undefined : c.mine.places[to];
   if (c.mine.city && stock !== 'grain' && stock !== 'silver' && stock !== 'hands') {

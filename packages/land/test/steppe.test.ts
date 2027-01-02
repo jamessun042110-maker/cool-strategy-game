@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Act, Fact, FactId, Int, LandApi, PlaceId, State } from '@holds/contracts';
+import type { Act, Ctx, Fact, FactId, Int, LandApi, PlaceId, State } from '@holds/contracts';
 import { steppe } from '@holds/contracts/content';
 import { PARTS, whole } from '@holds/whole';
 import { make } from '@holds/land';
+import { heard } from '../src/month/index.ts';
 
 const DAY = 1440, MONTH = 43200;
 /** The real Land among stand-ins for everybody else, in the real country. */
@@ -56,6 +57,13 @@ describe('the real country in Land', () => {
     });
     expect([...missing]).toEqual([]);
     expect(kindsOf(s).some((f) => f.kind === 'camp.narrow')).toBe(true);
+  });
+  it('adds what riders bring home to the herd and the goods of the ruler’s house, and to nobody else’s', () => {
+    const s = begin(2), { city, places } = s.slices.land, camp = places['l:blue-lake']!, house = Object.values(city!.quarters).find((q) => q.kind === 'house' && land(q.at) === camp.id)!;
+    const others = (): string => JSON.stringify(Object.values(city!.quarters).filter((q) => q !== house)), was = { ...camp.stock }, horses = house.herd.horses, same = others();
+    heard({ kind: 'stock.brought', data: { to: 'l:blue-lake/camp', got: { horses: 30, sheep: 400, arrows: 700, silver: 12 } } } as unknown as Fact, { s, mine: s.slices.land, content: steppe } as unknown as Ctx<'land'>);
+    expect([camp.stock.horses! - was.horses!, camp.stock.sheep! - was.sheep!, camp.stock.arrows! - (was.arrows ?? 0), camp.stock.silver - was.silver, house.herd.horses - horses]).toEqual([30, 400, 700, 12, 30]);
+    expect(others()).toBe(same);
   });
   it('lets a rider go more than twice as fast as a band, and families much slower', () => {
     const s = begin(1), way = (how: 'foot' | 'rider' | 'cart') => api.travel('l:blue-lake', 'l:black-forest', how, s.slices.time.now, s)!.minutes;

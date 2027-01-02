@@ -5,6 +5,7 @@
 import type { Casting, City, Content, Ctx, Due, Int, NewFact, PersonId, Place, PlaceId, PowerId, Realm as Real, State } from '@holds/contracts';
 import { cityContent, found, type City as Laden, type CityContent } from '@holds/city';
 import { LEADER } from '../region/make.ts';
+import { mirror } from '../month/camps.ts';
 import type { Country, Realm } from '../region/realms.ts';
 import { tieNumbers } from '../ties/asking.ts';
 import { act, ago, goal, pastOf } from './past.ts';
@@ -127,7 +128,11 @@ export function steppe(c: Ctx<'land'>): Dealt {
   const roads = (content.ways ?? []).map(({ id, a, b, kind, days, over }) => ({ id, a, b, kind, days: { ...days }, ...(over ? { over } : {}) })), own = realms.find((r) => r.size === 'you')!;
   Object.assign(c.mine, { places, roads, rounds: {}, borders: [] } satisfies Partial<State['slices']['land']>);
   const k = cityContent(content, c.tune);
-  if (k) c.mine.city = camps(c, k, places, cast);
+  if (k) {
+    c.mine.city = camps(c, k, places, cast);
+    // What can be given away from the first day on: the animals of everybody's own house.
+    for (const p of Object.values(places)) mirror(c, p);
+  }
   const country: Country = { places, roads, realms, start: own.seat, near: [own.seat, own.seat, own.seat, own.seat], settled: [content.peoples[0]?.id ?? 'n:nobody', 'n:nobody'], moving: [] };
   const t: Table = { c, country, past: pastOf(), roll: (low, high, ...key) => c.dice.int(low, high, 'past', ...key.map(String)), n: tieNumbers(c), cast, third, since: {}, ways: {}, herds: true };
   const rulers = realms.filter((r) => r.size !== 'you' && !FAR_OFF.has(r.id)).map((r) => new Ruler(t, r));
