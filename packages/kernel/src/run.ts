@@ -6,13 +6,13 @@ import type {
   Act, Body, Due, Fact, FactId, Heard, LineKey, Minute, NewFact, Outcome, PersonId, PlaceId, Played, Queued, Ref, SliceName, State, Underway, View,
 } from '@holds/contracts';
 import {
-  clockOf, DAWN, DAY, dayOf, FIRST_DAY_OVER, FIELD_BREATH, isMidwinter, isNight, morning, nextWatch, WATCH, WEEK, YEAR,
+  clockOf, DAY, dayOf, FIELD_BREATH, firstDayOver, firstMorning, isMidwinter, isNight, morning, nextWatch, WATCH, WEEK, YEAR,
 } from './calendar.ts';
 import { diceOf } from './dice.ts';
 import { asSaid, find } from './forms.ts';
 import { forget } from './forget.ts';
 import { isSo } from './goals.ts';
-import { alive, base, headOf, homeOf, inBattle, inField, isOver, leaderOf, mayWhenTaken, meetingOf, openDemands, thereIn } from './look.ts';
+import { alive, base, headOf, homeOf, inBattle, inField, isOver, leaderOf, mayWhenTaken, meetingOf, openDemands, openedAt, thereIn } from './look.ts';
 import { copy, same } from './plain.ts';
 import { arrival, askedBy, needsWalk, onArrival, paceOf, price, work, type Price } from './prices.ts';
 import type { Rules } from './rules.ts';
@@ -157,7 +157,7 @@ export function machine(r: Rules, s: State) {
       if (costs.minutes === 0) {
         frees[who] = (frees[who] ?? 0) + 1;
         if (frees[who] > 3) { own(t.now + 1, 'act.begin', a); return true; }
-      } else if (costs.minutes >= WATCH && isNight(t.now) && t.now >= DAWN && !alongside && typeof body.at === 'string' && !DAY_AND_NIGHT.includes(a.say?.aim ?? '')) {
+      } else if (costs.minutes >= WATCH && isNight(t.now) && t.now >= firstMorning(openedAt(s)) && !alongside && typeof body.at === 'string' && !DAY_AND_NIGHT.includes(a.say?.aim ?? '')) {
         own(morning(t.now), 'act.morning', a);
         return true;
       }
@@ -558,7 +558,7 @@ export function gearNow(s: State, dates = datesOf(s)): State['slices']['time']['
   if (s.slices.affairs.meeting || war.field?.standards.some((x) => x.who === me)) return 'breath';
   const here = typeof body?.at === 'string' ? base(body.at) : null;
   // Somebody who came to your door slows the clock, if you are there to hear of it.
-  if (now < FIRST_DAY_OVER || (here === homeOf(me, s) && s.slices.affairs.waiting.some((x) => x.since > now - WATCH))) return 'watch';
+  if (now < firstDayOver(openedAt(s)) || (here === homeOf(me, s) && s.slices.affairs.waiting.some((x) => x.since > now - WATCH))) return 'watch';
   if (body && typeof body.at !== 'string' && (body.doing?.act.say?.means.bands.length ?? 0) > 0) return 'watch';
   if (dates.filter((x) => x >= now && x <= now + 3 * DAY).length > 1) return 'watch';
   if (war.sieges.some((x) => x.at === here)) return 'watch';

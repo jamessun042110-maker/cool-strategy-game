@@ -8,7 +8,11 @@ export const rivals: Make<'rivals'> = () => ({
     owns: 'rivals',
     begin(_setup, c, cast) {
       for (const x of cast) if (x.as === 'head' && x.of) {
-        const power: Power = { id: x.of, name: c.s.slices.land.places[x.at]?.name ?? x.of, head: x.id, seat: x.at, council: [], heir: null, under: x.under ?? null, custom: 'custom.none' };
+        const real = c.content.realms?.find((w) => w.id === x.of);
+        const power: Power = {
+          id: x.of, name: real?.name ?? c.s.slices.land.places[x.at]?.name ?? x.of, head: x.id, seat: x.at, council: [], heir: real?.heir ?? null, under: real?.under ?? x.under ?? null, custom: 'custom.none',
+          ...(real ? { peoples: [...real.peoples], title: { is: real.title, rests: null } } : {}),
+        };
         c.mine.powers[x.of] = power;
         c.mine.beliefs[x.of] = [];
         c.mine.plans[x.of] = [];
@@ -43,7 +47,11 @@ export const rivals: Make<'rivals'> = () => ({
     },
     see(_who, c) {
       const mine = powerOf(c.s.slices.court.leader, c.s)?.id, all = Object.values(c.mine.powers).sort((a, b) => Number(b.id === mine) - Number(a.id === mine) || byId(a, b));
-      return { powers: all.map((w, i) => ({ id: w.id, name: w.name, head: w.head, thread: i % 6, mark: `mark.${i}` })) };
+      return { powers: all.map((w, i) => ({
+        id: w.id, name: w.name, head: w.head, thread: i % 6, mark: `mark.${i}`,
+        ...(w.title ? { title: w.title.is, peoples: w.peoples ?? [], under: w.under ? { value: w.under, saidBy: null, asOf: c.s.slices.time.now, how: 'told' as const } : null } : {}),
+        ...(w.title && mine && c.ask.war.atWar?.(mine, w.id, c.s) ? { war: true } : {}),
+      })) };
     },
   },
 });
