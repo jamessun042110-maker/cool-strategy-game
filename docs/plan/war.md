@@ -192,8 +192,8 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   gave two breaths running: off, and it "went" this breath, whole
   chase: away
 7 END
-  standing = parts in line or away, and an unspent reserve counts as one if it has 15 men or more
-      of every 100 you brought
+  standing = parts in line or away, and an unspent reserve counts as one
+      (none of them with fewer than 15 of every 100 men its side has)
   least = 0 in a field of one front, otherwise 1
   standing <= least and no reserve on its way: beaten.  both sides: nobody holds the field
   after breath 10: the side with more standing holds the field, equal: nobody
@@ -201,6 +201,8 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   one front that has met, instead of the last two: the side whose front has the higher
       nerve holds the field (gone: 0), equal: nobody
 ```
+
+**A part needs men.** With fewer than 15 of every 100 men its side has, a part does not count as standing, gives nobody heart by joining, and frightens nobody from the side or by charging. Otherwise one man kept back, or one man sent round the side, would win the day.
 
 Divisions round down, and there are no dice. Every loss of nerve is a fact with its cause, and when you ask why a part went, somebody tells you one of them.
 

@@ -312,7 +312,7 @@ All but the first line come from `season()`, once at the end of each season, for
 | Load | `state` | What shows |
 |---|---|---|
 | 0 to 3 | `steady` | |
-| 4 to 6 | `flaring` | The mask drops and own ground breaks out. For 30 days skill counts one higher, in what work takes (Keel, `prices.ts`) and in command (War). Mind hands both the skill as it counts today. The first letter shows how: D picks a quarrel, C starts something elsewhere, N stops talking, H is not where they should be. Others see it at 4 in D and C, at 5 up close in H, and only at 8 in N |
+| 4 to 6 | `flaring` | The mask drops and own ground breaks out. For 30 days skill counts one higher, in what work takes (Keel, `prices.ts`). Mind hands out the skill as it counts today. The first letter shows how: D picks a quarrel, C starts something elsewhere, N stops talking, H is not where they should be. Others see it at 4 in D and C, at 5 up close in H, and only at 8 in N |
 | 7 to 9 | `bare` | That manner is seen a last time, stronger than ever. Then the letters are gone and the type acts alone |
 | 10 | `broken` | The type stops at its brake (`broke-down`): one sharp push at whoever is nearest, then gone from the room, then no answer to anything. What touched the brake last is what others say it was about. The post stands empty and load falls to 7 |
 
