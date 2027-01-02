@@ -83,7 +83,8 @@ function slotOf(words: Words, slot: string, f: Fact, as: Fact['data'], s: S): st
     // Whoever you had sent, when something is done in your name.
     case 'envoy': return caused(f, s, 'order.given')?.act?.to[0] ?? null;
     case 'other': return f.who.find((p) => p !== f.by && p !== f.who[0]) ?? f.who[1] ?? null;
-    case 'place': return f.where ? base(f.where) : null;
+    // Who carries grain to another village sets out with it at home.
+    case 'place': return (f.kind.startsWith('order.') ? place(a?.about) : null) ?? place(f.where);
     case 'asksFor': return goalSign(words, 'want', d['asksFor'], { by: f.by!, to: [leaderOf(s)] }, s);
     case 'men': return num(Array.isArray(men) ? men[0] : men);
     case 'foes': return num(Array.isArray(men) ? men[1] : null);

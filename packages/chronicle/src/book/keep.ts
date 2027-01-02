@@ -50,13 +50,14 @@ export function bookOf(lines: readonly VoiceLine[]) {
   /** What the leader had been told of it before: of the same people and places, the nearest first. */
   function knew(f: Fact, e: Entry, c: C): Came[] {
     const { s } = c, you = leaderOf(s), home = f.where, a = e.act, refs = new Set<string>([...(a.to ?? []), a.about ?? '', a.say?.about ?? '', ...[...(a.give ?? []), ...(a.want ?? []), ...(a.claims ? [a.claims] : [])].flatMap((g) => [g.who, g.what ?? ''])].map((r) => r.split('/')[0]!).filter((r) => /^[pl]:/.test(r) && r !== you && r !== home));
-    const got: [Int, Came][] = [];
+    const got: [Int, Came][] = [], before = kept(c).book.slice(-KNEW * 3).flatMap((x) => x.knew);
     for (const h of [...(s.slices.court.heard[you] ?? [])].reverse()) {
       const x = s.facts[h.fact];
       if (h.at < f.at - LATELY || got.length >= 12) break;
       if (!x || x.by === you || x.act?.by === you || bare(x.id) === e.of || HOLLOW.includes(x.kind) || x.id === (f.act?.about as string)) continue;
       const near = [x.by, ...x.who, x.where && base(x.where), x.act?.about].filter((r) => r && refs.has(r)).length, n = near > 0 ? noteOf(words, x, h.as, s, true) : null;
-      if (n && !got.some(([, y]) => y.key === n.key && y.who === n.who)) got.push([near, { ...n, heard: h.at, ...(h.from && { from: h.from }) }]);
+      // What stood in one of the last entries need not stand in this one too.
+      if (n && !got.some(([, y]) => y.key === n.key && y.who === n.who) && !before.some((y) => y.key === n.key && y.who === n.who && y.at === n.at)) got.push([near, { ...n, heard: h.at, ...(h.from && { from: h.from }) }]);
     }
     return got.sort(([m, x], [n, y]) => n - m || y.at - x.at).slice(0, KNEW).map(([, x]) => x).sort((x, y) => x.at - y.at);
   }
