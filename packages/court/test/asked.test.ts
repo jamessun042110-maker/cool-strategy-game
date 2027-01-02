@@ -25,6 +25,16 @@ describe('what somebody asks of the leader', () => {
     expect(r.view.asked!.some((x) => x.fact === q.fact)).toBe(false);
     expect(facts.some((x) => x.kind === 'vow.made' && x.by === YOU && x.cause.includes(q.fact))).toBe(how === 'yes');
   });
+  it('has a name for a thing of which the leader hears only now, because it shall stay between the two of them', () => {
+    const r = new Reign(stubbed(), 2);
+    r.until(12 * DAY + 9 * 60);
+    const thing = r.facts.find((f) => f.at >= 0 && f.seenBy.length > 0 && !r.knows(YOU, f.id) && r.view.names[f.id] === undefined)!, secret: Goal = { that: 'learns', who: 'p:doorkeeper', what: thing.id, not: true };
+    r.do('see', { to: [PRIEST], venue: 'table' });
+    r.due('war', 'test.does', null, r.now + 1, { at: SEAT, before: [], about: null, say: null, give: [], until: null, ...ask, want: [secret] } as Act);
+    for (let i = 0; i < 5 && r.view.asked!.length === 0; i++) r.do('ask', { to: [PRIEST], about: SEAT });
+    expect(r.view.asked!.find((x) => x.by === PRIEST)!.want).toEqual([secret]);
+    expect(r.view.names[thing.id]!.length).toBeGreaterThan(3);
+  });
   it('is open for three days', () => {
     const r = asked(), { fact } = r.view.asked!.find((x) => x.by === PRIEST)!;
     r.until(r.now + 2 * DAY);
