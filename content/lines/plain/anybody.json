@@ -196,10 +196,19 @@
   {"key":"sentence.good","text":"We could have done worse.","when":{},"slots":[]},
   {"key":"sentence.good","text":"We've had worse than {you}.","when":{},"slots":["you"]},
   {"key":"tell.any","text":"{deed}.","when":{},"slots":["deed"]},
-  {"key":"tell.any","text":"I've heard that {deed}.","when":{},"slots":["deed"]},
-  {"key":"tell.any","text":"They say that {deed}.","when":{},"slots":["deed"]},
+  {"key":"tell.any","text":"I've heard that {deed}.","when":{"did":"told"},"slots":["deed"]},
+  {"key":"tell.any","text":"They say that {deed}.","when":{"did":"told"},"slots":["deed"]},
   {"key":"tell.any","text":"You'll want to know this. {deed}.","when":{},"slots":["deed"]},
   {"key":"tell.any","text":"It's about {thing}. {deed}.","when":{},"slots":["thing","deed"]},
   {"key":"tell.any","text":"{deed}. That's all I know.","when":{},"slots":["deed"]},
-  {"key":"tell.any","text":"{deed}. I came straight here.","when":{},"slots":["deed"]}
+  {"key":"tell.any","text":"{deed}. I came straight here.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"{deed}.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"{deed}, that's all.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"{deed}, if you want to know.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"Nothing much. {deed}.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"{deed}. No more than that.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"So that you know, {deed}.","when":{},"slots":["deed"]},
+  {"key":"tell.small","text":"{deed}, as far as I know.","when":{"did":"told"},"slots":["deed"]},
+  {"key":"tell.small","text":"They say that {deed}.","when":{"did":"told"},"slots":["deed"]},
+  {"key":"tell.small","text":"I've heard that {deed}.","when":{"did":"told"},"slots":["deed"]}
 ]
