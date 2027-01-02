@@ -2,7 +2,7 @@
  * Chronicle: the story the game leaves behind. An old woman of the leader's house sews the deeds people talk about along the hem of the map, and a child
  * sews what the kitchen says beside them. deeds.ts knows which deed gets which picture, talk.ts how much it is talked about, caption.ts finds the words.
  */
-import type { Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, Picture, Said } from '@holds/contracts';
+import type { EndScene, Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, Picture, Said } from '@holds/contracts';
 import { back } from './back.ts';
 import { behind } from './behind.ts';
 import { byNames } from './bynames.ts';
@@ -102,7 +102,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   }
 
   /** Beside the back of the leader's own cloth hangs the other one. */
-  function other(s: S): { theirs?: { of: PersonId; hem: Picture[] } } {
+  function other(s: S): Pick<EndScene, 'theirs'> {
     const t = theirsOf(s);
     return t && s.slices.chronicle.end?.stage === 'the-back' ? { theirs: { of: t.of, hem: t.pictures.map((p) => picture(p, s)) } } : {};
   }
