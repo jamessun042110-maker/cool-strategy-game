@@ -41,6 +41,7 @@ export function falls(from: PersonId, to: PersonId, s: S, why: 'habit' | 'load' 
 const sign = (line: string, from: PersonId, to: PersonId, s: S): NewFact<'sign'> =>
   ({ kind: 'sign', at: s.slices.time.now, where: whereIs(from, s), by: null, who: [from, to], act: null, data: { line }, charges: [], cause: behind(from, to, s), seenBy: near(from, s) ? [leaderOf(s)] : [] });
 
+const CUT = 60;
 /** Whoever is above somebody: you, or the head of the power they serve. */
 function above(who: PersonId, s: S): PersonId | null {
   const you = leaderOf(s), of = powerOf(who, s), head = serves(who, you, s) || reports(who, you, s) ? you : of && s.slices.rivals.powers[of]?.head;
@@ -51,9 +52,11 @@ function against(who: PersonId, other: PersonId, lord: PersonId, s: S): Fact | n
   const heard = s.slices.court.heard[who] ?? [], ears = s.slices.court.heard[lord] ?? [], told = new Set<FactId | Ref>();
   for (let i = ears.length - 1; i >= 0 && s.slices.time.now - ears[i]!.at < YEAR; i--) told.add(ears[i]!.fact);
   for (const f of between(who, lord, s)) { if (s.slices.time.now - f.at > YEAR) break; if (f.by === who && f.act?.verb === 'tell' && f.act.about) told.add(f.act.about); }
+  // Somebody's list is cut to the newest sixty now and then. Nobody can say of what is older that it was not heard.
+  const from = ears.length >= CUT ? ears[0]!.at : s.slices.time.now - YEAR;
   let worst: Fact | null = null, size = 0;
   for (let i = heard.length - 1; i >= 0 && s.slices.time.now - heard[i]!.at < YEAR; i--) {
-    const f = s.facts[heard[i]!.fact], n = f && f.by === other && f.kind !== 'quarrel' && !told.has(f.id) && !f.seenBy.includes(lord) ? Math.max(f.kind === 'order.bent' ? 1 : 0, ...f.charges.filter((c) => c.harm).map((c) => c.size)) : 0;
+    const f = s.facts[heard[i]!.fact], n = f && f.at >= from && f.by === other && f.kind !== 'quarrel' && !told.has(f.id) && !f.seenBy.includes(lord) ? Math.max(f.kind === 'order.bent' ? 1 : 0, ...f.charges.filter((c) => c.harm).map((c) => c.size)) : 0;
     if (n > size) { worst = f!; size = n; }
   }
   return worst;
@@ -117,8 +120,9 @@ function parting(k: Kit, who: PersonId, x: PersonId, s: S): Act | null {
   const pair = pairOf(who, x, s), is = relation(who, x, s), mine = contact(k, who, x, s), theirs = contact(k, x, who, s), you = leaderOf(s);
   const months = monthsOf(who, x, s), able = whereIs(who, s) !== null && !s.slices.war.taken[who] && innerOf(who, s).load < 10;
   if (!pair || (is !== 'reviser' && is !== 'revised') || pair.parts >= 9 || months < pair.flipsAt || months >= pair.flipsAt + 12 || !able || !serves(who, you, s) || mine > theirs || (mine === theirs && who > x)) return null;
-  const turned = pair.since + pair.flipsAt * MONTH, post = postsOf(who, s)[0], asks = (a: PersonId, b: PersonId): boolean => last(a, you, (f) => f.act?.verb === 'ask' && f.act.by === a && f.act.about === b, s, 2 * YEAR) !== null;
-  if (turned < 0 || asks(who, x) || asks(x, who)) return null;
+  const turned = pair.since + pair.flipsAt * MONTH, post = postsOf(who, s)[0], asks = (a: PersonId, b: PersonId | null, since: Int): boolean => last(a, you, (f) => f.act?.verb === 'ask' && f.act.by === a && !!f.act.about?.startsWith('p:') && f.act.want.length > 0 && (f.act.about === b || (!b && f.act.want[0]!.that === 'loses')), s, since) !== null;
+  // Whoever has asked this year because of one of them does not ask again because of another.
+  if (turned < 0 || asks(who, x, 2 * YEAR) || asks(x, who, 2 * YEAR) || asks(who, null, YEAR)) return null;
   const what: Ref = post ? post.id : 't:freedom', want: Goal = post ? { that: 'loses', who, what } : { that: 'gets', who, what };
   return act(who, 'ask', you, s, { venue: near(who, s) ? 'table' : 'letter', about: x, want: [want] });
 }

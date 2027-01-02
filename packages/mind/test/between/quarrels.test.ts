@@ -138,6 +138,27 @@ describe('two in revision', () => {
     for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.war.taken[x] = { by: YOU, since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts)).toEqual([]); }
     for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.mind.inner[x] = { load: 10, state: 'broken', since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask'))).toEqual([]); }
   });
+  it('and whoever is let go because they asked is not wronged by it', () => {
+    for (const w of at(8)) {
+      w.pass(20);
+      const all = [ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask')), a = all[0]!, post = a.want[0]!.what as `j:${string}`;
+      const sack = (): boolean => w.does('dismiss', [a.by], { about: post }).charges.some((c) => c.harm);
+      expect(sack()).toBe(true);
+      w.does('ask', [YOU], a, 'asked');
+      expect(sack()).toBe(false);
+      expect(w.does('dismiss', [a.by], { about: 'j:judge@l:ferry' }).charges.some((c) => c.harm)).toBe(true);
+      w.now += 91 * DAY;
+      expect(sack()).toBe(true);
+    }
+  });
+  it('and not because of somebody else in the same year', () => {
+    for (const w of at(8)) {
+      w.pass(20);
+      const all = [ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask')), a = all[0]!;
+      w.does('ask', [YOU], { ...a, about: CY }, 'asked');
+      expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((b) => b.verb === 'ask'))).toEqual([]);
+    }
+  });
   it('and not if the other one has asked', () => {
     for (const w of at(8)) {
       w.pass(20);
@@ -213,6 +234,16 @@ describe('what three readers found', () => {
     other.s.slices.court.heard[YOU] = [{ fact: g.id, as: g.data, from: CY, at: other.now, how: 'told' }, ...Array.from({ length: 300 }, () => ({ fact: 'f:other' as const, as: null, from: null, at: other.now, how: 'saw' as const }))];
     other.pass(57);
     expect(tells(other)).toEqual([]);
+  });
+  it('and not if it is older than what your memory reaches back to', () => {
+    const w = two('terms');
+    w.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
+    w.now += DAY;
+    w.dues[0]!.at += DAY;
+    w.s.slices.court.heard[YOU] = Array.from({ length: 60 }, () => ({ fact: 'f:other' as const, as: null, from: null, at: w.now, how: 'saw' as const }));
+    w.pass(57);
+    expect(falls(w)).toHaveLength(1);
+    expect(tells(w)).toEqual([]);
   });
   it('whoever serves somebody else tells them, and not you', () => {
     const w = two('terms'), KING: PersonId = 'p:king';

@@ -87,6 +87,31 @@ describe('what readers found', () => {
     }
     expect(n).toBeGreaterThan(20);
   });
+  it('whoever was away on the job says it when they are back, and once', () => {
+    let n = 0;
+    for (const [a, b] of pairs('reviser')) {
+      const w = new Living();
+      w.now = 400 * DAY;
+      w.place('l:ferry', { holder: YOU });
+      w.place('l:hill', {});
+      w.body(YOU);
+      for (const [who, type] of [[ANN, a], [BO, b]] as const) { w.person(who, `${type}-DCNH`); w.body(who, 'l:hill'); }
+      w.s.slices.mind.pairs[`${ANN}|${BO}`] = { since: w.now - MONTH, hardship: null, flipsAt: 40, parts: 9 };
+      const caught = () => w.made.filter((x) => x.kind === 'sign' && x.data.line.startsWith('sign.caught.')), back = () => { w.s.slices.time.bodies[BO]!.at = 'l:ferry'; w.tell(w.fact('came', { from: 'l:hill' }, { by: BO, where: 'l:ferry', seenBy: [BO] })); };
+      back();
+      w.s.slices.time.bodies[BO]!.at = 'l:hill';
+      w.news(YOU, done(w), ANN, 'told');
+      expect(caught()).toEqual([]);
+      w.now += 3 * DAY;
+      back();
+      if (caught().length === 0) continue;
+      n++;
+      expect(caught()[0]).toMatchObject({ by: BO, who: [ANN], where: 'l:ferry' });
+      back();
+      expect(caught()).toHaveLength(1);
+    }
+    expect(n).toBeGreaterThan(1);
+  });
   it('nobody finds the same fault twice when you hear of a thing again', () => {
     const [a, b] = pairs('customer')[0]!, w = new Living(), CY: PersonId = 'p:cy';
     w.now = 400 * DAY;

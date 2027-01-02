@@ -41,8 +41,19 @@ const said = (by: PersonId, who: PersonId, what: string, since: number, s: S): b
   for (const f of between(by, who, s)) { if (f.at < since) return false; if (f.kind === 'sign' && f.by === by && f.data.line.startsWith(what)) return true; }
   return false;
 };
-/** The leader has just heard of something. Whoever has something to add about the other says it, if they stand there, and not every time. */
+/** The leader has just heard of something. Whoever has something to add about the other says it, if they stand there, and not every time. `came`: whoever was away with them is back, and says it now. */
 export function aloud(f: Fact, s: S): Sign | null {
+  if (f.kind !== 'came' || !f.by) return adds(f, s);
+  const heard = s.slices.court.heard[leaderOf(s)] ?? [];
+  for (let i = heard.length - 1; i >= 0; i--) {
+    const g = s.facts[heard[i]!.fact];
+    if (g?.kind !== 'order.done' || !g.act?.say?.means.people.includes(f.by)) continue;
+    const late = adds(g, s);
+    return late?.by === f.by ? late : null;
+  }
+  return null;
+}
+function adds(f: Fact, s: S): Sign | null {
   const now = s.slices.time.now, slip = caught(f, s), fault = slip ? null : begun(f, s), x = slip ?? fault, c = x && codeOf(x.by, s), what = slip ? 'sign.caught.' : 'sign.fault.';
   if (!x || !c || !here(x.by, s) || s.slices.court.people[x.who]?.dead !== null || said(x.by, x.who, what, now - (slip ? QUARTER : MONTH), s) || now - f.at > 60 * DAY) return null;
   const fn: Fn = fnAt(c.type, 1);

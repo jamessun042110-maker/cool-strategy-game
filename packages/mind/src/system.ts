@@ -371,7 +371,8 @@ export function system(k: Kit): System<'mind'> {
       take(k, who, h, c, out);
       // What my customer begins before my eyes I take up the same day.
       if (h.at === c.s.slices.time.now && carries(who, f, c.s)) { const did = own(k, who, c.s); if (did) out.acts.push(did.does); }
-      const rest = finishes(who, f, c.s);
+      const late = f.kind === 'came' && f.by === who ? aloud(f, c.s) : null, rest = finishes(who, f, c.s);
+      if (late) out.facts.push(late);
       if (rest) out.acts.push(rest);
       return out;
     },
