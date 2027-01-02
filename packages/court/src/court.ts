@@ -11,13 +11,14 @@ import { belied, dateIn, diedWith, dueNow, endedBy, ends, touched } from './say/
 import { blankPost, doorIs, emptied, gives, handsOver, payday, pays, under } from './say/posts.ts';
 import { carriedOut } from './say/judge.ts';
 import { brings, comesBack, fetches, governs, learns, over, sendsWord, speaksFor, strays } from './say/errands.ts';
-import { asked, families, household, officers, surety } from './deal/people.ts';
+import { asked, cast as casts, families, household, officers, surety } from './deal/people.ts';
 import { posts } from './deal/posts.ts';
 import { begins, comers, step } from './deal/candidates.ts';
 import { asksInMarriage, childBorn, comesHome, dies, fallsIll, fosters, takesTheSeat, turns, weds, yearBegins } from './life/house.ts';
 import { related } from './life/person.ts';
 import { face } from './show/face.ts';
 import { type Named, see } from './show/see.ts';
+import { questions } from './show/asked.ts';
 import { forms } from './show/forms.ts';
 
 /** The doorkeeper brings these to the leader, with the news they are about. */
@@ -52,6 +53,7 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
       judge: speaks, name: speaks,
     },
     letter: (a, c) => letter(a, c, n),
+    cast: casts,
     aim: {
       'find-out': (a, c) => learns(a, c, n), count: (a, c) => learns(a, c, n), bring: brings, settle: speaksFor, 'win-over': speaksFor, marry: speaksFor, promise: speaksFor, govern: governs,
       'send-word': (a, c) => sendsWord(a, c, n),
@@ -121,8 +123,9 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
       const out = add(endedBy(who, h, c, n.keepHeard), belied(who, f, c));
       return f.kind === 'person.died' ? add(out, diedWith(who, f.who, f, c)) : out;
     },
-    see: (who, c) => see(who, c, n, named),
-    can: (who, c) => forms(who, c, n),
+    see: (who, c) => ({ ...see(who, c, n, named), ...(who === c.mine.leader ? { asked: questions(c, n) } : {}) }),
+    // Yes and no to what somebody has asked come last, so that whatever else fits is found first.
+    can: (who, c) => [...forms(who, c, n), ...(who === c.mine.leader ? questions(c, n).flatMap((q) => [q.yes, q.no]) : [])],
   };
   return { api, system };
 }

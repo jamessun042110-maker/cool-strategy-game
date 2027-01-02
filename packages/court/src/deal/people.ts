@@ -1,6 +1,6 @@
 /** Who lives where when the game begins: everybody somebody has asked for, their families, and the house the leader comes into. */
 import type { Casting, Int, Kin, Person, PersonId, PlaceId, PostId, PowerId, Setting, Skill } from '@holds/contracts';
-import { byId, type C, DAY, YEAR } from '../look.ts';
+import { byId, type C, DAY, nothing, now, type Out, YEAR } from '../look.ts';
 import { makes, related, settingOf } from '../life/person.ts';
 
 /** The ages somebody is dealt from, by what they were asked for. */
@@ -21,8 +21,14 @@ export function fitting(as: Kin, other: Int, c: C, id: string): Int {
     default: return roll(Math.max(4, other - 34), Math.max(5, other - 20));
   }
 }
+/** Somebody is needed in the middle of a reign, for example a voice for a place where nobody of that house is left. */
+export function cast(list: Casting[], c: C): Out {
+  asked(c, list);
+  return nothing(c);
+}
 /** Everybody Land, Rivals and War need. Whoever has a grown child in the cast is old enough for one. */
 export function asked(c: C, cast: Casting[]): void {
+  const years = (p: Person): Int => Math.floor((now(c.s) - p.born) / YEAR);
   const parents = new Set(cast.filter((x) => x.kinOf?.as === 'child').map((x) => x.kinOf!.who)), left = cast.filter((x) => !c.mine.people[x.id]);
   // Whoever is somebody's kin comes after them.
   for (let round = 0; left.length > 0 && round < 5; round++) for (const x of [...left]) {
@@ -30,8 +36,8 @@ export function asked(c: C, cast: Casting[]): void {
     if (x.kinOf && !of && round < 4) continue;
     left.splice(left.indexOf(x), 1);
     const [low, high] = AGES[x.as], grown = x.as === 'household' || x.as === 'heir' ? 0 : 18;
-    const years = x.kinOf && of ? Math.max(grown, fitting(x.kinOf.as, age(of), c, x.id)) : c.dice.int(parents.has(x.id) ? Math.max(low, 42) : low, high, 'age', x.id);
-    makes({ id: x.id, at: x.at, people: x.people, age: years, setting: settingOf(x.at, x.as, c), ...(WORK[x.as] ? { work: WORK[x.as]! } : {}) }, c);
+    const old = x.kinOf && of ? Math.max(grown, fitting(x.kinOf.as, years(of), c, x.id)) : c.dice.int(parents.has(x.id) ? Math.max(low, 42) : low, high, 'age', x.id);
+    makes({ id: x.id, at: x.at, people: x.people, age: old, setting: settingOf(x.at, x.as, c), ...(WORK[x.as] ? { work: WORK[x.as]! } : {}) }, c);
     if (x.kinOf && of) related(x.kinOf.who, x.id, x.kinOf.as, c);
   }
 }
