@@ -36,7 +36,7 @@ export interface PictureHow {
 /** Where everything lies, in px. From 300 px on a picture counts as opened and has its words. */
 interface Plan { w: number; h: number; unit: number; scrap: [number, number, number, number]; scene: { x: number; y: number; size: number }; yarn: number; margin: { x: number; y: number; size: number }; words: Point | null }
 const small: Plan = { w: 104, h: 114, unit: 104, scrap: [4, 4, 100, 92], scene: { x: 52, y: 47, size: 84 }, yarn: 0.45, margin: { x: 84, y: 101, size: 21 }, words: null };
-const large: Plan = { w: 420, h: 470, unit: 420, scrap: [14, 12, 406, 350], scene: { x: 210, y: 178, size: 322 }, yarn: 0.95, margin: { x: 372, y: 428, size: 62 }, words: [22, 392] };
+const large: Plan = { w: 420, h: 503, unit: 420, scrap: [14, 12, 406, 350], scene: { x: 210, y: 178, size: 322 }, yarn: 0.95, margin: { x: 372, y: 428, size: 62 }, words: [22, 392] };
 const planOf = (px: number): Plan => (px < 300 ? small : large);
 export const pictureSize = (px: number): { w: number; h: number } => { const p = planOf(px); return { w: px, h: Math.round((px * p.h) / p.unit) }; };
 
@@ -47,7 +47,11 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   g.scale(px / plan.unit, px / plan.unit);
   if (how.ground !== undefined) lie(g, weave(g, dyeOf(how.ground), k), dyeOf(how.ground), { left: 0, top: 0, right: plan.w, bottom: plan.h }, k);
   const all = scene(p, plan, how.dress);
-  const words = plan.words ? caption(p.caption.text, plan.words, plan.scrap[2] - plan.words[0], 'bone') : [], child = p.margin ? childish(p.margin, beside(plan, words), key) : [];
+  const room = plan.words ? plan.scrap[2] - plan.words[0] : 0, say = (wide: number): Stitch[] => (plan.words ? caption(p.caption.text, plan.words, wide, 'bone') : []);
+  let words = say(room), place = p.margin ? beside(plan, words) : null;
+  // Where four full lines leave no room for what the child has sewn, the words move together a little.
+  if (p.margin && !place) { words = say(room - 46); place = { ...plan.margin, x: plan.scrap[2] - 20, size: 38, yarn: plan.yarn * 0.75 }; }
+  const child = p.margin && place ? childish(p.margin, place, key) : [];
   if (how.back) {
     const thread = plan.yarn / (plan.words ? 0.95 : 0.9), from = (front: readonly Stitch[], what: string, care: number): void => drawBehind(g, behind(front, plan.w, thread, `${key} ${what}`, care));
     from(held(key, plan, all, p.loose === true).tacks, 'edge', 1); from(all, 'scene', 0.3); from(words, 'words', 0.72); from(child, 'child', 0);
@@ -218,10 +222,10 @@ function row(n: number): Motif {
 }
 
 /** Where the child found room: at the right, and clear of the words. */
-function beside({ margin, yarn, scrap }: Plan, words: readonly Stitch[]): Plan['margin'] & { yarn: number } {
+function beside({ margin, yarn, scrap }: Plan, words: readonly Stitch[]): (Plan['margin'] & { yarn: number }) | null {
   const right = scrap[2], free = (x: number, y: number, r: number) => words.every((s) => Math.max(s.x1, s.x2) < x - r - 4 || s.y1 < y - r || s.y1 > y + r);
-  for (const size of [margin.size, 50, 40, 32]) for (const y of [margin.y, 440, 430, 420, 410, 392]) if (free(right - size / 2, y, size / 2)) return { x: right - size / 2, y, size, yarn: (yarn * 1.15 * size) / margin.size };
-  return { ...margin, x: right - 16, size: 28, yarn: yarn * 0.6 };
+  for (const size of [margin.size, 50, 40, 32]) for (const y of words.length > 0 ? [margin.y, 440, 430, 420, 410, 392, 450, 460, 470] : [margin.y]) if (free(right - size / 2, y, size / 2)) return { x: right - size / 2, y, size, yarn: (yarn * 1.15 * size) / margin.size };
+  return null;
 }
 /** What the child has sewn beside it, with thread that is too thick and a hand that is not yet steady. */
 function childish(what: string, at: Plan['margin'] & { yarn: number }, key: string): Stitch[] {
@@ -235,8 +239,8 @@ function childish(what: string, at: Plan['margin'] & { yarn: number }, key: stri
 
 // ------------------------------------------------------------------ words
 
-/** At most three lines of 18 letters. A word is never cut, but a line may end on the hyphen that a word has. */
-export function lines(text: string, most = 18, many = 3): string[] {
+/** At most four lines. They begin 18 letters wide and grow only as far as they must, so that the letters stay large: 90 letters fit into lines of 24 or so. A word is never cut, but a line may end on the hyphen that a word has. */
+export function lines(text: string, most = 18, many = 4): string[] {
   const parts = text.trim().toUpperCase().split(/\s+/).flatMap((w) => w.split(/(?<=[A-Z0-9]-)(?=[A-Z0-9])/).map((p, i) => ({ text: p, joined: i > 0 })));
   for (let wide = most; ; wide++) {
     const done: string[] = [''];
