@@ -71,6 +71,7 @@ Regions never move. One with nothing in it yet is bare oak without a frame.
 | `person` | any face or name | where they were last known to be, what they said, what others said and where they knew them, promises between you, notebook, verbs. With the doorkeeper, your three standing words. From year 12, *Give them your place* (`appoint` with your own post) |
 | `sentence` | a verb that binds or sends | section 4 |
 | `begun` | *What you began* | your undertakings (`View.begun`), at most three: what you want, before whom you said it, who is in charge, what it still needs, the last word with its date. *Begin something, Give it up* (an `order` with the aim `leave`, to whoever is in charge) |
+| `town` | foot, *Your town*, and by itself once before the first night | section 5: what you run, who decides, what happened, who is stronger than you, what you have, what you can do |
 | `places`, `people` | foot | the same as lists, nearest first and last seen first |
 | `corner` | a picture in the hem | section 9 |
 | `notebook` | foot, person | the four lines of PLAN.md 2.4 for each person, three entries to a line. *Keep* beside spoken words puts them there. Nothing is ever confirmed |
@@ -180,12 +181,40 @@ The leaf reads: *Nessit, open the gate to them. `______ with what`. `______ one 
 
 ## 5. The first night, step by step
 
+### Before the first night: *Your town*
+
+The owner began to play and did not know what town they ran, who governs it, how many people live there or what had happened. So a new reign opens with one page that says it, before the first knock and before the first decision. It is one page with the sewn town beside it, without scrolling at 1280 by 720, and it closes with one button, *Begin the first night*. **The same page can be opened at any time** from the foot of the screen, under *Your town*. There it is always as of today. A person, a place or a number on it can be pressed and leads to its own page.
+
+It answers seven questions in this order, each under a short heading and in two or three sentences. These are the words for Eel Weir:
+
+> **You are the new warden of Eel Weir**
+>
+> **The town.** Eel Weir is a small town on a river. About 2,100 people live here, and most of them are farmers. The town matters because of its crossing: for two days' walk in either direction, this is the only place where carts, herds and armies can get across the river.
+>
+> **Who decides.** The warden leads the town. The warden commands the guard, judges crimes, keeps the town's grain and silver, and decides who may cross the river. Two families own most of the land, Ulpet's and Harket's. They choose the warden. If they lose faith in you, they can choose somebody else.
+>
+> **What happened.** The old warden drowned tonight. Each family wanted one of its own people to follow him, and neither would give in. So they chose you. You kept the old warden's accounts, and you belong to neither family. You know the town well, but you have never led it.
+>
+> **Who is stronger than you.** Ennavar rules Long Table, a big city two days' ride up the river. He takes a part of your harvest every year. He has not agreed yet that you are the warden. Four smaller places lie around your town, and each has a leader who would like to have your crossing.
+>
+> **What you have.** 60 guards. Most of them are farmers who sleep at home, and only eleven are on duty tonight. 180 pieces of silver. Enough grain until the harvest, if nothing goes wrong.
+>
+> **What you can do.** Keep your people fed, and keep them on your side. Then you can win other towns, by war, by marriage, by bargains or by fear. You do all of it by telling people what you want, and they do it in their own way. Time passes only when you do something, so think as long as you like.
+
+Opened later, *Your town* has the same headings with what is so today, and three more: **Who matters here** (everybody you have met: name, job, one line on what they do and what they have asked you for), **What is waiting** (the open matters, each with its last day), and **What you said you came for.** Every figure says who counted it and when. With a second town the page is called *Your towns* and begins with a list of them.
+
+In a dealt world the sentences are World's, with slots, in the families `brief.town`, `brief.rule`, `brief.happened`, `brief.above`, `brief.have` and `brief.can`. Land supplies the figures, Tempo how the old warden went, who chose you, and **who you were before,** which is dealt out of three and decides only words: you kept the accounts, you served in the guard, or you came home after years away. The page shows nothing that a person in your place would not know. It names nobody who has to be found out.
+
+After that page the night may begin in the middle, because the player knows where they are.
+
+### The steps
+
 Three demands are dealt by [time-and-trouble.md](time-and-trouble.md), section 9, and the screen must work with any deal. One comes to you at dawn. The other two close at 02:00, so you can be at one of them. Each has a place, a line from the lamp-bearer, somebody nearest, and a person who can be met before others and then alone.
 
 | | Clock | On the screen | Learned |
 |---|---|---|---|
-| 1 | 22:00 | `woken`, by nobody yet. Black. *Time passes only when you do something.* Then: *You are asleep in a small town on a river. Somebody is knocking hard at your door.* A voice in text. *Open the door, Ask who it is* | Nothing hurries me |
-| 2 | one breath | `name`: a lamp, one face. She says who she is, how the old warden died, that the warden leads this town, and that you are the new one, and who chose you. She asks what to call you | People tell me things |
+| 1 | 22:00 | `woken`, by nobody yet, after *Your town* was read. Black. *It is ten at night. Somebody is knocking hard at your door.* A voice in text. *Open the door, Ask who it is* | Nothing hurries me |
+| 2 | one breath | `name`: a lamp, one face. She says who she is and that three things cannot wait until morning. She asks what to call you | People tell me things |
 | 3 | 22:05 | `map`, as far as she describes it. At the top: *Three things cannot wait until morning. You can go to one yourself and send Nessit to another.* Three marks, and for each what has happened, who is there, and what happens if nobody goes. A strip that ends at dawn | I know what I am told |
 | 4 | free | A mark's leaf. *Go, Send Nessit, Leave it to the cook* | Three of them, one of me |
 | 5 | free | If sending, a sentence with two or three open parts. She takes the lamp | I may leave things open |

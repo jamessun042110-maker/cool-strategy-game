@@ -50,7 +50,7 @@ At nought, for something that is neither their post nor a short errand nor only 
 
 **Patience** is three things said. One more if they came to get something, if they owe the leader something, or if the letter they show is N. One less if it is D, if they waited longer than a day, or if their load is 4 or more. Never under two or over five, and in the first night never under four. At nought they answer what was asked last, and go.
 
-**Two sides** face each other with whoever stands in sight behind them. The guard on the wall counts for nobody.
+**Two sides** face each other with whoever stands in sight behind them. The guard on the wall counts for nobody. In the first night most of the sixty are at home on their farms, eleven are on duty, and Dorrem does not take them from the gate.
 
 ## 4. How somebody fills a gap
 
@@ -170,7 +170,7 @@ Days 52 to 56 are the first crowd. If one of these can no longer happen, bring t
 
 ## 11. The first night
 
-The night before day 1, ten in the evening. The old warden drowned nine days ago, when the small boat filled. Ulpet's family and Harket's, who live by the river, could not agree on one of their own and took the leader. Begin with hammering on a door. Nessit has the lamp. She tells what she knows of the three, in two lines each, and will go herself if she is sent.
+The night before day 1, ten in the evening. The old warden drowned this evening, when the small boat filled. Ulpet's family and Harket's, who live by the river, could not agree on one of their own and took the leader, who kept his accounts. Begin with hammering on a door. Nessit has the lamp. She tells what she knows of the three, in two lines each, and will go herself if she is sent.
 
 | | It ends | Who wants what | What is so | If nobody goes |
 |---|---|---|---|---|
