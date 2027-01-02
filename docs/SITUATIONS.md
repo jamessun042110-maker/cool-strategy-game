@@ -8,7 +8,7 @@
 
 ## 1. The first night
 
-**You know nothing.** It is black, and somebody is hammering. One line stands on the screen and will never stand there again: *The world moves when you do.* So you wait to see whether it is true. The hammering does not get louder. Nothing happens until you open the door.
+**You know nothing.** It is black, and somebody is hammering. One line stands on the screen and will never stand there again: *Time passes only when you do something.* So you wait to see whether it is true. The hammering does not get louder. Nothing happens until you open the door.
 
 A woman holds a lamp. The old warden went into the river nine days ago, she says, and the families have chosen you, and she needs a name to shout. You give her one. Then she tells you what is wrong, and as she talks a piece of the map is sewn: the gate, with sixty people outside in the frost. The cellar, with a man in it whom the ferrymen want to hang. The far bank, with forty horses that do not drink. She says when each will be over. Two of them end at the same time.
 

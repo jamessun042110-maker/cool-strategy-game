@@ -195,7 +195,8 @@ Nobody announces a stage. There are many ways to rise, and each ends by succeedi
 - **No loss that nobody could have seen coming.** The sign was on your screen, and you can find it again afterwards.
 - **No written story.** If you can find the branch, we have failed.
 - **No reward for cruelty,** though you can be cruel. Nobody is owned, bought or sold. No people, sex or family has a type.
-- **No tutorial, no hints, no clock that runs while you think.**
+- **No tutorial, no hints, no clock that runs while you think.** What a page shows, it explains: who this is, what they want, what happens if you do nothing.
+- **No riddles.** You may be wrong about whether something is true. You are never in doubt about what was said ([PLAIN.md](PLAIN.md)).
 
 ## 11. The first year with pencil and paper
 

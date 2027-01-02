@@ -399,7 +399,7 @@ Each unwelcome fact somebody holds is one `Silence`, and `about` is the person i
 |---|---|---|
 | `fear` | short, tidy reports, on time | something done for the one who was punished, where they see it |
 | `kindness` | gentle, changes the subject | `ask` alone, naming what you suspect |
-| `protecting` | a true thing beside the point | an act that makes that person safe |
+| `protecting` | talks about something else when that person is named | an act that makes that person safe |
 | `self` | a long explanation nobody asked for | `tell` them, alone, how it could have been missed without blame |
 | `purpose` | helpful, in favour | nothing you say. Somebody else must tell you |
 | `ordered` | "I did send word." | `ask`, alone, which part they were asked to keep back |
@@ -460,17 +460,17 @@ The leader's `code` is null, so `read`, `decide`, `fill`, `own` and `hold` are n
 
 ## 17. From trace to spoken words
 
-Every rule above pushes a trace row: rule, function, place, number, fact. `because` is the three heaviest, heaviest first. `line` names a family: `because.<kind>.<Fn><place>`, `answer.<does>.<aim>`, `sentence.<Fn><place>.<good or bad>`, `quiet.<reason>.<Fn>`, `done.<aim>` and `bent.<aim>` for a carrier who comes back, and `room.<heat, closure or hearing>.<high or low>`. [look-sound-words.md](look-sound-words.md), section 9, says how Voice picks a member.
+Every rule above pushes a trace row: rule, function, place, number, fact. `because` is the three heaviest, heaviest first. `line` names a family: `because.<kind>.<Fn><place>`, `answer.<does>.<aim>`, `sentence.<Fn><place>.<good or bad>`, `quiet.<reason>.<Fn>`, `done.<aim>` and `bent.<aim>` for a carrier who comes back, and `room.<heat, closure or hearing>.<high or low>`. [look-sound-words.md](look-sound-words.md), section 9, says how Voice picks a member, and [PLAIN.md](../PLAIN.md) what every line has to do first.
 
 **Who says it aloud:** the person, at rung 1 or 2 about that reason; else a witness who talks to you; else only the back of the cloth.
 
 | `manner` | What Voice does with it |
 |---|---|
 | `fn` | what they reach for: the strained function, or else their tool. From load 7 their own ground |
-| `letter` | D 5 to 16 words, says what is next. C 8 to 28, starts sideways. N 3 to 18, exact. H 8 to 22, asks. Null in a letter and from load 7 |
+| `letter` | The order of what is said, and never how clear it is. D the answer and what is done next. C the answer, then how it came about. N the answer, then the exact facts. H the answer, then a real question. Null in a letter and from load 7 |
 | `pull` | the strained function, for the tail of one line in four |
-| `state` | `flaring`: harder, on own ground. `bare`: 8 words at most, no manners. `broken`: silence |
-| `speaks` | `words` the bounds above, 1 to 8 when `bare`, 8 to 28 in a letter. `directness` 0 to 3: 3 for D, 2 for N, 1 for C and H, 3 when `bare`. `asks`, questions in ten lines: H 6, C 3, N 2, D 1. `reachesFor` lead and tool, `never` the brake |
+| `state` | `flaring`: harder, on own ground. `bare`: the core alone, as short as it can be said whole, no manners. `broken`: silence, and the page says that they do not answer |
+| `speaks` | `words` bounds the colour and not the core: D 5 to 16, C 8 to 28, N 3 to 18, H 8 to 22, 1 to 8 when `bare`, 8 to 28 in a letter. `directness` 0 to 3: 3 for D, 2 for N, 1 for C and H, 3 when `bare`. `asks`, questions in ten lines: H 6, C 3, N 2, D 1. `reachesFor` lead and tool, `never` the brake |
 
 `manner()` gives a first letter also in a letter and from load 7. That one is for drawing only, and `Manner.letter` is null there.
 

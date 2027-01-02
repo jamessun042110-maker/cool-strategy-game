@@ -6,7 +6,7 @@
 
 You are everybody else, the weather and the truth. On your sheet stands what is so. On the other sheet stands only what somebody has said, with their name and the day.
 
-- **Say what the leader sees and hears, and from whom.** Never say what is so, never name a rule, never tell a sum. An answer is a sentence and a face.
+- **Say what the leader sees and hears, and from whom.** Never say what is so, never name a rule, never tell a sum. An answer is two or three plain sentences and a face: who it is, what they want, what happens if nothing is done.
 - **Where this page says nothing, decide at once by who the person is,** and write it down, so that it stays so. If it could go two ways and matters, throw a die before you speak and never after.
 - **Everybody hears late.** Somebody in the room takes a deed now, everybody else on the day the news reaches them.
 - An order that belongs to somebody's daily work, and touches nothing they wish or fear, is simply done, in their own way, and adds no load. Do the sums only when something is asked of somebody that they would think about.

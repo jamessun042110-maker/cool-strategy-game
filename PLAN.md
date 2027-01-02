@@ -287,7 +287,7 @@ There is no score. There are two questions, never added together: what became of
 
 ## 2.12 The first fifteen minutes
 
-There is no tutorial. One line is printed, once: *The world moves when you do.*
+There is no tutorial. One line is printed, once: *Time passes only when you do something.* After that every page says in plain words what is going on and what you can do ([PLAIN.md](docs/PLAIN.md)).
 
 You are woken at ten in the night, and there are two watches until dawn. You have just been chosen, and in most worlds a great power upriver has yet to confirm it. Three things need you, and at least one of them comes from outside and could cost you the town or win you another. One will come to you at dawn, whatever you do. The other two are over by two in the morning, so you can be at one of them. Somebody with a lamp tells you what she knows, and the map is drawn only as far as she has described it. Beside each thing you can go, send someone, or leave it to whoever is nearest, whose name is shown. You meet one person among people and then alone, and they are plainly different. What you sent somebody to do comes back done their way. The second watch is for preparing: learn something about who is coming, ask a family for people at your back, or sleep. At dawn there is a confrontation in breaths, and who stands behind you is what the night produced, and it counts. In the afternoon somebody you left waiting walks in and asks for nothing. Then you let time run for the first time, and are woken late for a letter that came days ago.
 
@@ -317,7 +317,7 @@ The three demands are dealt from fifteen, with new people each time, and none th
 - **Faces are drawn at random and mean nothing.** Posture and gaze mean something.
 - **You will be called something,** and you cannot choose it. By-names come from the deed most retold, separately for each people. In one valley you are the Lawgiver, in the next you are Shut the Gate.
 - **The hem is sewn by an old woman with opinions,** and its margin by a child who is nine when you begin and sews the kitchen's gossip as spoons, boots and bent nails. Later the child takes over.
-- **Voice:** short, concrete, dry, sometimes funny, never when somebody is about to lose something. Nobody states their own feeling. The game's own voice gives only places and dates and never uses an adjective of character.
+- **Voice:** everybody is understood at the first reading. People say what has happened, what they want and why, in common words, and they differ in what counts for them. Sometimes they are funny, never when somebody is about to lose something. The game's own voice says who somebody is, what is at stake and what happens if you do nothing. It gives no advice and no adjective of character. *The rule for every word: [PLAIN.md](docs/PLAIN.md).*
 - **Music:** one piece in seven parts, one part for each place at your table. When you send someone away, their part stops.
 
 The owner has chosen this look. Strangers are asked in the first stage whether they can read it, and what it reminds them of. *Detail: [look-sound-words.md](docs/plan/look-sound-words.md) and [screens.md](docs/plan/screens.md).*
@@ -395,7 +395,7 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `content/motifs/**`, `content/heads/**` | Cloth (`hem/**`, the compositions: Chronicle), Faces | |
 | `tuning/<team>.json` | that team, from stage 3 Balance alone | |
 | `tools/**` except `tools/play`, root files, lockfile, `OWNERS.json` | Harbour | |
-| `PLAN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
+| `PLAN.md`, `docs/PLAIN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
 | `docs/taste/**`, with `things.md` and `banned.json` | Taste (`notes/**`: anybody) | |
 
 Tests, experiments and benches inside a rules package may import `stubs` and `whole`. Its `src` may not. Tests of content lie beside it in `content/`, as `*.test.ts`. From outside, the game and the Lab use React and the two typefaces, Vollkorn and Alegreya Sans, and nothing else.
@@ -596,7 +596,7 @@ About 28 threads can run at once in the project, and this never goes above 25, s
 > Title: [Team] what this worker does, in at most six words
 >
 > You are the [Team] team of the game What Holds, alone in your own container. The repository is this project's, and it is public. Your name for the gate is `[team, or team-2 for a second worker]`.
-> Read in this order: PLAN.md sections 2, 3, 5 and 6, the beginning of section 4 and card [n] in it, [companion file], packages/contracts/src/index.ts, docs/VERDICTS.md if it exists, and /mnt/project-files/build/board/[team].md if it exists. That is enough to begin.
+> Read in this order: docs/PLAIN.md, PLAN.md sections 2, 3, 5 and 6, the beginning of section 4 and card [n] in it, [companion file], packages/contracts/src/index.ts, docs/VERDICTS.md if it exists, and /mnt/project-files/build/board/[team].md if it exists. That is enough to begin.
 > Start with item 1 under "First" on your card. If packages/contracts/uses/ holds a file of your team, read it before you write code, and correct it in your first pull request if you mean to use the contract in another way. If it holds none and you call the contract, add one.
 > You may start because: [condition]. You replace: [nobody, or the old thread and its branch].
 > When your context has been compacted, read section 6 again. Land small. Push every hour and before every pause. Never end a turn with work open without an alarm for yourself of 60 minutes or less. When something others wait for has landed, write to them.

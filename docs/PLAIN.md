@@ -24,18 +24,21 @@ What stays hard is the decision. Whom do I believe, what do I give up, who will 
 8. **Short whole sentences.** One thought each, rarely over 18 words. Two to four of them in a speech, and up to 50 words when somebody comes with something new. Nobody breaks off in the middle.
 9. **No riddle, saying, or picture in words where the player has to understand something.** A joke is welcome in a sentence that could be left out.
 10. **A button says what happens.** "Let them cross", and below it in small type what is sure to follow. A button that needs an explanation has the wrong words.
-11. **The page explains.** Every page begins with one or two sentences of its own: what is going on, and what you have to decide. It still gives no advice, and it does not say how somebody will take something or that somebody lies.
+11. **The page explains.** It says what is going on, what is at stake, and what happens if you do nothing. It still gives no advice, and it does not say how somebody will take something or that somebody lies.
 12. **A date says what is on that day and who it is about.** "On the 4th you hear the case of the man with the cloak, as you promised Oddoc."
 
 ## How a talk looks
 
 | Part, from top to bottom | What stands there |
 |---|---|
-| **What is going on** | One or two sentences from the page: who this is, what they are to you, what they want, and what you have to decide. Only what you know, and who told you if you did not see it. Then how many people each of you has here |
+| **Under the name** | Who this is to you, and whatever you need to follow the speech. One line, two at most |
 | **What they say** | Two to four sentences |
-| **Your answers** | Two to four whole sentences that would settle it, as you would say them, each with what is sure to follow in small type below. Press one and it lies there filled in, to be said as it is or changed |
-| **Say something else** | Ask, offer, order, promise, threaten, talk to him alone. Each has its plain name, and below it an example in real words from what is possible now. Here you put a sentence together yourself |
+| **What it means** | One or two sentences from the page: how things stand, and **what happens if you do nothing.** Only what you know. A guess says whose it is: "Nessit thinks they will hang him tonight" |
+| **What do you say?** | Three to six answers that would settle it, in whole words, each with what it costs or risks in small type beside it. Press one and the sentence lies there filled in, to be said as it is or changed. Then *Ask him something first* |
+| **Say something else** | Offer, order, promise, threaten and the rest. Each has its plain name and an example in real words from what is possible now. Here you put a sentence together yourself |
 | **What came of it** | After every act one line from the page: "Drusk agrees, but he wants to bring ten animals at a time." |
+
+Taste drew it: [Drusk in the yard](taste/plain/drusk.png) is the measure for every page with a choice. A page without a talk (the map, the list of days) also begins by saying what is going on and what can be done: "Three things can't wait until morning. You can go to one yourself and send Nessit to another."
 
 The answers are a short way, and no list of everything that can be done. Whoever wants something nobody has thought of builds the sentence.
 
@@ -56,7 +59,7 @@ They differ in what they put first, which reason counts for them, how long they 
 |---|---|---|
 | Who it is | "Leads the riders, sits quite still." | "Drusk, leader of the horse herders across the river. You have never met him. He has 40 riders with him. You have only Nessit, your doorkeeper." |
 | What he says | "The grass is finished on that side. They're coming over now, and I came first to say so." | "Our animals have eaten all the grass on our side of the river. I want to bring them across your ford this morning, all of them, with my forty riders. I came ahead to ask you. Will you let us cross?" |
-| What is going on | (nothing) | "Drusk's people want to bring all their animals across your river this morning. The way up from the ford goes through the field where your grain is growing. Decide whether they may cross, and what you want for it." |
+| What it means | (nothing) | "Drusk has 40 riders here, and you have one person. If you do nothing, all his animals are across by noon. The way up from the ford goes through the field where your grain is growing." |
 | Answers | Offer him something. Refuse him. Yield to him. | "Yes, cross now." *The animals will trample part of your grain, about 200 sacks.* "Cross, but ten at a time and around the field." "Cross, if ten of your riders guard us this summer." "No, stay on your side." *He has 40 riders here. You have one person.* |
 | The time | "Morning. The whole day." | "It is early morning. You have the whole day." |
 | A date | "He is heard before everybody." | "The 4th: you hear the case of the man with the cloak, as you promised Oddoc." |
