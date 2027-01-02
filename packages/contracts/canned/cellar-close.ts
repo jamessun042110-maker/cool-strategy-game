@@ -14,16 +14,16 @@ export const view = {
   scene: {
     kind: 'meeting', venue: 'table', who: ['p:oddoc'], leaving: false,
     said: [
-      line('p:oddoc', 'They carried him. You tell them to wait.', 'answer.refuses.settle', { fact: 'f:cellar', at: on(1, 22, 10), act: 1 }),
-      line('p:oddoc', 'Could he stay under our roof till then? And nobody of yours talks to him?', 'answer.own-way.settle', {
+      line('p:oddoc', "No. My men carried the old warden's body out of the river tonight. They want this man punished now, and I can't ask them for less.", 'answer.refuses.settle', { fact: 'f:cellar', at: on(1, 22, 10), act: 1 }),
+      line('p:oddoc', "All right, I agree, but on two conditions. Until the hearing, the prisoner stays in the ferrymen's house, and none of your people talk to him. Is that all right with you?", 'answer.own-way.settle', {
         fact: 'f:hearing', act: 3,
-        because: line('p:oddoc', 'If he is gone by the 4th, five men will ask me where.', 'because.fear.R8', { fact: 'f:cellar' }),
+        because: line('p:oddoc', 'If the prisoner disappears before then, my men will blame me for it.', 'because.fear.R8', { fact: 'f:cellar' }),
       }),
     ],
   },
   strip: [
     ...before.strip,
-    { at: HEARING, label: line('p:oddoc', 'He is heard before everybody.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
+    { at: HEARING, label: line('p:oddoc', 'The prisoner gets his hearing, in front of the whole town.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
   ],
   vows: [
     {
@@ -35,9 +35,9 @@ export const view = {
         },
       },
       state: saw('open'),
-      text: 'The man they caught is heard before everybody on the 4th. Till then nobody touches him.',
+      text: 'The prisoner gets a hearing in front of the whole town on the 4th. Until then, nobody may hurt him.',
     },
   ],
-  names: { ...names, 'f:hearing': 'the hearing on the 4th', 'v:hearing': 'your word to Oddoc' },
+  names: { ...names, 'f:hearing': 'the hearing on the 4th', 'v:hearing': 'your promise to Oddoc' },
   can: toOddoc(NOW, true),
 } satisfies View;

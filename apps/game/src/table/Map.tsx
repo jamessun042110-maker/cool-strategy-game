@@ -9,6 +9,7 @@ import { sewingBegins, sewingEnds } from '../game/settled.ts';
 import { keepHoles, openLeaf, useDesk, usePage, useView } from '../game/store.ts';
 import { CLOTH } from '@holds/cloth';
 import { MARKS, OLD_NEWS } from '../numbers.ts';
+import { plain } from '../plainly.ts';
 import { nameOf, placeOf, untilWhen, whose } from '../say.ts';
 import { MAP, MATTER, REGION, cap, theDay } from '../words.ts';
 import { GreyMap } from '../grey/Map.tsx';
@@ -186,16 +187,18 @@ function pieces(line: readonly { x: number; y: number }[]): Box[] {
   return out;
 }
 /** Word that is old carries its day, on a line of its own beneath the name. */
-const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? MAP.old(Math.floor((v.now - p.whose.asOf) / 1440)) : null);
+const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? MAP.old(Math.floor((v.now - p.whose.asOf) / 1440)) : isTo(v, p));
+/** What a place is to you, where the name does not say so already. */
+const isTo = (v: View, p: KnownPlace): string | null => { const s = plain(v).isTo?.[p.id as PlaceId]?.short.text; return s && s !== p.name ? s : null; };
 function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden, onFocus }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean; onFocus: () => void }) {
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);
   const old = agedOf(v, p);
-  const line = `${whose(v, p.whose, p.name)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
+  const known = plain(v).isTo?.[p.id as PlaceId]?.short.text, line = known !== undefined ? (known === p.name ? '' : known) : `${whose(v, p.whose, p.name)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
   return (
     <li>
-      <button type="button" className="place" disabled={hidden} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onFocus(); }} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
-        <span className="tag" aria-hidden="true">{line}</span>
+      <button type="button" className="place" disabled={hidden} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onFocus(); }} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}.${line ? ` ${cap(line)}${line.endsWith('.') ? '' : '.'}` : ''}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
+        {line && known === undefined && <span className="tag" aria-hidden="true">{line}</span>}
       </button>
       {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em>{old}</em> : null}</span>}
     </li>

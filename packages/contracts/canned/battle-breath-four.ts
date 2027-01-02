@@ -1,5 +1,5 @@
 /**
- * Sarn Ford, before the fourth breath. All six parts have met twice and lost heart evenly. Your standard is in the middle with Kolmet, and a rider has come
+ * Sarnwall, before the fourth breath. All six parts have met twice and lost heart evenly. Your standard is in the middle with Kolmet, and a rider has come
  * from the left. If you ride there now, nobody has told the middle why. Nerve stands in war.md, section 14, and never here.
  */
 import type { View } from '@holds/contracts';
