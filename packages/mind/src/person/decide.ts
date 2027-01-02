@@ -187,6 +187,8 @@ function bound(k: Kit, who: PersonId, asked: Act, s: S): boolean {
 /** Whether this is their work anyway: that of their post, or of a captain for whoever they ride for. */
 export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, by: PersonId, aim: Aim | undefined, s: S): boolean {
   if (!aim) return false;
+  // To be called home by whoever they serve is nothing that has a price.
+  if (aim === 'come-back') return serves(who, by, s);
   const jobs = postsOf(who, s).map((p) => p.job);
   return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, by, s));
 }

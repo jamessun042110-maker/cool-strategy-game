@@ -139,7 +139,7 @@ function turning(who: PersonId, f: Fact, c: C, out: Out): void {
   const now = c.s.slices.time.now, m = c.mine.cards[who] ? turns(who, f, c.s) : null, code = codeOf(who, c.s), asks = m && code && instead(who, code, f, c.s);
   if (!m) return;
   if (asks) { out.acts.push(asks); return; }
-  out.dues.push({ at: now + c.dice.int(6, 60, 'moment', who, f.id) * 60, to: 'mind', what: 'moment', data: who });
+  out.dues.push({ at: now + c.dice.int(6, 60, 'moment', who, ...marks(f)) * 60, to: 'mind', what: 'moment', data: who });
   if (m.is === 'death' && homeOf(who, c.s) === homeOf(leaderOf(c.s), c.s)) out.dues.push({ at: now + 10 * DAY, to: 'mind', what: 'left-alone', data: { who, fact: f.id } });
 }
 /** One thing hit two people in one place hard. They have been through it together. */
@@ -167,16 +167,19 @@ function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, 
   }
   store(c, who, list);
 }
+/** What a fact is, for the dice. Its number shifts with everything else that happens, and then a choice seems to matter that did not. */
+const marks = (f: Fact | undefined): string[] => (f ? [f.kind, f.by ?? '', f.where ?? '', String(f.at)] : []);
 /** Whoever is the first to keep something back gives it away twice in small things. Somebody with nothing to hide does the same about as often. */
 function traces(who: PersonId, x: Silence, c: C, out: Out): void {
   const now = c.s.slices.time.now, day = Math.floor(now / DAY) * DAY + MORNING, you = leaderOf(c.s);
+  const what = marks(c.s.facts[x.fact]);
   const others = (Object.keys(c.mine.cards) as PersonId[]).filter((y) => y !== who && !c.mine.silences[y] && lives(y, c.s) && serves(y, you, c.s));
   const put = (id: PersonId, fact: FactId | null, n: Int): void => {
-    const days = n !== 2 ? c.dice.int(1, 6, 'sign', id, x.fact, String(n)) : c.dice.int(9, 24, 'sign', id, x.fact, '2');
+    const days = n !== 2 ? c.dice.int(1, 6, 'sign', id, ...what, String(n)) : c.dice.int(9, 24, 'sign', id, ...what, '2');
     out.dues.push({ at: day + days * DAY, to: 'mind', what: 'sign', data: { who: id, fact, because: x.because } satisfies Trace });
   };
   for (const n of [1, 2]) put(who, x.fact, n);
-  if (others.length > 0) for (const n of [1, 2, 3]) put(c.dice.pick(others, 'sign', who, x.fact, String(n)), null, n);
+  if (others.length > 0) for (const n of [1, 2, 3]) put(c.dice.pick(others, 'sign', who, ...what, String(n)), null, n);
 }
 /** The day has come. Nothing is seen if it has been said by now, or if you are not there to see it: then it stands in their letter. */
 function sign(t: Trace, c: C): Made | null {

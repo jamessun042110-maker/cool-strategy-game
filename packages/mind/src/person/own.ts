@@ -178,6 +178,12 @@ function again(who: PersonId, act: Act, s: S): boolean {
 /** An act that takes something, crosses a line or goes after somebody. */
 const OPENS = new Set<Aim>(['take', 'raid', 'burn', 'cross', 'chase', 'spend', 'collect']);
 const opensUp = (a: Act): boolean => !!a.say && OPENS.has(a.say.aim);
+/** What lies open and pulls at them hard enough. Then they do it, whatever else they could do. */
+function gives(who: PersonId, open: readonly Act[], job: ReturnType<typeof jobInHand>, s: S): { does: Act; because: Because } | null {
+  const { line } = cardOf(who, s), pulls = open.filter((a) => !nearer(line, effects(a, s))).map((does) => ({ does, ...temptation(who, does, job, s) })).filter((x) => x.sum >= 1);
+  const first = pulls.reduce<(typeof pulls)[number] | null>((a, b) => (a === null || b.sum > a.sum ? b : a), null);
+  return first && { does: first.does, because: first.because };
+}
 export const samePlace = (x: PersonId, at: PlaceId, s: S): boolean => { const w = whereIs(x, s); return w !== null && placeIn(w) === at; };
 /** What somebody really has: their own silver, a post or a place in their gift, their own hand or that of their kin. */
 function theirsToGive(who: PersonId, g: Goal, s: S): boolean {
@@ -229,9 +235,11 @@ function inHand(who: PersonId, s: S): boolean {
 export function own(k: Kit, who: PersonId, s: S, could?: Act[], days?: Int): { does: Act; because: Because } | null {
   const c = codeOf(who, s);
   if (!c || innerOf(who, s).load >= 10 || s.slices.war.taken[who]) return null;
-  // What they were forbidden, and what lies open while they are on a job, is weighed as a temptation.
-  const job = could && inHand(who, s) ? jobInHand(who, s) : null;
-  if (could) return choose(who, c, job ? could.filter((a) => !opensUp(a) || temptation(who, a, job, s).sum >= 1) : could, s);
+  if (could) {
+    // What lies open while they are on a job is weighed as a temptation, and a store that they only look after is one on any day.
+    const job = inHand(who, s) ? jobInHand(who, s) : null, open = could.filter((a) => opensUp(a) && (job !== null || a.say?.aim === 'spend'));
+    return gives(who, open, job, s) ?? choose(who, c, could.filter((a) => !open.includes(a)), s);
+  }
   const m = moment(who, s), then = m && after(k, who, c, m, s);
   if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : 'want', m.is === 'granted' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
   // Whoever heads a power plans with Rivals, and somebody on the road or at work has other things to do.
