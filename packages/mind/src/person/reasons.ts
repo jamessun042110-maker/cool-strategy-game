@@ -15,7 +15,7 @@ const THROUGH: Record<Exclude<ReasonKind, 'manner'>, Fn[] | Int> = {
 
 /** `fact` is the thing itself, never somebody's reading of it: the line names the deed. */
 export function reason(who: PersonId, kind: ReasonKind, weight: Int, fact: FactId | null, s: S, loudest: Fn | null = null): Reason {
-  const c = codeOf(who, s), by = kind === 'manner' ? loudest : THROUGH[kind];
+  const c = codeOf(who, s), by = kind === 'manner' || loudest ? loudest : THROUGH[kind];
   if (!c || by === null) return { kind, weight, fact, fn: null, line: `because.${kind}` };
   const fn = typeof by === 'number' ? fnAt(c.type, by) : typeof by === 'string' ? by : [...by].sort((a, b) => placeOf(c.type, a) - placeOf(c.type, b))[0]!;
   return { kind, weight, fact, fn, line: `because.${kind === 'want' && weight < 0 ? 'out-of-reach' : kind}.` + seat(c, fn) };

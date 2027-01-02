@@ -9,10 +9,16 @@
  *
  * One lands after the other: whoever wants to land puts a ticket into main/turns/ of the shared folder, and waits for those who came before.
  * The tickets only save rounds. Two at once do no harm, because main takes nothing that has not been through the gate together with it.
+ *
+ * Nobody waits idly. While others are before us, the quick gate already runs on the main that will be there once they have landed, in a folder
+ * of its own. If it comes out as foreseen, to the last letter, ours lands a few seconds after theirs. If not, the gate runs again as before.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { git, json, matches, options, run, shared } from './lib.mjs';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { git, json, matches, options, root, run, shared } from './lib.mjs';
 import { isTeam, teamOf } from './checks/owners.mjs';
 import { privateText, readLists } from './checks/private.mjs';
 
@@ -26,7 +32,9 @@ const owners = json('OWNERS.json');
 const came = Date.now(), mine = () => path.join(shared, 'main/turns', `${number}-${process.pid}.json`);
 const ROUNDS = 20;
 /** A ticket is good for so long after its last sign of life, because a worker can vanish while holding it. Nobody waits longer than LONGEST. */
-const GOOD = 5 * 60_000, LONGEST = 15 * 60_000;
+const GOOD = 5 * 60_000, LONGEST = 30 * 60_000;
+/** Where the branches of those before us are kept while this waits. */
+const AHEAD = `refs/holds/ahead-${process.pid}`;
 
 // ------------------------------------------------------------------ is it ready?
 
@@ -73,7 +81,8 @@ console.log(`${pull.title}\n${touched().length} files, gated at ${gated} on main
 
 // ------------------------------------------------------------------ until main stands still
 
-if (go) { turn(); fetch(); }
+const foreseen = go ? await turn() : null;
+if (go) fetch();
 let landed = '';
 let passed = same(gated, 'HEAD') && same(onMain, 'origin/main');
 for (let round = 1; ; round++) {
@@ -92,9 +101,12 @@ for (let round = 1; ; round++) {
     });
     if (go && touched().length === 0) stop(`Somebody has landed pull request ${number} already.`);
   }
-  if (behind > 0 || !passed) step('run the quick gate and push', () => {
-    const r = run('node', ['tools/gate.mjs', `--team=${team}`, '--quick', `--title=${pull.title}`], { stdio: ['ignore', 'pipe', 'inherit'] });
-    if (r.code !== 0) stop(`${r.out}\nThe gate refuses this together with the main of now. Nothing was merged.`);
+  const known = foreseen !== null && same(foreseen.main, 'origin/main^{tree}') && same(foreseen.mine, 'HEAD^{tree}');
+  if (behind > 0 || !passed) step(known ? 'push. The gate has seen exactly this while it waited' : 'run the quick gate and push', () => {
+    if (!known) {
+      const r = run('node', ['tools/gate.mjs', `--team=${team}`, '--quick', `--title=${pull.title}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+      if (r.code !== 0) stop(`${r.out}\nThe gate refuses this together with the main of now. Nothing was merged.`);
+    }
     unmoved();
     passed = true;
     const pushed = run('git', ['push', '--quiet', 'origin', `${head}:refs/heads/${branch}`]);
@@ -142,24 +154,76 @@ function merge() {
   if (!holdsMain()) return 'again';
   return stop(`Main could not be pushed: ${pushed.err.trim()}`);
 }
-/** Waits until nobody is before us. */
-function turn() {
-  process.on('exit', () => rmSync(mine(), { force: true }));
+/** Waits until nobody is before us, and meanwhile runs the gate on what main will be then. Gives the two trees it said yes to, or null. */
+async function turn() {
+  let trial = null, good = null;
+  process.on('exit', () => { rmSync(mine(), { force: true }); trial?.end(); git('update-ref', '-d', AHEAD); });
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1));
-  let said = '';
+  let said = '', seen = '', next = null, list = '', asked = 0;
   while (Date.now() - came < LONGEST) {
     ticket();
-    const [first] = before();
-    if (!first) return;
-    if (said !== first.who) console.log(`wait for ${said = first.who}`);
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000);
+    const first = before();
+    if (first.length > 0 && said !== first[0].who) console.log(`wait for ${said = first[0].who}`);
+    const those = first.map((t) => `${t.who} ${t.head}`).join();
+    if (those !== list || Date.now() - asked > 20_000) { list = those; asked = Date.now(); git('fetch', '--quiet', 'origin', 'main'); }
+    const now = `${git('rev-parse', 'origin/main')} ${those}`;
+    if (now !== seen) { seen = now; next = foresee(first); }
+    if (trial && trial.says !== undefined) {
+      if (trial.says === 0) good = trial.of;
+      trial.end();
+      trial = { of: trial.of, end() {}, over: true };
+    }
+    const fits = next !== null && trial !== null && next.main === trial.of.main && next.mine === trial.of.mine;
+    if (first.length === 0 && (!fits || trial.over)) break;
+    if (next && !fits) {
+      trial?.end();
+      trial = rehearse(next);
+    }
+    await sleep(3000);
   }
-  console.log('That was long enough. Main may move while this one lands.');
+  if (trial && !trial.over) trial.end();
+  if (before().length > 0) console.log('That was long enough. Main may move while this one lands.');
+  return good;
+}
+/** What main and our branch will be when everybody before us has landed, or null if that cannot be said. Nothing here touches a file. */
+function foresee(first) {
+  let main = git('rev-parse', 'origin/main');
+  for (const t of first) {
+    const from = t.head ?? `refs/pull/${t.who.match(/\d+$/)?.[0]}/head`;
+    if (run('git', ['fetch', '--quiet', '--no-write-fetch-head', 'origin', `+${from}:${AHEAD}`]).code !== 0) return null;
+    main = join(main, AHEAD);
+    if (!main) return null;
+  }
+  const both = join(main, head);
+  return both && { commit: both, on: main, main: git('rev-parse', `${main}^{tree}`), mine: git('rev-parse', `${both}^{tree}`) };
+}
+function join(a, b) {
+  const r = run('git', ['merge-tree', '--write-tree', a, b]);
+  return r.code === 0 ? git('commit-tree', r.out.split('\n')[0].trim(), '-p', a, '-p', b, '-m', 'Foreseen') : null;
+}
+/** The quick gate in a folder of its own. The libraries are linked there and not copied, which takes a second or two. */
+function rehearse(of) {
+  const top = mkdtempSync(path.join(tmpdir(), 'holds-ahead-')), at = path.join(top, 'work');
+  const trial = { of, says: undefined, end() {
+    if (child && trial.says === undefined) try { process.kill(-child.pid, 'SIGKILL'); } catch { /* It has just ended. */ }
+    run('git', ['worktree', 'remove', '--force', at]);
+    rmSync(top, { recursive: true, force: true });
+    trial.end = () => {};
+  } };
+  let child = null;
+  const made = run('git', ['worktree', 'add', '--quiet', '--detach', at, of.commit]).code === 0
+    && [['-al'], ['-a']].some(([how]) => run('cp', [how, path.join(root, 'node_modules'), path.join(at, 'node_modules')]).code === 0 || (rmSync(path.join(at, 'node_modules'), { recursive: true, force: true }), false));
+  if (!made) { trial.says = 2; return trial; }
+  console.log('meanwhile the gate looks at this together with those before it');
+  child = spawn('node', ['tools/gate.mjs', `--team=${team}`, '--quick', `--title=${pull.title}`, `--base=${of.on}`], { cwd: at, stdio: 'ignore', detached: true });
+  child.on('error', () => { trial.says = 2; });
+  child.on('exit', (code) => { trial.says = code ?? 2; });
+  return trial;
 }
 function ticket() {
   try {
     mkdirSync(path.dirname(mine()), { recursive: true });
-    writeFileSync(mine(), JSON.stringify({ who: `[${team}] ${number}`, came, until: Date.now() + GOOD }));
+    writeFileSync(mine(), JSON.stringify({ who: `[${team}] ${number}`, came, until: Date.now() + GOOD, head }));
   } catch (e) { console.log(`Nobody can see that this one lands: ${e.message}`); }
 }
 /** The tickets that came before ours and are still good. One that is being written just now cannot be read, and counts from the next look on. */
