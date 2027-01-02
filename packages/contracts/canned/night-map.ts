@@ -16,22 +16,22 @@ export const view = {
   people: [
     known(nessit, saw('l:eel-weir'), 'keeps the door'),
     known(dorrem, nessitSays('l:eel-weir/gate'), 'keeps the gate'),
-    known(oddoc, nessitSays('l:eel-weir/cellar'), 'speaks for the ferrymen'),
+    known(oddoc, nessitSays('l:eel-weir/cellar'), 'leads the ferrymen'),
     known(ulpet, nessitSays('l:eel-weir'), null),
     known(drusk, nessitSays('l:eel-weir/far-bank'), null),
   ],
   strip: [
-    { at: TWO, label: line('p:nessit', 'The ferrymen will not wait much longer.', 'night.cellar.until', { fact: 'f:cellar' }), sure: 'told' },
-    { at: DAWN, label: line('p:nessit', 'He brings them over at first light.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
+    { at: TWO, label: line('p:nessit', 'The ferrymen kill their prisoner, unless you stop them.', 'night.cellar.until', { fact: 'f:cellar' }), sure: 'told' },
+    { at: DAWN, label: line('p:nessit', 'Drusk and his riders cross the river to our side.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
   ],
   matters: [
     {
       about: 'f:cellar',
       at: 'l:eel-weir/cellar',
-      line: line('p:nessit', 'The ferrymen caught a man. They have him in the cellar.', 'night.cellar.say', {
+      line: line('p:nessit', 'The ferrymen have caught a stranger and locked him in our cellar. They say he killed the old warden, and they want to hang him tonight.', 'night.cellar.say', {
         fact: 'f:cellar',
         because: line(
-          'p:nessit', 'The old warden drowned tonight, and this one had his cloak. But he gave us his word that nobody is punished unheard.',
+          'p:nessit', "When they caught him, he was holding the dead warden's cloak. But the old warden promised that nobody here is punished without a hearing.",
           'night.cellar.why', { fact: 'f:old-word' },
         ),
       }),
@@ -41,9 +41,9 @@ export const view = {
     {
       about: 'f:shut-gate',
       at: 'l:eel-weir/gate',
-      line: line('p:nessit', 'Sixty farm people outside in the frost. Dorrem keeps the gate shut.', 'night.shut-gate.say', {
+      line: line('p:nessit', 'Sixty farmers are standing outside our gate in the freezing cold. They want to come in, but Dorrem, who guards the gate, keeps it shut.', 'night.shut-gate.say', {
         fact: 'f:shut-gate',
-        because: line('p:nessit', 'He wants an order from whoever may give one. That is you now.', 'night.shut-gate.why', { fact: 'f:shut-gate' }),
+        because: line('p:nessit', 'Dorrem only opens the gate at night if the warden orders it. That is you now.', 'night.shut-gate.why', { fact: 'f:shut-gate' }),
       }),
       due: nessitSays(TWO),
       nearest: 'p:second',
@@ -63,13 +63,13 @@ export const view = {
       about: ['l:eel-weir/gate', 'l:eel-weir/cellar', 'l:eel-weir/far-bank'], aims: ['open', 'find-out', 'decide-yourself'],
       parts: ['aim', 'about', 'means', 'doNot', 'tellMe'], full: TWO - NOW,
       nots: [{ aim: 'promise', about: null }, { aim: 'open', about: 'l:eel-weir/gate' }], means: { stock: {}, bands: [], people: [] },
-      also: [line('p:nessit', 'Then you sit here without a lamp until I am back.', 'night.nessit.away')],
+      also: [line('p:nessit', "I'll be gone until two in the morning. You'll be alone here until then.", 'night.nessit.away')],
     }),
     form('ask', 'l:eel-weir', 'table', ['p:nessit'], 5, { about: ['p:dorrem', 'p:oddoc', 'p:drusk', 'l:long-table'], parts: ['about'] }),
     form('tell', 'l:eel-weir', 'table', ['p:nessit'], 0, { goals: { claim: [gateOpens, { ...gateOpens, not: true }] } }),
     form('wait', 'l:eel-weir', 'table', [], 0, { untils: [TWO, DAWN] }),
     form('go', 'l:nearly-there', 'road', [], 480, {
-      about: ['f:far-bank'], blocked: line('p:nessit', 'The ferry is tied up until it is light.', 'blocked.ferry-at-night'),
+      about: ['f:far-bank'], blocked: line('p:nessit', "You can't cross the river now. The ferry doesn't run at night.", 'blocked.ferry-at-night'),
     }),
   ],
 } satisfies View;
