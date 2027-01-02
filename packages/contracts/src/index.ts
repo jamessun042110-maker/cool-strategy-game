@@ -592,7 +592,7 @@ export interface Place {
   /** `shrine` and `harbour` belong to the dealt country and go with it. A `holy` place may be a mountain or a spring where nobody lives all year. */
   kind:
     | 'town' | 'fort' | 'shrine' | 'harbour' | 'camp'
-    | 'pasture' | 'ford' | 'market' | 'holy' | 'mine' | 'lake' | 'ruin' | 'forest';
+    | 'pasture' | 'ford' | 'market' | 'holy' | 'mine' | 'lake' | 'ruin' | 'forest' | 'desert';
   /** Called tents wherever people live in tents. */
   households: Int;
   larder: Int;
@@ -870,9 +870,44 @@ export interface Entry {
   /** Who carried it out, and how they filled what was left open, as far as the leader was told. */
   by: Note | null;
   came: Came[];
+  /** The fact it was written for, by its number alone ("4711"). With the `f:` in front the kernel would keep that fact for ever. */
+  of: string;
+  /** Who somebody was to the leader on that day, as the key of a line: "your storekeeper". People change their work. */
+  roles?: Partial<Record<PersonId, LineKey>>;
+}
+/** Which entries a fact came of, and by how many links. The keys are the numbers of facts without the `f:`. It forgets with the kernel, at midwinter. */
+export type Traces = Record<string, { to: [entry: Int, links: Int][]; row?: [entry: Int, row: Int][] }>;
+
+/** What the book can be narrowed to. An entry can be two of them. */
+export type Sort = 'war' | 'camp' | 'people' | 'promise' | 'judgement' | 'left';
+/** One sentence of the book, with its day. `late`: the leader never knew it, and it stands there only since the reign is over. */
+export interface Told { at: Minute; text: string; who: PersonId | null; from: PersonId | null; heard: Minute | null; late?: true; until?: Minute }
+/** An entry in words, as a screen gets it. */
+export interface Written {
+  n: Int;
+  at: Minute;
+  where: PlaceId | null;
+  how: Entry['how'];
+  sorts: Sort[];
+  /** The decision in one sentence. It is always there. */
+  text: string;
+  /** The leader's own words, to stand in quotation marks. Null: nothing was said. */
+  words: string | null;
+  /** What was left open, in one sentence. */
+  open: string | null;
+  asked: Told | null;
+  knew: Told[];
+  by: Told | null;
+  came: Told[];
+  /** Everybody and everything that is named in it, for the list by person, land and matter. */
+  about: Ref[];
+  /** If a word was given: how it stands as far as the leader knows, and its day. */
+  vow: { state: Vow['state']; due: Minute | null } | null;
 }
 /** Thirty entries at most, the newest first. `more`: there are older ones. */
-export interface BookPage { entries: Entry[]; more: boolean }
+export interface BookPage { entries: Written[]; more: boolean }
+/** Which page: older than the entry with this number, and only those that name somebody, are of a sort, or hold an open promise. Left out: the newest of all. */
+export interface BookAsk { before?: Int; about?: Ref; sort?: Sort; open?: true }
 export type EndStage = 'last-words' | 'they-come' | 'years-after' | 'the-back';
 
 /**
@@ -987,6 +1022,7 @@ export interface Slices {
     talk?: Talk[];
     /** Every decision of the reign, the oldest first. */
     book?: Entry[];
+    traces?: Traces;
     /** What the child sews in the margin for somebody of the house: a spoon, a boot. Dealt once by dice, and kept, or nobody could ever learn whose spoon it is. */
     objects?: Record<PersonId, string>;
     /** The old woman, and the child who later takes over. */
@@ -1269,7 +1305,7 @@ export interface System<K extends SliceName> {
    */
   news?(who: PersonId, h: Heard, c: Ctx<K>): Outcome<K>;
   /** Chronicle alone: a page of the book, with nothing in it that the leader has not learned, unless the reign is over. */
-  book?(before: Int | null, c: Ctx<K>): BookPage;
+  book?(ask: BookAsk, c: Ctx<K>): BookPage;
   /** The fields of the View this system answers for, as that person knows them. The kernel lays the pieces together. */
   see?(who: PersonId, c: Ctx<K>): Partial<Pick<View, Shows[K]>>;
   /**
@@ -1312,8 +1348,8 @@ export interface Kernel {
   view(s: State, who: PersonId): View;
   /** What was said and promised, as far as this person knows. */
   ledger(s: State, who: PersonId): Line[];
-  /** The page of the leader's book that comes before the entry with this number. Left out: the newest. */
-  book(s: State, before?: Int): BookPage;
+  /** A page of the leader's book. */
+  book(s: State, ask?: BookAsk): BookPage;
   hash(s: State): string;
 }
 export interface Save {
@@ -1595,6 +1631,8 @@ export interface Sheet {
   /** Midnight of the first of this month is minute 0. Month 3 is March. `opens`: the minute in which the player first sees something. Only the first map has this. */
   begins?: { year: Int; month: Int; opens: Minute };
 }
+/** What the country there is like. It says what it looks like on the cloth, and how many animals its grass can carry. */
+export type Ground = 'steppe' | 'river' | 'lake' | 'hills' | 'dry' | 'woodland' | 'forest' | 'desert' | 'oasis' | 'fields';
 /** One land. `id` is the id of its `Place`. */
 export interface Land {
   id: PlaceId;
@@ -1602,10 +1640,14 @@ export interface Land {
   /** The name of the land, and of its main place if that has another one: "The Tuul", "the Black Grove". */
   name: string;
   seat?: string;
+  /** What its main place is. */
   kind: Place['kind'];
   /** Where its main place lies. */
   x: Int; y: Int;
-  /** Who lives there in the first spring. Null: nobody does, and nobody can hold it. It is bare cloth, and Land makes no `Place` of it. */
+  ground: Ground;
+  /** In square kilometres. */
+  km2: Int;
+  /** Who lives there in the first spring. Null: nobody does, and nobody can hold it. It is bare cloth, and a `Place` with no households and no holder, because roads go through it. */
   people: PeopleId | null;
   /** About how many tents and riders in the first spring. Land deals a little more or less. */
   tents: Int;
@@ -1638,11 +1680,11 @@ export interface Mark {
   /** From 1, a brook, to 5. */
   size: Int;
 }
-/** A power as it stands in the first spring. */
+/** A power as it stands in the first spring. The leader's own is `w:you`. */
 export interface Realm {
   id: PowerId;
   name: string;
-  /** Null for the leader's own. */
+  /** The id of a `Figure`. Null for the leader's own, and for a ruler whose name nobody knows: then Court deals one. */
   head: PersonId | null;
   heir: PersonId | null;
   title: Title;
