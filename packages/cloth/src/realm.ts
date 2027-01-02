@@ -53,7 +53,8 @@ const DYES: Record<string, readonly [string, string?]> = {
   jadaran: [shade(P.mallow, 15)],
   tayichiud: [shade(P.verdigris, -18)],
   tatar: [fade(P.rose, P['ox-red'], 34)],
-  merkit: [fade(P.shell, P.clay, 22), fade(P.shell, P.grey, 62)],
+  suldus: [P.shell, fade(P.shell, P.clay, 38)],
+  merkit: [fade(P.shell, P.grey, 42), fade(P.shell, P.grey, 64)],
   naiman: [fade(P.willow, P.bone, 8), fade(P.willow, P.alder, 18)],
   onggirat: [shade(P.clay, 30)],
   oirat: [shade(fade(P.grey, P.bone, 35), -30)],
@@ -79,6 +80,8 @@ export interface Scene {
   view: CountryView; world: World; k: number; dye: string; ratio: number;
   to: (unit: Point) => Point; back: (page: Point) => Point;
   grid: Grid; label: Int16Array; lands: Land[]; of: Map<string, Ruled>;
+  /** 1 where a river runs, 2 where a lake lies. */
+  wet: Uint8Array; lakes: { name: string; points: Point[] }[]; rivers: { name: string; size: number; w: number; points: Point[] }[];
   /** What already has something on it: names and tents. */
   taken: Box[];
 }
@@ -137,7 +140,15 @@ export function scene(view: CountryView, world: World, ratio: number): Scene {
     if (!deep.some((d) => d > 0)) continue;
     of.set(id, { deep, outer: contours(grid, deep, SEAM.outer).map((l) => smooth(l)), inner: contours(grid, deep, SEAM.inner).map((l) => smooth(l)) });
   }
-  return { view, world, k, dye: dyeOf(view.ground), ratio, to, back, grid, label: at, lands, of, taken: [] };
+  const seen = (p: Point): boolean => p[0] > -40 && p[1] > -40 && p[0] < size.w + 40 && p[1] < size.h + 40, wet = new Uint8Array(grid.w * grid.h);
+  const rivers = all.rivers.map((r) => ({ name: r.name, size: r.size, w: (r.size === 3 ? 3.5 : r.size === 2 ? 2.3 : 1.5) * Math.min(1.9, k ** 0.45), points: r.line.map(to) })).filter((r) => r.points.some(seen));
+  const lakes = (steppe.lakes as unknown as [string, number[]][]).map(([name, flat]) => ({ name, points: Array.from({ length: flat.length / 2 }, (_, i) => to([flat[2 * i]!, flat[2 * i + 1]!])) })).filter((l) => l.points.some(seen));
+  for (const { points } of rivers) for (let i = 1; i < points.length; i++) {
+    const [a, b] = [points[i - 1]!, points[i]!], n = Math.ceil(far(a, b) / 2);
+    for (let q = 0; q <= n; q++) { const px = a[0] + ((b[0] - a[0]) * q) / (n || 1), py = a[1] + ((b[1] - a[1]) * q) / (n || 1); if (seen([px, py])) wet[cellOf(grid, px, py)] = 1; }
+  }
+  label(grid, lakes.map((l) => [outline(l.points)])).forEach((v, i) => { if (v >= 0) wet[i] = 2; });
+  return { view, world, k, dye: dyeOf(view.ground), ratio, to, back, grid, label: at, lands, of, wet, lakes, rivers, taken: [] };
 }
 
 // ------------------------------------------------------------------ the land itself
@@ -178,7 +189,7 @@ export function ground(g: Canvas2D, s: Scene): void {
       const x = (t.x1 + t.x2) / 2, y = (t.y1 + t.y2) / 2, l = land(x, y), across = y * Math.cos(a) - x * Math.sin(a);
       if (!l) continue;
       // Taken and only held: the same thread in open stitches, with the cloth between them.
-      if (l.held.kind === 'force' && (Math.floor(across / 3.6) % 3 !== 0 || hash(`${Math.round(t.x1)}`) % 3 === 0)) continue;
+      if (l.held.kind === 'force' && (Math.floor(across / 3.6) % 2 !== 0 || hash(`${Math.round(t.x1)}`) % 4 === 0)) continue;
       // Sworn with a chief of its own: every second strip stays in the dye of the people who live there. Your own clans have yours, only paler.
       const strip = l.held.kind === 'sworn' && Math.floor(across / 13) % 2 === 0, base = !strip ? field : l.home === ruler.id || !DYES[l.home] ? fade(field, palette.bone, 42) : fieldOf(l.home);
       const calm = Math.min(1, Math.max(0, (o.deep[cellOf(grid, x, y)]! - SEAM.band) / calmBy)), hill = rises('hill', s.back([x, y])) - 8;
@@ -191,20 +202,13 @@ export function ground(g: Canvas2D, s: Scene): void {
     draw(g, lines);
   }
 
-  const wet = fade(palette.sky, palette['deep-woad'], 34), seen = (p: Point): boolean => p[0] > -40 && p[1] > -40 && p[0] < size.w + 40 && p[1] < size.h + 40, water: Stitch[] = [];
-  for (const { name, size: big, line } of layOut(s.world).rivers) {
-    const pts = line.map(s.to), w = (big === 3 ? 3.5 : big === 2 ? 2.3 : 1.5) * Math.min(1.9, k ** 0.45);
-    if (pts.some(seen)) water.push(...stem(pts, w, wet, `river ${name}`, w / 2).map((t) => ({ ...t, shade: 150 })));
-  }
+  const blue = fade(palette.sky, palette['deep-woad'], 34), water = s.rivers.flatMap((r) => stem(r.points, r.w, blue, `river ${r.name}`, r.w / 2).map((t) => ({ ...t, shade: 150 })));
   // A dark bank on both sides keeps the thread apart from whatever it crosses.
   draw(g, water.map((t) => ({ ...t, w: t.w * 1.75, thread: shade(palette['deep-woad'], -75), shade: 0 })));
   draw(g, water);
-  for (const [n, [, flat]] of (steppe.lakes as unknown as [string, number[]][]).entries()) {
-    const pts: Point[] = [];
-    for (let i = 0; i < flat.length; i += 2) pts.push(s.to([flat[i]!, flat[i + 1]!]));
-    if (!pts.some(seen)) continue;
-    felt(g, [outline(pts)], shade(palette['deep-woad'], -30));
-    draw(g, [...satin(pts, 2, fade(palette.sky, palette['deep-woad'], 45), `lake ${n}`, 2), ...stem([...pts, pts[0]!], 1.6, fade(palette.bone, palette['deep-woad'], 30), `shore ${n}`)]);
+  for (const [n, { points }] of s.lakes.entries()) {
+    felt(g, [outline(points)], shade(palette['deep-woad'], -30));
+    draw(g, [...satin(points, 2, fade(palette.sky, palette['deep-woad'], 45), `lake ${n}`, 2), ...stem([...points, points[0]!], 1.6, fade(palette.bone, palette['deep-woad'], 30), `shore ${n}`)]);
   }
 
   const quiet: Stitch[] = [], whose = new Map(lands.map((l) => [l.id, l.held.whose]));
@@ -213,18 +217,19 @@ export function ground(g: Canvas2D, s: Scene): void {
     if (r && b && r === whose.get(b)) quiet.push(...stem(line.map(s.to), 1.7, fade(shade(fieldOf(r), -80), dye, 30), `between ${a} ${b}`));
   }
   draw(g, quiet);
-  rough(g, s, water);
+  rough(g, s);
 }
 
 /** Mountains and trees, each in the dye of whoever rules there. */
-function rough(g: Canvas2D, s: Scene, water: readonly Stitch[]): void {
-  const { view: { size, rulers, you }, dye, grid } = s, things: [number, Stitch[]][] = [], stands: [Point, number][] = [], pick = hand('peaks'), wet = new Set(water.map((w) => `${Math.round(w.x1 / 14)} ${Math.round(w.y1 / 11)}`));
+function rough(g: Canvas2D, s: Scene): void {
+  const { view: { size, rulers, you }, dye, grid } = s, things: [number, Stitch[]][] = [], stands: [Point, number][] = [], pick = hand('peaks');
+  const dry = (x: number, y: number, by: number): boolean => [-1, -0.5, 0, 0.5, 1].every((u) => [-1, 0, 0.6].every((v) => s.wet[cellOf(grid, x + u * by, y + v * by)] === 0));
   for (let y = 4; y < size.h + 10; y += 8) for (let x = 4; x < size.w; x += 8) {
     const px = x + about(pick, 6), py = y + about(pick, 6), luck = pick(), grow = pick(), u = s.back([px, py]), cell = cellOf(grid, px, py), l = s.lands[s.label[cell]!];
     if (!l) continue;
     const harsh = rises('rough', u), alt = rises('alt', u), ruler = rulers.find((r) => r.id === l.held.whose), d = ruler ? s.of.get(ruler.id)!.deep[cell]! : 99;
     const peak = harsh >= 6.6 || (harsh >= 5.6 && alt >= 4.6), tree = !peak && /forest/.test(l.ground) && harsh >= 1.6 && luck < 0.5;
-    if (d < 17 || !(peak || tree) || wet.has(`${Math.round(px / 14)} ${Math.round(py / 11)}`)) continue;
+    if (d < 17 || !(peak || tree) || !dry(px, py, peak ? 12 : 7)) continue;
     const room = peak ? 27 - alt * 0.9 : 11;
     if (stands.some(([q, r]) => far(q, [px, py]) < (r + room) / 2 + 2)) continue;
     stands.push([[px, py], room]);
@@ -362,7 +367,15 @@ function names(g: Canvas2D, s: Scene): void {
         }
       }
     }
-    if (!best) continue;
+    if (!best) {
+      // Too small for any sewn name. Whoever matters stands there in print, and may lie on the seam.
+      if (!me && !r.near) continue;
+      const text = r.big.charAt(0) + r.big.slice(1).toLowerCase(), w = wordWidth(g, text, 15);
+      let spot: [number, number, number] | undefined;
+      for (let y = 14; y < size.h - 10; y += 4) for (let x = w / 2 + 6; x < size.w - w / 2 - 6; x += 4) { const d = o.deep[cellOf(grid, x, y)]!; if (d > 4 && (!spot || d > spot[0]) && !s.taken.some((t) => meet(t, { x, y, w: w - 6, h: 13 }))) spot = [d, x, y]; }
+      if (spot) { word(g, text, spot[1], spot[2] + 5, 15, s.dye, palette.cream, false); s.taken.push({ x: spot[1], y: spot[2], w, h: 15 }); }
+      continue;
+    }
     const { x, y, high, lines, small, wide } = best, low = small ? px + 4 : 0, field = fieldOf(r.id), all = lines.flatMap((l, i) => letters(l, [x - width(l, high, GAP) / 2, y + high + i * high * 1.35], high, me ? palette.cream : r.near ? palette.bone : fade(palette.bone, s.dye, 16), `${l} ${r.id}`, GAP)), foot = y + high * (lines.length * 1.35 - 0.35);
     draw(g, all.map((t) => ({ ...t, x1: t.x1 + 0.6, x2: t.x2 + 0.6, y1: t.y1 + 1, y2: t.y2 + 1, w: t.w + 3.4, thread: shade(fade(field, s.dye, 62), -130), shade: 0 })));
     draw(g, all);
@@ -377,7 +390,7 @@ function names(g: Canvas2D, s: Scene): void {
     if (spot) { word(g, home.name, spot[0], spot[1] + 5, 14, s.dye, palette.cream, false); s.taken.push({ x: spot[0], y: spot[1], w, h: 15 }); }
   }
   /** Nothing small lies on a seam. */
-  const clear = (x: number, y: number, w: number): boolean => [-0.5, -0.25, 0, 0.25, 0.5].every((u) => { const c = cellOf(grid, x + u * w, y), r = s.lands[s.label[c]!]?.held.whose; return !r || (s.of.get(r)?.deep[c] ?? 99) > SEAM.inner + 6; });
+  const clear = (x: number, y: number, w: number, lake = false): boolean => [-0.5, -0.38, -0.25, -0.12, 0, 0.12, 0.25, 0.38, 0.5].every((u) => [-5, 0, 5].every((v) => { const c = cellOf(grid, x + u * w, y + v), r = s.lands[s.label[c]!]?.held.whose, wet = s.wet[c]!; return (wet === 0 || (lake && wet === 2)) && (!r || (s.of.get(r)?.deep[c] ?? 99) > SEAM.inner + 3); }));
   for (const { text, at } of signs) {
     const [x, y] = s.to(onCloth(at)), w = wordWidth(g, text, 14);
     const spot = [0, 16, -16, 32, -32, 48].flatMap((v) => [0, 24, -24, 48, -48].map((u): Point => [x + u, y + v])).find(([u, v]) => free(u, v, w, 16) && clear(u, v, w));
@@ -389,24 +402,22 @@ function names(g: Canvas2D, s: Scene): void {
 }
 
 /** Names of lakes and of the great rivers, beside the thread where it runs nearly level. */
-function waters(g: Canvas2D, s: Scene, free: (x: number, y: number, w: number, h: number) => boolean, clear: (x: number, y: number, w: number) => boolean): void {
+function waters(g: Canvas2D, s: Scene, free: (x: number, y: number, w: number, h: number) => boolean, clear: (x: number, y: number, w: number, lake?: boolean) => boolean): void {
   const pale = shade(palette.sky, 55), deep = palette['deep-woad'], put = (text: string, x: number, y: number, px: number): void => { word(g, text, x, y + 5, px, deep, pale); s.taken.push({ x, y, w: wordWidth(g, text, px), h: 15 }); };
-  for (const [name, flat] of steppe.lakes as unknown as [string, number[]][]) {
+  for (const { name, points: pts } of s.lakes) {
     if (!name) continue;
-    const pts: Point[] = [];
-    for (let i = 0; i < flat.length; i += 2) pts.push(s.to([flat[i]!, flat[i + 1]!]));
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys), w = wordWidth(g, name, 14);
     if (right < 0 || left > s.view.size.w || bottom < 0 || top > s.view.size.h || (right - left) * (bottom - top) < 420) continue;
-    const mx = (left + right) / 2, my = (top + bottom) / 2, spot = ([[mx, my], [mx, bottom + 11], [mx, top - 11], [right + w / 2 + 6, my], [left - w / 2 - 6, my], [right + w / 2 + 6, top + 10], [left - w / 2 - 6, bottom - 10]] as Point[]).concat(pts.filter((_, i) => i % 12 === 0)).find(([x, y]) => free(x, y, w, 15) && clear(x, y, w));
+    const mx = (left + right) / 2, my = (top + bottom) / 2, spot = ([[mx, my], [mx, bottom + 11], [mx, top - 11], [right + w / 2 + 6, my], [left - w / 2 - 6, my], [right + w / 2 + 6, top + 10], [left - w / 2 - 6, bottom - 10]] as Point[]).concat(pts.filter((_, i) => i % 12 === 0)).find(([x, y]) => free(x, y, w, 15) && clear(x, y, w, true));
     if (spot) put(name, spot[0], spot[1], 14);
   }
   const done = new Set<string>(), least = s.k < 1.4 ? 3 : s.k < 2.6 ? 2 : 1;
-  for (const river of [...layOut(s.world).rivers].sort((a, b) => b.size - a.size || b.line.length - a.line.length)) {
+  for (const river of [...s.rivers].sort((a, b) => b.size - a.size || b.points.length - a.points.length)) {
     if (river.size < least || done.has(river.name)) continue;
-    const pts = river.line.map(s.to), w = wordWidth(g, river.name, 13);
+    const pts = river.points, w = wordWidth(g, river.name, 13);
     let best: [number, Point] | undefined;
-    for (let i = 0; i < pts.length; i++) for (const side of [-1, 1]) {
-      const [x, y] = pts[i]!, v = y + side * 12;
+    for (let i = 0; i < pts.length; i++) for (const side of [-12, 12, -15, 15]) {
+      const [x, y] = pts[i]!, v = y + side;
       if (!free(x, v, w, 13) || !clear(x, v, w)) continue;
       // The line should run on beside the whole word, and close to it.
       const beside = pts.filter((p) => Math.abs(p[0] - x) < w / 2 + 3 && Math.abs(p[1] - y) < 40), slope = beside.reduce((m, p) => Math.max(m, Math.abs(p[1] - y)), 0), crossed = beside.some((p) => Math.abs(p[1] - v) < 7);

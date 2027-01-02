@@ -13,5 +13,6 @@ export { drawBoard, drawCandle, drawDoor, drawGuest, type Doorway } from './hall
 export { openMap, type Camera, type ClothMap, type Holes, type How } from './map.ts';
 export { faded, sewing, type MapView, type Sewing } from './items.ts';
 export { openCountry, type Country, type CountryView, type Frame, type Held, type Hold, type Ruler, type World } from './country.ts';
+export { drawCamp, type CampKind, type CampPlace, type CampSpot, type CampView } from './camp.ts';
 export { CLOTH, type Box } from './lay.ts';
 export type { Spot } from './spots.ts';

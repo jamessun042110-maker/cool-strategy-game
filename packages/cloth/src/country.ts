@@ -19,8 +19,8 @@ export interface Country {
   landAt(x: number, y: number): string | null;
   /** This land is pointed at: its edge grows brighter, and nothing else changes. */
   mark(id: string | null): void;
-  /** The middle of a free box in this land, clear of every seam, tent and sewn name. Null if there is none. */
-  room(id: string, w: number, h: number): Point | null;
+  /** The middle of a free box in this land, clear of every seam, tent and sewn name, and of whatever you have laid there yourself: boxes by their middle. Null if there is none. */
+  room(id: string, w: number, h: number, more?: readonly { x: number; y: number; w: number; h: number }[]): Point | null;
 }
 
 export function openCountry(canvas: HTMLCanvasElement, world: World, ratio = globalThis.devicePixelRatio ?? 1): Country {
@@ -57,16 +57,16 @@ export function openCountry(canvas: HTMLCanvasElement, world: World, ratio = glo
       const deep = depth(now.grid, (i) => now.label[i] === n);
       draw(g, contours(now.grid, deep, SEAM.outer).flatMap((r, i) => { const ring = smooth(r); return stem([...ring, ring[0]!], 2.4, palette.cream, `mark ${i}`, 1.2).map((t) => ({ ...t, shade: 170 })); }));
     },
-    room(id, w, h) {
+    room(id, w, h, more = []) {
       if (!s) return null;
       const now = s, { grid, taken, view: { size } } = now, n = now.lands.findIndex((l) => l.id === id), land = now.lands[n];
       if (!land) return null;
       const deep = now.of.get(land.held.whose ?? '')?.deep, [px, py] = land.at;
       let best: [number, Point] | null = null;
-      for (let y = h / 2 + 4; y < size.h - h / 2; y += 8) for (let x = w / 2 + 4; x < size.w - w / 2; x += 8) {
+      for (let y = h / 2 + 4; y < size.h - h / 2; y += 4) for (let x = w / 2 + 4; x < size.w - w / 2; x += 6) {
         const away = Math.hypot(x - px, y - py);
         if (best && away >= best[0]) continue;
-        if (taken.some((t) => Math.abs(t.x - x) * 2 < t.w + w + 4 && Math.abs(t.y - y) * 2 < t.h + h + 2)) continue;
+        if ([...taken, ...more].some((t) => Math.abs(t.x - x) * 2 < t.w + w + 4 && Math.abs(t.y - y) * 2 < t.h + h + 2)) continue;
         if ([-0.5, 0, 0.5].every((v) => [-0.5, -0.25, 0, 0.25, 0.5].every((u) => { const c = cellOf(grid, x + u * w, y + v * h); return now.label[c] === n && (!deep || deep[c]! > SEAM.inner + 2); }))) best = [away, [x, y]];
       }
       return best ? best[1] : null;
