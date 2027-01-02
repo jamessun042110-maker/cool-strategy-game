@@ -1,0 +1,9 @@
+[
+  {"key":"sign.siege.larder","text":"The food {at} is running out. People there get less to eat every day.","when":{},"slots":["at"]},
+  {"key":"sign.siege.larder","text":"The food in here is running out. People get less to eat every day.","when":{},"slots":[]},
+  {"key":"sign.siege.last-bread","text":"There is food for about ten days {at}. After that there is nothing left.","when":{},"slots":["at"]},
+  {"key":"sign.siege.last-bread","text":"There is food for about ten days in here. After that there is nothing left.","when":{},"slots":[]},
+  {"key":"sign.siege.no-smoke","text":"Hardly anybody {at} is cooking any more. They must be almost out of food.","when":{},"slots":["at"]},
+  {"key":"sign.siege.no-smoke","text":"Hardly anybody in there is cooking any more. They must be almost out of food.","when":{},"slots":[]},
+  {"key":"sign.siege.flies","text":"Too many people have been in this camp for too long. Some of the riders are ill. In about a week many will be.","when":{},"slots":[]}
+]

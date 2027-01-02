@@ -25,8 +25,8 @@ export interface Hands {
   things: Thing[];
   gaze?: [number, number];
   bare?: boolean;
-  /** Ink on the fingers. */
-  inked?: boolean;
+  /** A leather glove on the hand that leads. */
+  glove?: boolean;
   /** How the rest of somebody sits who holds the hands like this. */
   sits?: Sits;
 }
@@ -190,9 +190,9 @@ export function hands(b: Bearing, seed: number): Hands & { side: -1 | 1 } {
 }
 /** Whoever keeps the lamp holds it in the hand that is free. */
 export const withLamp = <H extends Hands>(h: H): H => ({ ...h, other: held(64, 48, { to: [-0.55, -0.16, 0.82], back: [0.5, 0.8, 0.3], curl: HOLD, spread: 0.1, z: 96 }), things: [...h.things.filter((t) => t.what !== 'cup'), { what: 'lamp', x: -46, up: 72, z: 120, size: 1.4 }] });
-/** Whoever writes for a living always has a sheet before them, and the brush in their hand. */
-export const writing = <H extends Hands>(h: H): H => ({ ...h, lead: held(46, 74, { to: [-0.52, 0.56, 0.64], back: [0.34, -0.72, 0.6], curl: [0.62, 0.5, 0.52, 0.72, 0.8], spread: 0.05, z: 92 }), other: held(124, 42, { to: [-0.95, 0.1, 0.28], back: [0.25, -0.45, 0.86], curl: FLAT, spread: 0.1, z: 92 }), things: [{ what: 'sheet', x: -14, up: 2, z: 82 }, { what: 'brush', x: 22, up: 24, z: 112, lean: [0.1, -0.98, -0.1] }], inked: true });
+/** Whoever writes for a living always has a sheet: they hold it in both hands and look at you over it, and the brush lies beside them. */
+export const writing = <H extends Hands>(h: H): H => ({ ...h, ...both(held(74, 46, { to: [-0.8, -0.5, 0.1], back: [0.3, 0.1, 0.95], curl: [0.34, 0.42, 0.46, 0.5, 0.56], spread: 0.08, z: 112 })), things: [{ what: 'sheet', x: 0, up: 22, z: 112 }, { what: 'brush', x: 40, up: 5, z: 134, lean: [0.97, -0.12, 0.2] }] });
 /** A small falcon on the fist. */
-export const withFalcon = <H extends Hands>(h: H): H => ({ ...h, lead: held(40, 44, { to: [-0.94, -0.06, 0.34], back: [0.28, 0.2, 0.94], curl: FIST, spread: 0 }), other: null, things: [{ what: 'falcon', x: 26, up: 64, z: 104 }] });
+export const withFalcon = <H extends Hands>(h: H): H => ({ ...h, lead: held(40, 44, { to: [-0.94, -0.06, 0.34], back: [0.28, 0.2, 0.94], curl: FIST, spread: 0 }), other: null, things: [{ what: 'falcon', x: 26, up: 64, z: 104 }], glove: true });
 /** What hands can do for a function, for a test or a page that shows them all. */
 export const gestures = (fn: string): readonly Hands[] => GESTURES[fn] ?? [];

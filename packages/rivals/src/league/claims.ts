@@ -138,7 +138,7 @@ export function settle(x: { of: PowerId; as: PowerId; since: Minute; places?: Pl
   if (land.length === 0 && me.head !== c.s.slices.court.leader) {
     if (!x.as.startsWith('w:claim-')) return isBeaten(c, me) && !isGuest(c, me) ? flight(c, me, null) : nothing(c);
     me.head = null;
-    frees(c, me.id);
+    return { ...nothing(c), facts: frees(c, me.id) };
   }
   if (land.length === 0) return nothing(c);
   return { ...nothing(c), dues: asRealm(c, me) };

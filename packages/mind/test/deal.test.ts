@@ -21,6 +21,16 @@ describe('a life', () => {
       expect([who, YOU]).not.toContain(x);
     }
   });
+  it('keeps what is known of those who really lived, and deals the rest around it', () => {
+    const { w } = worlds[0]!, who: PersonId = 'p:ferry-3-a', p = w.s.slices.court.people[who]!, known = { want: goal('gets', who, 'l:hill'), fear: goal('loses', who, 'l:ferry'), protects: null };
+    for (let seed = 1; seed <= 20; seed++) {
+      const card = makeCard(p, w.s, dice(seed), undefined, known), own = makeCard(p, w.s, dice(seed));
+      expect(card).toMatchObject(known);
+      expect(toward(card.settlesFor, known.want)).toBe(0);
+      expect(toward(card.settlesFor, known.fear)).not.toBe(1);
+      expect([card.talksTo, card.trusts, card.caresFor, card.rolls]).toEqual([own.talksTo, own.trusts, own.caresFor, own.rolls]);
+    }
+  });
   it('has wishes that do not fight each other', () => {
     for (const { card } of all) {
       expect(card.want).not.toEqual(card.settlesFor);
@@ -34,6 +44,38 @@ describe('a life', () => {
     for (const [i, { w }] of worlds.entries()) for (const again of [undefined, '1', '2', '3', '4', '5', '6']) {
       const seed = i + 1, head = w.s.slices.court.people[w.s.slices.rivals.powers['w:hills']!.head!]!, { want, settlesFor } = makeCard(head, w.s, dice(seed), again);
       for (const g of [want, settlesFor]) { expect(g.that === 'holds' && g.what === null).toBe(false); if (g.what === 's:silver') expect(g.n).toBeGreaterThan(20); }
+    }
+  });
+  it('deals no wish against what is known, not on the first day and not later', () => {
+    const { w } = worlds[0]!, who: PersonId = 'p:ferry-3-a', p = w.s.slices.court.people[who]!, wished = new Map<string, Card['want']>();
+    for (let seed = 1; seed <= 60; seed++) { const { want } = makeCard(p, w.s, dice(seed)); wished.set(JSON.stringify(want), want); }
+    for (const g of wished.values()) for (let seed = 1; seed <= 20; seed++) {
+      for (const as of ['line', 'fear', 'settlesFor'] as const) { const c = makeCard(p, w.s, dice(seed), undefined, { [as]: g }); expect([as, g, toward(g, c.want) === 1]).toEqual([as, g, false]); }
+      const old = { ...makeCard(p, w.s, dice(seed)), want: goal('gets', who, 's:silver', 1), line: g };
+      w.fact('shared', null, { by: YOU, who: [who], at: w.now, act: w.act('share', [who], { give: [goal('gets', who, 's:silver', 1)] }) });
+      const next = renew(old, p, w.s, dice(seed), seed);
+      expect([g, toward(g, next.want) === 1]).toEqual([g, false]);
+    }
+  });
+  it('lets a power dread to lose its land as long as it has it', () => {
+    const { w, cards } = worlds[1]!, head = w.s.slices.rivals.powers['w:hills']!.head!, seat = w.s.slices.rivals.powers['w:hills']!.seat, fear = goal('loses', 'w:hills', seat), card = { ...cards.get(head)!, fear };
+    expect(renew(card, w.s.slices.court.people[head]!, w.s, dice(1), 1).fear).toEqual(fear);
+  });
+  it('has no walls and fields in it where people follow their herds', () => {
+    const { w } = country(1), { places } = w.s.slices.land, of = (): Set<string> => new Set(Object.values(w.s.slices.court.people).filter((p) => p.code && p.born <= -17 * 518400).flatMap((p) => { const c = makeCard(p, w.s, dice(1)); return [c.want, c.settlesFor].map((g) => (g.what ?? '').replace(/^l:[a-z]+(?=.)/, 'l:')); }));
+    const before = of();
+    for (const p of Object.values(places)) Object.assign(p, { kind: 'pasture', held: 'sworn', wall: 0 });
+    const after = of();
+    expect(['l:/field', 's:horses'].map((x) => [before.has(x), after.has(x)])).toEqual([[true, false], [false, true]]);
+    expect(after.has('l:/wall')).toBe(false);
+  });
+  it('makes no ruler dream of people far away, or larger than their own', () => {
+    for (const far of [true, false]) {
+      const { w } = country(1), head = w.s.slices.court.people[w.s.slices.rivals.powers['w:hills']!.head!]!, wants = (): string[] => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => { const c = makeCard(head, w.s, dice(n), 'again'); return [c.want, c.settlesFor].flatMap((g) => (g.that === 'holds' && g.who.startsWith('w:') ? [g.who] : [])); });
+      w.s.slices.rivals.powers['w:small'] = { id: 'w:small', name: 'w:small', head: 'p:mill-9-b', seat: 'l:mill', council: [], heir: null, under: null, custom: '' } as never;
+      w.place('l:moor', { answersTo: 'w:small', households: 5 });
+      if (!far) w.s.slices.land.roads.push({ id: 'r:moor', a: 'l:moor', b: 'l:salt', kind: 'road', days: { summer: 1, winter: 2 } });
+      expect([far, new Set(wants()).has('w:small'), new Set(wants()).has('w:you')]).toEqual([far, !far, false]);
     }
   });
   it('wants what costs others, or nobody can give', () => {

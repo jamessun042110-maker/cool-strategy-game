@@ -1,6 +1,6 @@
 [
   {"key":"people.title","text":"You are the new khan of the Mongols","when":{},"slots":[]},
-  {"key":"people.date","text":"Khan means king. It is April 1190. In real history the chiefs chose a man called Temüjin, and he went on to conquer half the known world. In this game they chose you.","when":{},"slots":[]},
+  {"key":"people.date","text":"Khan means king. It is April 1190. In real history the chiefs chose a man called Temüjin. He went on to conquer half the known world, and we know him as Genghis Khan. In this game they chose you.","when":{},"slots":[]},
   {"key":"people.folk.head","text":"Your people","when":{},"slots":[]},
   {"key":"people.folk","text":"The Mongols live in tents and move with their animals. About half of them follow you, in many clans, and each clan has a chief. One tent is one family, and sends you one rider when there is war.","when":{},"slots":[]},
   {"key":"people.figure.people","text":"people in {tents} tents","when":{},"slots":["tents"]},

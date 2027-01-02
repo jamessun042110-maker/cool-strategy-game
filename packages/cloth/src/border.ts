@@ -37,12 +37,22 @@ function pieces(line: readonly Stitch[], other: (t: Stitch) => boolean): { stay:
   return { stay, go };
 }
 
+/** Whatever has another ruler now, or is held in another way, on the piece of the page that is seen: one point for every few px, and whose each is. */
+export function turned(a: Scene, b: Scene): { at: Point; whose: string | null }[] {
+  const { grid, view: { size } } = b, changed = b.lands.map((l, i) => l.held.whose !== a.lands[i]!.held.whose || (l.held.kind ?? 'own') !== (a.lands[i]!.held.kind ?? 'own')), all: { at: Point; whose: string | null }[] = [];
+  for (let j = 0; j < grid.h; j += 3) for (let i = 0; i < grid.w; i += 3) {
+    const l = b.label[j * grid.w + i]!, at: Point = [grid.left + i * grid.cell, grid.top + j * grid.cell];
+    if (l >= 0 && changed[l] && at[0] >= 0 && at[1] >= 0 && at[0] <= size.w && at[1] <= size.h) all.push({ at, whose: b.lands[l]!.held.whose });
+  }
+  return all;
+}
+
 /** Gives back what paints the map as it is so many seconds after the border began to move. Ask it for later and later moments only. */
-export function crossing(was: Drawn, now: Drawn, part: Part, ratio: number): (g: Canvas2D, seconds: number) => void {
-  const a = was.scene, b = now.scene, { size, you, rulers } = b.view, w = was.base.width, h = was.base.height;
+export function crossing(was: Drawn, now: Drawn, part: Part, ground: ReturnType<typeof turned>, ratio: number): (g: Canvas2D, seconds: number) => void {
+  const a = was.scene, b = now.scene, { you, rulers } = b.view, w = was.base.width, h = was.base.height;
   const blank = (): [Sheet, Canvas2D] => { const c = surface(w, h), g = c.getContext('2d') as Canvas2D; g.setTransform(ratio, 0, 0, ratio, 0, 0); return [c, g]; };
   const lay = (g: Canvas2D, from: Sheet): void => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(from, 0, 0); g.restore(); };
-  const [earth, e] = blank(), [calm, c] = blank(), [fresh, f] = blank(), [gone, o] = blank(), [come, n] = blank();
+  const [earth, e] = blank(), [calm, c] = blank(), [fresh, f] = blank(), [gone, o] = blank();
   lay(e, was.base);
 
   const out: Stitch[][] = [], into: { run: Stitch[]; done: number }[] = [];
@@ -52,18 +62,13 @@ export function crossing(was: Drawn, now: Drawn, part: Part, ratio: number): (g:
     for (const line of seam(a, id)) { const p = pieces(line, (t) => moved(a, b, id, t)); draw(c, p.stay); out.push(...p.go); }
     for (const line of seam(b, id)) for (const run of pieces(line, (t) => moved(b, a, id, t)).go) into.push({ run, done: 0 });
   }
-  const keys = [new Set(was.signs.map((s) => s.key)), new Set(now.signs.map((s) => s.key))] as const;
-  for (const s of was.signs) s.paint(keys[1].has(s.key) ? c : o);
-  for (const s of now.signs) if (!keys[0].has(s.key)) s.paint(n);
+  // A name that stays lies under the needle, one that goes lies above it until the end.
+  const stays = new Set(now.signs.map((s) => s.key));
+  for (const s of was.signs) s.paint(stays.has(s.key) ? c : o);
 
   // Whoever won the most ground sews. From their side the dye goes over the land, block by block like the stitches of a field.
-  const cells: Point[] = [], winners = new Map<string | null, number>(), { grid } = b, changed = b.lands.map((l, i) => l.held.whose !== a.lands[i]!.held.whose || l.held.kind !== a.lands[i]!.held.kind);
-  for (let j = 0; j < grid.h; j += 3) for (let i = 0; i < grid.w; i += 3) {
-    const l = b.label[j * grid.w + i]!, p: Point = [grid.left + i * grid.cell, grid.top + j * grid.cell];
-    if (l < 0 || !changed[l] || p[0] < 0 || p[1] < 0 || p[0] > size.w || p[1] > size.h) continue;
-    cells.push(p);
-    winners.set(b.lands[l]!.held.whose, (winners.get(b.lands[l]!.held.whose) ?? 0) + 1);
-  }
+  const cells = ground.map((p) => p.at), winners = new Map<string | null, number>();
+  for (const { whose } of ground) winners.set(whose, (winners.get(whose) ?? 0) + 1);
   const winner = [...winners].sort((p, q) => q[1] - p[1])[0]?.[0] ?? null, middle = (ps: readonly Point[]): Point => [ps.reduce((s, p) => s + p[0], 0) / (ps.length || 1), ps.reduce((s, p) => s + p[1], 0) / (ps.length || 1)];
   const goal = middle(cells), before = a.lands.filter((l) => l.held.whose === winner), from = winner && before.length ? before.reduce((p, q) => (far(q.at, goal) < far(p.at, goal) ? q : p)).at : ([goal[0], part.bottom] as Point), way = Math.atan2(goal[1] - from[1], goal[0] - from[0]);
   const along = (p: Point): number => p[0] * Math.cos(way) + p[1] * Math.sin(way), reach = cells.map(along), near = Math.min(...reach) - 20, last = Math.max(...reach) + 20;
@@ -118,8 +123,11 @@ export function crossing(was: Drawn, now: Drawn, part: Part, ratio: number): (g:
     }
     for (const r of into) { const to = Math.round(r.run.length * done); if (to > r.done) { draw(f, r.run, r.done, to); r.done = to; } }
     lay(g, fresh);
-    for (const [sheet, much] of [[gone, 1 - share(seconds, [LASTS - FADE, LASTS])], [come, share(seconds, [LASTS - FADE, LASTS])]] as const) if (much > 0) { g.globalAlpha = much; lay(g, sheet); g.globalAlpha = 1; }
+    lay(g, gone);
     const tip = best && best.done > 0 && best.done < best.run.length ? best.run[best.done]! : null;
     if (tip) draw(g, stand(needle, [tip.x2, tip.y2], 44, { saffron: tip.thread } as Roles, 'needle', { yarn: 0.85 }));
+    // At the end the finished picture comes through softly: the new names, and every stitch where it will lie from now on.
+    const much = share(seconds, [LASTS - FADE, LASTS]);
+    if (much > 0) { g.globalAlpha = much; lay(g, now.whole); g.globalAlpha = 1; }
   };
 }

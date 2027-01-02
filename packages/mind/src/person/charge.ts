@@ -26,8 +26,8 @@ export const AIM: Record<Aim, [Thing, Thing]> = {
   chase: [['F', -1], ['E', -1]], escort: [['R', 1], ['F', 1]], collect: [['P', -1], ['F', -1]], settle: [['R', -1], ['S', 1]], govern: [['L', 1], ['F', 1]],
   marry: [['R', 1], ['S', 1]], raid: [['P', 1], ['F', -1]], burn: [['S', -1], ['F', -1]], cross: [['F', -1], ['I', 1]], leave: [['I', 1], ['R', -1]],
   spend: [['P', 1], ['S', 1]], promise: [['R', 1], ['L', 1]], 'come-back': [['S', 1], ['T', 1]], 'send-word': [['T', -1], ['L', 1]],
-  shoot: [['F', 1], ['P', 1]], draw: [['I', -1], ['E', 1]], wait: [['T', 1], ['S', 1]], 'each-keeps': [['P', -1], ['S', 1]], 'one-heap': [['L', 1], ['R', 1]],
-  make: [['P', 1], ['L', 1]], teach: [['I', 1], ['P', 1]], grant: [['S', 1], ['L', 1]], train: [['F', 1], ['L', 1]], divide: [['L', 1], ['R', -1]], free: [['R', 1], ['E', 1]],
+  shoot: [['F', 1], ['P', 1]], draw: [['T', 1], ['E', -1]], wait: [['T', 1], ['S', 1]], 'each-keeps': [['F', 1], ['P', 1]], 'one-heap': [['L', 1], ['R', 1]],
+  make: [['P', 1], ['L', 1]], teach: [['I', 1], ['P', 1]], grant: [['S', 1], ['L', 1]], train: [['F', 1], ['L', 1]], divide: [['L', 1], ['R', -1]], free: [['I', 1], ['R', 1]],
   'decide-yourself': [['I', 1], ['P', 1]], 'wake-me': [['T', -1], ['L', 1]], 'keep-from-me': [['L', 1], ['S', 1]],
 };
 const SELF: Record<string, Thing> = { 't:rest': ['S', -1], 't:health': ['S', -1], 't:freedom': ['I', -1], 't:seat': ['L', 1] };

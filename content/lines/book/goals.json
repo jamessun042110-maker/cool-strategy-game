@@ -100,7 +100,7 @@
   {"key":"book.goal.promise.moves.place.self.not","text":"to stay away from {at}","when":{},"slots":["at"]},
   {"key":"book.goal.promise.moves.power.self.not","text":"not to attack {other}","when":{},"slots":["other"]},
   {"key":"book.goal.promise.moves.place.self","text":"to go to {at}","when":{},"slots":["at"]},
-  {"key":"book.goal.promise.dies.nothing.them.not","text":"that nobody would be killed","when":{},"slots":[]},
+  {"key":"book.goal.promise.dies.nothing.them.not","text":"that nobody would kill {who}","when":{},"slots":["who"]},
   {"key":"book.goal.promise.dies.nothing.any.not","text":"that {who} would not be killed","when":{},"slots":["who"]},
   {"key":"book.goal.ruling.pays.goods.them","text":"{who} had to pay {goods}","when":{},"slots":["who","goods"]},
   {"key":"book.goal.ruling.loses.goods.them","text":"{who} lost {goods}","when":{},"slots":["who","goods"]},
@@ -142,8 +142,11 @@
   {"key":"book.goal.want.gets.title.other","text":"{who} to have the title of {title}","when":{},"slots":["who","title"]},
   {"key":"book.goal.promise.gets.title.any","text":"that {who} would have the title of {title}","when":{},"slots":["who","title"]},
   {"key":"book.goal.promise.crosses.place.self.not","text":"not to send riders into {at}","when":{},"slots":["at"]},
-  {"key":"book.goal.promise.crosses.any.self.not","text":"to stay on your side of the border","when":{},"slots":[]},
+  {"key":"book.goal.promise.crosses.any.self.not","text":"not to send riders over the border","when":{},"slots":[]},
   {"key":"book.goal.want.crosses.place.you.not","text":"you to send no riders into {at}","when":{},"slots":["at"]},
   {"key":"book.goal.want.crosses.any.you.not","text":"you to stay on your side of the border","when":{},"slots":[]},
-  {"key":"book.goal.want.crosses.any.other.not","text":"{who} to stay behind the border","when":{},"slots":["who"]}
+  {"key":"book.goal.want.crosses.any.other.not","text":"{who} to stay behind the border","when":{},"slots":["who"]},
+  {"key":"book.goal.promise.keeps.place.any","text":"that {who} could keep {at}","when":{},"slots":["who","at"]},
+  {"key":"book.goal.want.keeps.place.self","text":"to keep {at}","when":{},"slots":["at"]},
+  {"key":"book.goal.want.keeps.place.any","text":"{who} to keep {at}","when":{},"slots":["who","at"]}
 ]
