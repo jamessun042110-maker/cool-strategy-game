@@ -26,8 +26,8 @@ export interface World {
 /** How a land belongs to its ruler: in full, sworn with a chief of its own, or taken and only held by soldiers. */
 export type Hold = 'own' | 'sworn' | 'force';
 export interface Held { id: string; whose: string | null; kind?: Hold; claimedBy?: string }
-/** `big` stands in sewn letters along the land, `small` in print beneath it. `near` rulers are clear, the others quiet. `seat` is the land with the main camp. `under` is whom this ruler serves: every second strip of the land is in that one's dye. */
-export interface Ruler { id: string; big: string; small?: string; near?: boolean; seat?: string; looks?: 'camp' | 'town'; wall?: boolean; under?: string }
+/** `big` stands in sewn letters along the land, `small` in print beneath it. `near` rulers are clear, the others quiet. `seat` is the land with the main camp. `wall` is how much of a long ditch and bank along the border is finished, 0 to 1. `under` is whom this ruler serves: every second strip of the land is in that one's dye. */
+export interface Ruler { id: string; big: string; small?: string; near?: boolean; seat?: string; looks?: 'camp' | 'town'; wall?: number; under?: string }
 /** 'all', 'first' (you and your neighbours), the id of a land, or a place on the globe in the middle of the page and how many km the page is wide. */
 export type Frame = string | { at: readonly [number, number]; km: number };
 export interface CountryView {
@@ -316,9 +316,11 @@ export function seam(s: Scene, id: string): Stitch[][] {
 }
 
 /** The long border of the Jin as it was in 1190: a ditch, a low bank of earth behind it, and a small fort here and there. No wall of stone, and no towers. */
-export function wall(s: Scene, id: string): Stitch[] {
+export function wall(s: Scene, id: string, built: number): Stitch[] {
   const o = s.of.get(id), all: Stitch[] = [], earth = fade(palette.clay, palette.grey, 22), ring = (level: number): Point[][] => contours(s.grid, o!.deep, level).map((l) => smooth(l, 6, 4)).map((l) => [...l, l[0]!]);
   if (!o) return all;
+  /** It was dug in pieces by different people, and not all of it at once. */
+  const dug = (x: number, y: number): boolean => { const turn = (x * 0.8 + y * 0.6) / 165 + 0.2; return turn - Math.floor(turn) < built; };
   for (const line of ring(16)) all.push(...stem(line, 3.6, palette.soot, 'ditch').map((t) => ({ ...t, shade: 20 })));
   // Beaten earth in three rows, the middle one highest and palest.
   for (const [level, w, tone] of [[19.6, 2.7, -48], [25, 2.7, -62], [22.3, 3.2, 12]] as const) for (const line of ring(level)) all.push(...stem(line, w, shade(earth, tone), `bank ${level}`).map((t) => ({ ...t, shade: 110 })));
@@ -326,12 +328,12 @@ export function wall(s: Scene, id: string): Stitch[] {
   for (const line of ring(27)) for (let i = 1, gone = 90; i < line.length; i++) {
     const [x, y] = line[i]!;
     gone += far(line[i - 1]!, [x, y]);
-    if (gone < 190 || x < 12 || y < 12 || x > s.view.size.w - 12 || y > s.view.size.h - 12) continue;
+    if (gone < 190 || !dug(x, y) || x < 12 || y < 12 || x > s.view.size.w - 12 || y > s.view.size.h - 12) continue;
     gone = 0;
     const yard: Point[] = [[x - 6.5, y - 5.5], [x + 6, y - 6], [x + 6.8, y + 5.6], [x - 6.2, y + 6]];
     all.push(...satin(yard, 20, shade(earth, -120), `yard ${i}`, 1.8), ...stem([...yard, yard[0]!], 2.9, shade(earth, 28), `fort ${i}`).map((t) => ({ ...t, shade: 150 })));
   }
-  return all;
+  return built >= 1 ? all : all.filter((t) => dug((t.x1 + t.x2) / 2, (t.y1 + t.y2) / 2));
 }
 
 /** The second seam along a land that somebody else calls theirs as well: in that ruler's dye, side by side with the first. */
@@ -379,7 +381,7 @@ export interface Sign { key: string; paint: (g: Canvas2D) => void }
 /** Walls and seams. */
 export function seams(g: Canvas2D, s: Scene): void {
   const { you, rulers } = s.view;
-  for (const r of rulers) if (r.wall) draw(g, wall(s, r.id));
+  for (const r of rulers) if (r.wall) draw(g, wall(s, r.id, r.wall));
   for (const r of inOrder(rulers, you)) for (const line of seam(s, r.id)) draw(g, line);
 }
 /** Yours is sewn last, so nobody's lies over it. */
@@ -442,8 +444,8 @@ function names(g: Canvas2D, s: Scene, all: Sign[]): void {
       if (spot) { print(text, spot[1], spot[2] + 5, 15, s.dye, palette.cream, false); s.taken.push({ x: spot[1], y: spot[2], w, h: 15 }); }
       continue;
     }
-    const { x, y, high, lines, small, wide } = best, low = small ? px + 4 : 0, field = fieldOf(r.id), sewn = lines.flatMap((l, i) => letters(l, [x - width(l, high, GAP) / 2, y + high + i * high * 1.35], high, me ? palette.cream : r.near ? palette.bone : fade(palette.bone, s.dye, 16), `${l} ${r.id}`, GAP)), foot = y + high * (lines.length * 1.35 - 0.35);
-    const rim = sewn.map((t) => ({ ...t, x1: t.x1 + 0.6, x2: t.x2 + 0.6, y1: t.y1 + 1, y2: t.y2 + 1, w: t.w + 3.4, thread: shade(fade(field, s.dye, 62), -130), shade: 0 }));
+    const { x, y, high, lines, small, wide } = best, low = small ? px + 4 : 0, field = fieldOf(r.id), sewn = lines.flatMap((l, i) => letters(l, [x - width(l, high, GAP) / 2, y + high + i * high * 1.35], high, me ? palette.cream : r.near ? fade(palette.cream, palette.bone, 45) : fade(palette.bone, s.dye, 8), `${l} ${r.id}`, GAP)), foot = y + high * (lines.length * 1.35 - 0.35);
+    const rim = sewn.map((t) => ({ ...t, x1: t.x1 + 0.6, x2: t.x2 + 0.6, y1: t.y1 + 1, y2: t.y2 + 1, w: t.w + (me ? 3.4 : 4.2), thread: shade(fade(field, s.dye, me ? 62 : 80), me ? -130 : -165), shade: 0 }));
     all.push({ key: `${r.id} ${lines.join(' ')} ${Math.round(x)} ${Math.round(y)} ${high}`, paint: (to) => { draw(to, rim); draw(to, sewn); } });
     if (small) print(small, x, foot + px + 1, px, s.dye);
     s.taken.push({ x, y: (y + foot + low) / 2, w: Math.max(wide, ...lines.map((l) => width(l, high, GAP))), h: foot + low - y });
