@@ -11,9 +11,9 @@ import type { Stitch } from './sew.ts';
 interface Loose { line: Point[]; w: number; thread: string }
 export interface Behind { stitches: Stitch[]; floats: Loose[]; ends: Loose[] }
 
-const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+const parts = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
 /** How unlike two threads are. Stitches of one thread differ by less than thirty, because the light falls on each differently. */
-const unlike = (a: string, b: string): number => { const [p, q] = [rgb(a), rgb(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const unlike = (a: string, b: string): number => { const [p, q] = [parts(a), parts(b)]; return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 
 /** `wide`: the width within which it is turned over. `yarn`: how thick its thread is, so that loose thread is as thick. `care`: from 0, in a hurry, to 1, every row
  * there and no thread left across. */
