@@ -206,6 +206,7 @@ describe('one price', () => {
     const r = from(at(8, 8)), f = r.form('go', (x) => x.at === THIN && x.aims.includes('raid')), [band] = f.means!.bands;
     expect(r.form('go', (x) => x.at === THIN && x.aims.includes('hold')).costs).toBe(f.costs + 60);
     for (const bands of [[], [band!, band!]]) expect(kinds(r.do('go', { at: THIN, about: THIN, say: say({ aim: 'raid', about: THIN, means: { stock: {}, bands, people: [] } }) }, (x) => x.aims.includes('raid')))).toEqual(['cannot']);
+    for (const stock of [{ arrows: 1 }, { arrows: -5 }, { horses: 1000 }]) expect(kinds(r.do('go', { at: THIN, about: THIN, say: say({ aim: 'raid', about: THIN, means: { stock, bands: [band!], people: [] } }) }, (x) => x.aims.includes('raid')))).toEqual(['cannot']);
     expect(kinds(r.play(act('go', { venue: 'road', at: HOME })))).toEqual(['cannot']);
     expect(r.form('go', (x) => x.at === COLD && x.aims.includes('find-out')).costs).toBeGreaterThan(WATCH);
   });

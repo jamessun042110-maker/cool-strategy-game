@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { charge } from '../src/person/charge.ts';
 import { decide } from '../src/person/decide.ts';
 import { temptation } from '../src/person/fill.ts';
+import { own } from '../src/person/own.ts';
 import { ferry } from './ferry.ts';
 import { DAY, goal, on, say, write, YOU } from './world.ts';
 
@@ -72,6 +73,19 @@ describe('two weeks later: hold the ford', () => {
     expect(w.s.slices.mind.stances['p:radda']![0]!.injuries[0]!.repairedBy).not.toBeNull();
     expect(order()).toMatchObject({ does: 'own-way', because: ['2 want', '-1 sentence-bad'] });
     expect(temptation('p:radda', camp(w), job('own-way'), w.s).sum).toBe(2);
+  });
+  it('on the ninth day the ban and the reason still count', () => {
+    const goes = (full: boolean, homeAgain = false): boolean => {
+      const { w, judgement } = later(), told = say('hold', 'l:ford', { at: 'l:ford', doNot: { aim: 'cross', about: 'l:ford' }, ...(full ? { why: judgement.id, ifThen: { sign: goal('is-away', 'w:them', 'l:ford'), then: 'send-word' as const } } : {}) });
+      w.reads('p:radda', w.does('see', ['p:radda'], { venue: 'table' }, 'met'));
+      const order = w.does('order', ['p:radda'], { say: told }, 'order.given'), act = w.act('go', [], { by: 'p:radda', at: 'l:ford', say: told });
+      w.fact('answered', { does: 'as-you-would', asksFor: null }, { by: 'p:radda', who: [YOU], act: order.act });
+      w.fact('order.done', { aim: 'hold' }, { by: 'p:radda', act, cause: [order.id] });
+      w.now += 9 * DAY;
+      w.s.slices.time.bodies['p:radda'] = { at: homeAgain ? w.s.slices.court.people['p:radda']!.home : 'l:ford', doing: null, paused: null, then: [] };
+      return own(w.kit, 'p:radda', w.s, [camp(w)]) !== null;
+    };
+    expect([goes(false), goes(true), goes(true, true)]).toEqual([true, false, true]);
   });
   it('a meal does nothing for Bredo', () => {
     const { w, judgement } = later(), x = w.s.slices.mind.stances['p:bredo']!.find((y) => y.about === YOU)!;

@@ -8,7 +8,7 @@ import {
 } from '../who.ts';
 import { beside } from '../between/seasons.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
-import { couldGive, effects, flip, likes, nearer, outcome, serves as goalServes } from './goals.ts';
+import { couldGive, effects, flip, gains, likes, nearer, outcome, serves as goalServes } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { impact } from './read.ts';
 import * as customs from '../usages/index.ts';
@@ -139,7 +139,7 @@ const sameDeed = (deed: Fact, asked: Act): boolean => {
 export function asksOf(who: PersonId, asked: Act, s: S): Goal[] {
   const card = cardOf(who, s), wound = openInjury(stanceOf(who, asked.by, s)), hurt = wound ? s.facts[wound] : undefined, circle = [who, ...card.caresFor];
   const taken = hurt ? outcome(hurt, s).filter((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who)) : [];
-  const given = (g: Goal): boolean => nearer(g, asked.give), rest = taken.map(back).filter((g) => !given(g));
+  const given = (g: Goal): boolean => nearer(g, gains(asked)), rest = taken.map(back).filter((g) => !given(g));
   return given(card.settlesFor) ? [...rest, ...(given(card.want) ? [] : [card.want])] : [...rest, card.settlesFor];
 }
 const back = (g: Goal): Goal => (g.that === 'loses' ? { ...g, that: 'gets' } : g.that === 'is-away' ? { ...g, that: 'returns' } : flip(g));
@@ -187,6 +187,8 @@ function bound(k: Kit, who: PersonId, asked: Act, s: S): boolean {
 /** Whether this is their work anyway: that of their post, or of a captain for whoever they ride for. */
 export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, by: PersonId, aim: Aim | undefined, s: S): boolean {
   if (!aim) return false;
+  // To be called home by whoever they serve is nothing that has a price.
+  if (aim === 'come-back') return serves(who, by, s);
   const jobs = postsOf(who, s).map((p) => p.job);
   return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, by, s));
 }
@@ -236,17 +238,36 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const plus = (parts: readonly Reason[], manner: Int): Int => add(parts.filter(last), add(parts.filter((r) => !last(r)), manner));
   const sum = plus([...weighed, ...extra], w.manner), theirs = isTheirs(k, who, asked.by, asked.say?.aim, s), near = errand(k, who, asked, s) || bound(k, who, asked, s) || merelyTalk(asked);
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
+  const follows = asked.verb === 'order' && carriesOn(who, asked.by, asked, s), home = asked.say?.aim === 'come-back' && theirs;
   let does = doesAt(sum);
-  if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
+  if (sum < 1 && follows) does = 'own-way';
+  // How it was asked alone makes nobody refuse a mere question. They step around it, and it has no price.
+  if (does === 'refuses' && merelyTalk(asked) && on.length + extra.length === 0) does = 'stalls';
   if (load >= 7 && place === 7) does = 'says-yes-does-little';
+  // Nobody is glad to who has something against it.
+  const glad = (sum === 0 || sum === 1) && !follows && does !== 'says-yes-does-little' && [...weighed, ...extra].every((r) => r.weight >= 0) ? blind(k, who, asked, s) : null;
+  if (glad) return customs.turned(k, who, asked, says('says-yes-does-little', [reason(who, 'habit', 1, null, s, glad)]), s);
   const tipped = w.manner !== 0 && doesAt(plus([...weighed, ...extra], 0)) !== does;
   const all = [...weighed, ...extra], manner = w.manner === 0 ? [] : [reason(who, 'manner', w.manner, lands.fact, s, lands.fn)];
-  const why = because(tipped ? [...manner, ...all] : [...all, ...manner], theirs ? reason(who, 'habit', 0, null, s) : plain);
+  // To be called home is nobody's work, and it has no price.
+  const why = because(tipped ? [...manner, ...all] : [...all, ...manner], theirs && !home ? reason(who, 'habit', 0, null, s) : plain);
   if (tipped && !why.some((r) => r.kind === 'manner')) why[why.length - 1] = manner[0]!;
-  const wounded = kinds.includes('injury'), names = does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded));
+  const wounded = kinds.includes('injury'), names = !merelyTalk(asked) && !home && (does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded)));
   const asks = names ? asksOf(who, asked, s) : [], asksFor = asks.find((g) => couldGive(asked.by, g, s)) ?? null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
   return customs.turned(k, who, asked, says(does, why, asksFor, hides), s);
+}
+/** What nobody has asked them to be good at and they do not see in themselves: asked for a good deal of it, they are glad to, and it turns out badly. What they think up for themselves nobody has asked them for. */
+export function blind(k: Kit, who: PersonId, asked: Act, s: S): Fn | null {
+  const code = codeOf(who, s), fn = needs(asked, s);
+  if (!code || asked.by === who || !asked.to.includes(who) || !['order', 'ask', 'offer'].includes(asked.verb) || merelyTalk(asked) || placeOf(code.type, fn) !== 8) return null;
+  return isTheirs(k, who, asked.by, asked.say?.aim, s) || sizeOfAsk(asked, k, s) < 2 ? null : fn;
+}
+/** They say yes to that, and gladly, and nothing speaks against it. */
+export function gladly(k: Kit, who: PersonId, asked: Act, s: S): boolean {
+  if (!blind(k, who, asked, s)) return false;
+  const { does, because: [first] } = decide(k, who, asked, s);
+  return does === 'says-yes-does-little' && first.kind === 'habit';
 }
 /** The table of answers. The lowest row that fits wins. */
 function outcomeOf(k: Kit, who: PersonId, asked: Act, sum: Int, theirs: boolean, s: S): Decision['does'] {
