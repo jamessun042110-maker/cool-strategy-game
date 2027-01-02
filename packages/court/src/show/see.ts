@@ -5,7 +5,7 @@ import { forgot, lastHeard, mourns } from '../news/heard.ts';
 import { outNow, ridersOf } from '../news/riders.ts';
 import type { Numbers } from '../numbers.ts';
 import { postAt } from '../say/posts.ts';
-import { madeBy } from '../say/vows.ts';
+import { endOf, madeBy } from '../say/vows.ts';
 import { face } from './face.ts';
 import { counted, mindOf, speaksOf } from './known.ts';
 
@@ -25,15 +25,9 @@ function whereabouts(who: PersonId, other: PersonId, s: S): Claim<PlaceId> {
 /** What this person knows of a vow. Nobody is told by the screen that a word was broken. */
 function claimed(v: Vow, who: PersonId, s: S): Claim<Vow['state']> {
   if (v.state === 'open') return { value: 'open', saidBy: null, asOf: now(s), how: 'saw' };
-  let looked = 0;
-  for (const f of about(v.by, s)) {
-    if (++looked > 300) break;
-    if ((f.kind === 'vow.kept' || f.kind === 'vow.broken' || f.kind === 'vow.released') && f.data.vow === v.id) {
-      const h = lastHeard(who, f.id, s);
-      return h ? { value: v.state, saidBy: h.from, asOf: h.at, how: h.how } : { value: 'open', saidBy: null, asOf: f.at, how: 'guessed' };
-    }
-  }
-  return { value: 'open', saidBy: null, asOf: now(s), how: 'saw' };
+  // Nobody comes to say that somebody was right.
+  const f = v.kind === 'forecast' && v.state !== 'broken' ? null : endOf(v, s), h = f && lastHeard(who, f.id, s);
+  return !f ? { value: 'open', saidBy: null, asOf: now(s), how: 'saw' } : h ? { value: v.state, saidBy: h.from, asOf: h.at, how: h.how } : { value: 'open', saidBy: null, asOf: f.at, how: 'guessed' };
 }
 /** Somebody who gave their word by letter knows it. Whoever it was given to knows it once the letter is there. A word of long ago is known. */
 export const knowsOf = (m: Fact | null, who: PersonId, s: S, keep: number): boolean => m === null || m.kind !== 'vow.made' || m.at < 0 || m.seenBy.includes(who) || lastHeard(who, m.id, s) !== null || forgot(who, m.at, s, keep);
@@ -77,13 +71,17 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
 
   const vows = Object.values(c.mine.vows).flatMap((v) => {
     if (!(v.by === who || v.to.includes(who) || v.heard.includes(who))) return [];
+    // What somebody only said would happen is over when its day is over, unless they were wrong.
+    if (v.kind === 'forecast' && v.state !== 'open' && v.state !== 'broken' && t >= (v.due ?? 0)) return [];
     const first = madeBy(v, s);
     return (v.state === 'open' || t - (v.due ?? first?.at ?? 0) < YEAR) && knowsOf(first, who, s, n.keepHeard) ? [v] : [];
   }).sort(byId);
   /** What people call a thing that has happened, in the middle of a sentence. Something nobody has words for goes by whom or where it is about. */
   const small = (x: string): string => x.replace(/^(?:The|What|You|Your|Those|A) /, (w) => w.toLowerCase());
   const once = (x: object, put: () => string): string => { let y = had.things.get(x); if (y === undefined) had.things.set(x, y = put()); return y; };
-  const called = (f: Fact): string => (text(`thing.${f.kind}`, {}, f.id).startsWith('(') ? names[f.who.find((p) => p !== who) ?? f.by ?? f.where ?? who] ?? words(`tell.${f.kind}`) : small(text(THING, { thing: f.id })));
+  /** Men who serve nobody have no name that stands for them. Then it goes by whom or where it is about. */
+  const nameless = (f: Fact): boolean => Object.values(f.data ?? {}).some((x) => typeof x === 'string' && x.startsWith('w:') && !x.startsWith('w:own:') && !powers[x as `w:${string}`]);
+  const called = (f: Fact): string => (nameless(f) || text(`thing.${f.kind}`, {}, f.id).startsWith('(') ? names[f.who.find((p) => p !== who) ?? f.by ?? f.where ?? who] ?? words(`tell.${f.kind}`) : small(text(THING, { thing: f.id })));
   if (me) {
     const spot = talk?.at ?? here, spoken = spot === null ? [] : speaksOf(who, mindOf(who, present(base(spot), s), c, n), s);
     for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) { const f = s.facts[id]; if (f && names[id] === undefined && lastHeard(who, id, s)) names[id] = f.kind.startsWith('band.') ? called(f) : once(f, () => called(f)); }

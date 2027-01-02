@@ -104,6 +104,26 @@ export function foretells(a: Act, to: PersonId[], c: C, out: Out): void {
 const minuteOf = (v: Vow): Minute | null => { const at = /^v:(\d+)-\d+$/.exec(v.id); return at ? Number(at[1]) : null; };
 /** The fact in which somebody gave their word, or said that something is so. */
 export function madeBy(v: Vow, s: S): Fact | null {
+  const was = MADE.get(v);
+  if (was && s.facts[was.id] === was) return was;
+  const f = firstOf(v, s);
+  if (f) MADE.set(v, f);
+  return f;
+}
+/** The fact in which a word was kept, broken or given back. */
+export function endOf(v: Vow, s: S): Fact | null {
+  const was = ENDED.get(v);
+  if (was && s.facts[was.id] === was) return was;
+  const at = minuteOf(v) ?? 0;
+  for (const f of about(v.by, s)) {
+    if (f.at < at) break;
+    if ((f.kind === 'vow.kept' || f.kind === 'vow.broken' || f.kind === 'vow.released') && f.data.vow === v.id) { ENDED.set(v, f); return f; }
+  }
+  return null;
+}
+/** Neither ever changes, and a reign holds hundreds of words, so each is looked for once. */
+const MADE = new WeakMap<Vow, Fact>(), ENDED = new WeakMap<Vow, Fact>();
+function firstOf(v: Vow, s: S): Fact | null {
   const at = minuteOf(v), is = (f: Fact): boolean => (f.kind === 'vow.made' ? f.data.vow === v.id : v.kind === 'forecast' && f.kind === 'said' && f.at === at && f.data.claims !== null);
   if (at !== null) { for (const f of aboutAt(v.by, at, s)) if (is(f)) return f; return null; }
   for (const id of s.about[v.by] ?? []) { const f = s.facts[id]; if (f && f.at >= 0) break; if (f && is(f)) return f; }

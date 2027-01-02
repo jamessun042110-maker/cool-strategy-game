@@ -119,8 +119,8 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
   function letters(): Form[] {
     const out = Object.values(s.slices.war.bands).filter((b) => b.of === own?.id).map((b) => b.captain);
     const far = once([...all.flatMap((x) => [places[x]!.holder, places[x]!.voice]), ...states.map((w) => powers[w]!.head), ...Object.values(c.mine.posts).filter((p) => p.of === own?.id).map((p) => p.who), ...out, ...(own?.council ?? []),
-      // Somebody of whose death nobody here has heard can still be written to.
-      ...(Object.keys(c.mine.people) as PersonId[]).filter((p) => { const { dead } = c.mine.people[p]!; return dead !== null && dead >= 0 && !mind.gone(p) && counted(p, s); })])
+      // Somebody of whose death nobody here has heard can still be written to. After a year everybody has.
+      ...(Object.keys(c.mine.people) as PersonId[]).filter((p) => { const { dead } = c.mine.people[p]!; return dead !== null && dead >= 0 && t - dead < YEAR && !mind.gone(p) && counted(p, s); })])
       .filter((p): p is PersonId => p !== null && p !== who && !mind.gone(p) && !(alive(p, s) && placeOf(p, s) === here)).sort();
     const leaves = leavesAt(who, s, n), none = leaves !== null && leaves > t, ways = new Map<PlaceId, Minute | null>(), found: Form[] = [];
     /** When it would be there. Whatever is written in one minute to one place goes with one rider, also when that was the last one. */

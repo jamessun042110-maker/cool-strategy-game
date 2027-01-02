@@ -26,8 +26,10 @@ export function step(what: string, data: unknown, c: C): Out {
   if (c.mine.posts[m.post]?.who || there.length === 0) return out;
   // Whoever leads is out. They come back the next morning, and the one after that.
   if (what === 'candidates.stand' && !home) return { ...out, dues: [due(what, now(c.s) + DAY, data as never)] };
+  // Nobody sends a rider after the leader because of an empty post. It is said when they are home.
+  if (what === 'candidates.named' && !home) return now(c.s) + DAY < m.day ? { ...out, dues: [due(what, now(c.s) + DAY, data as never)] } : out;
   if (what === 'candidates.named' && door) out.acts.push(act({
-    by: door, verb: 'tell', to: [me], venue: home ? 'table' : 'letter', at: base(m.at), about: m.post, claims: goal('comes', there[0]!, base(m.at)),
+    by: door, verb: 'tell', to: [me], venue: 'table', at: base(m.at), about: m.post, claims: goal('comes', there[0]!, base(m.at)),
     say: { aim: 'send-word', about: m.post, at: base(m.at), by: m.day, means: { stock: {}, bands: [], people: there }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] },
   }));
   const last = m.who[2]!;

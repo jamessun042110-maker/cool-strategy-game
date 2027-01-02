@@ -64,9 +64,11 @@ export function believedAt(knower: PersonId, who: PersonId, s: S): PlaceId {
   const here = placeOf(knower, s), home = who === leaderOf(s) ? seatOf(who, s) : stationOf(who, s);
   if (here !== null && alive(who, s) && placeOf(who, s) === here) return here;
   if (who === leaderOf(s)) return home;
-  let looked = 0;
-  for (const f of about(who, s)) {
-    if (++looked > 400) break;
+  // This is asked for everybody who can be written to, whenever the leader looks at anything.
+  const list = s.about[who] ?? [];
+  for (let i = list.length - 1, last = Math.max(0, list.length - 400); i >= last; i--) {
+    const f = s.facts[list[i]!];
+    if (!f || (f.kind !== 'came' && f.kind !== 'set-out' && f.kind !== 'order.given')) continue;
     const to = f.kind === 'came' && f.by === who ? f.where : f.kind === 'set-out' && f.by === who ? f.data.to : f.kind === 'order.given' && f.by === knower && f.who.includes(who) ? f.act?.say?.at ?? null : null;
     if (isPlace(to) && lastHeard(knower, f.id, s)) return to.split('/')[0] as PlaceId;
   }
