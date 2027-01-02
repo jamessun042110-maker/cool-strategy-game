@@ -77,3 +77,12 @@ it('rulers think at most eight times a year, and never twice within twenty days'
   expect(list.length).toBeLessThanOrEqual(8);
   list.slice(1).forEach((t, i) => expect(t - list[i]!).toBeGreaterThanOrEqual(20 * DAY));
 });
+
+it('a ruler who cannot come home looks once every five days whether they are, however long it takes', () => {
+  const w = world(), body = (): { at: unknown } => w.s.slices.time.bodies[HEAD]!, looks = (): number => w.s.slices.time.queue.filter((q) => 'due' in q.what && q.what.due.what === 'turn.now' && (q.what.due.data as { who: string }).who === NEIGHBOUR).length;
+  let most = 0;
+  // Whatever they set out on, the next morning they are where they were.
+  for (let day = 1; day <= 400; day++) { Object.assign(body(), { at: 'l:cold-kitchen', doing: null, then: [] }); w.until(day * DAY); most = Math.max(most, looks()); }
+  expect(w.s.slices.rivals.moods![NEIGHBOUR]!.turns).toEqual([]);
+  expect(most).toBe(1);
+});
