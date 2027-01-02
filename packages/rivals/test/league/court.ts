@@ -120,6 +120,7 @@ function words(who: PersonId, c: C): Form[] {
         want: [...people.map((p) => goal('stays', p, me.id)), ...open.flatMap((v) => people.filter((p) => v.by === p || v.to.includes(p)).map((p) => goal('breaks', p, v.id)))],
       },
     }, { ...blank, verb: 'refuse', venue, to: people, about },
+      { ...blank, verb: 'refuse', venue, to: people, about, aims: ['promise'], parts: ['why'], goals: { why: (c.mine.heard[who] ?? []).slice(-40).map((h) => h.fact) } },
       // Somebody without land asks to stay, and anybody who heads a power can say that another one is theirs.
       { ...blank, verb: 'ask', venue, to: people, about: [who], goals: { want: to.map((w) => goal('stays', who, w.seat)) } });
     const asked = (c.mine.heard[who] ?? []).map((h) => s.facts[h.fact]).filter((f): f is Fact => f?.kind === 'asked' && !!f.act && people.includes(f.act.by) && (f.act.want.some((g) => g.that === 'stays' && g.what?.startsWith('l:')) || isTreaty(f.act, c))).map((f) => f.id);

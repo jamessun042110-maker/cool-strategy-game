@@ -60,6 +60,38 @@ describe('the words under a picture', () => {
     c.mine.pictures.push({ ...b.mine.pictures[0]!, said: { ...b.mine.pictures[0]!.said!, key: `caption.gift.flat#${hash('ONE. TWO.').toString(36)}` } });
     expect([...many(two, c, deed())]).toEqual(['ONLY ONE.']);
   });
+  it('speaks of somebody who was not there only in plain words and in those that hold from afar', () => {
+    const b = bench(3), words = captions([LEADER, line('caption.gift.flat', '{a} HANDED IT TO {b}.'), line('caption.gift.flat.afar', '{b} WEIGHED IT LATER.'), line('caption.gift.plain', '{b} GOT IT FROM {a}.'), line('caption.gift.flat', 'PLAIN.'), line('caption.gift.flat.yours+afar', '{b} WAS GLAD.')]), name = b.s.slices.court.people[KIT]!.name.toUpperCase();
+    expect([...many(words, b, deed({ named: [YOU, KIT], cast: [YOU] }))].sort()).toEqual(['PLAIN.', `${name} GOT IT FROM THE WARDEN.`, `${name} WEIGHED IT LATER.`].sort());
+    expect([...many(words, b, deed({ named: [KIT, YOU], cast: [KIT], marks: ['yours'] }))]).toContain('THE WARDEN WAS GLAD.');
+    // An envoy stands in for the leader: in the picture and in what was seen, but not in the plain words.
+    const sent = [...many(words, b, deed({ named: [YOU, KIT], cast: ['p:steward', KIT] }))], envoy = b.s.slices.court.people['p:steward']!.name.toUpperCase();
+    expect(sent).toContain(`${envoy} HANDED IT TO ${name}.`);
+    expect(sent).toContain(`${name} GOT IT FROM THE WARDEN.`);
+  });
+  it('has at most one animal and one nobody on a hem, as long as there is something else to say', () => {
+    const all = [line('caption.gift.flat', 'THE DOG BARKED.'), line('caption.gift.flat', 'A HEN GOT IN.'), line('caption.gift.flat', 'NOBODY SAW IT.'), line('caption.gift.flat', 'SOMEBODY SAW IT.'), line('caption.gift.flat', 'IT RAINED.')], words = captions(all);
+    const after = (...before: string[]): string[] => {
+      const b = bench(3);
+      for (const text of before) b.mine.pictures.push({ at: 0, shows: 'gift', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: false, said: { at: 0, who: null, key: `caption.gift.flat#${hash(text).toString(36)}`, slots: {}, fact: null, because: null } });
+      return [...many(words, b, deed())].sort();
+    };
+    expect(after()).toHaveLength(5);
+    expect(after('THE DOG BARKED.')).toEqual(['IT RAINED.', 'NOBODY SAW IT.', 'SOMEBODY SAW IT.']);
+    expect(after('THE DOG BARKED.', 'NOBODY SAW IT.')).toEqual(['IT RAINED.']);
+    expect(after('THE DOG BARKED.', 'NOBODY SAW IT.', 'IT RAINED.').length, 'better a second dog than the same words').toBeGreaterThan(0);
+    expect(after('THE DOG BARKED.', ...Array<string>(5).fill('IT RAINED.')), 'after five others it may bark again').toContain('A HEN GOT IN.');
+  });
+  it("says the leader's own death plainly, and every third of the heaviest deeds", () => {
+    const words = captions([...content.lines]), b = bench(3), plain = (d: Deed): number => Array.from({ length: 300 }, (_, i) => words.choose(d, 'flat', { ...gift(b), id: `f:y${i}` }, b.c).key).filter((k) => /\.plain/.test(k)).length;
+    expect(plain(deed({ shows: 'burial', cast: [YOU], marks: ['age'] }))).toBe(300);
+    expect(plain(deed({ shows: 'burial', cast: [KIT], marks: ['age'] }))).toBeLessThan(200);
+    const wedding = deed({ shows: 'marriage', cast: [KIT, YOU] });
+    expect(plain(wedding), 'the first').toBe(300);
+    b.mine.pictures.push({ at: 0, shows: 'marriage', scrap: 'linen', cast: [], sizes: [], places: [], loose: false, sewnBy: 'p:priest', margin: null, behind: [], finished: false });
+    expect(plain(wedding)).toBeGreaterThan(75);
+    expect(plain(wedding)).toBeLessThan(270);
+  });
   it('gives its lines the same ids as Voice, so that a saved caption is found again', () => {
     const b = bench(3), words = captions(content.lines), f = gift(b), said = words.choose(deedOf(f, b.s)!, 'flat', f, b.c);
     const of = content.lines.find((l) => `${l.key}#${hash(l.text).toString(36)}` === said.key)!;

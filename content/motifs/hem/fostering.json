@@ -10,7 +10,7 @@
   "anchors": {
     "person": [490, 0],
     "crowd-1.weeps": [75, 925],
-    "cast-1.sits.left": [370, 772],
+    "cast-1.sits.left.small": [370, 710],
     "put-1.ox": [410, 920],
     "cast-2.walks": [735, 915]
   }
