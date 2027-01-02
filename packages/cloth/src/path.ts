@@ -89,7 +89,13 @@ function arc([x1, y1]: Point, rx: number, ry: number, turn: number, large: boole
   });
 }
 
-export const far = (a: Point, b: Point): number => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/** A short text that is another one as soon as any of the points has moved. */
+export function print(...lines: readonly (readonly Point[])[]): string {
+  let a = 0x811c9dc5, n = 0;
+  for (const line of lines) { for (const [x, y] of line) { a = Math.imul(a ^ Math.round(x * 4096), 0x01000193); a = Math.imul(a ^ Math.round(y * 4096), 0x01000193); a ^= a >>> 15; n++; } a = Math.imul(a ^ 0x5bd1, 0x01000193); }
+  return `${n}.${(a >>> 0).toString(36)}`;
+}
+export const far = (a: Point, b: Point): number => { const x = a[0] - b[0], y = a[1] - b[1]; return Math.sqrt(x * x + y * y); };
 /** The points of an outline with the first repeated at the end if it is closed. */
 export const around = ({ points, closed }: Outline): readonly Point[] => (closed ? [...points, points[0]!] : points);
 
@@ -138,3 +144,7 @@ export function box(outlines: readonly Outline[]): { left: number; top: number; 
   }
   return { left, top, right, bottom };
 }
+
+const beyond = (a: Point, b: Point, q: Point): number => Math.sign((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]));
+/** Whether a line runs between two points. */
+export const parts = (line: readonly Point[], a: Point, b: Point): boolean => line.some((q, i) => { const o = line[i + 1]; return o !== undefined && beyond(a, b, q) !== beyond(a, b, o) && beyond(q, o, a) !== beyond(q, o, b); });
