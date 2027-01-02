@@ -85,7 +85,7 @@ describe('an entry of the book', () => {
     const lost = happens(b, 'place.left', { from: Object.keys(mine).find((w) => mine[w as never]!['head' as never] === YOU), to: grey }, { where: 'l:long-marsh', by: MARSH });
     told(b, lost);
     told(b, happens(b, 'moved-house', { households: 20 }, { where: 'l:long-marsh', by: MARSH, cause: [lost.id] }));
-    expect(read(b)).toMatchObject([{ how: 'came', sorts: ['war'], text: `${place.name} no longer obeyed you.`, words: null, came: [{ text: `Because ${place.name} no longer obeyed you, 20 families moved away from ${place.name}.` }] }]);
+    expect(read(b)).toMatchObject([{ how: 'came', sorts: ['war'], text: `${place.name} no longer obeyed you.`, words: null, came: [{ text: `20 families moved away from ${place.name}.` }] }]);
   });
   it('is one entry, if the same is said to the same person again within a season', () => {
     const b = bench();

@@ -118,7 +118,7 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
   const knew = e.knew.flatMap((x) => came(x)), opened = open(), by = came(e.by), lines = once(e.came).map((x) => ({ x, all: came(x, by.length > 0) })).filter((r) => r.all.length > 0).sort((p, q) => p.x.at - q.x.at);
   // The first heavy thing that others did says what it came of. Below a list of news nobody sees the cause.
   const heavy = lines.find(({ x }) => !x.why && HEAVY.test(x.key) && x.key !== e.is.key && x.who !== you && !(a.to ?? []).includes(x.who!))?.all[0];
-  if (heavy && head) heavy.text = tidy(line('because', { deed: small(text(e.is)!.split(/\.(?: |$)/)[0]!), text: small(heavy.text) })!);
+  if (heavy && head && e.how !== 'came') heavy.text = tidy(line('because', { deed: small(text(e.is)!.split(/\.(?: |$)/)[0]!), text: small(heavy.text) })!);
   const rows = lines.flatMap((r) => r.all);
   const fate = e.came.find((x) => (x.heard !== null || over) && /^book\.came\.vow\.(?:kept|broken|released)/.test(x.key));
   const seen = [...[e.by, ...e.came].filter((x): x is Came => !!x && (x.heard !== null || over)), ...(e.asked ? [e.asked] : [])].flatMap((x) => [x.who, ...Object.values(x.slots)]).concat(Object.values(e.is.slots)).flatMap((x) => x?.split(/[ +]/).map((r) => r.split('/')[0]!) ?? []);
