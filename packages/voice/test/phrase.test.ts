@@ -25,26 +25,26 @@ describe('the parts of a sentence', () => {
     expect(say('day', on(-80, 6))).toMatch(/^the 10th.*(?:year|months) ago|last year$/);
   });
   it('speaks as the leader', () => {
-    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir is mine');
-    expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eel Weir learns what Nessit promised Ulpet');
+    expect(goal('holds', 'p:you', 'l:eel-weir')).toBe('Eel Weir belongs to me');
+    expect(goal('learns', 'l:eel-weir', 'v:barn')).toBe('Eel Weir finds out what Nessit promised Ulpet');
     expect(phrase({ ...night, names: { ...night.names, 'f:what-for': 'what you came for' } }, 'claim', { that: 'learns', who: 'l:eel-weir', what: 'f:what-for' }))
-      .toBe('Eel Weir learns what I came for');
-    expect(goal('returns', 's:grain', 'p:you', { n: 40 })).toBe('I get forty sacks back');
+      .toBe('Eel Weir finds out what I came for');
+    expect(goal('returns', 's:grain', 'p:you', { n: 40 })).toBe('I get my forty sacks back');
   });
   it('blames people as people do, and lets a verb follow its word', () => {
     expect([goal('breaks', 'p:you', 'b:drusk'), goal('breaks', 'p:drusk', 'b:drusk'), goal('breaks', 'p:drusk', null), goal('breaks', 'v:barn', null)])
       .toEqual(['it was my fault', 'Drusk let some men down', 'it was the fault of Drusk', 'what Nessit promised Ulpet is broken']);
     const e = { now: 0, i: null, you: null, name: () => 'you', they: () => undefined };
-    expect(words(index(content.lines)).goal({ that: 'holds', who: 'p:who', what: null, not: true }, e)).toBe('you give way');
+    expect(words(index(content.lines)).goal({ that: 'holds', who: 'p:who', what: null, not: true }, e)).toBe('you give in');
   });
   it('says what somebody would give or get', () => {
     expect([
       goal('pays', 'p:caught', 's:silver', { n: 30 }), goal('dies', 'p:caught', null, { not: true }), goal('comes', 'l:eel-weir/gate', 'l:eel-weir'),
       goal('comes', 'l:eel-weir/gate', 'l:eel-weir', { not: true }), goal('is-asked', 'n:river', 'l:eel-weir/yard'), goal('is-away', 'p:caught', 'l:eel-weir'),
       goal('moves', 'p:drusk', 'l:eel-weir', { n: 10 }), goal('returns', 's:grain', 'p:ulpet'), goal('gets', 'p:you', 'b:drusk', { n: 2 }), goal('gets', 'p:nessit', 't:rest'),
-    ].map(x => x.replace('the man in the cellar', 'the man they caught'))).toEqual([
-      'the man they caught pays thirty weights of silver', 'the man they caught stays alive', 'the gate is open', 'the gate stays shut',
-      'the river people have a say in the yard', 'the man they caught is gone from Eel Weir', 'Drusk comes over, ten at a time', 'Ulpet gets grain back',
+    ]).toEqual([
+      'the prisoner pays thirty pieces of silver', 'the prisoner stays alive', 'the gate is open', 'the gate stays shut',
+      'the river people are asked before anything is decided', 'the prisoner leaves Eel Weir', 'Drusk comes over to us, ten at a time', 'Ulpet gets her grain back',
       'I get two of some men', 'Nessit gets some rest',
     ]);
   });
@@ -55,8 +55,8 @@ describe('the parts of a sentence', () => {
       say('tellMe', 'when-changed'), say('why', 'f:shut-gate'), say('why', { that: 'holds', who: 'l:eel-weir', what: 's:grain' }), say('means', means),
       say('means', { stock: {}, bands: [], people: [] }), say('aim', 'find-out'),
     ]).toEqual([
-      'And don\'t open the gate.', 'And don\'t promise anything.', 'If Drusk comes, come back.', 'Tell me when it changes.', 'Because of the people at the gate.',
-      'So that nobody at Eel Weir goes hungry.', 'with Dorrem, forty hands and one sack', 'with whatever is there', 'find out about',
+      'And don\'t open the gate.', 'And don\'t promise anything.', 'If Drusk comes, come back.', 'Tell me if anything changes.', 'Because of the people at the gate.',
+      'So that nobody at Eel Weir goes hungry.', 'with Dorrem, forty workers and one sack', 'with whatever you have', 'find out about',
     ]);
   });
   it('tells what a body shows, the strongest thing first', () => {

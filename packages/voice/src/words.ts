@@ -35,6 +35,8 @@ export interface Words {
   goal(g: Goal, e: Eyes, would?: boolean): string;
   /** What somebody does or is told to do: "open the gate", "find out how the old warden drowned". */
   task(aim: Aim, about: Ref | null, e: Eyes): string;
+  /** The verb alone, which for some things is another one: "hold" a ford, but "keep" a gate shut. */
+  aim(aim: Aim, about: Ref | null, e: Eyes): string;
   /** What something is about: "about the gate", "how the old warden drowned". */
   about(ref: Ref, e: Eyes): string;
   /** Everything a sentence may need to know about somebody: who, whom, he, him, his, and the form its verb takes. */
@@ -96,7 +98,7 @@ const PRONOUNS: Record<They | 'i' | 'you', [string, string, string, string]> = {
   i: ['I', 'me', 'my', 'myself'], you: ['you', 'you', 'your', 'yourself'],
 };
 /** Several people under one name. A town may be called Two Men and is still one town. */
-const MANY = /\b(?:men|people|riders|families|hands)$/;
+const MANY = /\b(?:men|people|riders|families|hands|workers|farmers)$/;
 /** What kind of thing a goal speaks of. A gate opens, a promise is kept, and the four self ids have words of their own. */
 function kind(ref: Ref | null): string {
   if (!ref) return 'none';
@@ -141,11 +143,12 @@ export function words(lines: Lines): Words {
   const CLAUSE = /^(?:what|how|who|why|where|when|whether)\b/;
   const about: Words['about'] = (ref, e) => { const what = name(ref, e); return CLAUSE.test(what) ? what : say('phrase.about', { what }); };
   const task: Words['task'] = (aim, ref, e) => {
-    const does = say('phrase.aim.' + aim), what = ref ? name(ref, e) : '', whole = `phrase.task.${aim}.${kind(ref)}`;
+    const own = `phrase.aim.${aim}.${kind(ref)}`, does = say(ref && has(own) ? own : 'phrase.aim.' + aim), what = ref ? name(ref, e) : '', whole = `phrase.task.${aim}.${kind(ref)}`;
     // "Build something at Two Ovens": nobody builds a town. It begins with the bare aim, because a screen shows the two apart.
     if (ref && has(whole)) return say(whole, { what, at: at(ref, e) });
     return [ref && !CLAUSE.test(what) ? does : does.replace(ref ? / about$/ : / (?:about|for|to)$/, ''), what].filter(Boolean).join(' ');
   };
+  const aimed: Words['aim'] = (aim, ref, e) => { const own = `phrase.aim.${aim}.${kind(ref)}`; return ref && has(own) ? say(own) : task(aim, null, e); };
   const amount: Words['amount'] = (stock, n) => say(`phrase.stock.${stock}${n === 1 ? '.one' : ''}`, { n: number(n) });
 
   const subject: Words['subject'] = (ref, e) => {
@@ -168,6 +171,7 @@ export function words(lines: Lines): Words {
       slots.what = n > 0 && what === 'stock' ? amount(g.what.slice(2) as Stock, n) : n > 0 && what === 'band' ? say('phrase.some', { n: number(n), what: name(g.what, e) }) : name(g.what, e);
       slots.at = at(g.what, e);
       slots.taker = second?.slots.who ?? slots.what;
+      slots.own = second?.slots.his ?? '';
       slots.about = say('phrase.about', slots);
       slots.of = CLAUSE.test(slots.what) ? slots.what : slots.about;
     }
@@ -184,5 +188,5 @@ export function words(lines: Lines): Words {
     ];
     return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
   };
-  return { say, has, name, at, amount, time, day, goal, subject, task, about };
+  return { say, has, name, at, amount, time, day, goal, subject, task, aim: aimed, about };
 }

@@ -22,5 +22,5 @@ export const view = {
     form('see', 'l:eel-weir', 'hall', ['p:nessit'], 5),
     form('ask', 'l:eel-weir', 'hall', ['p:nessit'], 5, { about: ['p:nessit'], parts: ['about'] }),
   ],
-  woken: { by: null, news: line('p:nessit', 'Wake up, please! The old warden is dead, and the town has chosen you to take over.', 'night.door', { fact: 'f:knock' }), came: TEN },
+  woken: { by: null, news: line('p:nessit', "Wake up, please! You are the warden now, and three things can't wait until morning.", 'night.door', { fact: 'f:knock' }), came: TEN },
 } satisfies View;

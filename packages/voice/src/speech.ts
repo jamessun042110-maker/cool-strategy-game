@@ -34,7 +34,7 @@ export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Pi
     const text = (p: Piece): string => {
       switch (p) {
         case 'to': return whom();
-        case 'aim': return !say || !aims ? '' : say.about || open.includes('about') || !w.has(`phrase.bare.${say.aim}`) ? w.task(say.aim, null, e) : w.say(`phrase.bare.${say.aim}`);
+        case 'aim': return !say || !aims ? '' : say.about || open.includes('about') || !w.has(`phrase.bare.${say.aim}`) ? w.aim(say.aim, say.about, e) : w.say(`phrase.bare.${say.aim}`);
         case 'about': return about();
         case 'claim': return act.claims ? w.goal(act.claims, e) : '';
         case 'give': return all(w, act.give, e, verb === 'judge' ? act.about : null);
@@ -54,12 +54,15 @@ export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Pi
     };
     const about = (): string => {
       const ref = say?.about ?? act.about ?? (verb === 'judge' ? act.to[0] : null);
-      if (!ref) return '';
-      if (say && (aims || verb === 'call')) return w.task(say.aim, ref, e).slice(w.task(say.aim, null, e).length + 1);
+      if (!ref || (verb === 'refuse' && /^you\b/.test(w.name(ref, e))) || (verb === 'tell' && act.claims?.what === ref)) return '';
+      if (say && (aims || verb === 'call')) return w.task(say.aim, ref, e).slice(w.aim(say.aim, ref, e).length + 1);
       if (verb === 'call') return w.say('phrase.for', { what: w.name(ref, e) });
-      return verb === 'see' ? w.say('phrase.about', { what: w.name(ref, e) }) : verb === 'ask' || verb === 'tell' ? w.about(ref, e) : w.name(ref, e);
+      return verb === 'see' || verb === 'tell' || verb === 'refuse' ? w.say('phrase.about', { what: w.name(ref, e) })
+        : verb === 'ask' ? (ref === e.you ? w.say('phrase.about', { what: w.subject(ref, e).slots.self! }) : w.about(ref, e)) : w.name(ref, e);
     };
-    const kind = verb === 'ask' && (say || open.includes('aim')) ? 'ask.request' : verb === 'order' && (act.want.length > 0 || open.includes('want')) ? 'order.wish' : verb;
+    const kind = verb === 'ask' && (say || open.includes('aim')) ? 'ask.request' : verb === 'order' && (act.want.length > 0 || open.includes('want')) ? 'order.wish'
+      : verb === 'offer' && !open.includes('want') && act.want.length === 0 ? 'offer.give' : verb === 'offer' && !open.includes('give') && act.give.length === 0 ? 'offer.want'
+      : verb === 'threaten' && !open.includes('want') && act.want.length === 0 ? 'threaten.give' : verb;
     const frame = lines.of(`phrase.frame.${kind}`)[0]?.line.text ?? '', named = new Set([...frame.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as Piece));
     // An offer has a sentence only for its day, and nobody hears what the aim of it is.
     const aims = named.has('aim') || open.includes('aim');

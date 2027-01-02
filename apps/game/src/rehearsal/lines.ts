@@ -41,7 +41,7 @@ export const SAID: Record<string, string> = {
   'dorrem hall l:eel-weir/gate': "The lower hinge of the gate is rusting through. If we don't repair it, it will break before next winter.",
   'dorrem table f:shut-gate': "I wanted to let them in an hour ago, because they're freezing. But it isn't my decision. It's yours.",
   'dorrem table p:ulpet': "Ulpet isn't sure about you yet. She asked me whether I trust you.",
-  'dorrem table l:nearly-there': "If the riders attack us, I can't stop them. I only have eleven guards. I don't say that in front of them.",
+  'dorrem table l:nearly-there': "If the riders attack us tonight, I can't stop them. Only eleven guards are on duty. The others are asleep on their farms.",
   'dorrem table f:gate-open': "One of the women kissed my hand when I let her in. Please don't tell my men about that.",
   'dorrem table l:eel-weir/gate': 'I need two more guards for the gate. I hardly get any sleep.',
 
