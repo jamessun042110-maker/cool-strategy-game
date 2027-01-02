@@ -7,6 +7,7 @@ import { base, DAY, due, join, MONTH, nothing, turnNow, YEAR, type C, type Out }
 import { asRealm, divided, flight, ride } from './claims.ts';
 import { anybody, could, CUSTOMS, customOf, eldest, follows, keyOf, type Custom, type Follows } from './customs.ts';
 import { age, byAge, children, chosen, GROWN, has, house, isFree, isGrown, lastNamed, partner, realm, unseen, unwalked, waits, wanders, wardOf, type Ward } from './house.ts';
+import { frees } from './lesser.ts';
 import { alive, because, days, lately, made, may, present, row, turned } from './words.ts';
 
 export const FUNERAL = 10;
@@ -137,6 +138,7 @@ export function funeral(x: Grave, c: C): Out {
     const ward = wardOf(c, w, x.after), next = lapsed(c, w) ? undefined : (ward ? [ward.child, ...children(c, ward.after)] : children(c, x.after)).find((k) => isGrown(c, k) && isFree(c, k));
     if (next) return join(c, [named(c, w, x.after, next, null, [], x.news), w.claims ? undefined : flight(c, w, x.news)]);
     delete w.claims;
+    frees(c, w.id);
     return nothing(c);
   }
   const here = present(c, w.seat), bier = has(c, w, 'at-the-bier'), kept = wardOf(c, w, x.after);
@@ -160,7 +162,7 @@ export function named(c: C, w: Power, after: PersonId | null, heir: PersonId, ch
   w.heir = child ?? expected(c, w);
   w.council = w.council.filter((x) => x !== heir);
   // Nobody rules two powers. Whatever they stood for before, or had lost, is over with this.
-  for (const p of Object.values(c.mine.powers)) if (p !== w && p.head === heir) { p.head = null; delete p.claims; }
+  for (const p of Object.values(c.mine.powers)) if (p !== w && p.head === heir) { p.head = null; delete p.claims; frees(c, p.id); }
   const fact: NewFact<'ruler.named'> = made('ruler.named', { of: w.id, after, custom: keyOf(custom) }, {
     at: now, where: at, by: null, who: [...new Set([heir, ...(child ? [child] : []), ...with_])], cause: [cause],
     because: [{ ...because('habit', 2, cause), line: `custom.follows-${custom}.told` }], seenBy: present(c, at),

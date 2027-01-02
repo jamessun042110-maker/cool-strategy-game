@@ -65,8 +65,9 @@ export const country: Make<'land'> = (kit) => {
         asks.push({ id: headOf('low-boats'), as: 'head', at: 'l:black-spring', people: 'n:boats', of: 'w:low-boats' });
         return { ...out, cast: asks };
       },
-      /** Whoever is named holds the seat, as every ruler does. */
+      /** Whoever is named holds the seat, as every ruler does, and a place that was given away turns. */
       hear(f, c) {
+        if (f.kind === 'yielded' && f.data.place) return { mine: c.mine, facts: [], dues: [turns(c.s.slices.time.now + 1, f.data.place, f.data.to, [f.id])], acts: [] };
         const w = f.kind === 'ruler.named' ? c.s.slices.rivals.powers[f.data.of] : null, seat = w && c.mine.places[w.seat];
         if (seat && seat.answersTo === w.id && w.head) seat.holder = w.head;
         return system.hear(f, c);
@@ -115,12 +116,19 @@ export const war: Make<'war'> = (kit) => {
     api,
     system: {
       ...system,
-      act: { ...system.act, yield: (a, c) => ({ mine: c.mine, facts: [], dues: [turns(c.s.slices.time.now + 1, a.about as PlaceId, Object.values(c.s.slices.rivals.powers).find((w) => w.head === a.to[0])!.id, a.cause as FactId[])], acts: [] }) },
+      act: {
+        ...system.act,
+        // A place, or themselves with everything that answers to them. Then nothing moves on the map.
+        yield(a, c) {
+          const to = Object.values(c.s.slices.rivals.powers).find((w) => w.head === a.to[0])!.id, place = a.about?.startsWith('l:') ? a.about as PlaceId : null, where = place ?? c.s.slices.time.bodies[a.by]!.at as PlaceId;
+          return { mine: c.mine, facts: [{ kind: 'yielded', at: c.s.slices.time.now, where, by: a.by, who: a.to, act: a, data: { to, place }, charges: [], cause: a.cause as FactId[], seenBy: [a.by, ...a.to] }], dues: [], acts: [] };
+        },
+      },
       can(who, c) {
         const all = Object.values(c.s.slices.rivals.powers), me = all.find((w) => w.head === who), out = system.can?.(who, c) ?? [];
         const own = me ? Object.values(c.s.slices.land.places).filter((p) => p.answersTo === me.id && p.id !== me.seat).map((p) => p.id) : [], to = all.flatMap((w) => (w.head && w.head !== who ? [w.head] : []));
-        if (!me || own.length === 0 || to.length === 0 || c.s.slices.time.bodies[who]?.at !== me.seat) return out;
-        return [...out, { verb: 'yield', at: me.seat, venue: 'letter', to, about: own, aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give: to.flatMap((p) => own.map((x): Goal => ({ that: 'gets', who: p, what: x }))) } } satisfies Form];
+        if (!me || to.length === 0 || c.s.slices.time.bodies[who]?.at !== me.seat) return out;
+        return [...out, { verb: 'yield', at: me.seat, venue: 'letter', to, about: [...own, me.id], aims: [], parts: [], costs: 0, full: null, seenBy: [], goals: { give: to.flatMap((p) => own.map((x): Goal => ({ that: 'gets', who: p, what: x }))) } } satisfies Form];
       },
     },
   };

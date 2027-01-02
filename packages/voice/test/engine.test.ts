@@ -36,6 +36,14 @@ describe('from a fact to a line', () => {
     expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
     expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
+  it('says "strangers" of somebody who was seen coming and whom nobody could place', () => {
+    const swear = (who: 'w:nobody' | 'w:own:cold-kitchen') => fact('f:oath', 'vow.made', 'p:you', {
+      at: NOW - 40 * DAY, act: act('p:you', 'swear', { to: ['p:teske'], give: [{ that: 'comes', who, what: 'l:cold-kitchen' }] }), data: { vow: 'v:oath' },
+    });
+    const said = (who: 'w:nobody' | 'w:own:cold-kitchen') => when([swear(who), refusal()], [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You said that {word}.')]).text[0];
+    expect(said('w:nobody')).toBe('Not the gate. You said that strangers would come to Cold Kitchen.');
+    expect(said('w:own:cold-kitchen')).toMatch(/Cold Kitchen/);
+  });
   it('adds nothing to a line that breaks off, and keeps the reason for a question', () => {
     const { text, why } = when([oath, refusal()], [line('answer.refuses.open', 'No, it is only that the spider'), line('because.owed.R3', 'You swore.')]);
     expect([text, why]).toEqual([['No, it is only that the spider'], ['You swore.']]);

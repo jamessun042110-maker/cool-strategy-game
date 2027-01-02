@@ -4,7 +4,7 @@
  */
 import type { Act, Fact, Int, Line, PeopleId, PersonId, PlaceId, PowerId, Ref, VoiceLine } from '@holds/contracts';
 import { hash, spelled, type Captions } from './caption.ts';
-import { alive, byId, DAY, headOf, homeOf, leaderOf, type C, type S } from './look.ts';
+import { alive, byId, DAY, headOf, homeOf, leaderOf, polite, type C, type S } from './look.ts';
 import type { Tune } from './talk.ts';
 
 type Named = Record<string, PersonId | null | undefined>;
@@ -18,7 +18,7 @@ export function deedsIn(f: Fact, s: S): Named {
     case 'place.burned': return { burned: by };
     case 'raid.done': return { [f.cause.some((id) => { const x = s.facts[id]; return x?.act?.verb === 'threaten' && f.at - x.at >= 5 * DAY; }) ? 'raid-warned' : 'raid-unwarned']: by ?? headOf(f.data.of, s) };
     case 'gate.opened': return act?.say?.aim === 'take' ? { [f.cause.some((id) => s.facts[id]?.kind === 'siege.set') ? 'gate-opened-to' : 'storm']: by } : {};
-    case 'answered': return f.data.does === 'refuses' && act?.say?.aim === 'open' ? { 'gate-shut': by } : {};
+    case 'answered': return f.data.does === 'refuses' && !polite(f) && act?.say?.aim === 'open' ? { 'gate-shut': by } : {};
     case 'shared': {
       const homes = f.where ? s.slices.land.places[f.where.split('/')[0] as PlaceId]?.households ?? 0 : 0, n = sacks(act);
       return act?.to.length === 1 ? { gift: by } : homes > 0 && n >= 2 * homes ? { 'shared-much': by } : homes > 0 && n > 0 && 2 * n < homes ? { 'shared-little': by } : {};
