@@ -264,7 +264,7 @@ function Amount({ say, most, n, set }: { say: string; most: number; n: number; s
 }
 function Means({ v, f, d, set }: { v: View; f: Form; d: Draft; set: (m: NonNullable<Draft['parts']['means']>) => void }) {
   const most = f.means!, m = d.parts.means ?? { stock: {}, bands: [], people: [] };
-  const stocks = (['grain', 'silver', 'hands'] as Stock[]).filter((s) => (most.stock[s] ?? 0) > 0);
+  const stocks = (Object.keys(most.stock) as Stock[]).filter((s) => (most.stock[s] ?? 0) > 0);
   return (
     <>
       {stocks.map((s) => {

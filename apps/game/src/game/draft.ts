@@ -8,7 +8,8 @@ import type { Draft } from './types.ts';
 export const PIECES = ['to', 'aim', 'about', 'claim', 'give', 'want', 'at', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why', 'until'] as const;
 export type Piece = (typeof PIECES)[number];
 export const TELL_ME = ['when-done', 'when-changed', 'on-the-day'] as const;
-const STOCKS: Stock[] = ['grain', 'silver', 'hands'];
+/** Whatever the form offers, and nothing else. */
+const stocksOf = (m: { stock: Partial<Record<Stock, number>> } | null | undefined): Stock[] => Object.keys(m?.stock ?? {}) as Stock[];
 
 /** The same form after the View has been made anew. Nobody names forms, so this is worked out from what does not change with the clock. */
 export const keyOf = (f: Form): string => [f.verb, f.venue, f.at, [...f.to].sort().join('+'), [...f.about].sort().join('+'), f.aims.join('+')].join('|');
@@ -37,7 +38,7 @@ export function offers(f: Form, p: Piece): boolean {
 }
 /** Nobody is asked who goes along where only grain or silver can be given. */
 const hasPeople = (f: Form): boolean => !!f.means && f.means.bands.length + f.means.people.length > 0;
-const hasMeans = (f: Form): boolean => !!f.means && (STOCKS.some((s) => (f.means!.stock[s] ?? 0) > 0) || f.means.bands.length > 0 || f.means.people.length > 0);
+const hasMeans = (f: Form): boolean => !!f.means && (stocksOf(f.means).some((s) => (f.means!.stock[s] ?? 0) > 0) || f.means.bands.length > 0 || f.means.people.length > 0);
 
 /** May it be left open? What stands in `parts` may. Goals may, as long as one of them is there. The others have to be chosen. */
 export const mayStayOpen = (f: Form, p: Piece): boolean =>
@@ -82,7 +83,7 @@ export function mend(v: View, f: Form, d: Draft): { draft: Draft; went: Piece[] 
 /** The same goal, whatever amount stands in it. */
 export const sameGoal = (a: Goal, b: Goal): boolean => same({ ...a, n: 0 }, { ...b, n: 0 });
 function within(m: Sentence['means'], most: Form['means']): boolean {
-  return !!most && STOCKS.every((s) => (m.stock[s] ?? 0) <= (most.stock[s] ?? 0))
+  return !!most && stocksOf(m).every((s) => (m.stock[s] ?? 0) <= (most.stock[s] ?? 0))
     && m.bands.every((b) => most.bands.includes(b)) && m.people.every((p) => most.people.includes(p));
 }
 
