@@ -46,7 +46,9 @@ const SHAPES: Partial<Record<Part, Int>>[] = [
   { left: 25, middle: 25, right: 25, reserve: 25 }, { left: 20, middle: 40, right: 20, reserve: 20 }, { left: 30, middle: 20, right: 30, reserve: 20 },
   { left: 40, middle: 25, right: 20, reserve: 15 }, { left: 20, middle: 25, right: 40, reserve: 15 }, { left: 30, middle: 30, right: 30, reserve: 10 }, { left: 20, middle: 25, right: 20, reserve: 35 },
 ];
-const SMALL: Partial<Record<Part, Int>>[] = [{ middle: 70, reserve: 30 }, { middle: 60, reserve: 40 }, { middle: 80, reserve: 20 }];
+/** Next to nobody behind the line, as Robots found them: whoever fights like that pays for three parts and would have four. Nobody does it by chance. */
+const THIN: typeof SHAPES = [{ left: 33, middle: 34, right: 33 }, { left: 34, middle: 32, right: 33, reserve: 1 }, { left: 32, middle: 32, right: 31, reserve: 5 }];
+const SMALL: Partial<Record<Part, Int>>[] = [{ middle: 70, reserve: 30 }, { middle: 60, reserve: 40 }, { middle: 80, reserve: 20 }], THIN_SMALL: typeof SMALL = [{ middle: 90, reserve: 10 }, { middle: 99, reserve: 1 }];
 export function randomPlan(dice: Dice, small: boolean, key: string): Plan {
   const aim = (f: Front): 'hold' | 'take' => (dice.chance(500, key, 'aim', f) ? 'take' : 'hold');
   const r = dice.int(0, 9, key, 'loose');
@@ -59,11 +61,11 @@ export function randomPlan(dice: Dice, small: boolean, key: string): Plan {
 export function standing(small: boolean): Plan[] {
   const out: Plan[] = [], aims = ['hold', 'take'] as const, looses: Plan['loose'][] = ['need', null, 2, 3, 4, 5];
   if (small) {
-    for (const shape of SMALL) for (const middle of aims) for (const at of ['middle', 'reserve'] as const) for (const loose of [...looses, 'wait'] as Plan['loose'][])
+    for (const shape of [...SMALL, ...THIN_SMALL]) for (const middle of aims) for (const at of ['middle', 'reserve'] as const) for (const loose of [...looses, 'wait'] as Plan['loose'][])
       for (const to of (typeof loose === 'number' ? ['middle', 'left'] : loose === 'wait' ? ['left'] : ['middle']) as Front[]) out.push({ shape, aims: { middle }, noChase: true, at, loose, to });
     return out;
   }
-  for (const shape of SHAPES) for (const left of aims) for (const middle of aims) for (const right of aims) for (const loose of looses) for (const to of loose === null || loose === 'need' ? (['middle'] as const) : FRONTS)
+  for (const shape of [...SHAPES, ...THIN]) for (const left of aims) for (const middle of aims) for (const right of aims) for (const loose of looses) for (const to of loose === null || loose === 'need' ? (['middle'] as const) : FRONTS)
     out.push({ shape, aims: { left, middle, right }, noChase: true, at: 'middle', loose, to });
   return out;
 }

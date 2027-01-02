@@ -130,3 +130,25 @@ All six said unasked that the people look like busts on a shelf: big heads, narr
 | Puppets, busts or large heads, unasked | at most 1 | **4. Failed,** but only as the strangest thing left. "Busts" is said of the old picture alone |
 
 Every one of the six names the wooden edge first. What is left: all of them end in one straight cut, so a hand or a sleeve hangs over the edge. The candle stands on something, and the door has a bit of wall. The yellow is at the collar as well, for whoever shows no wrist.
+
+## Giving an order, 27 December
+
+Three judges compared the page of that day (a sentence with seven gaps and a list of 24 verbs) with a drawing in which the sentence is always whole and everything unsaid stands below as *Left to Daro*. **Three of three take the drawing:** "leaving something out is not a hole in a form, it is a decision to trust him". The old page is "a form dressed up as a sentence". Three strangers saw the same order given and come back. All three knew who decides the way, and which of their words was done, not done and not known.
+
+What they missed, and what the rule says now: how words get into the sentence and out again (six of six), a way back, and how to say it to somebody alone. All three strangers read a crossed out date as disobedience although the town was taken early.
+
+## The battle, 2 January
+
+*Six strangers saw one moment of a battle and then the next (`build/taste/field/v2/`). Between the two the player has ridden from the middle to the left. Nothing said so.*
+
+| | Asked for | Came out |
+|---|---|---|
+| They find themselves | 5 of 6 | **6 of 6**, by the yellow |
+| People in a dashed line are only reported | 4 of 6 | **6 of 6**, and they sort the news by age |
+| The middle is leaving because you went away | 4 of 6 | **6 of 6**, unasked: "So I steadied Daro and loosened Kolmet" |
+
+The choice holds as well. With the first picture all six would send a rider and not go themselves, for four words on the sheet: *they see you go*. With the second they are torn between four ways out.
+
+*On 2 January the words in both pictures were written again in plain language after the owner's message (`build/taste/field/v3`). What the six said about the picture still holds. What they said about the words does not count any more.*
+
+What was repaired afterwards: *You* stands beside the yellow figure. The sheet says who the reserve is and that it goes where you say. "Leaning" is now "giving ground". Whoever speaks about tired people says whose they are. And a number never changes without a reason in the picture: six of six looked for the missing rider.
