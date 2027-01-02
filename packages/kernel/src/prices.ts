@@ -3,8 +3,8 @@
  * Null means that this cannot be done here at all.
  */
 import type { Act, Aim, Form, Goal, Int, Minute, PersonId, PlaceId, Services, Skill, Underway, Venue, Verb, Whereabouts } from '@holds/contracts';
-import { BREATH, DAWN, FIELD_BREATH, isNight, morning, watchEnd, WATCH, WEEK } from './calendar.ts';
-import { base, FIELD_VERBS, homeOf, inBattle, inField, isBriefing, isQuestion, leaderOf, LOOKS, meetingOf, presses, pressing, type Pressing, type S } from './look.ts';
+import { BREATH, FIELD_BREATH, firstMorning, isNight, morning, watchEnd, WATCH, WEEK } from './calendar.ts';
+import { base, FIELD_VERBS, homeOf, inBattle, inField, isBriefing, isQuestion, leaderOf, LOOKS, meetingOf, openedAt, presses, pressing, type Pressing, type S } from './look.ts';
 
 export type Pace = 'foot' | 'rider' | 'cart';
 export interface Asked {
@@ -147,5 +147,6 @@ export function work(q: Asked, now: Minute, ask: Services, s: S, beside: PersonI
   let minutes = can <= 1 ? usual * 2 : can >= 4 ? Math.floor(usual / 2) : usual;
   if (beside) minutes = Math.floor((minutes * ask.mind.pace(q.who, beside, s)) / 100);
   // What somebody is sent to do inside the town in the first watch of the first night is over by 02:00, whatever their skill.
-  return now < DAWN - WATCH ? Math.min(minutes, DAWN - WATCH - now) : minutes;
+  const late = firstMorning(openedAt(s)) - WATCH;
+  return now < late ? Math.min(minutes, late - now) : minutes;
 }
