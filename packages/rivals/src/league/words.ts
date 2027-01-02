@@ -43,6 +43,16 @@ export const NUMBERS = {
   sharesDays: 60,
   /** After so long everybody has heard what the whole country talks about. */
   commonDays: 120,
+  /** To be one's own master weighs so much against answering to somebody, always. */
+  ownRule: 2,
+  /** Whoever a ruler answers to counts as help if his men are there within so many days on foot. */
+  helpDays: 3,
+  /** A headman writes to rulers whose seat a rider reaches within so many days, and to so many in a year. */
+  lettersDays: 4, letters: 2,
+  /** So long he waits for an answer before he writes to the next one, and so long for a good morning once somebody has said yes. */
+  silenceDays: 20, morningDays: 90,
+  /** Whoever has said yes to answering to somebody tries so long to do it. */
+  yieldsDays: 60,
 } as const;
 
 /** The answers that are a yes. */

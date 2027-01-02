@@ -43,6 +43,10 @@ export const court: Make<'court'> = (kit) => {
           const { vow, state, cause, by } = d.data as unknown as { vow: VowId; state: 'kept' | 'broken' | 'released'; cause: FactId[]; by: PersonId | null }, v = c.mine.vows[vow];
           return v?.state === 'open' ? close(c, v, state, cause, by) : none(c);
         }
+        if (d.what === 'test.wed') {
+          const [a, b] = d.data as [PersonId, PersonId], where = placeOf(c, a), seenBy = (Object.keys(c.mine.people) as PersonId[]).filter((x) => alive(c, x) && placeOf(c, x) === where);
+          return { ...none(c), facts: [{ kind: 'person.married', at: c.s.slices.time.now, where, by: null, who: [a, b], act: null, data: null, charges: [], cause: [], seenBy }] };
+        }
         if (d.what === 'test.dies') {
           const who = d.data as PersonId, where = placeOf(c, who);
           const seenBy = (Object.keys(c.mine.people) as PersonId[]).filter((x) => x !== who && alive(c, x) && placeOf(c, x) === where);
