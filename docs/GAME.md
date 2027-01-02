@@ -56,7 +56,7 @@ A day has four parts of four hours: morning, midday, afternoon, evening. The bui
 
 > *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are. **Tell me** when it changes. It is for the winter bread.
 
-You put it together from parts that you pick, and it reads as one sentence in your own mouth. The parts are: who, what, where, by when, with what, one *do not*, one *if*, when you want to hear, and what it is for. You must fill the first two. Each other part may stay open, and an open part is information: they will fill it by who they are, and you will find out who that is.
+You put it together from parts that you pick, and it reads as one sentence in your own mouth. The parts are: who, what, where, by when, with what, one *do not*, one *if*, when you want to hear, and what it is for. You must fill the first two. Whatever else you do not say is left to them, and it stands below your sentence under their name: *left to Kolmet: which way he goes*. They fill it by who they are, and you will find out who that is.
 
 - A line in passing is free. With a *do not*, an *if* or a reason it is a proper briefing, and that takes a watch.
 - A bare order, with no word on what it is for, is taken as a push. Some people like that.
