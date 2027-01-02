@@ -13,7 +13,7 @@
  *   see, go  `about` a store, a book or a work, or the aims `find-out` and `count`: a look at somebody's work.
  */
 import type { Act, Aim, Body, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
-import { between, cardOf, codeOf, DAY, holds, isFact, isPerson, isKin, isPlace, leaderOf, placeAt, placeIn, postsOf, QUARTER, type S, serves, some, within } from '../who.ts';
+import { cardOf, codeOf, DAY, holds, isFact, isPerson, isKin, isPlace, leaderOf, placeAt, placeIn, postsOf, type S, serves, some, within } from '../who.ts';
 import { threats } from '../past.ts';
 import { isOwn, isWrong, nearerSeat, ownerOf, refused, toward } from './goals.ts';
 
@@ -113,11 +113,6 @@ const those = (ref: Ref, s: S): PersonId[] => (isPerson(ref) ? [ref] : answers(r
 const isOpen = (say: Sentence): boolean => say.left.length >= 3;
 const isFull = (say: Sentence): boolean => say.left.length === 0 && !!say.doNot && !!say.ifThen && !!say.tellMe && some(say.by) && !!say.why;
 const cause = (act: Act, who: PersonId, s: S): boolean => !!act.cause?.some((id) => { const f = s.facts[id]; return f?.by === who && f.act?.verb === 'ask'; });
-/** They have asked this season to lose that very post. What the leader does names no cause, so it is looked up. */
-function askedToGo(act: Act, who: PersonId, s: S): boolean {
-  for (const f of between(act.by, who, s)) { if (f.at < s.slices.time.now - QUARTER) return false; if (f.by === who && f.act?.verb === 'ask' && f.act.want.some((g) => g.that === 'loses' && g.what === act.about)) return true; }
-  return false;
-}
 
 /** Whether they were already at it, or had a later date for it, and are now to be done sooner. */
 function rushed(act: Act, who: PersonId, s: S): boolean {
@@ -243,7 +238,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       { const past = act.about ? hopeful(act.about, [act.by, ...to], s) : []; if (past.length > 0) put(['F', -1], 1, 'pressed', past, { harm: true, ...ready('passed_over') }); }
       break;
     case 'dismiss': {
-      const wished = to.some((who) => cause(act, who, s) || askedToGo(act, who, s));
+      const wished = to.some((who) => cause(act, who, s));
       put(['L', -1], 3, 'pressed', to, wished ? {} : { harm: true });
       wounds = !wished;
       break;

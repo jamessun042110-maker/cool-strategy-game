@@ -12,6 +12,7 @@ const fresh = (f: Form): Picked => ({ to: f.to.length === 1 ? f.to : [], stock: 
 
 /** What was picked as an act. A form with one aim, one thing it can be about or one goal needs no choice for it. */
 export function actOf(v: View, f: Form, p: Picked, now = v.now): Act {
+  if (f.again) return f.again;
   const one = <T,>(from: readonly T[] | undefined, i: number | undefined, must = false): T | null => from?.[i ?? (must ? 0 : -1)] ?? null;
   const has = (part: Form['parts'][number]) => f.parts.includes(part), about = one(f.about, p.about, f.verb !== 'go' && f.verb !== 'see' && f.aims.length === 0);
   const aim = one(f.aims, p.aim, f.verb !== 'go' || has('aim')), goal = (from: Goal[] | undefined, i: number | undefined, must: boolean): Goal[] => {

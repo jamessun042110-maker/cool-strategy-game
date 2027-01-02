@@ -11,8 +11,7 @@ import { AIM, charge, louder } from './charge.ts';
 import { couldGive, effects, flip, nearer, outcome } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { jobOf, relation } from '../between/contact.ts';
-import { jobOf as jobInHand, over, temptation } from './fill.ts';
-import { beside, colleagues, rubs } from '../between/seasons.ts';
+import { jobOf as jobInHand, temptation } from './fill.ts';
 import { after, moment } from './moments.ts';
 import { honours } from './read.ts';
 
@@ -82,9 +81,9 @@ export function stirred(who: PersonId, s: S, days: Int = LATELY): Stir | null {
   if (innerOf(who, s).load >= (starts > -2 ? 4 : 7)) return { fact: null, about: card.want.what ?? card.want.who, kind: 'load' };
   return null;
 }
+/** What came to them last, if it asked nothing of them. */
 const ASKED = new Set<Fact['kind']>(['order.given', 'asked', 'unattended', 'war.called']);
-/** What weighed on them last. It is named as a cause only where weight is what moves them, because whatever merely came before explains nothing. */
-const weighing = (who: PersonId, s: S): FactId[] => { const last = s.slices.mind.landed[who], f = last && s.facts[last.fact]; return f && (last.load ?? 0) > 0 && !ASKED.has(f.kind) && s.slices.time.now - f.at < 60 * DAY ? [f.id] : []; };
+const lastly = (who: PersonId, s: S): FactId[] => { const id = (s.about[who] ?? []).slice(-40).reverse().find((x) => { const f = s.facts[x]; return f && !ASKED.has(f.kind) && !DULL.has(f.kind); }); return id ? [id] : []; };
 /** What only follows from a deed. The deed itself has a fact of its own. */
 const FOLLOWS = new Set<Fact['kind']>(['set-out', 'came', 'answered', 'wake', 'told', 'held', 'waited', 'sign']);
 /** Done of their own accord, or tried: nobody had ordered it, asked for it or waited for it. To go home is nothing. */
@@ -130,7 +129,7 @@ export function desk(k: Kit, who: PersonId, c: Psyche, cause: FactId[], s: S): D
 }
 /** What each function would do about it, as far as this person can. Nobody touches what is not theirs to touch. */
 function proposals(k: Kit, who: PersonId, c: Psyche, stir: Stir, s: S): Act[] {
-  const d = desk(k, who, c, stir.fact ? [stir.fact] : stir.kind === 'load' ? weighing(who, s) : [], s), card = cardOf(who, s), leader = leaderOf(s);
+  const d = desk(k, who, c, stir.fact ? [stir.fact] : lastly(who, s), s), card = cardOf(who, s), leader = leaderOf(s);
   if (!d) return [];
   const { out, at, place, hall, boss, close, mine, aims, near, people, band, alive, put, deed } = d;
   if (band || mine || aims.includes('guard')) deed(HELPS.F, `${at}/gate`, band ? { bands: [band.id] } : {});
@@ -178,12 +177,6 @@ function again(who: PersonId, act: Act, s: S): boolean {
 /** An act that takes something, crosses a line or goes after somebody. */
 const OPENS = new Set<Aim>(['take', 'raid', 'burn', 'cross', 'chase', 'spend', 'collect']);
 const opensUp = (a: Act): boolean => !!a.say && OPENS.has(a.say.aim);
-/** What lies open and pulls at them hard enough. Then they do it, whatever else they could do. */
-function gives(who: PersonId, open: readonly Act[], job: ReturnType<typeof jobInHand>, s: S): { does: Act; because: Because } | null {
-  const { line } = cardOf(who, s), pulls = open.filter((a) => !nearer(line, effects(a, s))).map((does) => ({ does, ...temptation(who, does, job, s) })).filter((x) => x.sum >= 1);
-  const first = pulls.reduce<(typeof pulls)[number] | null>((a, b) => (a === null || b.sum > a.sum ? b : a), null);
-  return first && { does: first.does, because: first.because };
-}
 export const samePlace = (x: PersonId, at: PlaceId, s: S): boolean => { const w = whereIs(x, s); return w !== null && placeIn(w) === at; };
 /** What somebody really has: their own silver, a post or a place in their gift, their own hand or that of their kin. */
 function theirsToGive(who: PersonId, g: Goal, s: S): boolean {
@@ -195,7 +188,7 @@ const instead = (g: Goal, to: PersonId): Goal => (isPerson(g.who) ? { ...g, who:
 
 /** Load begins to show. The first letter shows how: a quarrel out of nothing, something new elsewhere, silence, or not being where they should be. */
 function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
-  const d = desk(k, who, c, weighing(who, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
+  const d = desk(k, who, c, lastly(who, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
   if (!d) return null;
   // Before a post breaks somebody they ask to be let go, once.
   if (post && innerOf(who, s).load >= 7) { d.put({ verb: 'ask', to: [post.givenBy && d.alive(post.givenBy) ? post.givenBy : leader], venue: samePlace(leader, d.at, s) ? 'table' : 'letter', about: post.id, want: [{ that: 'loses', who, what: post.id }] }); return d.out[0]!; }
@@ -204,19 +197,19 @@ function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   if (c.order[0] === 'H') { const friend = d.near[0]; if (friend) d.put({ verb: 'see', to: [friend], venue: 'table' }); }
   return d.out[0] ?? null;
 }
-/** With whom they pick a quarrel, because it is the first letter D that shows: somebody they rub against every day, and first whoever they watch. */
-export function picks(k: Kit, who: PersonId, s: S): PersonId | null {
+/** With whom they pick a quarrel, because it is the first letter D that shows. Whoever they talk to most is nearest. */
+export function picks(who: PersonId, s: S): PersonId | null {
   const { load } = innerOf(who, s), at = whereIs(who, s), card = cardOf(who, s), now = s.slices.time.now;
   if (load < 4 || load > 6 || !at || codeOf(who, s)?.order[0] !== 'D' || stirred(who, s)?.kind !== 'load') return null;
   if ((s.about[who] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return f?.kind === 'quarrel' && f.by === who && now - f.at < REST; })) return null;
-  return [...new Set([...card.watches, ...card.talksTo, ...card.trusts, ...beside(who, s), ...colleagues(who, s)])].find((x) => x !== who && x !== leaderOf(s) && s.slices.court.people[x]?.dead === null && rubs(k, who, x, s)) ?? null;
+  return [...card.watches, ...card.talksTo, ...card.trusts].find((x) => x !== who && x !== leaderOf(s) && s.slices.court.people[x]?.dead === null && samePlace(x, placeIn(at), s)) ?? null;
 }
 /** Sent somewhere, and nothing more to do there: they go home. */
 function homeward(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   const home = homeOf(who, s), here = whereIs(who, s), lead = whereIs(leaderOf(s), s);
   if (!home || !here || placeIn(home) === placeIn(here) || (lead && placeIn(lead) === placeIn(here)) || bandsOf(who, s).length > 0 || holds(who, s).length > 0) return null;
   if (postsOf(who, s).some((p) => p.at.some((x) => placeIn(x) === placeIn(here))) || inHand(who, s)) return null;
-  const d = desk(k, who, c, [], s);
+  const d = desk(k, who, c, lastly(who, s), s);
   d?.put({ verb: 'go', say: sentence('come-back', home, home, {}), about: home, at: home });
   return d?.out[0] ?? null;
 }
@@ -226,7 +219,7 @@ function inHand(who: PersonId, s: S): boolean {
   for (let i = list.length - 1; i >= 0; i--) {
     const f = s.facts[list[i]!];
     if (!f || s.slices.time.now - f.at > 180 * DAY) return false;
-    if (over(f, who, s)) return false;
+    if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by === who) return false;
     if (f.kind === 'order.given' && f.who.includes(who)) return true;
   }
   return false;
@@ -235,11 +228,9 @@ function inHand(who: PersonId, s: S): boolean {
 export function own(k: Kit, who: PersonId, s: S, could?: Act[], days?: Int): { does: Act; because: Because } | null {
   const c = codeOf(who, s);
   if (!c || innerOf(who, s).load >= 10 || s.slices.war.taken[who]) return null;
-  if (could) {
-    // What lies open while they are on a job is weighed as a temptation, and a store that they only look after is one on any day.
-    const job = inHand(who, s) ? jobInHand(who, s) : null, open = could.filter((a) => opensUp(a) && (job !== null || a.say?.aim === 'spend'));
-    return gives(who, open, job, s) ?? choose(who, c, could.filter((a) => !open.includes(a)), s);
-  }
+  // What they were forbidden, and what lies open while they are on a job, is weighed as a temptation.
+  const job = could && inHand(who, s) ? jobInHand(who, s) : null;
+  if (could) return choose(who, c, job ? could.filter((a) => !opensUp(a) || temptation(who, a, job, s).sum >= 1) : could, s);
   const m = moment(who, s), then = m && after(k, who, c, m, s);
   if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : 'want', m.is === 'granted' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
   // Whoever heads a power plans with Rivals, and somebody on the road or at work has other things to do.
