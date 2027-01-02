@@ -28,6 +28,14 @@ export function whereOf(ref: Ref | null, me: PersonId, c: C): PlaceId | null {
   return whereIs(me, c.s);
 }
 
+/** Nobody can be asked about something they have not heard of. Then it is about the place or the person behind it. */
+function known(ref: Ref | null, them: PersonId, c: C): Ref | null {
+  const f = ref && sort(ref) === 'f' ? c.s.facts[ref as `f:${string}`] : undefined;
+  if (!f || c.ask.court.knows(them, f.id, c.s)) return ref;
+  const of = f.act?.about ?? null;
+  return of && sort(of) !== 'f' ? of : f.where && base(f.where);
+}
+
 /** Null if the way needs somebody or something that is not there. */
 export function toAct(a: Pick<Affair, 'id' | 'of' | 'wish' | 'since'> & { roles?: Roles }, way: Way, by: PersonId, c: C): Act | null {
   const roles = a.roles ?? {}, here = whereIs(by, c.s);
@@ -52,9 +60,10 @@ export function toAct(a: Pick<Affair, 'id' | 'of' | 'wish' | 'since'> & { roles?
   // Rulers write, and so does everybody to whom the way is longer than three days. The rest come themselves.
   const comes = there !== here && headed(by, c.s) === null && near(here, 3, c.s).includes(there);
   const letter = there !== here && !comes;
+  const subject = known(about, them, c), wish: Goal = { ...a.wish, what: a.wish.what && known(a.wish.what, them, c) === a.wish.what ? a.wish.what : null };
   return act({
-    by, verb: way.verb, to: [them], at: letter ? here : there, venue: letter ? 'letter' : way.verb === 'name' || way.verb === 'show' ? 'hall' : headed(them, c.s) ? 'hall' : 'table', about,
-    say: aim ? sentence(aim, about, whereOf(about, by, c)) : null,
-    want: [a.wish], give: ['offer', 'promise', 'swear'].includes(way.verb) ? gift(by, them, c, a.id) : [], ...cause,
+    by, verb: way.verb, to: [them], at: letter ? here : there, venue: letter ? 'letter' : way.verb === 'name' || way.verb === 'show' ? 'hall' : headed(them, c.s) ? 'hall' : 'table', about: subject,
+    say: aim ? sentence(aim, subject, whereOf(subject, by, c)) : null,
+    want: [wish], give: ['offer', 'promise', 'swear'].includes(way.verb) ? gift(by, them, c, a.id) : [], ...cause,
   });
 }

@@ -98,6 +98,7 @@ const ROWS: Record<string, Row> = {
   /** What everybody can see. What one person has heard of it stands in busy.ts, and steps wait for that. */
   'is-away p -': (who: PersonId, _none: null, k) => { const seat = seatOr(who, k); return seat !== null && whereIs(who, k.s) !== seat; },
 
+  'is-asked p -': (who: PersonId, _none: null, k) => happened(who, ['asked', 'named', 'judged'], k, (x) => x.by !== who && x.who.includes(who)) !== null,
   'is-asked p l': (who: PersonId, l: PlaceId, k) => place(l, k)?.voice === who,
   'is-asked p n': (who: PersonId, n: PeopleId, k) => {
     const me = k.s.slices.court.people[who], here = me && place(me.home, k);

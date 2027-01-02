@@ -72,7 +72,8 @@ const names = (f: Fact, w: Standing): boolean => (w.kind === null || w.kind === 
 /** Something has reached somebody. The leader hears it with their own ears, or whoever keeps the door has to decide. */
 export function arrives(who: PersonId, h: Heard, c: C, o: Out): void {
   const f = c.s.facts[h.fact], leader = boss(c), { now } = c.s.slices.time;
-  if (!f || !alive(leader, c.s) || f.by === leader || f.kind === 'wake' || f.kind === 'told') return;
+  // What was said or kept back at the door is no news for the door, also if somebody left a word about whoever keeps it.
+  if (!f || !alive(leader, c.s) || f.by === leader || ['wake', 'told', 'told-late', 'held'].includes(f.kind)) return;
   const by = keeper(c);
   if (who === leader) {
     const said1 = lastly(f, c), fresh = !said1 && alarm(f, c);

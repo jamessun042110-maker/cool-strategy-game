@@ -42,7 +42,8 @@ function seeing(who: PersonId, here: PlaceId, c: C): Form[] {
   // They are looked for where they live. Whoever is out will not be there.
   for (const x of heardOf(who, c)) { const at = base(c.s.slices.court.people[x]?.home ?? here); if (at !== here) there.set(at, [...(there.get(at) ?? []), x]); }
   for (const [at, to] of [...there].sort((a, b) => byId(a[0], b[0]))) {
-    const wants = leader ? c.mine.demands.filter((d) => isOpen(d) && base(d.at) === at && knows(who, d.id, c)).map((d) => d.id) : [];
+    // At home they need no matter to be seen: whoever waits there has a form of their own once the leader is back.
+    const wants = leader && at !== seatOfLeader(c) ? c.mine.demands.filter((d) => isOpen(d) && base(d.at) === at && knows(who, d.id, c)).map((d) => d.id) : [];
     if (c.s.slices.land.places[at]) list.push(form({ verb: 'see', at, venue: 'hall', to: to.slice(0, 12), upTo: SIX, about: wants }));
   }
   return list;
@@ -79,8 +80,9 @@ function words(here: PlaceId, c: C): Form[] {
 }
 
 export function can(who: PersonId, c: C): Form[] {
-  const here = whereIs(who, c.s), leader = who === boss(c);
-  if (!here || onRoad(who, c.s) || c.s.slices.war.taken[who] || c.s.slices.war.field?.standards.some((x) => x.who === who)) return [];
+  const here = whereIs(who, c.s), leader = who === boss(c), { field, taken } = c.s.slices.war;
+  // On the eve of a battle there is still time to talk.
+  if (!here || onRoad(who, c.s) || taken[who] || (field && field.breath > 0 && field.standards.some((x) => x.who === who))) return [];
   if (!leader && headed(who, c.s) === null) return [];
   return leader ? [...nightForms(c, form), ...seeing(who, here, c), ...beginning(here, c), ...words(here, c)] : seeing(who, here, c);
 }
