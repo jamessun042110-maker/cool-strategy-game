@@ -59,7 +59,8 @@ export function bows(c: K, who: PersonId, asked: Act): Reason[] {
   if (loose) out.push(reason('burden', 'unloved', 1, loose.fact));
   const foe = dreads(c, me, x.to);
   if (foe && theirs > 0 && theirs >= riders(c, withTheirs(c, foe.of), me.seat, NUMBERS.reachDays)) out.push(reason('fear', 'kept-off', 1, foe.fact));
-  if (x.wed) out.push(reason('tie', 'marriage', 1));
+  // A marriage that is offered holds as much as one that there is already.
+  if (x.wed || wedTo(c, who, powers[x.to]!.head)) out.push(reason('tie', 'marriage', 1));
   const before = early(came(c, x.to, who));
   if (before.n !== 0) out.push(reason(before.n > 0 ? 'others-will' : 'others-punished', before.n > 0 ? 'early' : 'early-badly', before.n, before.fact));
   return out;
@@ -93,10 +94,16 @@ function dreads(c: S, me: Power, not: PowerId): { of: PowerId; fact: Reason['fac
   return null;
 }
 
+/** Somebody of the one house is married to somebody of the other, and both are alive. */
+export function wedTo(c: S, a: PersonId, b: PersonId | null): boolean {
+  const { people } = c.s.slices.court, lives = (x: PersonId): boolean => people[x]?.dead === null, house = (x: PersonId): PersonId[] => [x, ...(people[x]?.kin ?? []).filter((k) => k.as !== 'spouse' && lives(k.who)).map((k) => k.who)], theirs = new Set(b ? house(b) : []);
+  return house(a).some((x) => (people[x]?.kin ?? []).some((k) => k.as === 'spouse' && theirs.has(k.who) && lives(k.who)));
+}
+
 /** What would move them if it were in the act: a marriage, if there is somebody on both sides who is grown and free. Null: nothing that could be named. */
 export function lacks(c: K, who: PersonId, asked: Act): Goal | null {
   const x = bowIn(c, asked, asked.by === who ? asked.to[0] ?? who : who), other = x?.who === who ? c.s.slices.rivals.powers[x.to]?.head : null;
-  if (!x || !other || x.wed) return null;
+  if (!x || !other || x.wed || wedTo(c, who, other)) return null;
   const pair = couple(c, who, other);
   return pair ? { that: 'marries', who: pair[0], what: pair[1] } : null;
 }

@@ -94,7 +94,8 @@ function asks(c: C, who: PersonId, p: Place, w: Power, to: Power): Goal[] {
 export function agreed(f: Fact, c: C): Out {
   const d = dealOf(f, c), x = d && bowIn(c, d.act, d.other), out = nothing(c), { now } = c.s.slices.time;
   if (!x || x.seat || x.who === c.s.slices.court.leader || c.s.slices.rivals.powers[x.of]!.under === x.to) return out;
-  if ([...waits<Yield>(c, 'league.yields'), ...waits<Yield>(c, 'league.wedding')].some((y) => y.of === x.of && y.to === x.to && !!y.wed === !!x.wed)) return out;
+  // One yes makes two or three facts. A new yes, after the first deal was called off or for another couple, counts for itself.
+  if ([...waits<Yield>(c, 'league.yields'), ...waits<Yield>(c, 'league.wedding')].some((y) => y.of === x.of && y.to === x.to && `${y.wed}` === `${x.wed}` && !calledOff(y, c))) return out;
   // Until Mind counts these reasons itself, a yes with more against it than for it is a yes to a peace and to nothing more. Silver tips nothing.
   const sum = bows(c, x.who, d!.act).reduce((n, r) => n + r.weight, 0), paid = d!.act.give.some((g) => g.what?.startsWith('s:'));
   if (d!.act.by !== x.who && sum < (paid ? 1 : 0)) return out;
@@ -111,7 +112,8 @@ function dealOf(f: Fact, c: C): { act: Act; other: PersonId } | null {
     const first = id?.startsWith('f:') ? c.s.facts[id as FactId] : undefined;
     if (first?.act && (first.kind === 'asked' || first.kind === 'answered')) { const a = first.act, other = [v.by, ...v.to].find((y) => y !== a.by && a.to.includes(y)); if (other) return { act: a, other }; }
   }
-  return v.to[0] ? { act: v.words, other: v.to[0] } : null;
+  // A promise that answers nothing binds whoever made it, and nobody else.
+  return v.to[0] && bowIn(c, v.words, v.to[0])?.who === v.by ? { act: v.words, other: v.to[0] } : null;
 }
 const wed = (c: C, [a, b]: [PersonId, PersonId]): boolean => (c.s.slices.court.people[a]?.kin ?? []).some((k) => k.as === 'spouse' && k.who === b);
 /** Two are married. If a ruler has promised to answer to another one for it, this is the day. */
@@ -119,12 +121,20 @@ export function wedded(f: Fact, c: C): Out {
   const { now } = c.s.slices.time;
   return { ...nothing(c), dues: waits<Yield>(c, 'league.wedding').filter((y) => y.wed?.every((x) => f.who.includes(x))).map((y) => due('league.yields', now + 1, { ...y, until: now + NUMBERS.yieldsDays * DAY })) };
 }
-/** One of the two has said since then that it is off, or the word was broken or given back. */
+/** One of the two has said since then that it is off, or the word was broken or given back. It is also over when one of the two is somebody else by now, or answers to a third one. */
 function calledOff(y: Yield, c: C): boolean {
   const deal = c.s.facts[y.cause], low = c.s.slices.rivals.powers[y.of]?.head, high = c.s.slices.rivals.powers[y.to]?.head, { vows } = c.s.slices.court;
-  if (!deal || !low || !high || !([deal.by, ...deal.who, deal.act?.by, ...(deal.act?.to ?? [])].includes(high))) return true;
+  const two = deal ? [deal.by, ...deal.who, deal.act?.by, ...(deal.act?.to ?? [])] : [];
+  if (!deal || !low || !high || !two.includes(low) || !two.includes(high)) return true;
+  // A no to another letter says nothing about this.
+  const ofThis = (about: Act['about']): boolean => {
+    if (about === y.of || about === y.to || about === y.cause) return true;
+    const a = about?.startsWith('f:') ? c.s.facts[about as FactId]?.act : null, x = a?.to[0] ? bowIn(c, a, a.to[0]) : null;
+    return deal.cause.includes(about as FactId) || (x?.of === y.of && x.to === y.to);
+  };
+  for (const f of lately(c, y.of, deal.at)) if (f.kind === 'ruler.under' && f.data.of === y.of && f.data.to !== null && f.data.to !== y.to) return true;
   for (const f of lately(c, low, deal.at)) {
-    if (f.kind === 'said' && f.act?.verb === 'refuse' && ((f.by === low && f.act.to.includes(high)) || (f.by === high && f.act.to.includes(low))) && (f.act.about === y.of || f.act.about === y.to || f.act.about?.startsWith('f:'))) return true;
+    if (f.kind === 'said' && f.act?.verb === 'refuse' && ((f.by === low && f.act.to.includes(high)) || (f.by === high && f.act.to.includes(low))) && ofThis(f.act.about)) return true;
     const v = f.kind === 'vow.broken' || f.kind === 'vow.released' ? vows[f.data.vow] : undefined, other = v && (v.by === low ? v.to[0] : v.by), x = v && other ? bowIn(c, v.words, v.to[0]!) : null;
     if (x?.of === y.of && x.to === y.to) return true;
   }

@@ -63,3 +63,10 @@ it('whoever was paid for keeping still is free once they hear that the other one
   expect(w.made('vow.released').map((f) => f.by)).toEqual([grey]);
   expect(w.made('vow.broken')).toEqual([]);
 });
+it('a battle that nobody won frees nobody, and grain that somebody did not ask for is no insult', () => {
+  const w = calm();
+  sends(w, peace(well, WELL, sarn, SARN, [silver(sarn, 50)]));
+  w.soon({ at: w.now + 1, to: 'war', what: 'test.lost', data: { of: WELL, to: null, at: 'l:five-elms', seenBy: [grey, sarn] } }).days(6);
+  expect(pacts({ s: w.s })).toHaveLength(1);
+  expect(why(w, sarn, peace(well, WELL, sarn, SARN, [{ that: 'gets', who: sarn, what: 's:grain', n: 900 }]))).toEqual([]);
+});

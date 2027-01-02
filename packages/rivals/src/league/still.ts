@@ -4,7 +4,7 @@
  */
 import type { Act, Fact, Goal, Int, PersonId, Power, Reason } from '@holds/contracts';
 import { base, nothing, YEAR, type C, type Out } from '../half.ts';
-import { afraidOf, reason, riders, withTheirs, type K } from './bows.ts';
+import { afraidOf, reason, riders, wedTo, withTheirs, type K } from './bows.ts';
 import { ends } from './course.ts';
 import { goods, isPeace, madeBy, pacts } from './pacts.ts';
 import { knows, lately, NUMBERS, powerOf } from './words.ts';
@@ -53,7 +53,7 @@ const gives = (a: Act, me: Power, g: Goal): boolean => a.give.some((x) => (x.tha
 export function still(c: K, who: PersonId, asked: Act): Reason[] {
   const x = peaceIn(c, asked);
   if (!x || x.to.head !== who) return [];
-  const p = priceOf(c, x.to, x.from), out: Reason[] = [], paid = goods(asked).length > 0;
+  const p = priceOf(c, x.to, x.from), out: Reason[] = [], paid = asked.give.some((g) => g.that === 'gets' && g.what === 's:silver');
   if (p.truly && gives(asked, x.to, p.truly)) out.push(reason('want', 'truly', 2));
   else if (gives(asked, x.to, p.says)) out.push(reason('want', 'price', 1));
   else if (paid) out.push(reason('want', 'too-little', -1));
@@ -69,15 +69,11 @@ export function names(c: K, who: PersonId, asked: Act): Goal | null {
 }
 /**
  * Somebody has lost a battle. Whoever had let themselves be paid by them for keeping still did it because they looked strong, and it is over now.
- * Nobody has broken anything. A marriage between the two houses holds, and so does whoever answers to the other one.
+ * Nobody has broken anything. If nobody won that day, nobody has lost it. Whoever promised more than a peace keeps to it. A marriage between the two houses holds, and so does whoever answers to the other one.
  */
 export function lostFor(who: PersonId, f: Fact, c: C): Out {
-  const loser = f.kind === 'field.lost' ? f.data.of : f.kind === 'field.won' ? f.data.over : null, w = loser ? c.s.slices.rivals.powers[loser] : undefined, me = powerOf(c, who), out = nothing(c);
-  if (!w?.head || !me || me.id === w.id || me.under === w.id || w.under === me.id || who === c.s.slices.court.leader || wedTo(c, who, w.head)) return out;
-  for (const p of pacts(c)) if (p.by === w.head && p.with === who && isPeace(c, p) && goods(p.act).length > 0 && (madeBy(c, p)?.at ?? f.at) < f.at) out.dues.push(ends(c, p.vow, 'released', [f.id], who));
+  const loser = f.kind === 'field.lost' ? (f.data.to ? f.data.of : null) : f.kind === 'field.won' ? f.data.over : null, w = loser ? c.s.slices.rivals.powers[loser] : undefined, me = powerOf(c, who), out = nothing(c);
+  if (!w?.head || !me || me.id === w.id || me.under === w.id || w.under === me.id || wedTo(c, who, w.head)) return out;
+  for (const p of pacts(c)) if (p.by === w.head && p.with === who && isPeace(c, p) && peaceIn(c, p.act) && goods(p.act).length > 0 && (madeBy(c, p)?.at ?? f.at) < f.at) out.dues.push(ends(c, p.vow, 'released', [f.id], who));
   return out;
 }
-const wedTo = (c: C, a: PersonId, b: PersonId): boolean => {
-  const { people } = c.s.slices.court, house = (x: PersonId): PersonId[] => [x, ...(people[x]?.kin ?? []).filter((k) => k.as !== 'spouse' && people[k.who]?.dead === null).map((k) => k.who)], theirs = new Set(house(b));
-  return house(a).some((x) => (people[x]?.kin ?? []).some((k) => k.as === 'spouse' && theirs.has(k.who) && people[k.who]?.dead === null));
-};

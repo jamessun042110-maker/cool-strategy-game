@@ -64,3 +64,27 @@ it('coming early pays if it went well for the early ones and badly for the late 
   expect(early(['storm badly'].map(won)).n).toBe(0);
   expect(early([]).n).toBe(0);
 });
+it('how somebody came is read at their own home, and from who was beaten there', () => {
+  const w = start(), won = (of: PowerId, over: PowerId, where: PlaceId): object => ({ kind: 'field.won', by: grey, where, data: { of, over, men: [300, 100], lost: 5 } });
+  // Rescued from Sarn Ford at his own gate, he comes unasked.
+  w.was(125, won(GREY, 'w:sarn-ford', 'l:white-well') as never).bows(120, 'white-well');
+  // He gives in as a guest at Grey Stairs, where bands come home every week, and his own land is raided later.
+  const at: PlaceId = 'l:grey-stairs', by = headOf('cold-kitchen');
+  w.was(117, { kind: 'band.arrived', where: at, data: { of: GREY, men: 50 } } as never).was(115, { kind: 'yielded', by, who: [grey], where: at, act: { by, verb: 'yield', to: [grey], venue: 'hall', at, before: [], about: 'w:cold-kitchen', say: null, give: [], want: [], until: null }, data: { to: GREY, place: null } } as never);
+  w.was(60, { kind: 'raid.done', where: 'l:cold-kitchen', data: { of: GREY, took: {} } } as never);
+  expect(how(w)).toEqual(['cold-kitchen first badly', 'white-well first well']);
+});
+it('a village that follows its chief does not replace his story, and an oath counts like any other way over', () => {
+  const w = start().was(140, { kind: 'siege.set', where: 'l:white-well', data: { of: GREY } } as never).was(120, { kind: 'place.left', where: 'l:white-well', by: headOf('white-well'), data: { from: 'w:white-well', to: GREY } } as never);
+  w.was(110, { kind: 'place.left', where: 'l:five-elms', by: 'p:warden', data: { from: 'w:white-well', to: GREY } } as never);
+  w.was(100, { kind: 'place.joined', where: 'l:low-ferry', by: headOf('low-ferry'), data: { from: 'w:low-ferry', to: GREY } } as never);
+  expect(how(w)).toEqual(['low-ferry first well', 'white-well held well']);
+});
+it('whoever dies of illness years later has not fared badly', () => {
+  const w = start().bows(300, 'white-well'), chief = headOf('white-well');
+  w.s.slices.court.people[chief]!.dead = w.now - 20 * DAY;
+  w.s.slices.rivals.powers['w:white-well']!.head = null;
+  for (const p of Object.values(w.s.slices.land.places)) { if (p.holder === chief) p.holder = null; if (p.voice === chief) p.voice = null; }
+  w.was(20, { kind: 'person.died', who: [chief], data: { of: 'illness' } } as never);
+  expect(how(w)).toEqual(['white-well first well']);
+});

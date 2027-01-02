@@ -1,6 +1,7 @@
 /** How a land comes to another ruler by letter, and a ruler by marriage. */
 import { expect, it } from 'vitest';
 import type { Act, Casting, Goal, Hold, Make, MindApi, PersonId, PlaceId, PowerId, Reason } from '@holds/contracts';
+import { sentence } from '../../src/half.ts';
 import { bowIn, bows, couple, lacks } from '../../src/league/bows.ts';
 import { YES } from '../../src/league/words.ts';
 import { DAY, YOU } from '../play.ts';
@@ -192,4 +193,36 @@ it('nobody is offered a cousin, and a ruler only if nobody else is there', () =>
   people['p:well-son']!.kin.push({ who: 'p:both', as: 'parent' });
   people['p:your-sister']!.kin.push({ who: 'p:both', as: 'parent' });
   expect(pair()).not.toEqual(['p:well-son', 'p:your-sister']);
+});
+it('a deal that was called off can be made again, and so can one for another couple', () => {
+  const deal = offer(YOU, well, [marries], [stays(well, ME)]);
+  const again = courted(() => [marries]).days(20);
+  writesTo(again, YOU, { verb: 'refuse', about: WELL }).days(10);
+  writesTo(again, YOU, deal).days(20);
+  expect(under(weds(again), WELL)).toBe(ME);
+  const other = courted(() => [{ ...marries, what: 'p:another' }]).days(20);
+  writesTo(other, YOU, deal).days(20);
+  expect(under(weds(other), WELL)).toBe(ME);
+});
+it('a no to another letter between the two leaves the deal as it was', () => {
+  const w = courted(() => [marries]).days(20);
+  writesTo(w, well, { verb: 'offer', say: sentence({ aim: 'guard' }), about: FAR, give: [{ that: 'stays', who: well, what: ME }], want: [stays(YOU, WELL)], venue: 'letter' }).days(8);
+  const letter = w.made('asked').find((f) => f.by === well)!;
+  writesTo(w, YOU, { verb: 'refuse', about: letter.id }).days(8);
+  expect(under(weds(w), WELL)).toBe(ME);
+});
+it('nobody inherits the promise, and nobody is bound by what only the other one promised', () => {
+  const w = courted(() => [marries]).days(20), chief = w.s.slices.rivals.powers[WELL]!;
+  chief.head = 'p:well-son';
+  expect(under(weds(w), WELL)).toBeNull();
+  const alone = courted(() => [], () => 'refuses').days(10);
+  writesTo(alone, YOU, { verb: 'promise', want: [stays(well, ME)] }).days(20);
+  expect(under(alone, WELL)).toBeNull();
+});
+it('a marriage that there is already counts like one that is offered, and nobody asks for a second one', () => {
+  const w = courted(() => [], () => 'refuses').days(10), act = offer(YOU, well, [], [stays(well, ME)]), ask = (): string[] => w.inside((c) => bows({ ask: c.ask, s: c.s }, well, act)).map((r) => r.line.slice(8));
+  expect(ask()).not.toContain('marriage');
+  weds(w);
+  expect(ask()).toContain('marriage');
+  expect(w.inside((c) => lacks({ ask: c.ask, s: c.s }, well, act))).toBeNull();
 });
