@@ -1,5 +1,5 @@
 /** A call, from both ends. It goes out with riders, whoever it reaches decides in that minute, and what they answer is not always what they do. War.md, section 3. */
-import type { Act, BandId, Call, Fact, FactId, FactOf, Form, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
+import type { Act, Band, BandId, Call, Fact, FactId, FactOf, Form, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
 import {
   act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, say, type S, seatOf, standsAt, under, YEAR,
 } from './world.ts';
@@ -73,7 +73,7 @@ const isNear = (at: PlaceId, a: Act, now: Minute, c: C): boolean =>
 
 /** The men of one place set out under somebody, with bread for ten days. */
 function brings(who: PersonId, place: Place, of: PowerId, part: Int, f: FactOf<'war.called'>, c: C): Out {
-  const out = nothing(c), a = f.act!, to = placeIn(a), id: BandId = `b:levy-${place.id.slice(2)}`, men = part === 0 ? 0 : Math.floor(handsAt(place, c.mine.bands) / part), { now } = c.s.slices.time;
+  const out = nothing(c), a = f.act!, to = placeIn(a), id: BandId = `b:levy-${place.id.slice(2)}`, men = part === 0 ? 0 : Math.floor(handsAt(place, c.mine) / part), { now } = c.s.slices.time;
   const back = c.ask.land.travel(to, place.id, 'foot', now, c.s)?.minutes ?? DAY, term = typeof a.until === 'number' ? a.until : now + SERVICE, homeBy = Math.min(morning(term), cutAfter(now) - back);
   if (men < 1 || c.mine.bands[id] || homeBy < now + back + DAY) return out;
   c.mine.bands[id] = { id, of, captain: who, from: place.id, men, mounted: false, at: place.id, homeBy, food: 10 * men, unpaid: 0 };
@@ -133,7 +133,7 @@ export function can(who: PersonId, c: C): Form[] {
   const theirs: Ref[] = places.filter((p) => p.answersTo !== own.id).map((p) => p.id), rulers = Object.values(c.s.slices.rivals.powers).filter((w) => w.id !== own.id && w.head).sort(byId).map((w) => w.id);
   return [
     ...make(to, { about: theirs, aims: ['take', 'raid', 'hold'] }), ...make(to, { about: rulers, aims: ['take'] }), ...make(to, { about: mine.map((p) => p.id), aims: ['hold'] }),
-    ...leaguesOf(who, c).flatMap((l) => make(l.members, { about: l.place ? [l.place] : places.filter((p) => p.answersTo === l.against).map((p) => p.id), aims: [l.aim] })),
+    ...leaguesOf(who, c).flatMap((l) => make([...new Set([...to, ...l.members])], { about: l.place ? [l.place] : places.filter((p) => p.answersTo === l.against).map((p) => p.id), aims: [l.aim] })),
   ];
 }
 interface League { against: PowerId; members: PersonId[]; aim: 'take' | 'hold'; place: PlaceId | null }
@@ -160,11 +160,23 @@ export function friendsOf(power: PowerId, c: C): PowerId[] {
   }
   return [...found];
 }
+/** The last call of a power's head, if it was for this and not long ago. */
+function callFor(of: PowerId, goal: Ref, c: C): { x: Call; f: FactOf<'war.called'> } | null {
+  const head = c.s.slices.rivals.powers[of]?.head, x = c.mine.calls.find((y) => y.by === head), f = x && callOf(x, c), about = f?.act!.about;
+  return x && f && f.at > c.s.slices.time.now - 120 * DAY && about && (about === goal || placeAt(goal as PlaceId, c.s)?.answersTo === about) ? { x, f } : null;
+}
+/** Who called them out, on either side. Whoever turns the corner of a lost day wants to read it. */
+export const callsFor = (sides: readonly PowerId[], goal: PlaceId, c: C): FactId[] => sides.flatMap((w) => callFor(w, goal, c)?.f.id ?? []);
+/** Those who have come to a call for this under their own captains and stand here. They go along when the host goes, and nobody has to name them. */
+export function comers(of: PowerId, goal: Ref, at: PlaceId, c: C): Band[] {
+  const x = callFor(of, goal, c)?.x, came = Object.keys(x?.answers ?? {}).filter((p) => x!.answers[p as PersonId] === 'full' || x!.answers[p as PersonId] === 'short').flatMap((p) => powerOf(p as PersonId, c.s)?.id ?? []);
+  return bandsOf(c, (b) => b.of !== of && came.includes(b.of) && standsAt(b) === base(at));
+}
 /** What a ruler expects: a third of the hands of every place that has somebody to lead them, and less from whoever did not come the last time. */
 export function wouldCome(power: PowerId, s: S): { who: PersonId; men: Int }[] {
   const head = s.slices.rivals.powers[power]?.head, call = s.slices.war.calls.find((x) => x.by === head), last = call && (s.facts[call.fact]?.at ?? 0) > s.slices.time.now - YEAR ? call.answers : {};
   return Object.values(s.slices.land.places).filter((p) => p.answersTo === power && isFree(p.holder, s) && p.holder !== head).sort(byId)
-    .map((p) => ({ who: p.holder!, men: Math.floor(handsAt(p, s.slices.war.bands) / (last[p.holder!] === 'short' ? SHORT : FULL)) })).filter((x) => last[x.who] !== 'silent' && last[x.who] !== 'excuse');
+    .map((p) => ({ who: p.holder!, men: Math.floor(handsAt(p, s.slices.war) / (last[p.holder!] === 'short' ? SHORT : FULL)) })).filter((x) => last[x.who] !== 'silent' && last[x.who] !== 'excuse');
 }
 
 // ------------------------------------------------------------------ after a death
