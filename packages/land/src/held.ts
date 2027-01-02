@@ -1,5 +1,5 @@
 /** How a ruler holds a land: as their own, sworn to them, or by force. After the deal `Place.held` is written here and nowhere else. */
-import type { Ctx, Fact, Goal, Holding, Int, NewFact, Outcome, PersonId, Place, Power, PowerId, State } from '@holds/contracts';
+import type { Ctx, Fact, Goal, Holding, Int, NewFact, Outcome, PersonId, Place, PlaceId, Power, PowerId, State } from '@holds/contracts';
 import { both } from './month/common.ts';
 import { townOf } from './travel.ts';
 import { nothing } from './wave.ts';
@@ -46,19 +46,19 @@ export function withHeld(c: C, out: Out): Out {
   }) };
 }
 
+/** Only these can change how a land is held that stays where it is. */
+const MOVES: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['post.given', 'people.accepted', 'vow.made', 'answered']);
 const YES: ReadonlySet<string> = new Set(['as-you-would', 'own-way', 'usual']);
 /** With these words the land, or whoever speaks for it, stays under this ruler. */
 function stays(g: Goal, p: Place, who: PersonId, ruler: Power): boolean {
   const names = (x: Goal['what']): boolean => x !== null && (x === ruler.id || x === ruler.head);
   return !g.not && (g.that === 'stays' ? (g.who === who || g.who === p.id) && names(g.what) : (g.that === 'gets' || g.that === 'holds') && names(g.who) && g.what === p.id);
 }
-/** In this very answer the land has gone over to whoever it answers to now: nobody has heard of that yet. How it came is for `withHeld` to say. */
-function justCame(p: Place, { s, mine }: C): boolean {
-  const last = (mine.kept[p.id] ?? []).map((id) => s.facts[id]).findLast((f) => f?.kind === 'place.joined' || f?.kind === 'place.left');
-  return last !== undefined && last.data.to !== p.answersTo;
-}
+/** Who every land answers to, before anybody has made anything of this fact. */
+export type Whose = ReadonlyMap<PlaceId, PowerId | null>;
+export const whoseNow = (f: Fact, { mine }: C): Whose | null => (MOVES.has(f.kind) ? new Map(Object.values(mine.places).map((p) => [p.id, p.answersTo])) : null);
 /** How this land is held once this has happened. Null: as before. */
-function becomes(f: Fact, p: Place, c: C): Holding | null {
+function becomes(f: Fact, p: Place, c: C, had: Whose): Holding | null {
   const ruler = p.answersTo && c.s.slices.rivals.powers[p.answersTo], { vows, posts } = c.s.slices.court;
   if (!ruler || !p.held || p.held === 'own') return null;
   if (f.kind === 'post.given') {
@@ -74,18 +74,18 @@ function becomes(f: Fact, p: Place, c: C): Holding | null {
   const v = f.kind === 'vow.made' ? vows[f.data.vow] : undefined;
   // Their own word, or a yes to the oath of the ruler, which says in `want` what it is given for.
   const words = v ? (v.by === who && (v.kind === 'oath' || v.kind === 'promise') ? v.words.give : []) : f.kind === 'answered' && f.act?.verb === 'swear' && YES.has(f.data.does) ? f.act.want : [];
-  return words.some((g) => stays(g, p, who, ruler)) && !justCame(p, c) ? 'sworn' : null;
+  // In this very answer the land may have gone over to whoever it answers to now. How it came is for `withHeld` to say.
+  return words.some((g) => stays(g, p, who, ruler)) && had.get(p.id) === p.answersTo ? 'sworn' : null;
 }
-const MOVES: ReadonlySet<Fact['kind']> = new Set<Fact['kind']>(['post.given', 'people.accepted', 'vow.made', 'answered']);
 /**
  * A land that was taken is sworn once whoever holds it or speaks for it has given their word to stay, or once its people have accepted the ruler. It is the
- * ruler's own once they have named somebody to run it. Time alone moves nothing. Null if this fact moves no land.
+ * ruler's own once they have named somebody to run it. Time alone moves nothing. Null if this fact moves no land. `had`: `whoseNow`, asked before the rest of Land.
  */
-export function accepted(f: Fact, c: C): Out | null {
-  if (!MOVES.has(f.kind)) return null;
+export function accepted(f: Fact, c: C, had: Whose | null): Out | null {
+  if (!had) return null;
   const facts: Made = [];
   for (const p of Object.values(c.mine.places)) {
-    const how = becomes(f, p, c), was = p.held;
+    const how = becomes(f, p, c, had), was = p.held;
     if (!how || was === undefined) continue;
     p.held = how;
     facts.push({

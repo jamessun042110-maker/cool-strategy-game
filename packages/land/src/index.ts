@@ -6,7 +6,7 @@ import { steppe } from './deal/steppe.ts';
 import { can, deeds, share } from './deeds.ts';
 import { can as canHerds, deeds as herdsDeeds, share as shareHerds } from './herdsdeeds.ts';
 import { besideOf, borderDue, bordersHear } from './borders.ts';
-import { accepted, withHeld } from './held.ts';
+import { accepted, whoseNow, withHeld } from './held.ts';
 import { follow, joined, keptOf, voiceFor } from './join.ts';
 import { campsMonth, skyDues, skySteppe, stamped } from './month/camps.ts';
 import { alive } from './month/common.ts';
@@ -116,9 +116,10 @@ export const make: Make<'land'> = (kit) => {
       aim: Object.fromEntries((Object.keys(deeds) as (keyof typeof deeds)[]).map((aim) => [aim, (a: Act, c: C) => (c.mine.city ? herdsDeeds : deeds)[aim](a, c)])) as typeof deeds,
       hear(f, c) {
         heard(f, c);
+        const had = whoseNow(f, c);
         const came = gives.hear(f, c), out = follow(f, c, turn.hear, MOURNING, n.seatEmptyDays);
         // What was sworn about a border is asked before a land that changes hands in the same answer changes how it is held.
-        const all = [came, out, accepted(f, c), bordersHear(f, c, beside)].filter((x): x is Out => x !== null);
+        const all = [came, out, accepted(f, c, had), bordersHear(f, c, beside)].filter((x): x is Out => x !== null);
         return withHeld(c, all.length > 1 ? joined(c, ...all) : out);
       },
       /** Old news turns nobody: whatever it was, they have long since counted it. */

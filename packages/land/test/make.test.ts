@@ -84,6 +84,21 @@ it('leaves a beaten ruler nothing at the seat, and never gives a ruler’s own s
   due({ ...out.dues[0]!, data: { who: null, at: home.id, of: to.id } });
   expect(home.holder).toBe(to.head);
 });
+it('seats somebody too where a seat that still stands empty is stormed again, and whoever wins their own back sits in it', () => {
+  const again = (back: boolean): unknown[] => {
+    const { s, hears, due } = alone(), powers = Object.values(s.slices.rivals.powers), w = powers[0]!, seat = s.slices.land.places[w.seat]!, last = back ? w : powers[2]!;
+    const storm = (of: typeof w): Due => {
+      s.slices.war.bands = { 'b:in': { id: 'b:in', of: of.id, captain: 'p:c', from: null, men: 90, mounted: false, at: seat.id, homeBy: null, food: 0, unpaid: 0 } };
+      return hears(fact({ kind: 'gate.opened', where: seat.id })).out.dues[0]!;
+    };
+    const dues = [storm(powers[1]!), storm(last)];
+    due(dues[0]!);
+    const before = seat.holder;
+    due(dues[1]!);
+    return [seat.answersTo === last.id, before, seat.holder === (back ? w.head : seat.voice), seat.holder !== null];
+  };
+  expect([again(false), again(true)]).toEqual([[true, null, true, true], [true, null, true, true]]);
+});
 it('leaves nobody and nothing in a place that was burned', () => {
   const { s, p, hears } = alone(), before = p.households, other = Object.values(s.slices.land.places);
   for (const q of other) q.larder = q.households * 40;

@@ -36,7 +36,8 @@ function taken(f: Fact, p: Place, c: C, empty: Int): Out {
   const beaten = p.holder !== null && from !== null && c.s.slices.rivals.powers[from]?.head === p.holder;
   const fact = { ...plain({ c, at: f.at }, p), by: f.by, who: both(p), data: { from, to }, cause: [f.id], seenBy: f.seenBy };
   const facts: Out['facts'] = from ? [{ ...fact, kind: 'place.left' }, { ...fact, kind: 'place.joined', cause: [f.id, 0] }] : [{ ...fact, kind: 'place.joined' }];
-  if (!beaten) return { ...nothing(c), facts };
+  // A seat that stands empty, because it was stormed only days ago, waits anew for whoever has it now.
+  if (!beaten && p.holder !== null) return { ...nothing(c), facts };
   p.holder = null;
   return { ...nothing(c), facts, dues: [{ at: f.at + empty * DAY, to: 'land', what: 'seat', data: { who: null, at: p.id, of: to } }] };
 }

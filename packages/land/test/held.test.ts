@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Act, Ctx, Decision, Fact, FactId, FactOf, Goal, Holding, NewFact, Outcome, PersonId, Place, PlaceId, PowerId, State, Vow } from '@holds/contracts';
 import { ctxOf, emptyState, kitWith, personOf, placeOf, store } from '../lab/state.ts';
-import { accepted, answering, withHeld } from '../src/held.ts';
+import { accepted, answering, whoseNow, withHeld } from '../src/held.ts';
 import { follow, joined } from '../src/join.ts';
 import { nothing } from '../src/wave.ts';
 
@@ -29,7 +29,7 @@ beforeEach(() => {
 
 /** What Land makes of a fact, as its index puts the answers together. `turn` stands for the wave, which keeps every change and may take a land to whoever it swears to. */
 let turn: (f: Fact) => Outcome<'land'>;
-const land = (f: Fact): Outcome<'land'> => { const out = follow(f, c, turn, 10, 40), yes = accepted(f, c); return withHeld(c, yes ? joined(c, out, yes) : out); };
+const land = (f: Fact): Outcome<'land'> => { const had = whoseNow(f, c), out = follow(f, c, turn, 10, 40), yes = accepted(f, c, had); return withHeld(c, yes ? joined(c, out, yes) : out); };
 /** Something happens, and everything Land makes of it gets its id and is heard too. */
 function happens(f: NewFact): Fact[] {
   const first = s.facts[store(s, f)]!, ids: FactId[] = [];
@@ -131,8 +131,9 @@ describe('a land that is taken', () => {
   });
 });
 
-it('says once how a land is held that goes from one ruler to another by an oath, and not that it has accepted both', () => {
+it.each([['some days ago', false], ['so long ago that the land no longer knows when', true]])('says once how a land is held that goes from one ruler to another by an oath, and not that it has accepted both, taken %s', (_when, forgotten) => {
   storm();
+  if (forgotten) s.slices.land.kept[LAND] = [];
   const keeps = turn;
   turn = (f) => {
     if (f.kind !== 'answered') return keeps(f);
