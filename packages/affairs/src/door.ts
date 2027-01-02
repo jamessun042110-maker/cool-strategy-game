@@ -4,7 +4,7 @@
  */
 import type { Demand, Fact, FactId, FactKind, Heard, Held, PersonId, PlaceId, Standing } from '@holds/contracts';
 import { boss, isOpen, knows, open, putOff, theirs } from './demand.ts';
-import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, whereIs } from './look.ts';
+import { alive, base, type C, clockOf, DAY, headed, isGathering, lately, near, onRoad, rollOf, whereIs } from './look.ts';
 import { due, fact, type Out, seatOfLeader } from './out.ts';
 import { enter, openWatch } from './meeting.ts';
 import { isNight } from './night.ts';
@@ -159,7 +159,7 @@ function ride(id: FactId, c: C, o: Out): void {
 export function found(id: FactId, c: C, o: Out): void { if (c.s.facts[id] && !said(id, c)) wake([id], keeper(c), undefined, c, o); }
 
 function hold(f: Fact, by: PersonId, tellBy: number, because: Held['because'], c: C, o: Out): void {
-  const { now } = c.s.slices.time, key = (n: string) => ['held', f.id, n] as const;
+  const { now } = c.s.slices.time, key = (n: string) => ['held', rollOf(f), n] as const;
   const held: Held = { news: f.id, by, since: now, tellBy: Math.max(now + c.tune('door.held-least') * DAY, Math.min(tellBy, now + 30 * DAY)), signs: [], because };
   c.mine.held.push(held);
   putOff(f.id, held.tellBy, c, o);

@@ -5,7 +5,7 @@ import { birth, seasonOf, theirDay } from './birth.ts';
 import { affairOf, answer, assign, boss, canBeSeen, charge, close as closeDemand, forget, isLetter, isOpen, lastWatch, LOOKS, theirs, touches, went } from './demand.ts';
 import { again, alone, arrives, askedAlone, atHome, doorSign, found, handOver, pass, tell } from './door.ts';
 import { deal } from './deal.ts';
-import { base, type C, DAY, day, isPerson, isPlace, powerOf } from './look.ts';
+import { base, type C, DAY, day, isPerson, isPlace, powerOf, rollOf } from './look.ts';
 import { dealNight, nightComes, nightHears } from './night.ts';
 import { breath, close as closeMeeting, see } from './meeting.ts';
 import { due, fact, type Out, out, seatOfLeader } from './out.ts';
@@ -74,7 +74,7 @@ function stir(me: PersonId, f: Fact, c: C, o: Out): void {
   if (!DEEDS.includes(f.kind) || !c.s.slices.mind.cards[me] || f.by === me || (f.kind === 'came' && !isHostile(f.act))) return;
   const sore = hurt(me, f, c), near = (f.act !== null && touches(f.act, c) !== null) || theirs(f.where, c) || f.who.some((x) => theirs(x, c));
   if (!sore && !near) return;
-  if (!c.dice.chance(c.tune(sore ? 'affairs.soon' : 'affairs.stirred') * 10, 'soon', me, f.id) || (sore && hurry(me, f, c, o))) return;
+  if (!c.dice.chance(c.tune(sore ? 'affairs.soon' : 'affairs.stirred') * 10, 'soon', me, rollOf(f)) || (sore && hurry(me, f, c, o))) return;
   const power = f.by && powerOf(f.by, { s: c.s, ask: c.ask }), parties = new Set<Ref>([f.by, f.where && base(f.where), f.act?.about, power, ...f.who].filter((x): x is Ref => !!x && x !== me));
   birth(me, c, o, { since: f.id, soon: true, parties, ...(sore ? {} : { heard: true as const }) });
 }
@@ -84,7 +84,7 @@ function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
   const a = Object.values(c.mine.open).find((x) => carrier(x) === me && !begun(x) && x.kind !== 'undertaking' && Object.values(x.roles ?? {}).some((r) => r && r !== me && hit.includes(r)));
   if (!a || isCarriedOut(a, c)) return false;
   if (!a.next) plan(a, c, o, { soon: true });
-  else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.since = f.id; a.moved = now; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, f.id) * DAY; set(a, c, o); }
+  else if (a.notBefore > now + 4 * DAY || a.patientUntil) { delete a.patientUntil; a.since = f.id; a.moved = now; a.notBefore = now + c.dice.int(1, c.tune('affairs.soon-most'), 'hurry', a.id, rollOf(f)) * DAY; set(a, c, o); }
   return true;
 }
 

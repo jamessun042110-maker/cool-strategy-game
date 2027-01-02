@@ -118,3 +118,5 @@ export function nextGathering(seat: PlaceId, after: Minute, dice: C['dice']): Mi
   const year = Math.floor(after / YEAR);
   return [...gatherings(seat, year, dice), ...gatherings(seat, year + 1, dice)].find((x) => x >= after - DAY) as Minute;
 }
+/** What a roll is keyed by. The number of a fact moves with every act more or less, and then a day would move for no reason. */
+export const rollOf = (f: Pick<Fact, 'kind' | 'by' | 'where' | 'at' | 'who'>): string => [f.kind, f.by ?? '', f.where ?? '', f.at, f.who[0] ?? ''].join(' ');
