@@ -101,11 +101,12 @@ const PRONOUNS: Record<They | 'i' | 'you', [string, string, string, string]> = {
 };
 /** Several people under one name. A town may be called Two Men and is still one town. */
 const MANY = /\b(?:men|people|riders|families|hands|workers|farmers)$/;
-/** What kind of thing a goal speaks of. A gate opens, a promise is kept, and the four self ids have words of their own. */
+/** What kind of thing a goal speaks of. A gate opens, a promise is kept, the four self ids have words of their own, and men whom nobody could place are people, and no power. */
 function kind(ref: Ref | null): string {
   if (!ref) return 'none';
   const [head, rest] = [ref.slice(0, 1), ref.slice(2)];
   if (head === 't') return rest;
+  if (ref === 'w:nobody') return 'people';
   if (head === 'l' && rest.includes('/')) return rest.endsWith('/gate') ? 'gate' : 'spot';
   return { p: 'person', l: 'place', r: 'road', w: 'power', n: 'people', b: 'band', f: 'fact', v: 'vow', a: 'affair', j: 'post', x: 'part', s: 'stock' }[head] ?? 'none';
 }
