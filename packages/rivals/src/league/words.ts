@@ -1,7 +1,7 @@
 /** The kinds of facts this half makes, the numbers it goes by, and small questions about who knows what. */
 import type { Fact, FactId, FactKind, Int, LineKey, Minute, NewFact, PersonId, PlaceId, Power, PowerId, Reason, ReasonKind, Ref, Verb, View, VowId } from '@holds/contracts';
 import type { Act, Form } from '@holds/contracts';
-import { base, DAY, headed, YEAR, type C } from '../half.ts';
+import { base, DAY, headed, sentence, YEAR, type C } from '../half.ts';
 
 /** Keel has been asked for these rows. Until they are in the contract, this is the only place that knows them. */
 export interface Rows {
@@ -93,6 +93,16 @@ export const because = (kind: ReasonKind, weight: Int, fact: FactId | null = nul
 /** The first form that would let them do this, or none. The kernel looks again, so this only spares everybody a letter that cannot go. */
 export function may(v: View, verb: Verb, venue: Act['venue'], to: PersonId, about: Ref | null, fits: (f: Form) => boolean = () => true): Form | null {
   return v.can.find((f) => f.verb === verb && f.venue === venue && !f.blocked && f.to.includes(to) && (about === null || f.about.includes(about)) && fits(f)) ?? null;
+}
+/** A no to somebody's face, or else by letter, with the first reason that can be named in it. Null if neither is possible today. */
+export function refusal(v: View, who: PersonId, to: PersonId, about: Ref, cause: FactId[]): Act | null {
+  for (const venue of ['table', 'letter'] as const) {
+    for (const why of [...cause, null]) {
+      const f = may(v, 'refuse', venue, to, about, (x) => (why ? x.aims.includes('promise') && x.parts.includes('why') && !!x.goals?.why?.includes(why) : x.aims.length === 0));
+      if (f) return { by: who, verb: 'refuse', to: [to], venue, at: f.at, before: [], about, say: why ? sentence({ aim: 'promise', why }) : null, give: [], want: [], until: null, cause };
+    }
+  }
+  return null;
 }
 /** Days between two minutes on which an army could have marched. Winter is no time for one. */
 export function openDays(from: Minute, to: Minute): Int {
