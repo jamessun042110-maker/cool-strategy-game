@@ -1,5 +1,7 @@
 # Eight situations, from the player's chair
 
+> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+
 *For everybody, and in the third stage for the two or three workers who finish each of them ([PLAN.md](../PLAN.md), section 7). Each is one evening of one campaign, told as the player lives it. The people, places and numbers are one deal of the dice. **What is said under "Always" must be true in every deal.** Nothing here is a script: if a situation can only happen the way it is told, it has failed. Names are placeholders until World has checked them.*
 
 *How to use it: take the prepared save, sit down as the player and play until the last paragraph. Where the game gives you less than the page does, that is your work.*

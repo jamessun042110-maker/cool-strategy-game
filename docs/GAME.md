@@ -1,5 +1,7 @@
 # What Holds: the game
 
+> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+
 *The living design, kept by Direction. It says what the player meets, in the order in which they meet it, and together with [HOLDER.md](HOLDER.md) it is complete enough to play the first year with pencil and paper (section 11). [PLAN.md](../PLAN.md) says who builds it, and the files in [plan/](plan/) hold the full rules and numbers. A decision that changes the game is written here first.*
 
 ## 1. The game in one page

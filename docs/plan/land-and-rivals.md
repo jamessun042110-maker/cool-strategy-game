@@ -2,6 +2,14 @@
 
 # Land and rivals
 
+> **Since 2 January 2027** the land is Mongolia in 1190. Of this page:
+>
+> | Holds | Holds, with new content | Gone |
+> |---|---|---|
+> | the five ties (5), how a person weighs them (6), the wave (7), what the map may claim (9), deputies (10), how rulers think (11, 12), threats and leagues (13), death and heirs (14), the proof (17), thirty years after (18), cases (19) | travel (3): the lengths come from [steppe.md](steppe.md), section 2. Customs (16): World's list of real ones. In the ties, *bread* is food and grass, and *pay* is a share of what was won | the region maker (2), the economy of grain, silver and the tenth (4): [city.md](city.md) takes its place, with herds, grass and trades. The nine ways to rise (15): [conquest.md](conquest.md), sections 5 and 6, and [steppe.md](steppe.md), section 5 |
+>
+> Names in the examples are from the old country. Town, household and harvest mean camp, tent and autumn slaughter.
+
 Every number is a first guess and belongs in `tuning/land.json` or `tuning/rivals.json`. Names are invented. The words tie, margin, burden, door and wave are never on a screen, nor are type codes.
 
 ## 1. Ground rules

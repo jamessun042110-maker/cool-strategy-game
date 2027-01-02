@@ -1,5 +1,7 @@
 # Screens
 
+> **Since 2 January 2027** the map is the real steppe with borders. The four rules, the sentence, the meeting, commit and undo, refusals, *Why?*, empty and broken states, eyes and hands, saves and budgets hold. **New, and the drawn pages of Taste are the measure for them:** *Your people* in place of *Your town* ([opening.md](opening.md), section 1). The map page: what needs you stands beside the map with a face, one sentence, and *If you say nothing, …*, each matter has a number, and the same number stands on the map where it happens. At the foot stand the riders who would come and the food that is left. Then the camp and walking in, the count, the skills to read ([city.md](city.md)), and the book ([record.md](record.md)). The steps of the first night keep their frame and get a new story.
+
 *For Screens, who build the interface, and Proving, who let strangers loose on it. Where this file and [PLAN.md](../../PLAN.md) differ on what the player experiences, PLAN.md wins. Every number here is a first guess and belongs in `tuning/screens.json`, except those marked (plan).*
 
 ## 1. Four rules that settle most questions

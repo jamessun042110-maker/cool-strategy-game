@@ -1,5 +1,13 @@
 # War: companion specification
 
+> **Since 2 January 2027** everybody rides, and bands are made of counted things. Of this page:
+>
+> | Holds | Holds, with new content | Gone |
+> |---|---|---|
+> | what a war is for (2), the call and the muster (3), how a battle comes about or is refused (5), nerve and weight (7), the captain becomes himself (9), if your part breaks (11), prisoners and ransom (in 12 and 13), cases (15), the proof (16) | the eve (6) and the battle (8): five tasks (hold, shoot, draw, wait, strike), arrows and spare horses. What the player sees (10): the field, one sentence and at most one question for each step. The hour after (12): the rule for the spoils, and the decision about the beaten ([conquest.md](conquest.md), section 5) | foot against riders, on the first map. Food by the sack (4): a band lives from its animals and from grass. Sieges (13) wait for the walled countries |
+>
+> A step is called **an hour** in every text, and a battle is a long day. *Breath* is a word of the code. What a band is made of and how its numbers work in a battle of 400 against 600 is worked out by War and goes into this page when it is built.
+
 *For War and Screens, and for whoever answers `fill` in Mind. Where this file differs from [PLAN.md](../../PLAN.md) on what the player experiences, PLAN.md wins.*
 
 Every number is a first guess and belongs in `tuning/war.json`. A **part** is the left, middle, right or reserve of a field (`PartId`). A **place** is always a town, fort, shrine, harbour or camp. Sacks, hands, silver and months are those of [land-and-rivals.md](land-and-rivals.md), weapons and tools those of [things.md](../taste/things.md).

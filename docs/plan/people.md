@@ -1,5 +1,7 @@
 # People
 
+> **Since 2 January 2027** the people are Mongols of 1190 and their neighbours. Everything in this page about codes, reading, deciding, gaps, load, contact, silence, hiring and holding stands without a change. **New:** real rulers have a fixed name, age, family, quarrels and wishes, and only their code is dealt (section 13). The posts are those of [city.md](city.md), section 7. Everybody else is invented, and no two names in one scene begin alike. The names in the examples are from the old country.
+
 *For Mind, Court and Voice. Where this file and [PLAN.md](../../PLAN.md) differ on what the player experiences, PLAN.md wins. All types are in [the contracts](../../packages/contracts/src/index.ts).*
 
 *On theory and its numbers the SHS study's specification wins, which is kept outside the repository. This file fixes what the game needs from it, checked against version 2.1.0 of the study. Names with brackets, such as `land()`, are the study's rules, and Mind translates them (section 20). All other numbers are first guesses for `tuning/mind.json` and `tuning/court.json`.*

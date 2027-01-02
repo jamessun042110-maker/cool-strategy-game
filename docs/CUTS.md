@@ -6,3 +6,7 @@
 2. **Glances past a neighbour** (27 December, Proving). Read in 16 cases of 76. Such a glance is said in words now (verdict 48).
 3. **The sentence with seven dashed gaps** (27 December, Taste). A form dressed up as a sentence, said one judge. Your order is whole now, and what you did not say stands below it with the name of whoever decides it (verdict 55).
 4. **The two other looks** (27 December). The owner chose the embroidered cloth, so the painted plaster and the leaf map were never drawn (verdict 31).
+5. **The invented river country** (2 January 2027, the owner). The region maker with its list of seeds, five peoples, 338 names, months of our own, the warden, the two families and Oxwait. The game is set in Mongolia in 1190. What was learned from them stays: a place has two people who count, a custom is one plain sentence, and no two names in a scene begin alike.
+6. **Grain, harvest and the tenth** as the heart of the land (2 January). Herds, grass and winter take their place. Grain is something one buys.
+7. **Foot against riders** (2 January), until the walled countries come. Everybody here rides.
+8. **The ban on detail in war** (2 January, the owner). The old plan forbade equipment, unit kinds and workshops. Bows, arrows, armour and horses are counted now. What stays banned: dice, levels, odds on the page, and a plan that always wins.

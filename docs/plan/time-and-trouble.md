@@ -2,6 +2,8 @@
 
 # Time, trouble and the door
 
+> **Since 2 January 2027** the place is Mongolia in 1190. Of this page everything about time holds: the clock, what acts cost, patience and nights, the strip of days, affairs, undertakings, knots, the door, the rhythm. **New:** the first night has the same frame and another story ([opening.md](opening.md)), and the affairs of section 14 give way to matters that come out of the camp by themselves and pass six gates ([city.md](city.md), section 6) and to demands that the neighbours of 1190 really make ([steppe.md](steppe.md), section 4). Month 1 is March, and the strip shows real dates.
+
 All numbers are first guesses and live in `tuning/tempo.json` or `tuning/keel.json`. Types are those of [the contracts](../../packages/contracts/src/index.ts).
 
 ## 1. Data

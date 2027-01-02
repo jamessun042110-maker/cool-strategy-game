@@ -1,5 +1,7 @@
 # The other chair
 
+> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+
 *For whoever holds the world in the paper game of [GAME.md](GAME.md), section 11. Whoever leads does not read this page. The rules are those of the game, made shorter, and the numbers come from the files in [plan/](plan/). Kept by Direction.*
 
 ## 1. What you do

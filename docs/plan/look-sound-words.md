@@ -1,5 +1,7 @@
 # Look, sound and words
 
+> **Since 2 January 2027** the cloth shows the real steppe. The stitcher, colour, type, portraits as such, the hem, the end, because lines, sound and the look test hold. **New:** the map (section 5) has one thick seam for each ruler and three kinds of land inside it ([conquest.md](conquest.md), section 3), drawn on real rivers and ranges. Dress, hair and rank come from sources. How people speak (section 9) is read in the light of [PLAIN.md](../PLAIN.md), which wins. The world kit (section 11) gives way to World's customs of 1190 with their sources. The only foreign word in the game is *khan*.
+
 *For Taste, Cloth, Faces, Voice, Chronicle, World and Sound. Where this file differs from [PLAN.md](../../PLAN.md) on what the player experiences, PLAN.md wins. What exists in this world and what does not stands in [things.md](../taste/things.md), and every picture, line and name obeys it. Every word the player reads follows [PLAIN.md](../PLAIN.md), also where an older sentence on this page sounds otherwise.*
 
 *Numbers are first guesses for `tuning/<team>.json` unless marked computed, or measured in a throwaway drawing in headless Chromium. Codes appear for builders only. Names are placeholders until World has checked them.*
