@@ -10,6 +10,7 @@
  *   `person`                               how tall a grown person is, in thousandths of the picture; 620 if it is not said
  */
 import type { Motif, Picture } from '@holds/contracts';
+import { behind, drawBehind } from './back.ts';
 import { about, hand, hash } from './chance.ts';
 import { cord, draw, felt, punch, within, type Canvas2D, sized } from './draw.ts';
 import { motif, motifs } from './motifs.ts';
@@ -27,6 +28,8 @@ export interface PictureHow {
   on?: string;
   /** What somebody looks like, so that they are the same as at the table. */
   dress?: (who: Picture['cast'][number]) => Partial<Looks> | undefined;
+  /** Turned over: the other way round, with the threads that run across and the knots. The scrap lies on the other side, so one sees only what holds it. */
+  back?: boolean;
   /** Device pixels to a CSS pixel, if it is not that of the window. */
   ratio?: number;
 }
@@ -44,6 +47,12 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
   g.scale(px / plan.unit, px / plan.unit);
   if (how.ground !== undefined) lie(g, weave(g, dyeOf(how.ground), k), dyeOf(how.ground), { left: 0, top: 0, right: plan.w, bottom: plan.h }, k);
   const all = scene(p, plan, how.dress);
+  const words = plan.words ? caption(p.caption.text, plan.words, plan.scrap[2] - plan.words[0], 'bone') : [], child = p.margin ? childish(p.margin, beside(plan, words), key) : [];
+  if (how.back) {
+    const thread = plan.yarn / (plan.words ? 0.95 : 0.9), from = (front: readonly Stitch[], what: string, care: number): void => drawBehind(g, behind(front, plan.w, thread, `${key} ${what}`, care));
+    from(held(key, plan, all, p.loose === true).tacks, 'edge', 1); from(all, 'scene', 0.3); from(words, 'words', 0.72); from(child, 'child', 0);
+    return;
+  }
   scrap(g, p.scrap, key, plan, k, all, p.loose === true);
   draw(g, all);
   if (!p.finished) {
@@ -51,10 +60,9 @@ export function drawPicture(canvas: HTMLCanvasElement, p: Picture, px: number, h
     const [, , right, bottom] = plan.scrap, size = plan.unit * 0.16;
     draw(g, sew(motif('map.needle'), { x: right - size * 0.75, y: bottom - size * (plan.words ? 0.2 : 0.55), size, yarn: plan.yarn }, {}, `needle ${key}`));
   }
-  const words = plan.words ? caption(p.caption.text, plan.words, plan.scrap[2] - plan.words[0], 'bone') : [];
   draw(g, words);
   if (plan.words && p.caption.key.endsWith('.unpicked')) unpicked(g, plan.words, dyeOf(how.ground ?? how.on ?? 'ox-red'), key);
-  if (p.margin) draw(g, childish(p.margin, beside(plan, words), key));
+  draw(g, child);
 }
 
 const dyeOf = (ground: string): string => palette[isGround(ground) ? ground : 'ox-red'];
@@ -83,7 +91,16 @@ export function pictureWidths(hem: readonly Pick<Picture, 'at' | 'shows'>[], ave
 /** Nobody cut it straight. One corner may be torn, if nothing is sewn there. What somebody saw is sewn down over the edge, all round and with the same thread for every picture,
  * because readers look for a meaning in a colour. What was only told is tacked on with a few long stitches, as on the map. */
 function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number, sewn: readonly Stitch[], loose: boolean): void {
-  const h = hand(`scrap ${key}`), [left, top, right, bottom] = plan.scrap, by = plan.unit / 104, dye = stuffOf(what), edge: Point[] = [];
+  const [left, top, right, bottom] = plan.scrap, by = plan.unit / 104, dye = stuffOf(what), { edge, tacks, end } = held(key, plan, sewn, loose);
+  felt(g, edge.map(([x, y]): Point => [x + 0.7 * by, y + 0.9 * by]), shade(dye, -120));
+  felt(g, edge, dye);
+  within(g, edge, () => lie(g, weave(g, dye, scale), dye, { left, top, right, bottom }, scale));
+  draw(g, tacks);
+  if (end) cord(g, end, 1.2 * Math.sqrt(by), palette.bone);
+}
+/** The shape of the scrap and the stitches that hold it, with the end of the thread if nobody fastened it. */
+function held(key: string, plan: Plan, sewn: readonly Stitch[], loose: boolean): { edge: Point[]; tacks: Stitch[]; end?: Point[] } {
+  const h = hand(`scrap ${key}`), [left, top, right, bottom] = plan.scrap, by = plan.unit / 104, edge: Point[] = [];
   const corners: Point[] = [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => [x! + h() * 4 * by * (x === left ? 1 : -1), y! + h() * 4 * by * (y === top ? 1 : -1)]);
   const free = (i: number): boolean => { const [x, y] = corners[i]!, u = (right - left) * 0.17, v = (bottom - top) * 0.17; return sewn.every((s) => Math.abs(s.x1 - x) / u + Math.abs(s.y1 - y) / v > 1.1 && Math.abs(s.x2 - x) / u + Math.abs(s.y2 - y) / v > 1.1); };
   const tears = h() < 0.6, corner = Math.floor(h() * 4), torn = tears ? [0, 1, 2, 3].map((i) => (corner + i) % 4).find(free) ?? -1 : -1;
@@ -95,9 +112,6 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
       edge.push([a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off]);
     }
   });
-  felt(g, edge.map(([x, y]): Point => [x + 0.7 * by, y + 0.9 * by]), shade(dye, -120));
-  felt(g, edge, dye);
-  within(g, edge, () => lie(g, weave(g, dye, scale), dye, { left, top, right, bottom }, scale));
   if (loose) {
     const tacks: Stitch[] = [], inner = corners.map(([x, y]): Point => [x + (x < (left + right) / 2 ? 3.4 : -3.4) * by, y + (y < (top + bottom) / 2 ? 3.4 : -3.4) * by]);
     inner.forEach((a, i) => {
@@ -105,11 +119,10 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
       const stop = (i + 1) % 4 === torn ? d * 0.8 : d;
       for (let s = i === torn ? d * 0.2 : (5 + h() * 8) * by; s < stop - 8 * by; ) { const long = (10 + h() * 9) * by, p = on(s, about(h, 1.6 * by)), q = on(Math.min(stop - 3 * by, s + long), about(h, 1.6 * by)); tacks.push({ x1: p[0], y1: p[1], x2: q[0], y2: q[1], w: 1.5 * Math.sqrt(by), thread: palette.bone }); s += long + (7 + h() * 6) * by; }
     });
-    draw(g, tacks);
     // The end of the thread was never fastened.
     const end = tacks[tacks.length - 1];
-    if (end) { const dx = Math.sign(end.x2 - end.x1 || 1), dy = Math.sign(end.y2 - end.y1 || 1); cord(g, Array.from({ length: 8 }, (_, i): Point => [end.x2 + (dx * i * 0.5 - i * 0.5) * by, end.y2 + (dy * i * 0.4 + Math.sin(i / 1.6) * 1.1) * by]), 1.2 * Math.sqrt(by), palette.bone); }
-    return;
+    if (end) { const dx = Math.sign(end.x2 - end.x1 || 1), dy = Math.sign(end.y2 - end.y1 || 1); return { edge, tacks, end: Array.from({ length: 8 }, (_, i): Point => [end.x2 + (dx * i * 0.5 - i * 0.5) * by, end.y2 + (dy * i * 0.4 + Math.sin(i / 1.6) * 1.1) * by]) }; }
+    return { edge, tacks };
   }
   // Over the edge, one after another, and never quite as far apart as the last.
   const whip: Stitch[] = [], track = [...edge, edge[0]!], thread = palette.bone, n = Math.round(track.length * 1.15);
@@ -118,7 +131,7 @@ function scrap(g: Canvas2D, what: string, key: string, plan: Plan, scale: number
     const x = a[0] + (b[0] - a[0]) * (at - k), y = a[1] + (b[1] - a[1]) * (at - k), nx = -(b[1] - a[1]) / d, ny = (b[0] - a[0]) / d, tx = (b[0] - a[0]) / d, ty = (b[1] - a[1]) / d, long = (3.1 + about(h, 0.6)) * Math.sqrt(by);
     whip.push({ x1: x + nx * long + tx * 0.8 * by, y1: y + ny * long + ty * 0.8 * by, x2: x - nx * 1.2 * by, y2: y - ny * 1.2 * by, w: 1.05 * Math.sqrt(by), thread });
   }
-  draw(g, whip);
+  return { edge, tacks: whip };
 }
 
 // ------------------------------------------------------------------ the people on it

@@ -25,7 +25,7 @@ export const page: Page = {
       drawPicture(canvas, picture, px);
     });
     if (!whole) return;
-    const canvas = document.createElement('canvas'), start = performance.now(), { w, h } = drawReign(canvas, reign, { ground: asked.get('ground') ?? 'ox-red', title: ['Nessit of Eel Weir', 'nine years and a winter'], year: (at) => `year ${Math.floor(at / 1440 / 6) + 1}` });
+    const canvas = document.createElement('canvas'), start = performance.now(), { w, h } = drawReign(canvas, reign, { back: asked.has('back'), ground: asked.get('ground') ?? 'ox-red', title: ['Nessit of Eel Weir', 'nine years and a winter'], year: (at) => `year ${Math.floor(at / 1440 / 6) + 1}` });
     console.log(`${w} by ${h} in ${Math.round(performance.now() - start)} ms`);
     canvas.style.cssText = 'max-width:1440px;max-height:1220px';
     main.append(canvas);

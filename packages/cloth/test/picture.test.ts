@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Picture, View } from '@holds/contracts';
 import { view as wave } from '@holds/contracts/canned/wave';
 import { figure, letters, motif, motifs, palette, pictureSize, poses, scene, unroll, width } from '@holds/cloth';
+import { behind } from '../src/back.ts';
 import { lines } from '../src/picture.ts';
 import { compositions } from '../src/stand-in.ts';
 
@@ -99,4 +100,19 @@ describe('the whole reign as one cloth', () => {
       if (under) expect(under[1]).toBeGreaterThanOrEqual(y + size.h);
     });
   });
+});
+
+describe('the back of the cloth', () => {
+  const front = scene(hem[0]!), back = behind(front, 420, 0.95, 'x');
+  it('is the other way round, stitch by stitch, and nothing leaves the cloth', () => {
+    const middle = (all: readonly { x1: number; x2: number }[]) => all.reduce((sum, s) => sum + (s.x1 + s.x2) / 2, 0) / all.length;
+    expect(middle(back.stitches)).toBeCloseTo(420 - middle(front), -1);
+    for (const s of back.stitches) { expect(Math.min(s.x1, s.x2)).toBeGreaterThan(0); expect(Math.max(s.x1, s.x2)).toBeLessThan(420); }
+  });
+  it('has threads that run across and ends that were never cut, and is the same every time', () => {
+    expect(back.floats.length).toBeGreaterThan(3);
+    expect(back.ends.length).toBeGreaterThan(1);
+    expect(behind(front, 420, 0.95, 'x')).toEqual(back);
+  });
+  it('of something sewn with care has neither', () => expect([behind(front, 420, 0.95, 'x', 1).floats, behind(front, 420, 0.95, 'x', 1).ends]).toEqual([[], []]));
 });
