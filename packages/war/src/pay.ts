@@ -23,7 +23,7 @@ export const payday = (now: number): Out['dues'][number] => due('pay', (Math.flo
 export function pays(c: C): Out {
   const out = nothing(c), left = new Map<string, Int>();
   out.dues.push(payday(c.s.slices.time.now + 120));
-  const has = (p: Place, x: Stock): Int => left.get(`${p.id} ${x}`) ?? p.stock[x];
+  const has = (p: Place, x: Stock): Int => left.get(`${p.id} ${x}`) ?? p.stock[x] ?? 0;
   for (const b of bandsOf(c, (x) => x.from === null)) {
     const seat = placeAt(seatOf(b.of, c.s) ?? 'l:', c.s), goal = wanted(b, c);
     if (!seat) continue;

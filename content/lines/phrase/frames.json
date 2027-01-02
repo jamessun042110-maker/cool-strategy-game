@@ -24,7 +24,7 @@
   {"key":"phrase.bare.wake-me","text":"wake me","when":{},"slots":[]},
   {"key":"phrase.bare.win-over","text":"win them over","when":{},"slots":[]},
   {"key":"phrase.for","text":"for {what}","when":{},"slots":["what"]},
-  {"key":"phrase.frame.appoint","text":"{to}, from today you look after {about}.","when":{},"slots":["to","about"]},
+  {"key":"phrase.frame.appoint","text":"{to}, I have a job for you.[ From today you look after {about}.]","when":{},"slots":["to","about"]},
   {"key":"phrase.frame.ask","text":"{to}, tell me[ {about}].","when":{},"slots":["to","about"]},
   {"key":"phrase.frame.ask.request","text":"{to}, will you {aim}[ {about}][ {at}][ {by}][ {means}]?","when":{},"slots":["to","aim","about","at","by","means"]},
   {"key":"phrase.frame.break-off","text":"We retreat.","when":{},"slots":[]},
