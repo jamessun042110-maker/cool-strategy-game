@@ -4,7 +4,7 @@
  *   node tools/sheet.mjs --game=<folder with the built game> --out=<folder> [--title=0.1.7] [--last=0.1.6]
  *
  * docs/taste/sheet.md says what a sheet holds. This opens `?canned=<name>` for every name below, waits until the page rests, covers the
- * number of the build, and writes 01-night-door.png and so on at 1440 by 900, the same at 1280 by 720 into small/, sheet.json, and
+ * number of the build, and writes 01-your-people.png and so on at 1440 by 900, the same at 1280 by 640 into small/, sheet.json, and
  * sheet.html with this release beside the last one. A view that does not open is named, and the others are still made.
  *
  * large/ and sharp/ are not compared. They show the same screens as most players see them, on a screen with more than one point for each
@@ -17,9 +17,9 @@ import path from 'node:path';
 import { chromium } from '@playwright/test';
 import { options } from './lib.mjs';
 
-/** The twelve of docs/plan/screens.md, section 17. */
-const SCREENS = ['night-door', 'night-map', 'cellar-hall', 'cellar-close', 'dawn', 'woken', 'supper', 'late-winter-no-grain', 'muster', 'battle-breath-four', 'wave', 'they-come'];
-const SIZES = [{ folder: '', width: 1440, height: 900 }, { folder: 'small', width: 1280, height: 720 }, { folder: 'large', width: 1920, height: 1080, deviceScaleFactor: 1.25 }, { folder: 'sharp', width: 1388, height: 660, deviceScaleFactor: 2 }];
+/** The twelve of docs/taste/sheet.md. The first game had twelve others, from night-door to they-come. */
+const SCREENS = ['your-people', 'first-talk', 'map-april', 'a-land', 'camp-april', 'walk-in', 'war-plan', 'battle', 'border-moves', 'offices', 'camp-two-years-later', 'book'];
+const SIZES = [{ folder: '', width: 1440, height: 900 }, { folder: 'small', width: 1280, height: 640 }, { folder: 'large', width: 1920, height: 1080, deviceScaleFactor: 1.25 }, { folder: 'sharp', width: 1388, height: 660, deviceScaleFactor: 2 }];
 const KINDS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 
 const o = options(process.argv.slice(2), ['game', 'out', 'title', 'last']);
@@ -39,10 +39,13 @@ const shoot = async ({ name, i, folder, deviceScaleFactor = 1, ...viewport }) =>
   const page = await browser.newPage({ viewport, deviceScaleFactor, reducedMotion: 'reduce' });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  /** The game says it in the console when it has no such view, and the page then stays empty for ever. */
+  const missing = new Promise((_, no) => page.on('console', (m) => { if (/There is no canned view/.test(m.text())) no(new Error('there is no such view yet')); }));
+  missing.catch(() => {});
   const file = path.join(folder, `${String(i + 1).padStart(2, '0')}-${name}.png`);
   try {
     await page.goto(`${address}?canned=${name}`);
-    await page.waitForFunction(() => document.documentElement.dataset.settled !== 'false' && document.body.innerText.trim() !== '', null, { timeout: 30_000 });
+    await Promise.race([missing, page.waitForFunction(() => document.documentElement.dataset.settled !== 'false' && document.body.innerText.trim() !== '', null, { timeout: 30_000 })]);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(500);
     const { found, by, down } = await page.evaluate(slides);

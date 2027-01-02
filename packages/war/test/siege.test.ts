@@ -2,6 +2,7 @@
 import type { Act, Decision, Make, PersonId, PlaceId, PowerId, State } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
+import { begins, shut } from '../src/siege.ts';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
@@ -40,6 +41,53 @@ describe('A siege', () => {
     expect(r.made('siege.set').map((f) => [f.where, f.by, f.who])).toEqual([[FORD, GUARD, [KEEPER]]]);
     expect(r.made('field.won', 'field.lost', 'gate.opened')).toEqual([]);
   });
+  it('goes on when the war of the besieged is over for them, and ends with a treaty', () => {
+    for (const how of ['gone-home', 'treaty'] as const) {
+      const r = lies({});
+      r.until(8 * DAY);
+      const id = `f:over-${how}` as const;
+      r.s.facts[id] = { ...r.made('siege.set')[0]!, id, at: r.now, kind: 'war.over', by: 'p:head-grey-stairs', who: [YOU], where: 'l:grey-stairs', cause: [], data: { how } } as never;
+      for (const at of ['p:head-grey-stairs', YOU, 'l:grey-stairs'] as const) (r.s.about[at] ??= []).push(id);
+      r.until(11 * DAY);
+      expect([how, r.s.slices.war.sieges.length]).toEqual([how, how === 'treaty' ? 0 : 1]);
+    }
+  });
+  it('lets somebody through who was set free before the wall', () => {
+    const r = lies({});
+    r.until(8 * DAY);
+    r.s.slices.time.bodies[THEIRS]!.at = FORD;
+    expect(shut(THEIRS, r.s)).toBe(true);
+    r.s.facts['f:free'] = { ...r.made('siege.set')[0]!, id: 'f:free', at: r.now, kind: 'after.free', who: [THEIRS], where: FORD, data: null } as never;
+    (r.s.about[THEIRS] ??= []).push('f:free');
+    expect(shut(THEIRS, r.s)).toBe(false);
+  });
+  it('waits for the last of them, if they are on the last of the road, and goes home if there are none', () => {
+    for (const late of [true, false]) {
+      const r = new Reign(world({ instead: { mind: minded({}) } }));
+      r.until(2 * DAY);
+      const { war, time } = r.s.slices, guard = war.bands['b:guard-you']!, act: Act = { by: GUARD, verb: 'go', to: [], venue: 'road', at: FORD, before: [], about: FORD, say: say({ aim: 'take', about: FORD, by: 60 * DAY, means: { stock: {}, bands: ['b:guard-you'], people: [] } }), give: [], want: [], until: null, cause: [] };
+      Object.assign(guard, { men: 90, at: FORD });
+      Object.assign(war.bands['b:guard-grey-stairs']!, { men: 100, at: FORD });
+      time.bodies[GUARD]!.at = FORD;
+      war.bands['b:levy-thin-acre'] = { ...guard, id: 'b:levy-thin-acre', captain: 'p:holder-thin-acre', from: 'l:thin-acre', men: late ? 200 : 5, homeBy: 60 * DAY, at: { road: [HOME, FORD], left: r.now - 600, due: r.now + 60 } };
+      const out = begins(act, 'w:you', [], { s: r.s, mine: war, ask: { land: stubs.land({ content: {} } as never).api } } as unknown as Parameters<typeof begins>[3]);
+      expect([out.dues.map((d) => [d.what, d.at]), out.facts.map((f) => f.kind), war.sieges]).toEqual(late ? [[['siege.set', r.now + 90]], [], []] : [[], ['order.bent'], []]);
+    }
+  });
+  it('is led by your own captain, and the place is yours, even if a friend brought more men', () => {
+    const r = lies({ [KEEPER]: () => 'usual' });
+    r.until(5 * DAY);
+    const { war, time } = r.s.slices, HEAD: PersonId = 'p:head-friend', FRIEND: PowerId = 'w:friend';
+    war.bands['b:friend'] = { ...war.bands['b:guard-you']!, id: 'b:friend', of: FRIEND, captain: HEAD, men: 400 };
+    r.s.slices.rivals.powers[FRIEND] = { ...r.s.slices.rivals.powers[THEM]!, id: FRIEND, head: HEAD, seat: 'l:long-marsh' };
+    r.s.slices.court.people[HEAD] = { ...r.s.slices.court.people[THEIRS]!, id: HEAD };
+    time.bodies[HEAD] = { ...structuredClone(time.bodies[THEIRS]!), at: FORD };
+    const f = Object.values(r.s.facts)[0]!;
+    r.s.facts['f:call'] = { ...structuredClone(f), id: 'f:call', at: r.now, kind: 'war.called', by: YOU, who: [HEAD], data: null, act: { by: YOU, verb: 'call', to: [HEAD], venue: 'hall', at: HOME, before: [], about: FORD, say: say({ aim: 'take', about: FORD }), give: [], want: [], until: null } } as never;
+    war.calls = [{ fact: 'f:call', by: YOU, say: say({ aim: 'take', about: FORD }), answers: { [HEAD]: 'full' } }];
+    r.until(16 * DAY);
+    expect([r.made('gate.opened')[0]!.by, ford(r)]).toEqual([GUARD, 'w:you']);
+  });
   it('ends with an open gate if somebody inside has had enough. They are asked every five days', () => {
     const r = lies({ [KEEPER]: (s) => (s.slices.time.now > 12 * DAY ? 'usual' : 'refuses') });
     r.until(13 * DAY);
@@ -50,14 +98,30 @@ describe('A siege', () => {
     expect(r.made('order.done').some((f) => f.by === GUARD && f.data.aim === 'take')).toBe(true);
     expect((gate!.at - r.made('siege.set')[0]!.at) % (5 * DAY)).toBe(0);
   });
+  it('lets nobody out but the men who lie there', () => {
+    const r = lies({});
+    r.until(8 * DAY);
+    const { shut } = r.s.slices.war.sieges.length ? make({} as never).api : { shut: undefined };
+    for (const who of [KEEPER, GUARD, YOU]) r.s.slices.time.bodies[who]!.at = FORD;
+    expect([KEEPER, GUARD, YOU].map((who) => shut!(who, r.s))).toEqual([true, false, false]);
+    r.s.slices.war.sieges[0]!.by = THEM;
+    expect([KEEPER, GUARD, YOU].map((who) => shut!(who, r.s))).toEqual([false, true, true]);
+    expect(r.view.can.some((f) => f.verb === 'go' && !f.blocked && f.at !== FORD)).toBe(false);
+    // Whoever they hold goes where they go.
+    r.s.slices.war.taken[GUARD] = { by: THEM, since: r.now };
+    expect(shut!(GUARD, r.s)).toBe(false);
+  });
   it('is over on the morning on which there are fewer outside than inside', () => {
     const r = lies({});
     r.until(8 * DAY);
     r.s.slices.war.bands['b:guard-you']!.men = 40;
+    r.s.slices.war.taken[KEEPER] = { by: 'w:you', since: r.now };
     r.until(12 * DAY);
     expect(r.s.slices.war.sieges).toEqual([]);
     expect(r.made('order.bent').find((f) => f.by === GUARD)!.because![0].line).toBe('because.too-few');
     expect(r.bands.find((b) => b.id === 'b:guard-you')!.at).toBe(HOME);
+    // Whoever they held goes home with them, to their home.
+    expect(r.s.slices.time.bodies[KEEPER]!.at).toBe(HOME);
   });
   it('is not even begun by too few', () => {
     const r = lies({}, [], 100, 50);

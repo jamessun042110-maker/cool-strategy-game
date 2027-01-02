@@ -7,7 +7,7 @@ import {
 import { behind, beside, company, fades, lately, present, quarrels, seasonOf, spent, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { backBy, keepIt, repays, wasItRight } from './between/asks-you.ts';
 import { begins, closes, down, known, opens, says, told, weekly, without } from './between/silence.ts';
-import { makeCard, renew } from './person/card.ts';
+import { makeCard, renew, type Known } from './person/card.ts';
 import { decide, gather } from './person/decide.ts';
 import { instead, moment, turns } from './person/moments.ts';
 import { carries, own, picks } from './person/own.ts';
@@ -75,10 +75,12 @@ function meet(a: PersonId, b: PersonId, since: Int, c: C): Slices['mind']['pairs
   const key = pairKey(a, b);
   return (c.mine.pairs[key] ??= { since, hardship: null, flipsAt: c.dice.int(30, 54, 'pair', key, 'turns'), parts: c.dice.int(0, 9, 'pair', key, 'parts') });
 }
+/** What is known of somebody who really lived. */
+const lived = (k: Kit, who: PersonId): Known | undefined => k.content.figures?.find((x) => x.id === who)?.card;
 /** Makes somebody's life, if they have none yet. Whoever comes nearer now reads again what they had only heard. */
 function comes(k: Kit, who: PersonId, c: C, but?: FactId): boolean {
   if (c.mine.cards[who] || !lives(who, c.s)) return false;
-  const me = c.s.slices.court.people[who]!, card = makeCard(me, c.s, c.dice), left = (list: PersonId[]): PersonId[] => list.filter((x) => c.s.slices.court.people[x]?.dead === null);
+  const me = c.s.slices.court.people[who]!, card = makeCard(me, c.s, c.dice, undefined, lived(k, who)), left = (list: PersonId[]): PersonId[] => list.filter((x) => c.s.slices.court.people[x]?.dead === null);
   // Their life is the one the deal gave them. What the years have done to it since comes on top.
   c.mine.cards[who] = renew({ ...card, talksTo: left(card.talksTo), trusts: left(card.trusts), watches: left(card.watches), caresFor: left(card.caresFor) }, me, c.s, c.dice, Math.floor(c.s.slices.time.now / QUARTER));
   for (const h of (c.s.slices.court.heard[who] ?? []).slice(-KEPT)) if (h.fact !== but) take(k, who, h, c, nothing(c), true);
@@ -291,7 +293,7 @@ export function system(k: Kit): System<'mind'> {
     owns: 'mind',
     begin(_setup, c) {
       const now = c.s.slices.time.now, first = household(c.s), leader = leaderOf(c.s), day = Math.floor(now / DAY) * DAY + MORNING;
-      for (const who of new Set([...first, ...weighty(c.s)])) c.mine.cards[who] = makeCard(c.s.slices.court.people[who]!, c.s, c.dice);
+      for (const who of new Set([...first, ...weighty(c.s)])) c.mine.cards[who] = makeCard(c.s.slices.court.people[who]!, c.s, c.dice, undefined, lived(k, who));
       for (const [i, a] of first.entries()) {
         meet(a, leader, now, c);
         const load = c.dice.int(0, 5, 'load', a) - 2;

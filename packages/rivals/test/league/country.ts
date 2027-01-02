@@ -116,6 +116,16 @@ export const war: Make<'war'> = (kit) => {
     api,
     system: {
       ...system,
+      /** A battle that somebody has lost, and whoever heard of it. */
+      due(d, c) {
+        if (d.what === 'test.raid') {
+          const { of, at } = d.data as { of: PowerId; at: PlaceId };
+          return { mine: c.mine, facts: [{ kind: 'raid.done', at: c.s.slices.time.now, where: at, by: c.s.slices.rivals.powers[of]!.head, who: [], act: null, data: { of, took: {} }, charges: [], cause: [], seenBy: [] }], dues: [], acts: [] };
+        }
+        if (d.what !== 'test.lost') return system.due(d, c);
+        const { of, to, at, seenBy } = d.data as { of: PowerId; to: PowerId; at: PlaceId; seenBy: PersonId[] };
+        return { mine: c.mine, facts: [{ kind: 'field.lost', at: c.s.slices.time.now, where: at, by: c.s.slices.rivals.powers[of]!.head, who: [], act: null, data: { of, to, men: [100, 200], lost: 30 }, charges: [], cause: [], seenBy }], dues: [], acts: [] };
+      },
       act: {
         ...system.act,
         // A place, or themselves with everything that answers to them. Then nothing moves on the map.

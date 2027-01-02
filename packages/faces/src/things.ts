@@ -18,11 +18,11 @@ export function thing(t: Thing, side: number, table: number, layer: number): { p
     case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), shade(palette.clay, -72))], seams: none };
     case 'bowl': return { parts: [of(lathe([[1, 0], [13, 0], [13, 4], [24, 11], [30, 22], [32, 34], [29.5, 34], [26, 22], [20, 12], [1, 8]], at, lean, S, layer), shade(palette.clay, -60))], seams: none };
     case 'sheet': {
-      // Paper on a slanting board, with columns of writing that is not finished.
-      const on = (x: number, z: number): P3 => [at[0] + side * x, at[1] - (34 - z) * 0.72, at[2] + z];
+      // A letter held up. We see the back of it, and the ink comes through a little.
+      const on = (x: number, y: number, up = 0): P3 => [at[0] + side * x, at[1] - y - 0.02 * x * (1 - y / 80), at[2] - 0.2 * y + 5 * Math.sin(x / 22) + up];
       return {
-        parts: [{ form: form(16, 12, false, STUFF.cloth, layer, (i, j) => ({ p: on(-66 + 126 * (i / 15), -44 + 78 * (j / 11)), along: [1, 0], u: i / 15, v: j / 11 })), cloth: woven([palette.bone], { w: 1.1, gap: 1.05, lift: 0.22, depth: 0.7 }) }],
-        seams: Array.from({ length: 34 }, (_, i) => { const c = Math.floor(i / 5), q = i % 5; return { points: [on(50 - c * 12, -36 + q * 13), on(50.6 - c * 12, -29 + q * 13)] as P3[], w: 1.5, thread: shade(palette.ink, 25) }; }).map((q) => ({ ...q, points: q.points.map((p): P3 => [p[0], p[1] - 2, p[2]]) })),
+        parts: [{ form: form(18, 14, false, STUFF.cloth, layer, (i, j) => ({ p: on(-66 + 132 * (i / 17), 84 - 92 * (j / 13)), along: [1, 0], u: i / 17, v: j / 13 })), cloth: woven([palette.bone], { w: 1.1, gap: 1.05, lift: 0.16, depth: 0.7 }) }],
+        seams: Array.from({ length: 40 }, (_, i) => { const c = Math.floor(i / 5), q = i % 5; return { points: [on(44 - c * 12.5, 70 - q * 14, 3), on(44.6 - c * 12.5, 62 - q * 14, 3)] as P3[], w: 1.5, thread: shade(palette.bone, -52) }; }).slice(0, 37),
       };
     }
     case 'brush': { const end = (d: number): P3 => [at[0] + lean[0] * d, at[1] + lean[1] * d, at[2] + lean[2] * d]; return { parts: [of(tube([{ p: end(16), r: 3.6 }, { p: end(96), r: 3.2 }], { cols: 10, rows: 20, stuff: S, layer, ends: [true, true] }), palette.birch), of(tube([{ p: end(0), r: 0.8 }, { p: end(9), r: 4 }, { p: end(18), r: 3.4 }], { cols: 10, rows: 8, stuff: S, layer: layer + 1, ends: [true, false] }), palette.ink)], seams: none }; }
