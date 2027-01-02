@@ -293,9 +293,9 @@ export const AROUND: readonly (readonly [at: readonly [number, number], name: st
 export const PEOPLE = { field: 'What should they call you?', plain: 'Khan', begin: 'Begin the first night', back: 'Back to the map', foot: 'Your people' } as const;
 /** What the country looks like in each month, from March on. */
 const GRASS = [
-  'The snow is melting, and the animals are thin.', 'The first grass is out. The horses are still thin from the winter.', 'The grass is green, and the mares are giving milk.', 'It is warm, and there is milk for everybody.',
-  'The days are hot. The herds stand in the rivers at noon.', 'The grass is high, and the horses grow fat.', 'The horses are strong now. This is when people go to war.', 'The nights are freezing. Every family kills the animals that it will eat in winter.',
-  'The rivers are freezing over. Riders can cross them anywhere.', 'Snow lies on the grass, and the animals dig for it.', 'It is the coldest month. Nobody travels who can stay at home.', 'The stores are nearly empty, and the animals are weak.',
+  'The snow is melting. The animals are thin.', 'The first grass is out. The horses are thin.', 'The grass is green. The mares give milk.', 'It is warm, and there is milk for everybody.',
+  'The herds stand in the rivers at noon.', 'The grass is high, and the horses grow fat.', 'The horses are strong. People go to war now.', 'The nights are freezing. The herds are thinned.',
+  'The rivers freeze. Riders can cross anywhere.', 'The animals dig for grass under the snow.', 'It is the coldest month. Nobody travels now.', 'The stores are nearly empty.',
 ] as const;
 export const HOME = {
   title: (v: View): string => `${cap(isNight(v.now) ? hour(v.now - (v.now % 30)) : PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
@@ -315,7 +315,7 @@ export const TOWN = {
 };
 export const FOOT = {
   town: 'Your people',
-  places: 'Places', people: 'People', book: 'The book', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
+  places: 'Places', people: 'Who is who', book: 'The book', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
 };
 export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
   grain: { name: 'Grain', of: (n) => `${n} ${n === 1 ? 'sack' : 'sacks'}` },

@@ -10,6 +10,9 @@ export const COATS = [palette.clay, palette.shell, palette.willow, palette.grey,
 const HORSES = [palette.clay, palette.grey, shade(palette.clay, -45), palette.shell, shade(palette.clay, -75)];
 const HEADS = ['hood', 'band', 'beard', 'short', 'wrap', 'knot'];
 
+/** Cloth's people of the steppe for each thing that somebody does in a picture. */
+const IN_COATS: Record<string, readonly string[]> = { stands: ['waiting-man', 'waiting-woman', 'herder'], holds: ['guard'], carries: ['carrier', 'water-carrier'], sits: ['tent-mender', 'milker'], kneels: ['waiting-old'], weeps: ['waiting-woman', 'old-woman'], raises: ['smith'], spear: ['guard'], walks: ['carrier', 'herder'] };
+
 export interface Brush {
   g: CanvasRenderingContext2D;
   base: string;
@@ -52,14 +55,11 @@ export function brush(canvas: HTMLCanvasElement, size: { w: number; h: number },
     return { x: foot[0] - fx, y: foot[1] - fy, size: s, ...more };
   };
   const put: Brush['put'] = (id, foot, s, roles, key, more = {}) => sewn(sew(motif(id), at(id, foot, s, { yarn: s / 190, ...more }), roles, key));
-  const man: Brush['man'] = (pose, foot, s, looks, key, mirrored = false) => sewn(figure(pose, foot, s, looks, key, { yarn: s / 190, mirrored }));
+  // Everybody wears a long coat and boots. Only a pose that nobody has drawn in a coat yet is still one of the older figures.
+  const man: Brush['man'] = (pose, foot, s, looks, key, mirrored = false) => { const coats = IN_COATS[pose], id = coats?.[(key.length + Number(key.match(/\d+/)?.[0] ?? 0)) % coats.length]; if (id) put(`steppe.${id}`, foot, s, looks as unknown as Roles, key, { mirrored }); else sewn(figure(pose, foot, s, looks, key, { yarn: s / 190, mirrored })); };
   const looks = (i: number, quiet: number): Looks => ({ head: HEADS[i % 6]!, dress: (['long', 'riders', 'cloak', 'short'] as const)[i % 4]!, skin: fade(palette.skin[2 + (i % 3)]!, base, quiet), hair: HAIR, 'cloth-a': fade(COATS[(i * 3 + 1) % 7]!, base, quiet), 'cloth-b': fade(COATS[(i * 5 + 3) % 7]!, base, quiet), owner: fade(palette.clay, base, quiet) });
   const rider: Brush['rider'] = (foot, s, { coat, hat = coat, horse, j, quiet = 0, mirrored = false }, key) => {
-    const ride = motif('body.rides'), where = at('body.rides', foot, s, { yarn: s / 190, mirrored }), [hx, hy] = place(where)(ride.anchors['head']!), small = (ride.anchors['scale']?.[0] ?? 1000) / 1000;
-    // The first half of the strokes is the horse, so it gets a coat of its own.
-    const steed = { ...ride, strokes: ride.strokes.map((t, m) => (m < 15 && t.thread === 'clay' ? { ...t, thread: 'owner' as const } : t)) };
-    const cloth: Roles = { 'cloth-a': fade(coat, base, quiet), 'cloth-b': fade(palette.clay, base, quiet), owner: fade(HORSES[horse % 5]!, base, quiet), skin: fade(palette.skin[2 + (j % 3)]!, base, quiet), hair: HAIR };
-    sewn([...sew(steed, where, cloth, `rider ${key}`), ...sew(motif(`head.${HEADS[j % 6]}`), { ...where, x: hx, y: hy, size: s * 0.5 * small }, { ...cloth, 'cloth-a': fade(hat, base, quiet) }, `head ${key}`)]);
+    put(j % 3 === 0 ? 'steppe.rider' : 'steppe.rider-armed', foot, s, { 'cloth-a': fade(coat, base, quiet), 'cloth-b': fade(hat, base, quiet), owner: fade(HORSES[horse % 5]!, base, quiet), skin: fade(palette.skin[2 + (j % 3)]!, base, quiet), hair: HAIR }, `rider ${key}`, { mirrored });
   };
   return {
     g, base, line, fill, under, put, man,

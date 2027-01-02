@@ -72,14 +72,12 @@ const smiths: Scenery = {
     const coal = 'M138 306Q146 284 164 282Q184 284 192 306Q164 314 138 306Z';
     b.line([[100, 300], [140, 312], [200, 312], [230, 298]], 1.6, fade(palette.soot, palette.grey, 35), 'mark'); b.under(coal); b.fill(coal, 30, shade(palette.soot, 6), 'coal', 1.1);
     for (let k = 0; k < 9; k++) b.line([[146 + k * 5, 302 - (k % 3) * 6], [152 + k * 5, 299 - (k % 3) * 6]], 1.6, palette.grey, `bit${k}`);
-    b.man('holds', [384, 318], 150, { head: 'short', dress: 'short', skin: palette.skin[3]!, hair: palette.hair[0]!, 'cloth-a': palette.verdigris, 'cloth-b': palette.clay, owner: palette.clay }, 'son', true);
+    b.put('steppe.bellows', [392, 318], 118, { 'cloth-a': palette.verdigris, 'cloth-b': palette.bone, owner: palette.clay, skin: palette.skin[3]!, hair: palette.hair[0]! }, 'son');
     const block = 'M550 470L594 470L598 510L546 510Z', anvil = 'M532 452Q550 460 554 452L554 444L604 444L604 455Q590 458 588 472L558 472Q556 462 532 452Z', iron = shade(palette.sky, -70);
     b.under(block); b.fill(block, 88, shade(palette.clay, -60), 'block', 1); b.under(anvil); b.fill(anvil, 0, iron, 'anvil', 0.85);
     b.line([[558, 440], [592, 440]], 4, palette.saffron, 'hot'); b.line([[558, 438], [586, 438]], 1.6, palette.cream, 'hot2');
     b.man('raises', [508, 520], 205, { head: 'band', dress: 'riders', skin: palette.skin[2]!, hair: palette.hair[0]!, 'cloth-a': palette.shell, 'cloth-b': palette['deep-woad'], owner: palette.clay }, 'newcomer');
-    b.line([[554, 332], [560, 286]], 4.5, shade(palette.clay, -20), 'shaft');
-    const head = 'M542 272L580 277L578 295L540 290Z', box = 'M466 600L646 600L640 632L472 632Z', hollow = 'M474 578L638 578L646 600L466 600Z';
-    b.under(head); b.fill(head, 8, iron, 'hammer', 0.8);
+    const box = 'M466 600L646 600L640 632L472 632Z', hollow = 'M474 578L638 578L646 600L466 600Z';
     b.under(hollow); b.fill(hollow, 0, shade(palette.soot, 8), 'in', 1); b.fill(box, 1, shade(palette.clay, -25), 'box', 1.1); b.line([[466, 600], [646, 600]], 2.4, palette.clay, 'rim');
     ([[520, 591, 20], [542, 588, -25], [561, 592, 60], [586, 589, 5]] as const).forEach(([x, y, a], i) => {
       const r = (a * Math.PI) / 180, R = (u: number, w: number) => `${(x + u * Math.cos(r) - w * Math.sin(r)).toFixed(1)} ${(y + u * Math.sin(r) + w * Math.cos(r)).toFixed(1)}`;

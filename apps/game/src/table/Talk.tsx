@@ -120,7 +120,7 @@ function Also({ v }: { v: View }) {
   const mine = (m.behind ?? []).flatMap((b) => (b.who && b.of === v.me.id ? [b.who] : [])), listen = v.table.flatMap((f) => (f && v.can.some((c) => c.seenBy.includes(f.id)) ? [f.id] : []));
   const all = [...new Set([...mine, ...present(v).slice(0, 2), ...listen])].filter((p) => !stands.has(p)).slice(0, 4);
   if (all.length === 0) return null;
-  return <ul className="also" aria-label={mine.length > 0 ? TALK.withYou : TALK.hears}><li aria-hidden="true" className="tell">{mine.length > 0 ? TALK.withYou : TALK.hears}</li>{all.map((p) => <li key={p}><Portrait face={face(v, p)} w={62} h={68} venue="hall" quiet loose /><span>{cap(nameOf(v, p))}</span></li>)}</ul>;
+  return <ul className="also" aria-label={mine.length > 0 ? TALK.withYou : TALK.hears}><li aria-hidden="true" className="tell">{mine.length > 0 ? TALK.withYou : TALK.hears}</li>{all.map((p) => <li key={p}><Portrait face={face(v, p)} w={62} h={62} venue="hall" quiet /><span>{cap(nameOf(v, p))}</span></li>)}</ul>;
 }
 /** Where you are and when. A place in the camp that nobody has given a name yet is called by the camp. */
 const whereOf = (v: View): string => { const at = nameOf(v, here(v) as PlaceId), is = at.startsWith('(') ? nameOf(v, here(v).replace(/\/.*$/, '') as PlaceId) : at; return plain(v).plainly?.where?.text ?? `${cap(is)}, ${DAYTIME[partOfDay(v.now)]}`; };

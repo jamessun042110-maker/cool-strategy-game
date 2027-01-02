@@ -20,7 +20,8 @@ import { campOf } from './known.ts';
 import { Num } from './Num.tsx';
 import { heldIn, home, landId, landOf, rulerOf, seatId, seatOf, YOU } from './world.ts';
 
-const SHOWN = 3;
+/** So many fit on the page. Of more than that only three stand there, and one line for the rest. */
+const shownOf = (v: View): Matter[] => v.matters.slice(0, v.matters.length === 4 ? 4 : 3);
 interface Pin { n: number; m: Matter; land: string }
 const pinned = (all: readonly Matter[]): Pin[] => all.flatMap((m, i) => { const land = m.at ? landId(m.at) : ''; return landOf(land) ? [{ n: i + 1, m, land }] : []; });
 /** The names of the rulers and of your own lands, and the number of each matter in the land where it happens. Nothing lies on anything else. */
@@ -45,7 +46,7 @@ function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[
 /** The country at the left, words at the right. What stands at the right changes, and the map stays where it is. */
 export function HomePage({ leaf }: { leaf: ReactNode }) {
   const v = useView(), open = usePage((p) => p.leaf), [whole, setWhole] = useState(false);
-  const land = open?.kind === 'place' ? landId(open.id) : null, matters = v.matters.slice(0, SHOWN);
+  const land = open?.kind === 'place' ? landId(open.id) : null, matters = shownOf(v);
   if (land === seatId(v) && campOf(v)) return <CampPage />;
   // At night nobody looks at a map of the whole country. What needs you is out there in the dark round your tent.
   if (isNight(v.now) && (matters.some(inCamp) || answersOf(v, undefined).length > 0)) return <div className="two night"><CampPicture v={v} night numbers={matters.map((m, i) => ({ n: i + 1, m }))} /><div className="words">{leaf ?? <Today v={v} />}</div></div>;
@@ -78,14 +79,14 @@ export function DaysPage() {
 }
 /** The country on the left while you read something at the right, and at night your own camp in the dark. */
 export function Left({ v, days = false, children }: { v: View; /** Time runs, and day and night change too fast for two pictures. */ days?: boolean; children: ReactNode }) {
-  const matters = v.matters.slice(0, SHOWN), at = typeof v.at === 'string' ? landId(v.at) : null;
+  const matters = shownOf(v), at = typeof v.at === 'string' ? landId(v.at) : null;
   if (!days && isNight(v.now) && (at === seatId(v) || !landOf(at ?? ''))) return <div className="two night"><CampPicture v={v} night numbers={[]} /><div className="words">{children}</div></div>;
   return <div className="two land"><Country v={v} frame={home(v)} mute><Over v={v} whole={false} pins={pinned(matters)} /></Country><div className="words">{children}</div></div>;
 }
 
 /** What you read before you decide what to do next: the day, what needs you, and what you have. */
 function Today({ v }: { v: View }) {
-  const { plainly } = plain(v), rest = answersFor(v, null), matters = v.matters.slice(0, SHOWN), more = v.matters.length - matters.length, jobs = plain(v).jobs?.all.filter((j) => j.given === null).length ?? 0;
+  const { plainly } = plain(v), rest = answersFor(v, null), matters = shownOf(v), more = v.matters.length - matters.length, jobs = plain(v).jobs?.all.filter((j) => j.given === null).length ?? 0;
   return (
     <section className="day-page" aria-labelledby="day">
       <h1 id="day" tabIndex={-1}><Num text={HOME.title(v)} /></h1>
@@ -113,11 +114,11 @@ export function without(v: View, m: Matter): string {
 }
 export function Need({ v, m, n, bare = false }: { v: View; m: Matter; n: number; /** Without a face. */ bare?: boolean }) {
   // If one person tells you everything, their face says nothing. Then you see whom it is about.
-  const told = v.matters.filter((x) => x.line.who === m.line.who).length, plainFace = told > 1 && !m.nearest, who = (told > 1 && m.nearest) || (m.line.who ?? m.nearest), is = v.people.find((p) => p.who.id === who)?.post ?? null, due = m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '';
+  const told = v.matters.filter((x) => x.line.who === m.line.who).length, plainFace = told > 1 ? !m.nearest : !m.line.who && !m.nearest, who = (told > 1 && m.nearest) || (m.line.who ?? m.nearest), is = v.people.find((p) => p.who.id === who)?.post ?? null, due = m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '';
   return (
     <li>
       <button type="button" className={`need${bare || plainFace ? ' bare' : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
-        {!bare && !plainFace && <span className="who"><Portrait face={who ? face(v, who) : null} w={84} h={84} venue="hall" loose />{is && <small>{cap(is)}</small>}</span>}
+        {!bare && !plainFace && <span className="who"><Portrait face={who ? face(v, who) : null} w={66} h={66} venue="hall" />{is && <small>{cap(is)}</small>}</span>}
         <span><b>{typeset(headOf(v, m))}</b><small>{[due, without(v, m)].filter(Boolean).join(' ')}</small></span>
         <em className="pin" aria-hidden="true">{n}</em>
       </button>
