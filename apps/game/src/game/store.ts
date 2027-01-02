@@ -11,7 +11,7 @@ import * as saves from './saves.ts';
 import { hearPage, soundKept } from './sound.ts';
 import { endSewing, hold, letGo } from './settled.ts';
 import { plain } from '../plainly.ts';
-import { yearOf } from './time.ts';
+import { firstNight, yearOf } from './time.ts';
 import { emptyDesk, type Base, type Desk, type Draft, type Leaf, type Note, type NoteLine, type Settings } from './types.ts';
 
 export interface Page {
@@ -243,9 +243,9 @@ export const hasMidwinter = (): boolean => save?.snapshot !== undefined;
 function enter(v: View): void {
   const has: [string, boolean][] = [
     ['map', v.scene.kind === 'map' && !namingForm(v)],
-    ['door', v.door.length > 0 && v.now > 1800], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0],
+    ['door', v.door.length > 0 && firstNight(v) === null], ['tallies', Object.values(v.stocks).some(Boolean)], ['hem', v.hem.length > 0],
     ['riders', v.riders.back.length > 0 || page.sent.length > 0], ['said', v.vows.length > 0], ['begun', v.begun.length > 0 || v.can.some((f) => f.verb === 'order' && (f.goals?.want?.length ?? 0) > 0)],
-    ['people', v.people.length > 2 && v.now > 1800], ['notebook', v.people.filter((p) => p.heard.length > 0).length > 1], ['run', v.now > 1800], ['meanwhile', v.meanwhile.length > 0],
+    ['people', v.people.length > 2 && firstNight(v) === null], ['notebook', v.people.filter((p) => p.heard.length > 0).length > 1], ['run', firstNight(v) === null], ['meanwhile', v.meanwhile.length > 0],
     ...v.table.map((f, i): [string, boolean] => [`seat-${i}`, f !== null]),
   ];
   const more = has.filter(([k, on]) => on && !page.desk.entered.includes(k)).map(([k]) => k);

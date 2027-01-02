@@ -12,6 +12,8 @@ export const partOfDay = (at: Minute): PartOfDay => PARTS[mod(Math.floor((at - 3
 export const watchEnd = (at: Minute): Minute => at + WATCH - mod(at - 120, WATCH);
 /** The watch began within the last quarter of an hour, so an act of its length takes all of it and not a rest. */
 export const watchFresh = (at: Minute): boolean => mod(at - 120, WATCH) < 60;
+/** The first night lasts from the minute in which the reign opened until the next six in the morning. Older reigns opened at ten on the first evening. */
+export const firstNight = (v: { now: Minute; opened?: Minute }): { from: Minute; to: Minute } | null => { const from = v.opened ?? 1320, to = Math.floor((from - 360) / DAY + 1) * DAY + 360; return v.now < to ? { from, to } : null; };
 export const isNight = (at: Minute): boolean => ['night', 'late'].includes(partOfDay(at));
 
 /** Counted from 0. A day begins at midnight. */

@@ -5,7 +5,7 @@ import { sewn } from '../draw.ts';
 import { noteError } from '../game/clicks.ts';
 import { openLeaf, useDesk, usePage, useView } from '../game/store.ts';
 import { DAY, MEANWHILE, PICTURES, STRIP_DAYS, STRIP_DAYS_RUN, YEAR } from '../numbers.ts';
-import { dayOf, isNight, partOfDay } from '../game/time.ts';
+import { dayOf, firstNight, isNight, partOfDay } from '../game/time.ts';
 import { fullName, matterAt, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, goesHere, lamp, moment, season, theDay, when } from '../words.ts';
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
@@ -165,7 +165,8 @@ function textWidth(text: string): number {
 }
 /** What the strip covers: the first night until first light, ten days, or forty while time runs. */
 function reach(v: View): { from: Minute; to: Minute } {
-  if (v.now < 1800) return { from: 1320, to: 1830 };
+  const first = firstNight(v);
+  if (first) return { from: first.from, to: first.to + 30 };
   const from = dayOf(v.now) * DAY + 360;
   return { from: Math.min(from, v.now), to: from + (v.gear === 'run' ? STRIP_DAYS_RUN : STRIP_DAYS) * DAY };
 }
@@ -180,7 +181,7 @@ export function Strip({ heading }: { heading: boolean }) {
   }, []);
   const x = (at: Minute) => Math.max(0, Math.min(100, ((at - from) / (to - from)) * 100));
   const byDay = new Map<number, View['strip']>();
-  const night = v.now < 1800;
+  const night = firstNight(v) !== null;
   for (const p of v.strip) if (p.at >= v.now && p.at <= to) { const k = night ? p.at : dayOf(p.at); byDay.set(k, [...(byDay.get(k) ?? []), p]); }
   // Pegs that would lie on one another become one.
   const groups: { at: Minute; pegs: View['strip'] }[] = [];

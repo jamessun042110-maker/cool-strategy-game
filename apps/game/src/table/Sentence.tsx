@@ -13,6 +13,7 @@ import { isFixed, reads, wholeOf } from '../read.ts';
 import { Said, after, small, unlike, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
 import { dyeOf, dyedOf } from './Hands.tsx';
 import { LeafSheet } from './Leaf.tsx';
+import { warningOf } from './preview.ts';
 
 const GUESSED = new Set(['promise', 'swear', 'threaten', 'refuse', 'judge', 'appoint', 'dismiss', 'share', 'yield']);
 const BRIEFING: readonly Piece[] = ['doNot', 'ifThen', 'why'];
@@ -118,6 +119,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
       </div>
     )} footer={(
       <>
+        {must === null && warningOf(form, act()) && <p className="must warns" role="alert">{warningOf(form, act())}</p>}
         <div className="deeds">
           {must === null && <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || !!form.blocked} onClick={() => { const a = act(); void commit(a, leaf.draft, after(v, a)); }}>{deed}</button>}
           {asking && <button type="button" className="verb" disabled={doing} onClick={() => doIt(v, asking, { to: [one!] })}>{SAY.askFirst(whom)}</button>}

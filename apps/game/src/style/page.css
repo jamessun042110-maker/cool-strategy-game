@@ -43,7 +43,7 @@ button:disabled { cursor: default; }
 .word[aria-pressed='true'] { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
 .why { font: 500 1rem/1.2 var(--plain); margin-left: 0.45rem; padding: 0 0.15rem; color: var(--quiet); border-bottom: 1px solid var(--line); }
 .why:hover { color: var(--fg); border-bottom-color: currentColor; }
-.must { font-weight: 700; }
+.must { font-weight: 700; } .warns, .words .row .warns { color: var(--rose); }
 .note, .sub { color: var(--quiet); }
 .deeds { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .deeds .verb, footer .verb { width: auto; }

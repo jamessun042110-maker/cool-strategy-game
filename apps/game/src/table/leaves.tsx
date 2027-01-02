@@ -5,7 +5,7 @@ import { draftKey, keyOf, toAct } from '../game/draft.ts';
 import { makeReport } from '../game/report.ts';
 import { asText, fromText, saveFile } from '../game/saves.ts';
 import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf, setSettings, strikeNote, addNote, triedAct, useDesk, usePage, useView } from '../game/store.ts';
-import { dayOf } from '../game/time.ts';
+import { dayOf, firstNight } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
 import { face, fullName, here, labelOf, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
@@ -166,7 +166,7 @@ function Wait() {
   );
 }
 function Day({ at }: { at: number }) {
-  const v = useView(), night = v.now < 1800;
+  const v = useView(), night = firstNight(v) !== null;
   const pegs = v.strip.filter((s) => (night ? s.at === at : dayOf(s.at) === dayOf(at)));
   return (
     <LeafSheet heading={cap(night ? phrase(v, 'until', at).replace(/^until /, '') : when(v.now, at))}>

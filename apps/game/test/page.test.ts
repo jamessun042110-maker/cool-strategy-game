@@ -1,13 +1,14 @@
 /** What the page makes of a View: which base, what can be found where, and what everything is called. */
 import { describe, expect, it, test } from 'vitest';
-import type { Verb } from '@holds/contracts';
+import type { Act, Form, Verb } from '@holds/contracts';
 import { baseOf } from '../src/game/base.ts';
-import { dayOf, partOfDay, watchEnd } from '../src/game/time.ts';
+import { dayOf, firstNight, partOfDay, watchEnd } from '../src/game/time.ts';
 import { PIECES, begin, offers, toAct } from '../src/game/draft.ts';
 import { isFixed, reads, spoken } from '../src/read.ts';
 import { doables, labelOf } from '../src/say.ts';
 import { ofMatter, ofPerson, ofPlace, senders } from '../src/table/find.ts';
 import { layOut, type Box } from '../src/table/layout.ts';
+import { warningOf } from '../src/table/preview.ts';
 import { stitched, wrap } from '../src/ends/caption.ts';
 import { COMMITS, OPENS, SHORT, count, hour, when, yearOn } from '../src/words.ts';
 import { canned, view } from './canned.ts';
@@ -91,4 +92,16 @@ test('days and numbers are said as people say them', () => {
   expect([when(april, april + 1440 * 20), when(april, april + 1440 * 320), yearOn(april)]).toEqual(['2 May', '2 March 1191', 1190]);
   expect([1320, 1560, 1800, 2160, 2280].map((at) => hour(at))).toEqual(['ten at night', 'two at night', 'dawn', 'noon', 'two in the afternoon']);
   expect([1, 12, 21, 420].map((n) => count(n))).toEqual(['one', 'twelve', '21', '420']);
+});
+
+test('the first night lasts until the next morning, whenever a reign begins', () => {
+  // The real country opens on 10 April 1190 at ten at night.
+  const opened = 1440 * 39 + 1320;
+  expect([firstNight({ now: opened, opened })?.to, firstNight({ now: opened + 479, opened })?.to, firstNight({ now: opened + 480, opened })]).toEqual([opened + 480, opened + 480, null]);
+  expect([firstNight({ now: 1400 })?.to, firstNight({ now: 1800 })]).toEqual([1800, null]);
+});
+
+test('whoever is about to send riders over a border at peace reads what comes of it first', () => {
+  const f = { warns: [{ at: 'l:deluun', line: { text: 'That is war with Targutai.' } }] } as unknown as Form, act = (about: string) => ({ at: 'l:blue-lake', about, say: null }) as unknown as Act;
+  expect([warningOf(f, act('l:deluun')), warningOf(f, act('l:avarga')), warningOf(null, act('l:deluun'))]).toEqual(['That is war with Targutai.', null, null]);
 });

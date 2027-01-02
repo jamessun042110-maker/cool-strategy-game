@@ -6,7 +6,7 @@ import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
 import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE, VERBS_AT_REST } from '../numbers.ts';
 import { goes } from './find.ts';
-import { answersOf, draftOf, exampleOf, type Answer } from './preview.ts';
+import { answersOf, draftOf, exampleOf, warningOf, type Answer } from './preview.ts';
 import { doables, nameOf, names, onDay, postOf, shortOf, source, typeset } from '../say.ts';
 import { COMPANY, EACH, FOLLOWS, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
@@ -72,7 +72,7 @@ export function Rows({ v, answers }: { v: View; answers: readonly Answer[] }) {
         const beside = a.follows ?? (a.says && a.form ? small(priceOf(v, a.form)) : ''), reason = a.says === null && a.act.verb === 'refuse' && a.form?.parts.includes('why') ? a.form : null;
         return (
           <li key={`${a.says}${a.whole}${i}`}>
-            <button type="button" className="row" disabled={doing} aria-describedby={beside ? `${id}${i}` : undefined} onClick={() => (a.says && a.form && a.follows === null ? take(v, a, a.form) : void commit(a.act, undefined, after(v, a.act)))}>{a.says ? <b>{typeset(a.says)}</b> : <q>{typeset(a.whole)}</q>}{beside && <small id={`${id}${i}`}>{typeset(beside)}</small>}</button>
+            <button type="button" className="row" disabled={doing} aria-describedby={beside ? `${id}${i}` : undefined} onClick={() => (a.says && a.form && a.follows === null ? take(v, a, a.form) : void commit(a.act, undefined, after(v, a.act)))}>{a.says ? <b>{typeset(a.says)}</b> : <q>{typeset(a.whole)}</q>}{beside && <small id={`${id}${i}`}>{typeset(beside)}</small>}{warningOf(a.form, a.act) && <small className="warns">{typeset(warningOf(a.form, a.act)!)}</small>}</button>
             {reason && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, reason, draftOf(a.act))}>{REPLY.why}</button>}
           </li>
         );
@@ -125,7 +125,7 @@ export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}):
   if (f.verb === 'wait' && (f.untils?.length ?? 0) > 1) { openLeaf({ kind: 'wait' }); return; }
   // Whoever comes from a matter goes there about that matter, and has nothing left to say first.
   const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && (f.about.length === 0 || !isOpen(d, 'about')));
-  if (settled) { const act = toAct(v, f, d); void commit(act, undefined, after(v, act)); return; }
+  if (settled) { const act = toAct(v, f, d); if (!warningOf(f, act)) { void commit(act, undefined, after(v, act)); return; } }
   const who = known.to?.[0];
   openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
 }
