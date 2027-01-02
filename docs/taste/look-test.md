@@ -149,4 +149,6 @@ What they missed, and what the rule says now: how words get into the sentence an
 
 The choice holds as well. With the first picture all six would send a rider and not go themselves, for four words on the sheet: *they see you go*. With the second they are torn between four ways out.
 
+*On 2 January the words in both pictures were written again in plain language after the owner's message (`build/taste/field/v3`). What the six said about the picture still holds. What they said about the words does not count any more.*
+
 What was repaired afterwards: *You* stands beside the yellow figure. The sheet says who the reserve is and that it goes where you say. "Leaning" is now "giving ground". Whoever speaks about tired people says whose they are. And a number never changes without a reason in the picture: six of six looked for the missing rider.
