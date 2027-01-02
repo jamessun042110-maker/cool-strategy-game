@@ -2,6 +2,7 @@ import { call, march, plays } from '../habit.ts';
 
 export const player = plays('attacks-the-weakest', 'attacks whoever looks weakest', (l) => {
   if (!l.home || l.talk) return null;
-  const weakest = l.others.filter((p) => l.days(l.seat!, p.id) <= 6).sort((a, b) => l.strength(a) - l.strength(b))[0];
-  return weakest ? march(l, weakest.id, 'take', l.strength(weakest)) ?? call(l, weakest.id, 'take') : null;
+  // Old news can say of a place what is no longer so. Then the next weakest has to do.
+  for (const p of l.others.filter((x) => l.days(l.seat!, x.id) <= 6).sort((a, b) => l.strength(a) - l.strength(b))) { const act = march(l, p.id, 'take', l.strength(p)) ?? call(l, p.id, 'take'); if (act) return act; }
+  return null;
 });
