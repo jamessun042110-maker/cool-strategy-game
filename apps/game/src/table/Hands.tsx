@@ -4,22 +4,32 @@
  */
 import type { CSSProperties } from 'react';
 import type { Form, Line, PersonId, View } from '@holds/contracts';
-import { drawn, sewn, threadUnder } from '../draw.ts';
+import { drawn, inkOf, sewn, threadUnder } from '../draw.ts';
 import { inTwoHands, speech } from '../read.ts';
 import { face, onDay, typeset } from '../say.ts';
-import { HANDS } from '../words.ts';
+import { DYED, HANDS } from '../words.ts';
 import { doIt } from './bits.tsx';
 
 /** Their thread, and the same darkened until it can be read on birch. */
 export function dyeOf(v: View, who: PersonId | null): CSSProperties {
   const f = who && face(v, who), thread = (f && drawn.threads(f)['cloth-a']) || sewn.palette.clay;
-  let ink: string = thread;
-  for (let n = 0; n < 24 && sewn.contrast(ink, sewn.palette.birch) < 4.6; n++) ink = sewn.shade(ink, -12);
+  const ink = inkOf(thread);
   return { '--dye-ink': ink, '--closed': threadUnder(thread, 'closed'), '--broken': threadUnder(thread, 'broken') } as CSSProperties;
+}
+/** The same thread in a word. */
+export function dyedOf(v: View, who: PersonId | null): string {
+  const f = who && face(v, who), [r = 0, g = 0, b = 0] = ((f && drawn.threads(f)['cloth-a']) || sewn.palette.clay).match(/[0-9a-f]{2}/gi)!.map((x) => parseInt(x, 16)), top = Math.max(r, g, b), low = Math.min(r, g, b);
+  const turn = top === low ? 0 : top === r ? 60 * ((g - b) / (top - low)) : top === g ? 120 + 60 * ((b - r) / (top - low)) : 240 + 60 * ((r - g) / (top - low));
+  return DYED[(top - low) / Math.max(1, top) < 0.14 ? 'pale' : turn < -20 ? 'plum' : turn < 16 ? 'red' : turn < 42 ? 'brown' : turn < 62 ? 'yellow' : turn < 165 ? 'green' : turn < 255 ? 'blue' : 'plum'];
 }
 /** The question that goes back to whoever reported, about what they reported. */
 const askBack = (v: View, line: Line): Form | undefined => v.can.find((f) => f.verb === 'ask' && !f.blocked && line.who !== null && f.to.includes(line.who) && line.fact !== null && f.about.includes(line.fact));
 
+/** What they kept back and can be asked for, in a word, with the form that asks. */
+export function keptBack(v: View, line: Line | undefined): { form: Form; what: string } | null {
+  const p = line?.order?.silent[0], form = p && askBack(v, line!);
+  return form ? { form, what: HANDS.kept[p] ?? HANDS.kept.aim! } : null;
+}
 export function Hands({ v, line }: { v: View; line: Line | undefined }) {
   const order = line?.order;
   if (!line || !order) return null;

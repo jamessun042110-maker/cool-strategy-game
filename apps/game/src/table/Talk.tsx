@@ -2,10 +2,12 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { Face, Form, Line, MeetingScene, PersonId, View } from '@holds/contracts';
 import { face, fullName, nameOf, names, onDay, pose, postOf, present, source } from '../say.ts';
-import { TALK, WOKEN, and, cap } from '../words.ts';
-import { Doables, Folded, Replies, Said } from './bits.tsx';
+import { HANDS, TALK, WOKEN, and, cap } from '../words.ts';
+import { Doables, Folded, Replies, Said, doIt } from './bits.tsx';
 import { Portrait } from './Face.tsx';
-import { Hands } from './Hands.tsx';
+import { Hands, keptBack } from './Hands.tsx';
+import { repliesTo } from './reply.ts';
+import { usePage } from '../game/store.ts';
 
 /** Lines that have been in sight. */
 const heard = new WeakSet<Line>();
@@ -42,14 +44,18 @@ export const lastSaid = (v: View, lines: readonly Line[]): Line | undefined => [
 
 const WAY_OUT = new Set(['see', 'go', 'wait']);
 /** First what is said, then where you could go, and last how it ends. Forms for whoever else is here stand apart under their full names. */
-export function TalkVerbs({ v, who }: { v: View; who: readonly PersonId[] }) {
-  const forms = v.can;
+export function TalkVerbs({ v, who, line }: { v: View; who: readonly PersonId[]; line?: Line | undefined }) {
+  // A yes and a no stand there as whole sentences already, and what somebody kept back is asked for by its name.
+  const said = repliesTo(v, line), kept = keptBack(v, line);
+  const forms = v.can.filter((f) => f !== kept?.form && !(said.some((r) => r.form === f) && f.about.length <= 1 && f.parts.every((p) => p === 'about') && said.filter((r) => r.form === f).length >= Math.max(1, f.goals?.give?.length ?? 0, f.goals?.claim?.length ?? 0)));
+  const doing = usePage((p) => p.doing !== null);
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
   const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!));
   const first = main.filter((f) => !WAY_OUT.has(f.verb)), out = main.filter((f) => WAY_OUT.has(f.verb)).sort((a, b) => order(a) - order(b));
   return (
     <div className="can" role="group" aria-label={TALK.verbs}>
+      {kept && <ul className="verbs two"><li><button type="button" className="verb" disabled={doing} onClick={() => doIt(v, kept.form, { to: [line!.who!], about: line!.fact! })}>{HANDS.ask(kept.what)}</button></li></ul>}
       <Folded v={v} forms={first} out={out} known={who.length === 1 ? { to: [...who] } : undefined} to={who} />
       {[...present(v)].map((p) => { const of = rest.filter((f) => f.to.length === 1 && f.to[0] === p); return of.length > 0 && <div key={p}><h3>{cap(nameOf(v, p))}</h3><Doables v={v} forms={of} to={[p]} /></div>; })}
       {others.length > 0 && <><h3>{TALK.alsoHere}</h3><Doables v={v} forms={others} /></>}
@@ -73,7 +79,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
       <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said} alone={one} />
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
       <Hands v={v} line={last} /><Replies v={v} line={last} />
-      <TalkVerbs v={v} who={m.who} />
+      <TalkVerbs v={v} who={m.who} line={last} />
     </section>
   );
 }

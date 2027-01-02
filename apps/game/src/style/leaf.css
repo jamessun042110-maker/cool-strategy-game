@@ -37,25 +37,40 @@ textarea { resize: vertical; display: block; }
 .tick input { margin-right: 0.3rem; } label.tick { position: static; display: block; height: auto; border: 0; padding: 0.5rem 0; font: inherit; color: inherit; }
 .keys div { display: flex; gap: 0.8rem; padding: 0.15rem 0; } .keys dt { width: 4rem; font-weight: 700; }
 
-/* The sentence, with what can be put into it beside it. */
+/* What you say: small words above it, then the sentence, and below it what was left open. It may lie over the hem. */
 .leaf.wide { width: calc(var(--sheet) * 1.5); }
-.leaf.two .body { display: grid; grid-template: auto minmax(0, 1fr) / 1fr 1fr; gap: 0 1rem; overflow: hidden; padding-bottom: 0; } .leaf.two .heard { grid-column: 1 / -1; } .leaf.two .saying, .leaf.two .values { grid-row: 2; }
+.leaf.says { grid-row: map-start / hem-end; } .birch { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.leaf.says .over { flex: none; padding: 0.8rem 1.1rem 0; } .leaf.says .over h3 { display: none; }
+.leaf.says .body { display: flex; flex-direction: column; overflow: hidden; } .leaf.says .saying { flex: none; max-height: 50%; overflow: auto; margin: 0; } .leaf.says .below { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; margin: 0 -0.3rem; padding: 0 0.3rem; } .leaf.says .values { margin-top: 0.6rem; }
+/* In a room only what you say stands on birch. Who sits there, what they said and what you can do stand in the dark beside it. */
+.room .leaf.says { background: none; clip-path: none; color: var(--bone); overflow: visible; --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--bone-quiet); --press: var(--oak); } .room .leaf.says::before { content: none; }
+.room .leaf.says .over { padding: 0 0 1rem; } .room .leaf.says .over h3 { display: block; margin: 0 0 0.5rem; font: 600 2rem/1.2 var(--said); } .room .leaf.says .over .said p { font: 400 1.375rem/1.36 var(--said); }
+.room .leaf.says .birch { --fg: var(--ink); --quiet: var(--ink-quiet); --line: var(--birch-line); --press: var(--birch-worn); color: var(--ink); background: var(--birch); margin: 0 -1.1rem; padding-bottom: 0.3rem; flex: 0 1 auto; clip-path: polygon(0 5px, 22% 1px, 61% 4px, 100% 0, 100% 100%, 74% calc(100% - 3px), 31% 100%, 2px calc(100% - 4px), 4px 60%, 1px 28%); }
+.room .leaf.says footer { border: 0; padding: 1.1rem 0 0; } .room .leaf.says footer .verb { color: var(--bone); }
+.leaf.says header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.8rem 1.1rem 0.2rem; }
+.leaf.says header h2, .leaf.says header .sub { font: 500 1.0625rem/1.25 var(--plain); color: var(--ink-quiet); }
+.leaf.two .saying, .leaf.two .values { grid-row: 2; }
 .leaf.two .saying, .leaf.two .values { min-height: 0; overflow: auto; overscroll-behavior: contain; padding-bottom: 0.6rem; }
 .leaf.two .body:has(.lifted) { grid-template: minmax(0, 1fr) / auto minmax(0, 1fr); }
 .lifted { min-height: 0; overflow: auto; } .lifted .verb { width: auto; margin-top: 0.6rem; }
-.heard { padding-bottom: 0.3rem; border-bottom: 1px solid var(--birch-bark); margin-bottom: 0.5rem; } .heard .said { margin-bottom: 0.2rem; }
-.sentence { font: 400 1.25rem/1.55 var(--said); }
-.piece { display: inline; font: inherit; line-height: 1.35; padding: 0 0.1rem; } .piece .words { padding-bottom: 0.05rem; border-bottom: 2px solid var(--ink); }
-.piece.open .words { font-style: italic; color: var(--quiet); border-bottom: 2px dashed var(--birch-line); }
+.sentence { font: 400 1.4375rem/1.6 var(--said); }
+.piece { display: inline; font: inherit; padding: 0 0.1rem; margin: 0 -0.1rem; } .piece .words, .joint { border-bottom: 1px solid var(--birch-line); } .piece + .joint { margin-right: -0.1rem; }
 .piece:hover .words, .piece.now .words { background: var(--birch-worn); } .piece.now .words { border-bottom-color: var(--ox-red); }
+/* What has to be said is a gap in the sentence, and what is left to them stands below it, both in the thread of whoever is told. */
+.piece.open .words { display: inline-block; width: 9rem; height: 1.1em; vertical-align: -0.1em; } .piece[data-piece='aim'].open .words { width: 15rem; }
+.piece.open .words, .gap-word { font-style: italic; font-weight: 500; color: var(--dye-ink); border-bottom: 0; }
+.left, .could { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.3rem; margin-top: 0.7rem; } .left h3, .could h3 { flex: 0 0 100%; margin: 0; font-weight: 500; color: var(--ink-quiet); }
+.gap-word { padding: 0.15rem 0.2rem 0.55rem; margin: 0 -0.2rem; font: italic 500 1.1875rem/1.25 var(--said); } .gap-word:hover, .gap-word.now { background-color: var(--birch-worn); }
+.could .word { color: var(--ink); } .saying { margin-bottom: 0.8rem; }
 .values { padding: 0.1rem 0.6rem 0.5rem; background: var(--birch-worn); }
 .values h3 { margin-top: 0.4rem; }
+.says .option { display: flex; flex-wrap: wrap; align-items: baseline; } .says .option button { width: auto; flex: 0 1 auto; } .says .option small { padding: 0 0.4rem; }
 .option button { display: block; width: 100%; padding: 0.28rem 0.4rem; font-size: 1.0625rem; line-height: 1.25; border-left: 4px solid transparent; }
 .option button:hover { background: var(--birch); } .option button.on { border-left-color: var(--ox-red); font-weight: 700; }
 .option small { display: block; padding: 0 0.4rem 0.25rem 0.65rem; line-height: 1.25; } .amount { display: block; padding: 0.2rem 0.4rem; } .amount input { margin-left: 0.4rem; }
-.leaf.wide footer { flex-wrap: nowrap; gap: 0.9rem; }
+.leaf.says footer { display: block; } .leaf.says .deeds { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.3rem; margin: 0; } .leaf.says .deeds .verb { width: auto; } .leaf.says .price { margin-top: 0.4rem; color: var(--quiet); }
 .price { flex: 1; min-width: 0; max-height: 6.4rem; overflow: auto; font-size: 1.0625rem; line-height: 1.26; } .price p { margin-bottom: 0.15rem; }
-.aside { flex: none; display: flex; flex-direction: column; align-items: stretch; } .aside .verb { padding: 0.15rem 0.3rem 0.2rem; }
+.aside { flex: none; display: flex; flex-direction: column; align-items: flex-end; } .aside .word { color: var(--ink); }
 .guess textarea { margin: 0.2rem 0 0.4rem; }
 
 /* A talk in the hall: words above, what you can do below. */

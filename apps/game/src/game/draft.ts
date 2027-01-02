@@ -117,7 +117,9 @@ export const mattersFor = (f: Form, d: Draft): Ref[] => { const fit = d.aim ? f.
 
 /** Who is told to do something, and so decides whatever was not said. */
 export const isTold = (f: Form): boolean => f.verb === 'order' || f.verb === 'send-rider';
-const gapsOf = (aim: Aim | undefined, about: Ref | null | undefined): readonly [Gap, string][] => (aim ? LEFT[aim === 'open' && about && !/gate|^f:/.test(about) ? 'store' : aim] ?? [] : []);
+/** A gate lets people in, and a store lets something out. */
+export const isGate = (r: Ref | null | undefined): boolean => !!r && /gate|^f:/.test(r);
+const gapsOf = (aim: Aim | undefined, about: Ref | null | undefined): readonly [Gap, string][] => (aim ? LEFT[aim === 'open' && about && !isGate(about) ? 'store' : aim] ?? [] : []);
 /** The decisions that are left to whoever is told: what nobody has said yet, of the three that weigh most for this aim. */
 export const leftTo = (s: { aim?: Aim; about?: Ref | null }, open: (p: Gap) => boolean): [Gap, string][] => gapsOf(s.aim, s.about).filter(([p]) => open(p));
 /** The piece that has to be said before the sentence is a whole one. "Take" alone is none, even where the form would let it pass. */
@@ -126,9 +128,15 @@ export function needs(f: Form, d: Draft): Piece | null {
   if (must || !isTold(f) || !d.aim || !offers(f, 'about') || !isOpen(d, 'about')) return must;
   return d.aim === 'decide-yourself' || d.aim === 'come-back' || d.aim === 'send-word' || d.aim === 'leave' || gapsOf(d.aim, null).some(([p]) => p === 'about') ? null : 'about';
 }
+/** The gap that opens after a choice: the next one in the list, so that one sees where the words come from. */
+export function nextGap(f: Form, d: Draft, after: Piece | null): Gap | null {
+  if (!isTold(f) || needs(f, d)) return null;
+  const list = gapsOf(d.aim, d.about).map(([p]) => p), from = after ? list.indexOf(after as Gap) : -1, open = unsaid(f, d).left.map(([p]) => p);
+  return after && from < 0 && after !== 'aim' && after !== 'about' ? null : list.slice(from + 1).find((p) => open.includes(p)) ?? null;
+}
 /** What could be said and has not been: what is left to them, whether something can be forbidden, and the rest. */
 export function unsaid(f: Form, d: Draft): { left: [Gap, string][]; forbid: boolean; more: Piece[] } {
-  const all = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && mayStayOpen(f, p) && p !== 'about' && !(p === 'doNot' && notsFor(f, d).length === 0));
+  const all = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && (p !== 'at' || !f.ats || (d.aim !== undefined && !!f.ats[d.aim])) && mayStayOpen(f, p) && p !== 'about' && !(p === 'doNot' && notsFor(f, d).length === 0));
   const left = isTold(f) ? leftTo(d, (p) => (p === 'about' ? offers(f, 'about') && isOpen(d, 'about') : (all as string[]).includes(p))) : [];
   return { left, forbid: isTold(f) && all.includes('doNot'), more: all.filter((p) => !left.some(([q]) => q === p) && !(isTold(f) && p === 'doNot')) };
 }

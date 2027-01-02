@@ -114,7 +114,7 @@ export const PRICE = {
   rider: (back: string | null, left: number) => `One rider${back ? `, back on ${back}` : ''}. ${left === 0 ? 'None' : cap(count(left))} would be left.`,
   along: 'Goes with the same rider.',
   also: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it too.`,
-  nobodyElse: 'Nobody else hears it.',
+  nobodyElse: 'Nobody else hears it.', noTime: 'Takes no time.',
   company: (names: string, n: number) => `${names} ${n === 1 ? 'is' : 'are'} company`,
   spared: 'Nothing is taken.', unheard: (whom: string) => `You have not heard ${whom}.`,
   reign: 'Your reign ends here.',
@@ -187,13 +187,14 @@ export const LEFT: Partial<Record<Aim | 'store', [Gap, string][]>> = {
   'decide-yourself': [['tellMe', 'when you hear of it']],
 };
 export const leftWords = (say: string, they: 'he' | 'she'): string => say.replace(/\bHE\b/g, they).replace(/\bHIM\b/g, they === 'he' ? 'him' : 'her');
+/** The thread of whoever is told, in a word: "what stands there in green". */
+export const DYED = { pale: 'grey', plum: 'purple', red: 'red', brown: 'brown', yellow: 'yellow', green: 'green', blue: 'blue' } as const;
 export const SAY = {
   mustChoose: (what: string) => `First choose: ${what}.`,
   thenDo: 'Then',
   amount: (what: string, most: number) => `${what}, at most ${most}`,
   bands: 'Who goes along',
-  undo: 'Undo',
-  away: 'Put it away',
+  away: 'Not yet',
   show: 'Show this to the table',
   back: 'Back',
   nobodyTold: 'Nobody has said so. You would be the first.',
@@ -202,8 +203,9 @@ export const SAY = {
   pickedAll: 'Three are enough.',
   heading: (name: string) => `What you say to ${name}`, nobodyHears: 'Nobody else hears it', hear: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it`,
   left: (name: string) => `Left to ${name}`, all: (name: string) => `Everything is left to ${name}.`, leave: (whom: string) => `Leave it to ${whom}`, out: 'Leave it out', never: (whom: string) => `You have never left ${whom} that.`,
-  forbid: (whom: string) => `Forbid ${whom} something`, more: 'Say more', add: 'You could add', else: 'Something else', point: 'You can also point at the map, or at somebody.', open: 'Still open',
-  then: (they: 'he' | 'she', left: number) => (left === 0 ? `Then ${they} goes.` : `Then ${they} goes. What is left to ${they === 'he' ? 'him' : 'her'}, ${they} decides.`),
+  forbid: (whom: string) => `Forbid ${whom} something`, more: 'Say more', add: 'You could add', else: 'Something else', point: 'Something else, or point at the map', open: 'not said yet', leftTo: (what: string, name: string) => `${cap(what)}, left to ${name}`,
+  askFirst: (whom: string) => `Ask ${whom} something first`, alone: (whom: string) => `Say it to ${whom} alone`, sleep: (where: string) => `They sleep ${where}.`,
+  then: (they: 'he' | 'she', left: number, dyed: string) => (left === 0 ? '' : `If you say it now, ${they} decides what stands there in ${dyed}.`),
   gone: 'It can no longer be said', goneWhy: 'What it was about has changed since you began.',
 };
 
@@ -315,7 +317,7 @@ export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word
 /** An order that comes back. `kept` is what they have said nothing about, and it is there to make you ask. */
 export const HANDS = {
   heading: (they: 'he' | 'she') => `What you said, and what ${they} did with it`, said: (day: string) => `Said ${day}`, theirs: (they: 'he' | 'she') => `${they === 'he' ? 'His' : 'Her'} part:`,
-  silent: (what: string, they: 'he' | 'she') => `${what}, ${they} has not told you.`, nothing: 'Nothing of this has been done.', unsaid: (they: 'he' | 'she') => `About this ${they} has not said a word.`,
+  silent: (what: string, they: 'he' | 'she') => `${what}, ${they} has not told you.`, ask: (what: string) => `Ask ${what.charAt(0).toLowerCase()}${what.slice(1)}`, nothing: 'Nothing of this has been done.', early: (day: string) => `already ${day}`, more: (what: string) => `and ${what}`, unsaid: (they: 'he' | 'she') => `About this ${they} has not said a word.`,
   kept: { aim: 'How it ended', about: 'What it was about', at: 'Where that was', by: 'When it was done', means: 'What it cost', doNot: 'What was done all the same', ifThen: 'What happened then', tellMe: 'What else there was to see', give: 'What was promised in your name', want: 'What came back for it', why: 'What for' } as Partial<Record<PhrasePart, string>>,
 };
 export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
@@ -402,7 +404,7 @@ export const TITLE = {
   name: 'What Holds', goOn: 'Go on', start: 'New reign', kept: 'It is kept in this browser as you go. There is nothing you have to save.', open: 'Open a copy', copyIs: 'A reign that somebody sent you, or one of your own that you put away.', settings: 'Settings', build: (b: string) => `Build ${b}`, over: 'Another reign is running. A new one ends it.', startOver: 'End it and begin anew',
   advised: 'How well are your neighbours advised?', advice: ['As in your first reign', 'Better', 'Very well'], begin: 'Begin', noStore: 'This browser will not keep your reign. Keep a copy of it.', where: (place: string, day: string, name: string) => `${place}, ${day}. ${name}.`,
   elsewhere: 'This reign goes on in another window.', bring: 'Bring it back here',
-  rehearsal: 'The world cannot speak in this build yet. This first night is a rehearsal.',
+  rehearsal: 'This first night is a rehearsal.',
 };
 export const BROKEN = {
   rules: 'Something broke in the game. It was not the story.', back: 'Take back the last thing', midwinter: 'Go back to midwinter', picture: 'The picture could not be drawn. The words are all here.',
