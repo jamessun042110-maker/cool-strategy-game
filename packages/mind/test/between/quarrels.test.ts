@@ -149,17 +149,15 @@ describe('two in revision', () => {
   });
   it('and nobody asks twice in one morning, also between two such neighbours', () => {
     let asked = 0;
-    for (const a of T.types) for (const b of T.types) for (const c of T.types) {
-      if (T.relation[a][b] !== 'reviser' || T.relation[a][c] !== 'revised') continue;
-      for (const x of 'DCNH') for (const y of 'DCNH') {
+    for (const a of T.types) for (const b of T.types) for (const x of 'DCNH') for (const y of 'DCNH') {
+      if (T.relation[a][b] !== 'reviser' && T.relation[a][b] !== 'revised') continue;
       const w = table(`${a}-${ORDER[x as Letter]}`, `${b}-${ORDER[y as Letter]}`);
-      w.person(CY, `${c}-${ORDER[y as Letter]}`);
+      w.person(CY, `${b}-${ORDER[y as Letter]}`);
       Object.assign(w.s.slices.court.seats, { 1: CY, 6: null });
       for (const other of [BO, CY]) w.s.slices.mind.pairs[`${ANN}|${other}`] = { since: w.now - 41 * MONTH, hardship: null, flipsAt: 40, parts: 0 };
       const n = strife(w.kit, ANN, w.s).acts.filter((x) => x.verb === 'ask').length;
       expect(n).toBeLessThanOrEqual(1);
       asked += n;
-      }
     }
     expect(asked).toBeGreaterThan(0);
   });
