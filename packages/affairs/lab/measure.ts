@@ -81,7 +81,7 @@ export function table(lives: readonly Lived[], unshaped?: readonly Lived[]): Row
   const lone = all.flatMap(({ l, knots: ks }) => l.stops.flatMap((m, i) => (ks.some((k) => day(m) >= k.from && day(m) <= k.to) ? [] : [l.many?.[i] ?? 1]))), outside = lone.length;
   const rows = [
     row('demands a year', demands.length / years, '', () => true, () => false),
-    row('demands in days 1 to 60', lives.reduce((s, l) => s + l.demands.filter((f) => day(f.opens) < 60).length, 0) / n, '', (v) => v >= 5 && v <= 9, (v) => v < 3),
+    row('demands in days 1 to 60', lives.reduce((s, l) => s + l.demands.filter((f) => day(f.opens) >= 1 && day(f.opens) <= 60).length, 0) / n, '', (v) => v >= 5 && v <= 9, (v) => v < 3),
     row('knots a year', every.length / years, '', (v) => v >= 2 && v <= 3, (v) => v < 1.5 || v > 4),
     row('knots with four to seven demands', share(every.filter((k) => k.demands.length <= 7).length, every.length), '%', (v) => v >= 80, (v) => v < 60),
     row('knots touching place, person and word', share(every.filter((k) => new Set(k.demands.map((f) => f.hurts)).size === 3).length, every.length), '%', (v) => v >= 50, (v) => v < 30),

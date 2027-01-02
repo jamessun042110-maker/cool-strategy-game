@@ -66,7 +66,7 @@ function keeps(lamp: PersonId, a: NonNullable<Affair['next']>, at: number, c: C)
 const day = (a: Affair, n: number, c: C): number => c.dice.int(3, 75, 'deal', a.id, String(n)) * DAY + c.dice.int(7, 17, 'deal-hour', a.id) * 60;
 function fair(near: readonly Affair[]): boolean {
   const by = (d: number) => near.filter((a) => a.notBefore < d * DAY).length;
-  if (by(11) < 1 || by(26) < 2 || by(61) < 4 || by(61) > 6) return false;
+  if (by(26) < 1 || by(61) < 3 || by(61) > 4) return false;
   const past = near.map((a) => ({ opens: a.notBefore, closes: a.notBefore + 3 * DAY, hurts: 'place' as const }));
   for (let d = 45; d <= 80; d++) if (isKnot(past, d)) return true;
   return false;

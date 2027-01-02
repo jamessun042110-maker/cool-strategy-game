@@ -74,7 +74,9 @@ function stir(me: PersonId, f: Fact, c: C, o: Out): void {
   if (!DEEDS.includes(f.kind) || !c.s.slices.mind.cards[me] || f.by === me || (f.kind === 'came' && !isHostile(f.act))) return;
   const sore = hurt(me, f, c), near = (f.act !== null && touches(f.act, c) !== null) || theirs(f.where, c) || f.who.some((x) => theirs(x, c));
   if (!sore && !near) return;
-  if (!c.dice.chance(c.tune(sore ? 'affairs.soon' : 'affairs.stirred') * 10, 'soon', me, rollOf(f)) || (sore && hurry(me, f, c, o))) return;
+  // Nobody knows the new ruler yet. In the first two months most of them wait and see.
+  const early = c.s.slices.time.now < 60 * DAY ? c.tune('affairs.early') : 100;
+  if (!c.dice.chance(Math.floor(c.tune(sore ? 'affairs.soon' : 'affairs.stirred') * early / 10), 'soon', me, rollOf(f)) || (sore && hurry(me, f, c, o))) return;
   const power = f.by && powerOf(f.by, { s: c.s, ask: c.ask }), parties = new Set<Ref>([f.by, f.where && base(f.where), f.act?.about, power, ...f.who].filter((x): x is Ref => !!x && x !== me));
   birth(me, c, o, { since: f.id, soon: true, parties, ...(sore ? {} : { heard: true as const }) });
 }
@@ -133,7 +135,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'demand.close': closeDemand(id, c, o); break;
     case 'demand.charge': charge(id, c, o); break;
     case 'door.sign': doorSign(x['news'] as FactId, x['n'] as number, c, o); break;
-    case 'door.tell': if (c.mine.held.some((h) => h.news === x['news'] && h.since === x['since'])) tell(x['news'] as FactId, c, o); break;
+    case 'door.tell': if (c.mine.held.some((h) => h.news === x['news'] && h.since === x['since'])) tell(x['news'] as FactId, c, o, true); break;
     case 'door.pass': pass(c, o); break;
     case 'door.both': alone(id, c, o); break;
     case 'door.close': closeMeeting(c, o, x['since'] as number | undefined); break;

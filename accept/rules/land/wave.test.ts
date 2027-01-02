@@ -100,7 +100,7 @@ describe('one loss, followed through', () => {
     home.until(3);
     expect(home.left()).toEqual({});
     const s = loses().until(3).s;
-    for (const p of [PELL, SIVRA]) hear(s, p, Object.values(s.facts).find((f) => f?.kind === 'field.lost')!);
+    for (const p of [PELL, SIVRA] as const) hear(s, p, Object.values(s.facts).find((f) => f?.kind === 'field.lost')!);
     expect(land().api.margins(KILNS, s)).toEqual({ holder: -1, voice: -1 });
     expect(home.until(5).left()).toEqual({ [KILNS]: 4 });
     expect(home.s.slices.land.places[KILNS]!.answersTo).toBe(HERS);

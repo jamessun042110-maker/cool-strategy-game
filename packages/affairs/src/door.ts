@@ -120,10 +120,10 @@ export const comeForward = (c: C): void => stand(kept(c), c);
 function letIn(f: Fact, by: PersonId | null, because: Held['because'] | undefined, c: C, o: Out): void {
   const all = atHome(c) ? kept(c).filter((d) => d.id !== f.id) : [];
   stand([...all, ...c.mine.demands.filter((x) => x.id === f.id)], c);
-  // Once they have to come in anyway, they also say what they did not want to come for.
-  const old = atHome(c) && by === keeper(c) ? c.mine.held.filter((x) => x.by === by && c.s.slices.time.now - x.since >= c.tune('door.held-least') * DAY) : [];
+  // Once they have to come in anyway, they also say what they did not want to come for. What the leader hears now is not said twice.
+  const old = atHome(c) && by === keeper(c) ? c.mine.held.filter((x) => x.by === by && (x.news === f.id || c.s.slices.time.now - x.since >= c.tune('door.held-least') * DAY)) : [];
   const late = old.map((x) => tells(x, c, o));
-  wake([...old.map((x) => x.news), ...all.map((d) => d.id), f.id], by, because, c, o, late);
+  wake([...old.map((x) => x.news).filter((id) => id !== f.id), ...all.map((d) => d.id), f.id], by, because, c, o, late);
 }
 
 /** Now, or not now. */
@@ -199,9 +199,12 @@ function tells(x: Held, c: C, o: Out): number {
   if (d) stand([d], c);
   return fact(o, c, 'told-late', { where: whereIs(leader, c.s), by: x.by, who: [leader], data: { news, heldFor: now - x.since }, because: x.because, cause: [news, ...x.signs], seenBy: [leader, x.by] });
 }
-export function tell(news: FactId, c: C, o: Out): void {
-  const x = c.mine.held.find((h) => h.news === news);
-  if (x && alive(boss(c), c.s)) wake([news], x.by, x.because, c, o, [tells(x, c, o)]);
+export function tell(news: FactId, c: C, o: Out, inPerson = false): void {
+  const x = c.mine.held.find((h) => h.news === news), f = c.s.facts[news];
+  if (!x || !alive(boss(c), c.s)) return;
+  // Whoever has to go in with it on that day takes along whoever waits for company.
+  if (inPerson && f && atHome(c) && !c.mine.meeting && x.by === keeper(c)) letIn(f, x.by, x.because, c, o);
+  else wake([news], x.by, x.because, c, o, [tells(x, c, o)]);
 }
 /** Asked face to face and alone, whoever keeps the door says everything they hold. */
 export function askedAlone(f: Fact, c: C, o: Out): void {

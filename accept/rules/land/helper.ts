@@ -39,7 +39,8 @@ interface Waiting { at: Minute; seq: Int; due?: Due; news?: { who: PersonId; id:
 export class Days {
   readonly s: State; readonly from: Minute; readonly land = land(); readonly made: Fact[] = [];
   private queue: Waiting[] = []; private seq = 0;
-  constructor(s: State) { this.s = s; this.from = s.slices.time.now; }
+  /** `calendar`: what Land has put there already, if it has dealt this country itself. */
+  constructor(s: State, calendar: readonly Due[] = []) { this.s = s; this.from = s.slices.time.now; for (const due of calendar) this.queue.push({ at: due.at, seq: this.seq++, due }); }
   get day(): number { return (this.s.slices.time.now - this.from) / DAY; }
   private ctx(): Ctx<'land'> {
     const { s, land: { kit } } = this;
