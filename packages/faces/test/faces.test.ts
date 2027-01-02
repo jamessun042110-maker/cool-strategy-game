@@ -109,9 +109,11 @@ describe('faces', () => {
     const patches = (age: number): number => Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:salt', age })).cut?.patches?.length ?? 0).reduce((a, b) => a + b, 0);
     expect(patches(65)).toBeGreaterThan(3 * patches(24));
   });
+  /** What somebody looks like from across a hall: the hands where they are seen, and the line of the shoulders where they are not. */
+  const outline = (b: Bearing, seed: number): string => { const { lead, other, sits } = posture(b, { venue: 'hall', look: null }, seed).hands; return JSON.stringify([lead, other, sits ?? null]); };
   it('has several ways to hold the hands for every habit', () => {
     for (const habit of ['square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'] as const) {
-      const ways = new Set(Array.from({ length: 14 }, (_, i) => JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.other)));
+      const ways = new Set(Array.from({ length: 14 }, (_, i) => outline({ ...rest, habit }, i)));
       expect(ways.size, habit).toBeGreaterThanOrEqual(3);
     }
   });
@@ -124,7 +126,7 @@ describe('faces', () => {
   });
 
   it('seats people with different heads so that never more than two hold their hands alike', () => {
-    const ways = Array.from({ length: 14 }, (_, i) => JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.other));
+    const ways = Array.from({ length: 14 }, (_, i) => outline(rest, i));
     for (const w of ways) expect(ways.filter((x) => x === w).length).toBeLessThanOrEqual(2);
     expect(new Set(ways).size).toBeGreaterThanOrEqual(8);
   });
@@ -144,10 +146,10 @@ describe('faces', () => {
     }
   });
   it('lays hands on the table, and never a coat', () => {
-    // The first holds the hands before them, the third keeps them under the table.
-    const low = (seed: number): number => portrait(face(seed), { ...seat, over: 22 }).stitches.filter((t) => Math.max(t.y1, t.y2) > seat.h + 4).length;
-    expect(low(0)).toBeGreaterThan(40);
-    expect(low(2)).toBe(0);
+    // Whoever has nothing in the hands keeps them in the lap.
+    const low = (habit: NonNullable<Bearing['habit']>): number => portrait(face(0, { bearing: { ...rest, habit } }), { ...seat, over: 22 }).stitches.filter((t) => Math.max(t.y1, t.y2) > seat.h + 4).length;
+    expect(low('cup-in-hands')).toBeGreaterThan(40);
+    expect(low('square')).toBe(0);
   });
   it('ends in loose threads where nobody has a table, and lets the hands hang there', () => {
     const [plain, loose] = [false, true].map((l) => portrait(face(0), { ...seat, loose: l }).stitches);
@@ -161,10 +163,15 @@ describe('faces', () => {
     expect(posture({ ...rest, pose: 'looking-at', at: 'p:x' }, seat, 4).yaw).not.toBe(0);
   });
   it('shows whom somebody serves, at the neck as well as at the wrists', () => {
-    const gold = (wears: Face['wears'], from: number, to: number): number => portrait(face(1, { wears }), seat).stitches.filter((t) => [shade(palette.saffron, 12), shade(palette.saffron, -12), shade(palette.saffron, 15)].includes(t.thread) && t.y1 > from && t.y1 <= to).length;
+    const gold = (wears: Face['wears'], from: number, to: number): number => portrait(face(1, { wears, bearing: { ...rest, habit: 'cup-in-hands' } }), seat).stitches.filter((t) => [shade(palette.saffron, 12), shade(palette.saffron, -12), shade(palette.saffron, 15)].includes(t.thread) && t.y1 > from && t.y1 <= to).length;
     expect(gold([], 0, 248)).toBe(0);
     expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
     expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
+  });
+  it('gives a clerk a sheet and a brush, and a falcon to whoever has one', () => {
+    const of = (what: string): string => JSON.stringify(portrait(face(9, { people: 'n:jin', wears: what ? [{ what, from: null }] : [] }), { ...seat, over: 22 }).felt.map((p) => p.colour));
+    expect(of('falcon')).not.toBe(of(''));
+    for (const habit of ['square', 'upright', 'cup-in-hands'] as const) expect(portrait(face(9, { people: 'n:jin', wears: [{ what: 'office', from: null }], bearing: { ...rest, habit } }), { ...seat, over: 22 }).stitches.some((t) => t.thread === palette.ink)).toBe(true);
   });
   const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur', 'n:forest', 'n:ongut', 'n:khitan', 'n:kyrgyz'] as const;
   it('dresses every people of the first map, and closes the coats of the steppe on the right', () => {
@@ -180,6 +187,18 @@ describe('faces', () => {
     const fold = Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:mongol' })).design.eye.lid).filter(Boolean).length;
     expect(fold).toBeGreaterThan(60);
     expect(fold).toBeLessThan(140);
+  });
+  it('deals no people more sly, more hard or more merry faces than another', () => {
+    const all = STEPPE.flatMap((people) => Array.from({ length: 200 }, (_, i) => {
+      const w = someone(face(i * 37 + 5, { people, age: 18 + ((i * 13) % 55), they: i % 2 ? 'she' : 'he' })), { eye, brow, mouth, fold, levels } = w.design, jaw = Math.max(...levels.filter(([y]) => y > 60 && y < 90).map((l) => l[1]));
+      // What strangers named when they called somebody sly: small eyes, a brow drawn up, one corner of the mouth. And hard: a low thick straight brow, a broad jaw, the corners down.
+      return { people, sly: 8 * (w.squints ?? 0) - 0.5 * (eye.up + eye.down - Math.max(...eye.low)) + eye.tilt + 0.5 * brow.arch + 1.2 * Math.abs(w.uneven!.mouth), hard: 0.5 * brow.thick + 0.4 * (brow.ridge + brow.y) - 0.5 * brow.arch + 0.12 * jaw - 0.6 * mouth.corner + 0.1 * fold, merry: mouth.corner };
+    }));
+    for (const what of ['sly', 'hard', 'merry'] as const) {
+      const from = all.map((f) => f[what]).sort((a, b) => b - a)[Math.floor(all.length / 5)]!;
+      // A fifth of everybody, give or take a few, whoever they belong to.
+      for (const people of STEPPE) { const n = all.filter((f) => f.people === people && f[what] > from).length; expect([people, what, n > 30 && n < 52]).toEqual([people, what, true]); }
+    }
   });
   it('keeps cut, coat and beard of somebody on the steppe for life', () => {
     for (let seed = 0; seed < 40; seed++) for (const they of ['he', 'she'] as const) {

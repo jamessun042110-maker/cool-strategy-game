@@ -5,11 +5,11 @@
 import type { Act, Fact, Goal, Int, PersonId, Ref, Sentence } from '@holds/contracts';
 import { bandsOf, cardOf, isFact, isKin, isPerson, isPlace, leaderOf, type S, serves as belongs, some, thinksWell, whereIs, within, YEAR } from '../who.ts';
 
-type State = 'has' | 'at' | 'lives' | 'knows' | 'wed' | 'pays' | 'shamed' | 'asked' | 'breaks';
+type State = 'has' | 'at' | 'lives' | 'knows' | 'wed' | 'pays' | 'shamed' | 'asked' | 'breaks' | 'follows';
 const STATE: Record<Goal['that'], [State, 1 | -1]> = {
   gets: ['has', 1], holds: ['has', 1], loses: ['has', -1], returns: ['at', 1], comes: ['at', 1], stays: ['at', 1], 'is-away': ['at', -1], moves: ['at', -1],
   dies: ['lives', -1], learns: ['knows', 1], marries: ['wed', 1], pays: ['pays', 1], 'is-shamed': ['shamed', 1], 'is-asked': ['asked', 1], breaks: ['breaks', 1],
-  crosses: ['at', 1],
+  crosses: ['at', 1], follows: ['follows', 1], wavers: ['breaks', 1],
 };
 const goal = (that: Goal['that'], who: Ref, what: Ref | null = null): Goal => ({ that, who, what });
 export const flip = ({ not, ...g }: Goal): Goal => (not ? g : { ...g, not: true });
@@ -100,9 +100,11 @@ export function refused(act: Act, s: S): Goal[] {
   if (!about || isFact(about)) return [];
   return act.to.map((to) => [cardOf(to, s).want, cardOf(to, s).settlesFor].find((g) => g.what === about) ?? goal('gets', to, about));
 }
+/** What an act gives, without what only comes back: whoever lends twenty has gained nothing when they have them again. */
+export const gains = (act: Act): Goal[] => act.give.filter((g) => g.who === act.by || !act.want.some((w) => w.that === 'gets' && g.that === 'gets' && w.who === act.by && w.what === g.what && w.n === g.n));
 /** What an act brings nearer in the moment it is said or done, for whoever has to do with it. */
 export function effects(act: Act, s: S): Goal[] {
-  const out: Goal[] = [...act.give], { by, about } = act;
+  const out: Goal[] = gains(act), { by, about } = act;
   if (act.verb !== 'refuse' && act.verb !== 'ask') out.push(...act.want);
   for (const to of act.to) {
     // Whoever is asked to give way before his own people is shamed by it, and alone he is not.

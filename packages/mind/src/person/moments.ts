@@ -1,15 +1,15 @@
 /**
- * The moments a life turns on: somebody of theirs dies, what they want goes to another, or they get it. Then nobody does nothing. What they do within
+ * The moments a life turns on: somebody of theirs dies, what they want goes to another, or they get it, or a great gift comes. Then nobody does nothing. What they do within
  * three days shows more of them than a year of ordinary days, so there is an act for each function, and one that everybody can do.
  */
-import type { Act, Fact, FactId, Fn, Goal, Kit, PersonId, PowerId } from '@holds/contracts';
+import type { Act, Fact, FactId, Fn, Goal, Int, Kit, PersonId, PowerId } from '@holds/contracts';
 import { fnAt, type Psyche } from '../shs/rules.ts';
 import { bandsOf, cardOf, DAY, homeOf, isKin, isPlace, isPrivate, leaderOf, placeIn, type S, whereIs, YEAR } from '../who.ts';
 import { denies, effects, nearer, outcome } from './goals.ts';
 import { desk, samePlace, sentence } from './own.ts';
-import { toldFirst } from './read.ts';
+import { isGift, toldFirst } from './read.ts';
 
-export interface Moment { is: 'death' | 'lost' | 'granted'; fact: Fact }
+export interface Moment { is: 'death' | 'lost' | 'granted' | 'given'; fact: Fact }
 const RULES = new Set<Fact['kind']>(['shared', 'post.given', 'person.married', 'vow.kept', 'place.joined', 'said']);
 /** Whether this piece of news is such a moment for them. */
 export function turns(who: PersonId, f: Fact, s: S): Moment | null {
@@ -17,17 +17,21 @@ export function turns(who: PersonId, f: Fact, s: S): Moment | null {
   if (f.kind === 'person.died') return f.who.some((x) => x !== who && (isKin(who, x, s) || card.caresFor.includes(x))) ? { is: 'death', fact: f } : null;
   if (!f.by || f.by === who || !RULES.has(f.kind) || Object.values(s.slices.rivals.powers).some((w) => w.head === who)) return null;
   if (denies(f, card.want, s)) return toldFirst(who, f, s) ? null : { is: 'lost', fact: f };
-  return f.kind !== 'said' && nearer(card.want, outcome(f, s)) ? { is: 'granted', fact: f } : null;
+  if (f.kind !== 'said' && nearer(card.want, outcome(f, s))) return { is: 'granted', fact: f };
+  return f.kind === 'shared' && f.act?.to.includes(who) && isGift(who, f, s) ? { is: 'given', fact: f } : null;
 }
-/** The last such moment of these three days, unless they have done something about it already. */
+/** The heaviest such moment of these three days that they have done nothing about yet. */
 export function moment(who: PersonId, s: S): Moment | null {
   const heard = s.slices.court.heard[who] ?? [], now = s.slices.time.now;
+  let found: Moment | null = null;
   for (let i = heard.length - 1; i >= 0 && now - heard[i]!.at <= 3 * DAY; i--) {
     const f = s.facts[heard[i]!.fact], m = f && turns(who, f, s);
-    if (m) return did(who, f.id, s) ? null : m;
+    if (m && (!found || WEIGHT[m.is] > WEIGHT[found.is]) && !did(who, m.fact.id, s)) found = m;
   }
-  return null;
+  return found;
 }
+/** A present does not make anybody forget a death. Of two that weigh the same the last counts. */
+const WEIGHT: Record<Moment['is'], Int> = { death: 3, lost: 2, granted: 1, given: 0 };
 /** Told alone and why that they will not get it, they name on the spot what they would settle for. If that is nothing of their own, their hunger names it. */
 export function instead(who: PersonId, c: Psyche, f: Fact, s: S): Act | null {
   const { settlesFor, want } = cardOf(who, s), act = f.act, gets = (what: Goal['what'], n?: number): Goal => ({ that: 'gets', who, what, ...(n ? { n } : {}) });
@@ -73,6 +77,16 @@ export function after(k: Kit, who: PersonId, c: Psyche, m: Moment, s: S): { does
     T: () => to('ask', { about: what ?? f.id, want: [card.want] }),
     P: () => to('ask', { about: f.id, want: [card.settlesFor] }),
     L: () => to('ask', { about: f.id }),
+  } : m.is === 'given' ? {
+    // A day of their own for the giver, a meal, a word to everybody, their company, something you did not know, a thing that lasts, or what came of it.
+    F: () => deed('guard', d.close ? at : home, band ? { bands: [band.id] } : {}),
+    S: () => put({ verb: 'see', to: [...new Set([turn, ...left])].filter((x) => samePlace(x, at, s)).slice(0, 4), venue: 'table', about: 's:grain' }),
+    E: aloud,
+    R: () => visit(turn),
+    I: () => deed('find-out', at),
+    T: () => to('tell', { about: f.id }),
+    P: () => deed('build', home),
+    L: () => deed('count', home),
   } : {
     F: () => deed('guard', thing, band ? { bands: [band.id] } : {}),
     S: () => put({ verb: 'see', to: [...new Set([...left, ...others])].filter((x) => samePlace(x, at, s)).slice(0, 6).concat(others.length > 0 ? [] : [turn]), venue: 'table', about: 's:grain' }),

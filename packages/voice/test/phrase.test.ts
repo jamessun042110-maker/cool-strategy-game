@@ -17,6 +17,13 @@ describe('the parts of a sentence', () => {
     expect([say('to', 'p:dorrem'), say('to', 'p:you'), say('about', 'f:drowned'), say('at', 'l:eel-weir'), say('at', 'l:eel-weir/cellar'), say('at', 'l:eel-weir/far-bank')])
       .toEqual(['Gorvin', 'me', 'how the old warden drowned', 'in Eelford', 'in the cellar', 'on the other side of the river']);
   });
+  it('has a word for whatever an id can stand for, and for every order with and without something to do it to', () => {
+    expect([say('about', 'q:widows@blue-lake'), say('about', 'c:bows@blue-lake'), say('at', 'l:blue-lake/smiths'), say('at', 'l:blue-lake/with-widows')])
+      .toEqual(["the widows' quarter", 'the bow makers', 'with the smiths', "in the widows' quarter"]);
+    for (const ref of ['q:unheard@of', 'c:unheard@of', 'i:loan@blue-lake', 'k:scale-armour'] as Ref[]) expect(say('about', ref)).not.toBe('');
+    const has = new Set(content.lines.map((l) => l.key));
+    for (const aim of ['make', 'teach', 'grant', 'train', 'divide', 'free', 'shoot', 'draw', 'wait', 'each-keeps', 'one-heap']) expect([aim, has.has(`phrase.bare.${aim}`), has.has(`phrase.not.${aim}`)]).toEqual([aim, true, true]);
+  });
   it('says days as people do, and never an hour', () => {
     const on = (day: number, hour: number) => (day - 1) * 1440 + hour * 60;
     expect([say('until', on(2, 6)), say('until', on(2, 18)), say('by', on(4, 18)), say('day', on(2, 18)), say('until', on(3, 2) - 1)])

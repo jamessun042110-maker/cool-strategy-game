@@ -108,7 +108,7 @@ function kind(ref: Ref | null): string {
   if (head === 't') return rest;
   if (ref === 'w:nobody') return 'people';
   if (head === 'l' && rest.includes('/')) return rest.endsWith('/gate') ? 'gate' : 'spot';
-  return { p: 'person', l: 'place', r: 'road', w: 'power', n: 'people', b: 'band', f: 'fact', v: 'vow', a: 'affair', j: 'post', x: 'part', s: 'stock' }[head] ?? 'none';
+  return { p: 'person', l: 'place', r: 'road', w: 'power', n: 'people', b: 'band', f: 'fact', v: 'vow', a: 'affair', j: 'post', x: 'part', s: 'stock', q: 'quarter', c: 'craft', i: 'quarrel', k: 'skill' }[head] ?? 'none';
 }
 
 export function words(lines: Lines): Words {
@@ -134,7 +134,7 @@ export function words(lines: Lines): Words {
 
   const plain = (ref: Ref, e: Eyes): string => {
     const [head, rest] = [ref.slice(0, 1), ref.slice(2)];
-    const own = head === 'l' ? `phrase.spot-name.${rest.slice(rest.indexOf('/') + 1)}` : head === 'j' ? `phrase.post.${rest.split('@')[0]}` : `phrase.name.${ref}`;
+    const own = head === 'l' ? `phrase.spot-name.${rest.slice(rest.indexOf('/') + 1)}` : head === 'j' ? `phrase.post.${rest.split('@')[0]}` : `phrase.name.${/^[qc]:/.test(ref) ? ref.split('@')[0] : ref}`;
     return e.name(ref) ?? (say(own) || say(`phrase.name.${head}`));
   };
   const name: Words['name'] = (ref, e) => (ref === e.i ? 'me' : ref === e.you ? 'you' : plain(ref, e));
