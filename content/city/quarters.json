@@ -1,0 +1,98 @@
+{
+ "about": "The circles of the first camp, 400 tents. herd: animals of their own for each tent. lent: animals they herd for somebody else, who may ask for them back. fedBy: who gives them food by custom, in this order, while they have enough themselves: for goods, for work, for guarding. least: a tent with fewer animals than this (counted in sheep) cannot go on alone. share: of 100 tents of the camp, how many the camp needs in this circle. If there are fewer, sons of the old families go there. due: of 100 animals, how many go to the khan's own herd in a year, by custom. first: who gets the good winter grass by old custom, the lowest number first.",
+ "house": {
+  "tents": 15,
+  "herd": {
+   "sheep": 330,
+   "cattle": 30,
+   "horses": 90
+  },
+  "fedBy": [],
+  "first": 0,
+  "least": 100
+ },
+ "circle": {
+  "tents": 190,
+  "herd": {
+   "sheep": 122,
+   "cattle": 11,
+   "horses": 19
+  },
+  "fedBy": [
+   "house"
+  ],
+  "first": 1,
+  "least": 100,
+  "due": 1
+ },
+ "smiths": {
+  "tents": 45,
+  "herd": {
+   "sheep": 30,
+   "cattle": 3,
+   "horses": 4
+  },
+  "fedBy": [
+   "circle",
+   "house"
+  ],
+  "first": 3,
+  "least": 15,
+  "share": 11
+ },
+ "widows": {
+  "tents": 60,
+  "herd": {
+   "sheep": 40,
+   "cattle": 3,
+   "horses": 3
+  },
+  "fedBy": [
+   "house",
+   "circle"
+  ],
+  "first": 4,
+  "least": 40,
+  "lent": {
+   "by": "house",
+   "sheep": 24,
+   "cattle": 1
+  },
+  "share": 13
+ },
+ "guard": {
+  "tents": 50,
+  "herd": {
+   "sheep": 20,
+   "cattle": 2,
+   "horses": 12
+  },
+  "fedBy": [
+   "house",
+   "circle"
+  ],
+  "first": 2,
+  "least": 15,
+  "share": 12
+ },
+ "newcomers": {
+  "tents": 40,
+  "herd": {
+   "sheep": 35,
+   "cattle": 2,
+   "horses": 4
+  },
+  "fedBy": [
+   "circle",
+   "house"
+  ],
+  "first": 5,
+  "least": 40,
+  "lent": {
+   "by": "circle",
+   "sheep": 24,
+   "cattle": 1
+  },
+  "due": 1
+ }
+}
