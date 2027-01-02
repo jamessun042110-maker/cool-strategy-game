@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Fact, FactId, PersonId, Said } from '@holds/contracts';
 import { back, type Asks } from '../src/back.ts';
+import { behind } from '../src/behind.ts';
 import type { Sewn } from '../src/look.ts';
 import { act, AWAY, bench, YOU, type Bench } from './bench.ts';
 
@@ -62,6 +63,30 @@ describe('the back of a picture', () => {
     const wed = b.fact('person.married', null, { who: [KIT, MARSH] }), { p } = story(b);
     known(b, asked, gift, wed);
     expect(facts(b, { ...p, shows: 'marriage', behind: [wed.id, asked.id, gift.id] })).toEqual([gift.id]);
+  });
+  it('nor of any other picture, whatever they answered to it', () => {
+    const b = bench(), { p } = story(b), said = b.fact('answered', { does: 'as-you-would', asksFor: null } as never, { by: KIT, who: [MARSH], act: act('offer', MARSH, [KIT], { give: [{ that: 'marries', who: MARSH, what: KIT }] }), because: [{ kind: 'want', weight: 1, fact: null, fn: null, line: 'because.want' }] as never });
+    known(b, said);
+    expect(facts(b, { ...p, behind: [p.behind[0]!, said.id] })).toEqual([]);
+  });
+  it('does not blame the way the leader said it if somebody else had asked', () => {
+    const b = bench(), { p, burned } = story(b), answer = (by: PersonId) => { const f = b.fact('answered', { does: 'as-you-would', asksFor: null } as never, { by: KIT, who: [by], act: act('ask', by, [KIT]), because: [{ kind: 'manner', weight: 1, fact: null, fn: null, line: 'because.manner' }] as never }); known(b, f); return back({ ...p, behind: [burned.id, f.id] }, b.s, asks(b), false).map((l) => l.key); };
+    expect(answer(YOU)).toEqual(['because.manner']);
+    expect(answer(MARSH)).toEqual(['back.deed']);
+  });
+  it('still shows what led to a deed that the leader was told wrongly', () => {
+    const b = bench(), { p, burned } = story(b), siege = b.fact('siege.set', null, { by: KIT });
+    known(b, siege);
+    b.hears(YOU, burned, { as: { households: 9 }, how: 'told', from: STEWARD });
+    expect(facts(b, { ...p, behind: [burned.id, siege.id] })).toEqual([siege.id]);
+  });
+  it('knows that somebody fell ill before they died, and that whoever lost the day had set out to take the place', () => {
+    const b = bench(), ill = b.fact('body.ill' as never, null as never, { who: [KIT] }), died = b.fact('person.died', { of: 'illness', old: false } as never, { who: [KIT], cause: [ill.id] }), named = b.fact('ruler.named', { of: 'w:grey-stairs', after: KIT } as never, { who: [MARSH], cause: [died.id] });
+    expect(behind(named, b.s)).toEqual([named.id, died.id, ill.id]);
+    const went = (aim: string) => b.fact('set-out', null as never, { by: KIT, act: act('go', KIT, [], { say: { aim } as never }) }), came = (from: Fact) => b.fact('came', null as never, { by: KIT, cause: [from.id] }), lost = (from: Fact) => b.fact('field.lost', null as never, { by: KIT, cause: [from.id] });
+    const war = went('take'), visit = went('see'), one = lost(came(war)), two = lost(came(visit));
+    expect(behind(one, b.s)).toEqual([one.id, war.id]);
+    expect(behind(two, b.s)).toEqual([two.id]);
   });
   it('says what was done if there are no words for the reason, and nothing if there are none for that either', () => {
     const b = bench(), { all, p, letter } = story(b);

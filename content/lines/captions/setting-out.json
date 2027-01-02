@@ -11,7 +11,7 @@
   {"key":"caption.setting-out.fond","text":"THE FIRST NAME ON THE LIST WAS {a}'S OWN.","when":{"did":"war.called"},"slots":["a"]},
   {"key":"caption.setting-out.sour","text":"THE ONES WHO STAYED WERE NOT TOLD HOW LONG.","when":{},"slots":[]},
   {"key":"caption.setting-out.sour","text":"{a} PUT THE ONLY SMITH ON THE LIST.","when":{},"slots":["a"]},
-  {"key":"caption.setting-out.sour","text":"{b} WAS NOT ASKED HOW MANY COULD BE SPARED.","when":{"did":"war.called"},"slots":["b"]},
+  {"key":"caption.setting-out.sour.afar","text":"{b} WAS NOT ASKED HOW MANY COULD BE SPARED.","when":{"did":"war.called"},"slots":["b"]},
   {"key":"caption.setting-out.sour.again","text":"FEWER CAME OUT TO LOOK AT {a} THAN BEFORE.","when":{},"slots":["a"]},
   {"key":"caption.setting-out.flat","text":"HALF OF THEM WENT BACK FOR SOMETHING.","when":{},"slots":[]},
   {"key":"caption.setting-out.flat","text":"THE GEESE FOLLOWED AS FAR AS THE FORD.","when":{},"slots":[]},

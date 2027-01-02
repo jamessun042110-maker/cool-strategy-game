@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { FactId, Kernel, Kit, Picture, State } from '@holds/contracts';
+import type { Fact, FactId, Kernel, Kit, PersonId, Picture, State } from '@holds/contracts';
 import { copy } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { shown } from '../src/deeds.ts';
 import { MIDWINTER, yearOf } from '../src/look.ts';
-import { AWAY, bench, content, DAY, tune } from './bench.ts';
+import { AWAY, bench, content, DAY, tune, type Bench } from './bench.ts';
 import { Reign, withStubs, YOU } from './reign.ts';
 
 const YEAR = 360 * DAY;
@@ -70,6 +70,73 @@ describe('the hem of a played reign', () => {
   it('is sewn by midwinter of the leader\'s first year too', () => {
     expect(midwinters[0]!.s.slices.time.now).toBeGreaterThanOrEqual(MIDWINTER);
     expect(midwinters[0]!.s.slices.time.now).toBeLessThan(MIDWINTER + YEAR);
+  });
+});
+
+describe('a year on the hem', () => {
+  const begun = () => { const b = bench(), { system } = make({ content, tune } as unknown as Kit); return { b, system, due: (what: string): void => { system.due!({ at: b.s.slices.time.now, to: 'chronicle', what, data: null }, b.c); }, news: (f: Fact, many: number): void => { system.hear!(f, b.c); for (const p of [YOU, 'p:steward' as const, ...b.strangers(many)]) system.news!(p, b.hears(p, f), b.c); } }; };
+  const years = (b: Bench): number[] => b.mine.pictures.map((p) => yearOf(p.at));
+  it('does not stand empty because something of the year before was sewn late', () => {
+    const { b, due, news } = begun();
+    b.s.slices.time.now = MIDWINTER - 10 * DAY;
+    const wedding = b.fact('person.married', null, { who: [AWAY[0]!, AWAY[1]!] });
+    b.s.slices.time.now = MIDWINTER + 5 * DAY;
+    news(wedding, 12);
+    due('needle');
+    expect(years(b)).toEqual([yearOf(MIDWINTER - 1)]);
+    expect(b.mine.pictures[0]!.finished, 'midwinter has passed since the wedding, so its corner can be turned').toBe(true);
+    b.later(100);
+    news(b.fact('quarrel', null, { by: AWAY[2]!, who: [AWAY[3]!] }), 2);
+    b.s.slices.time.now = MIDWINTER + YEAR;
+    due('midwinter');
+    expect(b.mine.pictures.map((p) => p.shows)).toEqual(['marriage', 'quarrel']);
+    b.s.slices.time.now += YEAR;
+    due('midwinter');
+    expect(b.mine.pictures.at(-1)!.shows, 'and a year without anything has its own picture').toBe('nothing');
+  });
+  it('leaves a picture of this year unfinished until midwinter', () => {
+    const { b, due, news } = begun();
+    b.s.slices.time.now = MIDWINTER - 20 * DAY;
+    news(b.fact('person.married', null, { who: [AWAY[0]!, AWAY[1]!] }), 12);
+    due('needle');
+    expect(b.mine.pictures.map((p) => p.finished)).toEqual([false]);
+    b.s.slices.time.now = MIDWINTER;
+    due('midwinter');
+    expect(b.mine.pictures.map((p) => p.finished)).toEqual([true]);
+  });
+  it('shows something quiet rather than the same thing of the same person for the fourth time', () => {
+    const { b, due, news } = begun(), shows: string[] = [];
+    b.s.slices.time.now = MIDWINTER;
+    for (let i = 0; i < 6; i++) {
+      b.later(200);
+      news(b.fact('field.none', null, { by: AWAY[0]! }), 1);
+      b.later(160);
+      due('midwinter');
+      shows.push(b.mine.pictures.at(-1)!.shows);
+    }
+    expect(shows).toContain('nothing');
+    expect(shows.filter((x) => x === 'turning-back').length).toBeLessThanOrEqual(4);
+    expect(b.mine.pictures).toHaveLength(6);
+  });
+});
+
+describe('the same kind of deed', () => {
+  const begun = () => { const b = bench(), { system } = make({ content, tune } as unknown as Kit), all = b.strangers(12); b.s.slices.time.now = MIDWINTER; return (by: PersonId): number => {
+    const f = b.fact('field.won', { of: 'w:you', over: null, men: [400, 420], lost: 12 }, { by, who: [AWAY[4]!] });
+    system.hear!(f, b.c);
+    for (const p of [YOU, 'p:steward' as const, ...all]) system.news!(p, b.hears(p, f), b.c);
+    system.due!({ at: b.s.slices.time.now, to: 'chronicle', what: 'needle', data: null }, b.c);
+    b.later(50);
+    return b.mine.pictures.filter((p) => p.shows === 'line').length;
+  }; };
+  it('is sewn again within the year if people talk of it, for somebody else and for the same person', () => {
+    const win = begun();
+    expect([win(AWAY[0]!), win(AWAY[0]!)]).toEqual([1, 2]);
+    expect(win(AWAY[1]!)).toBe(3);
+  });
+  it('is left out the fourth time it is the same person within the year', () => {
+    const win = begun();
+    expect([0, 1, 2, 3].map(() => win(AWAY[0]!))).toEqual([1, 2, 3, 3]);
   });
 });
 

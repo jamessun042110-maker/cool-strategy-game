@@ -59,5 +59,9 @@ export function theyCome(c: C): Pick<View, 'scene'> | null {
   (end.did ??= []).push({ who, how: hurt ? 'unpicked' : stance && stance.owes.length > 0 ? 'mended' : 'stood', at: null });
   return { scene: { kind: 'end', stage: end.stage, who: [c.ask.court.face(who, leader, 'hall', c.s)], said: [], did: end.did, codes: {}, nearest: c.ask.mind.nearestCode(stance?.picture ? [stance.picture] : []) } };
 }
-/** `can`: while the reign is over the leader waits for the next one to come, and may leave last words, which come back as `named`. */
+/**
+ * `can`: while the reign is over the leader waits for the next one to come, and may leave last words, which come back as `named`.
+ * The visitors take a day or two. Only after the last of them do the thirty years begin, so whoever wants the back of the finished cloth waits on until
+ * `slices.chronicle.end.stage` is `the-back`.
+ */
 export const waits = (form: Form, next: Act['until']): Form[] => (typeof next === 'number' ? [{ ...form, verb: 'wait', untils: [next] }, { ...form, verb: 'name' }] : []);
