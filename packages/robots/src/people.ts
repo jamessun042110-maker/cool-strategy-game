@@ -31,7 +31,8 @@ export class Acquaintance {
     const id = `${line.fact ?? line.at} ${line.key}`;
     if (!line.who || this.read.has(id)) return;
     this.read.add(id);
-    const k = this.of(line.who), key = `${line.key}+${line.because?.key ?? ''}`, answer = /^answer\.([a-z-]+)/.exec(key)?.[1];
+    // Only the key of the line that is shown. Its reason may be known more exactly than the words on the screen say.
+    const k = this.of(line.who), { key } = line, answer = /^answer\.([a-z-]+)/.exec(key)?.[1];
     if (answer === 'as-you-would' || answer === 'usual' || answer === 'own-way') k.yes++;
     if (answer === 'refuses' || answer === 'stalls' || answer === 'leaves' || answer === 'says-yes-does-little') k.no++;
     if (answer) k.asks = answer === 'asks-for';
