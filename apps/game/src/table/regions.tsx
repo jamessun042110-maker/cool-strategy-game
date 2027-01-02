@@ -296,7 +296,7 @@ export function Foot({ only, title }: { only: boolean; title: boolean }) {
   // Before a reign is open there is nothing to look up.
   const entered = title ? [] : desk.entered, v0 = usePage((p) => p.view);
   const items = [
-    ['town', FOOT.town, !title && !!plain(v0).brief], ['places', FOOT.places, !title && entered.includes('map')], ['people', FOOT.people, entered.includes('people')], ['said', FOOT.said, entered.includes('said')], ['begun', FOOT.begun, entered.includes('begun')],
+    ['town', FOOT.town, !title && !!plain(v0).brief], ['book', FOOT.book, !title && !!v0?.book], ['places', FOOT.places, !title && entered.includes('map')], ['people', FOOT.people, entered.includes('people')], ['said', FOOT.said, entered.includes('said') && !v0?.book], ['begun', FOOT.begun, entered.includes('begun')],
     ['notebook', FOOT.notebook, entered.includes('notebook')], ['settings', FOOT.settings, true], ['keys', FOOT.keys, true], ['report', FOOT.report, true],
   ] as const;
   return (

@@ -56,7 +56,7 @@ export function rehearsal(): Player {
   const turn = (act: Act | null): Turn => ({ view: truly(n, n.view), ledger: ledgerOf({ ...n.view, meanwhile: [...n.lines, ...n.view.meanwhile] }), hash: `${n.step}-${n.view.now}-${acts.length}`, act, acts: acts.length });
   const redo = async (list: Act[]) => { n = opening(); acts = []; for (const a of list) { n = await go(n, a, () => Promise.resolve(false)); acts.push(a); } };
   return {
-    kind: 'rehearsal',
+    kind: 'rehearsal', book: () => Promise.resolve({ entries: [], more: false }),
     begin: () => { n = opening(); acts = []; return Promise.resolve(turn(null)); },
     open: async (save) => { await redo(save.acts); return turn(null); },
     act: async (a, day) => { n = await go(n, a, day); acts.push(a); return turn(a); },

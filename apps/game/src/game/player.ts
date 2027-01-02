@@ -1,5 +1,5 @@
 /** Whoever answers acts: the rules in their worker, the rehearsal of the first night, or one canned View that never moves. */
-import type { Act, Line, Save, Setup, View } from '@holds/contracts';
+import type { Act, BookAsk, BookPage, Line, Save, Setup, View } from '@holds/contracts';
 
 /**
  * What comes back when an act is done. `act` is that act as it is saved, with the day a run was stopped, `acts` how many the reign has now.
@@ -16,6 +16,8 @@ export interface Player {
   act(a: Act, day: EachDay): Promise<Turn>;
   /** The reign without its last act, for when the rules broke on it. Null: there is nothing to take back. */
   back(to: 'last' | 'midwinter'): Promise<Turn | null>;
+  /** A page of the book of the reign. */
+  book(ask: BookAsk): Promise<BookPage>;
   close(): void;
 }
 
@@ -25,17 +27,20 @@ export type Asked =
   | { do: 'open'; save: Save }
   | { do: 'act'; act: Act }
   | { do: 'day'; stop: boolean }
+  | { do: 'book'; ask: BookAsk }
   | { do: 'back'; to: 'last' | 'midwinter' };
 export type Told =
   | { is: 'turn'; turn: Turn }
   | { is: 'day'; view: View }
+  | { is: 'book'; page: BookPage }
   | { is: 'nothing' }
   | { is: 'broke'; why: string };
 
 export function rules(): Player {
   const worker = new Worker(new URL('../worker.ts', import.meta.url), { type: 'module', name: 'rules' });
   let answer: ((t: Told) => void) | null = null;
-  worker.onmessage = (e: MessageEvent<Told>) => answer?.(e.data);
+  const reading: ((p: BookPage) => void)[] = [];
+  worker.onmessage = (e: MessageEvent<Told>) => (e.data.is === 'book' ? reading.shift()?.(e.data.page) : answer?.(e.data));
   worker.onerror = (e) => answer?.({ is: 'broke', why: e.message || 'The worker could not be started.' });
   const send = (m: Asked) => worker.postMessage(m);
   /** One question at a time. The store never asks a second before the first is answered. */
@@ -45,7 +50,7 @@ export function rules(): Player {
       answer = null;
       if (t.is === 'turn') ok(t.turn);
       else if (t.is === 'nothing') ok(null);
-      else no(new Error(t.why));
+      else if (t.is === 'broke') no(new Error(t.why));
     };
     send(m);
   });
@@ -56,6 +61,7 @@ export function rules(): Player {
     open: (save) => must(ask({ do: 'open', save })),
     act: (act, day) => must(ask({ do: 'act', act }, day)),
     back: (to) => ask({ do: 'back', to }),
+    book: (which) => new Promise((ok) => { reading.push(ok); send({ do: 'book', ask: which }); }),
     close: () => worker.terminate(),
   };
 }
@@ -65,10 +71,12 @@ export function canned(v: View): Player {
   let acts = 0;
   const turn = (act: Act | null): Promise<Turn> => Promise.resolve({ view: v, ledger: ledgerOf(v), hash: String(v.now), act, acts });
   return {
-    kind: 'canned', begin: () => turn(null), open: () => turn(null), back: () => Promise.resolve(null), close: () => {},
+    kind: 'canned', book: (ask) => Promise.resolve(pageOf(v.book, ask)), begin: () => turn(null), open: () => turn(null), back: () => Promise.resolve(null), close: () => {},
     act: (a) => { acts += 1; console.info('act', JSON.stringify(a)); return turn(a); },
   };
 }
+/** Without a kernel: what the View holds of the book, narrowed as it is asked. */
+const pageOf = (b: BookPage | undefined, { before, about, sort, open }: BookAsk): BookPage => ({ more: false, entries: (b?.entries ?? []).filter((e) => (before === undefined || e.n < before) && (!about || e.about.includes(about)) && (!sort || e.sorts.includes(sort)) && (!open || e.vow?.state === 'open')) });
 /** Without a kernel: the vows and what was said, from the View alone. The oldest stands first, as in the kernel. */
 export function ledgerOf(v: View): Line[] {
   const said = v.scene.kind === 'meeting' || v.scene.kind === 'end' ? v.scene.said : [];

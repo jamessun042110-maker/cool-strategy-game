@@ -6,6 +6,8 @@ import type { Brush, Ground } from './paint.ts';
 
 type Hour = 'night' | 'dawn' | 'day' | 'dusk';
 export interface Scenery {
+  /** Nobody is in it yet. */
+  empty?: true;
   ground: Ground;
   paint(b: Brush): void;
   /** Where the words beside a thing stand, and how wide they may be. */
@@ -108,7 +110,7 @@ const snow = (hour: Hour): Scenery => ({
   ground: hour === 'day' ? 'woad' : GROUND[hour],
   paint(b) { land(b, hour, 132); b.snow(190, 430, 120); b.cart(120, 268, 120, 'c1'); b.cart(600, 262, 120, 'c2', true); b.crowd(8, 276, 88, 190, 48, ['stands', 'carries', 'weeps', 'stands', 'holds', 'kneels'], 34, 'far'); b.cart(650, 380, 168, 'c3', true); b.crowd(6, 372, 132, 70, 92, ['stands', 'carries', 'holds', 'stands', 'weeps', 'walks'], 12, 'near'); b.snow(300, 470, 60); },
 });
-const open = (hour: Hour): Scenery => ({ ground: GROUND[hour], paint(b) { land(b, hour, 176); b.water(240, 4, 'river'); b.put('map.tree', [120, 232], 52, {}, 'tree'); b.put('map.fir', [640, 226], 56, {}, 'fir'); b.put('map.fir', [676, 234], 46, {}, 'fir2'); } });
+const open = (hour: Hour): Scenery => ({ empty: true, ground: GROUND[hour], paint(b) { land(b, hour, 176); b.water(240, 4, 'river'); b.put('map.tree', [120, 232], 52, {}, 'tree'); b.put('map.fir', [640, 226], 56, {}, 'fir'); b.put('map.fir', [676, 234], 46, {}, 'fir2'); } });
 
 /** Spots of a camp end in what they are: "l:avarga/tent", "l:avarga/smiths". */
 export function sceneryOf(v: View): Scenery {

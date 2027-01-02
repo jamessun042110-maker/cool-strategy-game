@@ -32,6 +32,8 @@ export type Leaf =
   | { kind: 'keys' }
   /** `first`: before the first night. */
   | { kind: 'town'; first?: true }
+  /** The book of the reign, a page of its own. `n`: the entry that is open, `about`: only what names this person, land or matter. */
+  | { kind: 'book'; n?: number; about?: Ref }
   | { kind: 'report' };
 export type LeafKind = Leaf['kind'];
 export type SaidFilter = 'all' | 'promised' | 'threatened' | 'dated' | 'meanwhile' | 'left-alone';

@@ -15,12 +15,14 @@ let spoilt = false;
 self.onmessage = (e: MessageEvent<Asked>) => {
   const m = e.data;
   if (m.do === 'day') { dayAnswered?.(m.stop); return; }
+  // The book can be read while nothing else is asked, and it changes nothing.
+  if (m.do === 'book') { send({ is: 'book', page: kernel && state ? kernel.book(state, m.ask) : { entries: [], more: false } }); return; }
   void answer(m).then((t) => send(t ? { is: 'turn', turn: t } : { is: 'nothing' }), (why: unknown) => {
     send({ is: 'broke', why: why instanceof Error ? `${why.message}\n${why.stack ?? ''}` : String(why) });
   });
 };
 
-async function answer(m: Exclude<Asked, { do: 'day' }>): Promise<Turn | null> {
+async function answer(m: Exclude<Asked, { do: 'day' } | { do: 'book' }>): Promise<Turn | null> {
   kernel ??= whole(content);
   switch (m.do) {
     case 'begin':

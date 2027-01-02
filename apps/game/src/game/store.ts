@@ -1,6 +1,6 @@
 /** The page as one object, and everything that can change it. Components read it with `usePage` and call the functions below. */
 import { useSyncExternalStore } from 'react';
-import type { Act, Line, Minute, PersonId, Ref, Save, Setup, View } from '@holds/contracts';
+import type { BookAsk, BookPage, Act, Line, Minute, PersonId, Ref, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
 import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
 import { named } from '../say.ts';
@@ -93,6 +93,7 @@ async function openCanned(name: string): Promise<void> {
   player = canned(view);
   save = { build: BUILD, seed: 0, setup: { first: true, lastNight: [], rivals: 0 }, acts: [], hash: '' };
   take(await player.begin(0, save.setup), 'canned');
+  if (name === 'khan-book') set({ leaf: { kind: 'book', n: 1 } });
   if (view.gear === 'run') set({ base: 'run' });
   if (plain(view).brief && namingForm(view)) set({ leaf: { kind: 'town', first: true } });
 }
@@ -149,6 +150,8 @@ async function opening(work: () => Promise<void>): Promise<void> {
   const timers = watch();
   try { await work(); } catch (e) { fail(e); } finally { timers(); set({ doing: null }); letGo('opening'); }
 }
+/** A page of the book. It is no act and costs nothing. */
+export const readBook = (ask: BookAsk): Promise<BookPage> => player?.book(ask) ?? Promise.resolve({ entries: [], more: false });
 export function toTitle(): void {
   void saves.head().then((head) => { set({ phase: 'title', base: 'title', leaf: null, head, view: null, last: null }); });
 }

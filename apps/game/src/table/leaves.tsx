@@ -46,7 +46,7 @@ export function LeafOf({ leaf }: { leaf: Leaf }) {
     case 'copy': return <Copy />;
     case 'keep': return <Keep />;
     case 'keys': return <Keys />;
-    case 'town': return null;
+    case 'town': case 'book': return null;
     case 'report': return <ReportLeaf />;
   }
 }

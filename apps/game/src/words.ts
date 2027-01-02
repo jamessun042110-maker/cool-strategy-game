@@ -313,7 +313,7 @@ export const TOWN = {
 };
 export const FOOT = {
   town: 'Your people',
-  places: 'Places', people: 'People', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
+  places: 'Places', people: 'People', book: 'The book', said: 'What was said', begun: 'Your plans', notebook: 'Your notes', settings: 'Settings', keys: 'Keys', report: 'Report a problem',
 };
 export const STOCK: Record<Stock, { name: string; of: (n: number) => string }> = {
   grain: { name: 'Grain', of: (n) => `${n} ${n === 1 ? 'sack' : 'sacks'}` },
@@ -404,6 +404,26 @@ export const NAMING = { label: 'What they call you', plain: 'the Warden', say: '
 export const WOKEN = { goOn: 'Go on', sleep: 'Let me sleep', up: 'Get up', came: (day: string) => `This came ${day}.` };
 export const MIDWINTER = {
   heading: 'Midwinter', counted: 'What you own', promises: 'Promises you still have to keep', noPromises: 'You have kept every promise.', people: 'The people at your table', goOn: 'Go on', lamp: 'Go to sleep',
+};
+/** The book that keeps every decision. */
+export const BOOK = {
+  title: 'The book', sub: 'What you decided, and what came of it', back: 'Close the book', older: 'Show what was before',
+  all: 'Everything', sort: { war: 'War', camp: 'Camp', promise: 'Promises', judgement: 'Judgements', left: 'You said nothing' }, person: 'By person', land: 'By land', whom: 'Whose part in it do you want to read?', where: 'Which land do you want to read about?',
+  empty: 'Nothing stands here yet. Whatever you decide is written down, and later what came of it.',
+  sunrise: 'at sunrise', asked: 'What you were asked', knew: 'What you knew', said: 'What you said', did: 'What you decided', by: 'How it was done', came: 'What came of it', nothing: 'You said nothing.', yet: 'Nothing that you have heard of yet.',
+  some: (n: number) => (n === 1 ? 'One thing came of it.' : `${cap(count(n))} things came of it.`), silent: 'You had said nothing.',
+  vow: { open: 'Still open.', kept: 'You kept your word.', broken: 'You broke your word.', released: 'You were let off it.' }, due: (day: string) => `You gave your word until ${day}.`,
+  heard: (who: string | null, day: string) => (who ? `${who} told you ${day}.` : `You heard of it ${day}.`), never: 'You never heard of it while you ruled.',
+  /** How long after the first day it was. */
+  since: (days: number) => (days < 1 ? 'when you had just become khan' : days < 60 ? `${some(days, 'day')} after you became khan` : days < 360 ? `${count(Math.round(days / 30))} months after you became khan` : `in your ${ordinal(Math.floor(days / 360) + 1)} year as khan`),
+  later(from: Minute, at: Minute): string {
+    const days = dayOf(at) - dayOf(from), years = Math.round(days / 360);
+    if (days <= 0) return 'The same day';
+    if (days === 1) return 'The next day';
+    if (days < 30) return `${cap(count(days))} days later`;
+    return days < 330 ? `In ${monthName(at)}${yearOn(at) === yearOn(from) ? '' : ` ${yearOn(at)}`}` : `${cap(some(years, 'year'))} later`;
+  },
+  from: (a: Minute, b: Minute) => `From ${monthName(a)} ${yearOn(a)} to ${monthName(b)} ${yearOn(b)}`,
 };
 export const FIGHT = { field: 'The field', band: (name: string, men: number) => `${name}, ${men.toLocaleString('en-GB')}`, else: 'Something else', men: 'Your men' };
 export const MUSTER = { heading: 'Your men before the battle', came: 'Who came', missing: 'Who did not come', nobodyMissing: 'Everybody you called is here.', men: (n: number) => `${n} men`, gap: (who: string) => `The men of ${who} have not come.`, noMen: 'Nobody has counted them.' };
