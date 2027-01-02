@@ -59,12 +59,14 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
     they: (who) => v.people.find((p) => p.who.id === who)?.who.they,
   };
 }
-export function means(w: Words, m: Sentence['means'], e: Eyes): string {
-  const stock = (['hands', 'grain', 'silver'] as Stock[]).flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
-  const all = [...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock];
-  if (all.length === 0) return w.say('phrase.means.none');
-  const last = all.pop() as string;
-  return w.say('phrase.means', { what: all.length > 0 ? w.say('phrase.and', { all: all.join(', '), last }) : last });
+/** Hands, people and riders do the work. Grain and silver do it too, except where they are what the work is for (`phrase.means.collect`): "and bring two hundred sacks". */
+export function means(w: Words, m: Sentence['means'], e: Eyes, aim: Aim | null = null): string {
+  const and = (all: string[]): string => { const last = all.pop() ?? ''; return all.length > 0 ? w.say('phrase.and', { all: all.join(', '), last }) : last; };
+  const stock = (of: Stock[]): string[] => of.flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
+  const own = `phrase.means.${aim}`, goods = stock(['grain', 'silver']), wanted = aim && goods.length > 0 && w.has(own) ? w.say(own, { what: and([...goods]) }) : '';
+  const all = [...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock(['hands']), ...(wanted ? [] : goods)];
+  if (all.length === 0) return wanted || w.say('phrase.means.none');
+  return [w.say('phrase.means', { what: and(all) }), wanted].filter(Boolean).join(' ');
 }
 export const not = (w: Words, x: Sentence['doNot'], e: Eyes): string =>
   !x ? '' : x.about && !/^don't/.test(w.aim(x.aim, x.about, e)) ? w.say('phrase.not', { do: w.task(x.aim, x.about, e) }) : w.say(`phrase.not.${x.aim}`);
