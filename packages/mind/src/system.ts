@@ -4,6 +4,7 @@ import { fnAt, fresh } from './shs/rules.ts';
 import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
+import { holdsBack, unheard } from './between/rooms.ts';
 import { aloud, finishes } from './between/pairs.ts';
 import { council, falls, strife } from './between/quarrels.ts';
 import { behind, beside, company, fades, present, seasonOf, spent, WEEK, weekOf, yearOf } from './between/seasons.ts';
@@ -97,6 +98,7 @@ function take(k: Kit, who: PersonId, h: Heard, c: C, out: Out, late: boolean = f
   const f = c.s.facts[h.fact], now = c.s.slices.time.now;
   if (!f) return;
   if (!late) customs.heeds(k, who, f, c, out);
+  if (!late && unheard(who, f, c.s)) return;
   const seen = customs.takes(k, who, { ...f, data: h.as } as Fact, c.s), first = household(c.s).includes(who);
   if (f.by !== who && seen.charges.length > 0) {
     if (f.by && h.from && h.from !== f.by) hearsay(who, f.by, h.from, c);
@@ -238,7 +240,7 @@ export function system(k: Kit): System<'mind'> {
       const near = first.includes(who), every = near ? 4 : 13;
       if (!lives(who, c.s) || n % every !== c.dice.int(0, every - 1, 'own', who)) continue;
       const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s);
-      if (did) out.acts.push(did.does);
+      if (did && !holdsBack(who, did.does, Math.floor(n / every), c.s)) out.acts.push(did.does);
       if (foe) out.facts.push(falls(who, foe, c.s, 'load'));
     }
     customs.week(c, out, c.s.slices.time.now + WEEK);
@@ -322,7 +324,7 @@ export function system(k: Kit): System<'mind'> {
         for (const x of new Set([...beside(who, c.s), ...company(k, who, c.s)])) if (c.mine.cards[x]) meet(who, x, f.at, c);
       }
       customs.answers(k, f, c, out);
-      out.facts.push(...council(k, f, c.s, () => c.dice.chance(500, 'council', f.id)));
+      out.facts.push(...council(k, f, c.s));
       if (f.kind === 'answered' && f.by && f.act) {
         const asker = f.act.by, x = stanceOf(f.by, asker, c.s), yes = f.data.does === 'as-you-would' || f.data.does === 'own-way' || f.data.does === 'usual';
         const paid = yes && x.owes.length > 0 ? gather(k, f.by, f.act, c.s).on.find((r) => r.kind === 'owed')?.fact : undefined;

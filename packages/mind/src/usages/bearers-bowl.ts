@@ -57,6 +57,6 @@ export const bearersBowl: Custom = {
 };
 /** The worst part stays with them for a few days. */
 function keepsBack(who: PersonId, now: readonly Silence[], back: Silence, s: S, dice: Dice): Does {
-  const out = says(who, now, s), days = dice.int(3, 6, 'bowl', who, back.fact);
+  const out = says(who, now, s), days = dice.int(3, 6, 'bowl', who, String(Math.floor(s.slices.time.now / DAY)));
   return { ...out, silences: out.silences.map(([x, all]) => [x, all.map((y) => (y.fact === back.fact ? { ...y, rung: 2 } : y))]), dues: [dueAt(s.slices.time.now + days * DAY, { id: ID, what: 'later', who, fact: back.fact })] };
 }

@@ -6,6 +6,7 @@ import { answered, brokenWord, carriesOn, keptAtCost, pricePaid } from '../past.
 import {
   bandsOf, cardOf, codeOf, DAY, distant, holds, innerOf, isFact, isPerson, isPlace, leaderOf, openInjury, placeAt, placeIn, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
 } from '../who.ts';
+import { atTable } from '../between/rooms.ts';
 import { beside } from '../between/seasons.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
 import { couldGive, effects, flip, likes, nearer, outcome, serves as goalServes } from './goals.ts';
@@ -248,7 +249,7 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const wounded = kinds.includes('injury'), names = !merelyTalk(asked) && (does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded)));
   const asks = names ? asksOf(who, asked, s) : [], asksFor = asks.find((g) => couldGive(asked.by, g, s)) ?? null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
-  return customs.turned(k, who, asked, says(does, why, asksFor, hides), s);
+  return atTable(who, asked, customs.turned(k, who, asked, says(does, why, asksFor, hides), s), s);
 }
 /** The table of answers. The lowest row that fits wins. */
 function outcomeOf(k: Kit, who: PersonId, asked: Act, sum: Int, theirs: boolean, s: S): Decision['does'] {

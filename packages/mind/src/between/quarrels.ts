@@ -3,7 +3,8 @@ import type { Act, Fact, FactId, FactOf, Goal, Int, Kit, NewFact, PersonId, Ref 
 import { reason } from '../person/reasons.ts';
 import { T } from '../shs/table.ts';
 import { between, codeOf, DAY, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, QUARTER, type S, serves, whereIs, YEAR } from '../who.ts';
-import { contact, relation, room } from './contact.ts';
+import { contact, relation } from './contact.ts';
+import { moods, today } from './rooms.ts';
 import { behind, beside, daily, present, quarrels, rubs, starts, WEEK } from './seasons.ts';
 
 type Made = NewFact<'quarrel' | 'sign'>;
@@ -80,13 +81,10 @@ function grows(a: PersonId, b: PersonId, s: S, out: Strife): void {
   const deed = way === 'terms' ? against(from, to, s) : null;
   if (deed) out.acts.push(act(from, 'tell', leaderOf(s), s, { venue: near(from, s) ? 'table' : 'letter', about: deed.id, cause: [deed.id] }));
 }
-const TABLE = 5, HEATED = 3;
 /** Where many sit together who take charge or try things, and few who wait, a council brings out what there is between two neighbours. */
-export function council(k: Kit, f: Fact, s: S, half: () => boolean): Made[] {
+export function council(k: Kit, f: Fact, s: S): Made[] {
   const { seats } = s.slices.court, all = f.kind === 'met' ? [...new Set([...(f.by ? [f.by] : []), ...f.who])].filter((x) => seats.includes(x)) : [];
-  if (all.length < TABLE) return [];
-  const { heat } = room(all, s);
-  if (heat < HEATED || (heat < TABLE && !half())) return [];
+  if (!moods(all, today(s), s).includes('heated')) return [];
   return all.flatMap((a) => beside(a, s).filter((b) => a < b && all.includes(b) && quarrels(k, a, b, s)).flatMap((b) => {
     const [from, to] = starts(a, b, s), before = last(a, b, (x) => x.kind === 'quarrel', s);
     return before && s.slices.time.now - before.at < AGAIN[wayOf(from, s)] ? [] : [{ ...falls(from, to, s), cause: [f.id], seenBy: [...new Set([from, to, ...f.seenBy])] }];
