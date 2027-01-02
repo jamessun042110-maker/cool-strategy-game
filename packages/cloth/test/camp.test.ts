@@ -8,8 +8,8 @@ const count = (v: CampView, ...ids: string[]): number => planned(v).things.filte
 
 describe('the camp', () => {
   it('grows with what there is, and stands empty when there is nothing', () => {
-    const none = planned(view({ places: places(0, 0) })).things.filter((t) => /^tent$|smith|archer|sheep-dog/.test(t.id));
-    expect(none).toEqual([]);
+    expect(planned(view({ places: places(0, 0) })).things.map((t) => t.id).sort()).toEqual(['guard', 'guard', 'smoke', 'standard-lance', 'tent-khan']);
+    expect(count(view({ places: places(60, 0) }), 'forge', 'horse', 'horse-grazing', 'mare', 'sheep', 'cart-chest')).toBe(0);
     expect(count(view({ places: places(90, 2) }), 'tent')).toBeGreaterThan(count(view({ places: places(30, 2) }), 'tent'));
     expect(count(view({ places: places(60, 3) }), 'smith')).toBe(3);
     expect(count(view({ places: places(60, 1) }), 'smith')).toBe(1);
@@ -23,7 +23,7 @@ describe('the camp', () => {
   it('stands nearly empty in the cold, with a fire in every tent', () => {
     const people = /smith|sewer|beater|milker|archer|bowyer|scribe|old-woman|child|wrestler|rider$/, cold = planned(view({ month: 1, places: places(60, 3) })).things;
     expect(cold.filter((t) => people.test(t.id))).toEqual([]);
-    expect(cold.filter((t) => t.id === 'smoke').length).toBeGreaterThanOrEqual(cold.filter((t) => t.id === 'tent').length);
+    expect(cold.filter((t) => t.id === 'smoke').length).toBe(cold.filter((t) => /^tent(-khan|-worn|-trader)?$/.test(t.id)).length);
   });
   it('has at most five people before your door, each a spot of their own', () => {
     for (const [waiting, seen] of [[0, 0], [1, 1], [5, 5], [40, 5], [-3, 0]] as const) {
@@ -46,6 +46,22 @@ describe('the camp', () => {
         expect(s.label[1]).toBeGreaterThan(top + 100 * k);
       }
       for (const t of things) for (const q of t.make()) if (q.x1 * k + left < -4 || q.x1 * k + left > size.w + 4 || q.y1 * k + top > size.h + 4) throw new Error(`${t.id} ${q.x1} ${q.y1}`);
+    }
+  });
+  it('takes any number as the nearest of its four', () => {
+    for (const [odd, like] of [[4, 3], [-1, 0], [1.4, 1], [Number.NaN, 2]] as const) for (const month of [1, 8]) expect(planned(view({ month, places: places(60, odd as 0) })).things.map((t) => t.id)).toEqual(planned(view({ month, places: places(60, like) })).things.map((t) => t.id));
+  });
+  it('keeps the tents of a great khan out of everybody else’s place', () => {
+    for (const tents of [104, 160, 400]) {
+      const { things, spots } = planned(view({ places: [{ id: 'khan', kind: 'khan', tents }, ...places(0, 0).slice(1)] })), feet = things.filter((t) => t.id === 'tent').map((t) => t.shadow![0]);
+      expect(feet.length).toBeGreaterThan(11);
+      expect(feet.filter(([x, y]) => spots.some((s) => s.id !== 'khan' && x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h))).toEqual([]);
+    }
+  });
+  it('lets a finger find every horse, sheep and herder', () => {
+    for (const much of [1, 2, 3] as const) for (const month of [1, 8]) {
+      const { things, spots: [s] } = planned(view({ month, places: [{ id: 'horses', kind: 'horses', tents: 30, busy: much, stock: much }] }));
+      for (const t of things) { if (!t.shadow || /carrier/.test(t.id)) continue; const [x, y] = t.shadow[0]; expect(x > s!.x && x < s!.x + s!.w && y > s!.y && y < s!.y + s!.h, `${t.id} ${x} ${y}`).toBe(true); }
     }
   });
   it('is always the same camp', () => expect(planned(view()).things.map((t) => [t.id, t.y])).toEqual(planned(view()).things.map((t) => [t.id, t.y])));
