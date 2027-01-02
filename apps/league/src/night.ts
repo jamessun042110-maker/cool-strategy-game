@@ -17,7 +17,7 @@ import { doing, type Job, type Told } from './jobs.ts';
 import { Night, QUESTIONS } from './questions.ts';
 import { asText, type Page } from './table.ts';
 
-const words = new Words().only('minutes', 'out', 'only', 'seed', 'stub'), stubs = stubsIn(words.all);
+const words = new Words(), stubs = stubsIn(words.all);
 serve(doing(stubs));
 
 if (isMainThread) {

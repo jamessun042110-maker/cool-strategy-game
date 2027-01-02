@@ -13,7 +13,7 @@ import { crowd, serve, Words } from './crowd.ts';
 import { kernelFor, worldOf } from './jobs.ts';
 
 const YEARS = [3, 8, 15] as const;
-const words = new Words().only('player', 'seed', 'out', 'build', 'worlds', 'stub'), stubs = stubsIn(words.all), player = words.text('player', 'attentive');
+const words = new Words(), stubs = stubsIn(words.all), player = words.text('player', 'attentive');
 interface Shot { year: number; nth: number; s: State }
 /** On the first quiet morning after the midwinter that begins the year. */
 async function shots(seed: number): Promise<{ shots: Shot[]; acts: Awaited<ReturnType<typeof campaign>>['acts'] }> {

@@ -29,12 +29,6 @@ export function serve<J, R>(work: (job: J) => R | Promise<R>): void {
 export class Words {
   readonly all: readonly string[];
   constructor(all: readonly string[] = process.argv.slice(2)) { this.all = all; }
-  /** A word nobody knows, or a question for help, must not begin a night's work. */
-  only(...known: string[]): this {
-    const wrong = this.all.filter((w) => w.startsWith('--') && !known.includes(w.slice(2).split('=')[0]!));
-    if (wrong.length > 0) throw new Error(`Nobody here knows ${wrong.join(' ')}. The words are: ${known.map((k) => `--${k}=`).join(' ')}. What they mean stands at the top of the file.`);
-    return this;
-  }
   has(name: string): boolean { return this.all.includes(`--${name}`); }
   text(name: string, usual: string): string { return this.all.find((w) => w.startsWith(`--${name}=`))?.slice(name.length + 3) ?? usual; }
   number(name: string, usual: number): number {

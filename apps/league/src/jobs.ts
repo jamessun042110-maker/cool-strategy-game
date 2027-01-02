@@ -30,7 +30,7 @@ export interface Reigned {
   forced: Int[];
   acts: Int;
 }
-export interface Twinned { pairs: { change: Change | 'nothing'; verb: string; seen: Int; further: Int; counts: boolean }[] }
+export interface Twinned { pairs: { change: Change; verb: string; seen: Int; further: Int }[] }
 export interface Won { households: Int; steps: Step[] }
 export interface Parted { without: string[]; with: string[] }
 export type Told = { job: Job; ms: Int; broken: string[] } & ({ ok: true; reign?: Reigned; twins?: Twinned; strangers?: Parted; winner?: Won; households?: Int } | { ok: false; crash: string });
@@ -68,7 +68,7 @@ const bare = ({ places, households }: { places: Int; households: Int }): { place
 /** Two years, twelve acts changed one at a time. */
 async function twinned(job: TwinsJob, stub: readonly PartName[]): Promise<Twinned> {
   const k = kernelFor(stub), r = campaign(k, { world: worldOf(job.seed), who: await playerCalled(job.player), days: 720 });
-  return { pairs: twins(k, r, 4 * CHANGES.length, diceOf(job.seed ^ 0x7317)).map((x) => ({ change: x.change, verb: x.was.verb, seen: x.seen.length, further: x.further.length, counts: x.counts })) };
+  return { pairs: twins(k, r, 4 * CHANGES.length, diceOf(job.seed ^ 0x7317)).map((x) => ({ change: x.change, verb: x.was.verb, seen: x.seen.length, further: x.further.length })) };
 }
 
 /** Five years with relations and without, by the same acts at the same times: who left, who broke down, and who made it up with whom. */
@@ -77,7 +77,7 @@ async function parted(job: StrangersJob, stub: readonly PartName[]): Promise<Par
   const [a, b] = [k, kernelFor(stub, 'strangers')].map((x) => {
     const found = new Set<string>();
     // Who stood beside it, and on which day, is no difference.
-    const s = follow(x, r, k, (f) => { if ((f.kind === 'left-service' || f.kind === 'broke-down') && f.by) found.add(`${f.kind} ${f.by}`); });
+    const s = follow(x, r, (f) => { if ((f.kind === 'left-service' || f.kind === 'broke-down') && f.by) found.add(`${f.kind} ${f.by}`); });
     for (const [who, all] of Object.entries(s.slices.mind.stances)) for (const { about, injuries } of all) if (injuries.some((i) => i.repairedBy !== null)) found.add(`made up ${who} ${about}`);
     return found;
   });
