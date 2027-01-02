@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Ref, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
 import { baseOf, broughtBy, isKey, namingForm, onlyReport } from './base.ts';
+import { named } from '../say.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -191,7 +192,7 @@ async function eachDay(v: View): Promise<boolean> {
   const seen = new Set(page.view!.meanwhile.map((l) => `${l.at}${l.text}`));
   if (v.meanwhile.some((l) => l.who === null && !seen.has(`${l.at}${l.text}`))) slowDays = 2;
   if (still() && daysRun % RUN_STEP_STILL !== 0 && !stopping) return false;
-  set({ view: v, last: page.view });
+  set({ view: named(v), last: page.view });
   await pause(still() ? 0 : slowDays-- > 0 ? RUN_SLOW_MS : RUN_DAY_MS);
   return stopping;
 }
@@ -202,7 +203,8 @@ function watch(): () => void {
 }
 export const keepWaiting = (): void => { set({ slow: false }); setTimeout(() => { if (page.doing === 'act') set({ slow: true }); }, TOO_LONG_MS); };
 
-function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
+function take(given: Turn, kind: Player['kind'], then: Leaf | null = null): void {
+  const t = { ...given, view: named(given.view) };
   const last = page.phase === 'playing' ? page.view : null;
   const read = page.read === t.view.now ? page.read : null;
   const base = baseOf(t.view, read, page.met);

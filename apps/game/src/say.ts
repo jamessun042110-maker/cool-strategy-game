@@ -37,6 +37,12 @@ export function whose(v: View, c: Claim<Ref | null>): string {
   const power = v.powers.find((p) => p.id === c.value);
   return power && power.head === v.me.id ? MAP.yours : MAP.whose(power?.name ?? nameOf(v, c.value));
 }
+/** A place that answers to you. */
+export const isMine = (v: View, r: Ref): boolean => { const p = v.places.find((x) => x.id === r)?.whose.value; return !!p && v.powers.some((x) => x.id === p && x.head === v.me.id); };
+/** Names as they stand inside a sentence: "the gate", "grain". Only people, peoples, powers and places keep their capital. */
+export const named = (v: View): View => ({
+  ...v, names: Object.fromEntries(Object.entries(v.names).map(([id, n = '']) => [id, id.startsWith('s:') || (/^(?:[fvj]:|l:.+\/)/.test(id) && /^(?:The|An?|What|Who|Your|Her|His|Their|My)\b/.test(n)) ? n.charAt(0).toLowerCase() + n.slice(1) : n])) as View['names'],
+});
 /** What a day is called when it stands for itself in a sentence: "today", "on the 14th". */
 export const onDay = (v: View, at: Minute): string => { const d = when(v.now, at); return d.startsWith('the ') ? `on ${d}` : d; };
 

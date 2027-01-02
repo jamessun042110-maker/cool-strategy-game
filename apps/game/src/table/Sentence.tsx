@@ -7,7 +7,7 @@ import {
 import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, takesPointing, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
-import { aimOf, face, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
+import { aimOf, face, isMine, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
 import { COMMITS, GUESS, PRICE, REPLY, SAY, SEND_IT, WHOM, cap, leftWords, makesDearer, pieceOf, price, when } from '../words.ts';
 import { isFixed, reads, wholeOf } from '../read.ts';
 import { Said, after, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
@@ -97,7 +97,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
       <Option on={false} say={v.scene.kind === 'map' ? SAY.point : SAY.else} onPick={() => { focusList.current = true; setOpen('aim'); }} />
     </div>
   ) : open && (
-    <div className="values" ref={list} role="group" aria-label={pieceOf(form.verb, open).ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
+    <div className={`values${open === 'aim' && form.aims.length > 8 ? ' cols' : ''}`} ref={list} role="group" aria-label={pieceOf(form.verb, open).ask} onKeyDown={(e) => walk(e, () => { setOpen(null); back(open); })}>
       {(!told || (open !== must && !inLeft)) && <h3>{pieceOf(form.verb, open).ask}</h3>}
       {BRIEFING.includes(open) && !full && form.full !== null && form.full > form.costs && <p className="note">{makesDearer(v, form.full)}</p>}
       <Values v={v} form={form} d={d} p={open} pick={pick} />
@@ -108,12 +108,12 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   );
 
   return (
-    <LeafSheet heading={told && who ? SAY.heading(who) : labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} sub={told ? (others.length > 0 ? SAY.hear(names(v, others), others.length) : SAY.nobodyHears) : undefined} wide={told || form.goals ? 'one' : undefined} close={null} style={dyeOf(v, one)} above={last ? (
+    <LeafSheet heading={told && who ? SAY.heading(who) : labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} sub={told ? (others.length > 0 ? SAY.hear(names(v, others), others.length) : SAY.nobodyHears) : undefined} wide={told || form.goals ? 'one' : undefined} close={null} style={dyeOf(v, one)} above={(
       <div className="over">
         {who && <h3>{who}</h3>}
-        <Said v={v} line={last} keep={false} alone={last.who === one} />
+        {last && <Said v={v} line={last} keep={false} alone={last.who === one} />}
       </div>
-    ) : null} footer={(
+    )} footer={(
       <>
         <div className="deeds">
           {must === null && <button type="button" className="commit" aria-label={who ? `${deed}, ${who}` : deed} aria-describedby={lines} disabled={doing || !!form.blocked} onClick={() => { const a = act(); void commit(a, leaf.draft, after(v, a)); }}>{deed}</button>}
@@ -207,8 +207,8 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
       const toggle = (id: PersonId) => (most === 1 ? pick(p, { ...d, to: [id] }) : pick(p, { ...d, to: chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id].slice(-most) }, true));
       return <>{f.to.map((id) => <Option key={id} on={chosen.includes(id)} say={nameOf(v, id)} beside={f.arrives?.[id] ? `${cap(PRICE.thereOn(when(v.now, f.arrives[id]!.value)))}. ${source(v, f.arrives[id]!)}` : undefined} onPick={() => toggle(id)} />)}</>;
     }
-    case 'aim': return <>{aimsFor(f, d).map((a: Aim) => <Option key={a} on={d.aim === a} say={d.about || isTold(f) ? wholeOf(v, f, { ...d, aim: a, parts: {} }) : aimOf(v, a, false)} onPick={() => again(d.aim === a, { ...d, aim: a })} />)}</>;
-    case 'about': return <>{mattersFor(f, d).map((r: Ref) => <Option key={r} on={d.about === r} say={isTold(f) && d.aim ? wholeOf(v, f, { ...d, about: r, parts: {} }) : phrase(v, 'about', r)} onPick={() => again(d.about === r, { ...d, about: r })} />)}</>;
+    case 'aim': return <>{aimsFor(f, d, (r) => isMine(v, r)).map((a: Aim) => <Option key={a} on={d.aim === a} say={d.about || isTold(f) ? wholeOf(v, f, { ...d, aim: a, parts: {} }) : aimOf(v, a, false)} onPick={() => again(d.aim === a, { ...d, aim: a })} />)}</>;
+    case 'about': return <>{mattersFor(f, d, (r) => isMine(v, r)).map((r: Ref) => <Option key={r} on={d.about === r} say={isTold(f) && d.aim ? wholeOf(v, f, { ...d, about: r, parts: {} }) : phrase(v, 'about', r)} onPick={() => again(d.about === r, { ...d, about: r })} />)}</>;
     case 'claim': return <>{f.goals!.claim!.map((g) => <Option key={JSON.stringify(g)} on={same(d.claims, g)} say={phrase(v, 'claim', g)} beside={toldOf(v, g)} onPick={() => pick(p, { ...d, claims: g })} />)}</>;
     case 'give': case 'want': return (
       <>
@@ -274,7 +274,7 @@ function Means({ v, f, d, set }: { v: View; f: Form; d: Draft; set: (m: NonNulla
         );
       })}
       {most.bands.map((b) => <Option key={b} on={m.bands.includes(b)} say={nameOf(v, b)} onPick={() => set({ ...m, bands: m.bands.includes(b) ? m.bands.filter((x) => x !== b) : [...m.bands, b] })} />)}
-      {most.people.map((b) => <Option key={b} on={m.people.includes(b)} say={nameOf(v, b)} onPick={() => set({ ...m, people: m.people.includes(b) ? m.people.filter((x) => x !== b) : [...m.people, b] })} />)}
+      {most.people.filter((b) => !d.to?.includes(b)).map((b) => <Option key={b} on={m.people.includes(b)} say={nameOf(v, b)} onPick={() => set({ ...m, people: m.people.includes(b) ? m.people.filter((x) => x !== b) : [...m.people, b] })} />)}
     </>
   );
 }

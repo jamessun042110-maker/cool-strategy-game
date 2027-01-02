@@ -107,13 +107,20 @@ export function lacks(f: Form, d: Draft): Piece | null {
 }
 /** What each aim can be about, by the first letter of a name: people, places, stocks, powers, bands. A matter fits everywhere, and an aim that is not here takes anything. */
 const SUITS: Partial<Record<Aim, string>> = {
-  hold: 'l', take: 'lsb', open: 'ls', bring: 'psb', 'win-over': 'pwlb', guard: 'plsb', feed: 'lpb', build: 'l', count: 'slb', chase: 'pbw', escort: 'pbs', collect: 's', govern: 'l', marry: 'pw',
+  hold: 'l', take: 'lb', open: 'ls', bring: 'psb', 'win-over': 'pwlb', guard: 'plsb', feed: 'lpb', build: 'l', count: 'slb', chase: 'pbw', escort: 'pbs', collect: 's', govern: 'l', marry: 'pw',
   raid: 'lw', burn: 'l', cross: 'l', leave: 'l', spend: 's', 'come-back': 'l', 'send-word': 'pwl',
 };
 export const suits = (a: Aim, r: Ref): boolean => r.startsWith('f:') || (SUITS[a]?.includes(r[0]!) ?? true);
-/** What makes sense beside what is chosen already. If nothing would be left, everything stays. */
-export const aimsFor = (f: Form, d: Draft): Aim[] => { const fit = d.about ? f.aims.filter((a) => a === d.aim || suits(a, d.about!)) : f.aims; return fit.length > 0 ? fit : f.aims; };
-export const mattersFor = (f: Form, d: Draft): Ref[] => { const fit = d.aim ? f.about.filter((r) => r === d.about || suits(d.aim!, r)) : f.about; return fit.length > 0 ? fit : f.about; };
+/** What makes sense beside what is chosen already. Nobody takes or raids what is theirs (`mine`). If nothing would be left, everything stays. */
+export function aimsFor(f: Form, d: Draft, mine: (r: Ref) => boolean = () => false): Aim[] {
+  const fit = d.about ? f.aims.filter((a) => a === d.aim || (suits(a, d.about!) && !(GRABS.has(a) && mine(d.about!)))) : f.aims;
+  return fit.length > 0 ? fit : f.aims;
+}
+export function mattersFor(f: Form, d: Draft, mine: (r: Ref) => boolean = () => false): Ref[] {
+  const fit = d.aim ? f.about.filter((r) => r === d.about || (suits(d.aim!, r) && !(GRABS.has(d.aim!) && mine(r)))) : f.about;
+  return fit.length > 0 ? fit : f.about;
+}
+const GRABS = new Set<Aim>(['take', 'raid']);
 
 /** Who is told to do something, and so decides whatever was not said. */
 export const isTold = (f: Form): boolean => f.verb === 'order' || f.verb === 'send-rider';
