@@ -195,11 +195,11 @@ It answers seven questions in this order, each under a short heading and in two 
 >
 > **Who decides.** You command the guard, judge crimes, keep the town's grain and silver, and decide who may cross the river. Two families own most of the land: Ulpet's family has the fields, and Harket's has the river bank. They choose the warden. If they lose faith in you, they can choose somebody else.
 >
-> **What happened.** The river has flooded the farms below the town. Tonight the old warden went out in a small boat to help there, and he drowned. Each family wanted one of its own people to follow him, and neither would give in. So they chose you. You kept the old warden's accounts, and you belong to neither family. You have never led a town.
+> **What happened.** The river has flooded the farms below the town. Tonight the old warden went out in a small boat to help there, and he drowned. Each family wanted one of its own people to become warden after him, and neither would give in. So they chose you. You kept the old warden's accounts, and you belong to neither family. You have never led a town.
 >
-> **Who is stronger than you.** Marroc rules Oxwait, a big town two days' walk up the river. Every year he takes one sack in twenty of your harvest, and he has not accepted you as warden yet. Four smaller places lie around you. So far none of them belongs to him, and none belongs to you.
+> **Who is stronger than you.** Marroc rules Oxwait, a big town two days' walk up the river. Every year he takes one sack in twenty of your harvest. He has not accepted you as warden yet, and if he refuses, he may come with soldiers.
 >
-> **What you can do.** Keep your people fed, and keep them on your side. Then you can win other towns, by war, marriage, bargains or fear. You do it by telling people what you want, and they do it in their own way. Time passes only when you do something.
+> **What you can do.** Keep your people fed, and keep them on your side. Then you can win other towns, first the four small ones around you, by war, marriage, bargains or fear. You do it by telling people what you want. They do it in their own way, and that is not always what you meant. Time passes only when you do something.
 
 Beside it lies the town as Taste drew it (`build/taste/plain/your-town.png` in the shared folder): your hall, the gate with *eleven guards on duty tonight*, the crossing, both families with their faces and what they own, Oxwait in its own colour, and the four places, each with its name and one small line on what it is to you.
 
