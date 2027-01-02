@@ -38,7 +38,7 @@ export const wentIn = (p: FieldPart, breath: Int): boolean => hasGone(p) && p.me
 /** The front of `part` lies open: nobody faces it, or whoever does turned away or stepped back a breath ago. */
 export function isOpen(f: Field, side: Side, part: Front, t: Int): boolean {
   const foe = facing(f, side, part), did = lastMove(foe, t);
-  return !inLine(foe) || did === 'turn' || did === 'give';
+  return !inLine(foe) || did === 'turn' || did === 'round' || did === 'give';
 }
 /** The front beside `part` where it could strike somebody from the side: the lowest nerve, then the fewest men, then the left. */
 export function sideward(f: Field, side: Side, part: Front, t: Int): Front | null {
@@ -64,6 +64,9 @@ export type Leads = [PersonId | null, PersonId | null];
 export const standardOf = (f: Field, who: PersonId | null): Field['standards'][number] | null => f.standards.find((x) => x.who === who) ?? null;
 export const hasStandard = (f: Field, leads: Leads, side: Side, part: Part): boolean =>
   f.standards.some((x) => x.part === part && sideOf(f, leads, x.who) === side);
+
+/** Whether both sides came on horses, with everything counted that they have with them. */
+export const isRiders = (f: Field): boolean => SIDES.every((s) => PARTS.every((p) => f.parts[s][p].men === 0 || f.parts[s][p].riding !== undefined));
 
 /** What an aim means for men who already stand in a line. */
 export function wayOf(aim: Aim): 'press' | 'hold' | 'give' {
