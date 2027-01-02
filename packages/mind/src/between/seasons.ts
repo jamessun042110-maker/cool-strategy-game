@@ -1,5 +1,5 @@
 /** What time does to people: the company they keep, what a post and a season cost them, who falls out with whom, and what the years do to a manner. */
-import type { Fact, FactId, FactOf, Int, Kit, PersonId, PlaceId, Post, State } from '@holds/contracts';
+import type { Fact, FactId, FactOf, Int, Kit, PersonId, PlaceId, Post, Ref, State } from '@holds/contracts';
 import { drift as drifts, fit, movesFirst, type Psyche, rest, type Roll, season, temper, wayOut } from '../shs/rules.ts';
 import type { Shock } from '../shs/table.ts';
 import {
@@ -14,8 +14,13 @@ export function beside(who: PersonId, s: S): PersonId[] {
   const { seats } = s.slices.court, i = seats.indexOf(who);
   return i < 0 ? [] : [seats[i - 1], seats[i + 1]].filter((x): x is PersonId => aliveNow(x, s));
 }
-/** The stool they came from. Whoever had none sat nowhere. */
-const stool = (f: FactOf<'seat.moved'>): Int => (f.data?.from?.startsWith('j:seat-') ? Number(f.data.from.slice(7)) - 1 : -1);
+const numbered = (id: Ref | null | undefined): Int => (id?.startsWith('j:seat-') ? Number(id.slice(7)) - 1 : -1);
+/** The stool they came from. Whoever had none sat nowhere. A move that does not say it goes back to where the one before it went, or else they are taken to have sat there all along. */
+function stool(who: PersonId, f: FactOf<'seat.moved'>, s: S): Int {
+  if (f.data) return numbered(f.data.from);
+  const before = (s.about[who] ?? []).findLast((id) => { const x = s.facts[id]; return x?.kind === 'seat.moved' && x.at < f.at && x.who.includes(who); });
+  return numbered((before ? s.facts[before] : f)?.act?.about);
+}
 /** When they changed stools since then, the last time first. */
 function moved(who: PersonId, since: Int, s: S): FactOf<'seat.moved'>[] {
   const list = s.about[who] ?? [], out: FactOf<'seat.moved'>[] = [];
@@ -25,7 +30,7 @@ function moved(who: PersonId, since: Int, s: S): FactOf<'seat.moved'>[] {
 /** Who has sat beside them on most days of the season, worked out backwards from how they sit now. Whoever changes stools near its end has been where they were. */
 function neighbours(who: PersonId, s: S): PersonId[] {
   const now = s.slices.time.now, since = now - QUARTER, days = new Map<PersonId, Int>(), moves: { at: Int; who: PersonId; from: Int }[] = [];
-  for (const x of s.slices.court.seats) if (x) for (const f of moved(x, since, s)) moves.push({ at: f.at, who: x, from: stool(f) });
+  for (const x of s.slices.court.seats) if (x) for (const f of moved(x, since, s)) moves.push({ at: f.at, who: x, from: stool(x, f, s) });
   const seats = [...s.slices.court.seats];
   let end = now;
   const count = (from: Int): void => {
@@ -108,7 +113,7 @@ function longBeside(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
   const { seats } = s.slices.court, { now } = s.slices.time, first = s.slices.time.opened ?? 0, old = (at: Int): boolean => at <= first || now - at > QUARTER / 2;
   if (seats.includes(a) && seats.includes(b)) { if (!neighbours(a, s).includes(b)) return false; }
   // Whoever has lost their stool is beside the other at work from that day on, and not before.
-  else if ([a, b].some((x) => !seats.includes(x) && moved(x, now - QUARTER, s).some((f) => stool(f) >= 0 && !old(f.at)))) return false;
+  else if ([a, b].some((x) => !seats.includes(x) && moved(x, now - QUARTER, s).some((f) => stool(x, f, s) >= 0 && !old(f.at)))) return false;
   const aims = (p: Post): readonly string[] => k.content.posts.find((x) => x.id === p.job)?.aims ?? [], theirs = postsOf(b, s);
   const both = postsOf(a, s).flatMap((p) => theirs.filter((q) => aims(p).some((x) => aims(q).includes(x))).map((q) => Math.max(p.since, q.since)));
   return both.length === 0 || both.some(old);
