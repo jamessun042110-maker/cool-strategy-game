@@ -1,19 +1,26 @@
 /** Leagues, and what follows a death. Rivals 2 writes this half. */
-import type { Json, PlaceId, PowerId } from '@holds/contracts';
+import type { Json, Kit, PlaceId, PowerId, RivalsApi } from '@holds/contracts';
 import { headed, join, nothing, type Half } from '../half.ts';
+import { bows, lacks } from './bows.ts';
 import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoClaims } from './claims.ts';
 import { onDue, onFact, onNews } from './course.ts';
 import { gaveIn, goes, gone, weighs } from './lesser.ts';
 import { begin, bounds, died, funeral, grown, heard, keeps, orphaned, remembered, spoken, walks, year } from './heirs.ts';
 import { lostFor } from './still.ts';
+import { came } from './won.ts';
 import { agreed, hears, month, months, silence, wedded, writes, yields } from './suit.ts';
 
 export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
 export { convene } from './convene.ts';
-export { bows, lacks } from './bows.ts';
-export { came } from './won.ts';
 export { names, still } from './still.ts';
+
+/** What others ask rulers about: why one of them would answer to another one, what would move him, and who has come over to somebody. */
+export const service = ({ ask }: Kit): RivalsApi => ({
+  bows: (who, asked, s) => bows({ ask, s }, who, asked),
+  lacks: (who, asked, s) => lacks({ ask, s }, who, asked),
+  came: (to, knower, s) => came({ ask, s }, to, knower),
+});
 
 const as = <T>(d: Json): T => d as unknown as T;
 export const league: Half = {

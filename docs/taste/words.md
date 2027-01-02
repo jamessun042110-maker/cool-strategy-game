@@ -38,6 +38,10 @@ What one has to know to follow the speech stands **above** it, and what is at st
 
 **Ask what people would have pressed.** All three who pressed "Something else" before the war wanted the same: to ask the strong neighbour for help. What half of them invent belongs on the page, with its price.
 
+**A free way out is no decision.** Traders wanted to build with bricks from a ruin where the dead lie, and eight of nine unlike people said the same thing, which was not on the page: build, but with other bricks. So look for the way out that costs nothing before you write the answers. Either it gets a price, or the question is another one. Three of them asked the better one by themselves: a house can't move, and we do.
+
+**A place says what you did to it.** Nine people saw that a camp had grown in two years, and nobody could say which decision of theirs had done it. All nine named the same single thing, because it was the only one that the page told. So at least four places say it under their name, in the words *since you* or *because you*: "all five fires burn, since you bought iron". Only what this player has really decided, and it may have gone wrong.
+
 ### Say it back
 
 The only test that counts. Somebody new sees the page once, for as long as it takes to read it aloud. Then it is taken away, and they say: **who is this, what happened, what do they want from me, what happens if I do nothing, and what does each answer do?** *I think, probably, maybe* and *some kind of* count as wrong, also when the guess is right. Five of six people have to be right about everything. Readers who are machines are more patient than people, so nothing may be let through on their word that one of them had to work out.

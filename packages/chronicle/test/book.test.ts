@@ -4,7 +4,6 @@ import { steppe } from '@holds/contracts/content';
 import { PARTS, whole } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { bookOf } from '../src/book/keep.ts';
-import type { Kept } from '../src/book/types.ts';
 import { act, AWAY, bench, content, DAY, grain, HOME, YOU, type Bench } from './bench.ts';
 import { Reign, withStubs } from './reign.ts';
 
@@ -70,7 +69,7 @@ describe('an entry of the book', () => {
   it('is one entry, if two people want the same on one day and neither gets an answer', () => {
     const b = bench();
     for (const who of [PRIEST, MARSH]) book.news(YOU, b.hears(YOU, happens(b, 'asked', null, { by: who, who: [YOU], act: act('offer', who, [YOU], { want: [{ that: 'gets', who, what: 'j:envoy' } as never] }) })), b.c);
-    const asked = Object.keys((b.mine as unknown as Kept).asks!);
+    const asked = Object.keys(b.mine.asks!);
     b.later(3);
     for (const num of asked) book.unanswered(num, b.c);
     expect(read(b)).toHaveLength(1);
@@ -85,7 +84,7 @@ describe('an entry of the book', () => {
     const lost = happens(b, 'place.left', { from: Object.keys(mine).find((w) => mine[w as never]!['head' as never] === YOU), to: grey }, { where: 'l:long-marsh', by: MARSH });
     told(b, lost);
     told(b, happens(b, 'moved-house', { households: 20 }, { where: 'l:long-marsh', by: MARSH, cause: [lost.id] }));
-    expect(read(b)).toMatchObject([{ how: 'came', sorts: ['war'], text: `${place.name} no longer obeyed you.`, words: null, came: [{ text: `Because ${place.name} no longer obeyed you, 20 families moved away from ${place.name}.` }] }]);
+    expect(read(b)).toMatchObject([{ how: 'came', sorts: ['war'], text: `${place.name} no longer obeyed you.`, words: null, came: [{ text: `20 families moved away from ${place.name}.` }] }]);
   });
   it('is one entry, if the same is said to the same person again within a season', () => {
     const b = bench();
@@ -122,7 +121,7 @@ describe('what came of it', () => {
     b.later(400);
     const left = happens(b, 'left-service', null, { by: STEWARD, who: [STEWARD], because: reason(f) });
     told(b, left);
-    expect(lines(read(b)[0]!)).toEqual([expect.stringMatching(/ left your service\. (?:He|She) was afraid because of this\.$/)]);
+    expect(lines(read(b)[0]!)).toEqual([expect.stringMatching(/ left your service\. (?:He|She) was afraid because of this decision\.$/)]);
   });
   it('keeps a reason back that somebody kept back, until the reign is over', () => {
     const b = bench(), f = orders(b), left = b.fact('left-service', null as never, { by: STEWARD, who: [STEWARD], because: reason(f) });
@@ -131,7 +130,37 @@ describe('what came of it', () => {
     told(b, left);
     expect(read(b)[0]!.came).toEqual([]);
     ends(b);
-    expect(read(b)[0]!.came).toEqual([expect.objectContaining({ late: true, text: expect.stringMatching(/ was afraid because of this\. (?:He|She) never told you\.$/) })]);
+    expect(read(b)[0]!.came).toEqual([expect.objectContaining({ late: true, text: expect.stringMatching(/ was afraid because of this decision\. (?:He|She) never told you\.$/) })]);
+  });
+  it('hangs a battle below the call to war, though the news of the call came later', () => {
+    const b = bench(), lord = b.s.slices.rivals.powers['w:grey-stairs' as never]! as { head: PersonId }, war = act('call', lord.head, [MARSH], { about: 'l:thin-acre', say: say({ aim: 'take', about: 'l:thin-acre' }) });
+    const call = happens(b, 'war.called', null, { by: lord.head, who: [MARSH], act: war });
+    b.later(2);
+    const march = happens(b, 'order.given', null, { by: lord.head, who: [MARSH], act: { ...war, verb: 'order' } });
+    const fight = happens(b, 'field.lost', { of: 'w:you', to: 'w:grey-stairs', men: [40, 80], lost: 0 }, { where: 'l:thin-acre', who: [YOU], cause: [march.id] });
+    told(b, call);
+    told(b, fight);
+    expect(read(b)).toHaveLength(1);
+    expect(read(b)[0]!.text).toMatch(/ to war to take .* That was on \d/);
+    expect(lines(read(b)[0]!)).toEqual([expect.stringMatching(/you lost the battle at .*\. On your side nobody fell\.$/i)]);
+  });
+  it('counts only what the leader has heard', () => {
+    const b = bench(), f = orders(b), burns = (): Fact => happens(b, 'place.burned', null, { by: MARSH, where: 'l:long-marsh', cause: [f.id] }), one = burns();
+    told(b, one);
+    b.later(3);
+    const two = burns();
+    expect(lines(read(b)[0]!)).toHaveLength(1);
+    expect(lines(read(b)[0]!)[0]).not.toMatch(/happened again/);
+    told(b, two);
+    expect(lines(read(b)[0]!)).toEqual([expect.stringMatching(/happened again/)]);
+  });
+  it('closes a question that a gift has answered', () => {
+    const b = bench(), a = act('promise', YOU, [MARSH], { give: [grain(40, MARSH)] }), made = does(b, 'vow.made', a, { data: { vow: b.vow(a).id } } as never);
+    const ask = happens(b, 'asked', null, { by: MARSH, who: [YOU], act: act('ask', MARSH, [YOU], { want: [grain(40, MARSH)] }) });
+    told(b, ask);
+    does(b, 'shared', act('share', YOU, [MARSH], { give: [grain(40, MARSH)] }));
+    book.unanswered(ask.id.slice(2), b.c);
+    expect(read(b).map((e) => e.at)).toEqual([made.at]);
   });
   it('stops at a quarrel or a breakdown, and tells of it only if the entry is about that person', () => {
     const b = bench(), f = orders(b), others = quarrel(b, PRIEST, MARSH, { cause: [f.id] }), own = happens(b, 'broke-down', null, { by: STEWARD, who: [STEWARD], cause: [f.id] });
@@ -181,6 +210,11 @@ describe('what came of it', () => {
 
 describe('a promise', () => {
   const words = (b: Bench, give = [grain(40, MARSH)]): Act => act('promise', YOU, [MARSH], { give, say: say({ aim: 'promise', about: null, by: b.s.slices.time.now + 30 * DAY, left: [] }) });
+  it('is a threat and no promise, if it was a threat', () => {
+    const b = bench(), a = act('threaten', YOU, [MARSH], { give: [{ that: 'loses', who: MARSH, what: 'l:long-marsh' }] }), v = b.vow(a), made = does(b, 'vow.made', a, { data: { vow: v.id } } as never);
+    told(b, happens(b, 'vow.broken', { vow: v.id }, { by: YOU, who: [MARSH], act: a, cause: [made.id] }));
+    expect(lines(read(b)[0]!)).toEqual(['You did not do what you had threatened.']);
+  });
   it('has one entry, and what was handed over for it stands below', () => {
     const b = bench(), w = words(b), f = does(b, 'vow.made', w);
     b.later(20);
@@ -212,7 +246,7 @@ describe('the list', () => {
 });
 
 describe('the book of a played reign', () => {
-  const r = new Reign(withStubs({ instead: { chronicle: make } }), 3).random(260), mine = r.s.slices.chronicle as unknown as Kept;
+  const r = new Reign(withStubs({ instead: { chronicle: make } }), 3).random(260), mine = r.s.slices.chronicle;
   const b = { s: r.s, mine, c: { s: r.s, mine } } as unknown as Bench;
   const all = (): Written[] => { const got: Written[] = []; for (let before: number | undefined; ;) { const p = book.page(before === undefined ? {} : { before }, b.c); got.push(...p.entries); if (!p.more) return got; before = p.entries.at(-1)!.n; } };
 
