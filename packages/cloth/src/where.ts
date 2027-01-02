@@ -13,6 +13,3 @@ export const onCloth = ([lon, lat]: Point): Point => {
   const r = F * t(rad(lat)) ** N, a = N * (rad(lon) - LON);
   return [(r * Math.sin(a) - WEST) / KM, (NORTH - (FAR - r * Math.cos(a))) / KM];
 };
-/** World's frame, in km from the middle. */
-export const frameOf = ({ x, y }: { x: readonly number[]; y: readonly number[] }): { left: number; top: number; right: number; bottom: number } =>
-  ({ left: (x[0]! - WEST) / KM, right: (x[1]! - WEST) / KM, top: (NORTH - y[1]!) / KM, bottom: (NORTH - y[0]!) / KM });

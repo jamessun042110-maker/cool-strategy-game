@@ -1,0 +1,17 @@
+{
+  "id": "steppe.standard-lance",
+  "strokes": [
+    {"path": "M460 962L472 170L498 170L492 962Z", "stitch": "satin", "thread": "clay", "angle": 0},
+    {"path": "M460 962L472 170", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M492 962L498 170", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M506 200C600 178 672 232 704 330C736 428 800 478 884 470C836 546 748 552 690 492C686 600 640 690 560 742C588 640 578 520 540 420C520 360 506 280 506 200Z", "stitch": "satin", "thread": "bone", "angle": 62},
+    {"path": "M540 236C610 250 640 330 668 410C690 470 740 505 800 510", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M528 270C580 340 616 430 628 520C634 590 614 660 584 700", "stitch": "stem", "thread": "grey", "angle": -1},
+    {"path": "M506 200C600 178 672 232 704 330C736 428 800 478 884 470C836 546 748 552 690 492C686 600 640 690 560 742C588 640 578 520 540 420C520 360 506 280 506 200Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M446 176L524 172L526 214L448 218Z", "stitch": "satin", "thread": "saffron", "angle": 0},
+    {"path": "M446 176L524 172L526 214L448 218Z", "stitch": "stem", "thread": "ink", "angle": -1},
+    {"path": "M484 14C522 66 526 118 502 172L468 172C446 118 448 66 484 14Z", "stitch": "satin", "thread": "birch", "angle": 90},
+    {"path": "M484 14C522 66 526 118 502 172L468 172C446 118 448 66 484 14Z", "stitch": "stem", "thread": "ink", "angle": -1}
+  ],
+  "anchors": {"foot": [476, 962]}
+}

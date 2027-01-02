@@ -46,7 +46,7 @@ export function crossing(was: Drawn, now: Drawn, part: Part, ratio: number): (g:
   lay(e, was.base);
 
   const out: Stitch[][] = [], into: { run: Stitch[]; done: number }[] = [];
-  for (const r of rulers) if (r.wall) draw(c, wall(b, r.id));
+  for (const r of rulers) if (r.wall) draw(c, wall(b, r.id, r.wall));
   for (const { id } of inOrder([...rulers, ...a.view.rulers.filter((r) => !rulers.some((q) => q.id === r.id))], you)) {
     if (a.of.get(id) === b.of.get(id)) { for (const line of seam(b, id)) draw(c, line); continue; }
     for (const line of seam(a, id)) { const p = pieces(line, (t) => moved(a, b, id, t)); draw(c, p.stay); out.push(...p.go); }
@@ -118,7 +118,7 @@ export function crossing(was: Drawn, now: Drawn, part: Part, ratio: number): (g:
     }
     for (const r of into) { const to = Math.round(r.run.length * done); if (to > r.done) { draw(f, r.run, r.done, to); r.done = to; } }
     lay(g, fresh);
-    for (const [sheet, much] of [[gone, 1 - share(seconds, [0, FADE])], [come, share(seconds, [LASTS - FADE, LASTS])]] as const) if (much > 0) { g.globalAlpha = much; lay(g, sheet); g.globalAlpha = 1; }
+    for (const [sheet, much] of [[gone, 1 - share(seconds, [LASTS - FADE, LASTS])], [come, share(seconds, [LASTS - FADE, LASTS])]] as const) if (much > 0) { g.globalAlpha = much; lay(g, sheet); g.globalAlpha = 1; }
     const tip = best && best.done > 0 && best.done < best.run.length ? best.run[best.done]! : null;
     if (tip) draw(g, stand(needle, [tip.x2, tip.y2], 44, { saffron: tip.thread } as Roles, 'needle', { yarn: 0.85 }));
   };

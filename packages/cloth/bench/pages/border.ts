@@ -5,8 +5,8 @@ import { fonts, held, RULERS, SIGNS, world } from './country.ts';
 
 const asked = new URLSearchParams(location.search), W = Number(asked.get('w') ?? 850), H = Number(asked.get('h') ?? 640);
 const now = held(false), takes = (id: string, whose: string, kind: Held['kind'] = 'own'): Held[] => now.map((l) => (l.id === id ? { id, whose, kind } : l));
-const what = asked.has('lose') ? takes('khurkh', 'tayichiud') : takes(asked.get('land') ?? 'khorkhonag', 'mongol', (asked.get('kind') ?? 'own') as 'own');
-const view = (lands: Held[]): CountryView => ({ size: { w: W, h: H }, ground: 'alder', frame: asked.get('frame') ?? 'first', you: 'mongol', rulers: RULERS, lands, signs: SIGNS });
+const what = asked.has('lose') ? takes('l:khurkh', 'w:tayichiud') : takes(asked.get('land') ?? 'l:khorkhonag', 'w:you', (asked.get('kind') ?? 'own') as 'own');
+const view = (lands: Held[]): CountryView => ({ size: { w: W, h: H }, ground: 'alder', frame: asked.get('frame') ?? 'first', you: 'w:you', rulers: RULERS, lands, signs: SIGNS });
 export const page: Page = {
   size: [W, H],
   async open(main) {
