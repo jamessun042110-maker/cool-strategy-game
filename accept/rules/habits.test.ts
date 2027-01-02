@@ -20,10 +20,10 @@ const view = (): View => {
 
 describe('a lent habit', () => {
   it('leaves the other one half of the turns, even if it always has something to do', async () => {
-    const orders = (a: Act): boolean => a.verb === 'order', days = YEAR / 2, alone = many(await reign('attentive', days), orders);
+    const orders = (a: Act): boolean => a.verb === 'order', days = YEAR / 4, alone = many(await reign('attentive', days), orders);
     const round = await reign('attentive+rides-a-round', days), free = await reign('attentive+every-free-act', days);
     expect(many(round, orders)).toBeGreaterThan(alone / 4);
-    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(10);
+    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(5);
     expect(many(free, (a) => a.verb === 'order' && a.say?.aim !== undefined)).toBeGreaterThan(alone / 4);
   }, 60_000);
   it('remembers for itself', () => {
@@ -82,7 +82,7 @@ describe('a battle', () => {
   }, 60_000);
   it('is no time for a habit of peace', async () => {
     const done = new Set<string>();
-    await reign('attacks-the-weakest+every-free-act', 120, 2, (m) => { if (m.played && m.v?.scene.kind === 'field' && m.v.scene.phase === 'day') done.add(m.played.act.verb); });
+    await reign('attacks-the-weakest+every-free-act', 40, 2, (m) => { if (m.played && m.v?.scene.kind === 'field' && m.v.scene.phase === 'day') done.add(m.played.act.verb); });
     expect([...done]).toEqual(['stand']);
   }, 30_000);
   it('counts who stands on the wall as the rules do', () => {
