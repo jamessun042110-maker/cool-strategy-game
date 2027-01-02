@@ -10,6 +10,7 @@ import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
 import * as saves from './saves.ts';
 import { hearPage, soundKept } from './sound.ts';
 import { endSewing, hold, letGo } from './settled.ts';
+import { plain } from '../plainly.ts';
 import { yearOf } from './time.ts';
 import { emptyDesk, type Base, type Desk, type Draft, type Leaf, type Note, type NoteLine, type Settings } from './types.ts';
 
@@ -113,6 +114,8 @@ export async function newReign(rivals: Setup['rivals']): Promise<void> {
     save = { build: BUILD, seed, setup, acts: [], hash: turn.hash };
     set({ desk: { ...emptyDesk(), settings: page.desk.settings, ...(player!.kind === 'rehearsal' ? { rehearsed: true as const } : {}) }, opened: [], read: null });
     take(turn, player!.kind);
+    // Nobody begins without knowing what they rule.
+    if (plain(turn.view).brief) set({ leaf: { kind: 'town', first: true } });
     if (player!.kind === 'rules') void saves.keepBefore({ reigns: before.reigns + 1, lastNight: turn.view.matters.map((m) => m.line.key) });
   });
 }

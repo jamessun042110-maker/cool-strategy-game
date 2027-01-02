@@ -15,8 +15,8 @@ export const view = {
     kind: 'meeting', venue: 'hall', who: ['p:ulpet', 'p:harket'], leaving: false,
     behind: [{ of: 'p:ulpet', who: null, men: saw(30) }, { of: 'p:you', who: 'p:nessit', men: null }],
     said: [
-      line('p:drusk', 'First ten now. The last are over by noon.', 'answer.own-way.settle', { fact: 'f:ford', at: DAWN }),
-      line('p:harket', 'We carried your name into this yard. What do we tell them you came for?', 'night.what-for', { fact: 'f:what-for' }),
+      line('p:drusk', "Good, I agree to that. The first ten of us cross the river now, and the last will be over by noon.", 'answer.own-way.settle', { fact: 'f:ford', at: DAWN }),
+      line('p:harket', 'Our two families made you warden, and now people ask us why. What do you want to do for this town? We will tell everybody what you say.', 'night.what-for', { fact: 'f:what-for' }),
     ],
   },
   can: [
