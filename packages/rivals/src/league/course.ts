@@ -101,7 +101,7 @@ function ending(c: C, f: Fact): Ended | null {
   const data = row(f, 'league.made')!, by = f.by!, { now } = c.s.slices.time, l = find(c, { by, against: data.against }), { vows } = c.s.slices.court;
   // A commander who left has given the command back. One who died has not.
   const left = data.vows.some((v) => vows[v]?.to.includes(data.leads) && vows[v].state === 'broken');
-  if (!rules(c, by) || (!left && !rules(c, data.leads))) return 'leader-gone';
+  if (!rules(c, by) || powerOf(c, by)?.under === data.against || (!left && !rules(c, data.leads))) return 'leader-gone';
   if (!l) return 'split';
   const open = parts(c, l).map((x) => owed(c, l.against, everybody(l), x)), idle = l.aim === 'take' && openDays(Math.max(f.at, lastStir(c, l)), now) >= NUMBERS.idleDays;
   if (isMet(c, l)) {
@@ -202,7 +202,7 @@ export function onFact(f: Fact, c: C): Out {
       return p ? leave(c, p, f.by!, [f.id]) : nothing(c);
     }
     case 'league.made': return { ...nothing(c), dues: [due('league.look', f.at + MONTH, { league: f.id }), due('league.look', row(f, 'league.made')!.until, { league: f.id })] };
-    case 'vow.broken': case 'vow.released': case 'person.died': case 'person.taken': case 'place.left': case 'place.joined': return touched(f, c);
+    case 'vow.broken': case 'vow.released': case 'person.died': case 'person.taken': case 'place.left': case 'place.joined': case 'yielded': return touched(f, c);
     default: return nothing(c);
   }
 }
@@ -240,7 +240,7 @@ const between = (c: C, a: PersonId, to: readonly PersonId[], about: string | nul
 
 /** Which leagues this may have ended. They are looked at one after the other in the same minute, so none ends twice. */
 function touched(f: Fact, c: C): Out {
-  const vow = f.kind === 'vow.broken' || f.kind === 'vow.released' ? c.s.slices.court.vows[f.data.vow] : null, people = f.kind.startsWith('person.') ? f.who : [];
+  const vow = f.kind === 'vow.broken' || f.kind === 'vow.released' ? c.s.slices.court.vows[f.data.vow] : null, people = f.kind.startsWith('person.') ? f.who : f.kind === 'yielded' && f.data.place === null && f.by ? [f.by] : [];
   const place = turned(f), foes = place ? [place.from, place.to] : vow?.kind === 'treaty' ? [vow.words.about as PowerId] : [], out = new Set<FactId>();
   const open = (id: FactId): void => { const x = c.s.facts[id], data = row(x, 'league.made'); if (x?.by && data && leagueFact(c, x.by, data.against) === id) out.add(id); };
   for (const x of [...foes, ...people]) for (const id of x ? c.s.about[x] ?? [] : []) if (c.s.facts[id]?.kind === 'league.made') open(id);
