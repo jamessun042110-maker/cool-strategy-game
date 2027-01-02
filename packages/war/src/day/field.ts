@@ -1,13 +1,15 @@
 /** A field in the world, from the evening on which two hosts stand at one place to the minute somebody holds it. War.md, sections 5 to 8 and 12. */
 import type { Act, Band, BandId, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
-import { inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
+import { facing, inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
   act, also, bandsOf, base, BREATH, type C, charge, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, present, say, seatOf, standsAt, why,
 } from '../world.ts';
 import { home } from '../road.ts';
-import { after, secretly } from '../siege.ts';
-import { asksOf, captainsOf, defeat, type Step, step, triumph } from './breaths.ts';
-import { fieldOf, hostAt } from './host.ts';
+import { secretly } from '../siege.ts';
+import { hour, starts } from './after.ts';
+import { asksOf, captainsOf, type Step, step } from './breaths.ts';
+import { falls, over, raided, refusal, taken } from './end.ts';
+import { fieldOf, hostAt, word } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
 
 /** What a due needs to find its field again. */
@@ -54,6 +56,7 @@ export function dawn(m: Meets, c: C): Out {
   }
   const me = leaderOf(c.s), side: Side = c.s.slices.rivals.powers[m.sides[0]]?.head === me ? 0 : 1, field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
   b.phase = 'day';
+  b.slept = mine ? standardOf(field, me)?.part ?? null : null;
   c.mine.field = field;
   return { ...nothing(c), dues: [due('field.breath', now + BREATH, m.at)] };
 }
@@ -110,94 +113,54 @@ export function far(m: Meets, c: C): Out {
 
 /** The breath the leader is in. */
 export function next(c: C): Out {
-  const field = c.mine.field as Fought | null, b = betweenOf(field);
-  if (!field || !b || b.phase !== 'day') return nothing(c);
-  const { out, facts } = step(c, field, b, asksOf(c, b.how));
-  const all: Made[] = [{ ...here(c.s, b.at, null, b.cause), kind: 'field.breath', data: { breath: field.breath } }, ...facts];
-  if (!out.end) return { ...nothing(c), facts: all, dues: [due('field.breath', c.s.slices.time.now + BREATH, b.at)] };
-  c.mine.field = null;
-  return over(field, b, out.end.holds, all, c);
-}
-
-// ------------------------------------------------------------------ how it ends
-
-/** Somebody holds the field, or nobody. The men who fell are taken off, and everybody learns what it was. */
-function over(field: Fought, b: Between, holds: Side | null, before: Made[], c: C): Out {
-  const began = SIDES.map((s) => b.bands[s].reduce((n, id) => n + (c.mine.bands[id]?.men ?? 0), b.hands[s])) as [Int, Int];
-  const lost = SIDES.map((s) => bury(field, b, s, holds, c)) as [Int, Int], facts = [...before];
-  const said = b.act;
-  const all = SIDES.map((s) => [...new Set([b.leads[s], ...captainsOf(field, s)])].filter((x): x is PersonId => x !== null)) as [PersonId[], PersonId[]];
-  const won = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], b.cause, { who: all[s].filter((x) => x !== b.leads[s]), charges: triumph(all[s]), act: s === 0 ? said : null }), kind: 'field.won', data: { of: field.sides[s], over: known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
-  const lose = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], [...b.cause, ...undoing(field, s, before, c)], { who: all[s].filter((x) => x !== b.leads[s]), charges: defeat(all[s]), act: s === 0 ? said : null }), kind: 'field.lost', data: { of: field.sides[s], to: holds === null ? null : known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
-  if (b.how === 'raid') return raided(b, field.sides[0], b.bands[0], b.leads[0], holds === 0, facts, c);
-  for (const s of SIDES) if (known(field.sides[s])) { if (holds === s) won(s); else lose(s); }
-  const out: Out = { ...nothing(c), facts }, runs = (s: Side): Out => flee(b.bands[s].flatMap((id) => c.mine.bands[id] ?? []), b.at, c);
-  const aim = said?.say?.aim ?? 'take';
-  after(b.at, holds === null ? null : field.sides[holds], holds === 0 && aim === 'take' && placeAt(b.at, c.s)?.answersTo !== field.sides[0], c);
-  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')]), runs(1));
-  if (said) facts.push(order(said, c, aim, [facts.findIndex((f) => f.kind === 'field.lost')], why0));
-  return also(out, runs(0));
-}
-/** What took the last heart of each part that broke. Whoever asks why the day was lost gets one of these. */
-function undoing(field: Field, side: Side, now: readonly Made[], c: C): Made['cause'] {
-  const last = (part: Part): boolean => field.parts[side][part].state === 'broken', then = (part: Part): number => c.s.slices.time.now - BREATH * (field.breath - field.parts[side][part].memo.moves.length), found: Made['cause'] = [];
-  for (const f of lately(c.s, field.at, c.s.slices.time.now - LAST_BREATH * BREATH, 'nerve.lost')) if (f.data.side === side && last(f.data.part) && f.at === then(f.data.part)) found.push(f.id);
-  now.forEach((f, i) => { if (f.kind === 'nerve.lost' && f.data.side === side && last(f.data.part)) found.push(i); });
-  return found;
-}
-const why0 = why('because.they-held', 1), known = (of: PowerId): PowerId | null => (of === NOBODY ? null : of);
-
-/** Takes the dead off their bands, and those of a broken part who have gone home. */
-function bury(field: Field, b: Between, side: Side, holds: Side | null, c: C): Int {
-  const broken = new Set(PARTS.filter((p) => field.parts[side][p].state === 'broken').flatMap((p) => field.parts[side][p].bands));
-  let lost = Math.floor((b.fell[side].hands ?? 0) / 100);
-  for (const id of b.bands[side]) {
-    const band = c.mine.bands[id];
-    if (!band) continue;
-    // Whoever runs is run down, unless nobody holds the field behind them.
-    const fell = Math.min(band.men, Math.floor(((b.fell[side][id] ?? 0) + (broken.has(id) && holds === other(side) ? 10 * band.men : 0)) / 100));
-    band.men -= fell;
-    lost += fell;
-    if (band.from !== null && broken.has(id)) band.men -= Math.floor(band.men / 3);
-    if (band.men < 1) delete c.mine.bands[id];
+  const field = c.mine.field as Fought | null, b = betweenOf(field), me = leaderOf(c.s);
+  if (!field || !b || b.phase === 'eve') return nothing(c);
+  const on = (facts: Made[]): Out => ({ ...nothing(c), facts, dues: [due('field.breath', c.s.slices.time.now + BREATH, b.at)] });
+  const done = (holds: Side | null, facts: Made[]): Out => { c.mine.field = null; return over(field, b, holds, facts, c); };
+  if (b.phase === 'after') { const facts = hour(field, c); return b.after!.over ? done(b.after!.holds, facts) : on(facts); }
+  const side = b.leads.indexOf(me) as Side | -1, ends = (holds: Side | null, facts: Made[]): Out => (holds !== null && side !== -1 && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
+  if (b.caught && side !== -1) {
+    const { part, end } = b.caught, a = b.acts.find((x) => x.by === me), p = field.parts[side][part];
+    b.caught = null;
+    if (a && a.verb !== 'stand' && a.verb !== 'yield') { if (end) return ends(end.holds, []); } else if (a?.verb !== 'yield' && stays3(field, side, part, c)) {
+      // They have turned round once more, for whoever stood there.
+      b.held = true;
+      Object.assign(p, { state: 'line', nerve: 1 });
+      field.standards.find((x) => x.who === me)!.part = part;
+    } else return given(field, b, side, part, c);
   }
-  return lost;
+  const at = standardOf(field, me)?.part ?? null, { out, facts } = step(c, field, b, asksOf(c, b.how));
+  const all: Made[] = [{ ...here(c.s, b.at, null, b.cause), kind: 'field.breath', data: { breath: field.breath } }, ...facts];
+  if (side !== -1 && at && at !== 'reserve' && b.how !== 'raid' && out.went.some((x) => x.side === side && x.part === at && x.how === 'broken')) {
+    b.caught = { part: at, end: out.end };
+    return on([...all, ...warned(field, side, at, all.length - 1, c)]);
+  }
+  return out.end ? ends(out.end.holds, all) : on(all);
 }
-/** Their band is inside. From then on the place answers to whoever holds it by force, until its people have another reason. */
-function taken(m: Pick<Meets, 'at' | 'how' | 'cause' | 'act'>, c: C, by: PowerId, who: PersonId | null, cause: Made['cause']): Out {
-  const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'hold', out: Out = nothing(c);
-  if (!who || !place) return out;
-  if (aim === 'take' && place.answersTo !== by) out.facts.push({ ...here(c.s, m.at, who, [...m.cause, ...cause], { act: a }), kind: 'gate.opened', data: null });
-  if (aim === 'burn') out.facts.push(burns(m.at, who, a, c, [...m.cause, ...cause]));
-  if (a) out.facts.push(order(a, c, aim, [...m.cause, ...cause]));
-  return out;
+/** The captain opposite, or whoever leads them. */
+const opposite = (field: Field, side: Side, part: Part, b: Between): PersonId | null => (isFront(part) ? facing(field, side, part).captain : null) ?? b.leads[other(side)] ?? captainsOf(field, other(side))[0] ?? null;
+/** If somebody beside you knows why the man opposite takes nobody alive, he says so now. */
+function warned(field: Field, side: Side, part: Part, cause: Int, c: C): Made[] {
+  const me = leaderOf(c.s), foe = opposite(field, side, part, betweenOf(field)!), no = foe && refusal(me, foe, field.at, c);
+  return no?.known ? [{ ...here(c.s, field.at, no.known, [no.fact, cause], { who: foe ? [foe] : [], seenBy: [...new Set([me, no.known])] }), kind: 'sign', data: { line: 'sign.no-quarter' } }] : [];
 }
-/** Nobody gains anything by it. */
-export const burns = (at: PlaceId, by: PersonId, a: Act | null, c: C, cause: Made['cause']): Made => {
-  const there = present(at, c.s).filter((p) => p !== by && base(c.s.slices.court.people[p]?.home ?? 'l:') === base(at));
-  return { ...here(c.s, at, by, cause, { act: a, who: there, charges: [charge('S', 3, -1, 'pressed', there, true), charge('R', 3, -1, 'pressed', there, true)] }), kind: 'place.burned', data: { households: placeAt(at, c.s)?.households ?? 0 } };
-};
-/** Beaten men go to where they are at home, or to the nearest place that is still theirs. */
-export function flee(who: readonly Band[], at: PlaceId, c: C): Out {
-  const bands = who.filter((x) => standsAt(x) === base(at)), acts = home(bands, c, [], at), go = acts.flatMap((a) => a.say!.means.bands);
-  // Nobody leads them, or there is nowhere to go.
-  for (const x of bands) if (!go.includes(x.id) && x.captain !== leaderOf(c.s)) delete c.mine.bands[x.id];
-  return { ...nothing(c), acts };
+/** Two of three: a promise kept to them and none broken, the night among them, and another day in one line with them. Once a day. */
+function stays3(field: Field, side: Side, part: Part, c: C): boolean {
+  const b = betweenOf(field)!, me = leaderOf(c.s), who = field.parts[side][part].captain;
+  if (b.held || field.breath >= LAST_BREATH) return false;
+  const before = (): boolean => { if (who) for (const f of lately(c.s, who, 0, 'field.won', 'field.lost')) if ((f.by === me || f.who.includes(me)) && (f.by === who || f.who.includes(who))) return true; return false; };
+  return [who !== null && word(me, [who], c) === 1, b.slept === part, before()].filter(Boolean).length >= 2;
 }
-
-/** A sack for each man and two for each rider, or a silver for four sacks, out of the store first. */
-function raided({ at, cause, act: a }: Ground, of: PowerId, who: readonly BandId[], by: PersonId | null, won: boolean, facts: Made[], c: C): Out {
-  const place = placeAt(at, c.s), bands = who.flatMap((id) => c.mine.bands[id] ?? []), out = { ...nothing(c), facts };
-  if (won && place && by) {
-    const sacks = bands.reduce((n, x) => n + x.men * (x.mounted ? 2 : 1), 0), silver = Math.min(place.stock.silver, Math.floor(sacks / 4)), grain = Math.min(place.stock.grain, sacks - 4 * silver);
-    const robbed = present(at, c.s).filter((p) => !bands.some((x) => x.captain === p)), raid = facts.length;
-    facts.push({ ...here(c.s, at, by, cause, { act: a, who: place.holder ? [place.holder] : [], charges: [charge('P', 2, -1, 'pressed', robbed, true)] }), kind: 'raid.done', data: { of, took: { grain, silver } } });
-    for (const [stock, n] of [['silver', silver], ['grain', grain]] as const) if (n > 0) facts.push({ ...here(c.s, at, by, [raid]), kind: 'stock.drawn', data: { from: at, stock, n, to: seatOf(of, c.s) } });
-    if (a) facts.push(order(a, c, 'raid', [raid]));
-  } else if (a) facts.push(order(a, c, 'raid', facts.length > 0 ? [facts.length - 1] : cause, why0));
-  out.acts.push(...home(bands, c, [], at));
-  return out;
+/** You are in the hands of the captain opposite. The others go on without you. */
+function given(field: Fought, b: Between, side: Side, part: Part, c: C): Out {
+  const me = leaderOf(c.s), facts = falls(me, opposite(field, side, part, b), field.sides[other(side)], b, c);
+  field.standards = field.standards.filter((x) => x.who !== me);
+  b.acts = [];
+  const { holds, last } = field.breath >= LAST_BREATH || inLineNone(field, side) ? { holds: other(side) as Side | null, last: null } : through(field, c);
+  c.mine.field = null;
+  return over(field, b, holds, [...facts, ...(last?.facts.filter((f) => f.kind === 'nerve.lost') ?? [])], c);
 }
+const inLineNone = (field: Field, side: Side): boolean => PARTS.every((p) => !inLine(field.parts[side][p]));
 
 // ------------------------------------------------------------------ what a leader says on it
 
@@ -208,7 +171,7 @@ export function said(a: Act, c: C): Out {
   const about = a.verb === 'send-rider' || (a.verb === 'shout' && b.phase === 'eve') ? partOf(a.about) ?? PARTS.find((p) => a.to.includes(field.parts[side][p].captain ?? 'p:')) ?? null : partOf(a.about);
   const clear: Act = { ...a, about: about && `x:${about}` };
   if (b.phase === 'eve' && a.verb === 'break-off') return refuses(field, b, side, a, c);
-  if (b.phase === 'eve') plans(field, side, clear); else b.acts.push(clear);
+  if (b.phase === 'eve') plans(field, side, clear); else b.acts.push(b.phase === 'after' ? a : clear);
   return nothing(c);
 }
 /** Going back before anybody has touched anybody. It costs the way, and both hosts have seen it. */

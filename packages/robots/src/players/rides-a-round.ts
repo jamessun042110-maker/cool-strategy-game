@@ -9,4 +9,4 @@ export const player = plays('rides-a-round', 'rides from place to place without 
   const been = (at: string): number => l.mem.last.get(`been ${at}`) ?? -1;
   const to = l.v.places.filter((p) => p.id !== l.here && l.days(l.here!, p.id) < 999).sort((a, b) => been(a.id) - been(b.id) || l.days(l.here!, a.id) - l.days(l.here!, b.id))[0];
   return to ? l.do('go', { at: to.id }) : null;
-}, ['door', 'home']);
+}, { without: ['door', 'home'] });
