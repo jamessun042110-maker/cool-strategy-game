@@ -43,7 +43,7 @@ export const names: View['names'] = {
   'l:eel-weir/cellar': 'the cellar',
   'l:eel-weir/yard': 'the yard',
   'l:eel-weir/barn': "Ulpet's barn",
-  'l:eel-weir/far-bank': 'the far bank',
+  'l:eel-weir/far-bank': 'the other side of the river',
   'l:nearly-there': "the riders' camp",
   'l:long-table': 'Oxwait',
   'f:cellar': 'the prisoner in the cellar',

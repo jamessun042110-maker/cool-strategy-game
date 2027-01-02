@@ -61,7 +61,7 @@ export const view = {
     }),
     form('ask', 'l:eel-weir', 'table', ['p:nessit'], 5, { about: ['f:gate-open', 'p:ulpet', 'p:harket', 'p:drusk', 'p:dorrem'], parts: ['about'] }),
     form('order', 'l:eel-weir', 'table', ['p:nessit'], 0, {
-      about: ['l:eel-weir/far-bank', 'l:eel-weir/gate', 'l:eel-weir/barn'], aims: ['find-out', 'hold', 'decide-yourself'],
+      about: ['l:eel-weir/far-bank', 'l:eel-weir/gate', 'l:eel-weir/barn'], aims: ['find-out', 'decide-yourself'],
       parts: ['aim', 'about', 'doNot', 'tellMe'], full: NIGHT, nots: [{ aim: 'promise', about: null }],
     }),
     form('tell', 'l:eel-weir', 'table', ['p:dorrem'], 0, {

@@ -42,7 +42,7 @@ export const names: View['names'] = {
   'p:ruvane': 'Ruvane', 'p:pell': 'Pell', 'p:sivra': 'Sivra', 'p:dorrim': 'Dorrim', 'p:anwe': 'Anwe', 'p:teml': 'Teml', 'p:tovrel': 'Tovrel',
   'l:thin-acre': 'Larkacre', 'l:cold-kitchen': 'Brenska', 'l:ladder-ford': 'Pikewater', 'l:nine-kilns': 'Bellmarket', 'l:sallow-weir': 'Fenmoor',
   'l:oxwait': 'Galder', 'l:grey-stairs': 'Jorva', 'l:red-weir': 'Varrow', 'l:sarn-ford': 'Sarnwall', 'l:iron-stair': 'Kestrand', 'l:ash-landing': 'Ashmouth',
-  'l:eel-weir/granary': 'the granary', 'l:eel-weir/lower-lane': 'the lower lane', 'l:eel-weir/bridge': 'a bridge at the weir', 'l:nine-kilns/market': 'the market at Bellmarket',
+  'l:eel-weir/granary': 'the granary', 'l:eel-weir/lower-lane': 'the street by the river', 'l:eel-weir/bridge': 'a new bridge', 'l:nine-kilns/market': 'the market at Bellmarket',
   'w:ormec': 'Kestrand', 'w:ruvane': 'Varrow', 'w:own:thin-acre': 'Larkacre', 'w:own:cold-kitchen': 'Brenska', 'w:own:ash-landing': 'Ashmouth',
   [hills]: 'the hill people', [salt]: 'the Salt Houses',
   'j:seat-1': 'the first seat', 'j:seat-2': 'the second seat', 'j:seat-3': 'the third seat', 'j:seat-4': 'the fourth seat', 'j:seat-5': 'the fifth seat',

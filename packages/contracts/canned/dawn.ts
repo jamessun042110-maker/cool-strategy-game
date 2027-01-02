@@ -6,7 +6,7 @@ import { YARD, morning } from './parts/morning.ts';
 
 const { line, saw } = moment(DAWN);
 const byTens: Goal = { that: 'moves', who: 'p:drusk', what: 'l:eel-weir', n: 10 };
-const forGood: Goal = { that: 'gets', who: 'p:drusk', what: 'l:eel-weir/far-bank' };
+const forGood: Goal = { that: 'moves', who: 'p:drusk', what: 'l:eel-weir' };
 const before = ['p:ulpet', 'p:harket', 'p:nessit'] as const;
 const say = (verb: 'offer' | 'promise' | 'ask' | 'tell' | 'refuse' | 'threaten' | 'yield', more: Parameters<typeof form>[5]) =>
   form(verb, YARD, 'hall', ['p:drusk'], 5, { seenBy: [...before], ...more });
@@ -40,7 +40,7 @@ export const view = {
     say('threaten', { goals: { give: [{ that: 'loses', who: 'p:drusk', what: 'b:drusk' }], want: [{ ...byTens, not: true }] } }),
     say('yield', { goals: { give: [forGood] } }),
     form('order', YARD, 'hall', ['p:ulpet', 'p:nessit'], 5, {
-      about: ['l:eel-weir/far-bank', 'l:eel-weir/gate'], aims: ['hold', 'guard', 'find-out', 'decide-yourself'], parts: ['aim', 'about', 'doNot', 'ifThen', 'tellMe'],
+      about: ['l:eel-weir/gate'], aims: ['hold', 'guard'], parts: ['aim', 'about', 'doNot', 'ifThen', 'tellMe'],
       full: 5, seenBy: ['p:drusk', 'p:harket'], nots: [{ aim: 'take', about: 'b:drusk' }], goals: { sign: [{ that: 'moves', who: 'b:drusk', what: 'l:eel-weir' }] },
     }),
     form('wait', YARD, 'hall', [], 5),

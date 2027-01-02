@@ -23,7 +23,7 @@ export const SAID: Record<string, string> = {
   'oddoc hall p:caught': "He's a stranger. He was soaking wet when we caught him, and he won't tell us where he comes from.",
   'oddoc hall f:old-word': "The old warden promised everybody a hearing. But he's dead, and this man was there when it happened.",
   'oddoc hall p:old-warden': "He was a good warden. But he didn't know much about boats.",
-  'oddoc table f:drowned': "I lent the old warden my small boat tonight. It leaks. I knew that, and I didn't tell him. Do I have to tell everybody?",
+  'oddoc table f:drowned': "The old warden drowned because his boat leaked. It was my boat. I knew about the leak, and I lent it to him without telling him. Do I have to say that in front of everybody?",
   'oddoc table p:caught': "When we found them, the prisoner was holding the old warden in his arms. I think he tried to save him. I haven't told my men that.",
   'oddoc table f:old-word': 'The old warden would have given this man a hearing too. He listened to everybody, even when it took days.',
   'oddoc table p:old-warden': 'He owed me the ferry money for two winters. I never asked him for it, because I liked him.',
@@ -32,7 +32,7 @@ export const SAID: Record<string, string> = {
   'caught hall p:old-warden': "I had never seen him before tonight. I didn't even know that he was the warden.",
   'caught table f:drowned': "The old warden's boat was sinking. I jumped into the river to save him, but all I got hold of was his cloak.",
   'caught table p:old-warden': "I didn't know him. I only know that he was too heavy for me, and I couldn't hold him.",
-  'caught table f:shut-gate': 'My mother is out there with the farmers at your gate. I climbed over the fence to ask for bread for her. Then I heard somebody shouting in the river.',
+  'caught table f:shut-gate': 'My mother is out there with the farmers at your gate. I climbed over the fence to ask for bread for her. Then I heard a man shouting in the river, and I ran there to help him. It was the old warden.',
 
   'dorrem hall f:shut-gate': "There are sixty of them, farmers with their families. I counted them from the fence, and I didn't see any weapons.",
   'dorrem hall p:ulpet': "Ulpet has a big, dry barn. The farmers could sleep there. She'll tell you that it's full, but it isn't.",
@@ -45,7 +45,7 @@ export const SAID: Record<string, string> = {
   'dorrem table f:gate-open': "One of the women kissed my hand when I let her in. Please don't tell my men about that.",
   'dorrem table l:eel-weir/gate': 'I need two more guards for the gate. I hardly get any sleep.',
 
-  'drusk hall f:far-bank': "There's no grass left for our horses on the far bank. Your meadows are still green. We only want to graze there.",
+  'drusk hall f:far-bank': "There's no grass left for our horses on the other side of the river. Your meadows are still green. We only want to graze there.",
   'drusk hall l:nearly-there': 'Our camp is across the river. There are forty tents, and women and children live in them too.',
   'drusk hall p:drusk': 'I always do what I say. You can ask anybody on this river.',
 

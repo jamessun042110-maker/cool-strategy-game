@@ -17,13 +17,15 @@ export interface Eyes {
   they(who: PersonId): 'he' | 'she' | undefined;
   /** Where the speaker is. Whoever moves there comes, and does not go. */
   here?: PlaceId | null;
+  /** How a goal is meant, and templates of its own: "you may come over to us" is a gift, "you will be hanged" a judgement, "we will stop obeying Oxwait" what one wants to be warden for. */
+  as?: 'gift' | 'judged' | 'creed';
 }
 export type Slots = Record<string, string>;
 export interface Words {
   /** The template under this key, filled. Empty if there is none. Of several members of one key the first that finds all its slots is used. */
   say(key: string, slots?: Slots, who?: Int, what?: Int): string;
   has(key: string): boolean;
-  /** As it stands after a verb: "Dorrem", "the gate", "me". */
+  /** As it stands after a verb: "Gorvin", "the gate", "me". */
   name(ref: Ref, e: Eyes): string;
   /** "at Cold Kitchen", "in the cellar". */
   at(ref: Ref, e: Eyes): string;
@@ -137,7 +139,7 @@ export function words(lines: Lines): Words {
   const name: Words['name'] = (ref, e) => (ref === e.i ? 'me' : ref === e.you ? 'you' : plain(ref, e));
   const at: Words['at'] = (ref, e) => {
     const spot = `phrase.spot.${ref.slice(ref.indexOf('/') + 1)}`;
-    return say(ref.includes('/') && has(spot) ? spot : 'phrase.at', { what: name(ref, e) });
+    return say(ref.includes('/') && has(spot) ? spot : /^l:[^/]+$/.test(ref) ? 'phrase.in' : 'phrase.at', { what: name(ref, e) });
   };
   /** "How the old warden drowned" follows its verb without a word between them. */
   const CLAUSE = /^(?:what|how|who|why|where|when|whether)\b/;
@@ -161,7 +163,7 @@ export function words(lines: Lines): Words {
   };
 
   const goal: Words['goal'] = (g, e, would = false) => {
-    // "Eel Weir holds Eel Weir" is how the rules say that it stands.
+    // "Eelford holds Eelford" is how the rules say that it stands.
     const [who, what] = [kind(g.who), g.what === g.who ? 'itself' : kind(g.what)];
     const { slots, form } = subject(g.who, e);
     const second = g.what ? subject(g.what, e) : null;
@@ -177,16 +179,17 @@ export function words(lines: Lines): Words {
     }
     if (who === 'place') slots.there = at(g.who, e);
     slots.n = number(n);
-    const base = `phrase.goal.${g.that}`, not = g.not ? '.not' : '', stock = what === 'stock';
-    // "Eel Weir stays mine", "there are forty sacks at Eel Weir", "Drusk comes over": what a table would say in the same words every time.
+    const bases = [...(e.as ? [`phrase.${e.as}.${g.that}`] : []), `phrase.goal.${g.that}`], not = g.not ? '.not' : '', stock = what === 'stock';
+    // "Eelford stays mine", "there are forty sacks at Eelford", "Drusk comes over": what a table would say in the same words every time.
     const near = form === 2 ? 'me' : slots.who === 'you' ? 'you' : null;
-    const own = [...(near ? [`${base}.${near}-${what}`] : []), ...(g.what && e.here && g.what === e.here.split('/')[0] ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
+    const home = Boolean(g.what && e.here && g.what === e.here.split('/')[0]);
+    const own = (base: string): string[] => [...(near && home ? [`${base}.${near}-here`] : []), ...(near ? [`${base}.${near}-${what}`] : []), ...(home ? [`${base}.here`] : []), ...(stock ? [`${base}.${who}-${g.what!.slice(2)}`] : [])];
     const counted = n > 0 && !stock && what !== 'band' ? '.n' : '';
-    const keys = [
-      ...own.flatMap((k) => (n > 0 ? [`${k}.n${not}`, ...(stock ? [] : [`${k}${not}`])] : [`${k}${not}`])),
+    const keys = bases.flatMap((base) => [
+      ...own(base).flatMap((k) => (n > 0 ? [`${k}.n${not}`, ...(stock ? [] : [`${k}${not}`])] : [`${k}${not}`])),
       ...[`${base}.${who}-${what}`, `${base}.${who}-`, `${base}.${what}`, base].flatMap((k) => (counted ? [`${k}${counted}${not}`, `${k}${not}`] : [`${k}${not}`])),
-    ];
-    return say(keys.find(has) ?? base, slots, would ? 3 : form, would ? 3 : second?.form);
+    ]);
+    return say(keys.find(has) ?? `phrase.goal.${g.that}`, slots, would ? 3 : form, would ? 3 : second?.form);
   };
   return { say, has, name, at, amount, time, day, goal, subject, task, aim: aimed, about };
 }

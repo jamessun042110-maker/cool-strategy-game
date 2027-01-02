@@ -25,20 +25,24 @@ const REST: readonly Piece[] = ['to', 'aim', 'about', 'claim', 'give', 'want', '
 /** Chosen for the rules and not said aloud, if the frame does not say it. */
 const SILENT: ReadonlySet<Piece> = new Set<Piece>(['to', 'aim', 'about']);
 
+/** What the heads of the families ask on the first morning: what this leader wants to be warden for. */
+const WHAT_FOR = 'f:what-for';
+const HARD: ReadonlySet<Goal['that']> = new Set<Goal['that']>(['dies', 'pays', 'is-away', 'loses']);
+
 /** `e.i` is whoever speaks, `e.you` the one person they speak to. */
 export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Piece[]) => Spoken[] {
   const w = words(lines), part = parts(lines);
 
   return (e, act, open = []) => {
-    const { say, verb } = act;
+    const { say, verb } = act, creed = [act.about, say?.about, act.claims?.what].includes(WHAT_FOR);
     const text = (p: Piece): string => {
       switch (p) {
         case 'to': return whom();
         case 'aim': return !say || !aims ? '' : say.about || open.includes('about') || !w.has(`phrase.bare.${say.aim}`) ? w.aim(say.aim, say.about, e) : w.say(`phrase.bare.${say.aim}`);
         case 'about': return about();
-        case 'claim': return act.claims ? w.goal(act.claims, e) : '';
-        case 'give': return all(w, act.give, e, verb === 'judge' ? act.about : null);
-        case 'want': return all(w, act.want, e, act.give.at(-1)?.who ?? null);
+        case 'claim': return act.claims ? w.goal(act.claims, creed ? { ...e, as: 'creed' } : e) : '';
+        case 'give': return all(w, act.give, creed ? { ...e, as: 'creed' } : verb === 'judge' ? { ...e, as: 'judged' } : verb === 'threaten' ? e : { ...e, as: 'gift' }, verb === 'judge' ? act.about : null);
+        case 'want': return all(w, act.want, verb === 'judge' ? { ...e, as: 'judged' } : e, act.give.at(-1)?.who ?? (verb === 'judge' ? act.about : null));
         case 'until': return act.until === null ? '' : part(e, 'until', act.until);
         case 'at': return say?.at ? w.at(say.at, e) : '';
         case 'by': return say && say.by !== null ? part(e, 'by', say.by) : '';
@@ -60,9 +64,16 @@ export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Pi
       return verb === 'see' || verb === 'tell' || verb === 'refuse' ? w.say('phrase.about', { what: w.name(ref, e) })
         : verb === 'ask' ? (ref === e.you ? w.say('phrase.about', { what: w.subject(ref, e).slots.self! }) : w.about(ref, e)) : w.name(ref, e);
     };
+    /** A person is found guilty or not. A quarrel is decided. */
+    const judged = (): string => {
+      const whom = act.about ?? act.to[0], all = [...act.give, ...act.want];
+      if (!whom?.startsWith('p:') || open.includes('give') || open.includes('want')) return 'judge';
+      return all.length === 0 ? 'judge.free' : all.every((g) => g.who === whom && !g.not && HARD.has(g.that)) ? 'judge.guilty' : 'judge';
+    };
     const kind = verb === 'ask' && (say || open.includes('aim')) ? 'ask.request' : verb === 'order' && (act.want.length > 0 || open.includes('want')) ? 'order.wish'
       : verb === 'offer' && !open.includes('want') && act.want.length === 0 ? 'offer.give' : verb === 'offer' && !open.includes('give') && act.give.length === 0 ? 'offer.want'
-      : verb === 'threaten' && !open.includes('want') && act.want.length === 0 ? 'threaten.give' : verb;
+      : verb === 'threaten' && !open.includes('want') && act.want.length === 0 ? 'threaten.give'
+      : creed && (verb === 'promise' || verb === 'tell') ? `${verb}.what-for` : verb === 'judge' ? judged() : verb;
     const frame = lines.of(`phrase.frame.${kind}`)[0]?.line.text ?? '', named = new Set([...frame.matchAll(/\{(\w+)\}/g)].map((m) => m[1] as Piece));
     // An offer has a sentence only for its day, and nobody hears what the aim of it is.
     const aims = named.has('aim') || open.includes('aim');

@@ -26,14 +26,14 @@ describe('what the leader says', () => {
       said('judge', ['p:ulpet'], { about: CAUGHT, give: [goal('pays', CAUGHT, 's:silver', { n: 30 }), goal('is-away', CAUGHT, 'l:eel-weir')] }),
       said('judge', [CAUGHT], { about: CAUGHT, give: [goal('pays', CAUGHT, 's:silver', { n: 30 })] }),
     ]).toEqual([
-      'Drusk, you get the far bank by the 9th. In return, I get two of your riders.',
-      'Drusk, I offer you this: you get the far bank and forty sacks.',
+      'Drusk, you get the other side of the river by the 9th. In return, I get two of your riders.',
+      'Drusk, I offer you this: you get the other side of the river and forty sacks.',
       'Oddoc, the prisoner gets a hearing about how the old warden drowned. In return, he stays alive.',
-      'Harket, I promise: nobody at Eel Weir goes hungry.',
+      'Harket, I promise: nobody in Eelford goes hungry.',
       'Ulpet, Harket, I promise: the river people are asked before anything is decided.',
-      "Drusk, I warn you: you don't come over to us. Otherwise, you lose the far bank.",
-      'Ulpet, I have decided about the prisoner: he pays thirty pieces of silver and leaves Eel Weir.',
-      'I have decided about you: you pay thirty pieces of silver.',
+      "Drusk, I warn you: you don't come over to us. Otherwise, you lose the other side of the river.",
+      'Ulpet, I find the prisoner guilty. He will pay thirty pieces of silver and will leave Eelford and never come back.',
+      'I find you guilty. You will pay thirty pieces of silver.',
     ]);
   });
   it('gives an order as a whole, and without its object as well', () => {
@@ -43,7 +43,7 @@ describe('what the leader says', () => {
       said('refuse', ['p:drusk']), said('refuse', ['p:drusk'], { about: 'l:eel-weir/gate' }), said('see', ['p:ulpet', 'p:harket'], { about: 'f:drowned' }),
     ]).toEqual([
       "Nessit, find out how the old warden drowned by the 9th. And don't promise anything. Tell me when it is done.",
-      'Nessit, find out what you can.', 'Drusk, will you open the gate by the 9th?', 'Dorrem, tell me how the old warden drowned.',
+      'Nessit, find out what you can.', 'Drusk, will you open the gate by the 9th?', 'Gorvin, tell me how the old warden drowned.',
       'No, Drusk.', 'No, Drusk. That is my answer about the gate.', "I'm going to see Ulpet and Harket about how the old warden drowned.",
     ]);
   });

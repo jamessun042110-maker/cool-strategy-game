@@ -62,7 +62,7 @@ export const view = {
     },
     {
       about: 'f:lane', at: `${HOME}/lower-lane`,
-      line: line('p:nessit', 'Four houses in the lower lane have packed. They say Larkacre still bakes.', 'matter.leaving', { fact: 'f:lane' }),
+      line: line('p:nessit', 'Four houses in the street by the river have packed. They say Larkacre still bakes.', 'matter.leaving', { fact: 'f:lane' }),
       due: told('p:nessit', onDate(1, 12, 21, 6)), nearest: 'p:bannet',
     },
     {
@@ -77,7 +77,7 @@ export const view = {
   ],
   begun: [
     {
-      about: 'a:bridge', wish: { that: 'holds', who: `${HOME}/bridge`, what: null }, said: line('p:you', 'I want a bridge at the weir.', 'begun.said', { at: onDate(1, 9, 2, 19) }),
+      about: 'a:bridge', wish: { that: 'holds', who: `${HOME}/bridge`, what: null }, said: line('p:you', 'I want a new bridge.', 'begun.said', { at: onDate(1, 9, 2, 19) }),
       before: ['p:oddoc', 'p:teske'], inCharge: 'p:oddoc', needs: [{ that: 'gets', who: 'p:oddoc', what: 's:hands', n: 60 }, { that: 'gets', who: 'p:oddoc', what: 's:silver', n: 40 }],
       last: line('p:oddoc', 'The posts are cut. Nobody drives posts through ice.', 'begun.last', { at: onDate(1, 12, 2, 10) }),
     },
@@ -113,7 +113,7 @@ export const view = {
   ],
   names: {
     ...names, 'f:sacks': 'the short measure', 'f:unpaid': 'the unpaid guard', 'f:corner': "Luzeme's ninety sacks", 'f:pot': 'the empty pot at Brenska',
-    'f:lane': 'the houses that have packed', 'f:tenth': "Marroc's tenth", 'f:sureties': "Vennick's sister", 'a:bridge': 'the bridge at the weir', 'v:forty': 'the oath of the forty sacks',
+    'f:lane': 'the houses that have packed', 'f:tenth': "Marroc's tenth", 'f:sureties': "Vennick's sister", 'a:bridge': 'the new bridge', 'v:forty': 'the oath of the forty sacks',
     'b:guard': 'the guard',
   },
   standing: [line('p:you', 'Wake me for anything from Brenska.', 'standing.wake', { at: onDate(1, 11, 23, 8) })],
