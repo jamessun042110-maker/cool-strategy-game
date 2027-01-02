@@ -62,8 +62,8 @@ export class Look {
   wouldGo(aim: Aim): boolean { return this.isWilling({ by: this.me, verb: 'go', to: [], venue: 'road', at: this.seat ?? 'l:nowhere', before: [], about: null, say: { aim } as Act['say'], give: [], want: [], until: null }); }
   /** Goes on with what was interrupted. The game offers it as a form that leaves nothing open, so one with a choice of gifts is a new act. */
   again(): Act | null {
-    const kept = this.v.can.find((x) => !x.blocked && (x as { again?: Act }).again) as { again?: Act } | undefined;
-    if (kept?.again) return structuredClone(kept.again);
+    const kept = this.v.can.find((x) => !x.blocked && x.again)?.again;
+    if (kept) return structuredClone(kept);
     const f = this.v.can.find((x) => x.parts.length === 0 && !x.goals && x.costs > 0 && !x.blocked && this.mem.begun.some((a) => meant(x, a)));
     return f ? this.mem.begun.find((a) => meant(f, a))! : null;
   }
@@ -142,11 +142,15 @@ export class Look {
     }
     return far;
   }
-  /** Who could stand on the wall, as far as anybody told me: one man for six households, what a wall is worth, and the bands I know of. */
+  /** In the middle of a battle. The evening before is a field too, and there one can still talk, write and give orders. */
+  get fights(): boolean { return this.v.scene.kind === 'field' && this.v.scene.phase !== 'eve'; }
+  /** Who would stand on the wall, as far as anybody told me: one from every second household, and the guard. */
   strength(p: KnownPlace): Int {
     const bands = this.v.bands.filter((b) => b.whose === p.whose.value && base(b.at.value) === p.id).reduce((n, b) => n + b.men.value, 0);
-    return Math.floor((p.households?.value ?? 200) / 6) + 50 * (p.wall?.value ?? 0) + Math.max(bands, p.garrisoned.value ? 40 : 0);
+    return Math.floor((p.households?.value ?? 200) / 2) + Math.max(bands, p.garrisoned.value ? 40 : 0);
   }
+  /** How many men it takes to get in: twice as many as stand there, more against a bank and most against stone. */
+  enough(p: KnownPlace): Int { return Math.floor((this.strength(p) * [20, 25, 34][p.wall?.value ?? 0]!) / 10); }
   /** My men, here or anywhere. */
   men(at?: PlaceId): Int { return this.v.bands.filter((b) => b.whose === this.power && (!at || base(b.at.value) === at)).reduce((n, b) => n + b.men.value, 0); }
   stock(what: 'grain' | 'silver' | 'hands'): Int { return this.v.stocks[what]?.value ?? 0; }

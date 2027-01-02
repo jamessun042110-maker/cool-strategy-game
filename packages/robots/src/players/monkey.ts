@@ -32,7 +32,7 @@ export const monkey = (moods: readonly Mood[] = MOODS): Robot => {
       const kinds = [...new Set(from.map((f) => `${f.verb} ${f.venue}`))], kind = dice.pick(kinds, key, 'kind');
       const f = dice.pick(from.filter((x) => `${x.verb} ${x.venue}` === kind), key, 'form'), act = fillIn(f, v.me.id, v.now, dice, key);
       // The form of something interrupted carries the act itself, and only that act goes on with it.
-      if ((f as { again?: Act }).again) return act;
+      if (f.again) return act;
       // What the careless leader of the skeleton never says: another thing to do if matters change, and two things given or asked for at once.
       if (act.say?.ifThen) act.say.ifThen.then = dice.pick(f.aims, key, 'then');
       // A letter with several things in it costs a watch. A form without that price is for one thing against one.

@@ -17,7 +17,8 @@ export const DUTIES = {
     const matter = l.v.matters.map((m) => m.about).find((x) => l.form('ask', (f) => f.about.includes(x)));
     return l.do('ask', { to: who, ...(matter ? { about: matter } : {}) }) ?? l.wait();
   },
-  field: (l: Look): Act | null => (l.v.scene.kind === 'field' ? l.do('stand') ?? l.wait() : null),
+  /** Stands from breath to breath, and goes through the evening before in steps of an hour. A wait without an end would sleep through the battle. */
+  field: (l: Look): Act | null => (l.v.scene.kind !== 'field' ? null : l.do('stand') ?? l.wait(l.now + (l.fights ? 30 : 60))),
   /** On the road it goes on, whoever has called out to it. */
   onward: (l: Look): Act | null => (l.here === null ? l.again() : null),
   door: (l: Look): Act | null => (l.door[0] ? l.do('see', { to: l.door[0] }) : null),
@@ -29,11 +30,11 @@ export type Duty = keyof typeof DUTIES;
 /** A new sitting begins whenever somebody has been seen, so the number of visits is part of the key. */
 const asked = (l: Look, who: PersonId): string => `asked ${who} ${l.times('see')}`;
 
-/** `without`: duties that would undo the habit. `never`: acts that would, also for whoever takes the habit on beside others of their own. */
-export function plays(id: string, says: string, habit: Habit, { without = [], never = [], alone }: { without?: readonly Duty[]; never?: readonly Never[]; alone?: Habit } = {}): Player {
+/** `without`: duties that would undo the habit. `never`: acts that would, also for whoever takes the habit on beside others of their own. `field`: what it does in a battle. Everything else has to wait until that is over. */
+export function plays(id: string, says: string, habit: Habit, { without = [], never = [], alone, field }: { without?: readonly Duty[]; never?: readonly Never[]; alone?: Habit; field?: Habit } = {}): Player {
   const duties = (Object.keys(DUTIES) as Duty[]).filter((d) => !without.includes(d));
   return {
-    id, says, habit, without, never, ...(alone ? { alone } : {}),
+    id, says, habit, without, never, ...(alone ? { alone } : {}), ...(field ? { field } : {}),
     make(): Robot {
       const mem = new Memory();
       return {
@@ -41,7 +42,7 @@ export function plays(id: string, says: string, habit: Habit, { without = [], ne
         did: (act) => mem.did(act),
         choose(v, dice) {
           const l = new Look(v, dice, mem, never);
-          let act = habit(l) ?? alone?.(l) ?? null;
+          let act = l.fights ? field?.(l) ?? null : alone?.(l) ?? habit(l);
           for (const d of duties) act ??= DUTIES[d](l);
           act ??= l.wait(l.until);
           if (act.verb === 'see') l.did('see');

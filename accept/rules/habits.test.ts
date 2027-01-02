@@ -62,6 +62,31 @@ describe('over the years', () => {
   }, 30_000);
 });
 
+describe('a battle', () => {
+  it('is led from breath to breath by whoever marched there, and a town falls now and then', async () => {
+    let won = 0, slept = 0, breaths = 0;
+    for (const seed of [1, 2, 3, 4]) await reign('attacks-the-weakest', 200, seed, (m) => {
+      const fought = m.made.filter((f) => f.kind === 'field.breath').length;
+      // Nobody who stands in the field lets two breaths go by unseen, not even on the evening before.
+      if (m.v?.scene.kind === 'field') { breaths += fought; if (fought > 1) slept++; }
+      won += m.made.filter((f) => f.kind === 'place.joined' && f.data.to === m.v?.powers.find((p) => p.head === m.v!.me.id)?.id).length;
+    });
+    expect(breaths).toBeGreaterThan(20);
+    expect(slept).toBe(0);
+    expect(won).toBeGreaterThan(1);
+  }, 60_000);
+  it('is no time for a habit of peace', async () => {
+    const done = new Set<string>();
+    await reign('attacks-the-weakest+every-free-act', 120, 2, (m) => { if (m.played && m.v?.scene.kind === 'field' && m.v.scene.phase === 'day') done.add(m.played.act.verb); });
+    expect([...done]).toEqual(['stand']);
+  }, 30_000);
+  it('counts who stands on the wall as the rules do', () => {
+    const v = view(), l = new Look({ ...v, bands: [] }, diceOf(1), new Memory()), p = l.others[0]!, is = (n: number, wall: number) => l.enough({ ...p, garrisoned: { ...p.whose, value: false }, households: { ...p.households!, value: n }, wall: { ...p.wall!, value: wall } } as typeof p);
+    // 200 men carry 95 defenders in the open, 80 behind a bank and 58 behind stone (docs/plan/war.md, section 13).
+    expect([is(190, 0), is(160, 1), is(116, 2)]).toEqual([190, 200, 197]);
+  });
+});
+
 describe('one act at a time', () => {
   const act = (v: View, about: string): Act => ({ by: v.me.id, verb: 'wait', to: [], venue: 'hall', at: 'l:x', before: [], about: about as PlaceId, say: null, give: [], want: [], until: null });
   it('what cannot be done now does not stand in the way of the rest', () => {

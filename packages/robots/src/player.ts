@@ -18,6 +18,8 @@ export interface Player {
   never?: readonly Never[];
   /** What its habit needs besides, to come into its own. A lent habit comes without it. */
   alone?: Habit;
+  /** What it does in the middle of a battle. Missing: it stands. */
+  field?: Habit;
   make(): Robot;
 }
 /** `did`: the act as the game took it down. A screen knows it too, and whoever wants to go on with something that was interrupted sends in the same act again. */

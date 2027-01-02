@@ -5,7 +5,7 @@ import { content } from '@holds/contracts/content';
 import { apart, campaign, family, later, leaderOf, RULES, takenByForce, held, houseOf, playerCalled, twins, world, wouldComeAgain, type Reign } from '@holds/robots';
 import { copy, diceOf, same, whole } from '@holds/whole';
 
-const k = whole(content);
+const k = whole(content, [], { silent: true });
 const reign = async (id: string, days: number, seed = 5): Promise<Reign> => campaign(k, { world: world(seed), who: await playerCalled(id), days });
 /** Each act with the world as it stood before it. */
 function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number }[], nth: number) => void): void {
