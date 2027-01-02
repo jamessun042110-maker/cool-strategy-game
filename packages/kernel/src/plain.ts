@@ -2,7 +2,15 @@
 import type { Json } from '@holds/contracts';
 
 /** What a save does to a state: nothing in it is shared with the old one. */
-export const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+export function copy<T>(x: T): T;
+export function copy(x: unknown): unknown {
+  if (typeof x === 'number') return Number.isFinite(x) ? x + 0 : null;
+  if (typeof x !== 'object' || x === null) return x;
+  if (Array.isArray(x)) return x.map((y) => (y === undefined ? null : copy(y)));
+  const from = x as Record<string, unknown>, to: Record<string, unknown> = {};
+  for (const key in from) { const value = from[key]; if (value !== undefined) to[key] = copy(value); }
+  return to;
+}
 
 export function same(a: unknown, b: unknown): boolean {
   if (a === b) return true;

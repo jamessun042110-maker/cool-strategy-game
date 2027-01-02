@@ -44,7 +44,7 @@ interface Night {
   asked: string[];
   lines: Line[];
 }
-const HOME = 'l:eel-weir', GATE = 'l:eel-weir/gate', CELLAR = 'l:eel-weir/cellar', FAR = 'l:eel-weir/far-bank', YARD = 'l:eel-weir/yard';
+const HOME = 'l:eel-weir', GATE = 'l:eel-weir/gate', CELLAR = 'l:eel-weir/cellar', FAR = 'l:eel-weir/far-bank', YARD = 'l:eel-weir/yard' as PlaceId;
 
 export function rehearsal(): Player {
   let n = opening(), acts: Act[] = [];
@@ -65,6 +65,9 @@ const opening = (): Night => ({
   view: { ...door, can: door.can.map((f) => (f.verb === 'ask' ? { ...f, about: [], parts: [] } : f)) },
 });
 
+/** Where the sixty lie. Said by you, or found by her. */
+const HALL = 'l:eel-weir/hall' as PlaceId, BARN = 'l:eel-weir/barn' as PlaceId;
+const beds = (n: Night): PlaceId => (n.nessit?.aim === 'open' ? n.nessit.given.say!.at : null) ?? BARN;
 const opened = (n: Night): boolean => n.went === 'gate' || (n.nessit?.to === GATE && (n.nessit.aim === 'open' || n.nessit.aim === 'decide-yourself'));
 /** A line beside a peg is read on its own, so it names whoever it is about. */
 const PEGS: Record<string, string> = {
@@ -77,13 +80,13 @@ function truly(n: Night, v: View): View {
   const line = (l: Line): Line => (PEGS[l.key] ? { ...l, text: PEGS[l.key]! } : l);
   return {
     ...v,
-    ...(known ? { me: { ...v.me, name }, names: { ...v.names, [v.me.id]: name } } : {}),
+    names: { ...v.names, [HALL]: 'the hall', ...(known ? { [v.me.id]: name } : {}) }, ...(known ? { me: { ...v.me, name } } : {}),
     // Whoever was sent away is not at the table.
     table: n.nessit && v.now < TWO ? v.table.map(() => null) : v.table,
     // Whoever keeps a gate shut has something round the town to keep it in.
     places: v.places.map((p) => (p.id === HOME && p.wall ? { ...p, wall: { ...p.wall, value: 1 } } : p)),
     people: v.people.filter((p) => p.who.id !== caught.id || n.verdict === null || v.scene.kind === 'meeting').map((p) => (p.who.id === ulpet.id ? { ...p, post: 'head of one family' } : p)),
-    vows: [...v.vows.filter((w) => (w.vow.id === 'v:hearing' ? n.hearing && n.verdict === null : w.vow.id === 'v:barn' ? opened(n) && n.went !== 'gate' && n.barn !== false : false)), ...n.sworn],
+    vows: [...v.vows.filter((w) => (w.vow.id === 'v:hearing' ? n.hearing && n.verdict === null : w.vow.id === 'v:barn' ? opened(n) && n.went !== 'gate' && n.barn !== false && beds(n) === BARN : false)), ...n.sworn],
     strip: [...v.strip, ...(v.now < HEARING && !v.strip.some((p) => p.label.key === 'strip.vow') ? [afternoon.strip[0]!] : [])].filter((p) => (p.label.key === 'strip.vow' ? n.hearing && n.verdict === null : p.label.key === 'night.nessit.back' ? n.nessit !== null : p.at > v.now)).map((p) => ({ ...p, label: line(p.label) })),
   };
 }
@@ -195,7 +198,9 @@ const judging = (at: Form['at'], costs: Minute, seenBy: PersonId[]): Form => for
 /** Each thing Nessit could be sent about has a sentence of its own, with what can be done there. */
 function nightCan(n: Night): Form[] {
   const order = night.can.find((f) => f.verb === 'order')!;
-  const to = (about: Ref, aims: Aim[]): Form => ({ ...order, about: [about], aims, parts: order.parts.filter((p) => p !== 'about'), nots: [{ aim: 'promise', about: null }, ...(about === GATE ? [{ aim: 'open' as const, about: GATE as Ref }] : [])] });
+  const to = (about: Ref, aims: Aim[]): Form => ({ ...order, about: [about], aims, parts: order.parts.filter((p) => p !== 'about'), nots: [{ aim: 'promise', about: null }, ...(about === GATE ? [{ aim: 'open' as const, about: GATE as Ref }] : [])], leaves: {},
+    // The first order of a reign leaves one decision open, where they sleep, and an hour later it comes back.
+    ...(about === GATE ? { parts: ['aim' as const, 'at' as const, 'doNot' as const], ats: { open: [{ at: HALL, because: moment(night.now).line(null, 'Then the hall is full tomorrow.', 'rehearsal') }, { at: YARD, because: moment(night.now).line(null, 'It freezes until morning.', 'rehearsal') }] } } : {}) });
   return night.can.flatMap((f) => (f.verb !== 'order' ? [f] : n.nessit ? [] : [to(GATE, ['open', 'find-out', 'decide-yourself']), to(CELLAR, ['guard', 'find-out', 'decide-yourself']), to(FAR, ['find-out', 'guard', 'decide-yourself'])]));
 }
 /** What the errand of the night has changed stays changed in the next canned View. */
@@ -313,10 +318,15 @@ function errand(n: Night): Errand | null {
   if (!n.nessit) return null;
   const { to, aim, given, at } = n.nessit, { line } = moment(TWO), said = given.say!, promised = said.doNot?.aim !== 'promise', grain = (many?: number): Act['give'] => (promised ? [{ that: 'gets', who: 'p:ulpet', what: 's:grain', ...(many ? { n: many } : {}) }] : []);
   const make = (fact: FactId, text: string, silent: PhrasePart, told: Errand['told'], does: Aim = aim, give: Act['give'] = [], more: Partial<Line> = {}): Errand => {
-    const did: Act = { ...given, by: 'p:nessit', say: { ...said, aim: does, about: to, doNot: null, left: [] }, give };
+    const did: Act = { ...given, by: 'p:nessit', say: { ...said, aim: does, about: to, at: does === 'open' ? beds(n) : said.at, doNot: null, left: [] }, give };
     return { fact, did, silent: [silent], told, line: line('p:nessit', text, 'rehearsal', { fact, ...more, order: { given, at, did, silent: [silent] } }) };
   };
   if (to === GATE && aim === 'find-out') return make('f:shut-gate', 'Sixty, and one more since dusk. A woman had her child on the road. Dorrem opens when you say it, and he did not take it from me.', 'give', { text: 'Nothing. One of them kissed my hand all the same, and I let her.' });
+  const inside: Record<string, [string, string]> = {
+    [HALL]: ["They're in your hall, all of them. You can't get to the hearth without stepping on somebody.", 'Two sacks of yours. I had the key, and nobody else was awake.'],
+    [YARD]: ["They're in the yard. I hung the big sail over the small ones, and it's already stiff.", 'Nothing yet. They asked me, and I said in the morning.'],
+  };
+  if (to === GATE && inside[beds(n)]) return make('f:gate-open', inside[beds(n)]![0], 'means', { text: inside[beds(n)]![1] }, 'open');
   if (to === GATE) return promised ? make('f:gate-open', two.meanwhile[0]!.text, 'means', { text: 'Four sacks. I said four, so that it has an end. Does it stand?', give: grain(4) }, 'open', grain(), two.meanwhile[0]!.because ? { because: two.meanwhile[0]!.because } : {})
     : make('f:gate-open', "They're in, in Ulpet's barn. I promised her nothing, and she has heard that I promised her nothing.", 'means', { text: 'Four sacks so far. She counts them aloud.' }, 'open');
   if (to === CELLAR) return aim === 'find-out' ? make('f:cellar', 'He says that he went in after him. They did not like me asking, but he is alive.', 'means', { text: 'The good lamp. One of them trod on it.' })
@@ -364,13 +374,13 @@ function atTwo(n: Night): Night {
       ...two, meanwhile, woken: worst ? { by: worst.who, news: worst, came: TWO } : null, matters: n.nessit?.to === FAR ? two.matters.map((m) => ({ ...m, line: did! })) : two.matters,
       people: worst ? [...two.people, { who: came, at: saw(HOME as PlaceId), post: null, heard: [] }] : two.people,
       names: { ...two.names, 'v:beans': 'what you promised Ulpet' },
-      can: [...two.can.map((f) => ({ ...f, about: f.about.filter((r) => open || (r !== 'v:barn' && r !== 'f:gate-open')) }))],
+      can: [...two.can.map((f) => ({ ...f, about: f.about.filter((r) => open || (r !== 'v:barn' && r !== 'f:gate-open') && (r !== 'v:barn' || beds(n) === BARN)) }))],
     },
   };
 }
 /** The one talk there is time for before it gets light. */
 const LATE: Partial<Record<PersonId, (n: Night) => string>> = {
-  'p:ulpet': (n) => `${n.barn === false ? 'Nessit says it was never you who promised me my beans. So say it now. ' : 'You want people behind you at first light. '}Give me my beans back before the sowing, and thirty of us stand there.`,
+  'p:ulpet': (n) => `${n.barn === false ? 'Nessit says it was never you who promised me my beans. So say it now. ' : 'You want people behind you at first light. '}${beds(n) === BARN || !opened(n) ? 'Give me my beans back before the sowing' : 'Give us one sack for the sowing'}, and thirty of us stand there.`,
   'p:ferryman': () => 'I have sold Drusk rope for ten years. He counts it, and he pays.',
   'p:harket': () => 'I can bring ten men into the yard. They are old, but nobody sees that from the far bank.',
 };
@@ -378,14 +388,14 @@ function late(n: Night, who: PersonId, a: Act): Night {
   const now = TWO + 10, m = moment(now), f = two.can.find((x) => x.verb === 'see' && x.to.some((p) => p === who))!;
   const first = m.line(who, LATE[who]!(n), 'answer.asks-for.settle', { fact: who === 'p:ulpet' ? 'f:far-bank' : null });
   const asks = who !== 'p:ulpet' ? [] : [
-    form('promise', a.at, 'hall', [who], 5, { about: ['f:far-bank'], aims: ['promise'], goals: { give: [{ that: 'returns', who: 's:grain', what: 'p:ulpet' }] } }),
+    form('promise', a.at, 'hall', [who], 5, { about: ['f:far-bank'], aims: ['promise'], goals: { give: [beds(n) === BARN || !opened(n) ? { that: 'returns', who: 's:grain', what: 'p:ulpet' } : { that: 'gets', who: 'p:ulpet', what: 's:grain', n: 1 }] } }),
     form('refuse', a.at, 'hall', [who], 5, { about: ['f:far-bank'] }),
   ];
   return {
     ...n, step: 'late', lines: [...n.lines, first],
     view: {
       ...n.view, now, at: a.at, woken: null, scene: { kind: 'meeting', venue: 'hall', who: [who], leaving: false, said: [first] },
-      can: [form('ask', a.at, 'hall', [who], 5, { about: f.about.filter((r) => r !== 'v:barn' || opened(n)), parts: ['about'] }), ...asks, form('wait', a.at, 'hall', [], DAWN - now, { untils: [DAWN] })],
+      can: [form('ask', a.at, 'hall', [who], 5, { about: f.about.filter((r) => r !== 'v:barn' || (opened(n) && beds(n) === BARN)), parts: ['about'] }), ...asks, form('wait', a.at, 'hall', [], DAWN - now, { untils: [DAWN] })],
     },
   };
 }

@@ -2,8 +2,8 @@
  * The player in the browser. It asks the piece for its next notes a little ahead of time, has them made beside the page, and sets each
  * into the room. If anything here fails the game goes on without a sound, and nothing waits for one.
  */
-import type { Minute, PersonId, View } from '@holds/contracts';
-import { listener } from './listen.ts';
+import type { PersonId, View } from '@holds/contracts';
+import { listener, type Kept } from './listen.ts';
 import { make, type Making, type Sounding } from './making.ts';
 import { WET, room, type Where } from './room.ts';
 import { BEAT, piece, type Mood, type Piece } from './score.ts';
@@ -17,13 +17,16 @@ export interface Sound {
    * Call it whenever the page draws another View, before it is drawn, and with null on the title. `running` is true while time runs.
    * It gives back for whom the page should wait: whoever comes in is heard first and seen after so many milliseconds. With things
    * switched off the list is empty.
+   *
+   * `open` is true while the map lies open and no words are unread. If the page says so, thread and shears are heard at the moment when
+   * the map comes back, also if the View is still the same. If it does not, this is guessed from the View, and heard with the next one.
    */
-  hear(view: View | null, running?: boolean): Record<PersonId, number>;
+  hear(view: View | null, running?: boolean, open?: boolean): Record<PersonId, number>;
   levels(music: Step, things: Step): void;
   /** A reign opens, new or old. Give it what `kept` gave when it was last played: who brings what along. Without it somebody may sound different from yesterday. */
   open(kept?: unknown): void;
   /** To be kept with the reign. Nothing in it is secret, and rules never read it. */
-  kept(): { reign: string; brings: Record<PersonId, string>; gone: Record<PersonId, Minute> };
+  kept(): Kept;
   close(): void;
 }
 
@@ -31,6 +34,11 @@ export interface Sound {
 const AHEAD = 1.4, TICK = 200;
 /** A thing later than this is left out, because by then the person stands there. A note later than this would be a wrong one. The drone swells so slowly that nobody hears it come late, and without it a minute would be empty. */
 const LATE = { things: 0.35, music: 0.06, drone: 4 } as const;
+
+/** Seconds. What is due sooner than this is made at once and by the page itself. The page is about to draw, and an answer from beside it would come too late. It takes a few milliseconds. */
+const AT_ONCE = 0.6;
+/** Seconds that the sound may take to begin after the page was touched or came back. If it takes longer nothing waits for it. */
+const STARTS = 1;
 
 /** Left and right for a place between -1 and 1, so that nothing gets louder on its way across. */
 export const sides = (pan: number): [number, number] => [Math.cos(((pan + 1) * Math.PI) / 4), Math.sin(((pan + 1) * Math.PI) / 4)];
@@ -40,6 +48,8 @@ export function openSound(fails: (e: unknown) => void = () => undefined): Sound 
   let ears = listener();
   const steps = { music: 2 as Step, things: 2 as Step };
   let desk: Desk | null = null, workshop: Workshop | null = null, playing: Piece | null = null, key = '', begins: number | null = null, mood: Mood = { seats: [], how: 'still' }, closed = false;
+  /** They go up when music is hushed and when the needle rests. What was ordered before that and is still being made is then thrown away. */
+  const turn = { music: 0, cloth: 0 };
 
   const can = typeof AudioContext === 'function' && typeof document === 'object';
   /** A browser lets no page make a sound before somebody has touched it. */
@@ -64,19 +74,23 @@ export function openSound(fails: (e: unknown) => void = () => undefined): Sound 
     if (steps.music > 0) for (const n of notes) { const late = n.seat === 'drone' ? LATE.drone : LATE.music; if (begins + n.at > now - late) play(n, begins + n.at, 'music', late); }
   }
   function play(s: Sounding, at: number, bus: Bus, late: number = LATE[bus]): void {
-    const to = desk!;
+    const to = desk!, of = bus === 'music' ? 'music' : s.where === 'cloth' ? 'cloth' : null, when = of && turn[of];
+    if (bus === 'things' && at - to.now() < AT_ONCE) return to.set(make(s.make), at, s, bus, late);
     workshop ??= openWorkshop();
-    void workshop.make(s.make).then((samples) => { if (samples && !closed && desk === to) to.set(samples, at, s, bus, late); });
+    void workshop.make(s.make).then((samples) => { if (samples && !closed && desk === to && (of === null || turn[of] === when)) to.set(samples, at, s, bus, late); });
   }
+  function hush(): void { turn.music += 1; desk?.hush(2); }
 
-  function hear(view: View | null, running = false): Record<PersonId, number> {
+  function hear(view: View | null, running = false, open?: boolean): Record<PersonId, number> {
     if (closed) return {};
-    const awake = desk?.awake() ?? false, now = awake ? desk!.now() : 0, heard = ears.next(view, running, now);
+    const awake = desk?.awake() ?? false, now = awake ? desk!.now() : 0, heard = ears.next(view, running, now, open);
     mood = heard.mood;
     const id = heard.piece ? `${heard.piece.key}/${heard.piece.look.scale}` : '';
-    if (id !== key) { key = id; begins = null; playing = heard.piece ? piece(heard.piece.key, heard.piece.look) : null; desk?.hush(2); }
+    // Another day, another piece: nobody hears the same first minutes every evening.
+    if (id !== key) { key = id; begins = null; hush(); playing = view && heard.piece ? piece(`${heard.piece.key}/${view.now}`, heard.piece.look) : null; }
+    if (heard.rest) { turn.cloth += 1; desk?.rest(); }
     if (heard.wake) playing?.wake(heard.wake);
-    for (const who of heard.remember) playing?.remember(who);
+    for (const { who, seat } of heard.remember) playing?.remember(who, seat);
     if (!awake) return {};
     if (steps.music > 0) for (const s of heard.strokes) play(s, now + s.at + 0.1, 'music');
     if (steps.things === 0) return {};
@@ -84,7 +98,7 @@ export function openSound(fails: (e: unknown) => void = () => undefined): Sound 
     return Object.fromEntries(Object.entries(heard.waits).map(([who, s]) => [who, Math.round(s * 1000)]));
   }
   function levels(music: Step, things: Step): void { Object.assign(steps, { music, things }); if (desk) desk.levels(steps); else if (can && navigator.userActivation?.hasBeenActive) touched(); }
-  function open(kept?: unknown): void { ears = listener(kept); key = ''; playing = null; desk?.hush(2); }
+  function open(kept?: unknown): void { ears = listener(kept); key = ''; playing = null; hush(); }
   function close(): void {
     closed = true;
     if (timer !== null) clearInterval(timer);
@@ -93,7 +107,7 @@ export function openSound(fails: (e: unknown) => void = () => undefined): Sound 
     desk?.close();
     desk = workshop = null;
   }
-  return { hear: (v, r) => { try { return hear(v, r); } catch (e) { broke(e); return {}; } }, levels, open, kept: () => ears.kept(), close };
+  return { hear: (v, r, o) => { try { return hear(v, r, o); } catch (e) { broke(e); return {}; } }, levels, open, kept: () => ears.kept(), close };
 }
 const TOUCHES = ['pointerdown', 'pointerup', 'keydown', 'click'] as const;
 
@@ -134,10 +148,17 @@ interface Desk {
   levels(steps: Record<Bus, Step>): void;
   /** All music that is under way dies down in so many seconds. */
   hush(seconds: number): void;
+  /** What the needle has not begun yet is not heard. */
+  rest(): void;
   close(): void;
 }
 function openDesk(steps: Record<Bus, Step>): Desk {
-  const c = new AudioContext({ latencyHint: 'balanced' }), out = c.createGain(), ears = c.createConvolver(), walls = room(), back = c.createBuffer(2, walls[0].length, RATE);
+  // Everything is made at one rate, also the room, and a room of another rate is refused. The browser fits the whole to the loudspeaker.
+  const c = new AudioContext({ latencyHint: 'balanced', sampleRate: RATE });
+  try { return furnish(c, steps); } catch (e) { void c.close().catch(() => undefined); throw e; }
+}
+function furnish(c: AudioContext, steps: Record<Bus, Step>): Desk {
+  const out = c.createGain(), ears = c.createConvolver(), walls = room(), back = c.createBuffer(2, walls[0].length, RATE);
   walls.forEach((ear, i) => back.copyToChannel(ear as Float32Array<ArrayBuffer>, i));
   // The room is measured already. The browser must not set its loudness, and what goes in is one voice in the middle.
   ears.normalize = false;
@@ -159,13 +180,14 @@ function openDesk(steps: Record<Bus, Step>): Desk {
   };
   const buses = { music: bus('music'), things: bus('things') };
   const fade = (to: number, seconds: number): void => { out.gain.cancelScheduledValues(c.currentTime); out.gain.setTargetAtTime(to, c.currentTime, seconds / 3); };
-  const music = new Set<GainNode[]>();
-  let on = false, off: ReturnType<typeof setTimeout> | null = null;
+  const music = new Set<GainNode[]>(), cloth = new Map<AudioBufferSourceNode, number>();
+  let on = false, since = 0, off: ReturnType<typeof setTimeout> | null = null;
   return {
     now: () => c.currentTime,
     // Between the first touch and the first sound a moment goes by. What is ordered then waits for it, because the clock stands still too.
-    awake: () => on && c.state !== 'closed',
-    wake: () => { if (off !== null) clearTimeout(off); off = null; if (c.state !== 'running') c.resume().catch(() => undefined); if (!on) { on = true; fade(1, 0.5); } },
+    // Later the clock may stand still because somebody is being called, or because the browser said no. Then nothing is ordered.
+    awake: () => on && (c.state === 'running' || (c.state === 'suspended' && performance.now() - since < STARTS * 1000)),
+    wake: () => { if (off !== null) clearTimeout(off); off = null; if (c.state !== 'running') c.resume().catch(() => undefined); if (!on) { on = true; since = performance.now(); fade(1, 0.5); } },
     // Nobody wants to hear a game that they have put aside.
     sleep: () => { on = false; fade(0, 0.3); if (off !== null) clearTimeout(off); off = setTimeout(() => void c.suspend().catch(() => undefined), 400); },
     set: (samples, at, s, b, late) => {
@@ -182,9 +204,11 @@ function openDesk(steps: Record<Bus, Step>): Desk {
       send.connect(buses[b].wet);
       from.start(Math.max(at, c.currentTime));
       if (b === 'music') { const both = [gain, send]; music.add(both); from.onended = () => music.delete(both); }
+      else if (s.where === 'cloth') { cloth.set(from, at); from.onended = () => cloth.delete(from); }
     },
     levels: (now) => { for (const b of ['music', 'things'] as const) for (const g of [buses[b].dry, buses[b].wet]) { g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(STEPS[now[b]], c.currentTime, 0.08); } },
     hush: (seconds) => { for (const both of music) for (const g of both) g.gain.setTargetAtTime(0, c.currentTime, seconds / 4); },
+    rest: () => { for (const [from, at] of cloth) if (at > c.currentTime) { from.stop(); cloth.delete(from); } },
     close: () => { if (off !== null) clearTimeout(off); void c.close().catch(() => undefined); },
   };
 }
