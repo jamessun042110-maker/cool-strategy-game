@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { Act, Fact, FactKind, PersonId } from '@holds/contracts';
+import type { Act, BookAsk, Fact, FactKind, PersonId, Written } from '@holds/contracts';
 import { make } from '../src/index.ts';
 import { bookOf } from '../src/book/keep.ts';
-import type { BookAsk, Kept, Written } from '../src/book/types.ts';
+import type { Kept } from '../src/book/types.ts';
 import { act, AWAY, bench, content, DAY, grain, HOME, YOU, type Bench } from './bench.ts';
 import { Reign, withStubs } from './reign.ts';
 
-const book = bookOf(content.lines), STEWARD: PersonId = 'p:steward', PRIEST: PersonId = 'p:priest', MARSH = AWAY[1]!;
+const book = bookOf(content), STEWARD: PersonId = 'p:steward', PRIEST: PersonId = 'p:priest', MARSH = AWAY[1]!;
 const say = (more: object = {}): Act['say'] => ({ aim: 'guard', about: 'l:long-marsh', at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: ['means', 'by'], ...more }) as never;
 const reason = (fact: Fact): NonNullable<Fact['because']> => [{ kind: 'fear', weight: 3, fact: fact.id, fn: null, line: 'because.fear' }] as never;
 /** Something happens, and the book hears of it. Whether the leader does is up to the test. */

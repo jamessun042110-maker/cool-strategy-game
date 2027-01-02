@@ -1,9 +1,9 @@
 /** The book in words. Keys and slots become sentences here whenever somebody reads, so that better words reach old books too. */
-import type { Gap, Int, Minute, PersonId, Ref, Vow } from '@holds/contracts';
+import type { Gap, Int, Minute, Note, PersonId, Ref, Sheet, Sort, Told, Vow, Written } from '@holds/contracts';
 import { spelled } from '../caption.ts';
 import { DAY, leaderOf, MONTH, uniq, YEAR, type S } from '../look.ts';
 import type { Words } from './notes.ts';
-import type { Came, Entry, Note, Sort, Told, Written } from './types.ts';
+import type { Came, Entry } from './types.ts';
 
 const mod = (a: Int, b: Int): Int => ((a % b) + b) % b;
 const upper = (text: string): string => text.replace(/(^|[.?!:]\s+["“]?)(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
@@ -23,7 +23,7 @@ function sortsOf(e: Entry): Sort[] {
 }
 
 /** One entry is told from top to bottom, and only the first time it says who somebody is. */
-export function telling(words: Words, s: S, e: Entry, over: boolean): Written {
+export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sheet['begins']): Written {
   const you = leaderOf(s), { court, land, rivals } = s.slices, met = new Set<PersonId>();
   const line = (key: string, slots: Record<string, string | null> = {}): string | null => {
     const text = words.get(`book.${key}`)?.text.replace(/\{(\w+)\}/g, (gap, slot: string) => slots[slot] ?? gap);
@@ -36,10 +36,12 @@ export function telling(words: Words, s: S, e: Entry, over: boolean): Written {
     const parts = sign.split('+').map((x) => { const [what, n] = x.slice(2).split(' ') as [string, string]; return (n === '1' ? line(`goods.${what}.one`) : null) ?? line(`goods.${what}`, { n: count(Number(n)) }); });
     return parts.every((x) => x !== null) ? all(parts as string[]) : null;
   };
+  /** In a country that exists the year changes with January, and elsewhere with the spring. */
+  const year = (at: Minute): Int => (begins ? begins.year + Math.floor((Math.floor(at / MONTH) + begins.month - 1) / 12) : Math.floor(at / YEAR) + 1);
   /** "12 April". The year stands there only if it is another one. */
   function day(at: Minute): string {
     const month = words.get(`month.${Math.floor(mod(at, YEAR) / MONTH) + 1}`)?.text ?? '';
-    return `${Math.floor(mod(at, MONTH) / DAY) + 1} ${month}${Math.floor(at / YEAR) === Math.floor(e.at / YEAR) ? '' : ` ${line('year', { n: String(Math.floor(at / YEAR) + 1) }) ?? ''}`}`;
+    return `${Math.floor(mod(at, MONTH) / DAY) + 1} ${month}${year(at) === year(e.at) ? '' : ` ${line(begins ? 'year.real' : 'year', { n: String(year(at)) }) ?? ''}`}`;
   }
   function role(sign: string | undefined): string | null {
     const [key, ...refs] = (sign ?? '').split(' '), [a, b] = refs;

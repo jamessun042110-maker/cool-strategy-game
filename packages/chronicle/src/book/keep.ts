@@ -2,11 +2,11 @@
  * The book of the reign: every decision of the leader, written in the minute in which it is made, and below it what comes of it, also years later. It follows
  * the causes of a fact and the reasons people have. Almost everything that comes late comes as somebody's reason.
  */
-import type { Act, Fact, FactId, Heard, Int, Minute, PersonId, VoiceLine } from '@holds/contracts';
+import type { Act, BookAsk, BookPage, Content, Fact, FactId, Heard, Int, Minute, PersonId } from '@holds/contracts';
 import { base, causes, DAY, homeOf, leaderOf, powerOf, uniq, type C, type S } from '../look.ts';
 import { askOf, deedOf, noteOf, roleOf, wordsOf } from './notes.ts';
 import { telling } from './tell.ts';
-import { bare, type BookAsk, type BookPage, type Came, type Entry, type Kept } from './types.ts';
+import { bare, type Came, type Entry, type Kept } from './types.ts';
 
 /** So many links away something still came of a decision. So many entries one fact belongs to, and so many lines one entry has. */
 const DEEP = 5, TWO = 2, LINES = 24, PAGE = 30, KNEW = 3, LATELY = 60 * DAY, WAITS = 3 * DAY;
@@ -22,7 +22,7 @@ const HOLLOW: readonly Fact['kind'][] = ['answered', 'order.done', 'post.given',
 const SAME = 'book.came.again';
 const AGREES: readonly string[] = ['as-you-would', 'own-way', 'usual', 'says-yes-does-little'];
 
-const kept = (c: C): Required<Kept> => { const k = c.mine as Kept; k.book ??= []; k.traces ??= {}; k.asks ??= {}; return k as Required<Kept>; };
+const kept = (c: C): Required<Kept> => { const k = c.mine as unknown as Kept; k.book ??= []; k.traces ??= {}; k.asks ??= {}; return k as Required<Kept>; };
 const factOf = (num: string, s: S): Fact | undefined => s.facts[`f:${num}` as FactId];
 /** What is kept is always a copy, because acts and facts belong to others. */
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -39,8 +39,8 @@ const AGAIN: readonly (string | undefined)[] = ['order', 'tell', 'offer', 'name'
 const sense = (a: Partial<Act>): string => JSON.stringify([a.verb, a.to, a.about ?? null, a.give ?? [], a.want ?? [], a.claims ?? null, a.say?.aim, a.say?.about ?? null, a.say?.at ?? null, a.say?.means ?? null]);
 const peopleIn = (e: Entry): PersonId[] => [...(e.act.to ?? []), ...(e.by?.who ? [e.by.who] : []), ...(e.asked?.who ? [e.asked.who] : []), ...(e.act.about?.startsWith('p:') ? [e.act.about as PersonId] : [])];
 
-export function bookOf(lines: readonly VoiceLine[]) {
-  const words = wordsOf(lines);
+export function bookOf(content: Content) {
+  const words = wordsOf(content.lines), begins = content.sheets?.find((x) => x.begins)?.begins;
 
   /** Did the leader decide this? What an officer does in the leader's name has a cause, and a free choice has none. */
   const decided = (f: Fact, s: S): f is Fact & { act: Act } => {
@@ -177,7 +177,7 @@ export function bookOf(lines: readonly VoiceLine[]) {
     page(ask: BookAsk, c: C): BookPage {
       const k = kept(c), found: BookPage = { entries: [], more: false };
       for (let i = Math.min(k.book.length, (ask.before ?? Infinity) - 1) - 1; i >= 0; i--) {
-        const w = telling(words, c.s, k.book[i]!, !!c.mine.end);
+        const w = telling(words, c.s, k.book[i]!, !!c.mine.end, begins);
         if ((ask.about && !w.about.includes(ask.about)) || (ask.sort && !w.sorts.includes(ask.sort)) || (ask.open && w.vow?.state !== 'open')) continue;
         if (found.entries.length === PAGE) return { ...found, more: true };
         found.entries.push(w);

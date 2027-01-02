@@ -6,7 +6,6 @@ import type { EndScene, Fact, FactId, Heard, Int, Kit, Make, Outcome, PersonId, 
 import { back } from './back.ts';
 import { behind } from './behind.ts';
 import { bookOf } from './book/keep.ts';
-import type { BookAsk, BookPage } from './book/types.ts';
 import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
@@ -22,7 +21,7 @@ const OLD = 45 * YEAR, YOUNG = 14 * YEAR;
 const AGAIN = 8;
 
 export const make: Make<'chronicle'> = (kit: Kit) => {
-  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), book = bookOf(kit.content.lines), { tune } = kit;
+  const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), book = bookOf(kit.content), { tune } = kit;
 
   /** Whoever sews lives under the leader's roof and has no work that gives orders. */
   function people(c: C): void {
@@ -168,7 +167,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       },
       can: (who, c) => (who === leaderOf(c.s) && c.mine.end ? end.can(c.s) : []),
       /** A page of the book of the reign. With nothing asked for, the newest. */
-      ...{ book: (ask: BookAsk, c: C): BookPage => book.page(ask, c) },
+      book: (ask, c) => book.page(ask, c),
     },
   };
 };

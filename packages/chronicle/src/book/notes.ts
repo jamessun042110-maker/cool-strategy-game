@@ -3,9 +3,8 @@
  * new kind of fact needs one line of words and nothing here. In a slot stand ids, and for everything else a sign: "s:grain 20", "#12", "@4711" for a day,
  * "k:" for the key of another line, and "g:" for a goal.
  */
-import type { Act, Fact, Goal, Int, LineKey, PersonId, PlaceId, Ref, Sentence, Stock, VoiceLine } from '@holds/contracts';
+import type { Act, Fact, Goal, Int, LineKey, Note, PersonId, PlaceId, Ref, Sentence, Stock, VoiceLine } from '@holds/contracts';
 import { base, caused, homeOf, leaderOf, powerOf, type S } from '../look.ts';
-import type { Note } from './types.ts';
 
 export type Words = ReadonlyMap<LineKey, VoiceLine>;
 export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (l.key.startsWith('book.') || l.key.startsWith('month.') ? [[l.key, l] as const] : [])));
