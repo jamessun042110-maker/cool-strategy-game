@@ -18,7 +18,7 @@ import { Lines, lastSaid } from './Talk.tsx';
 import { Portrait } from './Face.tsx';
 import { goes, ofMatter, ofPerson, ofPlace, senders } from './find.ts';
 import { HOME } from '../words.ts';
-import { BackToDay, answersFor, without } from '../country/Home.tsx';
+import { BackToDay, answersFor, isSettled, without } from '../country/Home.tsx';
 import { landId, landOf } from '../country/world.ts';
 import { LeafSheet } from './Leaf.tsx';
 import { Scrap, useLarge } from './regions.tsx';
@@ -100,7 +100,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
         <div>{at && <p className="where">{at}</p>}<h1 id="matter" tabIndex={-1}>{f ? nameOf(v, f.id) : cap(nameOf(v, m.about))}</h1>{is && <p className="sub">{cap(is)}</p>}</div>
       </header>
       <Said v={v} line={m.line.because ? told(m.line) : m.line} alone />
-      <div className="stands">{m.line.because ? <p>{typeset(m.line.because.text)}</p> : else0 && <p>{else0}</p>}{m.due && <p>{MATTER.until(untilWhen(v, m.due.value))}</p>}</div>
+      {!isSettled(v, m) && <div className="stands">{m.line.because ? <p>{typeset(m.line.because.text)}</p> : else0 && <p>{else0}</p>}{m.due && <p>{MATTER.until(untilWhen(v, m.due.value))}</p>}</div>}
       {folded ? (
         <>
           <p>{near ? MATTER.left(near) : MATTER.leftNobody}</p>
@@ -112,7 +112,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
           <Rows v={v} answers={given.filter((a) => !asked.includes(a))} />
           {asked.length > 0 && <div className="questions" role="group" aria-label={TALK.ask}><h3>{TALK.ask}</h3><Rows v={v} answers={asked} /></div>}
         </>
-      ) : (
+      ) : plain(v).answers?.length ? <p>{isSettled(v, m) ? MATTER.settled : MATTER.nothing}</p> : (
         <>
           {first.length + sent.length + rest.length > 0 && <h2>{MATTER.what}</h2>}
           <ul className="rows">

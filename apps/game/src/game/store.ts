@@ -86,7 +86,10 @@ export async function start(): Promise<void> {
 }
 const files = import.meta.glob<{ view: View }>(['../../../../packages/contracts/canned/*.ts', '../fixtures/khan-*.ts']);
 export const cannedNames = (): string[] => Object.keys(files).map((p) => p.replace(/^.*\/|\.ts$/g, '')).sort();
-async function openCanned(name: string): Promise<void> {
+/** Taste's sheet of pages calls them by what they show. */
+const SHEET: Record<string, string> = { 'your-people': 'khan-people', 'first-talk': 'khan-chief', 'map-april': 'khan-home', 'a-land': 'khan-home', 'camp-april': 'khan-home', 'walk-in': 'khan-smiths', battle: 'khan-fight', offices: 'khan-jobs', book: 'khan-book' };
+async function openCanned(asked: string): Promise<void> {
+  const name = SHEET[asked] ?? asked;
   const load = Object.entries(files).find(([p]) => p.endsWith(`/${name}.ts`))?.[1];
   if (!load) throw new Error(`There is no canned view called ${name}. There are: ${cannedNames().join(', ')}`);
   const { view } = await load();
@@ -95,6 +98,8 @@ async function openCanned(name: string): Promise<void> {
   take(await player.begin(0, save.setup), 'canned');
   if (name === 'khan-jobs') set({ leaf: { kind: 'jobs' } });
   if (name === 'khan-book') set({ leaf: { kind: 'book', n: 1 } });
+  if (asked === 'a-land') set({ leaf: { kind: 'place', id: 'l:deluun' } });
+  if (asked === 'camp-april') set({ leaf: { kind: 'place', id: 'l:blue-lake' } });
   if (name === 'khan-days') set({ base: 'run' });
   if (plain(view).brief && namingForm(view)) set({ leaf: { kind: 'town', first: true } });
 }

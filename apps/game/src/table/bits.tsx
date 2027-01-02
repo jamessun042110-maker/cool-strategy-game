@@ -1,4 +1,5 @@
 /** Small pieces that many screens use: a line somebody says, a figure with its source, a list of things to do. */
+import { plain } from '../plainly.ts';
 import { useId, useState, type ReactNode } from 'react';
 import type { Act, Claim, Form, Line, PersonId, Stock, View } from '@holds/contracts';
 import { begin, draftKey, isBare, isBreath, isOpen, keyOf, lacks, toAct } from '../game/draft.ts';
@@ -130,7 +131,7 @@ export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}):
   openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
 }
 /** On the map, whoever you speak to stays before you, because the talk goes on there. */
-export const after = (v: View, a: Act): Leaf | undefined =>
+export const after = (v: View, a: Act): Leaf | undefined => plain(v).answers?.length ? undefined :
   v.scene.kind === 'map' && !SILENT.has(a.verb) && a.venue !== 'letter' && a.to.length === 1 ? { kind: 'person', id: a.to[0]! } : undefined;
 /** An order ends the talk: whoever got it goes and does it. */
 const SILENT = new Set<Act['verb']>(['go', 'see', 'wait', 'call', 'order']);

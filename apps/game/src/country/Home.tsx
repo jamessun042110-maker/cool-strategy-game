@@ -105,9 +105,12 @@ function Today({ v }: { v: View }) {
 /** A matter in one sentence. If somebody needs several to tell it, their first one stands here, and they tell it all once you open it. */
 const headOf = (v: View, m: Matter): string => (m.line.text.length <= 110 ? m.line.text : firstOf(m.line.text) ?? cap(nameOf(v, m.about)));
 const firstOf = (text: string): string | null => { const s = text.match(/^.+?[.?](?= )/)?.[0]; return s && s.length <= 110 ? s : null; };
+const nothing = (m: Matter): string | undefined => m.line.because?.text.match(/(?:^|[.?] )(If you (?:do|say) nothing.*)$/)?.[1];
+/** Somebody is already on the way there, and the rules offer nothing more about it tonight. */
+export const isSettled = (v: View, m: Matter): boolean => !!plain(v).answers?.length && !!nothing(m) && answersFor(v, m).length === 0;
 /** What becomes of it if you say nothing: what is known to come, or whoever decides instead of you. */
 export function without(v: View, m: Matter): string {
-  const told = m.line.because?.text.match(/(?:^|[.?] )(If you (?:do|say) nothing.*)$/)?.[1];
+  const told = nothing(m);
   if (told) return told;
   const then = v.strip.find((p) => p.label.fact === m.about && p.at >= v.now && p.label.text !== m.line.text)?.label.text;
   return then ? (/\b(unless|if you)\b/i.test(then) ? then : `${HOME.else} ${goesOn(then)}`) : m.nearest ? HOME.nearest(nameOf(v, m.nearest)) : '';
@@ -119,7 +122,7 @@ export function Need({ v, m, n, bare = false }: { v: View; m: Matter; n: number;
     <li>
       <button type="button" className={`need${bare || plainFace ? ' bare' : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
         {!bare && !plainFace && <span className="who"><Portrait face={who ? face(v, who) : null} w={66} h={66} venue="hall" />{is && <small>{cap(is)}</small>}</span>}
-        <span><b>{typeset(headOf(v, m))}</b><small>{[due, without(v, m)].filter(Boolean).join(' ')}</small></span>
+        <span><b>{typeset(headOf(v, m))}</b><small>{isSettled(v, m) ? HOME.settled : [due, without(v, m)].filter(Boolean).join(' ')}</small></span>
         <em className="pin" aria-hidden="true">{n}</em>
       </button>
     </li>

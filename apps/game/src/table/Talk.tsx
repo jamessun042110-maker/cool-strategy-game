@@ -61,9 +61,9 @@ const order = (f: Form) => ['see', 'go', 'wait'].indexOf(f.verb);
 
 /** How things stand and what happens if you do nothing, in the page's own words, and above it what came of the last thing you did. */
 export function Stands({ v, children }: { v: View; children?: ReactNode }) {
-  const means = plain(v).plainly?.means?.text.split('\n').filter(Boolean) ?? [], came = plain(v).plainly?.came?.text;
+  const means = plain(v).plainly?.means?.text.split('\n').filter(Boolean) ?? [], said = plain(v).plainly?.came, came = said?.text, who = said?.who && !(v.scene.kind === 'meeting' && v.scene.who.includes(said.who)) ? said.who : null;
   if (means.length === 0 && !came) return children ? <div className="stands">{children}</div> : null;
-  return <div className="stands" role="status">{came && <p className="came">{typeset(came)}</p>}{means.map((t) => <p key={t}>{typeset(t)}</p>)}{means.length === 0 && children}</div>;
+  return <div className="stands" role="status">{came && <p className="came">{who ? <>{cap(nameOf(v, who))}: “{typeset(came)}”</> : typeset(came)}</p>}{means.map((t) => <p key={t}>{typeset(t)}</p>)}{means.length === 0 && children}</div>;
 }
 
 /**

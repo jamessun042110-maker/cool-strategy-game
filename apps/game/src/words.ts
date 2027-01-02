@@ -299,7 +299,7 @@ const GRASS = [
 ] as const;
 export const HOME = {
   title: (v: View): string => `${cap(isNight(v.now) ? hour(v.now - (v.now % 30)) : PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
-  need: (n: number) => (n === 1 ? 'One thing needs you' : `${cap(count(n))} things need you`), nothing: 'Nothing needs you now', quiet: 'Let time pass, or press a land to see what you can do there.',
+  need: (n: number) => (n === 1 ? 'One thing needs you' : `${cap(count(n))} things need you`), nothing: 'Nothing needs you now', settled: 'You have sent somebody there.', quiet: 'Let time pass, or press a land to see what you can do there.',
   more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => (day === 'yesterday' ? 'It should have been settled yesterday.' : `Until ${day}.`), else: 'If you say nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
   counts: 'What you can count on', pass: 'Let time pass', called: 'You are called as soon as somebody needs you', day: 'Only until a day that you choose', without: 'What happens without you', anyway: 'Let it happen, and let time pass', stay: 'Back', whole: 'Show the whole country', camp: 'Go through your camp', near: 'Back to your own land',
   back: (n: number) => (n === 0 ? 'Back' : n === 1 ? 'Back to the one thing that needs you' : `Back to the ${count(n)} things that need you`), do: 'What do you want to do?', none: 'Nothing that you could do here now.',
@@ -384,6 +384,8 @@ export const MAP = {
   waits: 'What needs you here',
 };
 export const MATTER = {
+  nothing: 'There is nothing that you can do about it now.',
+  settled: 'You have already sent somebody there. At two you hear what became of it.',
   until: (until: string) => `It can wait ${until}.`, noDate: 'Nobody has said how long it can wait.',
   nearest: (who: string) => `${cap(who)} is nearest to it.`,
   goes: 'you go there yourself', send: 'Send somebody', sendWho: (who: string) => `Send ${who}`, sends: (they: 'he' | 'she') => `you tell ${they === 'he' ? 'him' : 'her'} next what to do there, and you stay here`, leave: 'Do nothing',
