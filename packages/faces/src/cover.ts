@@ -4,13 +4,14 @@
  */
 import { fade, palette, shade } from '@holds/cloth';
 import { tube } from './hands.ts';
+import { hat, type HatDyes, type HatKind } from './hats.ts';
 import { STUFF, type Head } from './head.ts';
 import { combed, form, type P3 } from './solid.ts';
 import { woven, type Worn } from './wear.ts';
 
-export type CoverKind = 'hood' | 'knotted';
+const isHat = (c: Cover): c is Extract<Cover, { dyes: HatDyes }> => c.dyes.length === 3;
 /** `before`: a knotted cloth has its knot over the brow, as at work, and not in the neck. */
-export interface Cover { kind: CoverKind; dyes: [string, string]; before?: boolean }
+export type Cover = { kind: 'hood' | 'knotted'; dyes: [string, string]; before?: boolean } | { kind: HatKind; dyes: HatDyes };
 
 const bell = (d: number): number => Math.exp(-d * d);
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t;
@@ -20,6 +21,7 @@ const step = (a: number, b: number, x: number): number => { const t = Math.min(1
 const HOLE = { wide: 1.04, top: -62, middle: 14, low: 132 };
 
 export function cover(h: Head, c: Cover, roll: () => number): Worn {
+  if (isHat(c)) return hat(h, c.kind, c.dyes, roll);
   const ph = roll() * 6, side = roll() < 0.5 ? -1 : 1, crown = h.d.levels[0]![0], widest = h.level(-20), worn: Worn = { parts: [], seams: [] };
   /** The skull, and below it whatever hangs from its widest point. */
   const on = (a: number, y: number, k: number, narrow: number): P3 => {
