@@ -68,17 +68,27 @@ export function stem(line: Shape, w: number, thread: string, key: string, size: 
   return done;
 }
 
-/** Rows of stem stitch side by side, every second row shifted by half a stitch. No threads run across them. */
-export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' | 'level' = 'rows', every = 1, size = 1): Stitch[] {
+/** Rows of stem stitch side by side, every second row shifted by half a stitch. No threads run across them. `fixed`: every stitch lies where it lies whatever the outline is, so a field that grows is the old one and some more. */
+export function rows(area: Shape, angle: number, thread: string, key: string, gauge: 'rows' | 'field' | 'level' = 'rows', every = 1, size = 1, fixed = false): Stitch[] {
   const g = { ...GAUGE[gauge] }, h = hand(key), done: Stitch[] = [];
   if (size !== 1) for (const k of ['length', 'every', 'w', 'row'] as const) g[k] *= size;
   const { back, outlines } = turned(cut(area, true), angle);
   if (outlines.length === 0) return done;
-  const { top, bottom } = box(outlines), lean = Math.tan((g.slant * Math.PI) / 180);
-  let odd = false;
-  for (let v = top + g.row * 0.55; v < bottom; v += g.row * every, odd = !odd) for (const [left, right] of spans(outlines, v)) {
+  const { top, bottom } = box(outlines), lean = Math.tan((g.slant * Math.PI) / 180), step = g.row * every, first = fixed ? Math.ceil(top / step) : 0;
+  let odd = fixed && first % 2 !== 0;
+  for (let v = fixed ? first * step : top + g.row * 0.55; v < bottom; v += g.row * every, odd = !odd) for (const [left, right] of spans(outlines, v)) {
     const room = right - left;
     if (room < g.w * 0.8) continue;
+    if (fixed) {
+      const n = Math.round(v / step), steady = hand(`${key} ${n}`), drift = about(steady, g.row * 0.13), wave = steady() * 6.3, off = odd ? g.every / 2 : 0;
+      for (let m = Math.floor((left - off - g.length) / g.every) + 1; m * g.every + off < right; m++) {
+        const q = hand(`${key} ${n} ${m}`), u = m * g.every + off, a = Math.max(left + 0.4, u), b = Math.min(right - 0.4, u + g.length + about(q, 1));
+        if (b - a < g.length * 0.3 && room > g.length * 0.6) continue;
+        const y = v + drift + Math.sin(wave + u / 23) * g.row * 0.12, rise = ((b - a) / 2) * lean * (1 + about(q, 0.4)), [x1, y1] = back(a, y + rise), [x2, y2] = back(b, y - rise);
+        done.push({ x1, y1, x2, y2, bend: about(q, 0.35), w: g.w * (1 + about(q, 0.1)), thread: uneven(thread, q) });
+      }
+      continue;
+    }
     // A slow drift, because nobody sews a ruler.
     const drift = about(h, g.row * 0.13), wave = h() * 6.3;
     let u = left - (odd ? g.every / 2 : 0) - h() * g.every * 0.35;
