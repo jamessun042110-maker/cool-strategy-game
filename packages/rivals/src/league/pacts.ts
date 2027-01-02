@@ -4,6 +4,7 @@
  */
 import type { Act, Fact, FactId, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, VowId } from '@holds/contracts';
 import { DAY, headed, YEAR, type C } from '../half.ts';
+import { near } from './lesser.ts';
 import { alive, asKnown, knows, lately, NUMBERS, powerOf, row, YES } from './words.ts';
 
 type S = Pick<C, 's'>;
@@ -35,19 +36,19 @@ export function pacts(c: S): Pact[] {
 export const isPeace = (c: S, p: Pact): boolean => [p.by, p.with].some((x) => powerOf(c, x)?.id === p.about);
 
 export function leagues(c: S): League[] {
-  const found = new Map<string, League & { named: PersonId | undefined }>();
+  const found = new Map<string, League>();
   for (const p of pacts(c)) {
     if (isPeace(c, p)) continue;
     const key = `${p.by} ${p.about}`, old = found.get(key);
     if (old) { old.members.push(p); if (p.due !== null) old.until = Math.max(old.until, p.due); continue; }
     const say = p.act.say, at = (say?.about?.startsWith('l:') ? say.about : say?.at ?? null) as PlaceId | null, since = madeBy(c, p)?.at ?? c.s.slices.time.now;
     found.set(key, {
-      against: p.about, convener: p.by, members: [p], named: say?.means.people[0], leads: p.by, aim: say?.aim === 'take' && at ? 'take' : 'guard', place: at,
+      against: p.about, convener: p.by, members: [p], leads: p.by, aim: say?.aim === 'take' && at ? 'take' : 'guard', place: at,
       until: p.due ?? since + NUMBERS.lastsDays * DAY, since, made: leagueFact(c, p.by, p.about),
     });
   }
-  // Whoever was offered the command has it if they came. Otherwise whoever called leads.
-  return [...found.values()].map(({ named, ...l }) => ({ ...l, leads: named && l.members.some((m) => m.with === named) && alive(c, named) ? named : l.convener }));
+  // Whoever was offered the command has it if they said yes to that letter. Otherwise whoever called leads.
+  return [...found.values()].map((l) => ({ ...l, leads: l.members.find((m) => m.act.say?.means.people[0] === m.with && alive(c, m.with))?.with ?? l.convener }));
 }
 /** The fact in which the vow was made. */
 export function madeBy(c: S, p: Pick<Pact, 'vow' | 'by'>): Fact | null {
@@ -66,7 +67,7 @@ export function leagueFact(c: S, by: PersonId, against: PowerId): FactId | null 
 }
 export const everybody = (l: League): PersonId[] => [l.convener, ...l.members.map((m) => m.with)];
 /** Whom the commander of a league sends for when it goes against this place: everybody who sits in it, wherever they live. */
-export const under = (c: S, who: PersonId, at: PlaceId): PersonId[] => [...new Set(leagues(c).filter((l) => l.made && l.leads === who && l.aim === 'take' && [l.place, ...l.members.map(shareOf)].includes(at)).flatMap(everybody))].filter((x) => x !== who && alive(c, x)).sort();
+export const under = (c: C, who: PersonId, at: PlaceId): PersonId[] => [...new Set(leagues(c).filter((l) => l.made && l.leads === who && l.aim === 'take' && c.s.slices.land.places[at]?.answersTo === l.against && [l.place, ...l.members.map(shareOf)].includes(at)).flatMap((l) => sitting(c, who, c.s.facts[l.made!]!) ?? []))].filter((x) => x !== who && alive(c, x)).sort();
 
 /** Who sits in a league as somebody has heard: those named when it was made, without those they know to have left, and with those they know to have come later. Null if they never heard of it, or heard that it is over. */
 export function sitting(c: C, who: PersonId, league: Fact): PersonId[] | null {
@@ -91,8 +92,10 @@ export function sworn(c: C, who: PersonId): PersonId[] {
   with_.delete(who);
   return [...with_].sort();
 }
-/** The powers somebody has sworn not to touch: those they have peace with, and everybody they know in their leagues. */
-export const allies = (c: C, me: Power): PowerId[] => (me.head ? sworn(c, me.head).flatMap((who) => headed(c.s.slices.rivals.powers, who)?.id ?? []).sort() : []);
+/** The powers somebody has sworn not to touch. They are not asked for what they have promised. */
+export const swornTo = (c: C, me: Power): PowerId[] => (me.head ? sworn(c, me.head).flatMap((who) => headed(c.s.slices.rivals.powers, who)?.id ?? []).sort() : []);
+/** The powers somebody does not touch: those they have peace with, everybody they know in their leagues, and whoever they answer to or who answers to them. */
+export const allies = (c: C, me: Power): PowerId[] => [...new Set([...swornTo(c, me), ...near(c, me)])].sort();
 /** Every league somebody has heard of in which this person sits, and who else does. */
 export function heardOf(c: C, who: PersonId, sits: PersonId): { fact: FactId; all: PersonId[] }[] {
   const out: { fact: FactId; all: PersonId[] }[] = [];
@@ -103,7 +106,7 @@ export function heardOf(c: C, who: PersonId, sits: PersonId): { fact: FactId; al
   return out;
 }
 /** What a member was promised out of the prize. */
-export const shareOf = (p: Pact): PlaceId | null => (p.act.give.find((g) => g.that === 'gets' && g.who === p.with && g.what?.startsWith('l:'))?.what ?? null) as PlaceId | null;
+export const shareOf = (p: Pick<Pact, 'act' | 'with'>): PlaceId | null => (p.act.give.find((g) => g.that === 'gets' && g.who === p.with && g.what?.startsWith('l:'))?.what ?? null) as PlaceId | null;
 /** Goods for coming, as far as somebody has offered them. */
 export const goods = (a: Act): Goal[] => a.give.filter((g) => g.that === 'gets' && g.what?.startsWith('s:'));
 /** The goods a member was promised for coming and has not had yet. What was sent goes to the oldest promise first, and it is the same whether it was sent to them or to their town. */
