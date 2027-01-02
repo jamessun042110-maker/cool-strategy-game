@@ -26,6 +26,11 @@ export const frontAt = (f: Field, side: Side, part: Front): Field['fronts'][numb
   isSmall(f) ? (part === 'middle' ? f.fronts[0]! : null) : f.fronts[FRONTS.indexOf(side === 0 ? part : FACES[part])]!;
 
 export const inLine = (p: FieldPart): boolean => p.state === 'line';
+/** It takes 15 men of a hundred of their side before anybody, friend or enemy, counts on a part. Fewer are there, and change nothing. */
+const COUNTS = 15;
+export const counts = (f: Field, side: Side, part: Part): boolean => { const p = f.parts[side]; return 100 * p[part].men >= COUNTS * PARTS.reduce((n, x) => n + p[x].men, 0); };
+/** Somebody waits behind the line, and there are enough of them to matter. */
+export const hasReserve = (f: Field, side: Side): boolean => inLine(f.parts[side].reserve) && counts(f, side, 'reserve');
 export const hasGone = (p: FieldPart): boolean => p.state === 'broken' || p.state === 'off';
 /** What a part did in the breath before breath `t`. A part writes down its move in every breath until it has gone. */
 export const lastMove = (p: FieldPart, t: Int): Move | null => p.memo.moves[t - 2] ?? null;
