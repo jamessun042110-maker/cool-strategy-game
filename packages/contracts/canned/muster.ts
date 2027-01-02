@@ -1,4 +1,4 @@
-/** A field outside Ladder Ford in the sixth month of the fourth year. Those who came stand in the order in which they came. One gap has a name. */
+/** A field outside Pikewater in the sixth month of the fourth year. Those who came stand in the order in which they came. One gap has a name. */
 import type { View } from '@holds/contracts';
 import { form, onDate } from './parts/say.ts';
 import { realm } from './parts/realm.ts';
@@ -22,7 +22,7 @@ export const view = {
   matters: [
     {
       about: 'f:sallow', at: 'l:sallow-weir',
-      line: line('p:kolmet', 'The men of Sallow Weir have not come. Everybody on this field can count to five standards.', 'matter.missing', { fact: 'f:sallow', couldSay: ['p:anwe'] }),
+      line: line('p:kolmet', 'The men of Fenmoor have not come. Everybody on this field can count to five standards.', 'matter.missing', { fact: 'f:sallow', couldSay: ['p:anwe'] }),
       due: null, nearest: 'p:sunnet',
     },
   ],
