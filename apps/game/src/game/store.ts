@@ -84,7 +84,7 @@ export async function start(): Promise<void> {
   if (name !== null) return openCanned(name);
   set({ phase: 'title', base: 'title', head: await saves.head(), keeps: await saves.keeps() });
 }
-const files = import.meta.glob<{ view: View }>('../../../../packages/contracts/canned/*.ts');
+const files = import.meta.glob<{ view: View }>(['../../../../packages/contracts/canned/*.ts', '../fixtures/khan-*.ts']);
 export const cannedNames = (): string[] => Object.keys(files).map((p) => p.replace(/^.*\/|\.ts$/g, '')).sort();
 async function openCanned(name: string): Promise<void> {
   const load = Object.entries(files).find(([p]) => p.endsWith(`/${name}.ts`))?.[1];

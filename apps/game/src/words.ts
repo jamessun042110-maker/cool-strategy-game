@@ -328,7 +328,7 @@ export const TALK = {
   stage: 'Who is here', men: (n: number) => some(n, 'person', 'people'), with: (who: string, men: string) => `${who} with ${men}`,
   alsoHere: 'Also here', words: 'What was said', verbs: 'What you can do',
   stand: (whose: string | null, names: string, n: number) => (whose ? `${whose} has ${names} here.` : `${cap(names)} ${n === 1 ? 'stands' : 'stand'} with you.`), back: 'Back',
-  say: 'What do you say?', first: (whom: string) => `Ask ${whom} something first`, answers: 'Back to the answers',
+  say: 'What do you say?', do: 'What do you do?', ask: 'Or ask first', withYou: 'With you', hears: 'Also here', first: (whom: string) => `Ask ${whom} something first`, answers: 'Back to the answers',
 };
 /** What you say to somebody who has asked you something. */
 export const REPLY = { yes: (who: string) => `Yes, ${cap(who)}. I promise.`, saysYes: 'Say yes', saysNo: 'Say no', free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
@@ -338,6 +338,8 @@ export const HANDS = {
   silent: (what: string, they: 'he' | 'she') => `${what}, ${they} has not told you.`, ask: (what: string) => `Ask ${what.charAt(0).toLowerCase()}${what.slice(1)}`, nothing: 'Nothing of this has been done.', early: (day: string) => `already ${day}`, more: (what: string) => `and ${what}`, unsaid: (they: 'he' | 'she') => `About this ${they} has not said a word.`,
   kept: { aim: 'How it ended', about: 'What it was about', at: 'Where that was', by: 'When it was done', means: 'What it cost', doNot: 'What was done all the same', ifThen: 'What happened then', tellMe: 'What else there was to see', give: 'What was promised in your name', want: 'What came back for it', why: 'What for' } as Partial<Record<PhrasePart, string>>,
 };
+/** When it is, behind the place where you are. */
+export const DAYTIME = { morning: 'in the morning', midday: 'around noon', afternoon: 'in the afternoon', evening: 'in the evening', night: 'at night', late: 'late at night' } as const;
 export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
 export const STRIP = {
   run: 'Let time pass', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning free for visitors',

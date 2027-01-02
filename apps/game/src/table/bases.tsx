@@ -13,10 +13,11 @@ import { Doables, Figure, Replies, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
 import { lastAsked } from './reply.ts';
 import { Board, NightDoor } from './Drawn.tsx';
+import { Scene } from '../scene/Scene.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
-import { Behind, Counts, Lines, Stands, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
+import { Counts, Lines, Stands, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
 export function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
@@ -41,18 +42,17 @@ export function WokenBase({ leaf }: { leaf: ReactNode }) {
 }
 /** What has happened to somebody is not a line at the edge of the page. A person comes in and says it, and until then there is nothing else. */
 function BroughtBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), large = useLarge(), px = large ? 400 : 330, by = v.woken!.by!;
+  const v = useView(), by = v.woken!.by!;
   return (
-    <div className="room brought">
+    <TwoPage v={v} who={[by]}>
       {leaf ?? (
         <section className="telling" aria-labelledby="who">
           <h1 id="who" tabIndex={-1}>{cap(fullName(v, by))}</h1>
           <Said v={v} line={v.woken!.news} alone keep={false} />
-          <div className="deeds"><button type="button" className="verb" onClick={heardOut}>{WOKEN.goOn}</button></div>
+          <ul className="rows"><li><button type="button" className="row" onClick={heardOut}><b>{WOKEN.goOn}</b></button></li></ul>
         </section>
       )}
-      <Portrait face={face(v, by)} w={px} h={px} venue="hall" />
-    </div>
+    </TwoPage>
   );
 }
 
@@ -67,53 +67,29 @@ export function RunBase() {
   );
 }
 
-/**
- * A talk before others is the same page as a talk alone: a large face, and the words beside it. What differs is who stands behind each side,
- * because everybody who stands there hears it.
- */
+/** The place on the left, the words on the right. Every page on which somebody stands before you is this page. */
+export function TwoPage({ v, who, children }: { v: View; who: readonly PersonId[]; children: ReactNode }) {
+  return <div className="two"><Scene v={v} who={who} /><div className="words">{children}</div></div>;
+}
+
+/** A talk before others. Everybody who stands there hears it. */
 export function HallBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), m = meeting(v), large = useLarge(), letter = letterIn(v), there = present(v).slice(0, 2);
+  const v = useView(), m = meeting(v), letter = letterIn(v), there = present(v).slice(0, 2);
   // While you speak to somebody else who is here, they stand before you.
   const open = usePage((p) => p.leaf), to = open?.kind === 'sentence' ? findForm(v, open.form)?.to : undefined, turned = to?.length === 1 && there.includes(to[0]!) ? to[0]! : null;
-  const front = turned ? [turned] : m.who.slice(0, 3), wide = letter.length > 0 ? (large ? 440 : 380) : large ? 690 : 590;
-  const h = Math.round((large ? 490 : 410) * (letter.length > 0 ? 0.8 : front.length > 1 ? 0.82 : 1)), w = Math.min(Math.round(h * 0.86), Math.round(wide / front.length) + 2 * ELBOW);
   return (
-    <>
-      <div className={`room yard${letter.length > 0 ? ' with-letter' : ''}`}>
-        <div className="stage" role="group" aria-label={TALK.stage} style={{ width: wide }}>
-          <Behind v={v} side="theirs" w={wide} h={Math.round(h * 0.8)} />
-          <div className="visitors">{front.map((p) => <Portrait key={p} face={face(v, p)} w={w} h={h} venue="hall" loose />)}</div>
-        </div>
-        {letter.length > 0 && (
-          <section className="letter lying" aria-label={LETTER.from(nameOf(v, letter[0]!.who))}>
-            <h2>{LETTER.from(nameOf(v, letter[0]!.who))}</h2>
-            {letter.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
-            {letter[0]!.at !== undefined && <p className="sub">{LETTER.written(onDay(v, letter[0]!.at))}</p>}
-            <Replies v={v} letter line={lastAsked(letter, letter[0]!.who)} />
-          </section>
-        )}
-        <div className="hearing">
-          <div className="above"><Meanwhile fresh /></div>
-          {leaf ?? <Talk v={v}><Counts v={v} /></Talk>}
-          {!leaf && <Yours v={v} there={turned ? [] : there} />}
-        </div>
-      </div>
-      <Lamp /><Strip heading={false} />
-    </>
-  );
-}
-/** Who else is in the room: whoever was brought before you, whoever listens, and the people behind you. */
-function Yours({ v, there }: { v: View; there: readonly PersonId[] }) {
-  const m = meeting(v), large = useLarge(), h = large ? 128 : 84, stands = new Set([...m.who, ...there, ...(m.behind ?? []).map((b) => b.who)]);
-  const listen = v.table.flatMap((f) => (f && !stands.has(f.id) && v.can.some((c) => c.seenBy.includes(f.id)) ? [f.id] : []));
-  const mine = (m.behind ?? []).filter((b) => b.of === v.me.id), named = mine.flatMap((b) => (b.who ? [b.who] : [])), many = mine.some((b) => (b.men?.value ?? 0) > 0);
-  const all = [...there, ...named, ...listen].slice(0, 5);
-  if (all.length === 0 && !many) return null;
-  return (
-    <div className="yours">
-      {all.map((p) => <figure key={p}><Portrait face={face(v, p)} w={Math.round(h * 0.9)} h={h} venue="hall" quiet loose /><figcaption>{cap(nameOf(v, p))}</figcaption></figure>)}
-      {many && <Behind v={v} side="mine" w={large ? 340 : 280} h={h} />}
-    </div>
+    <TwoPage v={v} who={turned ? [turned] : m.who}>
+      {letter.length > 0 && !leaf && (
+        <section className="letter lying" aria-label={LETTER.from(nameOf(v, letter[0]!.who))}>
+          <h2>{LETTER.from(nameOf(v, letter[0]!.who))}</h2>
+          {letter.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
+          {letter[0]!.at !== undefined && <p className="sub">{LETTER.written(onDay(v, letter[0]!.at))}</p>}
+          <Replies v={v} letter line={lastAsked(letter, letter[0]!.who)} />
+        </section>
+      )}
+      <Meanwhile fresh />
+      {leaf ?? <Talk v={v}><Counts v={v} /></Talk>}
+    </TwoPage>
   );
 }
 
@@ -183,24 +159,10 @@ export function CloseBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
   const company = meeting(useView()).who.length > 1 && !road;
   return company ? <BoardBase leaf={leaf} /> : <AloneBase leaf={leaf} road={road} />;
 }
-function AloneBase({ leaf, road }: { leaf: ReactNode; road: boolean }) {
-  const v = useView(), m = meeting(v), large = useLarge();
-  // Whoever spoke last sits in the light.
-  const spoke = [...m.said].reverse().find((l) => l.who !== null && m.who.includes(l.who))?.who, first = spoke ?? m.who[0] ?? null, others = m.who.filter((p) => p !== first).slice(0, 6);
-  // With company the first face gives way, and the others sit in one row beneath.
-  const px = others.length > 0 ? (large ? 340 : 280) : large ? 420 : 360, seat = Math.min(large ? 170 : 132, Math.floor((large ? 600 : 520) / Math.max(1, others.length)) - 8);
-  return (
-    <>
-      <div className={`room${road ? ` road ground-${v.look.ground}` : ' lamplit'}`}>
-        <div className="near">
-          <Portrait face={first ? face(v, first) : null} w={px} h={px} venue={road ? 'road' : 'table'} {...(road ? { loose: true } : { over: Math.round(px * 0.2) })} />{!road && <div className="wood" aria-hidden="true" />}{others.length > 0 && first && <b>{nameOf(v, first)}</b>}
-          {others.length > 0 && <ul className="beside">{others.map((p) => <li key={p}><button type="button" className="seat" aria-label={nameOf(v, p)} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={face(v, p)} w={seat} h={seat} venue={road ? 'road' : 'table'} quiet loose /><b>{nameOf(v, p)}</b></button></li>)}</ul>}
-        </div>
-        {leaf ?? <Talk v={v} />}
-      </div>
-      <Lamp /><Strip heading={false} />
-    </>
-  );
+function AloneBase({ leaf }: { leaf: ReactNode; road: boolean }) {
+  const v = useView(), m = meeting(v), spoke = [...m.said].reverse().find((l) => l.who !== null && m.who.includes(l.who))?.who;
+  // Whoever spoke last stands in front.
+  return <TwoPage v={v} who={spoke ? [spoke, ...m.who.filter((p) => p !== spoke)] : m.who}>{leaf ?? <Talk v={v} />}</TwoPage>;
 }
 
 /** Somebody else's words. There is no face to look at. */

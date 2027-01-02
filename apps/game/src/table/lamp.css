@@ -38,3 +38,8 @@ html[data-motion='less'] .lamp .burns .tongue { animation: none; transform: skew
 /* Their words are underlined with a closed row of stem stitches, what went against yours is sewn through, and what is not known is the only dashed line. */
 .hands ins, .hands del, .hands .done, .hands .unsaid { box-decoration-break: clone; -webkit-box-decoration-break: clone; background: var(--closed) 0 100% / 62px 9px repeat-x; } .hands del { background-position: 0 58%; }
 .hands .unsaid, .hands .gap, .piece.open .words, .gap-word { background: var(--broken) 0 100% / 20px 9px round no-repeat; }
+/* Firelight in a picture, and the dark into which the picture goes on the side of the words. */
+.scene .glow { position: absolute; width: calc(2 * var(--size)); height: calc(2 * var(--size)); margin: calc(-1 * var(--size)) 0 0 calc(-1 * var(--size)); pointer-events: none; background: radial-gradient(circle closest-side, color-mix(in oklab, var(--saffron) 46%, transparent), transparent); mix-blend-mode: soft-light; }
+.scene .edge, .country .edge { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 78% at 50% 46%, transparent 55%, color-mix(in oklab, var(--soot) 50%, transparent)), linear-gradient(90deg, transparent 90%, var(--soot)); }
+.country .edge { background: linear-gradient(90deg, transparent 92%, var(--soot)); }
+.page[data-light='dark'] .scene .edge { background: radial-gradient(ellipse 66% 62% at 50% 50%, color-mix(in oklab, var(--soot) 12%, transparent), color-mix(in oklab, var(--soot) 66%, transparent)), linear-gradient(90deg, transparent 90%, var(--soot)); }

@@ -55,8 +55,8 @@ function Keep({ v, line, who }: { v: View; line: Line; who: PersonId }) {
 export function Replies({ v, line, letter = false }: { v: View; line: Line | undefined; letter?: boolean }) {
   const list = letter ? answersOf(v, line, (a) => a.venue === 'letter') : answersOf(v, line, () => false);
   if (list.length === 0) return null;
-  const f = list[0]!.form, hearers = f.seenBy.filter((p) => !list[0]!.act.to.includes(p));
-  const notes = f.venue === 'letter' ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [];
+  const f = list[0]!.form, hearers = (f?.seenBy ?? []).filter((p) => !list[0]!.act.to.includes(p));
+  const notes = f?.venue === 'letter' ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [];
   return <div className="replies" role="group" aria-label={REPLY.heading}><Rows v={v} answers={list} />{notes.length > 0 && <p className="note">{notes.join(' ')}</p>}</div>;
 }
 /**
@@ -69,11 +69,11 @@ export function Rows({ v, answers }: { v: View; answers: readonly Answer[] }) {
   return (
     <ul className="rows">
       {answers.map((a, i) => {
-        const beside = a.follows ?? (a.says ? small(priceOf(v, a.form)) : ''), reason = a.says === null && a.act.verb === 'refuse' && a.form.parts.includes('why');
+        const beside = a.follows ?? (a.says && a.form ? small(priceOf(v, a.form)) : ''), reason = a.says === null && a.act.verb === 'refuse' && a.form?.parts.includes('why') ? a.form : null;
         return (
           <li key={`${a.says}${a.whole}${i}`}>
-            <button type="button" className="row" disabled={doing} aria-describedby={beside ? `${id}${i}` : undefined} onClick={() => (a.says ? take(v, a) : void commit(a.act, undefined, after(v, a.act)))}>{a.says ? <b>{typeset(a.says)}</b> : <q>{typeset(a.whole)}</q>}{beside && <small id={`${id}${i}`}>{typeset(beside)}</small>}</button>
-            {reason && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, a.form, draftOf(a.act))}>{REPLY.why}</button>}
+            <button type="button" className="row" disabled={doing} aria-describedby={beside ? `${id}${i}` : undefined} onClick={() => (a.says && a.form && a.follows === null ? take(v, a, a.form) : void commit(a.act, undefined, after(v, a.act)))}>{a.says ? <b>{typeset(a.says)}</b> : <q>{typeset(a.whole)}</q>}{beside && <small id={`${id}${i}`}>{typeset(beside)}</small>}</button>
+            {reason && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, reason, draftOf(a.act))}>{REPLY.why}</button>}
           </li>
         );
       })}
@@ -81,9 +81,9 @@ export function Rows({ v, answers }: { v: View; answers: readonly Answer[] }) {
   );
 }
 /** A question, a walk and whatever leaves nothing to choose is done at once. Everything else lies there first. */
-function take(v: View, a: Answer): void {
-  if (a.act.verb === 'ask' || a.act.verb === 'see' || a.act.verb === 'wait' || isBare(a.form)) void commit(a.act, undefined, after(v, a.act));
-  else openLeaf({ kind: 'sentence', form: keyOf(a.form), draft: `answer|${a.says}`, with: draftOf(a.act) });
+function take(v: View, a: Answer, form: Form): void {
+  if (a.act.verb === 'ask' || a.act.verb === 'see' || a.act.verb === 'wait' || isBare(form)) void commit(a.act, undefined, after(v, a.act));
+  else openLeaf({ kind: 'sentence', form: keyOf(form), draft: `answer|${a.says}`, with: draftOf(a.act) });
 }
 /** Everything else you could say, each thing under its plain name, with one example in real words beside it. */
 export function Examples({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {

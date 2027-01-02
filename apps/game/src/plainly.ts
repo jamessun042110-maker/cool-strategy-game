@@ -1,14 +1,26 @@
 /** What the page itself says. Keel's next version of the contracts holds these in `View`, in the same shape, and then this file goes. */
-import type { Act, Line, PlaceId, View } from '@holds/contracts';
+import type { Act, Claim, Line, PersonId, PlaceId, PowerId, View } from '@holds/contracts';
+
+/** How a land is held. `own`: its chief is yours to name. `sworn`: it has its own chief, who accepted the ruler. `force`: nobody there has accepted anybody yet. */
+export type Held = 'own' | 'sworn' | 'force';
+/** A land of the real map, as far as you know it. `id` is the id of the place, without "l:", as in World's list of lands. */
+export interface KnownLand { id: string; whose: PowerId | null; held: Held; runs: string | null; tents: Claim<number> | null; riders: Claim<number> | null; claimed?: PowerId[] }
+/** Something that can be seen where you stand. `mark` says which thing in the picture it belongs to. */
+export interface Sign { mark: string; says: Line }
 
 export interface Plain {
-  /** Who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
-  plainly?: { who: Line | null; means: Line | null; came: Line | null };
+  /** Where you are and when, who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
+  plainly?: { where?: Line | null; who: Line | null; means: Line | null; came: Line | null };
   /** Answers that would settle what you are asked, each a whole act. An empty `says` means that the act is read aloud. */
   answers?: { act: Act; says: Line; follows: Line | null }[];
-  /** *Your town*: what anybody in your place knows, under its headings, as of today. */
-  brief?: { title: Line; figures: { n: number; of: Line }[]; parts: { head: Line; says: Line[] }[] };
+  /** *Your people*: what anybody in your place knows, under its headings, as of today. */
+  brief?: { title: Line; sub?: Line; figures: { n: number; of: Line }[]; parts: { head: Line; says: Line[] }[] };
   /** What each place is to you: a few words for under its name, and a whole sentence for when it is pressed. */
   isTo?: Partial<Record<PlaceId, { short: Line; long: Line }>>;
+  /** Who rules which land, and who stands at the head of each people. `is`: one line on who that is to you. */
+  lands?: KnownLand[];
+  rulers?: { id: PowerId; name: string; head: PersonId | null; ruler: string; title: string; is: Line | null; true?: Line | null }[];
+  /** What a place shows when you walk into it. */
+  signs?: Sign[];
 }
 export const plain = (v: View | null): Plain => (v ?? {}) as Plain;
