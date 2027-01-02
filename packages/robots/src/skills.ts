@@ -5,7 +5,7 @@ import { call, march, plays, type Habit } from './habit.ts';
 import type { Look } from './look.ts';
 import { Acquaintance, company, suited } from './people.ts';
 import type { Player } from './player.ts';
-import { keepWord } from './word.ts';
+import { keepWord, pledge } from './word.ts';
 
 /** One way to bring a place in, or to hold it. Null: there is nothing to do there now. */
 export type Approach = (l: Look, a: Acquaintance, p: KnownPlace) => Act | null;
@@ -19,24 +19,50 @@ export function send(l: Look, a: Acquaintance, aim: Aim, about: PlaceId, more: {
   return null;
 }
 const heads = (l: Look, p: KnownPlace): PersonId[] => [...new Set([p.holder?.value, p.voice?.value])].filter((x): x is PersonId => !!x && x !== l.me);
-/** Goes there and does something with holder and voice, one after the other. */
-const visit = (key: string, days: number, talk: (l: Look, who: PersonId) => Act | null): Approach => (l, _a, p) => {
-  if (l.isHere(p.id)) return l.each(days, key, heads(l, p), (who) => talk(l, who) ?? l.do('see', { to: who, venue: 'table' }) ?? l.do('see', { to: who }));
+const soon = (l: Look, days: number): number => l.now + days * DAY;
+/** What can be said face to face, and how many days it lasts. */
+const SAY: Record<string, { days: number; say: (l: Look, who: PersonId) => Act | null }> = {
+  safety: { days: 180, say: (l, who) => l.do('promise', { to: who, by: soon(l, 90) }) },
+  oath: { days: 360, say: (l, who) => pledge(l, 'swear', who, 40, 60) ?? l.do('swear', { to: who }) },
+  ask: { days: 60, say: (l, who) => l.do('ask', { to: who }) },
+  voice: { days: 120, say: (l, who) => l.do('tell', { to: who }) },
+};
+/** Goes there and says it to holder and voice, one after the other. Where that needs a talk, it asks for one and remembers what it came for. */
+const visit = (key: keyof typeof SAY & string): Approach => (l, _a, p) => {
+  const { days, say } = SAY[key]!;
+  if (l.isHere(p.id)) return l.each(days, key, heads(l, p), (who) => say(l, who)) ?? l.each(10, `sit ${key}`, heads(l, p).filter((who) => l.isDue(days, `${key} ${who}`)), (who) => {
+    const act = l.do('see', { to: who, venue: 'table' }) ?? l.do('see', { to: who });
+    if (act) l.mem.notes.set(`came to ${who}`, key);
+    return act;
+  });
   return l.home ? l.every(30, `${key} to ${p.id}`, () => l.do('go', { at: p.id })) : null;
 };
-const soon = (l: Look, days: number): number => l.now + days * DAY;
+/** Says what it came for, once somebody sits across from it. */
+const speak: Habit = (l) => {
+  if (!l.talk || l.talk.leaving) return null;
+  for (const who of l.talk.who) {
+    const key = l.mem.notes.get(`came to ${who}`), it = key && SAY[key];
+    if (!it) continue;
+    l.mem.notes.delete(`came to ${who}`);
+    const act = l.every(it.days, `${key} ${who}`, () => it.say(l, who));
+    if (act) return act;
+  }
+  return null;
+};
 
+/** Nobody marches in winter or without a month of bread, and whoever never attacks need not think of it. */
+export const canAttack = (l: Look): boolean => l.v.date.season !== 'winter' && l.stock('grain') >= l.month && l.wouldGo('take');
 /** The five ties, and what a leader without a tie can do. */
 export const BY = {
-  force: (l, _a, p) => (l.v.date.season === 'winter' || l.stock('grain') < l.month ? null : march(l, p.id, 'take', Math.floor(1.3 * l.strength(p))) ?? (l.men() * 2 > l.strength(p) ? call(l, p.id, 'take') : null)),
-  safety: (l, a, p) => l.every(60, `guard ${p.id}`, () => send(l, a, 'guard', p.id, { bands: 'all' }) ?? send(l, a, 'escort', p.id)) ?? visit('safety', 180, (x, who) => x.do('promise', { to: who, by: soon(x, 90) }))(l, a, p),
+  force: (l, _a, p) => (!canAttack(l) || p.whose.value === l.power ? null : march(l, p.id, 'take', Math.floor(1.3 * l.strength(p))) ?? (l.men() * 2 > l.strength(p) ? call(l, p.id, 'take') : null)),
+  safety: (l, a, p) => l.every(60, `guard ${p.id}`, () => send(l, a, 'guard', p.id, { bands: 'all' }) ?? send(l, a, 'escort', p.id)) ?? visit('safety')(l, a, p),
   // One load at a time: what has been ordered still lies in the store and is counted twice otherwise.
   bread: (l, a, p) => (l.stock('grain') > 2 * l.month ? l.every(15, 'load', () => l.every(60, `feed ${p.id}`, () => send(l, a, 'feed', p.id, { stock: { grain: Math.floor(l.month / 2) } }) ?? l.each(60, 'loaf', heads(l, p), (who) => l.do('share', { to: who, give: { what: 's:grain', n: 60 } })))) : null),
   trade: (l, a, p) => l.every(90, `open ${p.id}`, () => send(l, a, 'open', p.id)) ?? l.each(90, 'trade', heads(l, p), (who) => l.do('offer', { to: who, venue: 'letter', give: { what: 's:silver', n: 5 }, want: { who } })),
-  word: visit('oath', 360, (l, who) => l.do('swear', { to: who, give: { what: 's:grain', n: 40 }, by: soon(l, 60) }) ?? l.do('swear', { to: who })),
+  word: visit('oath'),
   office: (l, a, p) => l.each(180, 'office', heads(l, p), (who) => l.do('appoint', { to: who })) ?? l.every(120, `govern ${p.id}`, () => send(l, a, 'govern', p.id)),
-  verdict: (l, a, p) => l.every(20, 'verdict', () => l.do('judge')) ?? visit('ask', 60, (x, who) => x.do('ask', { to: who }))(l, a, p),
-  name: (l, a, p) => l.every(120, 'name', () => l.do('name')) ?? l.each(90, 'word of', heads(l, p), (who) => l.do('tell', { to: who, venue: 'letter' })) ?? visit('voice', 120, (x, who) => x.do('tell', { to: who }))(l, a, p),
+  verdict: (l, a, p) => l.every(20, 'verdict', () => l.do('judge')) ?? visit('ask')(l, a, p),
+  name: (l, a, p) => l.every(120, 'name', () => l.do('name')) ?? l.each(90, 'word of', heads(l, p), (who) => l.do('tell', { to: who, venue: 'letter' })) ?? visit('voice')(l, a, p),
   settlers: (l, a, p) => l.every(90, `settle ${p.id}`, () => send(l, a, 'settle', p.id)),
   talk: (l, a, p) => l.every(45, `win ${p.id}`, () => send(l, a, 'win-over', p.id)),
 } satisfies Record<string, Approach>;
@@ -49,7 +75,7 @@ export const tend = (a: Acquaintance): Habit => (l) => {
     if (!m.at) continue;
     const key = `matter ${m.about}`, late = m.due !== null && l.now + l.days(l.here, m.at) * DAY > m.due.value;
     if (l.isHere(m.at)) { const act = l.once(key, () => l.do('see', { about: m.about }) ?? (m.nearest ? l.do('see', { to: m.nearest }) : null)); if (act) return act; continue; }
-    if (!late && l.days(l.here, m.at) <= 4 && !l.mem.last.has(key)) return l.once(key, () => l.do('go', { at: m.at! }));
+    if (!late && l.days(l.here, m.at) <= 4 && !l.mem.last.has(`${key} ride`)) return l.once(`${key} ride`, () => l.do('go', { at: m.at! }));
     const sent = l.once(`${key} sent`, () => send(l, a, 'find-out', m.at!));
     if (sent) return sent;
     const word = m.nearest ? l.once(`${key} word`, () => l.do('tell', { to: m.nearest!, about: m.about })) : null;
@@ -63,7 +89,7 @@ export const listen = (a: Acquaintance): Habit => (l) => {
   for (const who of l.talk.who) {
     if (!a.of(who).asks || l.mem.last.has(`gave ${who} ${l.times('see')}`)) continue;
     l.did(`gave ${who} ${l.times('see')}`);
-    const act = l.do('promise', { to: who, give: { what: 's:grain', n: 20 }, by: soon(l, 30) }) ?? l.do('offer', { to: who, give: { what: 's:silver', n: 5 } });
+    const act = pledge(l, 'promise', who, 20, 30) ?? l.do('offer', { to: who, give: { what: 's:silver', n: 5 } });
     if (act) return act;
   }
   return null;
@@ -85,7 +111,7 @@ export function able(id: string, says: string, rise: (a: Acquaintance) => Habit)
   const known = new WeakMap<object, { a: Acquaintance; all: Habit[] }>();
   return plays(id, says, (l) => {
     let mine = known.get(l.mem);
-    if (!mine) { const a = new Acquaintance(); known.set(l.mem, (mine = { a, all: [keepWord, listen(a), tend(a), house(a), rise(a), evening(a)] })); }
+    if (!mine) { const a = new Acquaintance(); known.set(l.mem, (mine = { a, all: [keepWord, speak, listen(a), tend(a), house(a), rise(a), evening(a)] })); }
     mine.a.look(l);
     for (const h of mine.all) { const act = h(l); if (act) return act; }
     return null;
