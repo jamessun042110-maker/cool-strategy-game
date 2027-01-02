@@ -87,7 +87,7 @@ export function night(now: Minute) {
   const places: KnownPlace[] = [
     {
       id: 'l:eel-weir', name: 'Eel Weir', kind: 'town', people: river, x: 420, y: 510, whose: m.saw('w:you'), proven: false, garrisoned: m.saw(false),
-      households: null, wall: m.saw(0), works: null, holder: m.saw('p:you'), voice: null,
+      households: null, wall: m.saw(1), works: null, holder: m.saw('p:you'), voice: null,
     },
     {
       id: 'l:nearly-there', name: 'Nearly There', kind: 'camp', people: walkers, x: 540, y: 455, whose: nessitSays('w:own:nearly-there'), proven: false,
