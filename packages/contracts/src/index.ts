@@ -49,9 +49,22 @@ export type Part = 'left' | 'middle' | 'right' | 'reserve';
 export type PartId = `x:${Part}`;
 /** What somebody can want for themselves and that has no id of its own: to be rested, under nobody's orders, well, and at your table. */
 export type SelfId = 't:rest' | 't:freedom' | 't:health' | 't:seat';
-export type Stock = 'grain' | 'silver' | 'hands';
+/** Herds are sheep (and goats), cattle and horses. Everything else a craft needs or makes. `gear` is bits, stirrups, knives and kettles. */
+export type Animal = 'sheep' | 'cattle' | 'horses';
+export type Good =
+  | 'wool' | 'hides' | 'sinew' | 'horn' | 'wood' | 'charcoal' | 'iron' | 'salt' | 'furs' | 'cloth'
+  | 'felt' | 'tents' | 'bows' | 'arrows' | 'lances' | 'armour' | 'carts' | 'gear';
+export type Stock = 'grain' | 'silver' | 'hands' | Animal | Good;
+/** The first three are always there. Of the others a place has no entry if it has none. */
+export type Stocks<T = Int> = Record<'grain' | 'silver' | 'hands', T> & Partial<Record<Stock, T>>;
+/** A community of a camp or a land: "q:widows@blue-lake". A craft: "c:bows@blue-lake". Two who want what only one can have: "i:loan@blue-lake". */
+export type QuarterId = `q:${string}`;
+export type CraftId = `c:${string}`;
+export type DisputeId = `i:${string}`;
+/** Something that not everybody can make or do, for example "k:scale-armour". */
+export type KnowHowId = `k:${string}`;
 export type Ref =
-  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId
+  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId | QuarterId | CraftId | DisputeId | KnowHowId
   | FactId | VowId | AffairId | PostId | PartId | SelfId | `s:${Stock}`;
 
 /** Key of a line, or of a family of lines, in content/. Rules never contain a sentence. */
@@ -152,6 +165,8 @@ export interface Goal {
   that:
     | 'holds' | 'gets' | 'loses' | 'dies' | 'returns' | 'learns' | 'marries' | 'stays' | 'pays'
     | 'is-shamed' | 'is-asked' | 'is-away' | 'comes' | 'moves' | 'breaks'
+    /** In the field: they ride after somebody who rides off. They are shaken, and still there. */
+    | 'follows' | 'wavers'
     /** `who` goes over a border under arms: a power, a band or a person. `what` is the stretch of border, or the land they come into. */
     | 'crosses';
   who: Ref;
@@ -247,6 +262,14 @@ export type Verb =
 
 export type Aim =
   | 'hold' | 'take' | 'open' | 'bring' | 'find-out' | 'win-over' | 'guard' | 'feed' | 'build' | 'count'
+  /** What a part of the line can be told besides `hold` and `take`, which is the charge: ride up, shoot and ride off; ride off as if beaten; stay out of sight. */
+  | 'shoot' | 'draw' | 'wait'
+  /** What a leader says about the spoils before the fight, as an `order` to the captains. */
+  | 'each-keeps' | 'one-heap'
+  /** In a camp: what a craft is to make, whom somebody is to teach, and a right, ground or a market day for a quarter. */
+  | 'make' | 'teach' | 'grant'
+  /** Of riders and prisoners: practise together, be shared out among the bands in `means`, go home free. */
+  | 'train' | 'divide' | 'free'
   | 'chase' | 'escort' | 'collect' | 'settle' | 'govern' | 'marry' | 'raid' | 'burn' | 'cross' | 'leave' | 'spend' | 'promise'
   | 'come-back' | 'send-word' | 'decide-yourself'
   | 'wake-me' | 'keep-from-me';                                           // the standing words given to a doorkeeper
@@ -369,12 +392,13 @@ export interface Emits {
   land:
     | 'place.left' | 'place.joined' | 'place.held' | 'place.split' | 'border.sworn' | 'border.ended' | 'tie.ending' | 'moved-house' | 'starved' | 'fire' | 'office' | 'sign'
     | 'shared' | 'tenth.paid' | 'store.short' | 'stock.drawn' | 'work.done' | 'work.stopped'
-    | 'order.done' | 'order.bent' | `sky.${string}`;
+    | 'order.done' | 'order.bent' | `sky.${string}` | CampFact | 'know-how.changed';
   rivals: 'ruler.named' | 'ruler.under' | 'claim.made' | 'place.claimed' | 'people.accepted' | 'title.raised' | 'league.made' | 'league.ended' | 'office' | 'sign';
   war:
     | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
     | 'raid.done' | 'siege.set' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
+    | 'spoils.rule' | 'spoils.shared' | 'men.divided' | 'stock.brought'
     | 'order.done' | 'order.bent' | `after.${string}`;
   affairs:
     /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
@@ -390,7 +414,9 @@ export type FactKind = Emits[SliceName];
 /** Why a part of a battle line lost nerve. */
 export type NerveWhy =
   | 'standard-went' | 'even-fight' | 'outweighed' | 'charged' | 'struck-from-the-side'
-  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone';
+  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone'
+  /** In a battle of riders. */
+  | 'outshot' | 'even-arrows' | 'rode-through-arrows' | 'caught-strung-out' | 'caught-on-tired-horses' | 'caught-changing-horses' | 'ridden-down-while-shaken' | 'thought-they-ran';
 
 /**
  * What somebody says a person can do, themselves or another, and how they knew them. `n` is what is said, 0 to 5, not what is so. `as` is what they saw of
@@ -398,8 +424,17 @@ export type NerveWhy =
  */
 export interface Word { of: PersonId; skill: Skill; n: Int; met: Venue | null; as: Letter | Fn | null }
 
+/**
+ * What can happen in a camp or a land without anybody having ordered it. `about` is the quarter, the craft, the quarrel or the land it happened to, and the
+ * one who did it or speaks for it stands in `by`.
+ */
+export type CampNews =
+  | 'narrow' | 'master-dead' | 'master-new' | 'learner' | 'dry' | 'grass-full' | 'winter' | 'traders' | 'no-traders'
+  | 'hungry' | 'kept-back' | 'leaving' | 'moved' | 'left' | 'came' | 'joined' | 'grown' | 'speaker' | 'lent' | 'asked-back'
+  | 'grass-given' | 'grass-found' | 'grass-refused' | 'quarrel' | 'settled' | 'custom' | 'called' | 'hands';
+export type CampFact = `camp.${CampNews}`;
 /** What `Fact.data` holds, by kind. A kind without a row carries null. The team that makes a kind writes its row. */
-export interface FactData {
+export interface FactData extends Record<CampFact, { about: PlaceId | QuarterId | CraftId | DisputeId; n?: Int; word?: string }> {
   /** `to` is where the whole journey ends, `due` when. A journey makes one for every link of the way. The next stop stands in the body's `at`. */
   'set-out': { to: PlaceId; due: Minute };
   'came': { from: PlaceId };
@@ -482,6 +517,7 @@ export interface FactData {
   'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
   /** `who` names whoever carried the dead one, where a custom asks for it. */
   'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
+  'know-how.changed': { of: PowerId; what: KnowHowId; was: KnownHow; now: KnownHow };
   /** The ruler of `of` has come under somebody, or is free again. Null: nobody stands above them. */
   'ruler.under': { of: PowerId; from: PowerId | null; to: PowerId | null };
   /** `places`: where custom divides a realm, the places nearest to this child. */
@@ -492,6 +528,14 @@ export interface FactData {
   'field.won': { of: PowerId; over: PowerId | null; men: [Int, Int]; lost: Int };
   'field.lost': { of: PowerId; to: PowerId | null; men: [Int, Int]; lost: Int };
   'nerve.lost': { side: 0 | 1; part: Part; by: Int; why: NerveWhy };
+  /** What holds for the spoils, said before the fight. `by` is whoever said it, `where` the muster or the field. It stands until the host goes home or somebody says otherwise. */
+  'spoils.rule': { of: PowerId; rule: SpoilsRule };
+  /** What was taken, and who got how many tenths of it. `broken`: it was done otherwise than it had been said before. Herds are counted in sheep. Everybody in `to` also stands in `who`, or nobody would ever find it under their name. */
+  'spoils.shared': { of: PowerId; from: PowerId | null; rule: SpoilsRule; horses: Int; herds: Int; bows: Int; lances: Int; armour: Int; to: { who: PersonId; tenths: Int }[]; broken: boolean };
+  /** A band has come home with something, or sends it home. Land adds it to the stock, and nobody else does. */
+  'stock.brought': { to: PlaceId; got: Partial<Record<Stock, Int>> };
+  /** The riders of a beaten people ride in the bands of others from now on. `who` are the captains who took them in. */
+  'men.divided': { people: PeopleId; of: PowerId; men: Int; into: BandId[] };
 }
 
 export interface FactBase {
@@ -596,7 +640,11 @@ export interface Place {
   /** Called tents wherever people live in tents. */
   households: Int;
   larder: Int;
-  stock: Record<Stock, Int>;
+  /**
+   * What whoever runs the place can give away, send along and lose. Crafts of the ruler's camp take from it and add to it. Its animals are those of the
+   * ruler's own house: if that is a quarter, the same number stands in its `herd`, and Land changes both. What the people have stands in their quarters.
+   */
+  stock: Stocks;
   wall: 0 | 1 | 2;
   gift: Gift | null;
   /** Null: dead or gone, and nobody follows yet. */
@@ -608,6 +656,132 @@ export interface Place {
   /** Everybody else who says that this land is theirs, and what the claim rests on. */
   claimed?: { by: PowerId; rests: FactId | null }[];
   works: Work[];
+}
+
+/** Why something is as it is: up to five facts, the nearest first. The last one is a person, the weather or the ruler. The kernel keeps what stands here. */
+export type Why = FactId[];
+export type Herd = Record<Animal, Int>;
+/** What holds a step of a craft back. `before`: the step before it has sent nothing. `enough`: nobody wants more. */
+export type Narrow = Good | 'hands' | 'masters' | 'before' | 'enough';
+/**
+ * The herds and the grass of a land, or of the ruler's own camp, which is a spot in its land ("l:blue-lake/camp"). Counted for everybody who lives there,
+ * never for one person.
+ */
+export interface Camp {
+  at: PlaceId;
+  /**
+   * What the people of a land have made for themselves. Missing in the ruler's own camp: there every good lies in `Place.stock`, because that is what can be
+   * given away, sent along, counted and robbed. No good ever stands in both.
+   */
+  store?: Partial<Record<Good, Int>>;
+  /** How many animals, counted in sheep, its winter grass can carry. `fat`: how the animals went into the winter, 0 to 3. */
+  grass: Int;
+  fat: Int;
+  winter: 'mild' | 'usual' | 'hard' | 'killing';
+  /** In a bad winter: part of the herds found other grass. */
+  away: boolean;
+  /** Until spring: whose grass some of its herds stand on, and how many animals, counted in sheep. */
+  guests?: { at: PlaceId; worth: Int; why: Why }[];
+  /** Dead since December, counted in sheep. */
+  dead: Int;
+  /** Tents whose felt is 0 to 4 years old. */
+  felt: [Int, Int, Int, Int, Int];
+  /** The newest fact that explains why a good is short, why the animals are thin, why so many of them died. */
+  why: Partial<Record<Good | 'fat' | 'winter' | 'came', Why>>;
+}
+/** People who live together and have somebody who speaks for them: the smiths' row, the widows' tents, the chief's own house. */
+export interface Quarter {
+  id: QuarterId;
+  at: PlaceId;
+  /** Where one walks in: "l:blue-lake/widows". No two of a place have the same. Affairs offers a `see` there to a leader who is in the place, and the meeting then has a `visit`. */
+  spot: PlaceId;
+  kind: string;
+  /** Missing: the people of the land. */
+  people?: PeopleId;
+  tents: Int;
+  /** Tents of theirs without felt on them. */
+  bare: Int;
+  herd: Herd;
+  /** Killed since spring. */
+  killed: Herd;
+  /** Days of food for one tent, all tents together. */
+  food: Int;
+  /** How hungry they are: not at all, living on what others give, thin soup and hunting, killing the animals that should bear young, people die or ride off. */
+  rung: 0 | 1 | 2 | 3 | 4;
+  /** Animals among theirs that belong to another quarter. The milk and the wool are theirs while they have them. */
+  lent?: { by: QuarterId; sheep: Int; cattle: Int; horses: Int; since: Minute; why: Why };
+  /** Some of them have said that they will go before the winter. */
+  leaving?: Why;
+  /** Since when they are as hungry as they are, and why. */
+  since: Minute;
+  why: Why;
+  speaker: PersonId;
+  second: PersonId | null;
+  /** It has the good winter grass this year. */
+  good: boolean;
+  /** Tents, a circle, a quarter, a body with rights of its own. */
+  stage: 0 | 1 | 2 | 3;
+  raisedBy: FactId[];
+}
+/** One trade: steps in a row, and at any time one thing that holds the whole trade back. */
+export interface Craft {
+  id: CraftId;
+  at: PlaceId;
+  spot: PlaceId;
+  kind: string;
+  head: PersonId;
+  /** Masters with a name, three at most and counted in `masters`. One meets them again. */
+  known?: PersonId[];
+  /** For each step: what lies in front of it, and the hands at it. */
+  stock: Int[];
+  hands: Int[];
+  /** Only where a step has to lie for a while: what is ready in one month, in two, and so on. */
+  lying: Int[];
+  masters: Int;
+  /** When each learner will be a master. */
+  learners: Minute[];
+  /** `gone`: there is none of it left at all, and not only too little. */
+  narrow: { step: Int; what: Narrow; since: Minute; gone?: true };
+  /** What held it back in each month of the last year, March first. Only what differs from that is news. */
+  usual: string[];
+  why: Why;
+  /** Of the finished goods, in the last twelve months, the newest last. */
+  made: Int[];
+}
+/** Two people want what only one can have. `gate` says why it is above everybody else there, 0 if it is not. */
+export interface Dispute {
+  id: DisputeId;
+  at: PlaceId;
+  kind: string;
+  /** What it is about, and how much of it. */
+  over?: Ref;
+  n?: Int;
+  /** `settles`: what this side would be content with. */
+  sides: { who: PersonId; of: QuarterId | CraftId; wants?: Goal; settles?: Goal }[];
+  /** Who decides if nobody asks the ruler, and by when. */
+  falls: PersonId;
+  until: Minute;
+  gate: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  why: Why;
+}
+export interface City {
+  camps: Record<PlaceId, Camp>;
+  quarters: Record<QuarterId, Quarter>;
+  crafts: Record<CraftId, Craft>;
+  disputes: Record<DisputeId, Dispute>;
+  /** How like cases were settled: kind of matter, for which kind of side, by the ruler or in the ruler's name. */
+  rulings: { kind: string; forKind: string; by: PersonId; at: Minute; of?: PowerId; fact?: FactId }[];
+}
+/** Heard of, tried, a first poor use, a few can do it, taught, ordinary. */
+export type KnownHow = 0 | 1 | 2 | 3 | 4 | 5;
+/** How far the people of a power have come with one thing. It grows only when somebody knows it, a need has hurt, the material is there, and the ruler stands behind it. */
+export interface KnowHow {
+  id: KnowHowId;
+  state: KnownHow;
+  who: PersonId[];
+  need: FactId | null;
+  material: boolean;
+  backed: FactId | null;
 }
 /** A border that two rulers have agreed on. Where there is none, custom holds: riders under arms on the other side are an attack all the same. */
 export interface Border {
@@ -690,6 +864,32 @@ export interface Mood {
   begun: { kind: string; carrier: PersonId; agreed: Minute; on: Minute | null; rests: FactId[] } | null;
 }
 
+/** Each keeps what he grabs, or nobody takes until all is won and then it is shared. */
+export type SpoilsRule = 'each-keeps' | 'one-heap';
+/** Riders of one people in a band. `proven`: they have won a field or made a hard march together with the others, and the old name no longer calls them. */
+export interface Lot { people: PeopleId; men: Int; since: Minute; proven: boolean }
+/**
+ * What a band of riders is made of. Everything is counted and nothing is a level, so that anybody can say it aloud: 400 riders, 320 of them with a good bow.
+ * War fills it at the call from what their tents have (`LandApi.brings`) and from the stock of the camp (`stock.drawn`).
+ */
+export interface Outfit {
+  /** Their `men` together are the `men` of the band. */
+  lots: Lot[];
+  /** Men with a good bow. Single arrows, all of the band together. Pieces. All horses, ridden and spare. */
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  horses: Int;
+  /** How the horses are fed: failing, thin, fit, fat. It changes in weeks. */
+  flesh: 0 | 1 | 2 | 3;
+  /** Days of rest the horses need. */
+  worn: Int;
+  /** Months they have trained together, a mean over the men. */
+  drilled: Int;
+  /** Since when this captain leads them. */
+  under: Minute;
+}
 export interface Band {
   id: BandId;
   of: PowerId;
@@ -697,16 +897,46 @@ export interface Band {
   /** Null for the paid guard and for hired men. */
   from: PlaceId | null;
   men: Int;
-  mounted: boolean;
+  /** A band with a `kit` sets it too, as long as something asks for it. */
+  mounted?: boolean;
+  /** Missing: a band of the dealt country, where nobody counts bows. */
+  kit?: Outfit;
   at: Whereabouts;
   homeBy: Minute | null;
   /** In man-days, thirty to a sack. */
   food: Int;
   /** Months in which more than a tenth of the pay was missing. */
   unpaid: Int;
+  /** How many came from which quarter, and how many hands from which craft. Written at the call, so that Land and War never have to guess it. */
+  quarters?: Partial<Record<QuarterId, Int>>;
+  crafts?: Partial<Record<CraftId, Int>>;
 }
-/** What a part of the line does in one breath. */
-export type Move = 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run';
+/** What a part of the line does in one breath, which every text calls an hour. The second row belongs to a battle of riders. */
+export type Move =
+  | 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run'
+  | 'shoot' | 'draw' | 'wait' | 'strike' | 'round' | 'follow' | 'change' | 'plunder';
+/** What a part of the line has left in a battle of riders. */
+export interface Riding {
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  drilled: Int;
+  /** Hard rides left in the horses they sit on, how many a fresh one of theirs has, and how often they can change to fresh ones. */
+  wind: Int;
+  best: Int;
+  fresh: Int;
+  /** For how many more hours they are strung out because they rode after somebody. */
+  strung: Int;
+  /** Hours in which they rode off as if beaten. */
+  drew: Int;
+  /** Hours in which they met somebody. */
+  met: Int;
+  /** Their nerve in the morning. */
+  from: Int;
+  /** They were broken once today and have come together again. */
+  rallied: boolean;
+}
 export interface FieldPart {
   bands: BandId[];
   captain: PersonId | null;
@@ -716,6 +946,8 @@ export interface FieldPart {
   ground: Int;
   men: Int;
   state: 'line' | 'broken' | 'off' | 'away' | 'spent';
+  /** Missing: a battle in which some fight on foot. */
+  riding?: Riding;
   /** What only the battle needs to remember. */
   memo: {
     /** What it did in each breath, the first breath first. */
@@ -734,6 +966,7 @@ export interface FieldPart {
     backBy: Int | null;
   };
 }
+export type Weather = 'dry' | 'rain' | 'storm';
 /** Three places and a reserve, or one front and a reserve. Breath 0 is the eve, 1 to 10 the day, 11 to 13 the hour after. */
 export interface Field {
   at: PlaceId;
@@ -746,6 +979,10 @@ export interface Field {
   fronts: { wet: boolean; width: Int | null; met: Int }[];
   riders: [Int, Int];
   standards: { who: PersonId; part: Part | null }[];
+  /** Known on the evening before. Rain halves every bow, and in a storm nobody shoots. */
+  weather?: Weather;
+  /** What each side has said about the spoils. Null: nothing, and then each keeps what he grabs. */
+  spoils?: [SpoilsRule | null, SpoilsRule | null];
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
 export interface Siege { at: PlaceId; by: PowerId; since: Minute; halfRations: boolean; offer: Act | null }
@@ -852,6 +1089,13 @@ export interface Came extends Note {
   /** The same person did the same again for the same reason: how often, and when last. */
   times?: Int;
   last?: Minute;
+  /** Who told the leader, if it was somebody else than whoever did it. */
+  from?: PersonId;
+  /** What the leader was told, where that is not what happened. When the reign is over, the truth stands below it. */
+  told?: Pick<Note, 'key' | 'slots'>;
+  /** Somebody did it because of this decision, and said so, or kept the reason back. Kept back, it is shown only after the reign. */
+  why?: 'aloud' | 'silent';
+  reason?: ReasonKind;
 }
 /** One decision of the leader, as the book of the reign keeps it. Chronicle writes it in the minute of the decision, and it goes on growing. */
 export interface Entry {
@@ -859,16 +1103,18 @@ export interface Entry {
   n: Int;
   at: Minute;
   where: PlaceId | null;
-  /** `left`: somebody wanted an answer and got none. */
-  how: 'did' | 'left';
+  /** `left`: somebody wanted an answer and got none. `came`: something heavy came over the leader, and no decision is behind it. */
+  how: 'did' | 'left' | 'came';
+  /** The decision in one sentence, fixed on that day, because lands and people belong to somebody else ten years later. */
+  is: Pick<Note, 'key' | 'slots'>;
   /** What was said, without the parts that are empty. The gaps stand in `say.left`. */
   act: Partial<Act>;
   /** What was asked of the leader, and by whom. */
   asked: Note | null;
   /** What the leader had been told about it. Three at most. */
-  knew: Note[];
+  knew: Came[];
   /** Who carried it out, and how they filled what was left open, as far as the leader was told. */
-  by: Note | null;
+  by: Came | null;
   came: Came[];
   /** The fact it was written for, by its number alone ("4711"). With the `f:` in front the kernel would keep that fact for ever. */
   of: string;
@@ -972,6 +1218,11 @@ export interface Slices {
     roads: Road[];
     /** The borders that have been agreed and still hold. */
     borders?: Border[];
+    /** Herds, quarters, crafts and quarrels of every land where people live. Missing: the country was dealt without herds. */
+    city?: City;
+    knowHow?: Record<PowerId, KnowHow[]>;
+    /** What people have shown the leader, and who it was. It adds nothing to what a craft makes. It gives the leader better questions. */
+    shown?: { from: PersonId; about: Ref; key: LineKey; slots: Record<string, string>; at: Minute }[];
     usages: { people: PeopleId | null; id: string }[];
     /** Where each people that moves stands in spring, summer, harvest and winter. */
     rounds: Partial<Record<PeopleId, [PlaceId, PlaceId, PlaceId, PlaceId]>>;
@@ -993,6 +1244,8 @@ export interface Slices {
     sieges: Siege[];
     calls: Call[];
     captives: Captives[];
+    /** How many months the riders of a land have trained together, and when they last did. It fades. */
+    trained?: Record<PlaceId, { months: Int; at: Minute }>;
     /** Named people somebody holds, the leader too. The kernel asks here before it lets them begin an act. */
     taken: Record<PersonId, { by: PowerId; since: Minute }>;
   };
@@ -1023,6 +1276,8 @@ export interface Slices {
     /** Every decision of the reign, the oldest first. */
     book?: Entry[];
     traces?: Traces;
+    /** Questions to the leader that have no answer yet, by the number of the fact, and when they were heard. After three days each becomes an entry of its own. */
+    asks?: Record<string, Minute>;
     /** What the child sews in the margin for somebody of the house: a spoon, a boot. Dealt once by dice, and kept, or nobody could ever learn whose spoon it is. */
     objects?: Record<PersonId, string>;
     /** The old woman, and the child who later takes over. */
@@ -1069,7 +1324,7 @@ export interface Setup {
 // ------------------------------------------------------------------ 8. The questions teams answer for each other
 
 /** Handed in by the kernel, so no package imports another. Each has a stub that stays in the build for ever. */
-export interface Services { mind: MindApi; land: LandApi; war: WarApi; court: CourtApi; voice: VoiceApi }
+export interface Services { mind: MindApi; land: LandApi; war: WarApi; court: CourtApi; voice: VoiceApi; /** Missing until the rulers are the real ones. */ rivals?: RivalsApi }
 
 /**
  * Where somebody grew into their work. The odds of a code follow from this, never from people, class or family.
@@ -1137,7 +1392,37 @@ export interface LandApi {
   margins(at: PlaceId, s: Readonly<State>): { holder: Int; voice: Int };
   /** The lands that touch this one, each with the stretches of border between the two. Empty if the country was dealt without borders. */
   beside?(at: PlaceId, s: Readonly<State>): { at: PlaceId; over: EdgeId[] }[];
+  /** What somebody sees who walks into a craft or a quarter. Every sign is true in the month it is seen. `what` names the picture: "cold-forge", "last-charcoal". */
+  signs?(at: CraftId | QuarterId, who: PersonId, s: Readonly<State>): { what: string; who: PersonId | null; key: LineKey; slots: Record<string, string>; fact: FactId | null }[];
+  /** What a hundred riders of this land bring from their own tents: good bows, single arrows, lances, armour and horses, all hundred together. */
+  brings?(at: PlaceId, s: Readonly<State>): Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses', Int>;
+  /** For how many days that many horses of strangers can stand there in that month (1 is March) before they get thin. */
+  grazes?(at: PlaceId, horses: Int, month: Int, s: Readonly<State>): Int;
 }
+/** One of the last five rulers whom a power has won, as far as somebody has heard. */
+export interface Won {
+  who: PersonId;
+  of: PowerId;
+  at: Minute;
+  /** Before they were asked, when they were asked, when they saw the army, after they had held out, or by storm. */
+  how: 'first' | 'asked' | 'army' | 'held' | 'storm';
+  /** A season later. Null: it is too early to say. */
+  fared: 'well' | 'badly' | null;
+  /** What it rests on, the newest first. */
+  facts: FactId[];
+}
+export interface RivalsApi {
+  /**
+   * The reasons of a ruler who is asked to answer to somebody else, or for the place where they live. Empty: the act asks for neither. If it is not
+   * empty, it holds "this is mine", and Mind leaves out what silver and presents do.
+   */
+  bows(who: PersonId, asked: Act, s: Readonly<State>): Reason[];
+  /** What would move them if it were in the act. Null: nothing that could be named. */
+  lacks(who: PersonId, asked: Act, s: Readonly<State>): Goal | null;
+  /** The newest first, five at most. */
+  came(to: PowerId, knower: PersonId, s: Readonly<State>): Won[];
+}
+
 export interface WarApi {
   wouldCome(power: PowerId, say: Sentence, s: Readonly<State>): { who: PersonId; men: Int }[];
   strength(at: PlaceId, s: Readonly<State>): Int;
@@ -1202,9 +1487,9 @@ export interface AnswersAim {
   time: 'come-back' | 'leave';
   court: 'find-out' | 'count' | 'bring' | 'settle' | 'win-over' | 'marry' | 'promise' | 'govern' | 'send-word';
   mind: never;
-  land: 'feed' | 'spend' | 'collect' | 'build';
+  land: 'feed' | 'spend' | 'collect' | 'build' | 'make' | 'teach' | 'grant';
   rivals: never;
-  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn';
+  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn' | 'shoot' | 'draw' | 'wait' | 'each-keeps' | 'one-heap' | 'train' | 'divide' | 'free';
   affairs: 'open' | 'hold' | 'guard' | 'wake-me' | 'keep-from-me';
   chronicle: never;
   voice: never;
@@ -1214,10 +1499,10 @@ export interface Shows {
   time: 'now' | 'opened' | 'at' | 'date' | 'gear' | 'evening' | 'look' | 'pause';
   court: 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders' | 'asked';
   mind: never;
-  land: 'places' | 'roads' | 'stocks' | 'borders';
+  land: 'places' | 'roads' | 'stocks' | 'borders' | 'isTo' | 'camp' | 'count' | 'knowHow' | 'shown';
   rivals: 'powers';
   war: 'scene' | 'bands' | 'captive';
-  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken' | 'plainly' | 'answers';
+  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken' | 'plainly' | 'answers' | 'brief';
   chronicle: 'scene' | 'hem' | 'myByNames' | 'book';
   voice: 'meanwhile';
 }
@@ -1324,7 +1609,7 @@ export interface Parts {
   court(kit: Kit): { system: System<'court'>; api: CourtApi };
   mind(kit: Kit): { system: System<'mind'>; api: MindApi };
   land(kit: Kit): { system: System<'land'>; api: LandApi };
-  rivals(kit: Kit): { system: System<'rivals'> };
+  rivals(kit: Kit): { system: System<'rivals'>; api?: RivalsApi };
   war(kit: Kit): { system: System<'war'>; api: WarApi };
   affairs(kit: Kit): { system: System<'affairs'> };
   chronicle(kit: Kit): { system: System<'chronicle'> };
@@ -1429,6 +1714,14 @@ export type Scene =
   /** `for`: what they were called for. An assembly comes without weapons, and who is missing is the true count of a realm. Missing: war. */
   | { kind: 'muster'; came: { standard: PersonId; men: Claim<Int> }[]; missing: PersonId[]; for?: 'war' | 'assembly' }
   | EndScene;
+/** You have gone into a craft or a quarter of a camp, and somebody who belongs there talks with you. */
+export interface Visit {
+  what: CraftId | QuarterId;
+  /** Three to five things that can be seen here, in a few words each. `ask`: the form with which you ask about it. */
+  signs: { what: string; who: PersonId | null; line: Line; ask?: Form }[];
+  /** At most two that wait for a word of yours. `otherwise`: what happens if you do nothing. */
+  matters: { about: FactId; line: Line; otherwise: Line }[];
+}
 export interface MeetingScene {
   kind: 'meeting';
   venue: Venue;
@@ -1438,6 +1731,8 @@ export interface MeetingScene {
   said: Line[];
   /** Who stands behind whom. `of`: the visitor or the leader. `who`: somebody with a name among them. `men`: how many came with that person. */
   behind?: { of: PersonId; who: PersonId | null; men: Claim<Int> | null }[];
+  /** The meeting takes place in a craft or a quarter, among those who belong there. */
+  visit?: Visit;
 }
 export interface FieldScene {
   kind: 'field';
@@ -1449,12 +1744,17 @@ export interface FieldScene {
     part: Part;
     side: 'ours' | 'theirs';
     stance: 'straight' | 'leaning' | 'bunching' | 'leaking' | 'running' | 'gone';
+    /** What they did in the last hour, and whether they are strung out over the grass. */
+    does?: Move;
+    strung?: true;
     how: 'saw' | 'told';
     asOf: Minute;
   }[];
-  told: { part: Part; captain: PersonId | null; say: Sentence | null }[];
+  /** Your own. `men`: still there. `arrows`: for each rider, as many as his captain would say. `fell`: dead and badly hurt since the morning. Missing where nobody counts them. */
+  told: { part: Part; captain: PersonId | null; say: Sentence | null; men?: Int; arrows?: Int; fell?: Int }[];
   heard: Line | null;
   ridersLeft: Int;
+  weather?: Weather;
 }
 export interface EndScene {
   kind: 'end';
@@ -1525,9 +1825,44 @@ export interface KnownPower {
   /** You are at war with it. */
   war?: boolean;
 }
-export interface KnownBand { id: BandId; whose: PowerId; men: Claim<Int>; at: Claim<PlaceId> }
+export interface KnownBand {
+  id: BandId;
+  whose: PowerId;
+  men: Claim<Int>;
+  at: Claim<PlaceId>;
+  captain?: PersonId;
+  /** What they have with them. Of your own bands everything is counted. Of others only what somebody has seen stands here. */
+  has?: Partial<Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses' | 'flesh' | 'worn' | 'drilled', Claim<Int>>>;
+  /** Of which peoples they are. Only for your own bands. */
+  lots?: Lot[];
+}
 /** A demand you know of. `about` is its `Demand.id`. */
-export interface Matter { about: FactId; at: PlaceId | null; line: Line; due: Claim<Minute> | null; nearest: PersonId | null }
+/** `who`: who brings it. `otherwise`: what happens if you say nothing. */
+export interface Matter { about: FactId; at: PlaceId | null; line: Line; due: Claim<Minute> | null; nearest: PersonId | null; who?: PersonId | null; otherwise?: Line }
+
+/** What the page of your camp shows. You walk in with a `see` whose `at` is the `spot`. `does` is what they are at, `held` what holds them up. */
+export interface KnownCamp {
+  at: PlaceId;
+  crafts: { id: CraftId; kind: string; name: string; spot: PlaceId; head: PersonId | null; does: Line; held: Line | null; asks: FactId | null }[];
+  quarters: {
+    id: QuarterId; kind: string; name: string; spot: PlaceId; people: PeopleId; tents: Claim<Int>; stage: Quarter['stage']; hungry: Claim<Quarter['rung']> | null;
+    speaker: PersonId | null; second: PersonId | null; does: Line; asks: FactId | null;
+  }[];
+}
+/**
+ * One line of the count. `per`: all together, days it will last, or for each rider. `note`: what else one has to know about it, "a hard battle takes 30".
+ * `low`: somebody who knows about it is worried.
+ */
+export interface Counted { what: Stock | 'tents' | 'people' | 'riders' | 'food'; n: Claim<Int> | null; per: 'all' | 'days' | 'rider'; was: Int | null; note: Line | null; low: boolean }
+/** One line of *What we can make*. All four of `needs` have to be there at once, and each says in a sentence how it stands. */
+export interface KnownKnowHow {
+  id: KnowHowId;
+  name: string;
+  state: Claim<KnownHow>;
+  changes: Line;
+  costs: Line | null;
+  needs: { of: 'somebody' | 'need' | 'material' | 'word'; there: boolean; line: Line }[];
+}
 
 /**
  * What somebody asks of the leader, in an `ask` or an `offer` with something in `want`. It stands open until it is answered, its day has passed, or
@@ -1576,9 +1911,21 @@ export interface View {
   places: KnownPlace[];
   roads: Road[];
   borders?: KnownBorder[];
+  /** What anybody in your place knows: who you are, whom you rule, who decides, what has happened. It can be opened again at any time and is always as of today. */
+  brief?: { title: Line; figures: { n: Int; of: Line }[]; parts: { head: Line; says: Line[] }[] };
+  /** What each place is to you: a few words for under its name, and a whole sentence for when it is pressed. */
+  isTo?: Partial<Record<PlaceId, { short: Line; long: Line }>>;
+  /** The camp or town you live in, as it works by itself. */
+  camp?: KnownCamp;
+  /** What you have, in plain numbers. */
+  count?: Counted[];
+  /** What your people can make or do, and what they have heard of. */
+  knowHow?: KnownKnowHow[];
+  /** What people have shown you. */
+  shown?: { from: PersonId; about: Ref; line: Line }[];
   powers: KnownPower[];
   bands: KnownBand[];
-  stocks: Record<Stock, Claim<Int> | null>;
+  stocks: Stocks<Claim<Int> | null>;
   /** How many riders are at home, and when the others are expected. */
   riders: { free: Int; back: Minute[] };
   hem: Picture[];
@@ -1619,6 +1966,37 @@ export interface Content {
   ways?: Road[];
   realms?: Realm[];
   figures?: Figure[];
+  /** What a camp of herders lives on, and what it is made of. */
+  herds?: Beast[];
+  quarters?: QuarterKind[];
+  crafts?: CraftKind[];
+  /** What people can learn to make or do. */
+  knowHow?: KnowHowKind[];
+}
+
+/** What an animal gives and costs. All numbers are of 100 animals, and `worth` counts it in sheep. content/city/README.md says what each one means. */
+export interface Beast {
+  id: Animal;
+  worth: Int; mix: Int; meat: Int; milked: Int; milk: Int; milkMonths: Int[]; bear: Int; raise: Int; born: Int; spare: Int; loses: Int; wool: Int; hide: Int; sinew: Int; horn: Int;
+}
+export interface CraftStep {
+  id: string;
+  months?: Int[]; much?: Int; led?: Int; needs?: Partial<Record<Good, Int>>; of?: Int; fails?: Int; rest?: Int; all?: boolean; makes?: Good; gives?: Int; keep?: Int; carted?: boolean;
+}
+export interface CraftKind { id: string; home: string; ride: Int; good: Good; want?: { riders?: Int; tents?: Int; realm?: Int }; used?: Int; wears?: Int; steps: CraftStep[] }
+export interface QuarterKind { id: string; tents: Int; herd: Herd; lent?: { by: string; sheep: Int; cattle: Int }; fedBy: string[]; least: Int; share?: Int; due?: Int; first: Int }
+export interface KnowHowKind {
+  id: KnowHowId;
+  field: 'bow-and-horse' | 'iron-and-armour' | 'walls' | 'powder' | 'crossing' | 'camp' | 'writing' | 'roads' | 'healing';
+  name: LineKey;
+  /** What it changes, and what it costs somebody. */
+  changes: LineKey;
+  costs: LineKey | null;
+  material: Partial<Record<Stock, Int>>;
+  /** What has to be ordinary before. */
+  after: KnowHowId[];
+  /** Who can have it in the first spring, by power. */
+  known: Partial<Record<PowerId, KnownHow>>;
 }
 
 // The real country. Screens and Cloth read all of it from here. A State holds only what can change.
@@ -1658,6 +2036,11 @@ export interface Land {
   riders: Int;
   wall: Place['wall'];
   good: Gift[];
+  /** How many tents get through an ordinary winter there, and how many the grass feeds in summer. Missing: as many as live there. */
+  winter?: Int;
+  summer?: Int;
+  /** Which animals they have, most first. */
+  herds?: (Animal | 'camels')[];
   /** What it is to somebody on the Kherlen, in one sentence. */
   tells: LineKey;
 }
@@ -1700,11 +2083,13 @@ export interface Realm {
   thread: Int;
   mark: string;
 }
-/** Somebody who lived. Life, kin and wishes are history. The code is dealt in every reign, and nothing that happened after the first spring stands here. */
+/** Somebody who lived, or is `invented` where nobody has written down who was there. Life, kin and wishes are history. The code is dealt in every reign, and nothing that happened after the first spring stands here. */
 export interface Figure {
   id: PersonId;
   name: string;
   sex: Person['sex'];
+  /** The page about the real history says so. */
+  invented?: true;
   people: PeopleId;
   /** The year, as far as it is known. */
   born: Int;
@@ -1787,7 +2172,9 @@ export interface PeopleKind {
   id: PeopleId;
   /** With their herds, on the water, or between a summer and a winter home. Null for peoples who stay. */
   moves: 'herds' | 'boats' | 'two-homes' | null;
+  /** If there is a list for `women`, `names` are those of men. Otherwise anybody can have any of them. */
   names: string[];
+  women?: string[];
   /** How a name is said in full, with {name}, {parent} and {second}: "{name} of {parent}", "{second} {name}". Missing: the name alone. Court puts the result into `Face.name` and the short name into `View.names`. */
   full?: string;
   /** What can stand for {second}: a house, a boat. One household shares one. */

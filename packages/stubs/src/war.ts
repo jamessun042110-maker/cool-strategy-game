@@ -111,6 +111,7 @@ export const war: Make<'war'> = () => ({
     },
     aim: {
       take: (a, c) => attack(a, c, 'take'), raid: (a, c) => attack(a, c, 'raid'), burn: (a, c) => attack(a, c, 'burn'),
+      train: (a, c) => done(a, c, 'train'), divide: (a, c) => done(a, c, 'divide'), free: (a, c) => done(a, c, 'free'),
       chase: (a, c) => done(a, c, 'chase'), escort: (a, c) => done(a, c, 'escort'), cross: (a, c) => done(a, c, 'cross'),
     },
     see(who, c) {
