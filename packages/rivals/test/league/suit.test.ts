@@ -1,7 +1,7 @@
 /** How a land comes to another ruler by letter, and a ruler by marriage. */
 import { expect, it } from 'vitest';
 import type { Act, Casting, Goal, Hold, Make, MindApi, PersonId, PlaceId, PowerId, Reason } from '@holds/contracts';
-import { bowIn, bows, lacks } from '../../src/league/bows.ts';
+import { bowIn, bows, couple, lacks } from '../../src/league/bows.ts';
 import { YES } from '../../src/league/words.ts';
 import { DAY, YOU } from '../play.ts';
 import { country, headOf, turns } from './country.ts';
@@ -126,4 +126,70 @@ it('a no moves nothing, and whoever has nothing else to ask for asks for a marri
   expect(under(w, WELL)).toBeNull();
   expect(w.inside((c) => lacks({ ask: c.ask, s: c.s }, well, act))).toMatchObject({ that: 'marries', what: 'p:your-sister' });
   expect(w.inside((c) => lacks({ ask: c.ask, s: c.s }, well, { ...act, give: [marries] }))).toBeNull();
+});
+
+// ------------------------------------------------------------------ what helpers found who tried to break it
+
+const weds = (w: Country): Country => {
+  const { people } = w.s.slices.court;
+  people['p:your-sister']!.kin.push({ who: 'p:well-son', as: 'spouse' });
+  people['p:well-son']!.kin.push({ who: 'p:your-sister', as: 'spouse' });
+  return w.soon({ at: w.now + 1, to: 'court', what: 'test.wed', data: ['p:your-sister', 'p:well-son'] }).days(4);
+};
+const writesTo = (w: Country, by: PersonId, more: Partial<Act>): Country => w.soon({ at: w.now + 1, to: 'rivals', what: 'test.acts', data: JSON.parse(JSON.stringify({ ...offer(by, by === YOU ? well : YOU, [], []), at: by === YOU ? 'l:two-ovens' : ELMS, ...more })) });
+
+it('silver does not tip somebody who has as much against it as for it, and the second word of a yes counts no more than the first', () => {
+  const w = courted(() => [SILVER]).days(20);
+  expect(w.made('vow.made').some((f) => w.s.slices.court.vows[f.data.vow]!.by === well)).toBe(true);
+  expect(w.made('yielded')).toEqual([]);
+  expect(under(courted(() => []).days(20), WELL)).toBe(ME);
+});
+it('what was weighed on the day of the yes holds on the wedding day', () => {
+  const w = courted(() => [marries]).days(20);
+  w.s.slices.land.places['l:two-ovens']!.households = 420;
+  expect(under(weds(w), WELL)).toBe(ME);
+});
+it('a deal that was called off is over, and a wedding afterwards is no more than a wedding', () => {
+  const w = courted(() => [marries]).days(20);
+  writesTo(w, YOU, { verb: 'refuse', about: WELL }).days(10);
+  expect(under(weds(w), WELL)).toBeNull();
+});
+it('a prisoner who has said yes keeps his word as soon as he can', () => {
+  const w = courted(() => []);
+  w.s.slices.war.taken[well] = { by: ME, since: w.now } as never;
+  w.days(8);
+  delete w.s.slices.war.taken[well];
+  expect(under(w.days(20), WELL)).toBe(ME);
+});
+it('a yes that is taken back is none, and the headman writes to the next one', () => {
+  const w = land((who) => (who === far ? 'refuses' : 'stalls'), likes(YOU, far));
+  while (letters(w).length === 0) w.days(1);
+  const letter = w.made('asked').find((f) => f.by === elder)!;
+  writesTo(w, YOU, { verb: 'refuse', to: [elder], about: letter.id, venue: 'letter' }).days(45);
+  expect(letters(w).map((x) => x.to)).toEqual([YOU, far]);
+});
+it('nobody offers their land to somebody who has none', () => {
+  const w = land(() => 'refuses', likes(headOf('low-boats'), far)).days(62);
+  expect(letters(w)[0]!.to).toBe(far);
+});
+it('what the headman wishes for stands in the letter only if it is the other one who can grant it', () => {
+  const w = land(() => 'refuses', likes(sarn));
+  w.wants(elder, { that: 'marries', who: elder, what: well });
+  expect(letters(w.days(62))[0]!.act.want).toContainEqual({ that: 'dies', who: well, what: null, not: true });
+});
+it('a raid counts as something to be kept safe from, and so does nothing that is only feared for somebody', () => {
+  const w = land(() => null, likes(sarn)), ask = (): string[] => w.inside((c) => bows(c, well, offer(far, well, [], [stays(well, FAR)]))).map((r) => r.line.slice(8));
+  for (const p of Object.values(w.s.slices.land.places)) if (p.answersTo === FAR) p.households = 9000;
+  w.s.slices.mind.cards[well]!.fear = { that: 'dies', who: sarn, what: null };
+  expect(ask()).not.toContain('kept-off');
+  w.soon({ at: w.now + 1, to: 'war', what: 'test.raid', data: { of: SARN, at: ELMS } }).days(1);
+  expect(ask()).toContain('kept-off');
+});
+it('nobody is offered a cousin, and a ruler only if nobody else is there', () => {
+  const w = courted(() => []), { people } = w.s.slices.court, pair = (): unknown => w.inside((c) => couple(c, well, YOU));
+  for (const k of people[well]!.kin) if (k.who !== 'p:well-son') people[k.who]!.born = w.now - 60 * 360 * DAY;
+  expect(pair()).toEqual(['p:well-son', 'p:your-sister']);
+  people['p:well-son']!.kin.push({ who: 'p:both', as: 'parent' });
+  people['p:your-sister']!.kin.push({ who: 'p:both', as: 'parent' });
+  expect(pair()).not.toEqual(['p:well-son', 'p:your-sister']);
 });

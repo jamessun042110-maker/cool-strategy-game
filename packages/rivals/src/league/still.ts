@@ -2,9 +2,9 @@
  * What a neighbour wants for keeping still until the season is over. Everybody names goods when they are asked by letter. What they really want stands
  * on their card, and whoever finds it out gets the peace for it. Each payment teaches the price, to whoever got it and to whoever heard of it.
  */
-import type { Act, Fact, Goal, Int, PersonId, Power, PowerId, Reason } from '@holds/contracts';
-import { base, headed, nothing, YEAR, type C, type Out } from '../half.ts';
-import { reason, riders, withTheirs, type K } from './bows.ts';
+import type { Act, Fact, Goal, Int, PersonId, Power, Reason } from '@holds/contracts';
+import { base, nothing, YEAR, type C, type Out } from '../half.ts';
+import { afraidOf, reason, riders, withTheirs, type K } from './bows.ts';
 import { ends } from './course.ts';
 import { goods, isPeace, madeBy, pacts } from './pacts.ts';
 import { knows, lately, NUMBERS, powerOf } from './words.ts';
@@ -25,16 +25,14 @@ function peaceIn(c: Pick<K, 's'>, a: Act): { from: Power; to: Power } | null {
 }
 
 export function priceOf(c: K, me: Power, from: Power): Price {
-  const card = me.head ? c.s.slices.mind.cards[me.head] : undefined, { places } = c.s.slices.land, { powers } = c.s.slices.rivals, { people } = c.s.slices.court;
+  const card = me.head ? c.s.slices.mind.cards[me.head] : undefined, { places } = c.s.slices.land, { people } = c.s.slices.court;
   const wishes = [card?.want, card?.settlesFor].filter((g): g is Goal => !!g && !g.not);
   const land = wishes.find((g) => (g.that === 'gets' || g.that === 'holds') && g.what?.startsWith('l:') && (g.who === me.head || g.who === me.id) && places[base(g.what as `l:${string}`)]?.answersTo === from.id) ?? null;
   const theirs = (who: Goal['who'] | null): boolean => { const p = who?.startsWith('p:') ? people[who as PersonId] : undefined; return !!p && p.dead === null && places[base(p.home)]?.answersTo === from.id; };
   let truly = wishes.find((g) => (g.that === 'marries' && (theirs(g.who) || theirs(g.what))) || ((g.that === 'returns' || g.that === 'comes') && theirs(g.who)) || (g.that === 'gets' && g.what === 's:grain')) ?? null;
-  if (!truly && card?.fear) for (const r of [card.fear.who, card.fear.what]) {
-    const foe = r?.startsWith('w:') ? powers[r as PowerId] : r?.startsWith('p:') ? headed(powers, r as PersonId) : null;
-    // Whoever is afraid of somebody wants to hear that the other one will not stand with them.
-    if (foe?.head && foe.id !== me.id && foe.id !== from.id && foe.id !== from.under && foe.under !== from.id) { truly = { that: 'stays', who: from.head!, what: foe.id, not: true }; break; }
-  }
+  // Whoever is afraid of somebody wants to hear that the other one will not stand with them.
+  const foe = truly ? null : afraidOf(c, me);
+  if (foe && foe.id !== from.id && foe.id !== from.under && foe.under !== from.id) truly = { that: 'stays', who: from.head!, what: foe.id, not: true };
   return { says: { that: 'gets', who: me.head!, what: 's:silver', n: silver(c, me, from) }, truly, land };
 }
 /** A tenth of the riders they could send, and a half more for every time they were paid in two years, and a quarter for every time they heard that somebody else was. */

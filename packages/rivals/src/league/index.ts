@@ -1,12 +1,12 @@
 /** Leagues, and what follows a death. Rivals 2 writes this half. */
-import type { Json, PowerId } from '@holds/contracts';
+import type { Json, PlaceId, PowerId } from '@holds/contracts';
 import { headed, join, nothing, type Half } from '../half.ts';
 import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoClaims } from './claims.ts';
 import { onDue, onFact, onNews } from './course.ts';
 import { gaveIn, goes, gone, weighs } from './lesser.ts';
 import { begin, bounds, died, funeral, grown, heard, keeps, orphaned, remembered, spoken, walks, year } from './heirs.ts';
 import { lostFor } from './still.ts';
-import { agreed, hears, month, months, silence, wedded, yields } from './suit.ts';
+import { agreed, hears, month, months, silence, wedded, writes, yields } from './suit.ts';
 
 export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
@@ -32,7 +32,10 @@ export const league: Half = {
       case 'claim.settle': return settle(as(d.data), c);
       case 'claim.flee': return flee(as(d.data), c);
       case 'league.letters': return month(c);
+      case 'league.writes': return writes(as<{ at: PlaceId }>(d.data).at, c);
       case 'league.silence': return silence(as(d.data), c);
+      // Nobody has married within a year. Nobody owes anything.
+      case 'league.wedding': return nothing(c);
       case 'league.yields': return yields(as(d.data), c);
       default: return onDue(d, c);
     }

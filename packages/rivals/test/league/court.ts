@@ -57,6 +57,13 @@ export const court: Make<'court'> = (kit) => {
           if (!says || !YES.includes((says.data as { does: string }).does)) return { ...out, acts: [] };
           return { ...out, acts: [], facts: [...out.facts, treaty(c, a, who, says.cause)] };
         }
+        // Any other offer between two heads binds both, each with a word of their own, and the second one has the words turned round.
+        if (d.what === 'arrive.answer' && a?.verb === 'offer' && headed(c, a.by) && headed(c, d.data as PersonId)) {
+          const who = d.data as PersonId, out = system.due(d, c), says = out.facts.find((f) => f.kind === 'answered');
+          if (!says || !YES.includes((says.data as { does: string }).does)) return out;
+          const turned: Act = { ...a, by: who, to: [a.by], give: a.want, want: a.give };
+          return { ...out, facts: [...out.facts, promise(c, turned, a.by, says.cause), promise(c, a, who, says.cause)] };
+        }
         if (d.what === 'arrive.word' && a?.verb === 'promise' && a.about?.startsWith('f:')) {
           const f = c.s.facts[a.about as FactId];
           if (isTreaty(f?.act, c)) return { ...none(c), facts: [treaty(c, f.act, a.by, [f.id])] };
@@ -90,6 +97,13 @@ function treaty(c: C, offer: Act, who: PersonId, cause: NewFact['cause']): NewFa
   const vow: Vow = { id: `v:${now}-${n}`, kind: 'treaty', by: offer.by, to: [who], words: offer, heard: offer.before, due: offer.say?.by ?? null, state: 'open' };
   c.mine.vows[vow.id] = vow;
   return { kind: 'vow.made', at: now, where: placeOf(c, who), by: offer.by, who: [who], act: offer, data: { vow: vow.id }, charges: [], cause, seenBy: [who] };
+}
+function promise(c: C, words: Act, to: PersonId, cause: NewFact['cause']): NewFact<'vow.made'> {
+  const f = treaty(c, words, to, cause), v = c.mine.vows[f.data.vow]!;
+  v.kind = 'promise';
+  const asked = cause.find((x): x is FactId => typeof x === 'string' && c.s.facts[x]?.kind === 'asked');
+  if (asked) v.asked = asked;
+  return f;
 }
 function close(c: C, v: Vow, state: 'kept' | 'broken' | 'released', cause: FactId[], who: PersonId | null = null): Out {
   v.state = state;
