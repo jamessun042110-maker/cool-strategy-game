@@ -16,7 +16,7 @@ type Length = keyof typeof DAYS;
 interface Job { seed: number; player: string; length: Length }
 interface Wrong { team: string; rule: string; what: string }
 interface Told { job: Job; acts: number; days: number; bytes: number; ms: number; wrong: Wrong[] }
-const words = new Words(), stubs = stubsIn(words.all);
+const words = new Words().only('count', 'seed', 'player', 'length', 'stub'), stubs = stubsIn(words.all);
 const usual = (seed: number): Length => (seed % 20 === 0 ? 'life' : seed % 20 <= 3 ? 'years' : 'season');
 const order = (j: Job): number => Object.keys(DAYS).indexOf(j.length);
 /** A save larger than this no longer fits where browsers keep it. */

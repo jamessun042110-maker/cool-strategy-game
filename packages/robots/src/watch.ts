@@ -125,7 +125,7 @@ export const RULES: readonly Rule[] = [
     id: 'a screen never shows a code', in: 'court',
     finds: (m) => {
       if (!m.v || !now(m, 40) || m.v.scene.kind === 'end') return null;
-      return walk(m.v, 'view', (at, x) => (typeof x === 'string' && /^[A-Z]{3}-[DCNH]{4}\b/.test(x) ? `${x} at ${at}` : null));
+      return walk(m.v, 'view', (at, x) => (typeof x === 'string' && /\b[A-Z]{3}-[DCNH]{4}\b/.test(x) ? `${x} at ${at}` : null));
     },
   },
   {
