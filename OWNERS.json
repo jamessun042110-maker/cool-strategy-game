@@ -26,7 +26,6 @@
     "packages/mind/src/usages/**": "mind-2",
     "packages/mind/test/usages/**": "mind-2",
     "packages/land/**": "land",
-    "packages/city/**": "land",
     "packages/affairs/**": "tempo",
     "packages/court/**": "court",
     "packages/rivals/**": "rivals",
