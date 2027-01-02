@@ -6,7 +6,7 @@ import { apart, campaign, family, later, leaderOf, RULES, takenByForce, held, ho
 import { copy, diceOf, same, whole } from '@holds/whole';
 
 const k = whole(content);
-const reign = async (id: string, days: number): Promise<Reign> => campaign(k, { world: world(5), who: await playerCalled(id), days });
+const reign = async (id: string, days: number, seed = 5): Promise<Reign> => campaign(k, { world: world(seed), who: await playerCalled(id), days });
 /** Each act with the world as it stood before it. */
 function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number }[], nth: number) => void): void {
   let s = k.begin(r.world.seed, r.world.setup);
@@ -74,15 +74,17 @@ describe('twin runs', () => {
       if (played.happened.some((id) => played.state.facts[id]?.kind === 'cannot')) return;
       // Said at once it goes through, so the tool may not lose it either.
       const { seen } = apart(k, s, act, null, rest, 5);
-      if (seen.some((x) => x.startsWith('- heard answered') && next.act.to.some((p) => x.includes(p)) && next.act.verb === 'ask')) lost.push(`act ${nth}`);
+      // Somebody may answer otherwise without the line that is missing, a promise for instance. Lost is only what nobody answers at all.
+      const answers = (sign: '+' | '-', p: string): boolean => seen.some((x) => x.startsWith(`${sign} heard answered`) && x.includes(p));
+      if (next.act.verb === 'ask' && next.act.to.some((p) => answers('-', p) && !answers('+', p))) lost.push(`act ${nth}`);
     });
     expect(talks).toBeGreaterThan(1);
     expect(lost).toEqual([]);
   }, 60_000);
   it('ride on after somebody has held them up', async () => {
-    const r = await reign('way-conqueror', 400);
     let held = 0;
-    walk(r, (s, act) => {
+    // Whether a visitor comes while somebody rides is up to the world, so more than one is looked at.
+    for (let seed = 5; seed < 12 && held === 0; seed++) walk(await reign('way-conqueror', 400, seed), (s, act) => {
       if (act.verb !== 'go' || held === 4) return;
       const once = k.play(copy(s), copy(act)).state, me = leaderOf(once);
       if (once.slices.time.bodies[me]?.paused?.act.verb !== 'go') return;
