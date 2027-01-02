@@ -1,11 +1,11 @@
 [
   {"key":"caption.captive.plain","text":"{a} WAS TAKEN PRISONER.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat","text":"A BOWL WAS KEPT BY THE ASHES AT HOME.","when":{},"slots":[]},
-  {"key":"caption.captive.flat","text":"{a} SLEPT UNDER {b}'S BLANKETS.","when":{},"slots":["a","b"]},
+  {"key":"caption.captive.flat.afar","text":"{a} SLEPT UNDER {b}'S BLANKETS.","when":{},"slots":["a","b"]},
   {"key":"caption.captive.flat","text":"{a}'S KNIFE LAY ON A SHELF IN PLAIN SIGHT.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat.winter","text":"{a} GOT A FLEECE WITH THE BURRS STILL IN.","when":{},"slots":["a"]},
   {"key":"caption.captive.flat.you","text":"AT HOME THEY ASKED WHO GAVE THE ORDERS NOW.","when":{},"slots":[]},
-  {"key":"caption.captive.flat.yours","text":"{b}'S COOK WAS TOLD TO FILL ONE MORE BOWL.","when":{},"slots":["b"]},
+  {"key":"caption.captive.flat.yours+afar","text":"{b}'S COOK WAS TOLD TO FILL ONE MORE BOWL.","when":{},"slots":["b"]},
   {"key":"caption.captive.flat.again","text":"{a} HAD SLEPT IN STRANGE YARDS BEFORE.","when":{},"slots":["a"]},
   {"key":"caption.captive.fond","text":"{a} WAS GIVEN A BLANKET AND NO KNIFE.","when":{},"slots":["a"]},
   {"key":"caption.captive.fond","text":"{a} LEFT HALF THE BREAD FOR THE GUARD.","when":{},"slots":["a"]},
