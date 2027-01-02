@@ -1060,8 +1060,9 @@ export interface Spot { is: 'open' | 'shut' | 'watched'; by: PersonId; since: Mi
 /**
  * What was settled when an act began and stays so. `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now.
  * `week`: it takes the week. `evening`: the `see` that is this week's evening, and `met` says the same.
+ * `pace`: they go along with somebody who is slower than a rider alone.
  */
-export interface Underway { back?: PlaceId; turned?: true; week?: true; evening?: true }
+export interface Underway { back?: PlaceId; turned?: true; week?: true; evening?: true; pace?: 'foot' | 'cart' }
 export interface Body {
   at: Whereabouts;
   doing: ({ act: Act; began: Minute; ends: Minute } & Underway) | null;

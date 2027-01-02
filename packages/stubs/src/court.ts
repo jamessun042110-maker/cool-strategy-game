@@ -118,7 +118,9 @@ export const court: Make<'court'> = () => {
         if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by) {
           const given = f.cause.map((id) => c.s.facts[id]).find((x) => x?.kind === 'order.given');
           // Whoever was sent brings the word back, with everything they have learnt there.
-          if (given?.by && given.by !== f.by) more({ ...nothing(c), dues: back(c, placeOf(f.by, c.s), given.by, [f.id, ...justHeard(f.by, c)], f.by), acts: homeward(f, c) });
+          if (given?.by && given.by !== f.by) more({ ...nothing(c), dues: back(c, placeOf(f.by, c.s), given.by, [f.id, ...justHeard(f.by, c)], f.by) });
+          // Whoever has done what they went out for goes home, whether somebody sent them or not.
+          more({ ...nothing(c), acts: homeward(f, c) });
         }
         if (f.kind === 'starved') out.facts.push({ ...nobody(c, f.where), kind: 'person.died', who: f.who, data: { of: 'hunger' }, cause: [f.id] });
         return out;
@@ -316,8 +318,11 @@ const STAYS: readonly Aim[] = ['hold', 'guard', 'govern', 'settle', 'open', 'tak
 /** Whoever has done what they were sent for goes home, with everybody who went along. A band stays where it is, and so does its captain. */
 function homeward(f: Fact, c: C): Act[] {
   const here = placeOf(f.by!, c.s), say = f.act?.say;
-  if (!here || !say || STAYS.includes(say.aim) || say.means.bands.length > 0) return [];
-  return [f.by!, ...say.means.people].filter((p) => p !== c.mine.leader && alive(p, c.s) && placeOf(p, c.s) === here && base(c.mine.people[p]!.home) !== here)
+  if (!here || !say || STAYS.includes(say.aim)) return [];
+  const leads = (p: PersonId): boolean => say.means.bands.some((b) => c.s.slices.war.bands[b]?.captain === p);
+  // A newer order waits for them, and after that they see to their own way home.
+  const sentOn = (p: PersonId): boolean => (c.s.slices.time.bodies[p]?.then ?? []).some((x) => (x.cause ?? []).some((id) => c.s.facts[id]?.kind === 'order.given' && !f.cause.includes(id)));
+  return [f.by!, ...say.means.people].filter((p) => p !== c.mine.leader && !leads(p) && !sentOn(p) && alive(p, c.s) && placeOf(p, c.s) === here && base(c.mine.people[p]!.home) !== here)
     .map((p) => act({ by: p, verb: 'go', venue: 'road', at: base(c.mine.people[p]!.home), cause: [f.id] }));
 }
 const justHeard = (who: PersonId, c: C): FactId[] => (c.mine.heard[who] ?? []).filter((h) => h.at === c.s.slices.time.now && h.how === 'told').map((h) => h.fact).slice(-5);
@@ -342,7 +347,7 @@ function record(f: Fact, c: C): void {
 }
 /** The door is never empty: while the doorkeeper is out, whoever has lived there longest keeps it. */
 function doorIs(c: C): void {
-  const home = c.mine.people[c.mine.leader]?.home, named = Object.values(c.mine.posts).find((p) => p.job === 'doorkeeper' && p.of === 'w:you')?.who;
+  const home = c.mine.people[c.mine.leader] && seatOf(c.mine.leader, c.s), named = Object.values(c.mine.posts).find((p) => p.job === 'doorkeeper' && p.of === 'w:you')?.who;
   const inside = Object.values(c.mine.people).filter((p) => p.id !== c.mine.leader && p.home === home && p.dead === null && placeOf(p.id, c.s) === base(home ?? 'l:')).map((p) => p.id);
   c.mine.doorkeeper = named && inside.includes(named) ? named : (inside[0] ?? null);
 }
@@ -395,7 +400,7 @@ function can(who: PersonId, c: C): Form[] {
   const about: Ref[] = [...places.map((p) => p.id), ...(Object.keys(s.slices.affairs.spots) as PlaceId[]).filter((x) => x.includes('/') && base(x) === here).sort()];
   const heads = holders(s), people = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (heads.has(p.id) || p.home === here)).map((p) => p.id);
   const stock = (own && s.slices.land.places[own.seat]?.stock) ?? { grain: 0, silver: 0, hands: 0 };
-  const bands = Object.values(s.slices.war.bands).filter((b) => b.of === own?.id && (typeof b.at !== 'string' || base(b.at) === here)).sort(byId).map((b) => b.id);
+  const bands = Object.values(s.slices.war.bands).filter((b) => b.of === own?.id && typeof b.at === 'string' && base(b.at) === here).sort(byId).map((b) => b.id);
   const means = { stock: { grain: stock.grain, silver: stock.silver, hands: Math.min(40, stock.hands) }, bands, people: mine };
   const goals = { sign: places.slice(0, 3).map((p) => goal('comes', who, p.id)), why: [...facts.slice(-3), goal('holds', own?.id ?? who, here)] };
   const parts: Form['parts'] = ['aim', 'about', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why'];
@@ -423,6 +428,8 @@ function can(who: PersonId, c: C): Form[] {
   /** Letters to those who hold something elsewhere. Without a rider at home none can go. */
   function letters(): Form[] {
     const far = places.filter((p) => p.holder && p.holder !== who && placeOf(p.holder, s) !== here).map((p) => p.holder!), to = [...new Set(far)];
+    // Those of your own house who are out somewhere can be told to come back.
+    const house = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && p.home === own?.seat && placeOf(p.id, s) !== here).map((p) => p.id).sort();
     const ours = to.filter((p) => under(p, s) === own?.id), theirs = to.filter((p) => !ours.includes(p));
     const out = (c.mine.riders[who] ?? []).filter((x) => x > now), home = Math.min(...out);
     const arrives = (list: PersonId[]): NonNullable<Form['arrives']> => Object.fromEntries(list.flatMap((p) => {
@@ -432,7 +439,7 @@ function can(who: PersonId, c: C): Form[] {
     const shut = out.length >= RIDERS ? { blocked: { who: null, key: 'blocked.no-rider', fact: null, at: home, text: c.ask.voice.text({ at: home, who: null, key: 'blocked.no-rider', slots: {}, fact: null, because: null }, s) } } : {};
     const letter = (verb: Form['verb'], list: PersonId[], more: Partial<Form>): Form[] => (list.length > 0 ? [form({ verb, at: here!, venue: 'letter', to: list, arrives: arrives(list), ...more, ...shut })] : []);
     return [
-      ...letter('order', ours, { about: [...about, 's:grain', 's:silver'], aims: ['hold', 'guard', 'build', 'send-word', 'come-back', 'decide-yourself'], parts, means: { stock: {}, bands: [], people: [] }, goals }),
+      ...letter('order', [...new Set([...ours, ...house])], { about: [...about, 's:grain', 's:silver'], aims: ['hold', 'guard', 'build', 'send-word', 'come-back', 'decide-yourself'], parts, means: { stock: {}, bands: [], people: [] }, goals }),
       ...letter('ask', to, { about }),
       ...letter('tell', to, { goals: { claim: [goal('holds', own?.id ?? who, here!)] } }),
       ...letter('offer', theirs, { goals: { give: gives(theirs), want: theirs.map((p) => goal('stays', p, null)) } }),
