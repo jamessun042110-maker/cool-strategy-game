@@ -6,6 +6,7 @@ import { type C, lately, sort } from './look.ts';
 import { isNight } from './night.ts';
 import { isCamp } from './camp/book.ts';
 import { campLabel, campMatters, campView } from './camp/page.ts';
+import { jobsMatter, jobsView } from './night/jobs.ts';
 import { KIND } from './night/keep.ts';
 import { shotLabel, shotMatters, shotView } from './night/show.ts';
 import { mineOpen, stillWanted } from './undertaking.ts';
@@ -34,7 +35,7 @@ const slots = (who: PersonId | null, at: Ref): Record<string, string> => ({ ...(
 function matters(c: C): Matter[] {
   const me = boss(c), { now } = c.s.slices.time;
   const known = c.mine.demands.filter((d) => !d.say?.startsWith(KIND) && !isCamp(d.say) && isOpen(d) && d.closes > now && knows(me, d.id, c)).map((d) => ({ d, peg: c.mine.pegs.find((p) => p.what === d.id) }));
-  return [...shotMatters(c), ...campMatters(c), ...known.sort((a, b) => (a.peg?.at ?? a.d.closes) - (b.peg?.at ?? b.d.closes) || (a.d.id < b.d.id ? -1 : 1)).map(({ d, peg }) => {
+  return [...shotMatters(c), ...jobsMatter(c), ...campMatters(c), ...known.sort((a, b) => (a.peg?.at ?? a.d.closes) - (b.peg?.at ?? b.d.closes) || (a.d.id < b.d.id ? -1 : 1)).map(({ d, peg }) => {
     const heard = c.ask.court.knows(me, d.id, c.s), from = heard?.from ?? null;
     return {
       about: d.id, at: d.at, line: line(c, d.say ?? `tell.${c.s.facts[d.id]?.kind}`, { who: from, fact: c.s.facts[d.id] ?? null, slots: slots(d.who, d.at), at: heard?.at ?? d.opens, because: isNight(d) ? (c.s.facts[d.id]?.because?.[0] ?? null) : null }),
@@ -80,6 +81,6 @@ export function view(who: PersonId, c: C): Partial<View> {
     door: stands.map((x) => ({ who: c.ask.court.face(x.who, me, 'hall', c.s), since: x.since })),
     strip: [...c.mine.pegs].filter((p) => p.at > c.s.slices.time.now).sort((a, b) => a.at - b.at).map((p) => ({ at: p.at, label: label(p, c), sure: p.sure })),
     standing: c.mine.standing.map((w) => line(c, w.about ? `standing.${w.does}` : `standing.${w.does}.${w.kind}`, { who: me, slots: w.about ? { what: w.about } : {} })),
-    ...(shotView(c) ?? campView(c)),
+    ...(shotView(c) ?? jobsView(c) ?? campView(c)),
   };
 }

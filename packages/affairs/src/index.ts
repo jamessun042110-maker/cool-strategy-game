@@ -12,6 +12,7 @@ import { due, fact, type Out, out, seatOfLeader } from './out.ts';
 import { shape } from './shape.ts';
 import { begins as campBegins, campHour, campTakes } from './camp/talk.ts';
 import { isCamp } from './camp/book.ts';
+import { JOBS, jobsEnd, jobsOpen, jobsTake } from './night/jobs.ts';
 import { KIND } from './night/keep.ts';
 import { takes } from './night/shot.ts';
 import { begun, carrier, check, isBusyNews, isCarriedOut, isStep, plan, present, result, set, showSign, take } from './step.ts';
@@ -27,7 +28,7 @@ const done = (c: C, o: Out): Outcome<'affairs'> => ({ mine: c.mine, ...o });
 function morning(c: C, o: Out): void {
   const { now } = c.s.slices.time, today = day(now);
   due(o, now + DAY, 'affair.day', null);
-  for (const a of Object.values(c.mine.open)) if (a.kind !== KIND && !isCamp(a.kind)) check(a, c, o);
+  for (const a of Object.values(c.mine.open)) if (a.kind !== KIND && a.kind !== JOBS && !isCamp(a.kind)) check(a, c, o);
   for (const me of (Object.keys(c.s.slices.mind.cards) as PersonId[]).sort()) if (theirDay(me, today, c)) birth(me, c, o);
   if (today % 30 === 0) loosen(c, o);
   rhythm(c, o);
@@ -96,7 +97,7 @@ function hurry(me: PersonId, f: Fact, c: C, o: Out): boolean {
 
 function heard(f: Fact, c: C, o: Out): void {
   const leader = boss(c);
-  if (takes(f, c, o) || campTakes(f, c, o)) return;
+  if (takes(f, c, o) || jobsTake(f, c, o) || campTakes(f, c, o)) return;
   breath(f, c, o);
   nightHears(f, c, o);
   if (f.kind === 'sign') { if (f.data.line.startsWith('sign.held.')) for (const x of c.mine.held) if (f.cause.includes(x.news) && !x.signs.includes(f.id)) x.signs.push(f.id); return; }
@@ -147,6 +148,8 @@ function comes(d: Due, c: C, o: Out): void {
     case 'arrive.door': found(id, c, o); break;
     case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
     case 'stone.goes': stone(d.data as string, null, c, o); break;
+    case 'night.jobs.opens': jobsOpen(c, o); break;
+    case 'night.jobs.ends': jobsEnd(c); break;
     case 'camp.look': case 'camp.ends': case 'camp.lost': case 'camp.evening': case 'camp.month': case 'camp.year': campHour(d.what, d.data as string | null, c, o); break;
     default: if (!d.what.startsWith('night.')) throw new Error(`Tempo has no due "${d.what}".`); nightComes(d.what, d.data, c, o);
   }

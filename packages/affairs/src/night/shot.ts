@@ -8,6 +8,7 @@ import { atHome, wake } from '../door.ts';
 import { act, alive, base, type C, DAY, whereIs } from '../look.ts';
 import { due, fact, type Out, seatOfLeader } from '../out.ts';
 import { add, get, goal, is, KIND, listed, matter, type Night, nightOf, over, put, roleOf, says, SPOT, spot, type Thing, THINGS } from './keep.ts';
+import { jobsLater } from './jobs.ts';
 import { type Room, roomOf, type Row, rowsOf } from './rooms.ts';
 import { castOf } from './who.ts';
 
@@ -289,7 +290,7 @@ export function hour(what: string, c: C, o: Out): void {
     case 'night.shot.two': two(n, o); break;
     case 'night.shot.dawn': dawn(n, o); break;
     case 'night.shot.after': after(n, o); break;
-    case 'night.shot.end': if (gone(n)) sends(n.R.elder, homeOf(n.R.elder, n), n, o); delete c.mine.open[n.a.id]; break;
+    case 'night.shot.end': if (gone(n)) sends(n.R.elder, homeOf(n.R.elder, n), n, o); jobsLater(listed(n, 'paid'), is(n, 'brother', 'archers'), c, o); delete c.mine.open[n.a.id]; break;
     default: throw new Error(`Tempo has no due "${what}".`);
   }
 }

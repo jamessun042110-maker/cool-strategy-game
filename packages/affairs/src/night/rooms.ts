@@ -139,7 +139,12 @@ export function rowsOf(n: Night, room: Room): Row[] {
     case 'ten': {
       const go = (thing: 'herder' | 'families', to: PersonId[]): Row[] => (sent === thing ? [] : [{ id: `go.${thing}`, act: see(n, thing, to, 'hall', matter(n, thing)?.id ?? null), says: `night.do.go.${thing}`, follows: `night.do.go.${thing}.then` }]);
       const send = (thing: Thing): Row => ({ id: `send.${thing}`, act: speak(n, 'ask', R.lamp, { about: matter(n, thing)?.id ?? null, want: [goal('comes', R.lamp, spot(n, thing))], venue: 'table', at: n.seat }), says: `night.do.send.${thing}`, follows: thing === 'riders' ? 'night.do.send.riders.then' : 'night.do.send.then', line: `night.sent.${thing}`, then: set('sent', thing) });
-      return !lamp ? [] : [...go('herder', [R.chief]), ...go('families', [R.captain, R.elder]), ...(sent ? [] : [send('herder'), send('families'), send('riders')]), { id: 'stay', act: wait(n, n.two), says: 'night.do.stay', follows: 'night.do.stay.then' }, ...q];
+      // Whoever is still without an answer, and without anybody on the way there, decides it alone.
+      const stay = (): Row => {
+        const left = (['herder', 'families'] as const).filter((x) => x !== sent && !settled(n, x)), [first] = left;
+        return { id: 'stay', act: wait(n, n.two), says: 'night.do.stay', follows: left.length === 2 ? 'night.do.stay.then' : first ? 'night.do.leave.then' : 'night.do.leave.then.alone', ...(left.length === 1 ? { who: first === 'herder' ? R.chief : R.captain } : {}) };
+      };
+      return !lamp ? [] : [...go('herder', [R.chief]), ...go('families', [R.captain, R.elder]), ...(sent ? [] : [send('herder'), send('families'), send('riders')]), stay(), ...q];
     }
     case 'chief': return [...aboutHerder(n), alone(n, 'herder', 'chief'), alone(n, 'herder', 'herder'), ...q, leave(n, settled(n, 'herder') ? null : 'chief')];
     case 'chief.aside': {

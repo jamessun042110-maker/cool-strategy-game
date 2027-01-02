@@ -4,6 +4,7 @@ import { boss, isOpen, knows } from './demand.ts';
 import { keeper } from './door.ts';
 import { alive, base, byId, type C, headed, onRoad, whereIs } from './look.ts';
 import { campForms } from './camp/page.ts';
+import { jobsForms } from './night/jobs.ts';
 import { elsewhere, knocking, nightForms } from './night.ts';
 import { seatOfLeader } from './out.ts';
 import { present } from './step.ts';
@@ -85,5 +86,5 @@ export function can(who: PersonId, c: C): Form[] {
   // On the eve of a battle there is still time to talk.
   if (!here || onRoad(who, c.s) || taken[who] || (field && field.breath > 0 && field.standards.some((x) => x.who === who))) return [];
   if (!leader && headed(who, c.s) === null) return [];
-  return leader ? [...nightForms(c, form), ...campForms(c, form), ...seeing(who, here, c), ...beginning(here, c), ...words(here, c)] : seeing(who, here, c);
+  return leader ? [...nightForms(c, form), ...jobsForms(c, form), ...campForms(c, form), ...seeing(who, here, c), ...beginning(here, c), ...words(here, c)] : seeing(who, here, c);
 }

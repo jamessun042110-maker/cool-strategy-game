@@ -11,7 +11,7 @@ const ASKS = 'night.asks.';
 const books = new WeakMap<object, Map<LineKey, string>>();
 export function whole(c: C, key: LineKey, slots: Record<string, string>): string {
   const { lines } = c.content, book = books.get(lines) ?? new Map<LineKey, string>();
-  if (book.size === 0) { books.set(lines, book); for (const x of lines) if (x.key.startsWith('night.') || x.key.startsWith('camp.')) book.set(x.key, x.text); }
+  if (book.size === 0) { books.set(lines, book); for (const x of lines) if (/^(night|camp|office)\./.test(x.key)) book.set(x.key, x.text); }
   const filled = (book.get(key) ?? `(${key})`).replace(/\{(\w+)\}/g, (all, slot: string) => slots[slot] ?? all);
   return filled.slice(0, 1).toUpperCase() + filled.slice(1);
 }
@@ -89,8 +89,8 @@ export function shotMatters(c: C): Matter[] {
   const n = nightOf(c), { now } = c.s.slices.time;
   if (!n) return [];
   return c.mine.demands.filter((d) => d.say?.startsWith(KIND) && isOpen(d) && d.closes > now && knows(n.me, d.id, c)).map((d) => {
-    const thing = THINGS.find((x) => d.say === `${KIND}.${x}.say`)!, fact = c.s.facts[d.id] ?? null, line = told(n, d.say!, { by: n.R.lamp, fact }), why = told(n, `${KIND}.${thing}.why`, { by: n.R.lamp }), near = told(n, `${KIND}.${thing}.nearest`, { by: n.R.lamp });
-    return { about: d.id, at: d.at, line: { ...line, because: { who: why.who, text: [why.text, near.text].join(' '), key: why.key, fact: null } }, due: { value: Math.min(d.closes, n.dawn), saidBy: n.R.lamp, asOf: d.opens, how: 'told' as const }, nearest: d.nearest };
+    const thing = THINGS.find((x) => d.say === `${KIND}.${x}.say`)!, fact = c.s.facts[d.id] ?? null, line = told(n, d.say!, { by: n.R.lamp, fact }), why = told(n, `${KIND}.${thing}.why`, { by: n.R.lamp }), near = told(n, `${KIND}.${thing}.nearest`, { by: n.R.lamp }), sent = is(n, 'sent', thing);
+    return { about: d.id, at: d.at, line: { ...line, because: { who: why.who, text: sent ? why.text : [why.text, near.text].join(' '), key: why.key, fact: null } }, due: { value: Math.min(d.closes, n.dawn), saidBy: n.R.lamp, asOf: d.opens, how: 'told' as const }, nearest: d.nearest, who: d.who, ...(sent ? {} : { otherwise: near }) };
   });
 }
 export const shotLabel = (c: C, what: string): Line | null => {
