@@ -253,7 +253,7 @@ describe('what every kind of fact has', () => {
     'lent', 'asked-back', 'grass-given', 'grass-found', 'grass-refused', 'quarrel', 'settled', 'custom', 'called', 'hands',
   ];
   const NEVER: readonly string[] = ['person.changed', 'field.breath', 'sign'];
-  const KINDS: Record<Exclude<FactKind, `${'body' | 'sky' | 'after' | 'stone' | 'camp'}.${string}`>, true> = {
+  const KINDS: Record<Exclude<FactKind, `${'body' | 'sky' | 'after' | 'stone'}.${string}`>, true> = {
     'set-out': true, came: true, cannot: true, 'order.done': true, 'order.bent': true, said: true, asked: true, answered: true, shown: true, judged: true, named: true, omen: true,
     sign: true, 'order.given': true, 'stock.drawn': true, 'post.given': true, 'post.taken': true, 'post.empty': true, 'seat.moved': true, hired: true, 'left-service': true,
     'vow.made': true, 'vow.kept': true, 'vow.broken': true, 'vow.released': true, 'person.born': true, 'person.died': true, 'person.married': true, 'person.fostered': true,
