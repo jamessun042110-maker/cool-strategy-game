@@ -89,8 +89,8 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 1. The sentence stands on top as running text, 20 px. Each part in it is a button. It is the only thing the player ever says, so it reads as speech to the person in front of them: the short name once, *you* for them, *I* for the player, no label. Once said it stays in the talk, above the answer to it.
 2. Only parts in `Form.parts` are drawn, in the order of the table. A part the form lacks is not a gap.
-3. An open part is a dashed line with small words: `______ by when`. Its name in the page is "By when, left open". It is never red, counted or called missing.
-4. Choosing a part lists its values below. The first is always *Leave it open*.
+3. **The sentence is whole at every moment.** What you have not said is no gap in it. It stands below as *Left to Daro*, in the dye of whoever will decide it, over a broken thread: *which way he goes*. At most three, and only what will really have to be decided. Which ones for which aim is Taste's list, `docs/taste/left.md`. Whatever you say yourself goes from there into the sentence, and nothing moves up in its place. Nothing is red, counted or called missing. Its name in the page is "Which way he goes, left to Daro".
+4. Choosing a part, above or below, lists its values. The last is always *Leave it to him*, and that is also how you take back something you have said. Beside it stands what you have seen or been told of the last time you left him the same (`Form.leaves`), or "You have never left him that." It is never a guess of ours. One line below offers *Forbid him something*.
 5. Offer, promise, threaten, swear, share, judge, call and yield add the lists their form has: *I give* (`goals.give`) and *I want* (`goals.want`), up to three on each side. In a judgement the first is what the wronged get, the second what the judged person loses, and an empty one spares them. A stock has a field for the amount (`Goal.n`). A call also asks *For how long?* (`Form.untils`).
 6. Tell adds *I say that* (`goals.claim`). Beside each stands what you have been told about it, or "Nobody has told you this." Either can be said.
 
@@ -108,6 +108,16 @@ It takes one `Form` and the View, and gives one `Act`, with `at` and `venue` cop
 
 **Beginning something.** An undertaking is an `order` with your wish in `want`, the person in charge in `to` and at least one hearer in `before`. *Begin something* lists the order forms that have `goals.want`. While three are running those forms are blocked, and the reason names the three.
 
+### How it begins
+
+An order begins with the name and one open line, and up to four whole sentences under it, each with the reason in small words: *take Nine Kilns. Kolmet has asked for it twice.* They come only from what people have brought before you (`View.matters`, `View.asked`), the soonest first and never the best first, or we would play for the player. Below them stands *Something else*, which opens all other verbs. Over the map it reads *Something else, or point at the map*. It is the same with the keyboard.
+
+- **The way back is on every page,** as a button and in the same place: *Not yet*. Asking him something first is a verb like any other.
+- **Who hears it stands above the sentence,** and a press on that line takes him aside: "Sunnet and Kolmet hear it. Say it to him alone." That costs what an aside costs.
+- The first order of the first night has one line under *Left to Nessit*, and it is the one that comes back an hour later.
+
+Three strangers of three knew from this page what Daro would decide and how they knew it, and three judges of three took it over the seven dashed gaps of before. What they stumbled over is repaired in these sentences.
+
 ### Answering
 
 Six strangers played the first night, and three wanted to say yes to somebody and found *Offer*, *Refuse* and *Tell*. So, as long as somebody's question stands open (`View.asked`), two answers stand first among the verbs, before everything else. They are whole sentences in the player's mouth: *"Yes. It stays between us."* and *"No. It will be said on the 4th."* Voice writes them together with the question. One press says it, with no builder and no price. Beside the no stands *because*, which opens the list of reasons. All other verbs stay below, so whoever wants to bargain can. A question you left open is a mark on the person's face and a line under *What waits for you*.
@@ -116,7 +126,7 @@ Six strangers played the first night, and three wanted to say yes to somebody an
 
 **Every deed is answered on the same screen:** by words, by a body that moves, or by a line that says what happens now, who does it and when you will hear. *"He pays on the 9th. Oddoc's men count it."* A bargain that was accepted is said to be accepted. A sealed guess comes back, opened, on the day the thing is decided.
 
-**The order comes back in two hands.** When somebody reports, the sentence lies under what they say, as it was said, without a press. In the gaps stand the words of whoever filled them, in italics, in the thread of their clothes, and they read on in the player's own sentence. A part that was done otherwise is sewn through, still legible, with the new one beside it. What they have not told you stands in a line of its own below, dashed and in their thread: "What he did then, he has not told you." Asking about it stands first among the verbs. A gap nobody has reported on yet stays a grey line in the sentence. A part that cannot be said in the sentence is left out, never listed. Taste's two pictures (`build/taste/hand` in the shared folder) come before these words. Six strangers of six said from one of them what the game is about, so it comes with the very first order of the first night.
+**The order comes back in two hands.** When somebody reports, the sentence lies under what they say, as it was said, without a press. Under each of your words, the thing itself included, lies a thread in the other one's dye: closed if they say they did it so, broken if they have not said a word about it. What they filled in stands among your words in italics, and reads on in your sentence. A part that was not done as you said is sewn through, still legible, with the new one beside it. Better than asked is not otherwise: *by the 12th* keeps its closed thread when he was there on the 9th. What they keep back stands in a line of its own below, and names the thing: "What he did at the gate, he has not told you." Asking about it stands first among the verbs. Every line that stood under *Left to Daro* is somewhere on the sheet, filled or broken. A part that cannot be said in the sentence is left out, never listed. Taste's two pictures (`build/taste/hand` in the shared folder) come before these words. Six strangers of six said from one of them what the game is about, so it comes with the very first order of the first night.
 
 **Judging.** *Goes free* stands in the list like any other judgement, and first if nobody has been heard. Whoever is judged can be met where they are held, also alone, in the same watch. You may judge somebody unheard, and then a line says so before you commit: "He has not been heard."
 
@@ -138,7 +148,7 @@ What must not stand there is in section 15.
 - If somebody died or a place closed since, that part is open again and a line says what went.
 - After commit nothing is undone, and a second press does nothing. *Send after him* stands on the person while the message is on the road.
 
-**Keyboard.** Tab moves between parts. Enter opens the values, arrows move in them, a letter jumps, Enter picks and returns. Backspace leaves a part open. Commit comes last and acts only when it has the focus.
+**Keyboard.** Tab moves between parts. Enter opens the values, arrows move in them, a letter jumps, Enter picks and returns. Backspace leaves a part to whoever does it. Commit comes last and acts only when it has the focus.
 
 ### Showing a plan to the table
 

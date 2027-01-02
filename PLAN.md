@@ -193,7 +193,7 @@ Every act is written down once. The program decides who knows of it. Each person
 
 ## 2.5 What you do
 
-Everything is a sentence spoken to somebody. The player builds it from parts by clicking, and every part may be left open:
+Everything is a sentence spoken to somebody. The player builds it from parts by clicking. It is whole from the first part on, and whatever the player has not said stands below it as *left to Kolmet*:
 
 > *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are, I am coming back. **Tell me** when it changes.
 

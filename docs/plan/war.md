@@ -192,7 +192,8 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   gave two breaths running: off, and it "went" this breath, whole
   chase: away
 7 END
-  standing = parts in line or away, and an unspent reserve counts as one
+  standing = parts in line or away, and an unspent reserve counts as one if it has 15 men or more
+      of every 100 you brought
   least = 0 in a field of one front, otherwise 1
   standing <= least and no reserve on its way: beaten.  both sides: nobody holds the field
   after breath 10: the side with more standing holds the field, equal: nobody
