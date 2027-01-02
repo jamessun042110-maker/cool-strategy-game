@@ -1,0 +1,9 @@
+[
+  {"key":"walk.head","text":"What do you do?","when":{},"slots":[]},
+  {"key":"walk.nothing","text":"If you do nothing, {nothing}","when":{},"slots":["nothing"]},
+  {"key":"walk.do.leave","text":"Leave","when":{},"slots":[]},
+  {"key":"walk.do.leave.then","text":"you can come back any day","when":{},"slots":[]},
+  {"key":"walk.do.say","text":"Say something else","when":{},"slots":[]},
+  {"key":"walk.looked","text":"{who} thinks that you came to check the work, because you didn't say why you are here.","when":{},"slots":["who"]},
+  {"key":"walk.more","text":"You can do more than one of these things today.","when":{},"slots":[]}
+]
