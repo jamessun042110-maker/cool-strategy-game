@@ -1,7 +1,7 @@
 /** The thirteen things a ruler can plan, and what each takes. Whether a plan is worth it is asked elsewhere: here it only has to be possible, as this ruler sees things. */
 import type { Aim, BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
 import { base, byId, DAY, goal, MONTH, sentence, YEAR, type C } from '../half.ts';
-import { grip, might, tryOf, type Idea, type Known } from './know.ts';
+import { grip, might, RIDE, tryOf, type Idea, type Known } from './know.ts';
 
 export const KINDS = ['take', 'raid', 'shut', 'win', 'open', 'marry', 'shelter', 'need', 'league', 'peace', 'mend', 'holder', 'wait'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -36,8 +36,13 @@ export interface Plan {
 export const onWall = (c: C, i: Pick<Idea, 'households'>, men: Int): Int => men + Math.floor((i.households * c.tune('rivals.onWall')) / 100);
 export const toStorm = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int =>
   Math.floor((onWall(c, i, men) * c.tune(i.wall === 2 ? 'rivals.storm.stone' : i.wall === 1 ? 'rivals.storm.bank' : 'rivals.storm.open')) / 100) + 1;
-/** A raid only has to reach the store. */
-export const toRaid = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int => Math.floor(toStorm(c, i, men) / 2) + 1;
+/** A raid only has to reach the store. They reckon with half of those whom a storm would meet, except where nobody stands at the gate: that is over before anybody has come from the fields. */
+export const toRaid = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int, bare: boolean): Int => (bare && men === 0 ? 1 : Math.floor(toStorm(c, i, men) / 2) + 1);
+/** Another ruler's seat, four days' ride away or less. */
+export const isNext = (k: Known, i: Idea, c: C): boolean =>
+  i.whose !== null && i.whose !== k.power.id && k.at(i.id) === i.whose && i.days !== null && i.days <= RIDE && (c.ask.land.travel(k.power.seat, i.id, 'rider', k.now, c.s)?.minutes ?? Infinity) <= 4 * DAY;
+/** Such a seat with nobody at the gate. There is a chest in it, so somebody will come. */
+export const isBare = (k: Known, i: Idea, c: C): boolean => i.counted && i.men === 0 && isNext(k, i, c);
 /** Bands of their own that stand at the seat, and the men in them. With an enemy at the gate who is not much weaker, nobody can be spared. */
 export function atHome(k: Known): { bands: BandId[]; men: Int } {
   const others = k.v.bands.filter((b) => b.whose !== k.power.id && !k.friends.has(b.whose) && base(b.at.value) === k.power.seat && b.at.asOf > k.now - DAY).reduce((n, b) => n + b.men.value, 0);
@@ -84,8 +89,9 @@ const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
   },
   /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */
   raid({ i, k, c, mine, guard }) {
-    if (mine || i.whose === null || k.friends.has(i.whose) || i.days! > 4 || guard.men < toRaid(c, i, i.men) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
-    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], x = { men: guard.men, brings: [...pays, ...loot(k, guard.men)] };
+    const bare = isBare(k, i, c);
+    if (mine || i.whose === null || k.friends.has(i.whose) || (i.days! > 4 && !bare) || guard.men < toRaid(c, i, i.men, bare) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
+    const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], chest = bare ? c.tune('rivals.chest') : 0, x = { men: guard.men, silver: -chest, brings: [...pays, ...loot(k, Math.max(guard.men, chest))] };
     return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
   shut({ i, k, mine, guard }) {

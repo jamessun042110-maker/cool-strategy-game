@@ -1,5 +1,5 @@
 /** A ruler sits down to think, agrees on something with their council, lets it be prepared and has it done. */
-import type { Act, Aim, Because, Due, Fact, FactData, FactKind, Heard, Int, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId, Ref, Sentence } from '@holds/contracts';
+import type { Act, Aim, Because, Due, Fact, FactData, FactKind, Heard, Int, Json, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId, Ref, Sentence } from '@holds/contracts';
 import { base, DAY, due, headed, join, nothing, SEASON, sentence, YEAR, type C, type Out } from '../half.ts';
 import { ride } from '../league/claims.ts';
 import { convene } from '../league/convene.ts';
@@ -8,7 +8,7 @@ import { knows, lately } from '../league/words.ts';
 import { asked, callOf, consent, GOES, legal, letterOf, liking, orderOf, showOf } from './council.ts';
 import { tryOut, ways } from './forward.ts';
 import { daysTo, look, table, tryOf, type Known } from './know.ts';
-import { ABROAD, atHome, carrierOf, KINDS, LETTER, plans, same, type Kind, type Plan } from './make.ts';
+import { ABROAD, atHome, carrierOf, isNext, KINDS, LETTER, plans, same, type Kind, type Plan } from './make.ts';
 import { best, search } from './search.ts';
 
 const APART = 20 * DAY, MOST = 8, KEEP = 6, CARRIED = 120 * DAY, PATIENCE = 40 * DAY, SHY = 180 * DAY, LATE = 25;
@@ -128,13 +128,13 @@ function think(w: Power, m: Mood, k: Known, c: C): Out {
   let hurt: Rated | null = null;
   const no: Rated[] = [];
   for (const first of rated) {
-    const quiet = first.kind === 'wait', { p, says } = quiet ? { p: first, says: null } : agree(first, k, c);
+    const quiet = first.kind === 'wait', { p, says } = quiet ? { p: first, says: null } : marches(first, k, c) ?? agree(first, k, c);
     if (!says || says.yes) {
       // Once a year a ruler does it against their council, if the others offer so much less. Nobody can be made to carry it.
       const force = hurt && hurt.points - p.points >= 8 * c.tune('rivals.better') && (m.overruled === null || m.overruled < now - YEAR) ? hurt : null;
       if (force) m.overruled = now;
       for (const x of no) if (x !== force) drop(w, x.say, c);
-      out.push(quiet && !force ? wait(p, w, m, k, c) : commit(force ?? p, w, m, k, c));
+      out.push(quiet && !force ? wait(p, w, m, k, c) : join(c, [commit(force ?? p, w, m, k, c), counts(force ?? p, m, k, c)]));
       break;
     }
     const against = says.carries ? says.no[0]! : says.carrier;
@@ -145,6 +145,13 @@ function think(w: Power, m: Mood, k: Known, c: C): Out {
     }
   }
   return join(c, out);
+}
+/** Nobody calls others to a prize their own captain will not march for. They are asked first. */
+function marches(p: Rated, k: Known, c: C): ReturnType<typeof agree> | null {
+  const at = p.kind === 'league' ? p.say.at : null, say = at && sentence({ aim: 'take', about: at, at, means: { stock: {}, bands: atHome(k).bands, people: [] } }), carrier = say && carrierOf(say, k, c);
+  if (!say || !carrier) return null;
+  const says = consent({ ...p, kind: 'take', at: at!, say, carrier }, k, c);
+  return says.carries ? null : { p, says: { ...says, yes: false } };
 }
 /** They have heard that whoever has it in hand is dead or taken. */
 const isGone = (who: PersonId, since: Minute, k: Known, c: C): boolean => k.dead(who) || [...lately(c, who, since)].some((f) => f.kind === 'person.taken' && f.who.includes(who) && knows(c, k.head, f));
@@ -159,7 +166,7 @@ const others = (p: Plan, k: Known): PersonId[] => k.power.council.filter((x) => 
 
 /** Agreed. Whoever sits at the table has seen it, and it cannot be prepared without anybody noticing. */
 function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
-  const { now } = c.s.slices.time, on = now + p.ready * DAY, shown = legal(k.v, showOf(p, k, k.power.council.filter((x) => k.here.includes(x))));
+  const { now } = c.s.slices.time, on = now + p.ready * DAY, table = k.power.council.filter((x) => k.here.includes(x)), shown = table.length > 0 ? legal(k.v, showOf(p, k, table)) : null;
   m.begun = { kind: p.kind, carrier: p.carrier, agreed: now, on, rests: p.rests };
   decide(w, { ...p.say, by: on, why: p.rests[0] ?? null }, c);
   const way = c.ask.land.travel(w.seat, p.at, 'foot', now, c.s)?.via ?? [], abroad = way.findIndex((x) => x !== w.seat && k.of(x)?.whose !== w.id), where = { seat: w.seat, own: way[(abroad < 0 ? way.length : abroad) - 1] ?? w.seat, way: way[abroad] ?? w.seat, there: p.at };
@@ -169,8 +176,17 @@ function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
 /** Nothing is worth doing now. They send somebody to look where it matters, if anybody will go, and not more often than every sixty days. */
 function wait(p: Plan, w: Power, m: Mood, k: Known, c: C): Out {
   decide(w, p.say, c);
+  return scout(p, [], m, k, c);
+}
+/** Who stands at a neighbour's gate is worth knowing whatever else they do. Somebody rides who is not needed for the plan, once the table has risen. */
+function counts(busy: Plan, m: Mood, k: Known, c: C): Out {
+  const at = [...k.seats.values()].flatMap((x) => k.of(x) ?? []).filter((i) => !i.counted && isNext(k, i, c) && (k.tried.get(tryOf('find-out', i.id)) ?? -YEAR) <= k.now - YEAR).sort((a, b) => a.days! - b.days! || (a.id < b.id ? -1 : 1))[0], p = at && plans('wait', at, k, c)[0];
+  const { acts } = p ? scout(p, [busy.carrier, ...busy.say.means.people], m, k, c) : nothing(c);
+  return { ...nothing(c), dues: acts.map((act) => due('scout.goes', k.now + 60, act as unknown as Json)) };
+}
+function scout(p: Plan, not: readonly PersonId[], m: Mood, k: Known, c: C): Out {
   if (m.scouted !== null && m.scouted > k.now - 60 * DAY) return nothing(c);
-  const carrier = [p.carrier, ...others(p, k)].find((x) => GOES.has(c.ask.mind.decide(x, orderOf({ ...p, carrier: x }, k), c.s).does)), order = carrier && legal(k.v, orderOf({ ...p, carrier }, k));
+  const carrier = [p.carrier, ...others(p, k)].find((x) => !not.includes(x) && GOES.has(c.ask.mind.decide(x, orderOf({ ...p, carrier: x }, k), c.s).does)), order = carrier && legal(k.v, orderOf({ ...p, carrier }, k));
   if (!order) return nothing(c);
   m.scouted = k.now;
   return { ...nothing(c), acts: [order] };
