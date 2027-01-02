@@ -65,7 +65,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
           <Replies v={v} letter line={lastAsked(letter, letter[0]!.who)} />
         </section>
       )}
-      <Meanwhile fresh />
+      {!plain(v).plainly && <Meanwhile fresh />}
       {leaf ?? <Talk v={v}><Counts v={v} /></Talk>}
     </TwoPage>
   );

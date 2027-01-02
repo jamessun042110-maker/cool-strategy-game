@@ -21,7 +21,7 @@ const wayTo = (v: View, place: PlaceId): Form | undefined => v.can.find((f) => (
 const FIRST: readonly [CampKind, number, 0 | 1 | 2 | 3][] = [['khan', 80, 2], ['felt', 72, 2], ['families', 100, 2], ['smiths', 45, 1], ['bows', 27, 1], ['stores', 0, 1], ['horses', 20, 2]];
 const sightsOf = (v: View): CampSight[] => campOf(v)?.places ?? FIRST.map(([kind, tents, stock]) => ({ id: `${SEAT}/${kind}` as PlaceId, kind, tents, busy: 1, stock, name: CAMP.places[kind], now: null }));
 /** The plan on which Cloth draws the camp, and where on it lies what has no tents of its own. */
-const PLAN = { w: 850, h: 640 }, SPOTS: Record<string, readonly [number, number]> = { tent: [430, 236], chief: [170, 470], edge: [712, 430], ford: [520, 560], river: [520, 560], outside: [430, 440] };
+const PLAN = { w: 850, h: 640 }, SPOTS: Record<string, readonly [number, number]> = { tent: [430, 236], chief: [170, 470], 'chief-camp': [170, 470], edge: [712, 430], 'camp-edge': [712, 430], ford: [520, 560], river: [520, 560], outside: [430, 440] };
 /** Where a place of the camp lies on a page of this size. */
 function onPage(size: { w: number; h: number }, at: readonly [number, number]): { left: number; top: number } {
   const k = Math.min(size.w / PLAN.w, size.h / PLAN.h);

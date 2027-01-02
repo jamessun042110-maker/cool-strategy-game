@@ -1,13 +1,14 @@
 /** A sentence as it is read aloud, from the pieces that were picked or from an act that was done. Voice knows how the leader talks. */
 import type { Act, Form, Line, PersonId, PhrasePart, Sentence, View } from '@holds/contracts';
-import { content } from '@holds/contracts/content';
+import { content, steppe } from '@holds/contracts/content';
+import { MONGOLIA } from './which.ts';
 import { speaker, type Spoken } from '@holds/voice';
 import { PIECES, isGate, isOpen, notsFor, offers, toAct, type Piece } from './game/draft.ts';
 import type { Draft } from './game/types.ts';
 import { nameOf, names, onDay, phrase } from './say.ts';
 import { HANDS, REPLY, SAY, cap, pieceOf } from './words.ts';
 
-const speaks = speaker(content.lines);
+const speaks = speaker(MONGOLIA ? steppe.lines : content.lines);
 /** Voice's sentence. With a gate the *where* is where they sleep once they are in, and that is a sentence of its own. */
 export function speech(v: View, a: Act, gaps?: readonly Piece[]): Spoken[] {
   const out = speaks(v, a, gaps), i = a.say?.aim === 'open' && isGate(a.say.about ?? a.about) ? out.findIndex((x) => x.piece === 'at' && !x.open) : -1;

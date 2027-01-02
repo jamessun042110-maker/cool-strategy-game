@@ -1,4 +1,5 @@
 /** Whoever answers acts: the rules in their worker, the rehearsal of the first night, or one canned View that never moves. */
+import { MONGOLIA } from '../which.ts';
 import type { Act, BookAsk, BookPage, Line, Save, Setup, View } from '@holds/contracts';
 
 /**
@@ -23,8 +24,8 @@ export interface Player {
 
 /** What the page and the worker send each other. */
 export type Asked =
-  | { do: 'begin'; seed: number; setup: Setup }
-  | { do: 'open'; save: Save }
+  | { do: 'begin'; seed: number; setup: Setup; on?: 'steppe' }
+  | { do: 'open'; save: Save; on?: 'steppe' }
   | { do: 'act'; act: Act }
   | { do: 'day'; stop: boolean }
   | { do: 'book'; ask: BookAsk }
@@ -57,8 +58,8 @@ export function rules(): Player {
   const must = async (t: Promise<Turn | null>): Promise<Turn> => (await t) ?? Promise.reject(new Error('The rules gave no answer.'));
   return {
     kind: 'rules',
-    begin: (seed, setup) => must(ask({ do: 'begin', seed, setup })),
-    open: (save) => must(ask({ do: 'open', save })),
+    begin: (seed, setup) => must(ask({ do: 'begin', seed, setup, ...(MONGOLIA ? { on: 'steppe' as const } : {}) })),
+    open: (save) => must(ask({ do: 'open', save, ...(MONGOLIA ? { on: 'steppe' as const } : {}) })),
     act: (act, day) => must(ask({ do: 'act', act }, day)),
     back: (to) => ask({ do: 'back', to }),
     book: (which) => new Promise((ok) => { reading.push(ok); send({ do: 'book', ask: which }); }),

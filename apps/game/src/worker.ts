@@ -23,7 +23,7 @@ self.onmessage = (e: MessageEvent<Asked>) => {
 };
 
 async function answer(m: Exclude<Asked, { do: 'day' } | { do: 'book' }>): Promise<Turn | null> {
-  kernel ??= whole(content);
+  kernel ??= whole('on' in m && m.on ? (await import('./country/steppe.ts')).mongolia : content);
   switch (m.do) {
     case 'begin':
       reign = { seed: m.seed, setup: m.setup, acts: [] };

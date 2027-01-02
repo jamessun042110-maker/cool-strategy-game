@@ -122,8 +122,8 @@ function Also({ v }: { v: View }) {
   if (all.length === 0) return null;
   return <ul className="also" aria-label={mine.length > 0 ? TALK.withYou : TALK.hears}><li aria-hidden="true" className="tell">{mine.length > 0 ? TALK.withYou : TALK.hears}</li>{all.map((p) => <li key={p}><Portrait face={face(v, p)} w={62} h={68} venue="hall" quiet loose /><span>{cap(nameOf(v, p))}</span></li>)}</ul>;
 }
-/** Where you are and when. */
-const whereOf = (v: View): string => plain(v).plainly?.where?.text ?? `${cap(nameOf(v, here(v) as PlaceId))}, ${DAYTIME[partOfDay(v.now)]}`;
+/** Where you are and when. A place in the camp that nobody has given a name yet is called by the camp. */
+const whereOf = (v: View): string => { const at = nameOf(v, here(v) as PlaceId), is = at.startsWith('(') ? nameOf(v, here(v).replace(/\/.*$/, '') as PlaceId) : at; return plain(v).plainly?.where?.text ?? `${cap(is)}, ${DAYTIME[partOfDay(v.now)]}`; };
 
 /** The words of a talk, in one order on every page: where you are, who it is and who that is to you, what they say, how things stand, and what you can do. */
 export function Talk({ v, children }: { v: View; children?: ReactNode }) {

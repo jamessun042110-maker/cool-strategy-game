@@ -8,7 +8,7 @@ import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf,
 import { dayOf, firstNight } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
-import { face, fullName, here, labelOf, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
+import { face, fullName, here, labelOf, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose, typeset } from '../say.ts';
 import { BEGUN, COMPANY, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, TALK, WOKEN, and, cap, when } from '../words.ts';
 import { plain } from '../plainly.ts';
 import { isQuestion } from './preview.ts';
@@ -85,6 +85,8 @@ function Place({ id }: { id: PlaceId }) {
   );
 }
 
+/** The reason stands right below it, so nobody has to ask why. */
+const told = ({ because: _, ...line }: Matter['line']): Matter['line'] => line;
 function MatterLeaf({ id }: { id: Matter['about'] }) {
   const v = useView(), m = v.matters.find((x) => x.about === id), folded = useDesk().folded.includes(id);
   if (!m) return <LeafSheet heading={cap(nameOf(v, id))} />;
@@ -97,8 +99,8 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
         {f && <Portrait face={f} w={128} h={140} venue="hall" loose />}
         <div>{at && <p className="where">{at}</p>}<h1 id="matter" tabIndex={-1}>{f ? nameOf(v, f.id) : cap(nameOf(v, m.about))}</h1>{is && <p className="sub">{cap(is)}</p>}</div>
       </header>
-      <Said v={v} line={m.line} alone />
-      <div className="stands">{m.due && <p>{MATTER.until(untilWhen(v, m.due.value))}</p>}{else0 && <p>{else0}</p>}</div>
+      <Said v={v} line={m.line.because ? told(m.line) : m.line} alone />
+      <div className="stands">{m.line.because ? <p>{typeset(m.line.because.text)}</p> : else0 && <p>{else0}</p>}{m.due && <p>{MATTER.until(untilWhen(v, m.due.value))}</p>}</div>
       {folded ? (
         <>
           <p>{near ? MATTER.left(near) : MATTER.leftNobody}</p>

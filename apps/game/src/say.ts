@@ -1,13 +1,14 @@
 /** What the View says, as text. Every figure and every fact comes with whoever said it. */
 import type { Aim, BandId, Claim, Form, Matter, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
-import { content } from '@holds/contracts/content';
+import { content, steppe } from '@holds/contracts/content';
+import { MONGOLIA } from './which.ts';
 import { phraser } from '@holds/voice';
 import { dayOf, isNight } from './game/time.ts';
 import { WATCH } from './numbers.ts';
 import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, moment, some, theDay, when } from './words.ts';
 
 /** `to`: whoever hears it. They are "you" in it. */
-const said: (v: View, part: PhrasePart, value: Phrased, to?: readonly PersonId[]) => string = phraser(content.lines);
+const said: (v: View, part: PhrasePart, value: Phrased, to?: readonly PersonId[]) => string = phraser(MONGOLIA ? steppe.lines : content.lines);
 /** Hours and days as they are said now: "until two at night", "until 12 May". */
 export const phrase: typeof said = (v, part, value, to) => (part === 'until' && typeof value === 'number' ? `until ${moment(v.now, value)}` : said(v, part, value, to));
 /** A sentence that goes on after other words. Only what is never a name loses its capital. */

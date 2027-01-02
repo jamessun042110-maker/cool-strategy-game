@@ -9,7 +9,7 @@ import { face, goesOn, nameOf, typeset, untilWhen } from '../say.ts';
 import { HOME, JOBS, RULER, RUN, STOCK, TALK, cap, theDay, yearOn } from '../words.ts';
 import { Portrait } from '../table/Face.tsx';
 import { Rows } from '../table/bits.tsx';
-import { answersOf, type Answer } from '../table/preview.ts';
+import { answersOf, isQuestion, type Answer } from '../table/preview.ts';
 import { Meanwhile } from '../table/regions.tsx';
 import { Stands } from '../table/Talk.tsx';
 import { CampPage, CampPicture, inCamp } from './Camp.tsx';
@@ -96,25 +96,28 @@ function Today({ v }: { v: View }) {
       <ol className="needs">{matters.map((m, i) => <Need key={m.about} v={v} m={m} n={i + 1} />)}</ol>
       {more > 0 && <button type="button" className="word" onClick={() => openLeaf({ kind: 'day', at: v.now })}>{HOME.more(more)}</button>}
       {jobs > 0 && <ul className="needs"><li><button type="button" className="need bare plain" onClick={() => openLeaf({ kind: 'jobs' })}><span><b>{JOBS.open(jobs)}</b><small>{JOBS.now}</small></span></button></li></ul>}
-      <Meanwhile />
+      {!plainly && <Meanwhile />}
       {rest.length === 0 ? <><Counted v={v} /><Pass v={v} /></> : <Choices v={v} answers={rest} />}
     </section>
   );
 }
-/** A matter in one sentence. If somebody needs several to tell it, its name stands here, and they tell it once you open it. */
-const headOf = (v: View, m: Matter): string => (m.line.text.length > 110 && v.names[m.about] ? cap(nameOf(v, m.about)) : m.line.text);
+/** A matter in one sentence. If somebody needs several to tell it, their first one stands here, and they tell it all once you open it. */
+const headOf = (v: View, m: Matter): string => (m.line.text.length <= 110 ? m.line.text : firstOf(m.line.text) ?? cap(nameOf(v, m.about)));
+const firstOf = (text: string): string | null => { const s = text.match(/^.+?[.?](?= )/)?.[0]; return s && s.length <= 110 ? s : null; };
 /** What becomes of it if you say nothing: what is known to come, or whoever decides instead of you. */
 export function without(v: View, m: Matter): string {
+  const told = m.line.because?.text.match(/(?:^|[.?] )(If you (?:do|say) nothing.*)$/)?.[1];
+  if (told) return told;
   const then = v.strip.find((p) => p.label.fact === m.about && p.at >= v.now && p.label.text !== m.line.text)?.label.text;
   return then ? (/\b(unless|if you)\b/i.test(then) ? then : `${HOME.else} ${goesOn(then)}`) : m.nearest ? HOME.nearest(nameOf(v, m.nearest)) : '';
 }
 export function Need({ v, m, n, bare = false }: { v: View; m: Matter; n: number; /** Without a face. */ bare?: boolean }) {
   // If one person tells you everything, their face says nothing. Then you see whom it is about.
-  const told = v.matters.filter((x) => x.line.who === m.line.who).length, who = (told > 1 && m.nearest) || (m.line.who ?? m.nearest), is = v.people.find((p) => p.who.id === who)?.post ?? null, due = m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '';
+  const told = v.matters.filter((x) => x.line.who === m.line.who).length, plainFace = told > 1 && !m.nearest, who = (told > 1 && m.nearest) || (m.line.who ?? m.nearest), is = v.people.find((p) => p.who.id === who)?.post ?? null, due = m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '';
   return (
     <li>
-      <button type="button" className={`need${bare ? ' bare' : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
-        {!bare && <span className="who"><Portrait face={who ? face(v, who) : null} w={84} h={84} venue="hall" loose />{is && <small>{cap(is)}</small>}</span>}
+      <button type="button" className={`need${bare || plainFace ? ' bare' : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
+        {!bare && !plainFace && <span className="who"><Portrait face={who ? face(v, who) : null} w={84} h={84} venue="hall" loose />{is && <small>{cap(is)}</small>}</span>}
         <span><b>{typeset(headOf(v, m))}</b><small>{[due, without(v, m)].filter(Boolean).join(' ')}</small></span>
         <em className="pin" aria-hidden="true">{n}</em>
       </button>
@@ -134,7 +137,8 @@ export function answersFor(v: View, m: Matter | null): Answer[] {
 /** What can be done now if no matter is taken up. The last way, if it is the only one, stands where time is let go at other hours. */
 function Choices({ v, answers }: { v: View; answers: readonly Answer[] }) {
   const doing = usePage((p) => p.doing !== null), [only] = answers;
-  if (answers.length > 1 || !only) return <div className="choose"><h2>{TALK.do}</h2><Rows v={v} answers={answers} /></div>;
+  const asked = answers.filter(isQuestion), does = answers.filter((a) => !isQuestion(a));
+  if (answers.length > 1 || !only) return <div className="choose"><h2>{TALK.do}</h2><Rows v={v} answers={does} />{asked.length > 0 && <div className="questions" role="group" aria-label={TALK.ask}><h3>{TALK.ask}</h3><Rows v={v} answers={asked} /></div>}</div>;
   return <div className="pass"><button type="button" className="commit" disabled={doing} onClick={() => void commit(only.act)}>{only.says ?? only.whole}</button>{only.follows && <p>{cap(only.follows)}</p>}</div>;
 }
 /** One press lets time run until somebody needs you. */
