@@ -2,7 +2,7 @@
 import type { Int, PlaceId, PowerId } from '@holds/contracts';
 import { DAY, YEAR, type C } from '../half.ts';
 import { grip, tryOf, type Idea, type Known } from './know.ts';
-import { ABROAD, KINDS, plans, type Kind, type Plan } from './make.ts';
+import { ABROAD, isBare, KINDS, plans, type Kind, type Plan } from './make.ts';
 import { names, so, wishes, type Dream, type Wish } from './want.ts';
 
 /** Whether a place changes hands if it goes well. */
@@ -27,8 +27,8 @@ function glance(p: Plan, i: Idea, wants: readonly Wish[], k: Known, c: C): Int {
   if (p.kind === 'peace' || p.kind === 'league') n += k.fears.has(p.say.about as PowerId) ? 16 : 0;
   if (p.kind === 'shut' || p.kind === 'shelter') n += 8 * Math.min(3, p.hits.filter((at) => { const x = k.of(at); return x && grip(k, x, c) <= 1; }).length);
   if (p.kind !== 'wait' && p.kind !== 'mend' && grip(k, i, c) <= 0) n += 24;
-  // Nobody looks at the same place again soon, and old news makes curious.
-  if (p.kind === 'wait') n += Math.floor(Math.min(YEAR, k.now - i.asOf) / (45 * DAY)) - Math.floor(Math.max(0, YEAR + (k.tried.get(tryOf('find-out', p.at)) ?? -9 * YEAR) - k.now) / (9 * DAY));
+  // Nobody looks at the same place again soon. Old news makes curious, and so does a chest whose guard nobody has counted.
+  if (p.kind === 'wait') n += (k.at(i.id) !== null && !i.counted ? 8 : 0) + Math.floor(Math.min(YEAR, k.now - i.asOf) / (45 * DAY)) - Math.floor(Math.max(0, YEAR + (k.tried.get(tryOf('find-out', p.at)) ?? -9 * YEAR) - k.now) / (9 * DAY));
   return n + keeps(p, k, c) - price(p);
 }
 /** To do what they have given others their word on. */
@@ -42,13 +42,13 @@ function first(wants: Wish[], could: readonly Plan[], k: Known, c: C): Wish[] {
   const [want, other, ...rest] = wants;
   return want && other && !isOpen(want) && isOpen(other) ? [{ ...other, points: want.points }, { ...want, points: other.points }, ...rest] : wants;
 }
-/** The `keep` best at first sight, no more than two of one kind. To wait and look is always among them. */
+/** The `keep` best at first sight, no more than two of one kind. To wait and look is always among them, and so is a chest that nobody guards. */
 export function search(k: Known, c: C, keep: Int, not: (p: Plan) => boolean): { plans: Plan[]; wants: Wish[] } {
   const seats = [...k.seats.values()].flatMap((at) => k.of(at) ?? []), could = KINDS.flatMap((kind) => (ABROAD.has(kind) ? seats : k.near).flatMap((i) => plans(kind, i, k, c))), wants = first(wishes(k, c), could, k, c);
   const all = could.filter((p) => !not(p)).map((p): Plan => ({ ...p, points: glance(p, k.of(p.at)!, wants, k, c) }));
   all.sort(best);
-  const wait = all.find((p) => p.kind === 'wait'), of = new Map<Kind, Int>(), few = all.filter((p) => { const n = (of.get(p.kind) ?? 0) + 1; of.set(p.kind, n); return p.kind !== 'wait' && n <= 2; }), top = few.slice(0, wait ? keep - 1 : keep);
-  return { plans: wait ? [...top, wait] : top, wants };
+  const wait = all.find((p) => p.kind === 'wait'), of = new Map<Kind, Int>(), few = all.filter((p) => { const n = (of.get(p.kind) ?? 0) + 1; of.set(p.kind, n); return p.kind !== 'wait' && n <= 2; }), must = all.filter((p) => p === wait || (p.kind === 'raid' && isBare(k, k.of(p.at)!, c))).slice(0, 2), top = few.filter((p) => !must.includes(p)).slice(0, keep - must.length);
+  return { plans: [...top, ...must], wants };
 }
 export const best = (a: Plan, b: Plan): Int =>
   b.points - a.points || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0) || KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.say.aim < b.say.aim ? -1 : a.say.aim > b.say.aim ? 1 : 0);
