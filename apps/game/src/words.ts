@@ -314,7 +314,7 @@ export const TALK = {
   stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
 };
 /** What you say to somebody who has asked you something. */
-export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
+export const REPLY = { yes: (who: string) => `Yes, ${cap(who)}. I promise.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
 /** An order that comes back. `kept` is what they have said nothing about, and it is there to make you ask. */
 export const HANDS = {
   heading: (they: 'he' | 'she') => `What you said, and what ${they} did with it`, said: (day: string) => `Said ${day}`, theirs: (they: 'he' | 'she') => `${they === 'he' ? 'His' : 'Her'} part:`,
