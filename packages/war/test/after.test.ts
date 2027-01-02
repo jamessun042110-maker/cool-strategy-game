@@ -2,6 +2,7 @@
 import type { Decision, Make, PersonId, PlaceId } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
+import type { Fought } from '../src/day/kept.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
 const HOME: PlaceId = 'l:two-ovens', KITCHEN: PlaceId = 'l:cold-kitchen', ACRE: PersonId = 'p:holder-thin-acre', GUARD: PersonId = 'p:captain-you';
@@ -68,6 +69,13 @@ describe('The hour after a day you have won', () => {
     r.do('stand'); r.do('stand');
     expect(r.made('place.burned').map((f) => [f.where, f.by])).toEqual([[KITCHEN, YOU]]);
   });
+  it('does not, if the captain in the gate will not light it', () => {
+    const r = ended(morning(200, { burn: 'refuses' }));
+    goTo(r, 'gate', 'burn');
+    r.do('stand'); r.do('stand');
+    expect(r.made('place.burned')).toEqual([]);
+    expect(r.made('order.bent').filter((f) => f.act?.say?.aim === 'burn').map((f) => [f.by, f.where, f.data.aim, f.because!.length > 0])).toEqual([[expect.stringMatching(/^p:/), KITCHEN, 'guard', true]]);
+  });
 });
 
 describe('If the part you stand in breaks', () => {
@@ -87,6 +95,18 @@ describe('If the part you stand in breaks', () => {
     expect(r.view.captive).toBeNull();
     r.until(r.now + 4 * DAY);
     expect(r.bands.filter((b) => b.of === 'w:you').every((b) => b.at === HOME || b.at === 'l:thin-acre' || typeof b.at !== 'string')).toBe(true);
+  });
+  it('if the day is over with it and not lost, nobody can take you, and if nobody holds the field both have to go home from it', () => {
+    for (const [end, kind] of [[{ holds: null, how: 'night' }, 'field.lost'], [{ holds: 0, how: 'beaten' }, 'field.won']] as const) {
+      const r = caught();
+      (r.s.slices.war.field as unknown as Fought).between!.caught!.end = { ...end };
+      r.do('stand');
+      expect([phase(r), r.view.captive]).toEqual(['after', null]);
+      const places = r.view.can.filter((f) => f.verb === 'shout').map((f) => r.s.facts[f.about[0] as `f:${string}`]!.kind as string);
+      expect(places.includes('after.road')).toBe(end.holds === null);
+      for (let i = 0; i < 3; i++) r.do('stand');
+      expect(r.made('field.won', 'field.lost').filter((f) => f.data.of === 'w:you').map((f) => f.kind)).toEqual([kind]);
+    }
   });
   it('or you give yourself up, and are in their tent', () => {
     const r = caught();
