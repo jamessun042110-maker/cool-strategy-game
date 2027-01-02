@@ -1,21 +1,34 @@
 /** Who is whose enemy, who meets whom on the way, and what a leader is told of men nobody has announced. War.md, sections 4 and 5. */
-import type { Band, FactId, FactOf, Int, Minute, PlaceId, PowerId } from '@holds/contracts';
+import type { Band, Fact, FactId, FactOf, Int, Minute, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { friendsOf } from './call.ts';
 import { meets } from './day/field.ts';
-import { bandsIn, bandsOf, base, type C, charge, DAY, here, isFree, lately, leaderOf, menIn, NOBODY, nothing, type Out, placeAt, standsAt, under } from './world.ts';
+import { foeOf } from './over.ts';
+import { bandsIn, bandsOf, base, type C, charge, DAY, here, isFree, lately, leaderOf, menIn, NOBODY, nothing, type Out, placeAt, powerOf, standsAt, under } from './world.ts';
 
 /** Ninety days after the last blow or the last sight of the other's men, nobody calls it a war any more. */
 const WAR: Minute = 90 * DAY, FEW = 10, HALF_A_DAY = 720;
 
+/** How two powers made an end of it the last time: the war of a call was over, or there is a treaty. Blows that are older count no more. */
+export function ended(a: PowerId, b: PowerId, c: C): Fact | null {
+  const { powers } = c.s.slices.rivals, { vows } = c.s.slices.court, of = (p: PersonId | null): PowerId | null => (p ? powerOf(p, c.s)?.id ?? null : null);
+  let last: Fact | null = null;
+  for (const w of [a, b]) for (const about of [powers[w]?.head, powers[w]?.seat]) if (about) for (const f of lately(c.s, about, c.s.slices.time.now - WAR, 'war.over', 'vow.made')) {
+    if (last && f.at <= last.at) break;
+    // It is told at the seat of whoever called, and names people. Some of them may be dead by now.
+    const call = f.kind === 'war.over' ? f.cause.map((id) => c.s.facts[id]).find((x) => x?.kind === 'war.called') : undefined;
+    const sides = f.kind === 'war.over' ? [...[f.by, ...f.who].map(of), ...Object.values(powers).filter((x) => x.seat === f.where).map((x) => x.id), call?.kind === 'war.called' ? foeOf(call, c) : null] : vows[f.data.vow]?.kind === 'treaty' ? [f.by, ...(f.act?.to ?? f.who)].map(of) : [];
+    if (sides.includes(a) && sides.includes(b)) last = f;
+  }
+  return last;
+}
 export function atWar(a: PowerId, b: PowerId, c: C): boolean {
   if (a === b || a === NOBODY || b === NOBODY) return false;
   const owns = (w: PowerId, at: PlaceId | null): boolean => at !== null && placeAt(at, c.s)?.answersTo === w;
   if (c.mine.sieges.some((x) => (x.by === a && owns(b, x.at)) || (x.by === b && owns(a, x.at)))) return true;
-  for (const f of lately(c.s, a, c.s.slices.time.now - WAR, 'field.won', 'field.lost', 'raid.done', 'enemy-in-sight', 'war.over')) {
-    if (f.kind === 'war.over') { if (f.who.some((p) => c.s.slices.rivals.powers[b]?.head === p)) return false; continue; }
+  const since = Math.max(c.s.slices.time.now - WAR, (ended(a, b, c)?.at ?? -1) + 1);
+  for (const f of lately(c.s, a, since, 'field.won', 'field.lost', 'raid.done', 'enemy-in-sight'))
     if (f.kind === 'field.won' ? f.data.of === b || f.data.over === b : f.kind === 'field.lost' ? f.data.of === b || f.data.to === b : owns(b, f.where) || f.data.of === b) return true;
-  }
-  for (const f of lately(c.s, b, c.s.slices.time.now - WAR, 'raid.done', 'enemy-in-sight')) if (owns(a, f.where)) return true;
+  for (const f of lately(c.s, b, since, 'raid.done', 'enemy-in-sight')) if (owns(a, f.where)) return true;
   return false;
 }
 /** Hosts at a place that are at war with somebody who comes there. A garrison in its own place is no host. */

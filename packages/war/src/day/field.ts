@@ -11,7 +11,7 @@ import { asksOf, captainsOf, type Step, step } from './breaths.ts';
 import { falls, over, raided, refusal, taken } from './end.ts';
 import { BANK, closed, digs, plans, refuses, sits, wary } from './eve.ts';
 import { fieldOf, hostAt, word } from './host.ts';
-import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
+import { betweenOf, type Between, type Fought, type Ground, type Host, fixed } from './kept.ts';
 
 /** What a due needs to find its field again. */
 interface Meets extends Ground { sides: [PowerId, PowerId] }
@@ -64,8 +64,9 @@ export function turnsBack(f: FactOf<'set-out'>, c: C): Out {
   if (!at || !a || !by || !of) return out;
   const waits = c.s.slices.time.queue.find((q) => 'due' in q.what && q.what.due.to === 'war' && q.what.due.what === 'field.dawn' && meetsOf(q.what.due.data).at === at), m = waits && 'due' in waits.what ? meetsOf(waits.what.due.data) : null;
   const own = m?.sides.map((w) => friendsOf(w, c)).find((list) => list.includes(of)), goes = a.say?.means.bands ?? [], there = own ? bandsOf(c, (b) => own.includes(b.of) && (standsAt(b) === at || goes.includes(b.id))) : [];
+  const stuck = eve ? fixed(c.mine.field!, c) : [];
   if (eve && by === leaderOf(c.s)) c.mine.field = null;
-  if (there.length === 0 || there.some((b) => !goes.includes(b.id))) return out;
+  if (there.length === 0 || there.some((b) => !goes.includes(b.id) || stuck.includes(b.id))) return out;
   for (const x of lately(c.s, at, c.s.slices.time.now - DAY, 'field.refused')) if (x.by && own!.includes(under(x.by, c.s) ?? NOBODY)) return out;
   const who = there.map((b) => b.captain).filter((p) => p !== by);
   return { ...out, facts: [{ ...here(c.s, at, by, [...m!.cause, f.id], { act: a, who: [...new Set(who)], seenBy: [...new Set([by, ...who, ...present(at, c.s)])] }), kind: 'field.refused', data: null }] };
@@ -186,11 +187,13 @@ export function next(c: C): Out {
   // Whoever rides off the field has left his standard's place, and everybody there has seen it go.
   const left = isFree(me, c.s) && placeOf(me, c.s) !== b.at;
   if (left) { b.caught = null; const from = standardOf(field, me)?.part; b.acts = !from || from === 'reserve' ? [] : [act({ by: me, verb: 'ride', at: b.at, about: 'x:reserve' })]; }
-  const side = sideOf(field, b.leads, me), ends = (holds: Side | null, facts: Made[]): Out => (holds !== null && side !== null && b.leads[side] === me && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
+  const side = sideOf(field, b.leads, me), ends = ({ holds, how }: NonNullable<Between['caught']>['end'] & object, facts: Made[]): Out => ((holds !== null || how !== 'camp') && side !== null && b.leads[side] === me && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
   if (b.caught && side !== null) {
     const { part, end } = b.caught, a = b.acts.find((x) => x.by === me), p = field.parts[side][part];
     b.caught = null;
-    if (a && a.verb !== 'stand' && a.verb !== 'yield') { if (end) return ends(end.holds, []); } else if (a?.verb !== 'yield' && stays3(field, side, part, c)) {
+    // If the day is over and not lost, nobody is left who could lay hands on you.
+    if (end && a?.verb !== 'yield' && end.holds !== other(side)) return ends(end, []);
+    if (a && a.verb !== 'stand' && a.verb !== 'yield') { if (end) return ends(end, []); } else if (a?.verb !== 'yield' && stays3(field, side, part, c)) {
       // They have turned round once more, for whoever stood there.
       b.held = true;
       Object.assign(p, { state: 'line', nerve: 1 });
@@ -207,7 +210,7 @@ export function next(c: C): Out {
     b.caught = { part: at, end: out.end };
     return on([...all, ...warned(field, side, at, all.length - 1, c)]);
   }
-  return out.end ? ends(out.end.holds, all) : on(all);
+  return out.end ? ends(out.end, all) : on(all);
 }
 /** The captain opposite, or whoever leads them. */
 const opposite = (field: Field, side: Side, part: Part, b: Between): PersonId | null => (isFront(part) ? facing(field, side, part).captain : null) ?? b.leads[other(side)] ?? captainsOf(field, other(side))[0] ?? null;
@@ -242,6 +245,9 @@ export function said(a: Act, c: C): Out {
   const about = a.verb === 'send-rider' || (a.verb === 'shout' && b.phase === 'eve') ? partOf(a.about) ?? PARTS.find((p) => a.to.includes(field.parts[side][p].captain ?? 'p:')) ?? null : partOf(a.about);
   const clear: Act = { ...a, about: about && `x:${about}` };
   if (b.phase === 'eve' && a.verb === 'break-off') return refuses(field, b, side, a, c);
+  // A word to somebody that was begun in the evening reaches him before the first breath, and later it reaches nobody.
+  const mine = standardOf(field, a.by)?.part ?? null;
+  if (b.phase === 'day' && a.verb === 'shout' && about && about !== mine) { if (field.breath === 0 && a.say && b.leads[side] === a.by) field.parts[side][about].told = a.say; return nothing(c); }
   if (b.phase === 'eve') { if (a.verb === 'stand') sits(field, b, side, about); else if (a.say?.aim === 'build') digs(field, b, side, about); else plans(field, side, clear); } else b.acts.push(b.phase === 'after' ? a : clear);
   return nothing(c);
 }

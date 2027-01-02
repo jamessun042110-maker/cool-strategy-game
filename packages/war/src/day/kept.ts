@@ -2,7 +2,7 @@
 import type { Act, BandId, FactId, Field, Int, Minute, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import type { Breath, Fight } from '../field/breath.ts';
 import type { Front, Side } from '../field/shape.ts';
-import type { Made } from '../world.ts';
+import { leaderOf, type Made, type S } from '../world.ts';
 import type { After } from './after.ts';
 
 /** `how`: a host against a host, an assault on a place, or a raid. */
@@ -44,6 +44,13 @@ export interface Between extends Omit<Fight, 'field'>, Ground {
 /** Until the contract has the line that was asked for. */
 export type Fought = Field & { between?: Between };
 export const betweenOf = (f: Field | null): Between | null => (f as Fought | null)?.between ?? null;
+/** Whoever cannot walk away: by day everybody in the line, and on an evening without a way back those who lie there with the leader. */
+export function fixed(f: Field, c: { s: S }): BandId[] {
+  const b = betweenOf(f);
+  if (!b) return [];
+  if (b.phase !== 'eve') return b.bands.flat();
+  return b.shut ? b.bands[b.leads.indexOf(leaderOf(c.s))] ?? [] : [];
+}
 /** The field as the seven steps want it. Whatever they put into it is put back with `put`. */
 export const fightOf = (field: Field, b: Between): Fight => ({ field, leads: b.leads, coming: b.coming, heart: b.heart, gone: b.gone, shaken: b.shaken, ran: b.ran });
 export const put = (b: Between, f: Fight): void => { b.coming = f.coming; b.heart = f.heart; b.gone = f.gone; b.shaken = f.shaken; b.ran = f.ran; };

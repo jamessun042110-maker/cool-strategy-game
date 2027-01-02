@@ -2,6 +2,7 @@
 import type { Act, Decision, Make, PersonId, PlaceId, PowerId, State } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
+import { begins } from '../src/siege.ts';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
@@ -39,6 +40,33 @@ describe('A siege', () => {
     expect(r.s.slices.war.sieges).toMatchObject([{ at: FORD, by: 'w:you' }]);
     expect(r.made('siege.set').map((f) => [f.where, f.by, f.who])).toEqual([[FORD, GUARD, [KEEPER]]]);
     expect(r.made('field.won', 'field.lost', 'gate.opened')).toEqual([]);
+  });
+  it('waits for the last of them, if they are on the last of the road, and goes home if there are none', () => {
+    for (const late of [true, false]) {
+      const r = new Reign(world({ instead: { mind: minded({}) } }));
+      r.until(2 * DAY);
+      const { war, time } = r.s.slices, guard = war.bands['b:guard-you']!, act: Act = { by: GUARD, verb: 'go', to: [], venue: 'road', at: FORD, before: [], about: FORD, say: say({ aim: 'take', about: FORD, by: 60 * DAY, means: { stock: {}, bands: ['b:guard-you'], people: [] } }), give: [], want: [], until: null, cause: [] };
+      Object.assign(guard, { men: 90, at: FORD });
+      Object.assign(war.bands['b:guard-grey-stairs']!, { men: 100, at: FORD });
+      time.bodies[GUARD]!.at = FORD;
+      war.bands['b:levy-thin-acre'] = { ...guard, id: 'b:levy-thin-acre', captain: 'p:holder-thin-acre', from: 'l:thin-acre', men: late ? 200 : 5, homeBy: 60 * DAY, at: { road: [HOME, FORD], left: r.now - 600, due: r.now + 60 } };
+      const out = begins(act, 'w:you', [], { s: r.s, mine: war, ask: { land: stubs.land({} as never).api } } as unknown as Parameters<typeof begins>[3]);
+      expect([out.dues.map((d) => [d.what, d.at]), out.facts.map((f) => f.kind), war.sieges]).toEqual(late ? [[['siege.set', r.now + 90]], [], []] : [[], ['order.bent'], []]);
+    }
+  });
+  it('is led by your own captain, and the place is yours, even if a friend brought more men', () => {
+    const r = lies({ [KEEPER]: () => 'usual' });
+    r.until(5 * DAY);
+    const { war, time } = r.s.slices, HEAD: PersonId = 'p:head-friend', FRIEND: PowerId = 'w:friend';
+    war.bands['b:friend'] = { ...war.bands['b:guard-you']!, id: 'b:friend', of: FRIEND, captain: HEAD, men: 400 };
+    r.s.slices.rivals.powers[FRIEND] = { ...r.s.slices.rivals.powers[THEM]!, id: FRIEND, head: HEAD, seat: 'l:long-marsh' };
+    r.s.slices.court.people[HEAD] = { ...r.s.slices.court.people[THEIRS]!, id: HEAD };
+    time.bodies[HEAD] = { ...structuredClone(time.bodies[THEIRS]!), at: FORD };
+    const f = Object.values(r.s.facts)[0]!;
+    r.s.facts['f:call'] = { ...structuredClone(f), id: 'f:call', at: r.now, kind: 'war.called', by: YOU, who: [HEAD], data: null, act: { by: YOU, verb: 'call', to: [HEAD], venue: 'hall', at: HOME, before: [], about: FORD, say: say({ aim: 'take', about: FORD }), give: [], want: [], until: null } } as never;
+    war.calls = [{ fact: 'f:call', by: YOU, say: say({ aim: 'take', about: FORD }), answers: { [HEAD]: 'full' } }];
+    r.until(16 * DAY);
+    expect([r.made('gate.opened')[0]!.by, ford(r)]).toEqual([GUARD, 'w:you']);
   });
   it('ends with an open gate if somebody inside has had enough. They are asked every five days', () => {
     const r = lies({ [KEEPER]: (s) => (s.slices.time.now > 12 * DAY ? 'usual' : 'refuses') });

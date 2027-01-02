@@ -2,7 +2,7 @@
 import type { Band, FactId, FactOf, Form, Int, Json, PersonId, Place, PlaceId } from '@holds/contracts';
 import { inBattle } from './day/field.ts';
 import { cutAfter, friendsOf, SERVICE } from './call.ts';
-import { home } from './road.ts';
+import { heir, home, strays } from './road.ts';
 import { daysInside, ringHolds, siegeAt } from './siege.ts';
 import {
   act, also, bandsIn, bandsOf, base, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, leaderOf, menIn, nothing, type Out, placeAt, placeOf, powerOf, standsAt, strongest, why, withYou,
@@ -16,6 +16,7 @@ export const first = (now: number): Out['dues'][number] => due('day', dawnAfter(
 /** Every morning, before anybody forms a line. */
 export function day(c: C): Out {
   const { now } = c.s.slices.time, places = new Map<PlaceId, Band[]>(), outs: Out[] = [{ ...nothing(c), dues: [first(now)] }, ringHolds(c)];
+  strays(c);
   for (const b of bandsOf(c, () => true)) {
     const at = standsAt(b), place = at && placeAt(at, c.s);
     // At home everybody eats in his own house, and the guard at the seat's table.
@@ -33,7 +34,7 @@ export function day(c: C): Out {
   for (const [at, bands] of [...places].sort(([a], [b]) => (a < b ? -1 : 1))) {
     if (inBattle(at, c)) continue;
     outs.push(...hostsIn(bands).map((host) => eats(host, placeAt(at, c.s)!, c)));
-    for (const b of bands) outs.push(leaves(b, c));
+    for (const who of [...new Set(bands.map((b) => b.captain))]) outs.push(leaves(who, bands.filter((b) => b.captain === who), c));
   }
   return also(...outs);
 }
@@ -78,20 +79,27 @@ function loads(host: readonly Band[], days: Int): void { const men = Math.max(1,
 /** What brought them here: their coming, or whatever is known of them last. */
 function lastly(b: Band, c: C): FactId[] { for (const f of lately(c.s, b.captain, 0, 'band.arrived', 'came', 'war.called', 'band.left')) return [f.id]; return []; }
 
-/** Whoever has a date goes on that morning. Whoever has had no bread left asks himself every third day what he is doing there. */
-function leaves(b: Band, c: C): Out {
-  const { now } = c.s.slices.time, out = nothing(c), today = Math.floor(now / DAY), over = b.homeBy !== null && now >= b.homeBy;
-  // Hands that went along with an errand find their own way home.
-  if (over && b.id === withYou(b.captain)) { delete c.mine.bands[b.id]; return out; }
-  if (b.captain === leaderOf(c.s) || !isFree(b.captain, c.s) || placeOf(b.captain, c.s) !== standsAt(b)) return out;
-  if (over && !keptBack(b, c)) { out.acts.push(...home([b], c, lastly(b, c))); return out; }
-  if (b.food > 0 || today % 3 !== 0) return out;
-  const head = c.s.slices.rivals.powers[b.of]?.head, at = standsAt(b)!;
-  const asked = act({ by: head ?? b.captain, verb: 'ask', venue: 'hall', to: [b.captain], at, about: b.id, want: [{ that: 'stays', who: b.id, what: at }] });
-  const { does, because } = head && head !== b.captain ? c.ask.mind.decide(b.captain, asked, c.s) : { does: 'usual', because: null };
+/**
+ * Whoever has a date goes on that morning. Whoever has had no bread left asks himself every third day what he is doing there.
+ * If their captain is elsewhere, or has others there who have to stay, somebody else of theirs leads them, or they find their own way.
+ */
+function leaves(who: PersonId, bands: readonly Band[], c: C): Out {
+  const { now } = c.s.slices.time, out = nothing(c), at = standsAt(bands[0]!)!, there = isFree(who, c.s) && placeOf(who, c.s) === at;
+  const over = bands.filter((b) => b.homeBy !== null && now >= b.homeBy && !keptBack(b, c)), errand = over.find((b) => b.id === withYou(who)), due = over.filter((b) => b !== errand);
+  if (errand) delete c.mine.bands[errand.id];
+  if (who === leaderOf(c.s)) return out;
+  if (due.length > 0 && there && due.length === bands.filter((b) => b !== errand).length) { out.acts.push(...home(due, c, lastly(due[0]!, c))); return out; }
+  for (const b of due) {
+    const next = heir(b, [who], c);
+    if (next) { b.captain = next; out.acts.push(...home([b], c, lastly(b, c))); } else delete c.mine.bands[b.id];
+  }
+  const left = bands.filter((b) => b !== errand && !due.includes(b)), b = left.find((x) => x.food === 0);
+  if (!b || !there || Math.floor(now / DAY) % 3 !== 0) return out;
+  const head = c.s.slices.rivals.powers[b.of]?.head, asked = act({ by: head ?? who, verb: 'ask', venue: 'hall', to: [who], at, about: b.id, want: [{ that: 'stays', who: b.id, what: at }] });
+  const { does, because } = head && head !== who ? c.ask.mind.decide(who, asked, c.s) : { does: 'usual', because: null };
   if (does !== 'refuses' && does !== 'leaves' && does !== 'stalls' && does !== 'says-yes-does-little') return out;
-  const acts = home([b], c, lastly(b, c));
-  if (acts[0]) out.facts.push({ ...here(c.s, at, b.captain, lastly(b, c), { act: acts[0] }), kind: 'order.bent', data: { aim: 'come-back' }, because: because ? [...why('because.no-bread', 2, 'cannot'), because[0]] : why('because.no-bread', 2, 'cannot') });
+  const acts = home(left, c, lastly(b, c));
+  if (acts[0]) out.facts.push({ ...here(c.s, at, who, lastly(b, c), { act: acts[0] }), kind: 'order.bent', data: { aim: 'come-back' }, because: because ? [...why('because.no-bread', 2, 'cannot'), because[0]] : why('because.no-bread', 2, 'cannot') });
   out.acts.push(...acts);
   return out;
 }
@@ -114,7 +122,7 @@ export function can(who: PersonId, c: C): Form[] {
 export function takesAlong(f: FactOf<'set-out'>, c: C): Out {
   const out = nothing(c), a = f.act, by = f.by, at = f.where, place = at && placeAt(at, c.s), stock = a?.say?.means.stock, { now } = c.s.slices.time;
   if (!a || !by || !place || !stock) return out;
-  const id = withYou(by), of = place.answersTo, hands = Math.min(SENT, stock.hands ?? 0, handsAt(place, c.mine.bands));
+  const id = withYou(by), of = place.answersTo, hands = Math.min(SENT, stock.hands ?? 0, handsAt(place, c.mine));
   // Only where they begin, and not again at every place on the way.
   if (!of || started(by, a.at, f, c)) return out;
   if (hands > 0 && !c.mine.bands[id]) c.mine.bands[id] = { id, of, captain: by, from: place.id, men: hands, mounted: false, at: place.id, homeBy: Math.min(dawnAfter(now) + SERVICE, cutAfter(now)), food: CARRY * hands, unpaid: 0 };

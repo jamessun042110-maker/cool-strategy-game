@@ -93,6 +93,35 @@ describe('The evening', () => {
     expect(r.made('field.refused').map((f) => [f.by, f.seenBy.includes(HEAD)])).toEqual([[YOU, true]]);
     expect(r.made('field.breath', 'field.won', 'field.lost')).toEqual([]);
   });
+  it('costs the silver you offered, if he goes', () => {
+    for (const does of ['as-you-would', 'refuses'] as const) {
+      const r = evening(does);
+      r.s.slices.land.places[HOME]!.stock.silver = 300;
+      const f = r.form('offer', (x) => x.to.includes(THEM) && x.aims.includes('leave')), give = { ...f.goals!.give!.find((g) => g.who === THEM)!, n: 200 };
+      r.play({ by: YOU, verb: 'offer', to: [THEM], venue: f.venue, at: f.at, before: [], about: MARSH, say: say({ aim: 'leave', about: MARSH }), give: [give], want: [], until: null });
+      r.until((Math.floor(r.now / DAY) + 1) * DAY + 365);
+      expect(r.made('stock.drawn').some((x) => x.data.stock === 'silver' && x.data.n === 200 && x.data.from === HOME && x.who.includes(THEM))).toBe(does === 'as-you-would');
+    }
+  });
+  it('leaves somebody who leads two parts where he is, whichever of them you name', () => {
+    const r = evening(), b = betweenOf(r.s.slices.war.field)!, side = b.leads.indexOf(YOU), parts = r.s.slices.war.field!.parts[side as 0 | 1];
+    Object.assign(parts.reserve, { ...structuredClone(parts.middle), men: 90 });
+    parts.middle.men = 170;
+    r.do('shout', { about: 'x:reserve', to: ['p:captain-you'], say: say({ aim: 'hold', about: 'x:reserve' }) }, (f) => f.aims.includes('hold'));
+    expect([mine(r).men, mine(r).told!.aim, mine(r, 'reserve').men]).toEqual([170, 'take', 90]);
+  });
+  it('cannot be left with your men if there is no way back, and they wait for the morning without you', () => {
+    const r = evening();
+    betweenOf(r.s.slices.war.field)!.shut = 'roads';
+    r.do('go', { at: HOME, say: say({ aim: 'hold', about: HOME, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => (f.means?.bands.length ?? 0) > 0);
+    r.until((Math.floor(r.now / DAY) + 2) * DAY);
+    expect([r.view.at, r.made('field.refused'), r.made('field.won', 'field.lost').length]).toEqual([HOME, [], 2]);
+  });
+  it('shows you the other host by eye, and your own to the man', () => {
+    const r = evening(), men = (id: string) => r.view.bands.find((b) => b.id === id)!.men;
+    expect([men('b:guard-you').how, men('b:guard-you').value]).toEqual(['counted', 260]);
+    expect([men('b:guard-grey-stairs').how, men('b:guard-grey-stairs').value]).toEqual(['guessed', 250]);
+  });
   it('has a way back, unless you would starve on it', () => {
     const r = evening();
     expect(r.form('break-off').blocked).toBeUndefined();
@@ -138,9 +167,13 @@ describe('In somebody else\'s line', () => {
     r.until((Math.floor(r.now / DAY) + 1) * DAY + 360);
     expect(r.view.scene).toMatchObject({ kind: 'field', phase: 'day' });
     const own = r.view.can.filter((f) => f.verb === 'shout' || f.verb === 'stand' || f.verb === 'loose' || f.verb === 'send-rider').map((f) => f.verb);
-    expect(own).toEqual(['stand', 'shout']);
-    const part = (r.view.scene as { mine: Part }).mine;
-    r.do('shout', { about: `x:${part}`, say: say({ aim: 'come-back', about: `x:${part}` }) });
+    // His men stand behind the others, and can go in without being asked.
+    expect((r.view.scene as { mine: Part }).mine).toBe('reserve');
+    expect(own).toEqual(['stand', 'loose', 'send-rider']);
+    r.do('loose', { about: 'x:middle' });
+    expect((r.view.scene as { mine: Part }).mine).toBe('middle');
+    expect(r.view.can.some((f) => f.verb === 'shout')).toBe(true);
+    r.do('break-off', { about: HOME });
     for (let i = 0; i < 14 && r.view.scene.kind === 'field'; i++) r.do(r.view.can.some((f) => f.verb === 'yield' && f.at === KITCHEN && r.view.scene.kind === 'field' && r.view.can.some((x) => x.verb === 'ride')) ? 'ride' : 'stand');
     expect(r.view.scene.kind).not.toBe('field');
     expect(r.made('field.won', 'field.lost').filter((f) => f.where === KITCHEN)[0]).toMatchObject({ by: HEAD });

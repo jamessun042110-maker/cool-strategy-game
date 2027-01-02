@@ -11,7 +11,9 @@ const minded = (yes: boolean): Make<'mind'> => (kit) => {
   const real = stubs.mind(kit);
   return { ...real, api: { ...real.api, decide: (who, asked, s) => ({ ...real.api.decide(who, asked, s), does: yes && [...asked.give, ...asked.want].some((g) => g.that === 'returns') ? 'as-you-would' : 'refuses', asksFor: null }) } };
 };
-const taken = (who: PersonId, by: PowerId, yes = false): Reign => { const r = new Reign(world({ instead: { mind: minded(yes) } })); r.until(2 * DAY); r.s.slices.war.taken[who] = { by, since: r.now }; return r; };
+/** Somebody has been taken, and sits where their captor lives. */
+const sits = (r: Reign, who: PersonId, by: PowerId): void => { r.s.slices.war.taken[who] = { by, since: r.now }; r.s.slices.time.bodies[who]!.at = r.s.slices.rivals.powers[by]!.seat; };
+const taken = (who: PersonId, by: PowerId, yes = false): Reign => { const r = new Reign(world({ instead: { mind: minded(yes) } })); r.until(2 * DAY); sits(r, who, by); return r; };
 const silver = (r: Reign, at: PlaceId): number => r.s.slices.land.places[at]!.stock.silver;
 const offers = (r: Reign, by: PersonId): Fact[] => r.made('asked').filter((f) => f.by === by && f.act!.verb === 'offer' && [...f.act!.give, ...f.act!.want].some((g) => g.that === 'returns'));
 const send = (r: Reign, verb: Act['verb'], to: PersonId, about: Act['about'], give: Goal[], want: Goal[]): Fact[] => { const f = r.form(verb, (x) => x.to.includes(to) && about !== null && x.about.includes(about)); return r.play({ by: YOU, verb, to: [to], venue: f.venue, at: f.at, before: [], about, say: verb === 'promise' ? say({ aim: 'promise' }) : null, give, want, until: null }); };
@@ -44,6 +46,47 @@ describe('You in their tent', () => {
   });
 });
 
+describe('What is no answer, and who is not held any more', () => {
+  const asks = (r: Reign): Fact => { r.until(r.now + 34 * DAY); return offers(r, HEAD).find((f) => f.act!.about === GUARD)!; };
+  it('takes a smaller sum for what it is, a promise of its own', () => {
+    for (const give of [[{ that: 'gets', who: HEAD, what: 's:silver', n: 1 }], [{ that: 'gets', who: HEAD, what: ACRE }], []] as Goal[][]) {
+      const r = taken(GUARD, THEIRS);
+      expect(asks(r).act!.want[0]).toMatchObject({ what: 's:silver', n: 40 });
+      const before = silver(r, HOME);
+      send(r, 'promise', HEAD, GUARD, give, []);
+      r.until(r.now + 3 * DAY);
+      expect([r.s.slices.war.taken[GUARD] !== undefined, silver(r, HOME)]).toEqual([true, before]);
+    }
+  });
+  it('takes a nod to what he asked for', () => {
+    const r = taken(GUARD, THEIRS), asked = asks(r).id;
+    send(r, 'promise', HEAD, asked, [], []);
+    r.until(r.now + 3 * DAY);
+    expect(r.s.slices.war.taken).toEqual({});
+  });
+  it('lets somebody go who sits in a place of their own, and the dead need no ransom', () => {
+    const r = taken(GUARD, THEIRS);
+    r.s.slices.time.bodies[GUARD]!.at = ACRE;
+    r.until(r.now + 2 * DAY);
+    expect(r.s.slices.war.taken).toEqual({});
+  });
+  it('lets a ruler go home who is free again', () => {
+    const r = taken(HEAD, OURS);
+    r.s.slices.war.taken[HEAD]!.since = r.now - 359 * DAY;
+    r.until(r.now + 8 * DAY);
+    expect([r.s.slices.war.taken, r.s.slices.time.bodies[HEAD]!.at]).toEqual([{}, STAIRS]);
+  });
+  it('says nothing of men who were taken far away before word of it has come', () => {
+    const r = new Reign();
+    r.until(2 * DAY);
+    r.s.slices.war.captives.push({ from: HOME, men: 6, at: STAIRS, heldBy: THEIRS, since: r.now });
+    const named = (): boolean => r.view.can.some((f) => f.verb === 'offer' && f.about.includes(HOME));
+    expect(named()).toBe(false);
+    r.until(r.now + 11 * DAY);
+    expect(named()).toBe(true);
+  });
+});
+
 describe('Somebody of theirs in yours', () => {
   it('can be let go for nothing, and that is remembered', () => {
     const r = taken(THEM, OURS, true);
@@ -55,7 +98,8 @@ describe('Somebody of theirs in yours', () => {
   });
   it('can be exchanged for somebody of yours', () => {
     const r = taken(THEM, OURS, true);
-    r.s.slices.war.taken[GUARD] = { by: THEIRS, since: r.now };
+    sits(r, GUARD, THEIRS);
+    r.until(r.now + 11 * DAY);
     send(r, 'offer', HEAD, GUARD, [{ that: 'returns', who: THEM, what: STAIRS }], [{ that: 'returns', who: GUARD, what: HOME }]);
     r.until(r.now + 6 * DAY);
     expect(r.s.slices.war.taken).toEqual({});

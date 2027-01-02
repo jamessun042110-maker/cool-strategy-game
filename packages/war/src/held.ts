@@ -1,8 +1,8 @@
 /** People and men somebody holds: what is asked for them, how they come home, and what is given up without a fight. War.md, sections 11 and 13. */
-import type { Act, Captives, Fact, FactId, FactOf, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref } from '@holds/contracts';
+import type { Act, Captives, Fact, FactId, FactKind, FactOf, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref } from '@holds/contracts';
 import { flee } from './day/end.ts';
 import {
-  act, also, bandsOf, base, byId, type C, charge, DAY, form, here, isFree, lately, leaderOf, type Made, menIn, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, under,
+  act, also, bandsOf, base, BREATH, byId, type C, charge, DAY, form, here, isFree, lately, leaderOf, type Made, homeOf, menIn, nothing, type Out, placeAt, placeOf, powerOf, reach, say, seatOf, standsAt, under,
 } from './world.ts';
 
 const MONTH = 30 * DAY, SEASON = 90 * DAY, TOO_LONG = 180, LETS_GO = 360;
@@ -11,14 +11,19 @@ const A_MAN = 3, A_CAPTAIN = 40, A_RULER = 120, MOST = 3000;
 const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];
 
 /** Somebody who is held, or some men of one place: who holds them, who speaks for them, and what "they are home again" means. */
-interface Held { about: Ref; by: PowerId; since: Minute; speaks: PersonId | null; back: Goal; price: Int }
+interface Held { about: Ref; by: PowerId; since: Minute; at: PlaceId | null; speaks: PersonId | null; back: Goal; price: Int }
 const headOf = (w: PowerId | null, c: C): PersonId | null => (w && c.s.slices.rivals.powers[w]?.head) || null;
-const homeOf = (who: PersonId, c: C): PlaceId => powerOf(who, c.s)?.seat ?? c.s.slices.court.people[who]?.home ?? 'l:nowhere';
+/** Who can speak for somebody of one place: whoever rules it, else its holder. Nobody speaks who holds them himself. */
+function speaker(at: PlaceId, of: PowerId | null, by: PowerId, c: C): PersonId | null {
+  const head = headOf(of, c), holder = placeAt(at, c.s)?.holder ?? null, captor = headOf(by, c);
+  return head ?? (holder !== captor ? holder : null);
+}
 function held(c: C): Held[] {
-  const people = (Object.keys(c.mine.taken) as PersonId[]).sort().map((who): Held => ({
-    about: who, ...c.mine.taken[who]!, speaks: headOf(under(who, c.s), c), back: { that: 'returns', who, what: homeOf(who, c) }, price: powerOf(who, c.s) ? A_RULER : A_CAPTAIN,
-  }));
-  const men = c.mine.captives.map((x): Held => ({ about: x.from, by: x.heldBy, since: x.since, speaks: headOf(placeAt(x.from, c.s)?.answersTo ?? null, c) ?? placeAt(x.from, c.s)?.holder ?? null, back: { that: 'returns', who: x.from, what: 's:hands', n: x.men }, price: A_MAN * x.men }));
+  const people = (Object.keys(c.mine.taken) as PersonId[]).sort().map((who): Held => {
+    const x = c.mine.taken[who]!, at = homeOf(who, c.s);
+    return { about: who, ...x, at: placeOf(who, c.s), speaks: speaker(at, under(who, c.s), x.by, c) ?? who, back: { that: 'returns', who, what: at }, price: powerOf(who, c.s) ? A_RULER : A_CAPTAIN };
+  });
+  const men = c.mine.captives.map((x): Held => ({ about: x.from, by: x.heldBy, since: x.since, at: x.at, speaks: speaker(x.from, placeAt(x.from, c.s)?.answersTo ?? null, x.heldBy, c), back: { that: 'returns', who: x.from, what: 's:hands', n: x.men }, price: A_MAN * x.men }));
   return [...people, ...men];
 }
 const silver = (to: PersonId, n: Int): Goal => ({ that: 'gets', who: to, what: 's:silver', n });
@@ -31,11 +36,17 @@ export function month(c: C): Out {
   for (const x of c.mine.captives) if (placeAt(x.at, c.s)?.answersTo !== x.heldBy && !bandsOf(c, (b) => b.of === x.heldBy && standsAt(b) === x.at).length) x.at = seatOf(x.heldBy, c.s) ?? x.at;
   for (const x of held(c)) {
     const age = Math.floor((now - x.since) / DAY), captor = headOf(x.by, c), isMan = x.about.startsWith('l:');
-    if (!captor || (!isMan && age >= LETS_GO)) { outs.push(goes(x, null, [], c)); continue; }
+    // Nobody is left to hold them, or whoever does is now the one they answer to.
+    if (!captor || x.speaks === captor || (!isMan && (age >= LETS_GO || unguarded(x.about as PersonId, x.by, c)))) { outs.push(goes(x, null, [], c)); continue; }
     if (isMan && age === TOO_LONG) outs.push(tooLong(x, captor, c));
-    if (age > 0 && age % 30 === 0) outs.push({ ...nothing(c), acts: asks(x, captor, age / 30, c) });
+    if (age > 0 && age % 30 === 0) outs.push({ ...nothing(c), acts: asks(x, captor, Math.floor(age / 30), c) });
   }
   return also(...outs);
+}
+/** They are in a place of their own, and the last of those who held them has gone. */
+function unguarded(who: PersonId, by: PowerId, c: C): boolean {
+  const at = placeOf(who, c.s);
+  return at !== null && placeAt(at, c.s)?.answersTo === under(who, c.s) && bandsOf(c, (b) => b.of === by && standsAt(b) === at).length === 0;
 }
 function asks(x: Held, captor: PersonId, months: Int, c: C): Act[] {
   const me = leaderOf(c.s), who = x.speaks;
@@ -69,10 +80,10 @@ function goes(x: Pick<Held, 'about' | 'by' | 'back'>, by: PersonId | null, cause
     out.facts.push({ ...here(c.s, x.about as PlaceId, by, cause, { who: holder ? [holder] : [], charges }), kind: 'after.men-home', data: null });
     return out;
   }
-  const who = x.about as PersonId, at = placeOf(who, c.s), home = homeOf(who, c);
+  const who = x.about as PersonId, at = placeOf(who, c.s), home = homeOf(who, c.s);
   delete c.mine.taken[who];
   out.facts.push({ ...here(c.s, at, by, cause, { who: [who], charges }), kind: 'after.free', data: null });
-  if (who !== leaderOf(c.s) && at !== null && at !== base(home)) out.acts.push(act({ by: who, verb: 'go', venue: 'road', at: home, about: home, say: say({ aim: 'come-back', about: home, at: home }) }));
+  if (who !== leaderOf(c.s) && at !== null && at !== base(home)) out.acts.push(act({ by: who, verb: 'go', venue: 'road', at: home, about: home, say: say({ aim: 'come-back', about: home }) }));
   return out;
 }
 /** Somebody's own people hold the place now where they were kept, or have won the day there. */
@@ -86,11 +97,11 @@ export function overWith(f: FactOf<'war.over'>, c: C): Out {
   const between = (x: Held): boolean => { const of = x.about.startsWith('l:') ? placeAt(x.about as PlaceId, c.s)?.answersTo : under(x.about as PersonId, c.s); return of !== null && of !== undefined && sides.includes(of) && sides.includes(x.by) && (of === own || x.by === own); };
   return also(nothing(c), ...held(c).filter((x) => between(x) && (x.about.startsWith('l:') || f.data.how === 'treaty')).map((x) => goes(x, headOf(x.by, c), [f.id], c)));
 }
-/** A sack a month for each of them, and one guard for ten. Whoever has neither has to let them go. */
-export function boards(c: C): Out {
+/** A sack a month for each of them, and one guard for ten, out of what the guards have left. Whoever has neither has to let them go. */
+export function boards(paid: readonly Made[], c: C): Out {
   const outs: Out[] = [nothing(c)];
   for (const of of [...new Set(c.mine.captives.map((x) => x.heldBy))].sort()) {
-    const mine = (): Captives[] => c.mine.captives.filter((x) => x.heldBy === of), seat = placeAt(seatOf(of, c.s) ?? 'l:', c.s), most = Math.min(10 * menIn(bandsOf(c, (b) => b.of === of && b.from === null)), seat?.stock.grain ?? 0);
+    const mine = (): Captives[] => c.mine.captives.filter((x) => x.heldBy === of), seat = placeAt(seatOf(of, c.s) ?? 'l:', c.s), gone = paid.reduce((n, f) => n + (f.kind === 'stock.drawn' && f.data.from === seat?.id && f.data.stock === 'grain' ? f.data.n : 0), 0), most = Math.max(0, Math.min(10 * menIn(bandsOf(c, (b) => b.of === of && b.from === null)), (seat?.stock.grain ?? 0) - gone));
     for (let x = mine()[0]; x && menIn(mine()) > most; x = mine()[0]) outs.push(goes({ about: x.from, by: of, back: { that: 'returns', who: x.from, what: 's:hands', n: Math.min(x.men, menIn(mine()) - most) } }, null, [], c));
     const n = menIn(mine()), lead = headOf(of, c);
     if (n > 0 && seat) outs.push({ ...nothing(c), facts: [{ ...here(c.s, seat.id, lead, [], { seenBy: lead ? [lead] : [] }), kind: 'stock.drawn', data: { from: seat.id, stock: 'grain', n, to: null } }] });
@@ -109,8 +120,9 @@ export function deal(f: Fact, c: C): Out {
   if (f.kind !== 'vow.made' || !other) return nothing(c);
   for (const o of lately(c.s, a.by, f.at - SEASON, 'asked')) {
     if (o.by !== other || !o.who.includes(a.by) || !o.act || ![...o.act.give, ...o.act.want].some((g) => g.that === 'returns')) continue;
-    // A nod to what was asked, or the same thing in their own words.
-    if (a.about === o.id || a.about === o.act.about || o.act.want.some((g) => a.give.some((x) => x.that === g.that && x.what === g.what))) return strikes(other, a.by, o.act.give, o.act.want, [f.id], c);
+    // A nod to what was asked, or all of it in their own words. Less than that is their own promise, and brings nobody home.
+    const all = o.act.want.every((g) => a.give.some((x) => x.that === g.that && x.what === g.what && (x.n ?? 1) >= (g.n ?? 1)));
+    if (a.give.length === 0 ? a.about === o.id : o.act.want.length > 0 && all) return strikes(other, a.by, o.act.give, o.act.want, [f.id], c);
   }
   return nothing(c);
 }
@@ -156,26 +168,23 @@ export function can(who: PersonId, c: C): Form[] {
   const all = held(c), powers = Object.values(c.s.slices.rivals.powers).sort(byId), heads = powers.flatMap((w) => (w.head && w.head !== who ? [w.head] : []));
   const places = Object.values(c.s.slices.land.places).filter((p) => p.answersTo === own.id && p.id !== own.seat).map((p) => p.id).sort();
   list.push(...reach(who, heads, at, c, (to) => ({ verb: 'yield', to, about: [...places, own.id] })));
+  // Somebody who has won the day has set terms, and gives his word on them or not.
+  for (const f of lately(c.s, who, c.s.slices.time.now - 4 * BREATH, 'after.terms' as FactKind)) if (f.by && f.by !== who && powerOf(f.by, c.s)) list.push(form({ verb: 'promise', at, venue: 'hall', to: [f.by], about: [powerOf(f.by, c.s)!.id], aims: ['promise'], goals: { give: [{ that: 'stays', who, what: own.id }] } }));
   for (const x of all) {
     const captor = headOf(x.by, c);
-    if (!captor || !x.speaks || captor === x.speaks) continue;
+    if (!captor || !x.speaks || captor === x.speaks || (who === leaderOf(c.s) && !told(x, who, c))) continue;
     if (who === captor) list.push(...reach(who, [x.speaks], at, c, (to) => ({ verb: 'offer', to, about: [x.about], goals: { give: [x.back], want: [silver(who, MOST), ...wantsOf(x, who, c)] } })));
     if (who !== x.speaks) continue;
     const price = [silver(captor, Math.max(1, chest(own.id, c))), ...places.map((p): Goal => ({ that: 'gets', who: captor, what: p }))], swap = all.filter((y) => y.by === own.id && y.speaks === captor).map((y) => y.back);
-    for (const verb of ['offer', 'promise'] as const) list.push(...reach(who, [captor], at, c, (to) => ({ verb, to, about: [x.about], ...(verb === 'promise' ? { aims: ['promise' as const] } : {}), goals: { give: [...price, ...swap], ...(verb === 'offer' ? { want: [x.back] } : {}) } })));
+    const terms = [...lately(c.s, captor, c.s.slices.time.now - SEASON, 'asked')].find((f) => f.by === captor && f.who.includes(who) && f.act?.about === x.about)?.id;
+    for (const verb of ['offer', 'promise'] as const) list.push(...reach(who, [captor], at, c, (to) => ({ verb, to, about: [x.about, ...(verb === 'promise' && terms ? [terms] : [])], ...(verb === 'promise' ? { aims: ['promise' as const] } : {}), goals: { give: [...price, ...swap], ...(verb === 'offer' ? { want: [x.back] } : {}) } })));
   }
   return list;
 }
+/** Nobody bargains for somebody before they have seen them or word of it has come. After ten days it has. */
+function told(x: Held, who: PersonId, c: C): boolean {
+  if (x.at === placeOf(who, c.s) || c.s.slices.time.now - x.since > 10 * DAY) return true;
+  return (c.s.slices.court.heard[who] ?? []).some((h) => { const f = c.s.facts[h.fact]; return f !== undefined && (f.act?.about === x.about || (f.at === x.since && (f.kind === 'person.taken' ? f.who.includes(x.about as PersonId) : f.kind === 'field.won' || f.kind === 'field.lost'))); });
+}
 /** What the captor could ask of somebody who rules: any place but the seat. */
 const wantsOf = (x: Held, who: PersonId, c: C): Goal[] => { const of = x.speaks === x.about ? powerOf(x.speaks as PersonId, c.s) : null; return of ? Object.values(c.s.slices.land.places).filter((p) => p.answersTo === of.id && p.id !== of.seat).sort(byId).map((p) => ({ that: 'gets', who, what: p.id })) : []; };
-/** To their face if they are there, and else by a rider. */
-function reach(who: PersonId, to: readonly PersonId[], at: PlaceId, c: C, make: (to: PersonId[]) => Pick<Form, 'verb'> & Partial<Form>): Form[] {
-  const talk = who === leaderOf(c.s) ? c.s.slices.affairs.meeting : null, { now } = c.s.slices.time;
-  const near = to.filter((p) => (talk ? talk.who.includes(p) : placeOf(p, c.s) === at && (who !== leaderOf(c.s) || !isFree(who, c.s)))), far = to.filter((p) => placeOf(p, c.s) !== at);
-  const arrives: NonNullable<Form['arrives']> = {};
-  for (const p of far) { const way = c.ask.land.travel(at, placeOf(p, c.s) ?? homeOf(p, c), 'rider', now, c.s); if (way) arrives[p] = { value: now + way.minutes, saidBy: null, asOf: now, how: 'guessed' }; }
-  const forms: Form[] = [];
-  if (near.length > 0) forms.push(form({ venue: talk?.venue ?? 'table', at: talk?.at ?? at, ...make(near) }));
-  if (far.length > 0 && !talk) forms.push(form({ venue: 'letter', at, ...make(far), arrives }));
-  return forms;
-}

@@ -62,9 +62,9 @@ export const withYou = (who: PersonId): BandId => `b:with-${who.slice(2)}`;
 /** Everybody under arms who goes with somebody: the bands in the sentence, and the hands of an errand. */
 export const bandsIn = (a: Act, c: { mine: C['mine'] }): Band[] => [...new Set([...(a.say?.means.bands ?? []), withYou(a.by)])].flatMap((id) => c.mine.bands[id] ?? []);
 export const menIn = (list: readonly { men: Int }[]): Int => list.reduce((n, b) => n + b.men, 0);
-/** One hand for each household, less those who are away under arms. */
-export function handsAt(place: Place, bands: C['mine']['bands']): Int {
-  let away = 0;
+/** One hand for each household, less those who are away under arms, or in somebody's hands. */
+export function handsAt(place: Place, { bands, captives }: Pick<C['mine'], 'bands' | 'captives'>): Int {
+  let away = menIn(captives.filter((x) => x.from === place.id));
   for (const id in bands) { const b = bands[id as BandId]!; if (b.from === place.id) away += b.men; }
   return Math.max(0, place.households - away);
 }
@@ -100,4 +100,20 @@ export const order = (a: Act, c: C, aim: NonNullable<Act['say']>['aim'], cause: 
 export function strayed(a: Act, c: C): boolean {
   for (const f of lately(c.s, a.by, c.s.slices.time.now - 60 * DAY, 'order.bent')) if (f.by === a.by && f.act?.at === a.at && f.act.say?.aim === a.say?.aim && f.data.aim !== a.say?.aim && f.cause.some((x) => a.cause?.includes(x))) return true;
   return false;
+}
+
+// ------------------------------------------------------------------ words to somebody
+
+/** Where somebody lives: whoever rules, at the seat. */
+export const homeOf = (who: PersonId, s: S): PlaceId => powerOf(who, s)?.seat ?? s.slices.court.people[who]?.home ?? 'l:nowhere';
+/** To their face if they are there, and else by a rider. Nobody sits down with a leader who is held: what they say is carried to whoever has them. */
+export function reach(who: PersonId, to: readonly PersonId[], at: PlaceId, c: C, make: (to: PersonId[]) => Pick<Form, 'verb'> & Partial<Form>): Form[] {
+  const talk = who === leaderOf(c.s) ? c.s.slices.affairs.meeting : null, { now } = c.s.slices.time;
+  const near = to.filter((p) => (talk ? talk.who.includes(p) : placeOf(p, c.s) === at && who !== leaderOf(c.s))), far = to.filter((p) => placeOf(p, c.s) !== at || (who === leaderOf(c.s) && !isFree(who, c.s)));
+  const arrives: NonNullable<Form['arrives']> = {};
+  for (const p of far) { const way = c.ask.land.travel(at, placeOf(p, c.s) ?? homeOf(p, c.s), 'rider', now, c.s); if (way) arrives[p] = { value: now + way.minutes, saidBy: null, asOf: now, how: 'guessed' }; }
+  const forms: Form[] = [];
+  if (near.length > 0) forms.push(form({ venue: talk?.venue ?? 'table', at: talk?.at ?? at, ...make(near) }));
+  if (far.length > 0 && !talk) forms.push(form({ venue: 'letter', at, ...make(far), arrives }));
+  return forms;
 }

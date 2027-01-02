@@ -78,6 +78,79 @@ describe('The cut', () => {
   });
 });
 
+describe('Nobody is left standing somewhere', () => {
+  const levy = (r: Reign, by: PersonId, at: PlaceId, homeBy: number): void => {
+    r.s.slices.war.bands['b:levy-thin-acre'] = { id: 'b:levy-thin-acre', of: 'w:you', captain: by, from: 'l:thin-acre', men: 70, mounted: false, at, homeBy, food: 700, unpaid: 0 };
+  };
+  it('if their captain is called back on the road, they turn round with him', () => {
+    for (const aim of ['come-back', 'hold'] as const) {
+      const r = new Reign(world({ instead: { mind: minded({ [ACRE]: 'usual' }) } }));
+      r.until(2 * DAY);
+      r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
+      for (let i = 0; i < 60 && typeof band(r, 'b:levy-thin-acre')?.at !== 'object'; i++) r.do('wait', { until: r.now + 60 });
+      r.do('order', { to: [ACRE], about: 'l:thin-acre', say: say({ aim, about: 'l:thin-acre' }) }, (f) => f.venue === 'letter' && f.aims.includes(aim));
+      r.until(9 * DAY);
+      expect(r.s.slices.time.bodies[ACRE]!.at).toBe('l:thin-acre');
+      expect(band(r, 'b:levy-thin-acre')?.at ?? 'at home').toBe(aim === 'hold' ? 'l:thin-acre' : 'at home');
+      r.until(45 * DAY);
+      expect(band(r, 'b:levy-thin-acre')).toBeUndefined();
+    }
+  });
+  it('if they are on a road and nobody leads them, they come out of it', () => {
+    const r = new Reign();
+    r.until(2 * DAY);
+    Object.assign(band(r, 'b:guard-you')!, { at: { road: [HOME, MARSH], left: r.now, due: r.now + 600 } });
+    r.until(4 * DAY);
+    expect(band(r, 'b:guard-you')!.at).toBe(MARSH);
+  });
+  it('if their captain is elsewhere when their days are over, somebody else of theirs leads them, or they find the way', () => {
+    for (const there of [true, false]) {
+      const r = new Reign();
+      r.until(2 * DAY);
+      levy(r, ACRE, MARSH, 4 * DAY);
+      if (there) r.s.slices.time.bodies[GUARD]!.at = MARSH;
+      r.until(5 * DAY);
+      if (there) expect(r.made('set-out').filter((f) => f.by === GUARD).map((f) => f.act!.say!.means.bands)).toContainEqual(['b:levy-thin-acre']);
+      r.until(12 * DAY);
+      expect(band(r, 'b:levy-thin-acre')).toBeUndefined();
+    }
+  });
+  it('if only some of a captain\'s men may go, he stays with the others', () => {
+    const r = new Reign();
+    r.until(2 * DAY);
+    levy(r, GUARD, MARSH, 4 * DAY);
+    band(r, 'b:guard-you')!.at = MARSH;
+    r.s.slices.time.bodies[GUARD]!.at = MARSH;
+    r.until(8 * DAY);
+    expect([band(r, 'b:levy-thin-acre'), band(r, 'b:guard-you')!.at, r.s.slices.time.bodies[GUARD]!.at]).toEqual([undefined, MARSH, MARSH]);
+  });
+  it('a ruler goes home with his men like everybody else', () => {
+    const r = new Reign(), HEAD: PersonId = 'p:head-grey-stairs';
+    r.until(2 * DAY);
+    r.s.slices.war.bands['b:levy-grey-stairs'] = { id: 'b:levy-grey-stairs', of: 'w:grey-stairs', captain: HEAD, from: 'l:grey-stairs', men: 90, mounted: false, at: MARSH, homeBy: 4 * DAY, food: 900, unpaid: 0 };
+    r.s.slices.time.bodies[HEAD]!.at = MARSH;
+    r.until(12 * DAY);
+    expect([band(r, 'b:levy-grey-stairs'), r.s.slices.time.bodies[HEAD]!.at]).toEqual([undefined, 'l:grey-stairs']);
+  });
+});
+
+describe('The guard', () => {
+  it('follows whoever has the watch, and can be raised again', () => {
+    const r = new Reign(), post = Object.values(r.s.slices.court.posts).find((p) => p.job === 'watch_captain')!, next: PersonId = 'p:steward';
+    r.until(2 * DAY);
+    Object.assign(post, { who: next });
+    r.until(4 * DAY);
+    expect(band(r, 'b:guard-you')!.captain).toBe(next);
+    delete r.s.slices.war.bands['b:guard-you'];
+    const f = r.form('order', (x) => x.about.includes('b:guard-you') && x.aims.includes('spend'));
+    r.play({ by: YOU, verb: 'order', to: [next], venue: f.venue, at: f.at, before: [], about: 'b:guard-you', say: say({ aim: 'spend', about: 'b:guard-you' }), give: [], want: [{ that: 'holds', who: 'b:guard-you', what: 's:hands', n: 80 }], until: null });
+    expect(band(r, 'b:guard-you')).toMatchObject({ captain: next, men: 30, at: HOME });
+    r.s.slices.land.places[HOME]!.stock.silver += 900;
+    r.until(64 * DAY);
+    expect(band(r, 'b:guard-you')!.men).toBe(80);
+  });
+});
+
 describe('Hands without a call', () => {
   it('are forty at most, go under whoever carries the errand, and find their own way home', () => {
     const r = new Reign(world({ instead: { war: errands({ by: ACRE, at: KITCHEN, aim: 'hold', stock: { hands: 90 } }) } })), hands = 'b:with-holder-thin-acre';

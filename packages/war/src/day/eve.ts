@@ -30,7 +30,8 @@ export function plans(field: Field, side: Side, a: Act): void {
     if (inLine(p) && !p.memo.stood) { p.memo.stood = true; p.nerve = Math.min(5, p.nerve + 1); }
   }
   if (a.verb !== 'shout' || !to) return;
-  const from = PARTS.find((p) => a.to.includes(parts[p].captain ?? 'p:'));
+  // Whoever leads two parts is told about one of them, and stays where he is.
+  const from = a.to.includes(parts[to].captain ?? 'p:') ? to : PARTS.find((p) => a.to.includes(parts[p].captain ?? 'p:'));
   if (from && from !== to && !(isSmall(field) && isFront(to) && to !== 'middle')) {
     const [x, y] = [parts[from], parts[to]], ground = [x.ground, y.ground], stood = [x.memo.stood, y.memo.stood];
     parts[from] = y;
@@ -107,14 +108,15 @@ export function walks(f: FactOf<'order.done'>, c: C): Out {
   if (out.facts.length === 0) tells('sign.ground.flat');
   return out;
 }
-/** Somebody opposite was asked to be elsewhere in the morning. If he says yes, he goes in the night, and his men with him. If not, his leader hears of it. */
+/** Somebody opposite was asked to be elsewhere in the morning. If he says yes and the silver is there, he goes in the night, and his men with him. If not, his leader hears of it. */
 export function tempted(f: FactOf<'answered'>, c: C): Out {
   const out = nothing(c), field = c.mine.field, b = betweenOf(field), a = f.act, who = f.by;
   if (!field || !b || b.phase !== 'eve' || !a || !who || a.verb !== 'offer' || a.say?.aim !== 'leave' || !b.leads.includes(a.by) || b.asked.includes(who)) return out;
   const side = sideOf(field, b.leads, who), lead = side === null ? null : b.leads[side];
   if (side === null || side === sideOf(field, b.leads, a.by) || lead === who) return out;
   b.asked.push(who);
-  if (!YES.includes(f.data.does)) return f.data.does === 'refuses' && lead && isFree(lead, c.s) && placeOf(lead, c.s) === placeOf(who, c.s) ? { ...out, acts: [act({ by: who, verb: 'tell', to: [lead], at: field.at, venue: 'table', about: f.id, cause: [f.id] })] } : out;
+  const seat = placeAt(powerOf(a.by, c.s)?.seat ?? 'l:', c.s), n = a.give.reduce((sum, g) => sum + (g.that === 'gets' && g.what === 's:silver' ? g.n ?? 0 : 0), 0), pays = n === 0 || (seat !== null && seat.stock.silver >= n);
+  if (!YES.includes(f.data.does) || !pays) return (f.data.does === 'refuses' || !pays) && lead && isFree(lead, c.s) && placeOf(lead, c.s) === placeOf(who, c.s) ? { ...out, acts: [act({ by: who, verb: 'tell', to: [lead], at: field.at, venue: 'table', about: f.id, cause: [f.id] })] } : out;
   const bands = b.bands[side].flatMap((id) => c.mine.bands[id] ?? []).filter((x) => x.captain === who);
-  return { ...out, acts: home(bands, c, [f.id], field.at) };
+  return { ...out, facts: n > 0 && seat ? [{ ...here(c.s, seat.id, a.by, [f.id], { who: [who], seenBy: [a.by, who] }), kind: 'stock.drawn', data: { from: seat.id, stock: 'silver', n, to: null } }] : [], acts: home(bands, c, [f.id], field.at) };
 }

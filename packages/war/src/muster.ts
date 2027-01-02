@@ -32,7 +32,7 @@ export function gathers(at: PlaceId, c: C): Out {
   return out;
 }
 /** By eye, to the nearest fifty. Anybody can count fewer than a hundred while they come in. */
-const byEye = (men: Int): { value: Int; how: 'counted' | 'guessed' } => (men < 100 ? { value: men, how: 'counted' } : { value: Math.floor((men + 25) / 50) * 50, how: 'guessed' });
+export const byEye = (men: Int): { value: Int; how: 'counted' | 'guessed' } => (men < 100 ? { value: men, how: 'counted' } : { value: Math.floor((men + 25) / 50) * 50, how: 'guessed' });
 /** The day of the muster, for whoever called and stands there. */
 export function scene(who: PersonId, c: C): Scene | null {
   const at = placeOf(who, c.s), { now } = c.s.slices.time;

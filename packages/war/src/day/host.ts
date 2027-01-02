@@ -17,7 +17,7 @@ const troop = (b: Band, at: PlaceId, power: PowerId, c: C): Troop => ({ bands: [
 export function hostAt(side: Side, power: PowerId, g: Ground, c: C, foe?: PowerId): Host {
   const place = placeAt(g.at, c.s), friends = friendsOf(power, c).filter((w) => w !== foe), troops = bandsOf(c, (b) => friends.includes(b.of) && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, power, c));
   if (place && (place.answersTo ?? NOBODY) === power && g.how === 'assault') {
-    const hands = Math.floor(handsAt(place, c.mine.bands) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
+    const hands = Math.floor(handsAt(place, c.mine) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
     if (hands > 0) troops.push({ bands: [], hands, men: hands, captain: lead });
   }
   return { side, power, troops: troops.sort((a, b) => b.men - a.men), leader: headAt(power, g.at, c), comes: side === 0 };
