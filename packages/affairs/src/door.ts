@@ -29,7 +29,8 @@ export function alarm(f: Fact, c: C): boolean {
     case 'fire': return at !== null && at === here;
     case 'person.died': return f.who.some((x) => x !== leader && (c.s.slices.court.people[leader]?.kin.some((k) => k.who === x) || (c.s.slices.court.people[x] !== undefined && base((c.s.slices.court.people[x] as { home: PlaceId }).home) === seatOfLeader(c))));
     case 'office': return f.who.includes(leader) || (f.act !== null && f.act.about !== null && (f.act.about === headed(leader, c.s) || c.ask.court.post(leader, c.s).some((j) => j.id === f.act?.about)));
-    case 'sign': return f.data.line.startsWith('sign.siege') && at === here;
+    // Somebody stands there with bad news and is waiting to be asked to sit down.
+    case 'sign': return (f.data.line.startsWith('sign.siege') || f.data.line === 'custom.bearers-bowl.told') && at === here;
     default: return false;
   }
 }
