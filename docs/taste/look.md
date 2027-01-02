@@ -55,7 +55,9 @@ A machine draws cleanly, evenly and to the middle. Every patch gets nearly the s
 - **What you see from where you stand is sewn. What you cannot see is an outline in basting,** in the stance you last heard of. It is the same speech as on the map, where a town somebody only claims is loose.
 - **You stand there yourself,** in yellow, from behind, among the people who are with you. Large and near are yours, small and facing you theirs, and empty cloth lies between.
 - **Stance is only how they stand:** straight, leaning, crowded round the standard, some looking home, running. No bar, no number, no frame, no arrow.
-- Above the cloth sits nobody but whoever is beside you. The strip below counts breaths and not days.
+- **The field is the whole page.** No row of faces, no stores, no sheet with an empty middle. Whoever stands beside you is large at the lower left and says what you both see. What a rider brings hangs on a slip from the part he came from. What you can do lies on a small sheet at the lower right, one line each.
+- **If you ride to another part, the picture turns over:** the people you left become an outline, and those you come to are sewn. That is the moment the battle is made of. Nobody explains it.
+- The strip below counts breaths and not days: ten, then the hour after.
 - Whoever has gone is pulled out in the breath in which you see it, and the holes stay.
 
 ## The hem
