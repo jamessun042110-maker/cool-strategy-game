@@ -1,15 +1,15 @@
 /** A field in the world, from the evening on which two hosts stand at one place to the minute somebody holds it. War.md, sections 5 to 8 and 12. */
-import type { Act, Band, BandId, FactOf, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
-import { facing, inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
+import type { Act, Band, BandId, FactOf, Field, FieldPart, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
+import { facing, inLine, isFront, isSmall, LAST_BREATH, nobody, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
-  act, also, bandsOf, base, BREATH, type C, charge, DAY, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, under, why,
+  act, also, bandsOf, base, BREATH, type C, charge, DAY, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, strongest, under, why,
 } from '../world.ts';
 import { friendsOf } from '../call.ts';
 import { secretly } from '../siege.ts';
 import { hour, starts } from './after.ts';
 import { asksOf, captainsOf, type Step, step } from './breaths.ts';
 import { falls, over, raided, refusal, taken } from './end.ts';
-import { closed, digs, plans, refuses, sits, wary } from './eve.ts';
+import { BANK, closed, digs, plans, refuses, sits, wary } from './eve.ts';
 import { fieldOf, hostAt, word } from './host.ts';
 import { betweenOf, type Between, type Fought, type Ground, type Host } from './kept.ts';
 
@@ -34,9 +34,13 @@ const sideFor = (field: Fought, c: C): Side => sideOf(field, betweenOf(field)!.l
 export function meets(m: Meets, c: C): Out {
   const { now } = c.s.slices.time, raid = m.how === 'raid', dawn = dawnAfter(now);
   m = { ...m, how: howIs(m, c) };
-  if (c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && WAITS.includes(q.what.due.what) && sameField(meetsOf(q.what.due.data), m))) return nothing(c);
+  const others = waiting(m.at, c);
+  if (others.some((x) => sameField(x, m))) return nothing(c);
+  if (raid) return { ...nothing(c), dues: [due('field.far', now + 4 * BREATH, m as unknown as Json)] };
+  // Nobody stands in two fields on one morning. Whoever has one before them already meets the other a day later, if they are still there.
+  const later = DAY * others.filter((x) => x.how !== 'raid' && x.sides.some((w) => m.sides.some((v) => friendsOf(w, c).includes(v)))).length;
   // Whoever walks beside the leader arrives in the same minute, and after them.
-  return { ...nothing(c), dues: raid ? [due('field.far', now + 4 * BREATH, m as unknown as Json)] : [due('field.eve', now, m as unknown as Json), due('field.dawn', dawn, m as unknown as Json)] };
+  return { ...nothing(c), dues: [due('field.eve', later === 0 ? now : dawn + later - DAY / 2, m as unknown as Json), due('field.dawn', dawn + later, m as unknown as Json)] };
 }
 /** Two hosts lie at one place, and there is time until the morning. */
 export function evening(m: Meets, c: C): Out {
@@ -47,10 +51,12 @@ export function evening(m: Meets, c: C): Out {
   return nothing(c);
 }
 const WAITS: readonly string[] = ['field.dawn', 'field.far'];
+/** The fields that wait for their morning at one place, or are fought there where the leader does not see it. */
+const waiting = (at: PlaceId, c: C): Meets[] => c.s.slices.time.queue.flatMap((q) => ('due' in q.what && q.what.due.to === 'war' && WAITS.includes(q.what.due.what) && meetsOf(q.what.due.data).at === at ? [meetsOf(q.what.due.data)] : []));
 /** Nobody walks away from a line in the morning, and nobody lays a table before it. */
 export const inBattle = (at: PlaceId, c: C): boolean =>
-  c.mine.field?.at === at || c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && WAITS.includes(q.what.due.what) && meetsOf(q.what.due.data).at === at);
-const sameField = (a: Meets, b: Meets): boolean => a.at === b.at && a.sides.includes(b.sides[0]) && a.sides.includes(b.sides[1]);
+  c.mine.field?.at === at || waiting(at, c).length > 0;
+const sameField = (a: Pick<Meets, 'at' | 'sides'>, b: Pick<Meets, 'at' | 'sides'>): boolean => a.at === b.at && a.sides.includes(b.sides[0]) && a.sides.includes(b.sides[1]);
 
 /** A whole host that sets out before the morning has refused the day, and whoever lies opposite has seen it. Nobody who rides away has an evening there. */
 export function turnsBack(f: FactOf<'set-out'>, c: C): Out {
@@ -66,49 +72,60 @@ export function turnsBack(f: FactOf<'set-out'>, c: C): Out {
 }
 /** The morning. Those who came in the night stand with the reserve, and whoever is not played by anybody is placed anew. */
 export function dawn(m: Meets, c: C): Out {
-  m = { ...m, how: howIs(m, c) };
+  const now = today(m, c);
+  if ('facts' in now) return now;
+  m = now;
   const opened = m.how === 'assault' && m.act?.say?.aim === 'take' ? secretly(m.at, m.sides[0], c) : null;
   if (opened) { if (c.mine.field?.at === m.at) c.mine.field = null; return opened; }
-  const { now } = c.s.slices.time, hosts = hostsOf(m, c), fresh = fieldOf(m, hosts, c), old = c.mine.field as Fought | null, mine = old && betweenOf(old)?.phase === 'eve' && old.at === m.at ? old : null;
+  const hosts = hostsOf(m, c), fresh = fieldOf(m, hosts, c), old = c.mine.field as Fought | null, mine = old && betweenOf(old)?.phase === 'eve' && sameField(old, m) ? old : null;
   if (!fresh) { if (mine) c.mine.field = null; return gone(m, hosts, c); }
   if (!attended(m, c) || !standardOf(fresh, leaderOf(c.s)) || (old && !mine)) {
     if (mine) c.mine.field = null;
-    return { ...nothing(c), dues: [due('field.far', now + BREATH * through(fresh, c).breath, m as unknown as Json)] };
+    return { ...nothing(c), dues: [due('field.far', c.s.slices.time.now + BREATH * through(fresh, c).breath, m as unknown as Json)] };
   }
   const me = leaderOf(c.s), side = sideFor(fresh, c), field = mine ? stays(mine, fresh, side, c) : fresh, b = betweenOf(field)!;
   b.phase = 'day';
   wary(field, b, c);
   b.slept = mine ? betweenOf(mine)!.sat ?? standardOf(field, me)?.part ?? null : null;
   c.mine.field = field;
-  return { ...nothing(c), dues: [due('field.breath', now + BREATH, m.at)] };
+  return { ...nothing(c), dues: [due('field.breath', c.s.slices.time.now + BREATH, m.at)] };
 }
-/** Your own plan as you left it in the evening, with whoever has come or gone since. */
+/** The place may have changed hands since they came. Then whoever holds it now stands in the gate, and if it is one of their own, there is nothing left to do. */
+function today(m: Meets, c: C): Meets | Out {
+  const holds = placeAt(m.at, c.s)?.answersTo ?? NOBODY;
+  if (!m.act || m.how === 'field' || holds === m.sides[1]) return { ...m, how: howIs(m, c) };
+  if (friendsOf(m.sides[0], c).includes(holds)) return { ...nothing(c), facts: [order(m.act, c, m.act.say?.aim ?? 'hold', m.cause)] };
+  const next: Meets = { ...m, sides: [m.sides[0], holds] };
+  return { ...next, how: howIs(next, c) };
+}
+/** Your own plan as you left it in the evening, with whoever has come or gone since. If the ground has become narrower or wider, as much of it as still fits. */
 function stays(old: Fought, fresh: Fought, side: Side, c: C): Fought {
-  const mine = old.parts[side], now = fresh.parts[side], here = PARTS.flatMap((p) => now[p].captain ?? []);
-  if (isSmall(old) !== isSmall(fresh)) {
-    // What was said still holds, even if the ground has become too narrow for the plan, or too wide.
-    for (const p of PARTS) for (const q of PARTS) if (mine[q].captain !== null && mine[q].captain === now[p].captain) now[p].told = mine[q].told;
-    return fresh;
-  }
-  const known = betweenOf(old)!.bands[side], there = betweenOf(fresh)!.bands[side], came = there.filter((id) => !known.includes(id)), count = (ids: BandId[]): Int => ids.reduce((n, id) => n + (c.mine.bands[id]?.men ?? 0), 0);
-  const ours = (f: Fought) => f.standards.filter((x) => sideOf(f, betweenOf(f)!.leads, x.who) === side), guests = ours(fresh).filter((x) => !old.standards.some((y) => y.who === x.who)).map((x) => ({ who: x.who, part: 'reserve' as Part }));
-  for (const part of PARTS) {
-    const p = mine[part], left = p.bands.filter((id) => !there.includes(id)), late = part === 'reserve' ? came : [];
-    p.bands = [...p.bands.filter((id) => !left.includes(id)), ...late];
-    p.men = Math.max(0, p.men - count(left)) + count(late);
-    if (p.captain && !here.includes(p.captain)) p.captain = null;
-    // Whoever rules somewhere and has come in the night has the word for those he stands with.
-    const guest = part === 'reserve' ? guests[0]?.who : undefined;
-    if (guest) p.captain = guest;
-    p.captain ??= late.map((id) => c.mine.bands[id]!.captain).find((x) => here.includes(x)) ?? null;
-    p.state = p.men > 0 ? 'line' : 'spent';
-    if (p.nerve === 0 && p.men > 0) p.nerve = Math.min(...late.map((id) => PARTS.find((q) => now[q].bands.includes(id))).map((q) => (q ? now[q].nerve : 3)));
-    p.told ??= sentence('hold');
+  const was = betweenOf(old)!, is = betweenOf(fresh)!, mine = old.parts[side], now = fresh.parts[side], there = is.bands[side], came = there.filter((id) => !was.bands[side].includes(id));
+  const small = isSmall(fresh), same = isSmall(old) === small, count = (ids: readonly BandId[]): Int => ids.reduce((n, id) => n + (c.mine.bands[id]?.men ?? 0), 0), still = (p: Part): BandId[] => mine[p].bands.filter((id) => there.includes(id));
+  // Which parts of the evening each part of the morning is made of.
+  const from: Record<Part, Part[]> = { left: small && !same ? [] : ['left'], middle: small && !same ? ['middle', 'left', 'right'] : ['middle'], right: small && !same ? [] : ['right'], reserve: ['reserve'] };
+  const plan = Object.fromEntries(PARTS.map((p) => [p, from[p].flatMap(still)])) as Record<Part, BandId[]>;
+  if (same || small) plan.reserve.push(...came);
+  else [...plan.middle.splice(0), ...came].sort((a, b) => count([b]) - count([a]) || (a < b ? -1 : 1)).forEach((id, i) => plan[i === 0 ? 'middle' : i % 2 === 1 ? 'left' : 'right'].push(id));
+  const ours = (f: Fought) => f.standards.filter((x) => sideOf(f, betweenOf(f)!.leads, x.who) === side), whose = (who: PersonId): Part => PARTS.find((p) => plan[p].some((id) => came.includes(id) && c.mine.bands[id]?.of === powerOf(who, c.s)?.id)) ?? 'reserve';
+  const guests = ours(fresh).filter((x) => !old.standards.some((y) => y.who === x.who)).map((x) => ({ who: x.who, part: whose(x.who) }));
+  const here = new Set([...there.flatMap((id) => { const who = oldest([id], c); return who ? [who] : []; }), ...PARTS.flatMap((p) => now[p].captain ?? [])]);
+  // The hands of a place stand where they were put.
+  const spare = (p: Part): Int => mine[p].men - count(mine[p].bands), hands = is.hands[side] > 0 ? [...PARTS].sort((a, b) => spare(b) - spare(a))[0]! : null;
+  const parts = Object.fromEntries(PARTS.map((part) => {
+    const bands = plan[part], men = count(bands) + (hands && from[part].includes(hands) ? is.hands[side] : 0), stood = from[part].find((q) => mine[q].men > 0), p = mine[stood ?? part];
+    if (men === 0) return [part, { ...nobody(), ground: now[part].ground }];
+    const captain = guests.find((x) => x.part === part)?.who ?? from[part].map((q) => mine[q].captain).find((x) => x !== null && here.has(x)) ?? oldest(bands, c);
+    const kept = from[part].filter((q) => still(q).length > 0 || q === hands).map((q) => mine[q].nerve), nerve = Math.min(...(kept.length > 0 ? kept : bands.map((id) => PARTS.find((q) => now[q].bands.includes(id))).map((q) => (q ? now[q].nerve : 3))));
     // What somebody has dug in the night, or chosen by daylight, stays theirs.
-    if (!betweenOf(old)!.walked && betweenOf(old)!.dug === null) p.ground = now[part].ground;
-  }
+    const ground = was.dug !== null && from[part].includes(was.dug) ? BANK : same && was.walked ? p.ground : now[part].ground;
+    return [part, { ...p, bands, men, captain, nerve, ground, state: 'line', told: p.told ?? mine.middle.told ?? sentence('hold'), memo: { ...p.memo } }];
+  })) as Record<Part, FieldPart>;
+  const moved = (p: Part | null): Part | null => (p && isFront(p) && small ? 'middle' : p), standards = ours(old).map((x) => ({ ...x, part: moved(x.part) }));
+  for (const x of standards) if (x.part) parts[x.part].memo.stood = true;
+  was.sat = moved(was.sat);
   const theirs = fresh.standards.filter((x) => sideOf(fresh, betweenOf(fresh)!.leads, x.who) !== side);
-  return { ...fresh, parts: side === 0 ? [mine, fresh.parts[1]] : [fresh.parts[0], mine], standards: [...ours(old), ...guests, ...theirs] };
+  return { ...fresh, parts: side === 0 ? [parts, fresh.parts[1]] : [fresh.parts[0], parts], standards: [...standards, ...guests, ...theirs] };
 }
 /** One of the two has left in the night, or nobody was there. */
 function gone(m: Meets, hosts: [Host, Host], c: C): Out {
@@ -120,7 +137,9 @@ function gone(m: Meets, hosts: [Host, Host], c: C): Out {
 
 /** The whole day at once, on a copy, for a field the leader does not see. */
 function through(field: Fought, c: C): { field: Fought; breath: Int; holds: Side | null; broke: Made[] } {
-  const b = betweenOf(field)!, ask = asksOf(c, b.how), most = b.how === 'raid' ? 4 : LAST_BREATH, broke: Made[] = [], own = new Map<PersonId, Made>();
+  const b = betweenOf(field)!;
+  without(field, b, c);
+  const ask = asksOf(c, b.how), most = b.how === 'raid' ? 4 : LAST_BREATH, broke: Made[] = [], own = new Map<PersonId, Made>();
   b.phase = 'day';
   for (;;) {
     const last = step(c, field, b, ask), { end } = last.out;
@@ -135,8 +154,21 @@ function through(field: Fought, c: C): { field: Fought; breath: Int; holds: Side
     return { field, breath: field.breath, holds: x === y ? 1 : x > y ? 0 : 1, broke };
   }
 }
+/** The player is not there, or no longer. His oldest captain has his word and his riders. */
+function without(field: Fought, b: Between, c: C): void {
+  const me = leaderOf(c.s);
+  field.standards = field.standards.filter((x) => x.who !== me);
+  for (const side of SIDES) {
+    if (b.leads[side] === me) b.leads[side] = captainsOf(field, side).find((x) => x !== me && isFree(x, c.s)) ?? null;
+    for (const part of PARTS) { const p = field.parts[side][part]; if (p.captain === me) p.captain = oldest(p.bands, c, me); }
+  }
+}
+/** The captain of the largest of these bands who is there and free. */
+const oldest = (bands: readonly BandId[], c: C, not: PersonId | null = null): PersonId | null => bands.flatMap((id) => c.mine.bands[id] ?? []).sort(strongest).find((b) => b.captain !== not && isFree(b.captain, c.s) && placeOf(b.captain, c.s) === standsAt(b))?.captain ?? null;
 const lastBlows = ({ out, facts }: Step): Made[] => out.went.flatMap((x) => (x.how === 'broken' ? facts.filter((f) => f.kind === 'nerve.lost' && f.data.side === x.side && f.data.part === x.part).slice(-1) : []));
-export function far(m: Meets, c: C): Out {
+export function far(was: Meets, c: C): Out {
+  const m = today(was, c);
+  if ('facts' in m) return m;
   const hosts = hostsOf(m, c), field = fieldOf(m, hosts, c);
   if (!field) return gone(m, hosts, c);
   wary(field, betweenOf(field)!, c);
@@ -151,6 +183,9 @@ export function next(c: C): Out {
   const on = (facts: Made[]): Out => ({ ...nothing(c), facts, dues: [due('field.breath', c.s.slices.time.now + BREATH, b.at)] });
   const done = (holds: Side | null, facts: Made[]): Out => { c.mine.field = null; return over(field, b, holds, facts, c); };
   if (b.phase === 'after') { const facts = hour(field, c); return b.after!.over ? done(b.after!.holds, facts) : on(facts); }
+  // Whoever rides off the field has left his standard's place, and everybody there has seen it go.
+  const left = isFree(me, c.s) && placeOf(me, c.s) !== b.at;
+  if (left) { b.caught = null; const from = standardOf(field, me)?.part; b.acts = !from || from === 'reserve' ? [] : [act({ by: me, verb: 'ride', at: b.at, about: 'x:reserve' })]; }
   const side = sideOf(field, b.leads, me), ends = (holds: Side | null, facts: Made[]): Out => (holds !== null && side !== null && b.leads[side] === me && b.how !== 'raid' && isFree(me, c.s) ? on([...facts, ...starts(field, b, holds, side, facts.length > 0 ? [facts.findLastIndex((f) => f.kind === 'nerve.lost' || f.kind === 'field.breath')] : b.cause, c)]) : done(holds, facts));
   if (b.caught && side !== null) {
     const { part, end } = b.caught, a = b.acts.find((x) => x.by === me), p = field.parts[side][part];
@@ -160,9 +195,10 @@ export function next(c: C): Out {
       b.held = true;
       Object.assign(p, { state: 'line', nerve: 1 });
       field.standards.find((x) => x.who === me)!.part = part;
-    } else return given(field, b, side, part, c);
+    } else return given(field, b, side, part, end, c);
   }
-  const at = standardOf(field, me)?.part ?? null, { out, facts } = step(c, field, b, asksOf(c, b.how));
+  const at = left ? null : standardOf(field, me)?.part ?? null, { out, facts } = step(c, field, b, asksOf(c, b.how));
+  if (left) without(field, b, c);
   const all: Made[] = [{ ...here(c.s, b.at, null, b.cause), kind: 'field.breath', data: { breath: field.breath } }, ...facts];
   if (side !== null && at && at !== 'reserve' && b.how !== 'raid' && !out.end && inLine(field.parts[side][at]) && out.went.some((x) => x.side === side && x.part === at)) {
     // Fresh men have come just as the others ran, and now they stand round you.
@@ -188,15 +224,14 @@ function stays3(field: Field, side: Side, part: Part, c: C): boolean {
   return [who !== null && word(me, [who], c) === 1, b.slept === part, before()].filter(Boolean).length >= 2;
 }
 /** You are in the hands of the captain opposite. The others go on without you. */
-function given(field: Fought, b: Between, side: Side, part: Part, c: C): Out {
+function given(field: Fought, b: Between, side: Side, part: Part, end: NonNullable<Between['caught']>['end'], c: C): Out {
   const me = leaderOf(c.s), facts = falls(me, opposite(field, side, part, b), field.sides[other(side)], b, c);
-  field.standards = field.standards.filter((x) => x.who !== me);
+  without(field, b, c);
   b.acts = [];
-  const { holds, broke } = field.breath >= LAST_BREATH || inLineNone(field, side) ? { holds: other(side) as Side | null, broke: [] } : through(field, c);
+  const { holds, broke } = end ? { holds: end.holds, broke: [] } : through(field, c);
   c.mine.field = null;
   return over(field, b, holds, [...facts, ...broke], c);
 }
-const inLineNone = (field: Field, side: Side): boolean => PARTS.every((p) => !inLine(field.parts[side][p]));
 
 // ------------------------------------------------------------------ what a leader says on it
 

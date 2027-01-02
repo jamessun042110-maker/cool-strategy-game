@@ -7,7 +7,8 @@ import { act, bandsOf, base, type C, DAY, form, here, isFree, leaderOf, menIn, n
 import { captainsOf } from './breaths.ts';
 import { betweenOf, type Between } from './kept.ts';
 
-const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'], BANK = 150, DIGGERS = 100;
+const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'], DIGGERS = 100;
+export const BANK = 150;
 
 /** Going back before anybody has touched anybody. It costs the way, and both hosts have seen it. */
 export function refuses(field: Field, b: Between, side: Side, a: Act, c: C): Out {

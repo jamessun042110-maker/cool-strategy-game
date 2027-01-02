@@ -102,12 +102,14 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
       return [part, p];
     })) as Record<Part, FieldPart>;
   }) as [Record<Part, FieldPart>, Record<Part, FieldPart>];
-  const leads = hosts.map((h) => h.leader ?? h.troops.find((t) => t.captain)?.captain ?? null) as Between['leads'];
+  // Where the head of the power is not there, a captain of its own men stands in for them, and a guest only if there is none.
+  const own = (h: Host): PersonId | null => h.troops.find((t) => t.captain && (t.bands.length === 0 || t.bands.some((id) => c.mine.bands[id]?.of === h.power)))?.captain ?? null;
+  const leads = hosts.map((h) => h.leader ?? own(h) ?? h.troops.find((t) => t.captain)?.captain ?? null) as Between['leads'];
   return {
     at: g.at, breath: 0, quiet: 0, sides: [hosts[0].power, hosts[1].power], parts, fronts, riders: [4, 4],
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => [...(h.leader ? [{ who: h.leader, part: 'middle' as Part }] : []), ...PARTS.flatMap((part) => { const who = parts[h.side][part].captain; return who && who !== h.leader && powerOf(who, c.s) ? [{ who, part }] : []; })]),
     between: {
-      ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
+      ...g, phase: 'eve', leads, chiefs: [...leads], ran: [], acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
       hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false, sat: null, walked: false, dug: null, asked: [], shut: null,
     },
   };

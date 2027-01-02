@@ -10,6 +10,8 @@ export interface Ground { at: PlaceId; how: 'field' | 'assault' | 'raid'; cause:
 export interface Word { part: Part; nerve: Int; gone: boolean; at: Minute }
 export interface Between extends Omit<Fight, 'field'>, Ground {
   phase: 'eve' | 'day' | 'after';
+  /** Who led each side in the morning. `leads` changes if they are taken, or ride away. */
+  chiefs: [PersonId | null, PersonId | null];
   /** The leaders' acts, which end just before their breath. */
   acts: Act[];
   /** Everybody who came, in the order of the sides, and the hands of the place itself. */
@@ -43,8 +45,8 @@ export interface Between extends Omit<Fight, 'field'>, Ground {
 export type Fought = Field & { between?: Between };
 export const betweenOf = (f: Field | null): Between | null => (f as Fought | null)?.between ?? null;
 /** The field as the seven steps want it. Whatever they put into it is put back with `put`. */
-export const fightOf = (field: Field, b: Between): Fight => ({ field, leads: b.leads, coming: b.coming, heart: b.heart, gone: b.gone, shaken: b.shaken });
-export const put = (b: Between, f: Fight): void => { b.coming = f.coming; b.heart = f.heart; b.gone = f.gone; b.shaken = f.shaken; };
+export const fightOf = (field: Field, b: Between): Fight => ({ field, leads: b.leads, coming: b.coming, heart: b.heart, gone: b.gone, shaken: b.shaken, ran: b.ran });
+export const put = (b: Between, f: Fight): void => { b.coming = f.coming; b.heart = f.heart; b.gone = f.gone; b.shaken = f.shaken; b.ran = f.ran; };
 
 export interface Troop { bands: BandId[]; hands: Int; men: Int; captain: PersonId | null }
 export interface Host { side: Side; power: PowerId; troops: Troop[]; leader: PersonId | null; comes: boolean }

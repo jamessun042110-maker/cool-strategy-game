@@ -1,7 +1,7 @@
 /** What somebody sees who stands in a field, and what they can say there. War.md, section 10. */
 import type { FactId, Field, FieldPart, FieldScene, Form, Goal, Line, Minute, Part, PersonId, PlaceId, Sentence } from '@holds/contracts';
 import { FACES, facing, goesRound, inLine, isFront, isSmall, LAST_BREATH, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
-import { type C, form, lately, leaderOf, seatOf, powerOf } from '../world.ts';
+import { type C, form, lately, leaderOf, placeOf, seatOf, powerOf } from '../world.ts';
 import { can as canAfter, scene as afterwards } from './after.ts';
 import { can as canEvening } from './eve.ts';
 import { betweenOf, type Between } from './kept.ts';
@@ -18,7 +18,7 @@ interface Stand { field: Field; b: Between; side: Side; part: Part | null }
 /** Whether somebody stands in the field of this minute, and where. Whoever saw his part run is still among them for a breath. */
 export function standsIn(who: PersonId, c: C): Stand | null {
   const field = c.mine.field, b = betweenOf(field), standard = field && standardOf(field, who), side = field && b ? sideOf(field, b.leads, who) : null;
-  return field && b && standard && side !== null ? { field, b, side, part: b.caught?.part ?? standard.part } : null;
+  return field && b && standard && side !== null && placeOf(who, c.s) === field.at ? { field, b, side, part: b.caught?.part ?? standard.part } : null;
 }
 
 export function scene(who: PersonId, c: C): FieldScene | null {

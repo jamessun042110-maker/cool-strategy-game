@@ -15,7 +15,7 @@ export function over(field: Field, b: Between, holds: Side | null, before: Made[
   const near = holds === null ? null : captainsOf(field, holds).find((x) => isFree(x, c.s)) ?? null, did: Did = b.after?.did ?? (holds !== null && near && b.how !== 'raid' ? { pursuit: alone('pursuit', near, field, holds, b, c) ?? 'chase' } : {});
   const lost = SIDES.map((s) => bury(field, b, s, holds, did, c)) as [Int, Int], facts = [...before, ...b.untold.splice(0).map((f) => ({ ...f, at: c.s.slices.time.now }))];
   const said = b.act;
-  const all = SIDES.map((s) => [...new Set([b.leads[s], ...captainsOf(field, s)])].filter((x): x is PersonId => x !== null)) as [PersonId[], PersonId[]];
+  const all = SIDES.map((s) => [...new Set([b.leads[s], b.chiefs[s], ...captainsOf(field, s)])].filter((x): x is PersonId => x !== null)) as [PersonId[], PersonId[]];
   const won = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], b.cause, { who: all[s].filter((x) => x !== b.leads[s]), charges: triumph(all[s]), act: s === 0 ? said : null }), kind: 'field.won', data: { of: field.sides[s], over: known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
   const lose = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], [...b.cause, ...undoing(field, b, s, before, c)], { who: all[s].filter((x) => x !== b.leads[s]), charges: defeat(all[s]), act: s === 0 ? said : null }), kind: 'field.lost', data: { of: field.sides[s], to: holds === null ? null : known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
   if (b.how === 'raid') return raided(b, field.sides[0], b.bands[0], b.leads[0], holds === 0, facts, c);
@@ -33,20 +33,21 @@ export function over(field: Field, b: Between, holds: Side | null, before: Made[
 }
 /** What took the last heart of each part that broke. Whoever asks why the day was lost gets one of these. */
 function undoing(field: Field, b: Between, side: Side, now: readonly Made[], c: C): Made['cause'] {
-  const at = b.after?.since ?? c.s.slices.time.now, breaths = b.after?.ended ?? field.breath, found: Made['cause'] = [];
-  const last = (part: Part): boolean => field.parts[side][part].state === 'broken', then = (part: Part): number => at - BREATH * (breaths - field.parts[side][part].memo.moves.length);
-  for (const f of lately(c.s, field.at, at - LAST_BREATH * BREATH, 'nerve.lost')) if (f.data.side === side && last(f.data.part) && f.at === then(f.data.part)) found.push(f.id);
+  const since = c.s.slices.time.now - (LAST_BREATH + 4) * BREATH, when = new Map<Int, Int>(), found: Made['cause'] = [];
+  for (const f of lately(c.s, field.at, since, 'field.breath')) if (!when.has(f.data.breath)) when.set(f.data.breath, f.at);
+  const went = [...PARTS.map((part) => ({ part, side, how: field.parts[side][part].state, breath: field.parts[side][part].memo.moves.length, captain: field.parts[side][part].captain })), ...b.ran].filter((x) => x.side === side), broken = went.filter((x) => x.how === 'broken');
+  for (const f of lately(c.s, field.at, since, 'nerve.lost')) if (f.data.side === side && broken.some((x) => x.part === f.data.part && when.get(x.breath) === f.at)) found.push(f.id);
   // Whoever went back of his own accord has said so himself.
-  const off = PARTS.filter((p) => field.parts[side][p].state === 'off').flatMap((p) => field.parts[side][p].captain ?? []);
-  for (const who of off) for (const f of lately(c.s, who, at - LAST_BREATH * BREATH, 'order.bent')) if (f.by === who && f.where === field.at) { found.push(f.id); break; }
-  now.forEach((f, i) => { if (f.kind === 'nerve.lost' ? f.data.side === side && last(f.data.part) : f.kind === 'order.bent' && f.by && off.includes(f.by)) found.push(i); });
+  const off = went.flatMap((x) => (x.how === 'off' ? x.captain ?? [] : []));
+  for (const who of off) for (const f of lately(c.s, who, since, 'order.bent')) if (f.by === who && f.where === field.at) { found.push(f.id); break; }
+  now.forEach((f, i) => { if (f.kind === 'nerve.lost' ? f.data.side === side && broken.some((x) => x.part === f.data.part) : f.kind === 'order.bent' && f.by && off.includes(f.by)) found.push(i); });
   return found;
 }
 const why0 = why('because.they-held', 1), known = (of: PowerId): PowerId | null => (of === NOBODY ? null : of);
 
 /** Takes the dead off their bands, those who ran and are run down or taken alive, and those of a broken part who have gone home. */
 function bury(field: Field, b: Between, side: Side, holds: Side | null, did: Did, c: C): Int {
-  const broken = new Set(PARTS.filter((p) => field.parts[side][p].state === 'broken').flatMap((p) => field.parts[side][p].bands)), beaten = holds === other(side), mine = b.after?.mine === side;
+  const broken = new Set([...PARTS.map((p) => ({ side, how: field.parts[side][p].state, bands: field.parts[side][p].bands })), ...b.ran].filter((x) => x.side === side && x.how === 'broken').flatMap((x) => x.bands)), beaten = holds === other(side), mine = b.after?.mine === side;
   // On horseback twice as many are run down. Whoever is called back, or finds the crossing held, has reached half of them.
   const riders = beaten && b.how === 'field' && b.bands[holds].some((id) => c.mine.bands[id]?.mounted), chase = Math.floor((riders ? 20 : 10) / (did.pursuit === 'come-back' || (mine && did.crossing) ? 2 : 1));
   const fetched = mine && (did.wounded || did.lame) ? 75 : 100;
@@ -90,10 +91,10 @@ function hands(field: Field, b: Between, holds: Side, did: Did, c: C): Out {
   const out = nothing(c), side = other(holds), by = field.sides[holds], lead = b.leads[side], me = leaderOf(c.s);
   if (lead && lead !== me && did.leader === 'take') out.facts.push(takes(lead, by, b.leads[holds], b, c));
   if (lead && lead !== me && did.leader === 'promise' && b.leads[holds]) out.acts.push(act({ by: lead, verb: 'promise', to: [b.leads[holds]!], at: b.at, about: by, say: say({ aim: 'promise' }), give: [{ that: 'stays', who: lead, what: field.sides[side] }] }));
-  for (const part of PARTS) {
-    const p = field.parts[side][part], who = p.captain;
-    if (p.state !== 'broken' || !who || who === me || who === lead || !isFree(who, c.s) || placeOf(who, c.s) !== b.at) continue;
-    const { does } = c.ask.mind.fill(who, { ...(p.told ?? say({ aim: 'hold' })), left: ['about', 'at', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why'] }, c.s), foe = isFront(part) ? field.parts[holds][FACES[part]].captain : null;
+  const ran = [...PARTS.map((part) => ({ part, how: field.parts[side][part].state, captain: field.parts[side][part].captain, told: field.parts[side][part].told })), ...b.ran.filter((x) => x.side === side).map((x) => ({ ...x, told: null }))];
+  for (const { part, how, captain: who, told } of ran) {
+    if (how !== 'broken' || !who || who === me || who === lead || !isFree(who, c.s) || placeOf(who, c.s) !== b.at) continue;
+    const { does } = c.ask.mind.fill(who, { ...(told ?? say({ aim: 'hold' })), left: ['about', 'at', 'by', 'means', 'doNot', 'ifThen', 'tellMe', 'why'] }, c.s), foe = isFront(part) ? field.parts[holds][FACES[part]].captain : null;
     if (does[0]?.verb === 'stand') out.facts.push(...falls(who, foe ?? b.leads[holds], by, b, c));
   }
   const gone = out.facts.flatMap((f) => f.who);
