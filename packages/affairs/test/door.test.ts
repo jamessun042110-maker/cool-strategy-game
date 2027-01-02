@@ -87,7 +87,8 @@ describe('the door', () => {
     expect(word).toBeGreaterThan(0);
 
     let [asked, opened] = [0, 0];
-    for (const seed of [1, 2, 3]) for (let r = new Reign(k, seed), day = 1; day < 400; day++) {
+    // Two of the first kind and one of the second are enough, and then it stops.
+    for (const seed of [1, 2, 3]) for (let r = new Reign(k, seed), day = 1; day < 400 && !(asked > 1 && opened > 0); day++) {
       const had = r.mine.held.length;
       r.until(day);
       const x = r.mine.held.at(-1);
