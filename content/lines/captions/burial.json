@@ -3,7 +3,7 @@
   {"key":"caption.burial.plain.illness","text":"{a} WAS ILL AND DIED.","when":{},"slots":["a"]},
   {"key":"caption.burial.plain.hunger","text":"IT WAS HUNGER THAT KILLED {a}.","when":{},"slots":["a"]},
   {"key":"caption.burial.plain.violence","text":"{a} WAS KILLED.","when":{},"slots":["a"]},
-  {"key":"caption.burial.plain","text":"{a} DIED IN {month}.","when":{},"slots":["a","month"]},
+  {"key":"caption.burial.plain","text":"{a} DIED IN THE MONTH OF {month}.","when":{},"slots":["a","month"]},
   {"key":"caption.burial.flat","text":"THE SPADE WAS BORROWED AND WENT BACK CLEAN.","when":{},"slots":[]},
   {"key":"caption.burial.flat","text":"{a}'S SPOON WAS STILL ON ITS NAIL.","when":{},"slots":["a"]},
   {"key":"caption.burial.flat.age","text":"{a} HAD PICKED THE SLOPE YEARS AGO.","when":{},"slots":["a"]},
@@ -23,7 +23,7 @@
   {"key":"caption.burial.flat","text":"THE BREAD CAME FROM FOUR DIFFERENT OVENS.","when":{},"slots":[]},
   {"key":"caption.burial.flat","text":"NOBODY SAT IN {a}'S PLACE THAT WEEK.","when":{},"slots":["a"]},
   {"key":"caption.burial.flat","text":"{a}'S COAT FITTED THE BOY NEXT DOOR.","when":{},"slots":["a"]},
-  {"key":"caption.burial.flat","text":"THE GROUND WAS SOFT. IT DID NOT TAKE LONG.","when":{},"slots":[]},
+  {"key":"caption.burial.flat.spring","text":"THE GROUND WAS SOFT. IT DID NOT TAKE LONG.","when":{},"slots":[]},
   {"key":"caption.burial.flat.winter","text":"THEY LIT A FIRE ON THE GROUND TO DIG IT.","when":{},"slots":[]},
   {"key":"caption.burial.fond","text":"THE CAT SLEPT ON {a}'S COAT FOR A MONTH.","when":{},"slots":["a"]},
   {"key":"caption.burial.sour","text":"{a} STILL OWED ME A SIEVE.","when":{},"slots":["a"]}

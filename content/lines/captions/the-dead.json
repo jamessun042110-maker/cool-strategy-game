@@ -1,6 +1,6 @@
 [
   {"key":"caption.the-dead.plain","text":"{a} DIED AT {place}.","when":{},"slots":["a","place"]},
-  {"key":"caption.the-dead.plain","text":"{a} FELL AT {place} IN {month}.","when":{},"slots":["a","place","month"]},
+  {"key":"caption.the-dead.plain","text":"{a} FELL AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.the-dead.plain","text":"A SPEAR KILLED {a} AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.the-dead.plain","text":"{a} DIED IN THE BATTLE AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.the-dead.flat","text":"A NEIGHBOUR BROUGHT THE BOOTS HOME.","when":{},"slots":[]},
@@ -8,7 +8,7 @@
   {"key":"caption.the-dead.flat","text":"{b} ASKED WHO HAD BEEN STANDING NEAREST.","when":{},"slots":["b"]},
   {"key":"caption.the-dead.flat.spring","text":"{a}'S BEANS WERE HALF PLANTED.","when":{},"slots":["a"]},
   {"key":"caption.the-dead.flat.winter","text":"THEY HAD TO LIGHT A FIRE TO DIG THE GRAVE.","when":{},"slots":[]},
-  {"key":"caption.the-dead.flat.yours","text":"THE WARDEN STILL HAD {a}'S WHETSTONE.","when":{},"slots":["a"]},
+  {"key":"caption.the-dead.flat.yours+afar","text":"THE WARDEN STILL HAD {a}'S WHETSTONE.","when":{},"slots":["a"]},
   {"key":"caption.the-dead.fond","text":"{a} WAS LYING IN FRONT OF THE OTHERS.","when":{},"slots":["a"]},
   {"key":"caption.the-dead.fond","text":"THE BREAD WAS STILL IN {a}'S BAG.","when":{},"slots":["a"]},
   {"key":"caption.the-dead.fond.harvest","text":"THE NEIGHBOURS CUT {a}'S BARLEY.","when":{},"slots":["a"]},
