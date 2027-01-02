@@ -90,6 +90,19 @@ export function breach(id: string, who: PersonId, by: PersonId, size: 1 | 2, cau
     charges: [{ fn: 'L', size, sign: -1, mode: 'pressed', on: [who, ...others], harm: true }], seenBy: [...new Set([who, ...others, ...(aloud && together(who, by, s) ? [by] : [])])],
   };
 }
+/** Nobody is blamed for what nobody has told them. Until somebody has said how it is done here, the leader goes against it freely, and is told. `cause`: that very deed. */
+export function free(id: string, by: PersonId, cause: FactId, s: S): boolean {
+  const said = by === leaderOf(s) ? came(id, 'told', s) : null;
+  return by === leaderOf(s) && (!said || said.cause.includes(cause));
+}
+/** Somebody has gone against it. The first time they are told, and after that it hurts. */
+export const wrongs = (id: string, who: PersonId, by: PersonId, size: 1 | 2, cause: FactId, s: S, others: PersonId[] = [], more: FactId[] = []): Sign[] =>
+  (free(id, by, cause, s) ? tells(id, who, [cause], s) : hurtBy(id, who, cause, s) ? [] : [breach(id, who, by, size, cause, s, true, others, more)]);
+/** The same fact, and something more in it for them. */
+export const withCharge = (f: Fact, who: PersonId, more: Omit<Fact['charges'][number], 'on'>): Fact => ({ ...f, charges: [...f.charges, { ...more, on: [who] }] });
+/** Somebody is dead, and not from age, hunger, illness or a battle: somebody did it, and no judge had said so. */
+export const isKilling = (f: Fact | undefined, s: S): f is FactOf<'person.died'> & { by: PersonId } =>
+  f?.kind === 'person.died' && f.data.of === 'violence' && !!f.by && !f.cause.some((x) => s.facts[x]?.kind === 'judged');
 export const broken = (id: string, weight: Int, fact: FactId | null): Reason => ({ kind: 'injury', weight, fact, fn: null, line: line(id, 'broken') });
 /** What this custom has done to somebody, the last of it first, back to `since`. */
 export function* hurts(id: string, who: PersonId, s: S, since: Int = -YEAR): Generator<Fact> {

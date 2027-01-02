@@ -6,6 +6,12 @@ import type { Act, Ctx, Decision, Due, Fact, FactId, Kit, Outcome, PersonId, Rea
 import { openInjury, type S, stanceOf } from '../who.ts';
 import { alive, broken, breach, type Custom, type Day, type Does, firstly, hurtBy, keeps, line, saysYes, type Sign, without } from './common.ts';
 import { bearersBowl } from './bearers-bowl.ts';
+import { bloodPrice, revenge } from './blood.ts';
+import { cupOrder } from './cup-order.ts';
+import { giftReturned } from './gift-returned.ts';
+import { guest } from './guest.ts';
+import { layHands } from './lay-hands.ts';
+import { yesIsOath } from './yes-is-oath.ts';
 import { dayInTheDoor } from './day-in-the-door.ts';
 import { deadInCourt } from './dead-in-court.ts';
 import { eatenHere } from './eaten-here.ts';
@@ -20,6 +26,7 @@ import { washStones } from './wash-stones.ts';
 export const CUSTOMS: Readonly<Record<string, Custom>> = {
   'third-no': thirdNo, 'night-between': nightBetween, 'even-hands': evenHands, 'seven-names': sevenNames, 'dead-in-court': deadInCourt, 'day-in-the-door': dayInTheDoor,
   'guest-stool': guestStool, 'eaten-here': eatenHere, 'wash-stones': washStones, 'bearers-bowl': bearersBowl,
+  'yes-is-oath': yesIsOath, 'cup-order': cupOrder, guest, 'gift-returned': giftReturned, 'lay-hands': layHands, 'blood-price': bloodPrice, revenge,
 };
 type Own = readonly (readonly [id: string, custom: Custom])[];
 const ALL: Own = Object.entries(CUSTOMS);
