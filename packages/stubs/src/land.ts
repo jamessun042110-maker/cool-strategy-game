@@ -1,5 +1,6 @@
-import type { Act, Aim, Casting, Claim, Ctx, Holding, Int, KnownBorder, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
+import type { Act, Aim, Casting, Claim, Ctx, Holding, Int, KnownBorder, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Stock, Tie, Whereabouts, Work } from '@holds/contracts';
 import { base, byId, DAY, due, line, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
+import { campOf, pitch, signs } from './camp.ts';
 import { besides, steppeOf } from './steppe.ts';
 
 /** A country: its places, its roads by the numbers of the places, who heads a power from where, and who lives there besides the holders. */
@@ -38,6 +39,11 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
     doors: () => [],
     margins: () => ({ holder: 1, voice: 1 }),
     beside: besides(kit.content),
+    signs,
+    // In the real country everybody rides.
+    ...(kit.content.lands?.length ? { brings: () => ({ bows: 75, arrows: 2250, lances: 15, armour: 5, horses: 250 }) } : {}),
+    // From June to October there is grass for everybody, and in March for hardly a week.
+    grazes: (_at, horses, month) => Math.floor(((month >= 4 && month <= 8 ? 30 : month <= 2 ? 6 : 15) * 1000) / Math.max(1000, horses)),
   };
   return {
     api,
@@ -53,6 +59,8 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
             holder, voice: holder, answersTo: to, works: [], ...more[here],
           };
         });
+        // The leader's own camp has its crafts and quarters in the real country.
+        for (const p of Object.values(c.mine.places)) if (kit.content.lands?.length && p.answersTo === 'w:you' && heads[p.id] === p.holder) pitch(p, c);
         c.mine.roads = roads.map(([a, b, kind, days, over]) => ({ id: `r:${ids[a]!.slice(2)}--${ids[b]!.slice(2)}`, a: ids[a]!, b: ids[b]!, kind, days: { summer: days, winter: days }, ...(over ? { over } : {}) }));
         const cast = ids.map((at) => c.mine.places[at]!).filter((p) => p.holder !== null).map((p): Casting => ({
           id: p.holder!, as: heads[p.id] ? 'head' : 'holder', at: p.id, people: p.people,
@@ -83,8 +91,12 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
         if ((f.kind === 'place.left' || f.kind === 'place.joined') && f.where) (c.mine.kept[f.where] ??= []).push(f.id);
         if (f.kind === 'stock.drawn') {
           const from = c.mine.places[base(f.data.from)], to = f.data.to && c.mine.places[base(f.data.to)], { stock, n } = f.data;
-          if (from) from.stock[stock] = Math.max(0, from.stock[stock] - n);
-          if (to) to.stock[stock] += n;
+          if (from) from.stock[stock] = Math.max(0, (from.stock[stock] ?? 0) - n);
+          if (to) to.stock[stock] = (to.stock[stock] ?? 0) + n;
+        }
+        if (f.kind === 'stock.brought') {
+          const at = c.mine.places[base(f.data.to)];
+          if (at) for (const [x, n] of Object.entries(f.data.got) as [Stock, Int][]) at.stock[x] = (at.stock[x] ?? 0) + n;
         }
         if (f.kind === 'person.died') for (const p of Object.values(c.mine.places)) {
           if (p.voice !== null && f.who.includes(p.voice)) p.voice = f.who.includes(p.holder ?? 'p:') ? null : p.holder;
@@ -107,11 +119,11 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
       },
       act: {
         share(a, c) {
-          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn'>[] = [], left = { grain: 0, silver: 0, ...c.mine.places[from]?.stock };
+          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn'>[] = [], left: Partial<Record<Stock, Int>> = { ...c.mine.places[from]?.stock };
           for (const g of a.give) {
-            const stock = g.what === 's:silver' ? 'silver' : 'grain', to = g.who.startsWith('l:') ? base(g.who as PlaceId) : (c.s.slices.court.people[g.who as PersonId]?.home ?? null);
-            const n = Math.min(g.n ?? 0, left[stock]);
-            left[stock] -= n;
+            const stock = (g.what?.startsWith('s:') ? g.what.slice(2) : 'grain') as Stock, to = g.who.startsWith('l:') ? base(g.who as PlaceId) : (c.s.slices.court.people[g.who as PersonId]?.home ?? null);
+            const has = left[stock] ?? 0, n = Math.min(g.n ?? 0, has);
+            left[stock] = has - n;
             if (n > 0) facts.push({ ...plain(c.s, from, a.by, a.cause ?? []), kind: 'stock.drawn', data: { from, stock, n, to: to === from ? null : to } });
           }
           facts.push({ ...plain(c.s, from, a.by, a.cause ?? []), kind: 'shared', who: a.to, act: a, data: null, charges: c.ask.mind.charge(a, c.s) });
@@ -121,6 +133,7 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
       aim: {
         feed: (a, c) => moved(a, c, 'grain', seatOf(a.by, c.s), base(a.at), 'feed'),
         collect: (a, c) => moved(a, c, 'grain', base(a.at), seatOf(a.by, c.s), 'collect'),
+        make: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'make')] }), teach: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'teach')] }), grant: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'grant')] }),
         spend: (a, c) => moved(a, c, 'silver', seatOf(a.by, c.s), null, 'spend'),
         build(a, c) {
           const at = base(a.at), p = c.mine.places[at], what = 'granary';
@@ -134,6 +147,7 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
         return {
           places: Object.values(c.mine.places).sort(byId).map((p) => known(p, who, c.s)),
           roads: c.mine.roads,
+          ...campOf(mine, c),
           ...(c.content.edges?.length ? { borders: bordersOf(who, c, api.beside!) } : {}),
           stocks: { grain: store ? own(store.stock.grain) : null, silver: store ? own(store.stock.silver) : null, hands: store ? own(store.stock.hands) : null },
         };

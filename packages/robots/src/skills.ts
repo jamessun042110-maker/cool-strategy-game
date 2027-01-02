@@ -52,9 +52,14 @@ const speak: Habit = (l) => {
 
 /** Nobody marches in winter or without a month of bread, and whoever never attacks need not think of it. */
 export const canAttack = (l: Look): boolean => l.v.date.season !== 'winter' && l.stock('grain') >= l.month && l.wouldGo('take');
+/** Half a year of pay has to lie in the chest for every man of a larger guard. */
+const arm = (l: Look, n: number): Act | null => l.every(60, 'arm', () => {
+  const own = l.v.bands.find((b) => b.whose === l.power && l.isHere(b.at.value)), most = Math.min(n, Math.floor(l.stock('silver') / 6));
+  return own && most > own.men.value ? l.do('order', { about: own.id, aim: 'spend', want: { what: 's:hands', n: most } }) : null;
+});
 /** The five ties, and what a leader without a tie can do. */
 export const BY = {
-  force: (l, _a, p) => (!canAttack(l) || p.whose.value === l.power ? null : march(l, p.id, 'take', Math.floor(1.3 * l.strength(p))) ?? (l.men() * 2 > l.strength(p) ? call(l, p.id, 'take') : null)),
+  force: (l, _a, p) => (!canAttack(l) || p.whose.value === l.power ? null : march(l, p.id, 'take', l.enough(p)) ?? arm(l, l.enough(p)) ?? call(l, p.id, 'take')),
   safety: (l, a, p) => l.every(60, `guard ${p.id}`, () => send(l, a, 'guard', p.id, { bands: 'all' }) ?? send(l, a, 'escort', p.id)) ?? visit('safety')(l, a, p),
   // One load at a time: what has been ordered still lies in the store and is counted twice otherwise.
   bread: (l, a, p) => (l.stock('grain') > 2 * l.month ? l.every(15, 'load', () => l.every(60, `feed ${p.id}`, () => send(l, a, 'feed', p.id, { stock: { grain: Math.floor(l.month / 2) } }) ?? l.each(60, 'loaf', heads(l, p), (who) => l.do('share', { to: who, give: { what: 's:grain', n: 60 } })))) : null),
@@ -106,6 +111,12 @@ export const house = (a: Acquaintance): Habit => (l) => {
     ?? (l.stock('grain') < 2 * l.month ? l.every(120, 'granary', () => send(l, a, 'build', l.seat!)) : null)
     ?? l.every(180, 'watch', () => send(l, a, 'guard', l.seat!));
 };
+/** In a battle it watches its own line, and sends the reserve where that is about to go. */
+const lead: Habit = (l) => {
+  if (l.v.scene.kind !== 'field') return null;
+  const weak = l.v.scene.see.find((x) => x.side === 'ours' && x.part !== 'reserve' && ['leaking', 'running', 'gone'].includes(x.stance));
+  return weak ? l.do('loose', { about: `x:${weak.part}` }) : null;
+};
 /** Who does what is due anyway, and then `rise`. */
 export function able(id: string, says: string, rise: (a: Acquaintance) => Habit): Player {
   const known = new WeakMap<object, { a: Acquaintance; all: Habit[] }>();
@@ -115,7 +126,7 @@ export function able(id: string, says: string, rise: (a: Acquaintance) => Habit)
     mine.a.look(l);
     for (const h of mine.all) { const act = h(l); if (act) return act; }
     return null;
-  });
+  }, { field: lead });
 }
 /** Rises by these ties and no others, at the nearest places first, and holds what it has by the same. */
 export const by = (...ties: Tie[]) => (a: Acquaintance): Habit => (l) => {

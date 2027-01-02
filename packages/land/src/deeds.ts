@@ -258,7 +258,11 @@ function build(a: Act, c: C): Out {
   return { ...nothing(c), facts: [...cost, done(a, c, p, 'build', cost.length > 0 ? 0 : undefined)] };
 }
 
-export const deeds: { [K in AnswersAim['land']]: (a: Act, c: C) => Out } = { feed, spend, collect, build };
+export const deeds: { [K in AnswersAim['land']]: (a: Act, c: C) => Out } = {
+  feed, spend, collect, build,
+  // Nobody is offered these before a camp has its crafts and quarters.
+  make: (a, c) => bent(a, c, 'make', 'because.cannot'), teach: (a, c) => bent(a, c, 'teach', 'because.cannot'), grant: (a, c) => bent(a, c, 'grant', 'because.cannot'),
+};
 
 // ------------------------------------------------------------------ forms
 
