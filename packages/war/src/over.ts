@@ -1,7 +1,7 @@
 /** When a war is over, and how anybody can tell. War.md, section 13. */
 import type { FactData, FactOf, PlaceId, PowerId } from '@holds/contracts';
 import { callOf, dayIn, friendsOf } from './call.ts';
-import { also, type C, DAY, here, isFree, lately, nothing, type Out, placeAt, powerOf, seatOf, standsAt } from './world.ts';
+import { alive, also, type C, DAY, here, isFree, lately, nothing, type Out, placeAt, powerOf, seatOf, standsAt } from './world.ts';
 
 type How = FactData['war.over']['how'];
 /** Ninety days without a host in the field, and nobody remembers what they were waiting for. */
@@ -13,7 +13,9 @@ export function ends(c: C): Out {
     const f = callOf(x, c), how = f && !told(f, c) ? overBy(f, c) : null;
     if (!f || !how) return nothing(c);
     const foe = foeOf(f, c), head = foe ? c.s.slices.rivals.powers[foe]?.head ?? null : null, who = [...new Set([...f.act!.to.filter((p) => x.answers[p] === 'full' || x.answers[p] === 'short'), ...(head && head !== x.by ? [head] : [])])];
-    return { ...nothing(c), facts: [{ ...here(c.s, isFree(x.by, c.s) ? seatOf(powerOf(x.by, c.s)?.id ?? 'w:', c.s) : f.where, x.by, [f.id], { who }), kind: 'war.over' as const, data: { how } }] };
+    // Whoever is dead ends nothing. The fact still names them, so that the call is over once.
+    const lives = alive(x.by, c.s);
+    return { ...nothing(c), facts: [{ ...here(c.s, isFree(x.by, c.s) ? seatOf(powerOf(x.by, c.s)?.id ?? 'w:', c.s) : f.where, lives ? x.by : null, [f.id], { who: lives ? who : [x.by, ...who] }), kind: 'war.over' as const, data: { how } }] };
   }));
 }
 const told = (f: FactOf<'war.called'>, c: C): boolean => { for (const o of lately(c.s, f.by!, f.at, 'war.over')) if (o.cause.includes(f.id)) return true; return false; };
