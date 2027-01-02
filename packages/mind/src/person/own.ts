@@ -5,16 +5,16 @@
 import type { Act, Aim, Band, Because, Fact, FactId, Fn, Goal, Int, Kit, PersonId, Place, PlaceId, Ref, Sentence } from '@holds/contracts';
 import { fit, leans, type Psyche, placeOf } from '../shs/rules.ts';
 import {
-  bandsOf, cardOf, codeOf, DAY, holds, homeOf, innerOf, isKin, isPerson, isPlace, leaderOf, placeAt, placeIn, postsOf, type S, whereIs, within, YEAR,
+  bandsOf, cardOf, codeOf, DAY, holds, homeOf, innerOf, isKin, isPerson, isPlace, leaderOf, placeAt, placeIn, postsOf, type S, SITTING, whereIs, within, YEAR,
 } from '../who.ts';
 import { AIM, charge, louder } from './charge.ts';
 import { couldGive, effects, flip, nearer, outcome } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { jobOf, relation } from '../between/contact.ts';
-import { jobOf as jobInHand, over, temptation } from './fill.ts';
+import { inHand, jobOf as jobInHand, temptation } from './fill.ts';
 import { beside, colleagues, rubs } from '../between/seasons.ts';
 import { after, moment } from './moments.ts';
-import { honours } from './read.ts';
+import { honours, impact } from './read.ts';
 
 const REACH: Partial<Record<Int, Int>> = { 1: 1, 2: 2, 7: -3, 8: -1 };
 /** Through which function an act speaks, whatever it is about. */
@@ -83,13 +83,25 @@ export function stirred(who: PersonId, s: S, days: Int = LATELY): Stir | null {
   return null;
 }
 const ASKED = new Set<Fact['kind']>(['order.given', 'asked', 'unattended', 'war.called']);
-/** What weighed on them last. It is named as a cause only where weight is what moves them, because whatever merely came before explains nothing. */
-const weighing = (who: PersonId, s: S): FactId[] => { const last = s.slices.mind.landed[who], f = last && s.facts[last.fact]; return f && (last.load ?? 0) > 0 && !ASKED.has(f.kind) && s.slices.time.now - f.at < 60 * DAY ? [f.id] : []; };
+/** What weighed on them last, and of one sitting the heaviest. It is named as a cause only where weight is what moves them, because whatever merely came before explains nothing. */
+function weighing(k: Kit, who: PersonId, c: Psyche, s: S): FactId[] {
+  const last = s.slices.mind.landed[who], f = last && s.facts[last.fact], heard = s.slices.court.heard[who] ?? [];
+  if (!f || (last.load ?? 0) <= 0 || s.slices.time.now - f.at >= 60 * DAY) return [];
+  let most: { id: FactId; load: Int } | null = null;
+  for (let i = heard.length - 1; i >= 0; i--) {
+    const h = heard[i]!, x = s.facts[h.fact];
+    if (!x || h.at < f.at - SITTING) break;
+    if (x.by !== f.by || h.at > f.at + SITTING || ASKED.has(x.kind)) continue;
+    const { load } = impact(k, who, c, x, undefined, s);
+    if (load > (most?.load ?? 0)) most = { id: x.id, load };
+  }
+  return most ? [most.id] : [];
+}
 /** What only follows from a deed. The deed itself has a fact of its own. */
 const FOLLOWS = new Set<Fact['kind']>(['set-out', 'came', 'answered', 'wake', 'told', 'held', 'waited', 'sign']);
 /** Done of their own accord, or tried: nobody had ordered it, asked for it or waited for it. To go home is nothing. */
 export const unasked = (f: Fact, who: PersonId, s: S): boolean =>
-  !FOLLOWS.has(f.kind) && !!f.act && f.act.say?.aim !== 'come-back' && !f.act.cause?.some((id) => { const x = s.facts[id]; return !!x && ASKED.has(x.kind); }) && f.act.by === who;
+  !FOLLOWS.has(f.kind) && !!f.act && f.act.say?.aim !== 'come-back' && ![...f.cause, ...(f.act.cause ?? [])].some((id) => { const x = s.facts[id]; return !!x && ASKED.has(x.kind); }) && f.act.by === who;
 /** Their customer has begun something they saw. */
 export const carries = (who: PersonId, f: Fact, s: S): boolean =>
   !!f.by && !!f.act?.say && f.act.by === f.by && (f.kind === 'order.given' || f.kind === 'work.done') && !f.who.includes(who) && f.seenBy.includes(who) && f.act.say.aim !== 'decide-yourself'
@@ -130,7 +142,7 @@ export function desk(k: Kit, who: PersonId, c: Psyche, cause: FactId[], s: S): D
 }
 /** What each function would do about it, as far as this person can. Nobody touches what is not theirs to touch. */
 function proposals(k: Kit, who: PersonId, c: Psyche, stir: Stir, s: S): Act[] {
-  const d = desk(k, who, c, stir.fact ? [stir.fact] : stir.kind === 'load' ? weighing(who, s) : [], s), card = cardOf(who, s), leader = leaderOf(s);
+  const d = desk(k, who, c, stir.fact ? [stir.fact] : stir.kind === 'load' ? weighing(k, who, c, s) : [], s), card = cardOf(who, s), leader = leaderOf(s);
   if (!d) return [];
   const { out, at, place, hall, boss, close, mine, aims, near, people, band, alive, put, deed } = d;
   if (band || mine || aims.includes('guard')) deed(HELPS.F, `${at}/gate`, band ? { bands: [band.id] } : {});
@@ -155,7 +167,9 @@ function proposals(k: Kit, who: PersonId, c: Psyche, stir: Stir, s: S): Act[] {
   else if (aims.includes('build') && place) deed('build', at);
   else if (homeOf(who, s) && samePlace(who, placeIn(homeOf(who, s)!), s)) deed('build', homeOf(who, s)!);
   const matter = stir.kind === 'want' ? card.want.what : stir.about, whom = mine && near[0] ? near[0] : boss ?? leader;
-  if ((alive(hall) || close) && matter !== whom) put({ verb: 'ask', to: [whom], about: !matter || isPlace(matter) || isPerson(matter) || matter.startsWith('t:') ? `${matter && isPlace(matter) ? placeIn(matter) : at}/store` : matter, venue: 'table' });
+  const store = !matter || isPlace(matter) || isPerson(matter) || matter.startsWith('t:') ? `${matter && isPlace(matter) ? placeIn(matter) : at}/store` as const : null;
+  // Nobody asks the leader a question that a yes or a no does not answer. How the store stands they go and count themselves, if it is one of ours.
+  if (whom === leader && store) { if (placeAt(placeIn(store), s)?.answersTo === (place?.answersTo ?? null)) deed('count', store); } else if ((alive(hall) || close) && matter !== whom) put({ verb: 'ask', to: [whom], about: store ?? matter!, venue: 'table', ...(whom === leader && stir.kind === 'want' ? { want: [card.want] } : {}) });
   if (stir.kind === 'customer' && stir.fact) {
     const begun = s.facts[stir.fact]!.act!.say!;
     out.length = 0;
@@ -195,7 +209,7 @@ const instead = (g: Goal, to: PersonId): Goal => (isPerson(g.who) ? { ...g, who:
 
 /** Load begins to show. The first letter shows how: a quarrel out of nothing, something new elsewhere, silence, or not being where they should be. */
 function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
-  const d = desk(k, who, c, weighing(who, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
+  const d = desk(k, who, c, weighing(k, who, c, s), s), post = postsOf(who, s).find((p) => (k.content.posts.some((x) => x.id === p.job) ? fit(c, jobOf(p.job)).loadPerSeason : 0) >= 2), leader = leaderOf(s);
   if (!d) return null;
   // Before a post breaks somebody they ask to be let go, once.
   if (post && innerOf(who, s).load >= 7) { d.put({ verb: 'ask', to: [post.givenBy && d.alive(post.givenBy) ? post.givenBy : leader], venue: samePlace(leader, d.at, s) ? 'table' : 'letter', about: post.id, want: [{ that: 'loses', who, what: post.id }] }); return d.out[0]!; }
@@ -205,11 +219,11 @@ function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   return d.out[0] ?? null;
 }
 /** With whom they pick a quarrel, because it is the first letter D that shows: somebody they rub against every day, and first whoever they watch. */
-export function picks(k: Kit, who: PersonId, s: S): PersonId | null {
+export function picks(k: Kit, who: PersonId, s: S, but: (x: PersonId) => boolean = () => false): PersonId | null {
   const { load } = innerOf(who, s), at = whereIs(who, s), card = cardOf(who, s), now = s.slices.time.now;
   if (load < 4 || load > 6 || !at || codeOf(who, s)?.order[0] !== 'D' || stirred(who, s)?.kind !== 'load') return null;
   if ((s.about[who] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return f?.kind === 'quarrel' && f.by === who && now - f.at < REST; })) return null;
-  return [...new Set([...card.watches, ...card.talksTo, ...card.trusts, ...beside(who, s), ...colleagues(who, s)])].find((x) => x !== who && x !== leaderOf(s) && s.slices.court.people[x]?.dead === null && rubs(k, who, x, s)) ?? null;
+  return [...new Set([...card.watches, ...card.talksTo, ...card.trusts, ...beside(who, s), ...colleagues(who, s)])].find((x) => x !== who && x !== leaderOf(s) && !but(x) && s.slices.court.people[x]?.dead === null && rubs(k, who, x, s)) ?? null;
 }
 /** Sent somewhere, and nothing more to do there: they go home. */
 function homeward(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
@@ -219,17 +233,6 @@ function homeward(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   const d = desk(k, who, c, [], s);
   d?.put({ verb: 'go', say: sentence('come-back', home, home, {}), about: home, at: home });
   return d?.out[0] ?? null;
-}
-/** What they were told last and have not finished. */
-function inHand(who: PersonId, s: S): boolean {
-  const list = s.about[who] ?? [];
-  for (let i = list.length - 1; i >= 0; i--) {
-    const f = s.facts[list[i]!];
-    if (!f || s.slices.time.now - f.at > 180 * DAY) return false;
-    if (over(f, who, s)) return false;
-    if (f.kind === 'order.given' && f.who.includes(who)) return true;
-  }
-  return false;
 }
 
 export function own(k: Kit, who: PersonId, s: S, could?: Act[], days?: Int): { does: Act; because: Because } | null {
@@ -241,7 +244,7 @@ export function own(k: Kit, who: PersonId, s: S, could?: Act[], days?: Int): { d
     return gives(who, open, job, s) ?? choose(who, c, could.filter((a) => !open.includes(a)), s);
   }
   const m = moment(who, s), then = m && after(k, who, c, m, s);
-  if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : 'want', m.is === 'granted' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
+  if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : m.is === 'given' ? 'owed' : 'want', m.is === 'granted' || m.is === 'given' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
   // Whoever heads a power plans with Rivals, and somebody on the road or at work has other things to do.
   if (Object.values(s.slices.rivals.powers).some((w) => w.head === who) || s.slices.time.bodies[who]?.doing) return null;
   const stir = stirred(who, s, days), back = stir?.kind === 'customer' ? null : homeward(k, who, c, s);

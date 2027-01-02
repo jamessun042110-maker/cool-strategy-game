@@ -69,11 +69,12 @@ function match(p: Person, l: Life, roll: Roll): PersonId | null {
 
 // ------------------------------------------------------------------ what a life gives to wish for, to fear and to refuse
 
-/** Within a year somebody else has done harm there. */
+const WAR = new Set<Fact['kind']>(['raid.done', 'place.burned', 'siege.set', 'gate.opened']);
+/** Within a year somebody has come there with a band. */
 const robbed = (home: PlaceId, mine: PersonId, s: S): boolean =>
-  (s.about[home] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return !!f && f.by !== mine && s.slices.time.now - f.at < YEAR && f.charges.some((c) => c.harm && c.fn === 'F'); });
-/** Twenty weights are a wish for a life, and not for a power. */
-const purse = (l: Life): Int => (l.heads === null ? 20 : Math.max(60, l.here?.households ?? 0));
+  (s.about[home] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return !!f && WAR.has(f.kind) && f.where !== null && placeIn(f.where) === home && f.by !== mine && s.slices.time.now - f.at < YEAR; });
+/** Twenty weights are a wish for a life, and not for a power. But it has to be a sum that another ruler could pay out of one store. */
+const purse = (l: Life): Int => (l.heads === null ? 20 : Math.max(60, Math.floor((l.here?.households ?? 0) / 8)));
 function wishes(l: Life, roll: Roll): Wish[] {
   const { me, home, here, held, seat, ruler, s } = l, out: Wish[] = [], add = (...x: Parameters<typeof wish>): void => { out.push(wish(...x)); };
   const skill = best(me), able = skill ? me.skill[skill]! : 0, lead = held.length > 0 || l.heads !== null;

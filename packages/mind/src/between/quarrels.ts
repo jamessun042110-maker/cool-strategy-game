@@ -24,6 +24,8 @@ const last = (a: PersonId, b: PersonId, is: (f: Fact) => boolean, s: S, since: I
   for (const f of between(a, b, s)) { if (f.at < s.slices.time.now - since) return null; if (is(f)) return f; }
   return null;
 };
+/** They fell out less than a season ago. */
+export const lately = (a: PersonId, b: PersonId, s: S): boolean => last(a, b, (f) => f.kind === 'quarrel', s, QUARTER) !== null;
 const isSign = (f: Fact, what: string): f is FactOf<'sign'> => f.kind === 'sign' && f.data.line.startsWith(what);
 const near = (who: PersonId, s: S, to: PersonId = leaderOf(s)): boolean => { const x = whereIs(who, s), y = whereIs(to, s); return !!x && !!y && placeIn(x) === placeIn(y); };
 

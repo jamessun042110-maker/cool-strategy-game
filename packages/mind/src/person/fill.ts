@@ -5,7 +5,7 @@ import type {
 import { fit, fnAt, leans, pictureLetters, type Psyche, relate } from '../shs/rules.ts';
 import { T, type Question } from '../shs/table.ts';
 import {
-  bandsOf, between, cardOf, codeOf, DAY, distance, homeOf, isFact, isPlace, isPrivate, leaderOf, monthsOf, openInjury, placeAt, placeIn, postsOf, type S, serves, some, stanceOf, voiceOf, whereIs, within, YEAR,
+  bandsOf, between, cardOf, codeOf, DAY, distance, homeOf, isFact, isPlace, isPrivate, leaderOf, monthsOf, openInjury, placeAt, placeIn, postsOf, type S, seat, serves, some, stanceOf, voiceOf, whereIs, within, YEAR,
 } from '../who.ts';
 import { jobOf as workOf } from '../between/contact.ts';
 import { carriesOn } from '../past.ts';
@@ -52,28 +52,32 @@ const BAN: Partial<Record<Aim, Aim>> = {
 };
 /** Which aim somebody gives themselves through each function. */
 const AIM_OF: Record<Fn, Aim> = { F: 'guard', S: 'feed', E: 'win-over', R: 'settle', I: 'open', T: 'come-back', P: 'collect', L: 'count' };
+/** So long somebody may wait for what they have lent. */
+const LENT: Int = 30 * DAY;
 const ARMS = new Set<Aim>(['hold', 'guard', 'take', 'raid', 'chase', 'escort', 'cross', 'burn']);
 
+/** What was said or done earlier, and where it stands. */
+interface Earlier { say: Sentence; fact: FactId }
 /** The last sentences with this aim that they got from this person, or anybody who had their post. */
-function before(who: PersonId, by: PersonId, told: Sentence, s: S): Sentence[] {
-  const out: Sentence[] = [];
+function before(who: PersonId, by: PersonId, told: Sentence, s: S): Earlier[] {
+  const out: Earlier[] = [];
   for (const f of between(who, by, s)) {
     if (f.kind !== 'order.given' || f.by !== by || !f.act?.say || !f.who.includes(who)) continue;
     const say = f.act.say;
     if (say.aim !== told.aim && (!say.about || say.about !== told.about)) continue;
     if (JSON.stringify(say) === JSON.stringify(told)) continue;
-    out.push(say);
+    out.push({ say, fact: f.id });
     if (out.length >= 5) break;
   }
   return out;
 }
 /** How the same was done last time: by them, or else by whoever had their post before. */
-function doneBefore(k: Kit, who: PersonId, told: Sentence, s: S): Sentence[] {
-  const look = (list: readonly FactId[], by: (x: PersonId) => boolean): Sentence[] => {
-    const out: Sentence[] = [];
+function doneBefore(k: Kit, who: PersonId, told: Sentence, s: S): Earlier[] {
+  const look = (list: readonly FactId[], by: (x: PersonId) => boolean): Earlier[] => {
+    const out: Earlier[] = [];
     for (let i = list.length - 1; i >= 0 && out.length < 5; i--) {
       const f = s.facts[list[i]!], say = f?.act?.say;
-      if (f?.kind === 'order.done' && say && f.by && by(f.by) && say.aim === told.aim) out.push(say);
+      if (f?.kind === 'order.done' && say && f.by && by(f.by) && say.aim === told.aim) out.push({ say, fact: f.id });
     }
     return out;
   };
@@ -106,6 +110,10 @@ function eyesOn(who: PersonId, fn: Fn, told: Sentence, place: PlaceId, s: S): Re
   }
 }
 
+/** Why one part was filled as it was, as Voice names the part and the source. */
+const PART: Record<Gap, (say: Sentence) => string> = {
+  about: (x) => (x.about && /^[pbn]:/.test(x.about) ? 'who' : isPlace(x.about) ? 'where' : 'what'), at: () => 'where', by: () => 'day', means: () => 'means', doNot: () => 'do-not', ifThen: () => 'if', tellMe: () => 'word', why: () => 'why',
+};
 interface Filled { say: Sentence; why: Reason[]; borrowed: { from: PersonId; stock: Stock; n: Int } | null; added: boolean }
 
 /** A band and a store as somebody would take them: the usual thing, half as much again, what stands nearest, or the least and the rest borrowed. */
@@ -120,7 +128,8 @@ function meansFor(k: Kit, who: PersonId, how: Way['means'], told: Sentence, plac
     const kind: Stock = told.aim === 'feed' || told.aim === 'open' ? 'grain' : told.aim === 'build' ? 'hands' : 'silver', usual = kind === 'grain' ? Math.max(4, Math.floor(homes / 10)) : kind === 'hands' ? Math.max(5, Math.floor(homes / 20)) : Math.max(2, Math.floor(homes / 40));
     const n = how === 'more' ? Math.floor((usual * 3) / 2) : how === 'counted' ? Math.ceil((usual * 9) / 10) : how === 'least' ? Math.ceil(usual / 2) : usual;
     if (told.aim !== 'collect') stock[kind] = n;
-    if (how === 'least' && told.aim !== 'collect' && usual > n) short = { stock: kind, n: usual - n };
+    // Hands go home by themselves. Whoever is told to promise nothing borrows nothing.
+    if (how === 'least' && told.aim !== 'collect' && kind !== 'hands' && told.doNot?.aim !== 'promise' && usual > n) short = { stock: kind, n: usual - n };
   }
   return { means: { stock, bands, people: told.means.people }, short: k.tune('mind.fill.borrow') > 0 ? short : null };
 }
@@ -135,7 +144,12 @@ export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, do
   const seen = stanceOf(who, by, s).picture, shown = T.functions.some((f) => seen.far[f] !== 0 || seen.near[f] !== 0), like = shown ? pictureLetters(seen)[0]! : null;
   const loud = [...T.functions].sort((a, b) => Math.abs(seen.far[b]) + Math.abs(seen.near[b]) - Math.abs(seen.far[a]) - Math.abs(seen.near[a]))[0]!;
   const lead = fnAt(c.type, 1), sources = ORDER[does] ?? ['last', 'own'], here = told.at ?? (isPlace(told.about) ? told.about : null) ?? whereIs(who, s) ?? 'l:nowhere';
-  const mark = (from: Source, gap: Gap): void => { why.push(reason(who, from === 'want' ? 'want' : from === 'said' ? 'order' : from === 'seen' ? 'manner' : from === 'least' ? 'load' : 'habit', from === 'want' ? 2 : gap === 'why' ? 0 : 1, null, s, from === 'seen' ? loud : null)); };
+  const from: Partial<Record<Gap, [Source, Reason]>> = {};
+  const mark = (source: Source, gap: Gap, fact: FactId | null = null): void => {
+    const x = reason(who, source === 'want' ? 'want' : source === 'said' ? 'order' : source === 'seen' ? 'manner' : source === 'least' ? 'load' : 'habit', source === 'want' ? 2 : gap === 'why' ? 0 : 1, fact, s, source === 'seen' ? loud : null);
+    why.push(x);
+    from[gap] = [source, x];
+  };
   const way = <G extends keyof Way>(gap: G): Way[G] => {
     if (third?.gap === gap) { mark('own', gap); return BY_LETTER[third.letter][gap]; }
     for (const from of sources) {
@@ -145,27 +159,23 @@ export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, do
     }
     return ownWay(c, gap, spoken);
   };
-  const saidBefore = (gap: Gap): Sentence | undefined => (sources.includes('said') || sources.includes('last') ? old.find((x) => !x.left.includes(gap) && isSet(x, gap)) : undefined);
+  const saidBefore = (gap: Gap): Earlier | undefined => (sources.includes('said') || sources.includes('last') ? old.find((x) => !x.say.left.includes(gap) && isSet(x.say, gap)) : undefined);
   /** What was said or done last time comes first or last, by the row. */
-  const first = (gap: Gap): Sentence | undefined => { const x = sources[0] === 'said' || sources[0] === 'last' ? saidBefore(gap) : undefined; if (x) mark(sources[0]!, gap); return x; };
+  const first = (gap: Gap): Sentence | undefined => { const x = sources[0] === 'said' || sources[0] === 'last' ? saidBefore(gap) : undefined; if (x) mark(sources[0]!, gap, x.fact); return x?.say; };
 
   if (told.aim === 'decide-yourself') { say.aim = AIM_OF[c.accent ?? fnAt(c.type, 2)]; why.push(reason(who, 'habit', 1, null, s)); }
-  for (const gap of told.left) {
+  for (const gap of told.left.filter((x) => x !== 'by')) {
     const past = first(gap);
     if (gap === 'about' || gap === 'at') {
       const wish = sources[0] === 'want' ? [card.want, card.fear].map((g) => g.what ?? g.who).find((x) => (gap === 'at' ? isPlace(x) : isPlace(x) || /^[bjr]:/.test(x))) : undefined;
       if (gap === 'about') say.about = past?.about ?? wish ?? eyesOn(who, sources[0] === 'said' && shown ? loud : lead, told, here, s);
       else say.at = past?.at ?? (wish as PlaceId | undefined) ?? (isPlace(say.about) ? say.about : here);
       if (!past) mark(wish ? 'want' : 'own', gap);
-    } else if (gap === 'by') {
-      const start = whereIs(who, s), to = say.at ?? here, trip = start && !within(to, placeIn(start)) ? k.ask.land.travel(start, to, 'foot', now, s)?.minutes ?? DAY : 0, takes = trip + 240, how = way('by');
-      const own = sources[0] === 'want' && card.ownDate && card.ownDate.at > now + takes ? card.ownDate.at : null;
-      const time = how === 'at-once' ? takes : how === 'when-ready' ? Math.floor((takes * 4) / 3) : takes + DAY;
-      say.by = own ?? now + (drags(k, who, told.aim, s) ? Math.floor((time * 4) / 3) : time);
     } else if (gap === 'means') {
       if (past) say.means = past.means;
     } else if (gap === 'doNot') {
       const guard = sources[0] === 'want' && card.protects && !within(card.protects, say.about ?? 'l:nowhere') ? card.protects : null, how = past ? 'none' : way('doNot');
+      if (guard && how !== 'none') mark('want', gap);
       say.doNot = past?.doNot ?? (how === 'none' ? null : guard ? { aim: 'take', about: guard } : { aim: how === 'one' ? BAN[say.aim] ?? 'promise' : 'take', about: how === 'one' ? say.about : placeIn(here) });
     } else if (gap === 'ifThen') {
       say.ifThen = past?.ifThen ?? { sign: { that: 'breaks', who: placeIn(here), what: null }, then: way('ifThen') };
@@ -175,11 +185,24 @@ export function complete(k: Kit, who: PersonId, told: Sentence, by: PersonId, do
   let borrowed: Filled['borrowed'] = null;
   if (told.left.includes('means') && !isSet(say, 'means')) {
     const wants = sources[0] === 'want' && (card.want.what?.startsWith('s:') || card.want.what?.startsWith('b:')), { means, short } = meansFor(k, who, wants ? 'more' : way('means'), say, say.at, s);
+    if (wants) mark('want', 'means');
     say.means = means;
-    const p = placeAt(say.at, s), owner = [p?.voice, p?.holder, ...card.talksTo].find((x) => x && x !== who && x !== by);
+    const p = placeAt(say.at, s), home = whereIs(who, s), here = (x: PersonId): boolean => { const at = whereIs(x, s); return !!at && !!home && placeIn(at) === placeIn(home); };
+    const owner = [p?.voice, p?.holder, ...card.talksTo].find((x) => x && x !== who && x !== by && here(x));
     if (short && owner) borrowed = { from: owner, ...short };
   }
-  return { say, why, borrowed, added: !told.doNot && !!say.doNot && say.doNot.aim !== (sources[0] === 'said' ? old[0]?.doNot?.aim : null) };
+  if (told.left.includes('by')) {
+    first('by');
+    // Whoever brings grain goes at the pace of the cart.
+    const start = whereIs(who, s), pace = (say.means.stock.grain ?? 0) > 0 ? 'cart' : 'foot', trip = start && !within(say.at, placeIn(start)) ? k.ask.land.travel(start, say.at, pace, now, s)?.minutes ?? DAY : 0, takes = trip + 240, how = way('by');
+    const own = sources[0] === 'want' && card.ownDate && card.ownDate.at > now + takes ? card.ownDate.at : null;
+    const time = how === 'at-once' ? takes : how === 'when-ready' ? Math.floor((takes * 4) / 3) : takes + DAY;
+    if (own) mark('want', 'by');
+    say.by = own ?? now + (drags(k, who, told.aim, s) ? Math.floor((time * 4) / 3) : time);
+  }
+  const filled = told.left.flatMap((gap) => { const x = from[gap]; return x && gap !== 'why' && isSet(say, gap) ? [[gap, { ...x[1], line: `why.${PART[gap](say)}.${x[0]}${x[1].fn ? `.${seat(c, x[1].fn)}` : ''}` }] as const] : []; });
+  if (filled.length > 0) say.because = Object.fromEntries(filled);
+  return { say, why, borrowed, added: !told.doNot && !!say.doNot && say.doNot.aim !== (sources[0] === 'said' ? old[0]?.say.doNot?.aim : null) };
 }
 
 export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decision): { does: Act[]; because: Because } {
@@ -194,12 +217,12 @@ export function fill(k: Kit, who: PersonId, told: Sentence, s: S, answer?: Decis
   const base = { by: who, venue: venue === 'letter' ? 'hall' as const : venue, before: [], until: null, cause };
   const out: Act[] = [{ ...base, verb: 'go', to: [], at, about: say.about, say, give: [], want: [] }];
   if (borrowed) {
+    // They ask before they go, and say in the same breath when it comes back. With a yes that is a word given in the name of whoever sent them.
     const loan = (whose: PersonId): Goal => ({ that: 'gets', who: whose, what: `s:${borrowed.stock}`, n: borrowed.n });
-    const owner = { ...base, to: [borrowed.from], at, about: `s:${borrowed.stock}` as Ref, say: null };
-    out.push({ ...owner, verb: 'ask', give: [], want: [loan(who)] }, { ...owner, verb: 'promise', give: [loan(borrowed.from)], want: [] });
+    out.unshift({ ...base, verb: 'ask', to: [borrowed.from], at: whereIs(who, s) ?? at, about: `s:${borrowed.stock}`, say: null, give: [loan(borrowed.from)], want: [loan(who)], until: s.slices.time.now + LENT });
   } else if (added && answer) {
     // A ban of their own is said before they go, where the order was given.
-    const ban: Sentence = { aim: say.aim, about: say.about, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: say.doNot, ifThen: null, tellMe: null, why: null, left: [] };
+    const ban: Sentence = { aim: say.aim, about: say.about, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: say.doNot, ifThen: null, tellMe: null, why: null, left: [], ...(say.because?.doNot ? { because: { doNot: say.because.doNot } } : {}) };
     out.unshift({ ...base, verb: 'tell', venue: answer.about.venue, to: [by], at: answer.about.at, about: say.about, say: ban, give: [], want: [] });
   }
   return { does: out, because: because(why, plain) };
@@ -256,23 +279,40 @@ export function temptation(who: PersonId, act: Act, job: { say: Sentence; by: Pe
   if (say && watched(who, say.means.people, s)) all.push(reason(who, 'others-will', -1, null, s));
   return { sum: all.reduce((n, r) => n + r.weight, 0), because: because(all, plain) };
 }
-/** A job is over once it is done. Whoever is to hold or guard something has it in hand until they are told otherwise, or are home again. */
-export function over(f: Fact, who: PersonId, s: S): boolean {
-  if ((f.kind !== 'order.done' && f.kind !== 'order.bent') || f.by !== who) return false;
-  if (f.kind === 'order.bent' || (f.data.aim !== 'hold' && f.data.aim !== 'guard')) return true;
-  const home = homeOf(who, s), here = whereIs(who, s), post = f.act?.say?.at ?? f.where;
-  return !!home && !!here && placeIn(here) === placeIn(home) && (!post || placeIn(post) !== placeIn(home));
+type Ended = Fact & { kind: 'order.done' | 'order.bent' };
+/** The order they got last, how they took it, and how it ended. What they did meanwhile for somebody else, or for themselves, ends nothing. */
+function lastTold(who: PersonId, s: S): { order: Fact; does: Decision['does']; end: Ended | null; home: Int } | null {
+  const list = s.about[who] ?? [], lives = homeOf(who, s), ends: Ended[] = [];
+  let does: Decision['does'] = 'usual', home: Int = -1;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = s.facts[list[i]!];
+    if (!f || s.slices.time.now - f.at > 180 * DAY) return null;
+    if (f.by === who) {
+      if (f.kind === 'answered') does = f.data.does;
+      if (f.kind === 'order.done' || f.kind === 'order.bent') ends.push(f);
+      if (f.kind === 'came' && f.where && lives && placeIn(f.where) === placeIn(lives)) home = Math.max(home, f.at);
+    }
+    // War names the field that was lost, and not the order behind it.
+    if (f.kind === 'order.given' && f.who.includes(who)) return { order: f, does, end: ends.find((e) => e.cause.includes(f.id) || !!e.act?.cause?.includes(f.id) || e.data.aim === f.act?.say?.aim) ?? null, home };
+  }
+  return null;
+}
+/** A job is over once it is done. Whoever was to hold or guard something has it in hand until they are told otherwise, leave the post, or have been home. */
+function isOver({ end, home }: { end: Ended | null; home: Int }, who: PersonId, s: S): boolean {
+  if (!end) return false;
+  if (end.kind === 'order.bent' || (end.data.aim !== 'hold' && end.data.aim !== 'guard')) return true;
+  const lives = homeOf(who, s), here = whereIs(who, s), post = end.act?.say?.at ?? end.where;
+  if (!post || (here !== null && placeIn(here) !== placeIn(post))) return true;
+  return !!lives && placeIn(lives) !== placeIn(post) && home > end.at;
+}
+/** What they were told last and have not finished. */
+export function inHand(who: PersonId, s: S): boolean {
+  const last = lastTold(who, s);
+  return !!last && !isOver(last, who, s);
 }
 /** What they were last told and still have in hand, and how they took it. */
 export function jobOf(who: PersonId, s: S): { say: Sentence; by: PersonId; does: Decision['does'] } | null {
-  const body = s.slices.time.bodies[who], say = body?.doing?.act.say ?? null, list = s.about[who] ?? [];
-  let does: Decision['does'] = 'usual';
-  for (let i = list.length - 1; i >= 0; i--) {
-    const f = s.facts[list[i]!];
-    if (!f || s.slices.time.now - f.at > 180 * DAY) break;
-    if (f.kind === 'answered' && f.by === who) does = f.data.does;
-    if (f.kind === 'order.done' && !say && over(f, who, s)) return null;
-    if (f.kind === 'order.given' && f.who.includes(who) && f.act?.say && f.by) return { say: say ? { ...f.act.say, means: say.means } : f.act.say, by: f.by, does };
-  }
-  return null;
+  const now = s.slices.time.bodies[who]?.doing?.act.say ?? null, last = lastTold(who, s), say = last?.order.act?.say, by = last?.order.by;
+  if (!last || !say || !by || (!now && last.end?.kind === 'order.done' && isOver(last, who, s))) return null;
+  return { say: now ? { ...say, means: now.means } : say, by, does: last.does };
 }
