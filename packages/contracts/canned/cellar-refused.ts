@@ -15,8 +15,8 @@ export const view = {
     kind: 'meeting', venue: 'hall', who: ['p:oddoc'], leaving: false,
     behind: [{ of: 'p:oddoc', who: null, men: saw(5) }],
     said: [
-      line('p:oddoc', 'Six of us carried the warden out of the water. This one had his cloak.', 'night.cellar.oddoc', { fact: 'f:cellar', at: on(1, 22, 5) }),
-      line('p:oddoc', 'They carried him. You tell them to wait.', 'answer.refuses.settle', { fact: 'f:cellar', act: 1 }),
+      line('p:oddoc', "We caught this man on the riverbank tonight. He was holding the old warden's cloak, and the old warden was dead in the water. We think he killed him. My men want him hanged now.", 'night.cellar.oddoc', { fact: 'f:cellar', at: on(1, 22, 5) }),
+      line('p:oddoc', "No. My men carried the old warden's body out of the river tonight. They want this man punished now, and I can't ask them for less.", 'answer.refuses.settle', { fact: 'f:cellar', act: 1 }),
     ],
   },
   can: toOddoc(NOW, false),

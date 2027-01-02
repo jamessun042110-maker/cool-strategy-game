@@ -19,18 +19,18 @@ export function morning(now: Minute, where: View['at']): View {
       known(as(harket, pose('still')), saw(YARD), 'head of the other family'),
       known(drusk, saw(YARD), 'leads the riders'),
       known(dorrem, nessitSays('l:eel-weir/gate', two.now), 'keeps the gate'),
-      known(oddoc, saw('l:eel-weir/cellar', on(1, 22, 25)), 'speaks for the ferrymen'),
+      known(oddoc, saw('l:eel-weir/cellar', on(1, 22, 25)), 'leads the ferrymen'),
     ],
     strip: [
-      { at: HEARING, label: line('p:oddoc', 'He is heard before everybody.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
-      { at: BEANS, label: line('p:ulpet', 'Her beans are back by then.', 'strip.vow'), sure: 'told' },
+      { at: HEARING, label: line('p:oddoc', 'The prisoner gets his hearing, in front of the whole town.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
+      { at: BEANS, label: line('p:ulpet', 'You have to give Ulpet her beans back by then.', 'strip.vow'), sure: 'told' },
     ],
     places,
     roads,
     powers,
     bands: [{ id: 'b:drusk', whose: 'w:own:nearly-there', men: saw(40), at: saw(YARD) }],
     names: {
-      ...names, ...two.names, 'v:beans': 'what you promised Ulpet', 'f:what-for': 'what you came for', 'f:ford': 'the crossing of the herds',
+      ...names, ...two.names, 'v:beans': 'what you promised Ulpet', 'f:what-for': 'what you want to do as warden', 'f:ford': "the riders' crossing",
     },
     vows: [
       ...two.vows,
@@ -43,7 +43,7 @@ export function morning(now: Minute, where: View['at']): View {
           },
         },
         state: saw('open'),
-        text: 'Ulpet has her beans back within the month.',
+        text: 'You give Ulpet her beans back within a month.',
       },
     ],
   };
