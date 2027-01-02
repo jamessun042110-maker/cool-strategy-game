@@ -7,7 +7,9 @@ import { fill } from './person/fill.ts';
 import { hold, wake, when } from './person/hold.ts';
 import { own } from './person/own.ts';
 import { read } from './person/read.ts';
+import { asksBack } from './person/asks.ts';
 import { bearing, manner } from './person/show.ts';
+import { skillOf } from './person/skill.ts';
 import { system } from './system.ts';
 
 const api = (k: Kit): MindApi => ({
@@ -24,6 +26,8 @@ const api = (k: Kit): MindApi => ({
   room: (who, s) => room(who, s),
   bearing: (who, venue, s, to) => bearing(k, who, venue, s, to),
   manner: (who, venue, s, to) => manner(who, venue, s, to),
+  asksBack: (who, left, venue, s) => asksBack(who, left, venue, s),
+  skill: (who, skill, s) => skillOf(who, skill, s),
 });
 
 /** Mind's part of the game: who people are, how they take what happens, and what they do about it. */

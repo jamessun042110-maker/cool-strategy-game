@@ -115,8 +115,8 @@ function backTo(x: Eyes, p: Place, when: Minute): Pick<Place, 'households' | 'st
   const was = { households: p.households, stock: { ...p.stock } };
   for (const f of after(x, p.id, when)) {
     if (f.kind === 'stock.drawn') {
-      if (f.data.from === p.id) was.stock[f.data.stock] += f.data.n;
-      if (f.data.to === p.id) was.stock[f.data.stock] -= f.data.n;
+      if (f.data.from === p.id) was.stock[f.data.stock] = (was.stock[f.data.stock] ?? 0) + f.data.n;
+      if (f.data.to === p.id) was.stock[f.data.stock] = (was.stock[f.data.stock] ?? 0) - f.data.n;
     } else if (f.kind === 'moved-house' || f.kind === 'starved' || f.kind === 'place.burned') {
       // A hand goes with every household.
       const n = f.data.households, gone = f.kind === 'place.burned' ? n - was.households : f.where === p.id ? n : -n;

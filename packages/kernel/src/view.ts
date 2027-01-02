@@ -7,8 +7,8 @@ import type { Rules } from './rules.ts';
 const OWNER: { [F in Exclude<keyof View, 'can' | 'scene'>]-?: { [K in SliceName]: F extends Shows[K] ? K : never }[SliceName] } = {
   now: 'time', opened: 'time', at: 'time', date: 'time', gear: 'time', evening: 'time', look: 'time', pause: 'time',
   me: 'court', table: 'court', people: 'court', vows: 'court', names: 'court', riders: 'court', asked: 'court',
-  places: 'land', roads: 'land', borders: 'land', stocks: 'land', powers: 'rivals', bands: 'war', captive: 'war',
-  door: 'affairs', strip: 'affairs', matters: 'affairs', begun: 'affairs', standing: 'affairs', woken: 'affairs', plainly: 'affairs', answers: 'affairs',
+  places: 'land', roads: 'land', borders: 'land', stocks: 'land', isTo: 'land', camp: 'land', count: 'land', knowHow: 'land', shown: 'land', powers: 'rivals', bands: 'war', captive: 'war',
+  door: 'affairs', strip: 'affairs', matters: 'affairs', begun: 'affairs', standing: 'affairs', woken: 'affairs', plainly: 'affairs', answers: 'affairs', brief: 'affairs',
   hem: 'chronicle', myByNames: 'chronicle', book: 'chronicle', meanwhile: 'voice',
 };
 const FIELDS = [...Object.keys(OWNER), 'scene', 'can'] as (keyof View)[];

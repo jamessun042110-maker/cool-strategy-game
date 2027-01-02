@@ -531,7 +531,7 @@ const deedOf = (a: Act): Act => ({
 function namesIn(f: Fact): Set<Ref> {
   const found = new Set<Ref>();
   const take = (x: unknown): void => {
-    if (typeof x !== 'string' || !/^[plw]:/.test(x)) return;
+    if (typeof x !== 'string' || !/^[plwqcik]:/.test(x)) return;
     found.add(x as Ref);
     if (x.startsWith('l:') && x.includes('/')) found.add(base(x as PlaceId));
   };

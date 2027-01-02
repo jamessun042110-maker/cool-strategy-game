@@ -43,10 +43,10 @@ export function rulesOf(content: Content, parts: Parts, watched: boolean, silent
   // The parts are made one after the other, and each may keep `kit.ask`. It is filled when all of them exist, so nobody may use it while being made.
   const ask = {} as Services;
   const kit: Kit = { ask, content, tune };
-  const court = parts.court(kit), mind = parts.mind(kit), land = parts.land(kit), war = parts.war(kit), voice = parts.voice(kit);
-  Object.assign(ask, { court: court.api, mind: mind.api, land: land.api, war: war.api, voice: silent ? { ...voice.api, text: () => '' } : voice.api } satisfies Services);
+  const court = parts.court(kit), mind = parts.mind(kit), land = parts.land(kit), war = parts.war(kit), rivals = parts.rivals(kit), voice = parts.voice(kit);
+  Object.assign(ask, { court: court.api, mind: mind.api, land: land.api, war: war.api, voice: silent ? { ...voice.api, text: () => '' } : voice.api, ...(rivals.api ? { rivals: rivals.api } : {}) } satisfies Services);
   const sys: Systems = {
-    time: time(), court: court.system, mind: mind.system, land: land.system, war: war.system, rivals: parts.rivals(kit).system,
+    time: time(), court: court.system, mind: mind.system, land: land.system, war: war.system, rivals: rivals.system,
     affairs: parts.affairs(kit).system, chronicle: parts.chronicle(kit).system, voice: voice.system,
   };
   const only = new Map(HEARS.map((k) => [k, watched ? guard(k) : <T extends object>(x: T): T => x]));
