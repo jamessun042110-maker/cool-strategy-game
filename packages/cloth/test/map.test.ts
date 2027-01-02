@@ -5,6 +5,8 @@ import { faded, marks, motif, motifs, sew, sewing } from '@holds/cloth';
 import { country } from '../bench/region.ts';
 import { angleOf, items, patchwork, type Item } from '../src/items.ts';
 import { inside, lay } from '../src/lay.ts';
+import { parts } from '../src/path.ts';
+import { names } from '../src/spots.ts';
 
 const DAY = 1440, seeds = ['a', 'b', 'c', 'd'];
 const the = (v: View, id: string): Item => items(v).find((i) => i.id === id)!;
@@ -83,10 +85,48 @@ describe('the things on the map', () => {
       expect(Math.max(s.y1, s.y2), item.id).toBeLessThanOrEqual(item.box.bottom);
     }
   });
+  it('put the riders of the first night across the river, where Nessit saw them', () => {
+    const l = lay(night), band = items(night, l).find((i) => i.id.startsWith('band '))!, at: [number, number] = [(band.box.left + band.box.right) / 2, band.box.bottom - 12];
+    expect(night.bands[0]!.at.value).toBe('l:eel-weir/far-bank');
+    expect(l.rivers.some((r) => parts(r.line, at, l.patches.get('l:eel-weir')!.at))).toBe(true);
+  });
   it('draw the first night only as far as Nessit has told it', () => {
     expect(items(night).filter((i) => i.held)).toHaveLength(night.places.length);
     expect(the(night, 'patch l:eel-weir').held!.whose).toBe('w:you');
     expect(the(night, 'me')).toBeDefined();
+  });
+});
+
+describe('somebody cuts a town out of the cloth', () => {
+  const v = country('c'), l = lay(v), id = v.roads[0]!.a, all = items(v, l, new Map(), new Set([id])), hole = all.find((i) => i.id === `cut ${id}`)!.make().gone!;
+  it('and nothing of it is left: no thread, no house, no mark, not even the holes', () => {
+    expect(all.filter((i) => i.held?.place === id || new RegExp(`^(houses|mark|standard) ${id}$`).test(i.id))).toEqual([]);
+    for (const q of l.patches.get(id)!.edge) expect(inside(q, hole.edge)).toBe(true);
+  });
+  it('and of every road that led there a thread hangs over the edge, two or three stitches long', () => {
+    const roads = l.ways.filter((w) => w.road.a === id || w.road.b === id).length;
+    expect(roads).toBeGreaterThan(0);
+    expect(hole.hanging.length).toBeGreaterThanOrEqual(roads * 2);
+    expect(hole.hanging.filter((s) => inside([s.x2, s.y2], hole.edge)).length).toBeGreaterThan(hole.hanging.length * 0.8);
+  });
+  it('and every other place stays as it was', () => {
+    const of = (list: readonly Item[]) => list.filter((i) => i.held && i.held.place !== id).map((i) => `${i.id} ${i.sig}`);
+    expect(of(all)).toEqual(of(items(v, l)));
+  });
+});
+
+describe('the names', () => {
+  const v = country('c'), l = lay(v), things = items(v, l);
+  it('have room for the date that is written behind them', () => {
+    const said = v.places.map((p, i) => (i % 3 ? p.name : `${p.name} the 7th of the fifth month`)), spots = names(v, l, 1, things, said);
+    const boxes = spots.map((s, i) => { const w = said[i]!.length * 8, x = s.name.x - (s.name.align === 'left' ? 0 : s.name.align === 'right' ? w : w / 2); return { left: x, right: x + w, top: s.name.y - 8, bottom: s.name.y + 8 }; });
+    const crossed = boxes.filter((a, i) => boxes.some((b, j) => j > i && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+    expect(crossed).toEqual([]);
+  });
+  it('stay on their side when a band goes and the needles with it, unless what still stands has come to lie there', () => {
+    const stood = new Map(), first = names(v, l, 1, things, undefined, stood), later = { ...v, matters: [], bands: v.bands.slice(1) };
+    const next = names(later, l, 1, items(later, l), undefined, stood), moved = first.filter((s, i) => Math.hypot(s.name.x - next[i]!.name.x, s.name.y - next[i]!.name.y) > 1);
+    expect(moved.length).toBeLessThan(2);
   });
 });
 
