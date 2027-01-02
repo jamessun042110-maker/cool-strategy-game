@@ -29,7 +29,8 @@ export function Scene({ v, who, children }: { v: View; who: readonly PersonId[];
   // The same place at the same hour with the same people behind somebody is the same picture.
   const key = JSON.stringify([v.at, Math.floor(v.now / 120), v.scene.kind === 'meeting' ? v.scene.behind : null]), picture = useMemo(() => sceneryOf(v), [key]);
   const k = size ? size.h / HIGH : 1, left = size ? (size.w - WIDE * k) / 2 : 0, faces = who.map((p) => face(v, p)).filter((f): f is Face => f !== null).slice(0, 3);
-  const aside = signs.length > 0, h = Math.round((size?.h ?? 640) * (aside ? 0.5 : faces.length > 1 ? 0.56 : 0.64)), w = Math.round(h * 0.88);
+  // Whoever walks in somewhere sees the place, and not only a face.
+  const aside = signs.length > 0 || (v.scene.kind === 'meeting' && !!v.scene.visit), h = Math.round((size?.h ?? 640) * (aside ? 0.5 : faces.length > 1 ? 0.56 : 0.64)), w = Math.round(h * 0.88);
   return (
     <div className={`scene ground-${picture.ground}`} ref={ref}>
       {size && !words && <Sheet key={key} picture={picture} size={size} />}

@@ -127,6 +127,16 @@ function Also({ v }: { v: View }) {
 /** Where you are and when. A place in the camp that nobody has given a name yet is called by the camp. */
 const whereOf = (v: View): string => { const at = nameOf(v, here(v) as PlaceId), is = at.startsWith('(') ? nameOf(v, here(v).replace(/\/.*$/, '') as PlaceId) : at; return plain(v).plainly?.where?.text ?? `${cap(is)}, ${DAYTIME[partOfDay(v.now)]}`; };
 
+/** What you see where you walked in, each with the question it raises, and what nobody can settle there without you. */
+function Seen({ v, visit }: { v: View; visit: NonNullable<MeetingScene['visit']> }) {
+  return (
+    <>
+      {visit.signs.map((s) => { const ask = s.ask; return <p key={s.what + s.line.text}>{typeset(s.line.text)}{ask && <> <button type="button" className="word" onClick={() => doIt(v, ask)}>{TALK.askThis}</button></>}</p>; })}
+      {visit.matters.map((t) => <p key={t.line.text}><b>{typeset(t.line.text)}</b>{t.otherwise && ` ${t.otherwise.text}`}</p>)}
+    </>
+  );
+}
+
 /** The words of a talk, in one order on every page: where you are, who it is and who that is to you, what they say, how things stand, and what you can do. */
 export function Talk({ v, children }: { v: View; children?: ReactNode }) {
   const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v), last = lastSaid(v, v.woken ? [v.woken.news] : m.said);
@@ -143,7 +153,7 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}
       {sworn.length > 0 && <div className="sworn">{sworn.map((l) => <p key={l.key + l.text}>{typeset(l.text)}</p>)}</div>}
       <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said.filter((l) => !sworn.includes(l))} alone={one} />
-      <Stands v={v}>{children}</Stands>
+      <Stands v={v}>{m.visit ? <Seen v={v} visit={m.visit} /> : children}</Stands>
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
       <Hands v={v} line={last} />
       <TalkVerbs v={v} who={m.who} line={last} />

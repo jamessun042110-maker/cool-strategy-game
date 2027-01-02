@@ -394,6 +394,7 @@ export const MATTER = {
   then: 'If you do nothing:', what: 'What do you do?', meet: (who: string, takes: string) => (takes ? `there you meet ${who}, and it ${takes}` : `there you meet ${who}`), stay: 'you stay here', takeUp: 'Do something after all', noneToSend: 'Nobody is here whom you could send.', whom: 'Whom do you send?',
 };
 export const TALK = {
+  askThis: 'Ask about it',
   you: 'You',
   aside: (who: string) => `Talk to ${who} alone`, unheard: 'the others do not hear it',
   door: (who: string) => `${who} wants to leave.`,
