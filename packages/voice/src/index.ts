@@ -8,7 +8,7 @@ import type { Memory, Speaks } from './choose.ts';
 import { differs } from './differ.ts';
 import { knows } from './know.ts';
 import type { Telling } from './know.ts';
-import { hash, index } from './lines.ts';
+import { SMALL, hash, index } from './lines.ts';
 import type { Member } from './lines.ts';
 import { phraseWith } from './phrase.ts';
 import { speechWith } from './speech.ts';
@@ -20,6 +20,10 @@ export { speaker } from './speech.ts';
 export type { Piece, Speech, Spoken } from './speech.ts';
 
 const DAY = 1440, MONTH = 43200, KEPT = 60;
+/** What was said the last so many times counts as heard lately. Plain words come back sooner or later, as they do with everybody. */
+const LATELY = 30;
+/** The most words somebody says in one go. */
+const BREATH = 50;
 /** With this many more of one kind of manner than of the other, a council of five to seven can feel it. */
 const FELT = 3;
 /** What the leader said has no family, only words. */
@@ -41,8 +45,8 @@ const heard = (r: Reason | null, under: typeof ASKED): Reason | null => {
   const family = r && under[r.kind];
   return family ? { ...r, line: [family, ...(/[FSERITPL][1-8]$/.exec(r.line) ?? [])].join('.') } : r;
 };
-/** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done\.(?!gap)|bent\.(?!part)|tell|sign|door|unknown|again)(?:\.|$|\b)/;
+/** "You asked me" is no reason. Nobody says it by themselves, only if they are asked why. */
+const IDLE = /^because\.asked(?:\.|$)/;
 /** What makes two questions the same question. */
 const question = (f: Fact | undefined): string | null => (f?.kind === 'answered' && f.act && f.act.by !== f.by
   ? JSON.stringify([f.data.does, f.act.verb, f.act.to, f.act.about, f.act.say, f.act.claims, f.act.want, f.act.give]) : null);
@@ -61,15 +65,14 @@ export const make: Make<'voice'> = (kit: Kit) => {
   }
 
   /**
-   * Chooses a line and records it. An answer carries its reason in the same breath, a report keeps it for *Why?*, and one line in four that has
-   * neither gets a tail from the strained function. Everything is chosen once, so *Why?* also says the same whenever it is opened.
+   * Chooses a line and records it. An answer carries its reason in the same breath, a report keeps it for *Why?*. Both are chosen once, so *Why?*
+   * says the same whenever it is opened.
    */
   function speak(c: Ctx<'voice'>, t: Telling, family: LineKey, from: Fact, because: Reason | null, more: Slots = {}): void {
     const seen = speaks(t, c.s), x = { ...seen, slots: { ...seen.slots, ...more } }, { manner } = x, key = [from.id, t.who ?? 'nobody'];
     if (manner?.state === 'broken') return;
-    const used = new Set(usedIn(c.mine.said)), opens = c.mine.said.slice(-3).flatMap((past) => past.key.split('+').flatMap((id) => lines.one(id)?.opens ?? []));
+    const used = new Set(c.mine.said.slice(-LATELY).flatMap((x) => [...x.key.split('+'), ...(x.slots.why ? [x.slots.why] : [])])), opens = c.mine.said.slice(-3).flatMap((past) => past.key.split('+').flatMap((id) => lines.one(id)?.opens ?? []));
     const parts: string[] = [], slots: Record<string, string> = {};
-    const most = manner?.speaks.words[1] ?? 30;
     let said: Int = 0;
     const add = (name: string, m: Member | null, more: Speaks): boolean => {
       if (!m) return false;
@@ -82,16 +85,15 @@ export const make: Make<'voice'> = (kit: Kit) => {
     };
     const broken = (): boolean => !/[.?!]$/.test(lines.one(parts[0] as string)?.line.text ?? '.');
     const pick = (of: LineKey, more: Speaks, room: Int): Member | null => choose(lines, of, more, { used, opens }, c.dice, key, room);
-    if (!add('0', pick(family, x, 30) ?? (NEEDED.test(family) ? choose(lines, family, x, NOTHING, c.dice, key) : null), x)) return;
+    if (!add('0', pick(family, x, BREATH), x)) return;
     const answers = family.startsWith('answer.');
     // A line that asks for a reason by itself has it in its words already.
     if (because && !(answers && x.reason && lines.one(parts[0] as string)?.line.when.reason)) {
       const why = speaks({ ...t, reason: because, fact: because.fact ? c.s.facts[because.fact] ?? null : null }, c.s);
       // Whoever breaks off says no more. Asked why, they do.
-      if (answers && !broken()) add('1', pick(because.line, why, most - said) ?? pick(because.line, why, 30 - said), why);
-      else add('why', pick(because.line, why, 30), why);
+      if (answers && !broken() && !IDLE.test(because.line)) add('1', pick(because.line, why, BREATH - said), why);
+      else add('why', pick(because.line, why, BREATH), why);
     }
-    if (parts.length === 1 && !broken() && manner?.pull && manner.state === 'steady' && c.dice.chance(250, 'tail', ...key)) add('1', pick(`tail.${manner.pull}`, x, Math.min(most - said, 10)), x);
     c.mine.said.push({ at: c.s.slices.time.now, who: t.who, key: parts.join('+'), slots, fact: from.id, because });
   }
 
@@ -107,6 +109,7 @@ export const make: Make<'voice'> = (kit: Kit) => {
     // Nobody has to be told what they did themselves, or that somebody has come who stands in front of them.
     const theirs = h.from !== null && [...f.who, ...(f.act?.to ?? [])].includes(h.from);
     if (told && ((f.by === leader && (MINE.has(f.kind) || (!theirs && DONE_TO.has(f.kind)))) || (f.kind === 'came' && near(f.by, s)))) return;
+    if (told && SMALL.test(`tell.${f.kind}`) && !know.tells(base, s)) return;
     if (told) { speak(c, { ...base, venue: near(h.from, s) ? 'table' : 'letter' }, `tell.${f.kind}`, f, aloud(h.from, leader, first, s)); return; }
     const reason = aloud(f.by, leader, first, s);
     switch (f.kind) {
@@ -249,14 +252,3 @@ const byHash: Dice = {
   pick: (from, ...key) => from[hash(key.join('|')) % from.length] as (typeof from)[number],
   int: (low, high, ...key) => low + (hash(key.join('|')) % (high - low + 1)),
 };
-/** What has been said in this reign. The list only grows, so each line of it is read once. */
-const known = new WeakMap<Said[], { n: Int; used: Set<string> }>();
-function usedIn(said: Said[]): Set<string> {
-  let m = known.get(said);
-  if (!m || m.n > said.length) known.set(said, (m = { n: 0, used: new Set() }));
-  for (; m.n < said.length; m.n++) {
-    const { key, slots } = said[m.n] as Said;
-    for (const id of [...key.split('+'), ...(slots.why ? [slots.why] : [])]) m.used.add(id);
-  }
-  return m.used;
-}
