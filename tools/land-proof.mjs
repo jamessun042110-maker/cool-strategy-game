@@ -5,7 +5,8 @@
  *   --only=<word>   only the cases whose name holds this word
  *   --keep          leave the copies where they are
  */
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { options, root, run } from './lib.mjs';
@@ -244,6 +245,24 @@ const CASES = [
     rmSync(turns, { recursive: true });
     return r.code === 0 && took > 4900 && /wait for \[war\] 7/.test(r.out) && !/\[land\] 8/.test(r.out) && left.length === 0 && onMain('docs/queue.md') !== '' || `${took} ms, ${left}\n${r.out}`;
   }],
+  ...[
+    ['the gate has seen it before its turn comes', { lands: true, said: true }, 1],
+    ['those before it give up, and main stands still', {}, 1],
+    ['those before it land something else', { lands: true, also: 'docs/also.md' }, 2],
+  ].map(([name, what, gates]) => [name, () => {
+    const before = open({ [`docs/before${made}.md`]: 'x\n' }), sha = git(before, 'rev-parse', 'HEAD');
+    const n = open({ [`docs/ahead${made}.md`]: 'x\n' }), turns = path.join(shared, 'main/turns'), ticket = path.join(turns, '7-1.json'), count = place(`count-${n}`);
+    mkdirSync(turns, { recursive: true });
+    writeFileSync(ticket, JSON.stringify({ who: '[war] 7', came: Date.now() - 9000, until: Date.now() + 60_000, head: sha }));
+    // The one before lands after seven seconds, or only goes away.
+    const also = what.also ? `echo x > ${what.also} && git add --all && git -c commit.gpgsign=false commit -q --amend --no-edit && ` : '';
+    const lands = what.lands ? `cd ${place('first')} && git fetch -q && git reset -q --hard origin/main && git -c commit.gpgsign=false merge -q --no-ff -m '[war] First' ${sha} && ${also}git push -q origin main; ` : '';
+    spawn('sh', ['-c', `sleep 7; ${lands}rm -f ${ticket}`], { env, stdio: 'ignore', detached: true }).unref();
+    const r = land(n, { DURING: `printf x >> ${count}` });
+    const ran = existsSync(count) ? readFileSync(count, 'utf8').length : 0, left = run('git', ['worktree', 'list'], { cwd: place(n) }).out.trim().split('\n').length;
+    return r.code === 0 && ran === gates && left === 1 && git(n, 'for-each-ref', 'refs/holds') === '' && onMain(`docs/ahead${made - 1}.md`) !== '' && (what.lands ? onMain(`docs/before${made - 2}.md`) !== '' : true)
+      && /exactly this/.test(r.out) === (what.said === true) || `the gate ran ${ran} times, ${left} folders\n${r.out}`;
+  }]),
   ['words it does not know', () => {
     const n = open({ 'docs/words.md': 'x\n' });
     return [['41', '--Go'], ['41', '--go=yes'], ['#41', '--go'], ['--go']].map((a) => land(n, {}, a)).find((r) => r.code !== 1 || /\n\s+at /.test(r.out))?.out ?? true;
