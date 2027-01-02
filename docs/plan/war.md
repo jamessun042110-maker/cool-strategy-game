@@ -1,5 +1,13 @@
 # War: companion specification
 
+> **Since 2 January 2027** everybody rides, and bands are made of counted things. Of this page:
+>
+> | Holds | Holds, with new content | Gone |
+> |---|---|---|
+> | what a war is for (2), the call and the muster (3), how a battle comes about or is refused (5), nerve and weight (7), the captain becomes himself (9), if your part breaks (11), prisoners and ransom (in 12 and 13), cases (15), the proof (16) | the eve (6) and the battle (8): five tasks (hold, shoot, draw, wait, strike), arrows and spare horses. What the player sees (10): the field, one sentence and at most one question for each step. The hour after (12): the rule for the spoils, and the decision about the beaten ([conquest.md](conquest.md), section 5) | foot against riders, on the first map. Food by the sack (4): a band lives from its animals and from grass. Sieges (13) wait for the walled countries |
+>
+> A step is called **an hour** in every text, and a battle is a long day. *Breath* is a word of the code. What a band is made of and how its numbers work in a battle of 400 against 600 is worked out by War and goes into this page when it is built.
+
 *For War and Screens, and for whoever answers `fill` in Mind. Where this file differs from [PLAN.md](../../PLAN.md) on what the player experiences, PLAN.md wins.*
 
 Every number is a first guess and belongs in `tuning/war.json`. A **part** is the left, middle, right or reserve of a field (`PartId`). A **place** is always a town, fort, shrine, harbour or camp. Sacks, hands, silver and months are those of [land-and-rivals.md](land-and-rivals.md), weapons and tools those of [things.md](../taste/things.md).
@@ -25,8 +33,8 @@ A part's `memo` holds what only the battle needs, such as its moves so far, whet
 
 | You name | Example | Who takes it as pressed on them (F) | You can stop when |
 |---|---|---|---|
-| one place | the toll house at Sarn Ford | its holder and their ruler, size 1 | it is yours |
-| one place of yours, to keep it (`hold`) | Thin Acre stays with us | whoever comes for it, size 1 | the host that came has gone home or yielded, and the ten days below count from then |
+| one place | the toll house at Sarnwall | its holder and their ruler, size 1 | it is yours |
+| one place of yours, to keep it (`hold`) | Larkacre stays with us | whoever comes for it, size 1 | the host that came has gone home or yielded, and the ten days below count from then |
 | one ruler | Ormec gives back the valley | that ruler and all who have a Word with them, size 2 | they yield, swear or are gone |
 | no end | no more kings on this river | every ruler within 10 days, size 3 | nobody can say |
 
@@ -94,8 +102,11 @@ The eve is what is left of the day before, at most four watches. Each of these t
 | Meet their leader between the lines | an ordinary meeting |
 | Name an omen | only if somebody is muttering. Otherwise bands of that people start 1 lower |
 | Dig | one part stands as on a bank (section 7). Needs 100 hands |
+| Light more fires than you need | across the water they count half as many again. Needs 20 hands |
 
 Work through the night, and in breaths 1 and 2 you can only `stand` or `shout`.
+
+**Their fires.** On the eve you see the fires on the other side and can count them, one for about ten people. The page shows the fires and no number of men, and somebody at the council says once what a fire usually stands for. Both sides can light more than they need, and a leader who has been told that fewer stand there than there are fires plans by the fires (`Claim`, `seen`). Whoever had somebody near the water that day, or questioned a prisoner, may hear the truth from that person: "That's two fires for every pot they've got." It is built after everything else in this section (Taste's idea).
 
 **The council at nightfall is free.** You give bands and a captain to each part, say where your standard will stand, and give each captain one sentence: an aim and **one** clause, a *do not* or an *if*. Both clauses, or a reason, need a watch with that captain.
 
@@ -193,6 +204,7 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   chase: away
 7 END
   standing = parts in line or away, and an unspent reserve counts as one
+      (none of them with fewer than 15 of every 100 men its side has)
   least = 0 in a field of one front, otherwise 1
   standing <= least and no reserve on its way: beaten.  both sides: nobody holds the field
   after breath 10: the side with more standing holds the field, equal: nobody
@@ -200,6 +212,8 @@ breath(t):     // what steps 1 to 5 give and take is added up and lands in step 
   one front that has met, instead of the last two: the side whose front has the higher
       nerve holds the field (gone: 0), equal: nobody
 ```
+
+**A part needs men.** With fewer than 15 of every 100 men its side has, a part does not count as standing, gives nobody heart by joining, and frightens nobody from the side or by charging. Otherwise one man kept back, or one man sent round the side, would win the day.
 
 Divisions round down, and there are no dice. Every loss of nerve is a fact with its cause, and when you ask why a part went, somebody tells you one of them.
 
@@ -287,7 +301,7 @@ Every five days your standing offer goes through `mind.decide` to the holder, th
 
 ## 14. A battle followed through
 
-You called for the toll house at Sarn Ford, and Ormec has come to keep it. You have 1,040 men, and he has been told of 800. He has 1,200, who have not eaten since yesterday.
+You called for the toll house at Sarnwall, and Ormec has come to keep it. You have 1,040 men, and he has been told of 800. He has 1,200, who have not eaten since yesterday.
 
 **The eve.** You walk the ground: a bank before your middle, a soft meadow before your right. You question a prisoner, who tells you that Merrun has Ormec's middle. You sit with Daro on the left, who was set over his men a week ago, and sleep among his fires.
 
