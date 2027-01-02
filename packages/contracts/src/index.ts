@@ -180,6 +180,8 @@ export interface Silence {
   /** 1 comes unasked, 2 tells if asked alone and face to face, 3 dodges, 4 denies. */
   rung: 1 | 2 | 3 | 4;
   because: 'fear' | 'kindness' | 'protecting' | 'self' | 'purpose' | 'ordered';
+  /** They have told it, all but this part of what they did. */
+  part?: Gap;
 }
 
 /** `manner`: how it was asked. A decision that was tipped by nothing else says so. */
@@ -260,6 +262,8 @@ export interface Sentence {
   why: FactId | Goal | null;
   /** Which of the parts that were offered the speaker left open. A gap is information too. */
   left: Gap[];
+  /** Only in the sentence of a deed: why each part that was left open was filled as it was. Mind writes it, Voice says it, and Screens lets you press a gap and ask. */
+  because?: Partial<Record<Gap, Reason>>;
 }
 
 export interface Act {
@@ -301,7 +305,10 @@ export interface Form {
   aims: Aim[];
   /** The parts of the sentence that can be filled. A part that is not here is no gap. */
   parts: ('aim' | Gap)[];
-  /** One price per form. `full` is the price once doNot, ifThen or why is filled, null if they cannot be. */
+  /**
+   * One price per form. `full`: once doNot, ifThen or why is filled, or for more than one thing offered by letter, or for a march
+   * with grain, which goes by cart. Null if that cannot be.
+   */
   costs: Minute;
   full: Minute | null;
   /** Who else will hear it. */
@@ -310,7 +317,7 @@ export interface Form {
   /** `claim` is what the speaker of a `tell` could say is so, true or not. The chosen one becomes `Act.claims`. */
   goals?: { give?: Goal[]; want?: Goal[]; claim?: Goal[]; sign?: Goal[]; why?: (Goal | FactId)[] };
   untils?: (Goal | Minute)[];
-  /** The most that could be given. */
+  /** The most that could be given. If a `go` names bands here, the act must name one of them. */
   means?: Sentence['means'];
   /** When it would reach each of them, as far as you know the way. */
   arrives?: Partial<Record<PersonId, Claim<Minute>>>;
@@ -320,6 +327,16 @@ export interface Form {
   blocked?: Line;
   /** This would be the week's evening, and it belongs to the first in `to`. The kernel writes it. */
   evening?: true;
+  /** The interrupted act itself. Commit it as it is, and it goes on for the minutes in `costs`. */
+  again?: Act;
+  /** At most five whole sentences that make sense today, each with the reason in somebody's words. Whoever makes the form fills it: Court for `order`. */
+  fits?: { say: Sentence; because: Line }[];
+  /** How somebody in `to` does it when a part is left to them, as far as you have heard: the last time they were left the same. Nothing for strangers. */
+  leaves?: Partial<Record<PersonId, Partial<Record<Gap, Line>>>>;
+  /** The one part that somebody in `to` asks back for if it is left open. Mind names it, and Court fills it in. */
+  asks?: Partial<Record<PersonId, Gap>>;
+  /** What *where* could mean for each aim, spots of a town included, each with what you know of it. An aim that is not in it has no *where*. Missing: every place you know. */
+  ats?: Partial<Record<Aim, { at: PlaceId; because?: Line }[]>>;
 }
 
 // ------------------------------------------------------------------ 4. Facts, news, vows
@@ -352,7 +369,9 @@ export interface Emits {
   affairs:
     /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
     | 'wake' | 'unattended' | 'held' | 'told-late' | 'told' | 'met' | 'waited' | 'sign' | 'gate.opened'
-    | 'order.done' | 'order.bent' | `stone.${string}`;
+    | 'order.done' | 'order.bent' | `stone.${string}`
+    /** A rider of the house leaves with an alarm. `by` is null, because nobody by name is missing at the table. */
+    | 'set-out';
   chronicle: never;
   voice: never;
 }
@@ -363,23 +382,37 @@ export type NerveWhy =
   | 'standard-went' | 'even-fight' | 'outweighed' | 'charged' | 'struck-from-the-side'
   | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone';
 
+/**
+ * What somebody says a person can do, themselves or another, and how they knew them. `n` is what is said, 0 to 5, not what is so. `as` is what they saw of
+ * them there: the letter in company, at table or on the road, the function in letters. Never the code.
+ */
+export interface Word { of: PersonId; skill: Skill; n: Int; met: Venue | null; as: Letter | Fn | null }
+
 /** What `Fact.data` holds, by kind. A kind without a row carries null. The team that makes a kind writes its row. */
 export interface FactData {
   /** `to` is where the whole journey ends, `due` when. A journey makes one for every link of the way. The next stop stands in the body's `at`. */
   'set-out': { to: PlaceId; due: Minute };
   'came': { from: PlaceId };
-  'said': { claims: Goal | null };
+  'said': { claims: Goal | null; word?: Word };
   'answered': { does: Decision['does']; asksFor: Goal | null };
-  'order.done': { aim: Aim };
+  /**
+   * `act` is the deed as it was done: `say` with everything the order left open filled in, and `left` empty. `cause` holds the `order.given` it answers.
+   * So the player can lay what was said beside what was done. The same for `order.bent`.
+   * `untold`: the parts they say nothing about. Never set in the fact itself, only in `Heard.as` of whoever was told, and the View says no more than that.
+   */
+  'order.done': { aim: Aim; untold?: Gap[] };
   /** Done otherwise than it was said. The reason stands in `because`. */
-  'order.bent': { aim: Aim };
+  'order.bent': { aim: Aim; untold?: Gap[] };
   'post.given': { post: PostId; faceToFace: boolean };
   /** `judged` is the judgement it rests on. Null: taken without one. */
   'post.taken': { post: PostId; judged: FactId | null };
   'post.empty': { post: PostId };
+  /** The stool they had until then. */
+  'seat.moved': { from: PostId | null };
   'vow.made': { vow: VowId };
-  'vow.kept': { vow: VowId };
-  'vow.broken': { vow: VowId };
+  /** `got`: how much of a promised number has come. */
+  'vow.kept': { vow: VowId; got?: Int | null };
+  'vow.broken': { vow: VowId; got?: Int | null };
   'vow.released': { vow: VowId };
   'person.died': { of: 'age' | 'illness' | 'hunger' | 'battle' | 'violence' | 'accident' };
   'person.taken': { by: PowerId };
@@ -461,7 +494,7 @@ export type NewFact<K extends FactKind = FactKind> = K extends FactKind
 /**
  * What a person has heard. `as` may differ from the truth, and then somebody made it differ.
  * News from somebody who gains by it is `guessed`. It ends no tie and changes no belief until a second
- * person, who does not serve the teller, says the same.
+ * person, who does not serve the teller, says the same. From nobody and `counted`: seen with their own eyes, or worked out from two things they knew.
  */
 export interface Heard { fact: FactId; as: Fact['data']; from: PersonId | null; at: Minute; how: How }
 
@@ -723,12 +756,16 @@ export interface Spot { is: 'open' | 'shut' | 'watched'; by: PersonId; since: Mi
 
 // ------------------------------------------------------------------ 7. State: one owner per slice
 
+/**
+ * What was settled when an act began and stays so. `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now.
+ * `week`: it takes the week. `evening`: the `see` that is this week's evening, and `met` says the same.
+ */
+export interface Underway { back?: PlaceId; turned?: true; week?: true; evening?: true }
 export interface Body {
   at: Whereabouts;
-  /** `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now. */
-  doing: { act: Act; began: Minute; ends: Minute; back?: PlaceId; turned?: true; /** The `see` that is this week's evening. `met` says the same. */ evening?: true } | null;
-  /** A `see` does not use `left`: it ends when it was going to. */
-  paused: { act: Act; left: Minute } | null;
+  doing: ({ act: Act; began: Minute; ends: Minute } & Underway) | null;
+  /** `left`: how much of it is still to do. For a visit that goes down while people talk. `gone`: the minutes spent on it so far. */
+  paused: ({ act: Act; left: Minute; gone?: Minute } & Underway) | null;
   /** Three at most. */
   then: Act[];
 }
@@ -747,9 +784,9 @@ export type EndStage = 'last-words' | 'they-come' | 'years-after' | 'the-back';
 /**
  * A deed people talk about, until it is sewn or a year has passed. `among`: in each people, how many heard of it, and how many of those were told by
  * somebody. `known`: as whoever sews the hem has it. Missing: she has not heard. `open`: the leader has heard of it too. Before that it is not sewn,
- * or the hem would tell the leader what somebody is keeping back.
+ * or the hem would tell the leader what somebody is keeping back. `told`: how the leader was told of it last, and the hem shows no more than that in a reign.
  */
-export interface Talk { fact: FactId; heard: Int; among: Partial<Record<PeopleId, [heard: Int, retold: Int]>>; known?: Heard; open?: true }
+export interface Talk { fact: FactId; heard: Int; among: Partial<Record<PeopleId, [heard: Int, retold: Int]>>; known?: Heard; told?: Heard; open?: true }
 
 /** A system changes its own slice in place and returns the same object. It never writes into another. */
 export interface Slices {
@@ -855,7 +892,14 @@ export interface Slices {
     /** The old woman, and the child who later takes over. */
     sewer: PersonId;
     child: PersonId;
-    end: { stage: EndStage; visitors: PersonId[]; gone: Int; did?: EndScene['did'] } | null;
+    /** Whose cloth of the same years it is, chosen once, and one or two pictures a year. When the head dies, it goes on with whoever heads that power. */
+    theirs?: { of: PersonId; power: PowerId; pictures: Slices['chronicle']['pictures'] };
+    /** What heads of other powers have heard of the leader since midwinter. Court cuts its lists short, so it is noted when it arrives. */
+    ears?: Record<PersonId, Heard[]>;
+    /** `again`: who would come again. Settled when the last visitor leaves, because after thirty years people have forgotten or are dead. */
+    end: {
+      stage: EndStage; visitors: PersonId[]; gone: Int; did?: EndScene['did']; again?: { who: PersonId; would: 'yes' | 'no' | 'unsure'; fact: FactId | null }[];
+    } | null;
   };
   voice: { said: Said[] };
 }
@@ -929,6 +973,10 @@ export interface MindApi {
   contact(from: PersonId, to: PersonId, s: Readonly<State>): Int;
   /** How long two people need for one job together, in per cent of the usual time: 60 to 140. */
   pace(who: PersonId, beside: PersonId, s: Readonly<State>): Int;
+  /** A skill as it counts today: one more while somebody flares up. Missing: the bare number of `Person.skill`, or 2. The clock and War ask here. */
+  skill?(who: PersonId, skill: Skill, s: Readonly<State>): Int;
+  /** The part, of those left open, that this person asks back for. Null if they ask for none. Court puts it into `Form.asks`. */
+  asksBack?(who: PersonId, left: readonly Gap[], venue: Venue, s: Readonly<State>): Gap | null;
   /** The leader does not count. */
   room(who: PersonId[], s: Readonly<State>): { heat: Int; closure: Int; hearing: Int };
   /** What a post costs somebody. What they leave undone there (`neglects`) and in which manner (`gap`, the fourth letter, null if their own strong side fills it), what they fret about, and by how many steps of skill they overstate themselves (`says`, -2 to 2). */
@@ -953,6 +1001,8 @@ export interface LandApi {
 export interface WarApi {
   wouldCome(power: PowerId, say: Sentence, s: Readonly<State>): { who: PersonId; men: Int }[];
   strength(at: PlaceId, s: Readonly<State>): Int;
+  /** Whether somebody cannot leave the place where they are, because others lie round it. The kernel asks before anybody sets out. */
+  shut?(who: PersonId, s: Readonly<State>): boolean;
 }
 export interface CourtApi {
   knows(who: PersonId, fact: FactId, s: Readonly<State>): Heard | null;
@@ -1020,7 +1070,7 @@ export interface AnswersAim {
 /** Which system fills which field of the View. For `scene`: Chronicle first (the end), then War, then Tempo (a meeting), otherwise the map. */
 export interface Shows {
   time: 'now' | 'at' | 'date' | 'gear' | 'evening' | 'look' | 'pause';
-  court: 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders';
+  court: 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders' | 'asked';
   mind: never;
   land: 'places' | 'roads' | 'stocks';
   rivals: 'powers';
@@ -1042,14 +1092,19 @@ export interface Outcome<K extends SliceName> {
   mine: Slices[K];
   facts: NewFact<Emits[K]>[];
   dues: Due[];
-  /** Begun after all facts of this minute have been heard. Nobody but the leader begins more than three free acts in one minute. */
+  /**
+   * Begun after all facts of this minute have been heard. Nobody but the leader begins more than three free acts in one minute. What Rivals begins
+   * for the head of a power has to be covered by a form of theirs. Everybody else, and a ruler in an affair of their own, needs only to be able to.
+   */
   acts: Act[];
   /** Court alone: news that reached somebody in this minute. The kernel hands each to every system's `news`. No fact is made of it. */
   told?: { who: PersonId; news: Heard }[];
   /** Court alone: letters that have arrived and whose verb belongs to somebody else. The kernel now asks the system that answers it. */
   carried?: Act[];
-  /** In `begin` only, and only for systems that come before Court: people this system needs. Court makes them. */
+  /** People this system needs, and Court makes them: in the deal for the systems that come before Court, later at once, through `System.cast`. */
   cast?: Casting[];
+  /** In `begin` only: where somebody is in the first minute, if not at home. */
+  here?: Partial<Record<PersonId, PlaceId>>;
   /**
    * In `begin` only, and only from Land: what happened before the game, of any kind, with negative minutes. Every tie rests on one of these.
    * The kernel stores them like the other facts of the deal and hands them to Court's `hear` alone. Court makes the record from the act and the
@@ -1080,7 +1135,7 @@ export interface Ctx<K extends SliceName> {
   dice: Dice;
   content: Content;
   tune(id: string): Int;
-  /** What one person can see. Rivals plan from this and from nothing else. */
+  /** What one person can see. Rivals plan from this and from nothing else. A field is worked out when it is read, so read it before you change `mine`. */
   view(who: PersonId): View;
 }
 
@@ -1096,6 +1151,8 @@ export interface System<K extends SliceName> {
   aim?: Partial<Record<AnswersAim[K], (a: Act, c: Ctx<K>) => Outcome<K>>>;
   /** Court alone: a letter whose verb another system answers. Court takes the rider, and gives the act back in `carried` when it is there. */
   letter?(a: Act, c: Ctx<K>): Outcome<K>;
+  /** Court alone: somebody asks for people in the middle of a reign, for example a voice for a place where nobody of that house is left. */
+  cast?(list: Casting[], c: Ctx<K>): Outcome<K>;
   /** Something happened. All nine hear every fact, in this order: time, court, mind, land, war, rivals, affairs, chronicle, voice. */
   hear(f: Fact, c: Ctx<K>): Outcome<K>;
   /**
@@ -1177,6 +1234,11 @@ export interface Line {
   couldSay?: PersonId[];
   /** Which of your acts it answers, counted from the first. */
   act?: Int;
+  /**
+   * On a line in which somebody reports on an order: when and what was said to them, and what they say they did (null: nothing). `silent`: the parts they have
+   * said nothing about. Whoever makes the line fills it from what was told, never from what is true.
+   */
+  order?: { at?: Minute; given: Act; did: Act | null; silent: PhrasePart[] };
 }
 export interface Face {
   id: PersonId;
@@ -1202,6 +1264,8 @@ export interface Picture {
   sewnBy: PersonId;
   /** An object the child has sewn beside it. */
   margin: string | null;
+  /** What the child says if somebody touches that object: whose it is. */
+  whose?: Line;
   behind: FactId[];
   finished: boolean;
   caption: Line;
@@ -1250,6 +1314,8 @@ export interface EndScene {
   did: { who: PersonId; how: 'sewed' | 'mended' | 'cut' | 'unpicked' | 'stood'; at: PlaceId | null }[];
   codes: Record<PersonId, Code>;
   nearest: Code | null;
+  /** Only at `the-back`: the same years on somebody else's cloth. */
+  theirs?: { of: PersonId; hem: Picture[] };
 }
 
 export interface KnownPlace {
@@ -1268,12 +1334,21 @@ export interface KnownPlace {
   works: Claim<string[]> | null;
   holder: Claim<PersonId> | null;
   voice: Claim<PersonId> | null;
+  /** Why it answers to whom it does, as far as you know: the firmest tie you have heard of, and the fact it rests on. Null where you know of none. */
+  stays?: Line | null;
 }
 export interface KnownPerson { who: Face; at: Claim<PlaceId> | null; post: string | null; heard: Line[] }
 export interface KnownPower { id: PowerId; name: string; head: PersonId | null; thread: Int; mark: string }
 export interface KnownBand { id: BandId; whose: PowerId; men: Claim<Int>; at: Claim<PlaceId> }
 /** A demand you know of. `about` is its `Demand.id`. */
 export interface Matter { about: FactId; at: PlaceId | null; line: Line; due: Claim<Minute> | null; nearest: PersonId | null }
+
+/**
+ * What somebody asks of the leader, in an `ask` or an `offer` with something in `want`. It stands open until it is answered, its day has passed, or
+ * three days are over. `yes` is a `promise` to give what they want, `no` a `refuse`, and `about` is this fact in both. Both stand in `can` too, and
+ * the kernel charges nothing for them.
+ */
+export interface Question { fact: FactId; by: PersonId; since: Minute; want: Goal[]; give: Goal[]; yes: Form; no: Form }
 
 /** An undertaking of the leader as the leader knows it. `needs` is what the person in charge says is still missing, `last` the last word about it. */
 export interface Begun { about: AffairId; wish: Goal; said: Line; before: PersonId[]; inCharge: PersonId | null; needs: Goal[]; last: Line | null }
@@ -1296,6 +1371,8 @@ export interface View {
   people: KnownPerson[];
   strip: { at: Minute; label: Line; sure: How }[];
   matters: Matter[];
+  /** What somebody wants to hear yes or no to, the oldest first. */
+  asked?: Question[];
   /** What the leader began and has not ended. Three at most. */
   begun: Begun[];
   places: KnownPlace[];
