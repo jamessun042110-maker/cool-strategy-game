@@ -130,3 +130,9 @@ All six said unasked that the people look like busts on a shelf: big heads, narr
 | Puppets, busts or large heads, unasked | at most 1 | **4. Failed,** but only as the strangest thing left. "Busts" is said of the old picture alone |
 
 Every one of the six names the wooden edge first. What is left: all of them end in one straight cut, so a hand or a sleeve hangs over the edge. The candle stands on something, and the door has a bit of wall. The yellow is at the collar as well, for whoever shows no wrist.
+
+## Giving an order, 27 December
+
+Three judges compared the page of that day (a sentence with seven gaps and a list of 24 verbs) with a drawing in which the sentence is always whole and everything unsaid stands below as *Left to Daro*. **Three of three take the drawing:** "leaving something out is not a hole in a form, it is a decision to trust him". The old page is "a form dressed up as a sentence". Three strangers saw the same order given and come back. All three knew who decides the way, and which of their words was done, not done and not known.
+
+What they missed, and what the rule says now: how words get into the sentence and out again (six of six), a way back, and how to say it to somebody alone. All three strangers read a crossed out date as disobedience although the town was taken early.
