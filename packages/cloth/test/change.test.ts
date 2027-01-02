@@ -4,7 +4,7 @@ import { view as winter } from '@holds/contracts/canned/late-winter-no-grain';
 import { view as wave } from '@holds/contracts/canned/wave';
 import { country } from '../bench/region.ts';
 import { change, ends, progress, PULL } from '../src/change.ts';
-import { items, points } from '../src/items.ts';
+import { items, journey, points } from '../src/items.ts';
 import { CLOTH, inside, lay } from '../src/lay.ts';
 import { names } from '../src/spots.ts';
 
@@ -40,6 +40,30 @@ describe('when one View follows another', () => {
     for (const n of [1, 2, 8, 9, 20, 48]) for (const to of ['w:you', null] as const) expect(ends(change(all(many), all(leave(many, n, to).after)).jobs)).toBeLessThanOrEqual(PULL.wave + 1e-9);
     expect(ends(change(new Map(), all(v)).jobs)).toBeLessThanOrEqual(4);
   });
+  it('a town that burns is unpicked as well, and its houses stand until the thread is out', () => {
+    const p = v.places.find((q) => q.whose.value !== null)!, after = { ...v, places: v.places.map((q) => (q === p ? { ...q, households: { ...q.households!, value: 0 } } : q)) }, c = change(all(v), all(after));
+    expect(c.leaving).toEqual([p.id]);
+    expect(c.jobs.filter((j) => j.id === `patch ${p.id}`).map((j) => j.does)).toEqual(['unpick']);
+    expect(c.waits.get(`houses ${p.id}`)).toBeGreaterThan(0);
+  });
+  it('one ruler takes from another whose thread has the same colour, and still it is unpicked', () => {
+    const [a, b] = v.powers.flatMap((p) => v.powers.filter((q) => q.id > p.id && q.thread === p.thread + 5 && p.id !== 'w:you').map((q) => [p, q] as const))[0] ?? [v.powers[1]!, { ...v.powers[1]!, id: 'w:other' as const }];
+    const powers = v.powers.includes(b) ? v.powers : [...v.powers, b], p = v.places.find((q) => q.whose.value === a.id)!, before = { ...v, powers }, after = { ...before, places: v.places.map((q) => (q === p ? { ...q, whose: { ...q.whose, value: b.id } } : q)) };
+    expect(change(all(before), all(after)).leaving).toEqual([p.id]);
+  });
+  it('whatever keeps its text would be sewn just as it is, so nothing old is left standing', () => {
+    const one = v.places[9]!, claim = (value: number) => ({ value, saidBy: null, asOf: v.now, how: 'saw' as const }), of = (q: (typeof v.places)[number]) => ({ ...v, places: v.places.map((o) => (o === one ? q : o)) });
+    const sewn = (i: ReturnType<typeof items>[number]) => i.make().stitches, same = (a: ReturnType<typeof sewn>, b: ReturnType<typeof sewn>) => a.length === b.length && a.every((s, k) => { const t = b[k]!; return s.thread === t.thread && Math.max(Math.abs(s.x1 - t.x1), Math.abs(s.y1 - t.y1), Math.abs(s.x2 - t.x2), Math.abs(s.y2 - t.y2), Math.abs(s.w - t.w)) < 0.01; });
+    const coastal = v.places.find((q) => q.kind === 'harbour') ?? one, before = new Map([...all(v)].map(([id, i]) => [id, { sig: i.sig, made: sewn(i) }]));
+    for (const [what, next] of [
+      ['burned', of({ ...one, households: claim(0) })], ['grown', of({ ...one, households: claim((one.households?.value ?? 100) * 3) })], ['guarded', of({ ...one, garrisoned: { ...one.garrisoned, value: !one.garrisoned.value } })], ['proven or not', of({ ...one, proven: !one.proven })],
+      ['one harbour less', { ...v, places: v.places.filter((q) => q !== coastal), roads: v.roads.filter((r) => r.a !== coastal.id && r.b !== coastal.id) }], ['one place less', { ...v, places: v.places.filter((q) => q !== one), roads: v.roads.filter((r) => r.a !== one.id && r.b !== one.id) }],
+    ] as const) for (const [id, i] of all(next)) { const was = before.get(id); if (was?.sig === i.sig) expect(same(was.made, sewn(i)), `${what}: ${id}`).toBe(true); }
+  });
+  it('a river keeps its name when a town beside it grows, so it is not sewn again from the spring', () => {
+    const rivers = (w: View) => [...all(w).keys()].filter((id) => id.startsWith('river '));
+    for (const p of v.places) expect(rivers({ ...v, places: v.places.map((q) => (q === p ? { ...q, households: { value: 900, saidBy: null, asOf: v.now, how: 'saw' as const } } : q)) }), p.id).toEqual(rivers(v));
+  });
   it('a job runs from nothing to all of it', () => {
     for (const does of ['sew', 'unpick'] as const) {
       const job = { id: 'x', does, from: 1, lasts: 2 }, at = [0, 1, 1.5, 2, 2.5, 3, 9].map((s) => progress(job, s));
@@ -73,6 +97,27 @@ describe('what Screens lays over the map', () => {
     const v: View = { ...winter, matters: Array.from({ length: 7 }, (_, i) => ({ ...winter.matters[0]!, about: `f:${i}` as const, at: null, due: { value: 7 - i, saidBy: null, asOf: 0, how: 'told' as const } })) };
     const l = lay(v), found = points(v, l), home = l.patches.get('l:eel-weir')!;
     expect([...found.keys()]).toEqual(['f:6', 'f:5', 'f:4', 'f:3', 'f:2']);
-    for (const [x, y] of found.values()) expect(Math.hypot(x - home.at[0], y - home.at[1])).toBeLessThan(home.radius * 1.1);
+    for (const { at: [x, y] } of found.values()) expect(Math.hypot(x - home.at[0], y - home.at[1])).toBeLessThan(home.radius * 1.1);
+  });
+  it('leaves a needle where it hangs when another matter is settled', () => {
+    const matter = (i: number) => ({ ...winter.matters[0]!, about: `f:${i}` as const, at: null, due: { value: i, saidBy: null, asOf: 0, how: 'told' as const } }), l = lay(winter);
+    const before = points({ ...winter, matters: [1, 2, 3].map(matter) }, l), hung = new Map([...before].map(([id, p]) => [id, p.place]));
+    const after = points({ ...winter, matters: [0, 2, 3].map(matter) }, l, hung);
+    for (const id of ['f:2', 'f:3'] as const) expect(after.get(id)).toEqual(before.get(id));
+    expect(after.get('f:0')).toEqual(before.get('f:1'));
+  });
+});
+
+describe('somebody on the way', () => {
+  const v = country('c'), l = lay(v);
+  it.each(['river', 'coast', 'road', 'track', 'pass'] as const)('is never seen on a roof and never leaps, on a %s', (kind) => {
+    for (const r of v.roads.filter((w) => w.kind === kind)) for (const [a, b] of [[r.a, r.b], [r.b, r.a]] as const) {
+      const { line, water } = journey(v, l, a, b), [from, to] = [l.patches.get(a)!, l.patches.get(b)!], first = line[0]!, last = line[line.length - 1]!;
+      expect(water, r.id).toBe(kind === 'river' || kind === 'coast');
+      for (const q of line) for (const p of [from, to]) expect(inside(q, p.edge), r.id).toBe(false);
+      line.slice(1).forEach((q, i) => expect(Math.hypot(q[0] - line[i]![0], q[1] - line[i]![1]), r.id).toBeLessThan(16));
+      const off = (q: readonly [number, number], p: typeof from): number => Math.hypot(q[0] - p.at[0], q[1] - p.at[1]);
+      if (line.length > 1) { expect(off(first, from), r.id).toBeLessThan(off(last, from)); expect(off(last, to), r.id).toBeLessThan(off(first, to)); }
+    }
   });
 });
