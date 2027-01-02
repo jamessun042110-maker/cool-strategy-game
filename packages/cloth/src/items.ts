@@ -414,7 +414,7 @@ function houses(p: KnownPlace, patch: Patch, as: Sewing, seat: boolean, wall: 0 
     const [a, b] = [y - 11, y].map((at) => { const near = patch.edge.filter((q) => Math.abs(q[1] - at) < 7).map((q) => q[0]); return near.length > 1 ? [Math.min(...near), Math.max(...near)] as const : [patch.at[0], patch.at[0]] as const; }) as [readonly [number, number], readonly [number, number]];
     return [Math.max(a[0], b[0]), Math.min(a[1], b[1])];
   };
-  const [near, off] = reach(cy + 6), cx = (near + off) / 2, n = roofs(p), size = 23, lines = p.kind === 'camp' && n > 1 ? 2 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4, kinds = HOMES[p.kind];
+  const [near, off] = reach(cy + 6), cx = (near + off) / 2, n = roofs(p), size = 23, lines = p.kind === 'camp' && n > 1 ? 2 : n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4, kinds = HOMES[p.kind in HOMES ? (p.kind as keyof typeof HOMES) : 'camp'];
   // Two ways of building in each place, so that one can tell one town from the next.
   const first = hash(`${p.people} builds`) % kinds.length, own = [kinds[first]!, kinds[(first + 1 + (hash(p.id) % (kinds.length - 1))) % kinds.length]!];
   const roof = hash(`${p.people} roof`) % 2 ? palette.rose : palette.clay;

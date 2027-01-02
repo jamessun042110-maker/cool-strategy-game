@@ -250,7 +250,8 @@ describe('what every kind of fact has', () => {
     'league.made': true, 'league.ended': true, 'war.called': true, 'war.over': true, 'call.not-asked': true, mustered: true, 'band.arrived': true, 'band.left': true,
     'enemy-in-sight': true, 'raid.done': true, 'siege.set': true, yielded: true, 'gate.opened': true, 'place.burned': true, 'person.taken': true, 'field.refused': true,
     'field.none': true, 'field.breath': true, 'field.won': true, 'field.lost': true, 'nerve.lost': true, wake: true, unattended: true, held: true, 'told-late': true, told: true,
-    met: true, waited: true,
+    met: true, waited: true, 'border.crossed': true, 'border.sworn': true, 'border.ended': true, 'people.accepted': true, 'place.claimed': true, 'place.held': true,
+    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true,
   };
   const bare = (key: string) => content.lines.some((l) => l.key === key && l.slots.length === 0 && Object.keys(l.when).length === 0);
   it('has a name that needs nothing, and words when somebody tells it who knows nothing more', () => {

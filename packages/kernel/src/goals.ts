@@ -17,8 +17,11 @@ const has: Test = (f, g) => {
   if (f.kind === 'post.given' && f.data.post === g.what) return names(f, g.who);
   if (f.kind === 'stock.drawn' && g.what === `s:${f.data.stock}` && f.data.to !== null) return names(f, g.who) || f.data.to === g.who;
   if (f.kind === 'shared' && f.who.includes(g.who as PersonId)) return true;
+  if (f.kind === 'title.raised' && g.what === `h:${f.data.title}`) return f.data.of === g.who || names(f, g.who);
   return null;
 };
+/** Once is enough: whoever has been over the border has crossed it, also when they have gone home again. */
+const crossed: Test = (f, g) => (f.kind === 'border.crossed' && (f.data.by === g.who || names(f, g.who)) && (f.data.over === g.what || at(f, g.what)) ? true : null);
 const lost: Test = (f, g) => {
   if ((f.kind === 'place.left' || f.kind === 'place.joined') && f.where === g.what) return f.data.to !== g.who;
   if (f.kind === 'post.taken' && f.data.post === g.what) return true;
@@ -30,7 +33,7 @@ const kind = (...kinds: Fact['kind'][]): Test => (f, g) => (kinds.includes(f.kin
 const TESTS: Partial<Record<Goal['that'], Test>> = {
   comes: moves, returns: moves, stays: moves,
   'is-away': (f, g) => { const here = moves(f, { ...g, what: g.what }); return here === null ? null : !here; },
-  holds: has, gets: has, loses: lost,
+  holds: has, gets: has, loses: lost, crosses: crossed,
   dies: kind('person.died'), marries: kind('person.married'), breaks: kind('vow.broken'), pays: kind('tenth.paid', 'shared', 'stock.drawn'),
   moves: kind('war.called', 'mustered'), 'is-asked': kind('asked', 'order.given'),
 };
