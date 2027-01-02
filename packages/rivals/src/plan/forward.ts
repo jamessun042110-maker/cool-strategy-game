@@ -83,10 +83,10 @@ export function tryOut(p: Plan, wants: readonly Wish[], k: Known, c: C, apart: R
     for (let season = 0; season < SEASONS; season++) {
       r.helps = new Map();
       for (const w of powers) {
-        const does = r.roll(0, 99, 'does', w, String(season)), cross = does >= 15, men = r.strong.get(w)!, mine = board.filter((x) => x.whose === w);
+        const does = r.roll(0, 99, 'does', w, String(season)), feared = k.fears.has(w) && !r.calm.has(w), cross = does >= 15 || feared, men = r.strong.get(w)!, mine = board.filter((x) => x.whose === w);
         if (mine.length === 0) continue;
-        if (does < (r.angry.has(w) ? 50 : 15)) {
-          // They come out against the weakest place within five days of one of theirs. Whoever comes only because they are angry comes to this ruler.
+        if (does < (r.angry.has(w) ? 50 : feared ? 40 : 15)) {
+          // They come out against the weakest place within five days of one of theirs. Whoever is angry or feared comes to this ruler, until a peace or a league has made them think again.
           const prey = board.filter((x) => x.whose !== w && (!cross || x.whose === me) && !(x.whose === me && r.calm.has(w)) && mine.some((y) => apart(y.i.id, x.i.id) <= 5)).map((x) => ({ x, id: x.i.id, need: toStorm(c, { ...x.i, wall: x.wall }, x.men - (x.whose === me && season === strike ? Math.min(x.men, deep) : 0)) })).sort((a, b) => a.need - b.need || byId(a, b))[0];
           if (prey && men >= prey.need) { prey.x.whose = w; prey.x.grip = 1; } else r.strong.set(w, men - Math.floor(men / 10));
         } else if (does < 60) {

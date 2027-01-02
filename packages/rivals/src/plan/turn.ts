@@ -128,7 +128,7 @@ function think(w: Power, m: Mood, k: Known, c: C): Out {
   let hurt: Rated | null = null;
   const no: Rated[] = [];
   for (const first of rated) {
-    const quiet = first.kind === 'wait', { p, says } = quiet ? { p: first, says: null } : agree(first, k, c);
+    const quiet = first.kind === 'wait', { p, says } = quiet ? { p: first, says: null } : marches(first, k, c) ?? agree(first, k, c);
     if (!says || says.yes) {
       // Once a year a ruler does it against their council, if the others offer so much less. Nobody can be made to carry it.
       const force = hurt && hurt.points - p.points >= 8 * c.tune('rivals.better') && (m.overruled === null || m.overruled < now - YEAR) ? hurt : null;
@@ -145,6 +145,13 @@ function think(w: Power, m: Mood, k: Known, c: C): Out {
     }
   }
   return join(c, out);
+}
+/** Nobody calls others to a prize their own captain will not march for. They are asked first. */
+function marches(p: Rated, k: Known, c: C): ReturnType<typeof agree> | null {
+  const at = p.kind === 'league' ? p.say.at : null, say = at && sentence({ aim: 'take', about: at, at, means: { stock: {}, bands: atHome(k).bands, people: [] } }), carrier = say && carrierOf(say, k, c);
+  if (!say || !carrier) return null;
+  const says = consent({ ...p, kind: 'take', at: at!, say, carrier }, k, c);
+  return says.carries ? null : { p, says: { ...says, yes: false } };
 }
 /** They have heard that whoever has it in hand is dead or taken. */
 const isGone = (who: PersonId, since: Minute, k: Known, c: C): boolean => k.dead(who) || [...lately(c, who, since)].some((f) => f.kind === 'person.taken' && f.who.includes(who) && knows(c, k.head, f));
