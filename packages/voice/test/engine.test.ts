@@ -36,6 +36,14 @@ describe('from a fact to a line', () => {
     expect(when([oath, refusal()], lines.slice(0, 2)).text).toEqual(['Not the gate. You swore.']);
     expect(when([oath, refusal()], lines.map((l) => ({ ...l, key: l.key.replace('.open', '') }))).text).toEqual(['You said that Cold Kitchen would get forty sacks. So no.']);
   });
+  it('says "strangers" of somebody who was seen coming and whom nobody could place', () => {
+    const swear = (who: 'w:nobody' | 'w:own:cold-kitchen') => fact('f:oath', 'vow.made', 'p:you', {
+      at: NOW - 40 * DAY, act: act('p:you', 'swear', { to: ['p:teske'], give: [{ that: 'comes', who, what: 'l:cold-kitchen' }] }), data: { vow: 'v:oath' },
+    });
+    const said = (who: 'w:nobody' | 'w:own:cold-kitchen') => when([swear(who), refusal()], [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', 'You said that {word}.')]).text[0];
+    expect(said('w:nobody')).toBe('Not the gate. You said that strangers would come to Cold Kitchen.');
+    expect(said('w:own:cold-kitchen')).toMatch(/Cold Kitchen/);
+  });
   it('adds nothing to a line that breaks off, and keeps the reason for a question', () => {
     const { text, why } = when([oath, refusal()], [line('answer.refuses.open', 'No, it is only that the spider'), line('because.owed.R3', 'You swore.')]);
     expect([text, why]).toEqual([['No, it is only that the spider'], ['You swore.']]);
@@ -87,7 +95,7 @@ describe('from a fact to a line', () => {
       told({ aim: 'hold', about: 'l:eel-weir', doNot: { aim: 'cross', about: null } }, { aim: 'cross', about: 'l:cold-kitchen' }), told({}, {}), told({}, {}, 'order.done'),
     ]).toEqual([
       'You said sixty sacks. I took forty sacks.', 'Forty sacks went.', "You didn't say who. Harl.",
-      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate at Eel Weir.',
+      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate in Eel Weir.',
       "You said, don't cross Cold Kitchen. I did.", 'Not as you said.', 'Done.',
     ]);
   });
@@ -221,7 +229,7 @@ describe('a caller that knows only ids', () => {
   it('hands them over, and Voice makes names, he and his of them', () => {
     const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));
     expect(api.text({ at: NOW, who: null, key: 'door.debt-due', slots: { who: 'p:harl', at: 'l:cold-kitchen' }, fact: null, because: null }, s))
-      .toBe('He owes somebody at Cold Kitchen, and Harl has his cloak shut.');
+      .toBe('He owes somebody in Cold Kitchen, and Harl has his cloak shut.');
   });
 });
 

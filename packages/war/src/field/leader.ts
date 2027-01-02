@@ -1,7 +1,7 @@
 /** What a leader does whom nobody plays. The same acts as the player's, one a breath, and nothing cleverer than section 9 of war.md. */
 import type { Act, PartId, PersonId, PlaceId } from '@holds/contracts';
 import type { Fight } from './breath.ts';
-import { FACES, type Front, goesRound, hasGone, inLine, isSmall, other, type Side, standardOf } from './shape.ts';
+import { FACES, type Front, goesRound, hasGone, hasReserve, inLine, isSmall, other, type Side, standardOf } from './shape.ts';
 
 export const order = (by: PersonId, verb: Act['verb'], at: PlaceId, about: PartId | null = null, more: Partial<Act> = {}): Act =>
   ({ by, verb, to: [], venue: 'hall', at, before: [], about, say: null, give: [], want: [], until: null, ...more });
@@ -17,7 +17,7 @@ export function wanted(fight: Fight, side: Side): Front | null {
   let low: Front | null = null;
   for (const part of NEEDS) { const p = mine[part]; if (inLine(p) && p.nerve <= 2 && p.memo.fought && (!low || p.nerve < mine[low].nerve)) low = part; }
   if (low) return low;
-  if (!isSmall(f) || !goesRound(f) || inLine(f.parts[other(side)].reserve)) return null;
+  if (!isSmall(f) || !goesRound(f) || hasReserve(f, other(side))) return null;
   // Round the side where nobody stands yet.
   return (['left', 'right'] as const).find((part) => mine[part].state === 'spent' && f.parts[other(side)][FACES[part]].state === 'spent') ?? null;
 }

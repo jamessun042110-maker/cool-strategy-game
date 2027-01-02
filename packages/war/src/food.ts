@@ -114,7 +114,7 @@ export function can(who: PersonId, c: C): Form[] {
 export function takesAlong(f: FactOf<'set-out'>, c: C): Out {
   const out = nothing(c), a = f.act, by = f.by, at = f.where, place = at && placeAt(at, c.s), stock = a?.say?.means.stock, { now } = c.s.slices.time;
   if (!a || !by || !place || !stock) return out;
-  const id = withYou(by), of = place.answersTo, hands = Math.min(SENT, stock.hands ?? 0, handsAt(place, c.mine.bands));
+  const id = withYou(by), of = place.answersTo, hands = Math.min(SENT, stock.hands ?? 0, handsAt(place, c.mine));
   // Only where they begin, and not again at every place on the way.
   if (!of || started(by, a.at, f, c)) return out;
   if (hands > 0 && !c.mine.bands[id]) c.mine.bands[id] = { id, of, captain: by, from: place.id, men: hands, mounted: false, at: place.id, homeBy: Math.min(dawnAfter(now) + SERVICE, cutAfter(now)), food: CARRY * hands, unpaid: 0 };

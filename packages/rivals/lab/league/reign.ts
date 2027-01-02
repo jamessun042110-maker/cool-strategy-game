@@ -21,8 +21,8 @@ import { country as large, posts } from '../../test/country.ts';
 
 const arg = (name: string, other: string): string => process.argv.find((x) => x.startsWith(`--${name}=`))?.split('=')[1] ?? other;
 const [from, to] = arg('seeds', '1-4').split('-').map(Number) as [Int, Int], YEARS = Number(arg('years', '20')), TAKES = Number(arg('takes', '60'));
-/** `--real`: the rulers of `src/plan`, in their country of 48 places. */
-const REAL = process.argv.includes('--real'), LARGE = REAL || process.argv.includes('--large');
+/** `--real`: the rulers of `src/plan`, in their country of 48 places. `--war`: with the real War. */
+const WAR = process.argv.includes('--war'), REAL = process.argv.includes('--real'), LARGE = REAL || process.argv.includes('--large');
 const seen = { asked: 0, yes: 0, turns: 0, threat: 0, sizes: new Map<Int, Int>() };
 
 const all = { leagues: [] as Int[], how: [] as string[], named: 0, contested: 0, holders: new Map<string, Int>(), split: [] as [Int, boolean][] };
@@ -70,7 +70,7 @@ const watched: Half = {
 };
 
 function reign(seed: Int): State {
-  const k = whole(content, PARTS.filter((p) => p !== 'mind'), { instead: { rivals: rulers({ plan: REAL ? watched : simple, league }), land: LARGE ? sending(large) : choosing, court: LARGE ? posts : court } });
+  const k = whole(content, PARTS.filter((p) => p !== 'mind' && !(WAR && p === 'war')), { instead: { rivals: rulers({ plan: REAL ? watched : simple, league }), land: LARGE ? sending(large) : choosing, court: LARGE ? posts : court } });
   let s = k.begin(seed, { first: false, lastNight: [], rivals: 0 });
   let n = seed * 7919;
   const roll = (m: Int): Int => { n = (n * 1103515245 + 12345) % 2147483648; return Math.floor(n / 65536) % m; };
@@ -116,6 +116,7 @@ for (let seed = from; seed <= to; seed++) {
     ...(new Set(heads).size < heads.length ? ['somebody heads two powers'] : []),
     ...powers.filter((p) => p.head && s.slices.court.people[p.head]?.dead !== null).map((p) => `${p.id} is ruled by the dead`),
     ...powers.filter((p) => !p.head && land(p.id) > 0 && !s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.what === 'heir.funeral')).map((p) => `${p.id} has land and no head`),
+    ...powers.flatMap((p) => { const over = p.under ? s.slices.rivals.powers[p.under] : null; return over && (over.under || !over.head || land(over.id) === 0) ? [`${p.id} answers to ${over.id}, who ${over.under ? 'answers to somebody' : 'rules nothing'}`] : []; }),
   ];
   if (process.argv.includes('--tell')) for (const f of facts.sort((a, b) => a.at - b.at)) console.log(Math.floor(f.at / DAY), f.kind, f.by ?? '-', f.who.slice(0, 3).join(' '), f.act?.verb ?? '', f.act?.about ?? '', JSON.stringify(f.data));
   const mine = s.slices.time.queue.filter((q) => 'due' in q.what && /^(league|heir|claim)\./.test(q.what.due.what)).length;

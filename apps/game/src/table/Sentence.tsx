@@ -10,7 +10,7 @@ import { GUESS_LONG, WATCH } from '../numbers.ts';
 import { aimOf, bandOf, face, isMine, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
 import { COMMITS, GUESS, PRICE, REPLY, SAY, SEND_IT, WHOM, cap, leftWords, makesDearer, pieceOf, price, when } from '../words.ts';
 import { isFixed, reads, wholeOf } from '../read.ts';
-import { Said, after, unlike, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
+import { Said, after, small, unlike, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
 import { dyeOf, dyedOf } from './Hands.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
@@ -113,7 +113,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   return (
     <LeafSheet heading={told && who ? SAY.heading(who) : labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} sub={told ? (others.length > 0 ? SAY.hear(names(v, others), others.length) : SAY.nobodyHears) : undefined} wide={told || form.goals ? 'one' : undefined} close={null} style={dyeOf(v, one)} above={(
       <div className="over">
-        {who && <h3>{who}</h3>}
+        {who && <h3>{cap(who)}</h3>}
         {last && <Said v={v} line={last} keep={false} alone={last.who === one} />}
       </div>
     )} footer={(
@@ -170,8 +170,6 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     </LeafSheet>
   );
 }
-/** A price beside a few words, without its capital and its stop. */
-const small = (s: string | null): string => (s ? s.charAt(0).toLowerCase() + s.slice(1).replace(/(, however short the talk)?\.$/, '') : '');
 /** Whether what it is about is a decision that may be left to them. */
 const gapped = (d: Draft): boolean => leftTo(d, (p) => p === 'about').length > 0;
 /** A whole sentence that was offered, as if every piece of it had been picked. */

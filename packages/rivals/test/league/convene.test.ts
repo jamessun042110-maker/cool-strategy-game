@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest';
-import type { Fact, PersonId, PowerId } from '@holds/contracts';
-import { leagues, shareOf } from '../../src/league/pacts.ts';
+import type { Fact, PersonId, PlaceId, PowerId } from '@holds/contracts';
+import { leagues, shareOf, under } from '../../src/league/pacts.ts';
 import { headOf } from './country.ts';
 import { Country } from './play.ts';
 
 const GREY: PowerId = 'w:grey-stairs', OXWAIT: PowerId = 'w:oxwait', WELL: PowerId = 'w:white-well', FERRY: PowerId = 'w:low-ferry';
 const well = headOf('white-well'), sarn = headOf('sarn-ford'), grey = headOf('grey-stairs'), ferry = headOf('low-ferry');
 const offers = (w: Country, by: PersonId): Fact[] => w.made('asked').filter((f) => f.act!.verb === 'offer' && f.by === by);
+const sent = (w: Country, who: PersonId, at: PlaceId): PersonId[] => w.inside((c) => under(c, who, at));
 const commands = (list: Fact[]): PersonId[] => [...new Set(list.map((f) => f.act!.say!.means.people[0]!))];
 
 it('begins with letters to those who live beside the same enemy, and each is offered something else', () => {
@@ -35,6 +36,37 @@ it('whoever wants no place asks for help against somebody, and gives their own',
 it('a much stronger ally is offered the command, and otherwise whoever calls commands', () => {
   expect(commands(offers(new Country(() => 'stalls').calls(WELL, GREY).days(6), well))).toEqual([headOf('oxwait')]);
   expect(commands(offers(new Country(() => 'stalls').calls(OXWAIT, GREY).days(12), headOf('oxwait')))).toEqual([headOf('oxwait')]);
+});
+
+it('nobody is offered the command who lives too far from the prize to go there', () => {
+  // Oxwait has more than twice the men of White Well. Red Ford lies eleven days from their gate, and Hollow Way is next to it.
+  expect(commands(offers(new Country(() => 'stalls').calls(WELL, GREY, { at: 'l:red-ford' }).days(6), well))).toEqual([well]);
+  expect(commands(offers(new Country(() => 'stalls').calls(WELL, 'w:hollow-way', { at: 'l:hollow-way' }).days(6), well))).toEqual([headOf('oxwait')]);
+});
+
+it('whoever commands sends for everybody who sits in it, and only against what it was made for', () => {
+  const w = new Country((who) => (who === sarn || who === headOf('cold-kitchen') ? 'usual' : 'refuses')).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), [l] = leagues(w);
+  expect(l!.members.map((m) => m.with).sort()).toEqual([headOf('cold-kitchen'), sarn]);
+  expect(sent(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen'), sarn]);
+  expect(sent(w, well, shareOf(l!.members[0]!)!)).toEqual([headOf('cold-kitchen'), sarn]);
+  expect(sent(w, well, 'l:grey-stairs')).toEqual([]);
+  expect(sent(w, sarn, 'l:red-ford')).toEqual([]);
+  w.s.slices.war.taken[sarn] = { by: GREY, since: w.now };
+  expect(sent(w, well, 'l:red-ford')).toEqual([headOf('cold-kitchen')]);
+});
+
+it('nobody calls a second league against somebody after the first came to nothing, until they are struck', () => {
+  const w = new Country((who) => (who === sarn ? 'usual' : 'stalls')).calls(WELL, GREY, { at: 'l:red-ford' }).days(110);
+  expect(w.rows('league.ended').map((x) => x.is.how)).toEqual(['idle']);
+  const before = offers(w, well).length, again = (): number => offers(w.calls(WELL, GREY, { at: 'l:red-ford' }).days(6), well).length;
+  w.days(60);
+  expect(again()).toBe(before);
+  // Against somebody else it is another matter.
+  expect(offers(w.calls(WELL, OXWAIT).days(6), well).length).toBeGreaterThan(before);
+  const raid: Fact = { id: 'f:raid', kind: 'raid.done', at: w.now, where: 'l:five-elms', by: grey, who: [], act: null, charges: [], cause: [], seenBy: [well], data: { of: GREY, took: {} } }, then = offers(w, well).length;
+  w.s.facts[raid.id] = raid;
+  (w.s.about['l:five-elms'] ??= []).push(raid.id);
+  expect(again()).toBeGreaterThan(then);
 });
 
 it('nobody writes twice to somebody who has already said yes', () => {

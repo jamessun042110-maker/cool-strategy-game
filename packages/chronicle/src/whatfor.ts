@@ -33,8 +33,8 @@ export function became(f: Fact, c: C): void {
   if (p?.behind[0] && outcome(f, c.s.facts[p.behind[0]]) && !p.behind.includes(f.id)) p.behind.push(f.id);
 }
 
-type Would = { would: 'yes' | 'no' | 'unsure'; fact: FactId | null };
-export type Again = Would & { who: PersonId };
+export type Again = NonNullable<NonNullable<C['mine']['end']>['again']>[number];
+type Would = Omit<Again, 'who'>;
 /** Somebody who was harmed does not come again, unless they owe something too, and then they do not know. Whoever owes something or thinks well of the leader comes. */
 export function again(who: PersonId, s: S): Would | null {
   const x = stanceOf(who, leaderOf(s), s), hurt = x?.injuries.filter((i) => !i.repairedBy).at(-1), owes = x?.owes[0], thinks = x?.sentence;

@@ -2,7 +2,7 @@
   {"key":"caption.line.plain","text":"{a} BEAT {b} AT {place}.","when":{},"slots":["a","b","place"]},
   {"key":"caption.line.plain","text":"{b} LOST AT {place}.","when":{},"slots":["b","place"]},
   {"key":"caption.line.plain","text":"{a} WON THE FIELD AND LOST {n} MEN.","when":{},"slots":["a","n"]},
-  {"key":"caption.line.plain","text":"IN {month} {a} WON AT {place}.","when":{},"slots":["month","a","place"]},
+  {"key":"caption.line.plain","text":"{a} HELD THE FIELD AT {place}.","when":{},"slots":["a","place"]},
   {"key":"caption.line.flat","text":"BOTH SIDES HAD SPEARS FROM THE SAME SMITH.","when":{},"slots":[]},
   {"key":"caption.line.flat","text":"{place} SENT EVERY CART IT HAD FOR THE HURT.","when":{},"slots":["place"]},
   {"key":"caption.line.flat","text":"{n} OF THE WINNERS DID NOT GO HOME.","when":{},"slots":["n"]},
