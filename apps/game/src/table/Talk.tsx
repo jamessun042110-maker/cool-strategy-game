@@ -73,17 +73,19 @@ export function Stands({ v, children }: { v: View; children?: ReactNode }) {
 export function TalkVerbs({ v, who, line, heading = true }: { v: View; who: readonly PersonId[]; line?: Line | undefined; heading?: boolean }) {
   const [open, setOpen] = useState<'ask' | 'else' | null>(null), doing = usePage((p) => p.doing !== null);
   useEffect(() => setOpen(null), [v]);
-  const given = answersOf(v, line, (a) => a.venue !== 'letter' || who.length === 0), kept = keptBack(v, line), forms = v.can.filter((f) => f !== kept?.form), written = (plain(v).answers ?? []).length > 0;
+  const given = answersOf(v, line, (a) => a.venue !== 'letter' || who.length === 0), kept = keptBack(v, line), forms = v.can.filter((f) => f !== kept?.form), offered = plain(v).answers ?? [], written = offered.length > 0;
+  // In the first night the rules name every question and every way to speak to somebody alone, so the page adds none.
+  const night = offered.some((a) => a.says.key.startsWith('night.'));
   const leaves = given.filter((a) => a.act.verb === 'wait'), asked = given.filter(isQuestion), answers = given.filter((a) => !leaves.includes(a) && !asked.includes(a));
   const said = repliesTo(v, line);
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
   // What stands there as an answer does not stand there as a verb as well, if the verb could say nothing else.
   const spent = (f: Form) => isBare(f) && f.verb !== 'wait' && f.verb !== 'see' && given.some((a) => a.form === f) || (said.some((r) => r.form === f) && f.about.length <= 1 && f.parts.every((p) => p === 'about') && said.filter((r) => r.form === f).length >= Math.max(1, f.goals?.give?.length ?? 0, f.goals?.claim?.length ?? 0));
-  const asks = main.filter((f) => f.verb === 'ask' && !f.blocked), questions = asked.length > 0 ? [] : asks.flatMap((f) => questionsOf(v, f, who)).slice(0, 7), whom0 = who.length === 1 ? nameOf(v, who[0]!) : WHOM.them;
+  const asks = main.filter((f) => f.verb === 'ask' && !f.blocked), questions = asked.length > 0 || night ? [] : asks.flatMap((f) => questionsOf(v, f, who)).slice(0, 7), whom0 = who.length === 1 ? nameOf(v, who[0]!) : WHOM.them;
   const other = main.filter((f) => !WAY_OUT.has(f.verb) && f.verb !== 'ask' && !spent(f));
   // Where you go from here is no answer, so it stands below them. What is an answer already stands there once.
-  const out = main.filter((f) => WAY_OUT.has(f.verb) && !(f.verb === 'wait' && (leaves.length > 0 || written)) && !given.some((a) => a.form === f || (a.act.verb === f.verb && a.act.venue === f.venue && a.act.at === f.at && a.act.to.every((p) => f.to.includes(p))))).sort((a, b) => order(a) - order(b));
+  const out = night ? [] : main.filter((f) => WAY_OUT.has(f.verb) && !(f.verb === 'wait' && (leaves.length > 0 || written)) && !given.some((a) => a.form === f || (a.act.verb === f.verb && a.act.venue === f.venue && a.act.at === f.at && a.act.to.every((p) => f.to.includes(p))))).sort((a, b) => order(a) - order(b));
   const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!)), them = present(v).filter((p) => rest.some((f) => f.to.length === 1 && f.to[0] === p));
   const settled = answers.length > 0, known = who.length === 1 ? { to: [...who] } : undefined, all = open === 'else' || (!settled && !written);
   const row = (name: string, on: () => void): ReactNode => <li><button type="button" className="row" disabled={doing} onClick={on}><b>{name}</b></button></li>;
@@ -128,7 +130,8 @@ const whereOf = (v: View): string => { const at = nameOf(v, here(v) as PlaceId),
 /** The words of a talk, in one order on every page: where you are, who it is and who that is to you, what they say, how things stand, and what you can do. */
 export function Talk({ v, children }: { v: View; children?: ReactNode }) {
   const m = meeting(v), one = m.who.length === 1 ? m.who[0]! : null, post = one ? postOf(v, one) : null, letter = letterIn(v), last = lastSaid(v, v.woken ? [v.woken.news] : m.said);
-  const who = plain(v).plainly?.who?.text;
+  // What you gave your word on last night is read out before you are asked for more. It has to be seen, however long the question is.
+  const who = plain(v).plainly?.who?.text, sworn = m.said.filter((l) => l.key.includes('.promised.'));
   return (
     <section className="talk" aria-labelledby="who">
       <header>
@@ -138,7 +141,8 @@ export function Talk({ v, children }: { v: View; children?: ReactNode }) {
           : m.who.length > 1 && <p className="sub">{m.who.flatMap((p) => { const is = postOf(v, p); return is ? [`${cap(nameOf(v, p))} ${is}.`] : []; }).join(' ')}</p>}
       </header>
       {v.woken && <div className="woke"><p className="note">{WOKEN.came(onDay(v, v.woken.came))}</p></div>}
-      <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said} alone={one} />
+      {sworn.length > 0 && <div className="sworn">{sworn.map((l) => <p key={l.key + l.text}>{typeset(l.text)}</p>)}</div>}
+      <Lines v={v} lines={v.woken ? [...m.said.filter((l) => !letter.includes(l)), v.woken.news] : m.said.filter((l) => !sworn.includes(l))} alone={one} />
       <Stands v={v}>{children}</Stands>
       {m.leaving && one && <p className="door-look">{TALK.door(nameOf(v, one))}</p>}
       <Hands v={v} line={last} />
