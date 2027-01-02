@@ -26,10 +26,19 @@ export function label(grid: Grid, areas: readonly (readonly Outline[])[]): Int16
 }
 
 const FAR = 1e12;
-/** For each cell of `inside` how far it is to the nearest one that is not, in px, and 0 outside. After Felzenszwalb and Huttenlocher. */
+/**
+ * For each cell of `inside` how far it is to the nearest one that is not, in px, and 0 outside. After Felzenszwalb and Huttenlocher.
+ * Past the rim of the grid nothing is known, so nothing there counts as a border.
+ */
 export function depth(grid: Grid, inside: (cell: number) => boolean): Float32Array {
-  const { w, h, cell } = grid, all = new Float64Array(w * h), n = Math.max(w, h), f = new Float64Array(n), at = new Int32Array(n), edge = new Float64Array(n + 1);
-  for (let i = 0; i < all.length; i++) all[i] = inside(i) ? FAR : 0;
+  const { w, h, cell } = grid, done = new Float32Array(w * h);
+  // Only the box round the area is worked out, and one cell more on each side.
+  let left = w, right = -1, top = h, bottom = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (inside(y * w + x)) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = y; }
+  if (right < 0) return done;
+  left = Math.max(0, left - 1); right = Math.min(w - 1, right + 1); top = Math.max(0, top - 1); bottom = Math.min(h - 1, bottom + 1);
+  const wide = right - left + 1, high = bottom - top + 1, all = new Float64Array(wide * high), n = Math.max(wide, high), f = new Float64Array(n), at = new Int32Array(n), edge = new Float64Array(n + 1);
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) all[y * wide + x] = inside((y + top) * w + x + left) ? FAR : 0;
   const pass = (start: number, step: number, size: number): void => {
     for (let q = 0; q < size; q++) f[q] = all[start + q * step]!;
     let k = 0;
@@ -43,11 +52,10 @@ export function depth(grid: Grid, inside: (cell: number) => boolean): Float32Arr
     k = 0;
     for (let q = 0; q < size; q++) { while (edge[k + 1]! < q) k++; const d = q - at[k]!; all[start + q * step] = d * d + f[at[k]!]!; }
   };
-  for (let x = 0; x < w; x++) pass(x, w, h);
-  for (let y = 0; y < h; y++) pass(y * w, 1, w);
-  const done = new Float32Array(w * h);
+  for (let x = 0; x < wide; x++) pass(x, wide, high);
+  for (let y = 0; y < high; y++) pass(y * wide, 1, wide);
   // The border runs between two cells, half a cell before the first that lies outside.
-  for (let i = 0; i < done.length; i++) done[i] = all[i]! === 0 ? 0 : Math.max(0.01, (Math.sqrt(all[i]!) - 0.5) * cell);
+  for (let y = 0; y < high; y++) for (let x = 0; x < wide; x++) { const v = all[y * wide + x]!; if (v > 0) done[(y + top) * w + x + left] = Math.max(0.01, (Math.sqrt(v) - 0.5) * cell); }
   return done;
 }
 
