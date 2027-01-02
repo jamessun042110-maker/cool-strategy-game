@@ -4,31 +4,33 @@
 
 ## What is on it
 
-**Twelve screens, always the same twelve,** opened from the canned views in `packages/contracts/canned/` ([screens.md](../plan/screens.md), section 17):
+**Twelve screens, always the same twelve,** opened from the canned views in `packages/contracts/canned/`. From 0.1.6 the game is another one, so the twelve are new. Screens makes the views, and the names may still change:
 
-| | Canned view | What it is there to show |
+| | Page | What it is there to show |
 |---|---|---|
-| 1 | `night-door` | the first thing anybody sees |
-| 2 | `night-map` | an almost empty map that is still beautiful |
-| 3 | `cellar-hall` | somebody in public, with their people behind them |
-| 4 | `cellar-close` | the same person alone, and plainly different |
-| 5 | `dawn` | a crowd, and few of them yours |
-| 6 | `woken` | a long text that somebody wants to read |
-| 7 | `supper` | seven people who look at each other |
-| 8 | `late-winter-no-grain` | want, without a word that says so |
-| 9 | `muster` | a gap in a row |
-| 10 | `battle-breath-four` | one third of a field |
-| 11 | `wave` | towns that have just been unpicked |
-| 12 | `they-come` | an old map, full of holes |
+| 1 | `your-people` | the first thing anybody sees: who I am, whom I rule, who is stronger |
+| 2 | `first-talk` | somebody wants something from me, and I can say what it is |
+| 3 | `map-april` | my land, every border, and three matters that wait |
+| 4 | `a-land` | a neighbour I have pressed, and the ways to win them |
+| 5 | `camp-april` | people at work who do not wait for me |
+| 6 | `walk-in` | one workshop, one person, one shortage |
+| 7 | `war-plan` | what we have, what they have, and what is missing |
+| 8 | `battle` | one hour of a battle, and an answer that is not obvious |
+| 9 | `border-moves` | the moment after a land is won |
+| 10 | `offices` | seven people who each hope for something, and one who will get nothing |
+| 11 | `camp-two-years-later` | the same camp, and one sees at once what is new |
+| 12 | `book` | one old decision and what came of it |
+
+The twelve of the first game (`night-door` to `they-come`) are in the history of this page and are no longer made.
 
 A view that does not exist yet, or a page that fails, gives an empty sheet with its name. It counts as lost in the comparison, so nobody hides it.
 
 **One page of dialogue,** as plain text without names. The same facts and the same people every time, so that only the writing changes:
 
-1. The twelve sacks, told by the eight people of look-sound-words.md, section 9.
-2. The same request, *hold the ford until the new moon*, refused by four people and accepted by two.
+1. The iron runs out in nine days, told by eight people of the camp.
+2. The same request, *ride to the Suldus and ask their chief to leave Targutai*, refused by four people and accepted by two.
 3. Four people coming back from an order they bent.
-4. Two talks of four lines each, one in the hall and one alone, with the same person.
+4. Two talks of four lines each, one before everybody and one alone, with the same person.
 5. Six captions, three signs somebody could have noticed, and one letter.
 
 Voice keeps the input for this page as a file beside its tests and changes it only together with Taste. Until the engine runs, Voice sends the page by hand.
@@ -37,7 +39,7 @@ Voice keeps the input for this page as a file beside its tests and changes it on
 
 For release `<n>`, in `build/sheet/<n>/` in the shared folder:
 
-- `01-night-door.png` to `12-they-come.png` at 1440 by 900, and `small/` with the same twelve at 1280 by 720. Device ratio 1, taken when the page says it is settled, with reduced motion, so that a picture never depends on the second it was taken.
+- `01-your-people.png` to `12-book.png` at 1440 by 900, and `small/` with the same twelve at 1280 by 640, because that is what is left in the owner's browser window. Device ratio 1, taken when the page says it is settled, with reduced motion, so that a picture never depends on the second it was taken.
 - `dialogue.txt`
 - `sheet.html`, which shows this release on the left and the last one on the right, for us and not for judges.
 
@@ -47,9 +49,11 @@ Nothing in a picture may tell the judges which release it is from. The build num
 
 1. Taste writes nothing before the judges have answered.
 2. Proving starts **three fresh helpers for each release.** Each gets all twelve pairs and the two pages of dialogue, new and old in an order drawn for each pair, named A and B.
-3. For every pair the helper answers: *Which would you rather have in front of you for an evening? What is wrong with the other one?* For the two pages: *Which of these people would you like to meet again? Which line would you cross out first, on either page?*
+3. For every pair the helper answers: *Which one did you understand without guessing? Which would you rather have in front of you for an evening? What is wrong with the other one?* For the two pages: *Which of these people would you like to meet again? Which line would you cross out first, on either page?*
 4. A pair goes to whichever release at least two of the three chose. **The release has won** if it takes the dialogue or loses it by no more than one voice, and takes more than half of the pairs that changed. A pair whose two pictures are the same to the last pixel is not shown.
 5. Taste then looks at every picture at full size, reads the page aloud, and writes its verdicts.
+
+**0.1.6 is a new beginning.** Its pages have no older sister, so it is not compared picture by picture. Each of the twelve has to pass *Say it back* of [words.md](words.md) with six readers, and six others say which of 0.1.5 and 0.1.6 they would play tonight, and why. From 0.1.7 on the pairs are back, and the count of three begins again.
 
 **Finished** means that the newer sheet has won three times running, and that a stranger who is shown one picture without a word asks what it is.
 
@@ -57,11 +61,21 @@ Nothing in a picture may tell the judges which release it is from. The build num
 
 Direction and Taste give at most five verdicts between them for each release. One verdict is one thing, one owner, and one sentence that says how to tell that it is repaired. They go to the owner's thread, and stay here until they are done.
 
-The first two releases showed the plain page, so 0.1.3 was the first sheet, with nothing to compare it with. Sound does not count here: nobody hears a sheet.
+### The drawings for 0.1.6, 2 January
+
+Before a page of 0.1.6 was built, Taste drew eight of them, and Proving showed them to twelve readers and twelve onlookers in four rounds. Direction calls them the measure. The pictures with their sources are in `build/taste/steppe/` in the shared folder, and every answer in `readers/` beside them.
+
+| | Result |
+|---|---|
+| first page, map, a land pressed | 57 of 60 answers right, and nobody mixed up two names. Eight things not understood, all changed |
+| camp, battle, book | 115 of 144 right, none wrong. The battle gave its answer away (all six chose the same), and nobody walked anywhere without a number. Both changed |
+| eight faces, twice | first round: everything sly belonged to the Tangut and the Uyghur. Second round: no longer, but the clerk is the villain for four of six because of his mouth |
 
 ### 0.1.4, 27 December: won, for the first time
 
 **36 of 36.** Three judges, twelve pairs, every pair for the newer one. All three would hang up the supper: "I could look at it without the words and still make up what is going on between them." All three never want to see the old dawn again. This is one of the three wins that *finished* asks for.
+
+*The verdicts below belong to the first game. Those on single pages ended with it. What they say about the writing (0.1.4, 1) holds on.*
 
 | | What | Not good enough because | Owner | Repaired when |
 |---|---|---|---|---|

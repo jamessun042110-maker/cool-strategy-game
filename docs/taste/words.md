@@ -10,7 +10,7 @@
 
 - **The fact comes whole, and it comes first.** What happened, or what I want from you, stands in the first sentence, with its noun in it. Who somebody is shows in **how** they say it, and never in what they leave out.
 - **They, it, that, there and this** only after the word they stand for, on the same page. "They're coming over now" is nothing. "My riders are coming over the river now" is something.
-- **Words everybody uses.** Workers, not hands. Retreat, not break off. Round 4 of 10, not before the fourth breath. A word of this world (warden, the Long Table) is explained where it first stands, in half a sentence: "the Long Table, the seven who rule from Marroc".
+- **Words everybody uses.** Workers, not hands. Retreat, not break off. Round 4 of 10, not before the fourth breath. A name or a word of this world is explained where it first stands, in half a sentence: "Khan means king", "Togrul, khan of the Keraits".
 - **Nobody is mysterious about business.** People lie, flatter, grumble, threaten and have bad reasons, but one always knows what they are talking about. A lie is a plain sentence that is not true.
 - **Feelings may be said.** "I'm scared", "I don't trust him" and "I'm angry with you" are things people say. What is hidden from the player is hidden because the speaker hides it, and then the game's own line says that something does not fit.
 
@@ -18,19 +18,27 @@
 
 | Where | What | Example |
 |---|---|---|
-| Under the name | who this is to you, in one line | "Leads forty riders. Their camp is across the river." |
-| In quotation marks | what they say, whole, in at most four sentences | "We have no grass left on our side of the river, and our horses are starving. We're bringing them over to your side this morning. I came first, so that you hear it from me." |
-| Beside the thread | the game: what it means, and **what happens if you do nothing,** as far as you know | "He is not asking you. He has 40 people here, and you have 30. If you do nothing, they are all across by noon." |
-| The choices | four to six **answers,** not verbs, and beside each what it costs or risks, as far as you know | "Let them cross for 12 silver *(he may not agree)*", "Say no *(they may come anyway)*" |
+| Under the name | who this is to you, in one line | "Jamuka's cousin. Jamuka leads the other half of the Mongols, and he has more riders than you." |
+| In quotation marks | what they say, whole, in at most four sentences | "Your herder Olar shot Jamuka's brother last night. Give me Olar, and we ride home. If you keep him, Jamuka will come for him with all his riders." |
+| Beside the thread | the game: what it means, and **what happens if you do nothing,** as far as you know | "Jamuka's brother was stealing Olar's horses. Olar saw him and shot. If you don't answer, Bolad rides home at noon and tells Jamuka that you said no." |
+| The choices | four to six **answers,** not verbs, and beside each **its price and only its price,** as far as you know | "Give him Olar *(Jamuka's people will kill Olar)*", "Offer nine horses for the dead man *(Jamuka has to agree)*" |
 | Last | everything else the rules allow | "Say something else" |
 
-What one has to know to follow the speech stands **above** it, and what is at stake stands **below** it, next to the choices. Pressing an answer puts the whole sentence there, ready to be said or changed, so no list of answers is ever fixed. The game's line says nothing that the leader cannot know. Where it is somebody's guess, it says whose: "Nessit thinks they will hang him tonight."
+What one has to know to follow the speech stands **above** it, and what is at stake stands **below** it, next to the choices. Pressing an answer puts the whole sentence there, ready to be said or changed, so no list of answers is ever fixed. The game's line says nothing that the leader cannot know. Where it is somebody's guess, it says whose: "Your captain thinks that they will attack tonight."
+
+**No answer is better dressed than another.** A battle page had a reason *for* beside one answer and reasons *against* beside the other two, and that one was lit. Six readers of six gave it. They had read the right answer off the page, and nobody had decided anything. So beside every answer stands what it costs, in the same words ("then nobody helps you and Yadir"), none is lit, and nothing on the picture points at one until somebody points at it.
+
+**A note in the margin is a sentence too.** "In autumn 13,000", "Your border moved" and "Left alone" were understood by half of the readers: bought or born, which way, by whom? "The others are too thin", "Your land is bigger now" and "You said nothing" were not asked about.
+
+**Somebody must have a reason to go where no number stands.** All six went only to the two places marked 1 and 2. So at least one line on a page of places says something odd and true that nobody explains: "Hugen counts again tonight. Nobody asked him to."
 
 ### Say it back
 
 The only test that counts. Somebody new sees the page once, for as long as it takes to read it aloud. Then it is taken away, and they say: **who is this, what happened, what do they want from me, what happens if I do nothing, and what does each answer do?** *I think, probably, maybe* and *some kind of* count as wrong, also when the guess is right. Five of six people have to be right about everything. Readers who are machines are more patient than people, so nothing may be let through on their word that one of them had to work out.
 
 ### Before and after
+
+*From the first game, which had wardens and towns. The mistakes are the same everywhere.*
 
 | It said | It says |
 |---|---|
@@ -58,36 +66,36 @@ Our old rules (short, concrete, dry, no feelings named) describe **the game's ma
 
 ## Twenty-six settings
 
-**Before the first line of a person, set six of them, and keep them through every situation.** Any two of the seven at a table may share two at most. None of them is an excuse for a missing fact. The cheapest to hear in a single line are 1, 2, 5, 10, 14, 21 and 26. The easiest cheat is the subject: if only the trader ever mentions silver, covering the names proves nothing.
+**Before the first line of a person, set six of them, and keep them through every situation.** Any two of the seven at a table may share two at most. None of them is an excuse for a missing fact. The cheapest to hear in a single line are 1, 2, 5, 10, 14, 21 and 26. The easiest cheat is the subject: if only the smith ever mentions iron, covering the names proves nothing.
 
 | | Setting | From one end to the other | A line at one end |
 |---|---|---|---|
 | 1 | Length | four words or forty | "Six. Two lame." |
-| 2 | Opening | straight in, or a run-up | "Well no, the ferry's running, it's the rope I'd want you to look at." |
-| 3 | First fact | result, place, cost, or their own innocence | "I wasn't at the gate when they took the grain. Ask Dorrem." |
-| 4 | Where the request sits | first, buried, or on the way out | "The roof's on, and the girl's walking, and Orl sends you an eel. That's all. Oh, and we've had no salt since the ninth." |
+| 2 | Opening | straight in, or a run-up | "Well no, the ford is fine, it's the boy who keeps the horses there I'd want you to look at." |
+| 3 | First fact | result, place, cost, or their own innocence | "I wasn't on watch when they took the mares. Ask Mulke." |
+| 4 | Where the request sits | first, buried, or on the way out | "The tent's up, and the girl's walking, and Uruk sends you a knife. That's all. Oh, and we've had no salt since the ninth." |
 | 5 | Certainty | flat, or fenced | "Forty, or I'd call it forty, I never got round the back of them." |
-| 6 | Kind of exactness | the beam, or a known thing | "Up to the hub on the big cart." |
-| 7 | Repetition | never, or the same words again | "Put it on the beam. I'm not calling you anything, put it on the beam." |
-| 8 | Self-correction | none, or every noun | "My uncle's ox, no, he'd sold it by then, it was Drusk's." |
-| 9 | Digression | none, or a second thing **after** the first is said | "The cart's axle is broken, so your grain isn't coming today. It broke outside the cheese woman's, she had twins, did you hear?" |
+| 6 | Kind of exactness | the beam, or a known thing | "As much as a cow drinks." (Where somebody else says how many skins.) |
+| 7 | Repetition | never, or the same words again | "Put the sword outside. I'm not calling you anything, put the sword outside." |
+| 8 | Self-correction | none, or every noun | "My uncle's grey, no, he'd sold it by then, it was Gurin's." |
+| 9 | Digression | none, or a second thing **after** the first is said | "The cart's axle is broken, so your iron isn't coming today. It broke outside Sokatai's, she had twins, did you hear?" |
 | 10 | Whose words | their own claim, or everybody's talk | "He says, what iron? I says, the iron you're sitting on." |
-| 11 | I, we, nobody | who did it | "The gate was left open all night." (And nobody says by whom. The game's line asks.) |
+| 11 | I, we, nobody | who did it | "The mares were left untied all night." (And nobody says by whom. The game's line asks.) |
 | 12 | Address | post, kin, name, or nothing | "Cousin. Where is my half, dear cousin?" |
-| 13 | Questions | none, real ones, or sham ones | "Who had the key? And before him?" |
-| 14 | How they answer | yes or no first, or the reason first | "I counted the carts and not the sacks. So no, I can't tell you how many." |
+| 13 | Questions | none, real ones, or sham ones | "Who had the watch? And before him?" |
+| 14 | How they answer | yes or no first, or the reason first | "I counted the carts and not what is in them. So no, I can't tell you how much." |
 | 15 | Bad news | said at once, or after the good | "The iron came, and the salt came. The grain didn't, and I don't know why." |
-| 16 | Evidence | saw it, was told it, everybody knows | "Orl told me that he stole it, and Orl has never had a good word for him." |
-| 17 | Time | the ninth, or by work and births | "I was carrying my second, so before the bridge." |
-| 18 | Joining | *and*, *because*, or *if* | "If the rope holds, two days, and if it doesn't, four." |
+| 16 | Evidence | saw it, was told it, everybody knows | "Uruk told me that he stole it, and Uruk has never had a good word for him." |
+| 17 | Time | the ninth, or by work and births | "I was carrying my second, so before the bad winter." |
+| 18 | Joining | *and*, *because*, or *if* | "If the ice holds, two days, and if it doesn't, four." |
 | 19 | Praise and blame | said outright, or by what is lacking | "He's a good captain. He hasn't lost anybody yet." |
-| 20 | Oaths | none, or all the time | "By the fire I was born at, I never touched that seal." |
-| 21 | Cost of asking | bare order, or wrapped | "If you were passing the smithy anyway, only if you were, there's a ploughshare of mine there." |
-| 22 | Grammar | whole sentences, or dropped words | "Came by mule. Saw nobody. Got wet." |
-| 23 | Comparison | none, or only from their own work | "That wall's still green wood." (Of a wall of new men.) |
-| 24 | Your own words | ignored, or held up to you | "Forty sacks, you said. Forty, before the ice." |
+| 20 | Oaths | none, or all the time | "By the fire I was born at, I never touched that horse." |
+| 21 | Cost of asking | bare order, or wrapped | "If you were passing the smiths anyway, only if you were, there's a knife of mine there." |
+| 22 | Grammar | whole sentences, or dropped words | "Came by night. Saw nobody. Got wet." |
+| 23 | Comparison | none, or only from their own work | "That's wet felt you're building with." (About new men in the guard.) |
+| 24 | Your own words | ignored, or held up to you | "Forty horses, you said. Forty, before the snow." |
 | 25 | What it turns to | feelings, right, blood, or price | "What does he get for it?" |
-| 26 | How they stop | dead, with a shrug, or with an extra | "That's what I know about the bridge. I don't know any more about it." |
+| 26 | How they stop | dead, with a shrug, or with an extra | "That's what I know about the ford. I don't know any more about it." |
 
 A line that breaks off is rare, and never one that carries the fact.
 
@@ -96,10 +104,10 @@ A line that breaks off is rare, and never one that carries the fact.
 - **It tells you something you need, or asks you for something.** You know after it what you did not know before, or what you have to decide.
 - **Then comes the detail this person would notice.** A carter sees the axle, a healer sees who did not eat.
 - **It stops when the business is said.** Cover the last clause, also the one after a comma. If the line is as good without it, cut it. Of a hundred ancient letters that were read for this, none closes on a wise sentence. They stop on a request, a threat, or something forgotten.
-- **A death is said with the name and how:** "Kemmu drowned at the ford this morning. We found his boots on the bank." One small object for each death, and no more, and never the object alone.
-- **To be repeated by a player,** it puts one odd word into plain grammar and wants something: "I'll have the ferry back, and the frogs can stay." A sentence that could hang on a wall is what a machine writes by itself.
+- **A death is said with the name and how:** "Degei drowned at the ford this morning. We found his boots on the bank." One small object for each death, and no more, and never the object alone.
+- **To be repeated by a player,** it puts one odd word into plain grammar and wants something: "I'll have the mares back, and the lame one can stay." A sentence that could hang on a wall is what a machine writes by itself.
 - **Simple is allowed.** Most good lines are ordinary ones. One in five goes against the type, because of something that happened.
-- **Funny by being clear.** "I can bring you ten men for dawn. They're old, but Drusk can't see that from across the river."
+- **Funny by being clear.** "I can bring you ten men for dawn. They're old, but Jamuka can't see that from across the river."
 
 ## How to hear a machine
 
@@ -108,9 +116,9 @@ A line that breaks off is rare, and never one that carries the fact.
 | **The capper** | "He counted the sacks twice. He did not like the number." | a short dry sentence closes the lid |
 | **The last clause that lands** | "They took the grain, and left us the sacks to remember it by." | the same lid, on a comma |
 | **The turn** | "It wasn't the grain he wanted. It was the asking." | corrects a thought that nobody had |
-| **The saying** | "A gate opens easier than it shuts." | wisdom without an owner |
+| **The saying** | "A horse is easier to lend than to get back." | wisdom without an owner |
 | **Three of a kind** | "cold, tired and hungry" | a list that is there for its rhythm |
-| **The river with opinions** | "The river doesn't care who is warden." | deep once, a habit the second time |
+| **The river with opinions** | "The river doesn't care who is khan." | deep once, a habit the second time |
 | **The stage direction** | "She looked at the river for a long time." | the page shows bodies, lines do not |
 | **The air** | something hung, shifted, settled, stretched | nothing did |
 | **The equal** | both people in a talk are quick, dry and right | one of them should be neither |
@@ -159,9 +167,9 @@ An average that is right with everybody alike is still a failure: the longest sp
 
 Everybody in this world talks. The sentence the player puts together is the only thing the player ever says, so it matters more than any single line of anybody else.
 
-- **It is said to somebody.** Whoever is addressed is *you*, and is called what one calls them: "Drusk, you get the far bank, and I get two of your riders by the 9th." Never "Drusk of Tave, I give this: Drusk of Tave gets the far bank."
+- **It is said to somebody.** Whoever is addressed is *you*, and is called what one calls them: "Jamuka, you get the summer grass, and I get two hundred riders by the 9th." Never "Jamuka of the Jadaran, I give this: Jamuka of the Jadaran gets the summer grass."
 - **It has no label in it.** *I give this, I want this, I promise this* belong on a form. An offer is two halves with *and*, a threat two halves with *or*, a promise ends on "You have my word", a refusal begins with "No".
-- **The gaps read along:** "Drusk, *what you get*, and *what I get for it*, *by when*."
+- **The gaps read along:** "Jamuka, *what you get*, and *what I get for it*, *by when*."
 - **It stays in the talk** above the answer, and *What was said* keeps the words and not a summary of them.
 - **The test:** a whole talk read aloud, both sides. A listener cannot say which lines were put together by clicking.
 
@@ -171,6 +179,6 @@ Everybody in this world talks. The sentence the player puts together is the only
 - **A button** says what happens when I press it, in the words I would use: *Send the letter, Talk to him alone, Let time pass.* Never *Confirm, Continue, OK, Dismiss,* and never a picture of speech: *Put it down* and *Let time run* were ours.
 - **A heading** is the common word for what is under it: *Workers, Your plans, Your notes, Report a problem, After the battle.*
 - **What is not open now** says why, and what would open it.
-- **A caption** says what happened, who did it and to whom. HASK PROMISED FORTY SACKS. ELEVEN CAME. If it could be the title of a chapter, it is wrong. A number stands beside its thing, or people ask "forty what?". Most captions are one sentence without a number. **The heaviest things are always said themselves,** with a name or a place and the cause, as flat as a tally: a town burned, a town gone, an oath broken, a death. After three years somebody has to be able to read the cloth. A caption that looks past the thing at the hens may stand beside one that says it, and never instead of it.
+- **A caption** says what happened, who did it and to whom. TARGUTAI PROMISED FORTY HORSES. ELEVEN CAME. If it could be the title of a chapter, it is wrong. A number stands beside its thing, or people ask "forty what?". Most captions are one sentence without a number. **The heaviest things are always said themselves,** with a name or a place and the cause, as flat as a tally: a town burned, a town gone, an oath broken, a death. After three years somebody has to be able to read the book. A caption that looks past the thing at the hens may stand beside one that says it, and never instead of it.
 - **An empty place** says what is so: "Nobody sits here." It never invites.
 - **An error** is the only place where the machine speaks as a machine: what broke, and what can be done.

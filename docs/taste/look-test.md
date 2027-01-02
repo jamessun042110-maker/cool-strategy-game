@@ -1,5 +1,7 @@
 # The look test
 
+> **Closed on 2 January 2027.** The embroidery was chosen, and the game has moved to the steppe of 1190. This page stays as a record of how the question was asked. What a map is judged by now stands in [look.md](look.md) and [steppe.md](steppe.md).
+
 *Taste keeps this page. **The look is chosen: the embroidery.** The owner saw the sewn map on 27 December 2026 and liked it, so the two rivals of [look-sound-words.md](../plan/look-sound-words.md), section 14, the painted plaster and the leaf map, are not drawn. What is left to find out is whether strangers can read it, and what it reminds them of. This page says exactly what is in the picture, so that a later one can be compared with it.*
 
 ## The picture
