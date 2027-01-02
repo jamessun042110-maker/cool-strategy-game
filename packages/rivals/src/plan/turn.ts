@@ -85,8 +85,11 @@ export function onDue(d: Due, c: C): Out {
     if (last >= since && d.what === 'turn.now') return nothing(c);
     if (now - last < APART) return { ...nothing(c), dues: d.what === 'turn' ? again : [due('turn.now', last + APART, { who: id, since })] };
     if (lately >= MOST || c.s.slices.war.taken[w.head]) return { ...nothing(c), dues: again };
-    // On the road there is no table to put anything on. They think about it as soon as they are home.
-    if (!atSeat(w, c)) return { ...nothing(c), acts: rides(w, since, c), dues: [...again, due('turn.now', now + 5 * DAY, { who: id, since })] };
+    // On the road there is no table to put anything on. They think about it as soon as they are home, and look once every five days whether they are. After the reign nobody rides any more.
+    if (!atSeat(w, c)) {
+      const over = c.s.slices.chronicle.end !== null, looks = waits<{ who: PowerId }>(c, 'turn.now').some((y) => y.who === id);
+      return { ...nothing(c), acts: over ? [] : rides(w, since, c), dues: over || looks ? again : [...again, due('turn.now', now + 5 * DAY, { who: id, since })] };
+    }
     const k = look(c, w);
     return join(c, [{ ...nothing(c), dues: again }, k ? think(w, m, k, c) : undefined]);
   }
