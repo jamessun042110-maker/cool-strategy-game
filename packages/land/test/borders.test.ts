@@ -53,7 +53,7 @@ function treaty(by: PersonId, to: PersonId, give: Goal[], want: Goal[], due: num
   happens(fact({ kind: 'vow.made', where: 'l:blue-lake', by, who: [to], act: words, data: { vow: id }, seenBy: [by, to] }));
   return id;
 }
-const LINE: EdgeId = 'e:deluun--khurkh';
+const LINE: EdgeId = 'e:deluun+khurkh';
 const peace = (due: number | null = null): VowId => treaty('p:you', HIM, [no(YOU, LINE)], [no(T, LINE)], due);
 const borders = (): Border[] => s.slices.land.borders ?? [];
 const all = <K extends 'border.sworn' | 'border.ended'>(kind: K): FactOf<K>[] => Object.values(s.facts).filter((f): f is FactOf<K> => f.kind === kind);
@@ -103,7 +103,7 @@ describe('a treaty about a border', () => {
   });
   it('can name the border by a stretch or by a land on it, for a power or its head, and by whichever of the two speaks', () => {
     const ways: [Goal[], Goal[]][] = [
-      [[no(YOU, LINE)], [no(T, LINE)]], [[no('p:you', 'l:deluun')], [no(HIM, 'l:khurkh')]], [[no(YOU, 'l:deluun'), no(T, 'l:burkhan')], []], [[], [no(T, 'e:burkhan--deluun'), no(YOU, LINE)]],
+      [[no(YOU, LINE)], [no(T, LINE)]], [[no('p:you', 'l:deluun')], [no(HIM, 'l:khurkh')]], [[no(YOU, 'l:deluun'), no(T, 'l:burkhan')], []], [[], [no(T, 'e:burkhan+deluun'), no(YOU, LINE)]],
     ];
     for (const [give, want] of ways) for (const turned of [false, true]) {
       s.slices.land.borders = [];
@@ -119,7 +119,7 @@ describe('a treaty about a border', () => {
     only([{ that: 'crosses', who: YOU, what: LINE }], [no(T, LINE)]);
     only([no(YOU, 'l:burkhan')], [no(T, LINE)]);
     only([no(YOU, 'l:lower-onon')], [no(T, LINE)]);
-    only([no(YOU, 'e:bars--dariganga')], [no(T, LINE)]);
+    only([no(YOU, 'e:bars+dariganga')], [no(T, LINE)]);
     only([no(YOU, null)], [no(T, null)]);
     only([{ that: 'holds', who: HIM, what: 'l:lower-onon' }], [{ that: 'holds', who: 'p:you', what: 'l:blue-lake' }]);
     only([no(YOU, LINE)], [no(T, LINE)], { kind: 'oath' });
@@ -219,7 +219,7 @@ describe('a border follows the land', () => {
   it('when a land on it goes over, and ends once the two no longer touch', () => {
     peace();
     const was = [...borders()[0]!.along];
-    expect(was).toEqual(['e:burkhan--deluun', 'e:deluun--khurkh']);
+    expect(was).toEqual(['e:burkhan+deluun', 'e:deluun+khurkh']);
     turns('l:khurkh', T);
     expect(borders()[0]!.along).toEqual(between(landsOf(YOU), landsOf(T)));
     expect(borders()[0]!.along).not.toEqual(was);
@@ -258,7 +258,7 @@ describe('the borders one person knows', () => {
     const before = by(known(), T).along;
     s.slices.rivals.powers[J]!.under = YOU;
     const list = known(), theirs = between(landsOf(J), landsOf(T));
-    expect(theirs).toEqual(['e:deluun--khorkhonag', 'e:deluun--ulz-heads', 'e:lower-onon--ulz-heads']);
+    expect(theirs).toEqual(['e:deluun+khorkhonag', 'e:deluun+ulz-heads', 'e:lower-onon+ulz-heads']);
     expect(list.some((x) => x.with === J)).toBe(false);
     expect(by(list, T).along).toEqual([...before, ...theirs].sort());
     // For him it is a border with two rulers, and for somebody who lives in your land the same as for you.
@@ -269,7 +269,7 @@ describe('the borders one person knows', () => {
   it('are those they have heard of, and no others', () => {
     turns('l:deluun', 'w:merkit');
     const old = (at: PlaceId): PowerId | null => (at === 'l:deluun' ? T : at === 'l:bars' ? null : truth(at));
-    expect(by(known('p:you', old), T).along).toEqual(['e:burkhan--deluun', 'e:deluun--khurkh']);
+    expect(by(known('p:you', old), T).along).toEqual(['e:burkhan+deluun', 'e:deluun+khurkh']);
     expect(by(known('p:you', old), 'w:merkit').along).toEqual(between(landsOf(YOU), ['l:khilok']));
     expect(by(known('p:you', old), J).along).toEqual(between(landsOf(YOU), ['l:khorkhonag']));
     expect(known().some((x) => x.with === T)).toBe(false);

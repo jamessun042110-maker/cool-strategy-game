@@ -104,6 +104,7 @@
   {"id": "land.customs", "value": 10, "min": 0, "max": 16, "unit": "customs", "why": "So many customs of the forty in one country. More are not noticed, and fewer make two countries alike."},
   {"id": "land.yardHands", "value": 30, "min": 10, "max": 60, "unit": "hands", "why": "What one family brings into the yard when the voice of the seat moves against its ruler. A guard of sixty outweighs two of them."},
   {"id": "land.grassDays", "value": 9, "min": 4, "max": 16, "unit": "days", "why": "So far, in days of a band, families with their herds go for somebody else's grass. Twice as far in carts would take them three weeks."},
+  {"id": "land.wrongYears", "value": 5, "min": 1, "max": 20, "unit": "years", "why": "So long somebody holds a wrong against a ruler that was done before the game began. After that nobody speaks of it."},
   {"id": "land.yardPatience", "value": 90, "min": 20, "max": 360, "unit": "days", "why": "So long the voice of a seat that has had enough looks every morning for one on which it has more people than the ruler. Then it gives up."},
   {"id": "land.steppe.forceFirmDays", "value": 3, "min": 1, "max": 8, "unit": "days", "why": "In the real country. A band firmly holds the land it stands in, and the next one only if it is as near as this. In days of a band, as everything here."},
   {"id": "land.steppe.forceThinDays", "value": 9, "min": 3, "max": 16, "unit": "days", "why": "In the real country. Within so many days riders can still be feared."},

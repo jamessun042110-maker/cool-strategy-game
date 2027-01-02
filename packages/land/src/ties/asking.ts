@@ -8,7 +8,7 @@ const NAMES = [
   'forceFirmDays', 'forceThinDays', 'housesPerMan', 'endingDays', 'safeFirmMonths', 'safeThinMonths', 'raidersDays', 'cameWithinDays',
   'wayFirmDays', 'wayThinDays', 'marketHouseholds', 'payHands', 'housesPerSilver', 'sacksPerSilver', 'spoilsFirmMonths', 'oathYears', 'owedYears',
   'fosterEveningDays', 'officeFirmYears', 'officeThinYears', 'deedYears', 'deedSilver', 'deedOdds', 'doorDays', 'doorYears', 'oldLordYears',
-  'neighboursGone', 'neighboursHouseholds', 'commonNewsDays', 'injuriesMost', 'quarteredDays', 'joinedDays',
+  'neighboursGone', 'neighboursHouseholds', 'commonNewsDays', 'injuriesMost', 'quarteredDays', 'joinedDays', 'wrongYears',
 ] as const;
 export type TieNumbers = Readonly<Record<(typeof NAMES)[number], Int>>;
 export const tieNumbers = (kit: Kit): TieNumbers => numbers(NAMES, ground(kit));

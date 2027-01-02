@@ -7,14 +7,12 @@ import { recent, years, type Asking } from './asking.ts';
 import { watches } from './doors.ts';
 import { source } from './need.ts';
 
-/** A wrong is not remembered for longer than this. */
-const WRONG_YEARS = 5;
 /**
  * What this ruler did to them before the game began. Mind reads only what happens from the first minute on, so these weigh here, until the ruler has made them
  * good. `counted`: another rule has weighed this fact already.
  */
 function wrongs(x: Asking, counted: (f: Fact) => boolean): FactId[] {
-  const { s, head, who } = x, since = years(x, WRONG_YEARS), old = new Map<FactId, Fact>();
+  const { s, head, who } = x, since = years(x, x.n.wrongYears), old = new Map<FactId, Fact>();
   if (!head) return [];
   const doers = (f: Fact): (string | null | undefined)[] => [f.by, ...f.cause.map((c) => s.facts[c]?.by)];
   for (const ref of [x.at.id, who]) for (const id of s.about[ref] ?? []) {
