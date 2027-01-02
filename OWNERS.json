@@ -26,6 +26,7 @@
     "packages/mind/src/usages/**": "mind-2",
     "packages/mind/test/usages/**": "mind-2",
     "packages/land/**": "land",
+    "packages/city/**": "land",
     "packages/affairs/**": "tempo",
     "packages/court/**": "court",
     "packages/rivals/**": "rivals",
@@ -57,6 +58,7 @@
     "tools/play/**": "proving",
 
     "content/affairs/**": "tempo",
+    "content/city/**": "land",
     "content/heads/**": "faces",
     "content/lines/**": "voice",
     "content/lines/captions/**": "chronicle",
@@ -80,10 +82,11 @@
     "packages/contracts": [],
     "packages/kernel": ["contracts"],
     "packages/stubs": ["contracts"],
-    "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "affairs", "court", "rivals", "war", "chronicle", "voice"],
+    "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "city", "affairs", "court", "rivals", "war", "chronicle", "voice"],
 
     "packages/mind": ["contracts"],
     "packages/land": ["contracts"],
+    "packages/city": ["contracts"],
     "packages/affairs": ["contracts"],
     "packages/court": ["contracts"],
     "packages/rivals": ["contracts"],
