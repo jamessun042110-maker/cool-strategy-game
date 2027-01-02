@@ -8,66 +8,77 @@
 
 # 1. The plan in short
 
+*On 2 January 2027 the owner gave the game a new main line: conquest, a real place, clear borders, a king who can become an emperor, armies and technology true to their time, a town that runs by itself, and a saved history of every decision. The owner chose Mongolia in 1190. This plan has been rewritten for that. Version 0.1.5 is the last of the old river town, and nothing of this goes into it.*
+
 ## The game
 
-**What a player would tell a friend:** I told a man to hold a river and did not say why. By harvest nine towns had left me, and I could name the person behind every one of them.
+**What a player would tell a friend:** I gave up nine horses and kept a poor man alive, and in the autumn three thousand riders came because of it. I lost. By the next spring the people who had beaten me were coming over to me, tent by tent, and I could name the reason for every one of them.
 
-You start as the warden of a small river town in an invented country, about two thousand years ago. The old warden is dead or gone, you were chosen because nobody could agree on anybody else, and somebody is hammering on your door. From there you take more towns, by war, marriage, bargain or fear. Eight to ten other rulers want the same land. If you are very good, everything on the map can be yours before you die.
+It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just lifted you on a white felt. You are their khan, which means their king. You have a great camp with workshops, a few thousand riders if everybody comes, and neighbours who are all stronger: the Keraits in the west, your sworn brother Jamuka with the other half of your people, the Tatars, the Merkits, the Naimans, and behind the desert the empire of the Jin. Win them one after the other, by riding, by marriage, by a bargain or by fear. If the peoples of the steppe raise you to Great Khan, which is emperor, the walled countries of the south and the west lie open.
 
-**The world moves only when you do.** You can think for an hour with a rider waiting in the yard, and it costs nothing. But seeing someone, going somewhere, or sitting down to explain an order properly takes part of a day, and three other people wanted that part of the day. The pressure is meant to come from there, and never from a ticking clock.
+**The world moves only when you do.** You can think for an hour with a rider waiting outside your tent, and it costs nothing. But seeing someone, going somewhere, or sitting down to explain an order properly takes part of a day, and three other people wanted that part of the day. The pressure is meant to come from there, and never from a ticking clock.
 
-**You conquer through other people.** You have one body. You can lead one army or sit in one hall, and somebody else does the rest in their own way. You give an order as one sentence, and they fill in whatever you left out. The bold captain crosses the river you told him to hold. The careful one holds it while the enemy's camp lies open. In a battle you see a third of the field and can do one thing at a time. So it matters most to know who you are sending.
+**You conquer through other people.** You have one body. You can lead one army or sit in one camp, and somebody else does the rest in their own way. You give an order as one sentence, and they fill in whatever you left out. So it matters most to know whom you are sending.
 
-**A town stays yours for a reason.** Your soldiers are near, it needs your grain or protection, its lord swore to you or married into your house, its judges owe you their posts, or its people believe in you. When the reason ends, the town looks for another ruler. If twelve towns follow you only because you keep winning, one lost battle can cost you most of them. You can bring down a stronger king in the same way.
+**Every stretch of land belongs to somebody, and you can see to whom.** The map is the real one, and each ruler has one clear border on it. A border moves on the day somebody accepts it. What you decide about the people you have beaten matters more than the battle: leave them whole under their own chief, put a captain of yours over them, divide them among your own riders, or drive them out. The next ones have heard of it before you come.
 
-**The other rulers are people too.** They play by your rules, with news as late and as wrong as yours, and with a council they must win over. They plan against you, marry, form leagues and remember what you did. The same struggle goes on inside your own hall, over posts, over land and over who comes after you.
+**Your camp is a town that runs by itself.** Smiths, bow makers, felt makers, herders, traders and the widows of dead riders do their work every month without an order from you. You can walk into every workshop and every circle of tents, learn how it works, support it and develop it. What the people can settle, they settle. To you comes what is above their level or too hard for them, and four times a year they see whether you kept your word. Your arrows, your armour and your engines come out of these workshops, and a new skill comes with a person who knows it.
 
-**What a Civilization player will miss:** turns, a technology tree, build queues, unit types and a number for loyalty. They are left out on purpose, because a routine can be built from them. The land, the people and what they want are new in every campaign.
+**People stay for a reason.** Your riders are near, they need your grass or your protection, they swore to you or married into your family, they hold an office from you, or they believe in you. When the reason ends, they look for another khan, and people on horseback can leave in one night.
 
-**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold. We expect one life to take about twenty hours if you let the quiet weeks run, and thirty-five if you fill half of them with visits. Stage 2 measures it, and if a life turns out longer than that, we shorten the reign.
+**The other rulers are people too.** They play by your rules, with news as late and as wrong as yours, and with a council they must win over. They plan against you, marry, form leagues and remember what you did.
+
+**One book keeps everything you decided** and what came of it, from the first night to the end of the reign and afterwards.
+
+**When you die, the map goes on.** The same world runs for thirty years without you, and you watch which parts hold.
 
 ## What was asked for
 
 | Asked for | What the plan does |
 |---|---|
-| **To decide as a leader, and not as a player who repeats a routine** (the first request) | The same order works with one person and fails with the next, so you have to know your people, and knowing them has to be what wins. We check that. Robots with fixed habits play thousands of campaigns, and a robot that pays attention to its people must beat the best of them in at least 65 worlds of 100, measured by how much still holds thirty years after the reign. If it does not, we change the rules (8) |
-| **Easy to start, no complex tutorial** | Six plain rules. The first night teaches five of them by letting them happen. The remaining one, why a town obeys you, comes when a neighbouring town first asks for something or changes sides (2.12) |
+| **More of a conquest game,** drawing on Genghis Khan, Alexander, Caesar | Conquest is the main line, with eighteen rules taken from what the conquerors did ([conquest.md](docs/plan/conquest.md)). The first neighbour can be won within the first two hours |
+| **A real place** with a geography one can learn | Mongolia, 1190, drawn from real rivers, lakes and ranges, the same in every reign ([steppe.md](docs/plan/steppe.md)) |
+| **Clear borders** | every land has one owner, every ruler one drawn border, and three kinds of land inside it: yours, sworn to you, held by force |
+| **A king, later an emperor** | khan, and Great Khan once the peoples of the steppe raise you |
+| **A detailed army, realistic for its time, and technology that develops** | riders with real bows, arrows, spare horses and armour from your own workshops. About forty skills that come with people, grow by use and can be lost ([war.md](docs/plan/war.md), [city.md](docs/plan/city.md)) |
+| **A town that sustains itself,** with complex industries and small communities you can walk into, support and develop, and a leader who is its public figure and decides what is above others | your great camp on the Kherlen, from the first day ([city.md](docs/plan/city.md)) |
+| **A saved history of the leadership** | one book ([record.md](docs/plan/record.md)) |
+| **To know what you run before you start,** and words one understands | the page *Your people* before the first decision ([opening.md](docs/plan/opening.md)), and the rule for every word ([PLAIN.md](docs/PLAIN.md)) |
+| **To decide as a leader, and not as a player who repeats a routine** (the first request) | The same order works with one person and fails with the next, so you have to know your people, and knowing them has to be what wins. Robots with fixed habits play thousands of campaigns, and a robot that pays attention to its people must beat the best of them in at least 65 worlds of 100 (section 8) |
+| **Easy to start, no complex tutorial** | six plain rules, which the first night and the first weeks let happen (2.12) |
 | **Thrilling, high pressure, with time to think** | Thinking is free and acting costs time. Every few months several things fall due in the same few days, and you cannot be at all of them (2.2, 2.6) |
-| **No predetermined decision tree** | Nobody writes what happens next. Writers only describe what kinds of things people want and how they talk, and events come out of who is there. We check it by running the same world twice with one act changed. In at least seven cases of ten the player should notice a difference within three months (2.10, 8) |
-| **Randomness** (the sentence broke off in the request, so we had to complete it) | Chance comes from people and events, and never from a roll at the moment you decide. It lies in who was born with what character, in weather and fire, in illness, and in two people's plans meeting on the same bridge. You could have found out most of it beforehand (2.10) |
-| **SHS inside every character** | SHS is the School of Humanitarian Socionics, a theory of personality (2.4 says how to read its codes). Each of about 300 people has a complete code such as SEE-CNHD, dealt in the usual proportions, so nearly half belong to two of the sixteen types, LSI and EIE. The four communicative distances are four places in the game. In public you mostly meet the first subtype. When somebody lets you closer, you meet the second. In correspondence, and over the years, you meet the type. On the road you meet the state of the moment. Relations between types decide who works well beside whom, who wears whom out, and who ends up in conflict (2.4) |
-| **People, relationships, staffing and hiring** | Finding, placing, seating, marrying, promoting and losing people is the main skill. A candidate you have met only in public has shown you a quarter of who they are |
-| **A conqueror around BC to AD, not a copy of anyone** | An invented region of about 48 places with invented peoples and customs, new in every campaign. Knowing history does not tell you what will happen |
-| **Small towns can grow** | You win other towns, and the town you sit in grows with your realm. What you could walk across in the first year can be a city by the fifteenth (2.3) |
-| **Knowledge from later times** | It goes into how people behave and never into objects. Orders that give the purpose and leave room, staff who hide bad news, leagues, and deputies who outgrow their master come from the study of 36 leaders, most of them far later than the game |
-| **Commercially viable, and really loved by a few** | Every picture, line and note is ours or openly licensed. The game is one folder that needs no server, so a finished copy could be sold in a store and costs nothing to run. Not done yet: checking that the name is free, a store page and a price. Our test for love is modest: the next day, most testers can name four people from the game and retell one event (9) |
-
-**Nothing that was asked for has been refused, but two points had to be interpreted:** what randomness beyond dice means, and "small towns can grow", which the plan reads in both ways, as winning towns and as your own town becoming a city. The earlier research had suggested one town and no map. The owner decided otherwise, and the plan follows the owner.
+| **No predetermined decision tree** | Writers describe what kinds of things people want and how they talk, and events come out of who is there. History before 1190 is fixed, and nothing after it is (2.10, 8) |
+| **Randomness** | Chance comes from people and events, and never from a roll at the moment you decide: who has which character, weather and winters, illness, and two people's plans meeting on the same road (2.10) |
+| **SHS inside every character** | Each of about 300 people has a complete code such as SEE-CNHD, real rulers included, and it is dealt anew for every reign. The four communicative distances are four places in the game: before others, in your tent, by letter and on the road (2.4) |
+| **People, relationships, staffing and hiring** | finding, placing, seating, marrying, promoting and losing people is the main skill |
+| **Knowledge from later times** | It goes into how people behave and never into objects. Orders that give the purpose and leave room, staff who hide bad news, leagues, and deputies who outgrow their master come from the study of 36 leaders |
+| **Commercially viable, and really loved by a few** | Every picture, line and note is ours or openly licensed. The game is one folder that needs no server |
 
 ## Choices the owner may want to change
 
 Each can be changed later at a cost. None has to be answered now.
 
-1. **No code is visible while you play.** You work people out from what they say and do and from what others tell you, and you can keep notes on each of them. At the end of a reign every code is shown.
-2. **There is no score and no victory screen.** You can take the whole map, and the people around you will say what they think of it. At the end you see what became of what you wanted, and who would follow you again.
-3. **There is one running save.** You live with what you decided. You can open an old copy, and the cloth shows the seam.
-4. **Your reign ends by itself** after 12 to 24 years, or earlier if you are killed in the field, and you are not told when.
-5. **Your own character has no code.** The people around you form a picture of you from what you do, and react to that. At the end the game says which code you came closest to. Choosing one beforehand would mean playing a class instead of yourself.
-6. **The code never decides skill, honesty or courage.** It decides what someone notices, what feeds them, what wears them out, and how they go wrong. A bad treasurer can have any type.
-7. **Your doorkeeper decides what to wake you for.** You can let days or weeks pass in one go. While they pass, your doorkeeper decides which visitor or letter is worth stopping for, and decides according to their own character. So you can miss something because of whom you put at the door. This is the boldest rule in the game and may annoy people. The testers will tell us, and a milder version is ready (2.6).
-8. **The game is drawn as one piece of embroidery,** with your people standing around it (2.13). It gives all the workers one style to draw in, and we know of no strategy game that looks like it.
-9. **No language model runs in the game.** Rules decide what people do, and the lines are written beforehand. Generated voices can be added later as an extra. The game has to be good without them.
-10. **Cruelty is possible and never rewarded with a bonus.** Nobody in this world is owned, bought or sold, and no people or nation has a type.
+1. **You take the place that Temüjin had, under your own name.** He and his companions do not appear. Anybody who wants to can call themselves Temüjin.
+2. **Real rulers, dealt characters.** Togrul, Jamuka and the others have the lives history gives them, and a new character in every reign. So reading about them helps, and it never solves the game.
+3. **The camp stays at one place.** Genghis Khan had workshops in his winter camp, and they have been dug up. In the game they stand in your camp at Blue Lake all year, while the herds move. So there is a town from the first day, and it can grow into a walled capital, or remain a camp if you want it so.
+4. **No code is visible while you play.** At the end of a reign every code is shown.
+5. **There is no score and no victory screen.** At the end you see what became of what you wanted, who would follow you again, and how you led.
+6. **There is one running save.** You live with what you decided. You can open an old copy, and the cloth shows the seam.
+7. **Your reign ends by itself** when you are killed, fall ill or grow old, and you are not told when.
+8. **Your own character has no code.** People form a picture of you from what you do, and react to that.
+9. **The code never decides skill, honesty or courage,** and no people has a type.
+10. **Somebody at your tent decides what to wake you for.** So you can miss something because of whom you put at the door. A milder version is ready (2.6).
+11. **The game is drawn as one piece of embroidery,** with your people around it (2.13).
+12. **No language model runs in the game.** Rules decide what people do, and the lines are written beforehand.
+13. **The time was cruel, and the game says so.** What is done to beaten people can be decided, harsh things included. It is never rewarded with a bonus, never shown as a scene, and nobody is ever a number in a store.
 
 ## How it gets built
 
-Nineteen teams of AI workers, some with two or more. **Thirteen can start straight away.** Six more start as soon as the first small version runs, and writers and a balance worker join after that. Every team owns its own folders, so nobody edits somebody else's files. A small playable game exists from the first days and never stops being playable, and each team replaces a simple part of it with a real one (sections 4 to 7).
+The owner gets a playable version as often as possible, and what the owner says about it decides the next one. Section 5 has the order. Every team owns its own folders, main stays playable all the time, and a new part replaces an old one when it works.
 
-Robots play thousands of campaigns to look for a recipe that always wins. If they find one, the design has failed there and we change it (section 8). Then ten AI testers that know nothing about the design play through the screen, their findings are repaired, and new strangers check the repairs (section 9).
+Robots play thousands of campaigns to look for a recipe that always wins. If they find one, the design has failed there and we change it (section 8). Ten AI testers that know nothing about the design play through the screen once the steppe is complete, and their findings are repaired (section 9).
 
-**What the owner sees, and when.** During the second stage comes the Lab, a private page where you type a code such as SEE-CNHD and watch that person meet twelve situations in public, at supper, by letter and on the road. The owner knows SHS better than the teams do and can say where a person rings false. The whole game comes after the testers and the repairs, as a private page that opens in a browser. Nothing is installed on anybody's computer. There are no dates, because each stage ends when its tests pass.
-
-**What the plan cannot promise.** AI testers find faults and confusion. They cannot tell us whether the game is fun. The owner will be the first person who can.
+**What the plan cannot promise.** AI testers find faults and confusion. They cannot tell us whether the game is fun. The owner is the first person who can.
 
 ---
 
@@ -92,7 +103,7 @@ There is one clock, counted in minutes of the world. It never follows real secon
 
 | Gear | One step is | It applies when | Roughly |
 |---|---|---|---|
-| **Breath** | one thing said in a talk, or half an hour of battle | somebody stands before you, or you are in the field | 40 seconds of play |
+| **Breath** (a word of ours, never on a page) | one thing said in a talk, or an hour of battle | somebody stands before you, or you are in the field | 40 seconds of play |
 | **Watch** | a quarter of the waking day | things are dense | 50 seconds |
 | **Run** | until something you name, or until somebody interrupts | nobody has just come, and no two dates that others have set crowd the next three days | a month in 5 seconds |
 
@@ -103,49 +114,45 @@ The player never picks a gear. The clock drops into watches on the first day, wh
 - **Going to somebody costs the watch.** The talk itself runs in breaths, and when it ends the rest of the watch is gone.
 - **One evening a week is your own,** in quiet times and in crowded ones. An evening is a supper, a visit or a lesson. It belongs to one person, and only an evening brings anybody nearer to you. Everybody else at the table is company. In quiet weeks the daily work of your post fills the other days, and a visit uses up the week. So a calm year holds about fifty chosen evenings, and the fifteen or so people who want one every two months could fill ninety. Going where you are needed and keeping a promise somebody asked you for cost a watch and never the week, but a visit that was all you promised is still a visit.
 - **Clarity costs time.** A one-line order to somebody in the room is free. A proper briefing (what it is for, one thing they must not do, one thing to do if matters change) takes a watch with them.
-- **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. If three stand before you, every breath costs each of them one, whoever you speak to. Turning to ask your clerk costs them two, and it is seen.
+- **Someone standing before you will not wait for ever.** They have patience for two to five breaths, and it shows in how they stand. If three stand before you, every breath costs each of them one, whoever you speak to. Turning to ask your steward costs them two, and it is seen.
 - **A letter needs a rider,** and you have four. One rider carries any number of letters to one place and is away for the way there and back. An order is recalled only by a faster horse: an army covers one marching day in a day, a rider three, a cart half.
 - **Four watches and a night.** Work until dawn and you lose the next morning. Work two nights running and you fall asleep, and your doorkeeper decides what happens meanwhile.
 
 Under the map runs a **strip** of the days ahead with known dates pegged to it, and every peg names whoever told you. Some people are bad with time, and you will learn who.
 
-A year takes a little over an hour to play if you let the quiet weeks run, and every evening you fill adds about two minutes. That is reckoned and not measured, and Tempo measures it in stage 2. A reign lasts 12 to 24 years unless you are killed in the field, and you are not told how long. So a life is fifteen to twenty-five hours, or about thirty-five if you fill half of your evenings. Midwinter is a natural place to stop. There is one running save.
+The first year should take about an hour and a half to play, and an ordinary one about half an hour if you let the quiet weeks run. Every evening you fill adds about two minutes. That is what we aim at, and Tempo measures it as soon as the first year of the new game plays through. A reign lasts about 20 to 35 years unless you are killed in the field, and you are not told how long. So a life is twelve to twenty hours. White Month, the new year in February, is a natural place to stop. There is one running save.
 
 *Detail: [time-and-trouble.md](docs/plan/time-and-trouble.md).*
 
-## 2.3 The land and what holds it
+## 2.3 The land, its borders, and what holds it
 
-**The region** is about fourteen days' walk across: 48 places (towns, forts, shrines, harbours, camps) joined by about 95 roads, rivers, tracks, coasts and passes whose lengths change with the season. At the start it holds eight to ten powers, two of them large, and two peoples who move with their herds or boats.
+**The first map** reaches from the Altai to the Khingan and from the forests south of Lake Baikal to the Gobi and the border ditch of the Jin. It has about sixty *lands*, each with a name, a main place, real edges and an owner. South and west follow as two further maps. What a border is, how it looks and what moves it stands in [conquest.md](docs/plan/conquest.md), section 3, and every land, route and ruler in [steppe.md](docs/plan/steppe.md).
 
-**Every place has two people who matter.** The *holder* runs it. The *voice* is the one others would follow if it turned, and may be a miller, a sister or a priest. The holder is easy to meet. The voice has to be found out.
+**Every land has two people who matter.** The *holder* runs it. The *voice* is the one others would follow if it turned, and may be a grandmother, a shaman or the best wrestler. The holder is easy to meet. The voice has to be found out.
 
-**Five kinds of tie hold a place to a ruler.** Each has a person who carries it and an event that breaks it.
+**Five kinds of tie hold a land to a ruler.** Each has a person who carries it and an event that breaks it.
 
 | Tie | True when | What breaks it |
 |---|---|---|
-| **Force** | soldiers who would act for you are within a few days | they march away, lose, or stop obeying their captain |
-| **Need** | something they live on stops without you: safety, the way to market, bread, pay, spoils | the need ends, or somebody else meets it |
-| **Word** | an oath, marriage, fostering or kept promise between two living people, about something that matters to them | either dies or breaks it |
-| **Office** | local people have a paid post that you handed them in person: judge, officer, priest | the pay stops, a purge, posts given to strangers. Takes years to grow |
-| **Name** | they feel part of something you stand for: a people, a god, a cause, a run of victories | a defeat, the enemy vanishes, somebody carries the name better |
+| **Force** | riders who would act for you are within a few days | they ride away, lose, or stop obeying their captain |
+| **Need** | something they live on stops without you: safety, grass for the winter, the way to market, shares of what is won | the need ends, or somebody else meets it |
+| **Word** | an oath, sworn brotherhood, marriage, fostering or a kept promise between two living people | either dies or breaks it |
+| **Office** | local people hold a post that you gave them in person: captain, judge, a son in your guard | it is taken away without judgement, or given to strangers. Takes years to grow |
+| **Name** | they feel part of something you stand for: a people, a cause, a run of victories, fair shares | a defeat, a broken rule of your own, somebody carries the name better |
 
-Every tie costs something that runs out: soldiers, grain, silver, evenings, grown people in your house who are willing to marry. A free letter to everybody ties nobody.
+Ties are worked out from facts whenever somebody has to decide. No loyalty number is stored. Holder and voice each weigh their ties against their *burdens* (what you take beyond custom, injuries never repaired, an old lord still alive), **and their SHS code decides which tie weighs most with them.** When neither of the two still holds, the land leaves, if there is a door: another ruler who would take it, or enough neighbours to stand together. People with herds need no gate for that. They pack their tents.
 
-Ties are worked out from facts whenever somebody has to decide. No loyalty number is stored. Holder and voice each weigh their ties against their *burdens* (what you take beyond custom, injuries never repaired, an old lord still alive), **and their SHS code decides which tie weighs most with them.** When neither of the two still holds, the place leaves, if there is a door: another power that would take it, or enough neighbours to stand together. You become a door when you have taken in a town that left its ruler, or when word goes round that you would. With no door, a place stays and hides the grain. When only one of the two wavers, the place is split, and that is an opening for whoever hears of it.
+**The wave.** When a tie breaks, everyone who hangs on the same carrier decides again as the news reaches them, and each looks at the two or three others they watch. A collapse is a front moving along the routes, and it can be outridden. The same thing works for you.
 
-**The wave.** When a tie breaks, everyone who hangs on the same carrier decides again as the news reaches them, and each looks at the two or three places they watch. A collapse is a front moving along roads, and it can be outridden: be standing in the market of the town the others watch before the news arrives. The same thing works for you. Beat a king who stood on his Name, and nine gates may open in eleven days.
+**The call.** You do not own an army. You keep a guard and *call* the rest, saying what for and for how long. It is the only cheap, true measurement of your realm.
 
-**The muster.** You do not own an army. You keep a paid guard and *call* the rest, saying what for and for how long. Once a year, or in danger, you stand on a field and see who came. It is the only cheap, true measurement of your realm. You can see, for example, that the men of Sallow Weir have not come.
+**What a people lives on:** sheep, cattle, horses and camels, grass and water, and what they get by trade or by force: iron, grain, cloth and silver. Riders are herders, so a rider at war is missing at lambing time. Horses are thin in spring and strong in autumn. Once in some years a winter kills half the herds, and then people move, beg, raid or come over.
 
-**The map shows evidence.** A place is sewn tight in your colour if it did something for you this year, loosely if somebody only says it is yours, and it fades as your news of it ages.
+**Your camp grows with your realm** ([city.md](docs/plan/city.md)).
 
-**Three stocks:** grain, silver and hands. Soldiers are farmers, so a hand under arms is missing at harvest and everybody knows the date your army goes home. In the first spring the larders are low, so the first decisions about grain are felt before the first cut. If a place goes short, some of the families who go short leave, and in the second month people starve. Works such as a granary, a bridge or a wall take months or years and a person in charge. There is no technology tree, no build queue and no list of unit types.
+**You can hold only as many lands as you have people to leave there.** Past about seven you will rarely be there when it matters. Then you need deputies, and the ties attach to *them*.
 
-**Your town grows with your realm.** Young families from the places that answer to you move to where the ruler sits. The town you could walk across in the first year is a city by the fifteenth, if seven or more places answer to you and you kept it fed.
-
-**You can hold only as many places as you have people to leave there.** Every place costs visits, silver and somebody who answers for it. Past about seven you will rarely be there when it matters. Then you need deputies, and the ties attach to *them*.
-
-*Detail: [land-and-rivals.md](docs/plan/land-and-rivals.md).*
+*Detail: [land-and-rivals.md](docs/plan/land-and-rivals.md) for ties, the wave and how rulers think, [steppe.md](docs/plan/steppe.md) for the country.*
 
 ## 2.4 People
 
@@ -193,9 +200,9 @@ Every act is written down once. The program decides who knows of it. Each person
 
 ## 2.5 What you do
 
-Everything is a sentence spoken to somebody. The player builds it from parts by clicking, and every part may be left open:
+Everything is a sentence spoken to somebody. The player builds it from parts by clicking. It is whole from the first part on, and whatever the player has not said stands below it as *left to Mungke*:
 
-> *Kolmet*, **hold** the mill road. **Do not** cross the river. **If** my standard moves left, stay where you are, I am coming back. **Tell me** when it changes.
+> *Mungke*, **hold** the ford. **Do not** cross the river. **If** my standard moves left, stay where you are, I am coming back. **Tell me** when it changes.
 
 One "do not", one "if", never two. A limit someone did not need is heard as distrust. A gap is filled by who they are. How long it takes and whether it works depends on what you asked, on their skill and on who stands in the way, and it comes back as a fact with a reason.
 
@@ -203,13 +210,13 @@ The verbs: go, wait, see, ask, tell, show a plan to the table, order, offer, pro
 
 **Showing a plan to the table** is an act: it takes a breath, the seven react with their faces, and from then on they know. People who are afraid of you nod. Seven nods can therefore mean that seven people are keeping something back, and the game does not point this out.
 
-**You start things too.** An *undertaking* is something you want that nobody asked for: a bridge, a peace, a town that is not yours yet. You say it before somebody and name who is in charge. From then on it is an affair like any other, with you as its owner. It moves at most one step a season, and only while somebody carries it and somebody gives for it. Whoever it hurts may start an affair of their own because of it. You can have three at once.
+**You start things too.** An *undertaking* is something you want that nobody asked for: a well, a peace, a people that is not yours yet. You say it before somebody and name who is in charge. From then on it is an affair like any other, with you as its owner. It moves at most one step a season, and only while somebody carries it and somebody gives for it. Whoever it hurts may start an affair of their own because of it. You can have three at once.
 
 ## 2.6 Trouble
 
-**Affairs.** Every person of weight, friend or rival, is trying to bring something about: a wish, the next thing they would try, what it needs, and the earliest it could happen. Writers write about 40 *kinds* of affair. Nobody writes which ones meet, or how they end. They collide because people wait until you are busy, because harvest, tolls, marriages and wars share the same few months, and because your own plans hang dates on the wall. A campaign begins in the middle: about 45 affairs are already under way when the old warden dies.
+**Affairs.** Every person of weight, friend or rival, is trying to bring something about: a wish, the next thing they would try, what it needs, and the earliest it could happen. Writers write about 40 *kinds* of affair. Nobody writes which ones meet, or how they end. They collide because people wait until you are busy, because lambs, traders, marriages and wars each have their months, and because your own plans hang dates on the wall. A campaign begins in the middle: about 45 affairs are already under way when you are made khan.
 
-**The knot** is a dense stretch of two to four days. Four to seven things need you, your own plans come on top, a day has four watches, and two of the things cannot be done later. A good knot threatens a place, a person and a promise, and you can save two. Nobody can say how many sacks a broken promise is worth, so there is no sum to solve.
+**The knot** is a dense stretch of two to four days. Four to seven things need you, your own plans come on top, a day has four watches, and two of the things cannot be done later. A good knot threatens a place, a person and a promise, and you can save two. Nobody can say how many sheep a broken promise is worth, so there is no sum to solve.
 
 One small piece of code may shift a step by up to ten days to shape the rhythm. It may never invent a step, or move anything already on your strip.
 
@@ -226,38 +233,41 @@ One small piece of code may shift a step by up to ten days to shape the rhythm. 
 
 ## 2.7 War
 
-Most men stop fighting because they think the men beside them are about to run. So battle runs on the same machinery as everything else: who sees what, what they make of it, and whether they believe the rest will hold.
+Most men stop fighting because they think the men beside them are about to run. So battle runs on the same machinery as everything else: who sees what, what they make of it, and whether they believe the rest will hold. Around it stands what the steppe really fought with.
 
-- **Before the war** you say aloud what it is for. That decides who answers the call, who else takes fright, and where you can stop without looking beaten.
-- **You can be called too.** If you stand under a greater power, it calls on your men, and refusing has consequences you can foresee.
-- **The eve** is four watches: walk the ground, sit with a captain, question a prisoner, be seen sleeping.
-- **The plan** is three places and a reserve, a named captain in each, one sentence each. At the evening council every captain gets an aim and one clause for nothing. A second clause or a reason takes a watch with that captain. A first small battle has one place and a reserve, and the council opens with last year's plan already filled in.
-- **The day** is usually five to ten breaths. You see a third of the field, you hear one rider, whose news is a breath old, and you do *one* thing: stand, ride, send, loose the reserve, call out, break off. Then everybody moves at once. When a captain's place is close to breaking, they stop following your sentence and become themselves.
-- **Your standard is read.** Leave the middle without having told them why, and the middle thinks you are running.
-- **The hour after** is three breaths and six places to be: the pursuit, the baggage, the enemy who will yield only to you, your wounded, the open gate, the captain claiming the credit. What you allow at the gate, down to burning the town, is what the next four towns will have heard.
+- **Before the war** you say aloud whom it is against and what would end it. That decides who answers the call, who else takes fright, and where you can stop without looking beaten.
+- **A band is real people with real things:** a captain, where the riders come from, how many spare horses, how many arrows, who has armour, how tired the horses are, how long they have ridden together. All of it can be looked at, and there is no single number for strength. Bows, arrows and armour come out of your workshops and are used up.
+- **Grass, water and the season** decide how far and how fast. An army has more horses than riders, and it can go only where they can graze.
+- **The eve** is four parts of a day: look at the ground, sit with a captain, question a prisoner, be seen sleeping.
+- **The plan** gives each part of the line a named captain and one task in one sentence: hold, shoot, draw them on, wait, or strike. And you say what holds for the spoils: each keeps what he grabs, or nobody takes until all is won.
+- **The day** is usually five to ten hours. Each hour you see a third of the field, you hear one rider, whose news is an hour old, and you do *one* thing. Then everybody moves at once. When a captain's part is close to breaking, they stop following your sentence and become themselves.
+- **Where you stand is seen.** In front the riders near you gain heart, and you can speak only to them. On the hill you see most. If you leave the middle without having told them why, the middle thinks you are running.
+- **The evening after** has time for three things, and there are six: the chase, their tents, the khan who will yield only to you, your wounded, the prisoners, the captain claiming the credit. Then the beaten and the shares ([conquest.md](docs/plan/conquest.md), section 5).
+- **Walls** are another kind of war. A siege is a race between four things: their food, your food, how long until somebody comes to help them, and how far your works are. At first you can only wait or trick them. Later you have people who build stone throwers.
+- **A fight that is already decided** can be given to somebody in one sentence, and comes back as a report.
 
-No one dies by a dice roll at the moment you choose, you included. If your place breaks, you may run or stay. If you stay you may be killed, or taken, and then the game goes on from a guarded tent. Most wars should end without a battle, and most sieges end when somebody inside opens something for a reason you could have learned.
+No one dies by a dice roll at the moment you choose, you included. Most wars should end without a battle, and most sieges end when somebody inside opens something for a reason you could have learned.
 
 *Detail: [war.md](docs/plan/war.md).*
 
 ## 2.8 Rivals
 
-Every ruler plays by your rules: one body, ties, calls, deputies, news that arrives late and wrong. They can do nothing you cannot. A few times a year each looks at what they *believe* about the map and asks how to get the particular thing they want, which comes from their own life. They work out which tie of which neighbour they could cut, replace or wait out, and play the best few plans through in their head. Then they have to win over the people who must carry the plan out. So the second-best plan often wins. Then they commit, and that leaves signs: envoys on roads, horses bought, a daughter called home.
+**The rulers of 1190 are real, with the lives history gives them, and their characters are dealt** ([steppe.md](docs/plan/steppe.md)). Every one of them plays by your rules: one body, ties, calls, deputies, news that arrives late and wrong. They can do nothing you cannot. A few times a year each looks at what they *believe* about the map and asks how to get the particular thing they want, which comes from their own life. They work out which tie of which neighbour they could cut, replace or wait out, and play the best few plans through in their head. Then they have to win over the people who must carry the plan out. So the second-best plan often wins. Then they commit, and that leaves signs: envoys on roads, horses bought, a daughter called home.
 
 Their code gives them a style, a handle and a weak spot, and their council covers the weak spot, so the loss of one adviser can matter more than a battle. Leagues need somebody who wants one, a stated aim, a commander and an end date, and you can see them forming and split them. A beaten rival stays in the world with memories, skills and children. When a ruler dies, every tie of Word they carried snaps, and three armies may come to the funeral.
 
 Harder difficulty means better councils and faster news for them. It never means free soldiers. The choice is offered when a second reign begins, not before the first.
 
-## 2.9 Many ways to rise
+## 2.9 Many ways to conquer
 
-None of these is named in the game. Players fall into one by solving what is in front of them: beating a neighbour in the field and taking what he held, protecting raided towns, holding the crossing everyone uses, feeding a war band on spoils, judging between quarrelling towns, rising inside a great power, uniting a divided people, settling empty land, or living between two giants. **Each one ends by succeeding.** The victories stop, and so does the fear. The raids stop, and so does the reason to pay you. The high skill is changing what your realm stands on before the old reason runs out.
+None of these is named in the game. Players fall into one by solving what is in front of them: beating a neighbour in the field and dividing his people, taking in those who run away from harder lords, helping a stronger khan until he needs you more than you need him, marrying into a people, protecting the traders' road, judging between quarrelling clans, waiting for an old man to die, or taking the emperor's silver to fight his enemies. **Each one ends by succeeding.** The victories stop, and so does the fear. The strong friend begins to see a rival. The high skill is changing what your realm stands on before the old reason runs out.
 
 ## 2.10 Chance, and no tree
 
 **Nothing is rolled at the moment you choose.** By then whatever decides the matter is already true somewhere, and most of it you could have found out. Chance enters earlier, in four places:
 
-1. **The deal:** people, codes, wants, secrets, customs and the shape of the land, new every campaign.
-2. **The sky:** rain, frost and flood, fixed a season ahead, with signs, the same for everyone. A fire in the thatch belongs here too.
+1. **The deal:** people, codes, wants, secrets, who is angry with whom and why, new in every reign. The land is the same in every reign, because it is real.
+2. **The sky:** rain, snow and ice, fixed a season ahead, with signs, the same for everyone. A grass fire belongs here too.
 3. **The body:** illness, births, a fall from a horse.
 4. **The road:** two plans meeting. Your envoy and the king's hunting party were on the same bridge because each had a reason to be. Nobody could have predicted it, and everybody can explain it.
 
@@ -269,14 +279,14 @@ Every result can be traced back to named causes, or to the sky and the body. Goi
 
 | Years | You are | Scarce | Who can ruin you |
 |---|---|---|---|
-| 1 to 4 | warden of a town you can walk across | your own attention | whoever appointed you, your council |
-| 3 to 9 | protector of a few places | captains, grain | one defeat, two neighbours talking |
-| 7 to 15 | a power, with news three to nine days old | people you can send | your deputies, a second front |
-| 12 on | a realm | the truth, an heir | your generals, your own success |
+| 1190 to about 1194 | khan of a few clans who are not sure of you | your own attention | your own chiefs, one stronger neighbour |
+| about 1193 to 1200 | khan of two or three peoples | captains, horses after a hard winter | one defeat, two neighbours talking |
+| about 1198 to 1208 | the strongest on the steppe, perhaps Great Khan | people you can send | your deputies, your sons, old friends |
+| after that | ruler over walled countries as well | the truth, an heir | your generals, your own success |
 
-No stage is announced. When you are plainly strongest, holders who see no other door come to terms by themselves, so there is no mopping up. Losing your seat is not the end either. Forty people at a stranger's gate is a strong second beginning.
+Nothing of this is announced. When you are plainly strongest, rulers who see no other door come to terms by themselves, so there is no mopping up. Losing your camp is not the end either. Forty tents at a stranger's fire were a strong second beginning for Temüjin himself.
 
-Unless a field kills you first, you die or step down some time between year 12 and year 24. Then:
+Unless a battle kills you first, you die or step down some time between year 20 and year 35. Then:
 
 1. The cloth is rolled out, and you are asked for the last caption.
 2. **They come.** Six to nine people, some of whom you had forgotten, each deciding from what they really hold for or against you. One sews a stitch. One cuts a town out of the cloth. One stands for a while and leaves.
@@ -285,59 +295,67 @@ Unless a field kills you first, you die or step down some time between year 12 a
 
 There is no score. There are two questions, never added together: what became of what you said you came for, and who would come with you again.
 
-## 2.12 The first fifteen minutes
+## 2.12 The first hour
 
-There is no tutorial. One line is printed, once: *The world moves when you do.*
+There is no tutorial. **One page comes before the first decision:** what you are, how many people are yours and what they live from, who decides what, what has happened and how you came to be khan, who is stronger than you and where, and what you can do. It stays within reach for the whole reign as *Your people*. Every later page says in plain words what is going on and what you can do ([PLAIN.md](docs/PLAIN.md)).
 
-You are woken at ten in the night, and there are two watches until dawn. You have just been chosen, and in most worlds a great power upriver has yet to confirm it. Three things need you, and at least one of them comes from outside and could cost you the town or win you another. One will come to you at dawn, whatever you do. The other two are over by two in the morning, so you can be at one of them. Somebody with a lamp tells you what she knows, and the map is drawn only as far as she has described it. Beside each thing you can go, send someone, or leave it to whoever is nearest, whose name is shown. You meet one person among people and then alone, and they are plainly different. What you sent somebody to do comes back done their way. The second watch is for preparing: learn something about who is coming, ask a family for people at your back, or sleep. At dawn there is a confrontation in breaths, and who stands behind you is what the night produced, and it counts. In the afternoon somebody you left waiting walks in and asks for nothing. Then you let time run for the first time, and are woken late for a letter that came days ago.
+Then you are woken at ten in the night, and there are two parts of a night until dawn. Yesterday one of your herders shot a horse thief, and the dead man was the brother of Jamuka, who has more riders than you. Three things need you, and you can be at one of them. At dawn a captain of Jamuka's comes across the ford, and who stands behind you is what the night produced. The next morning you hand out the offices, in the first week you walk through your camp, and before the summer is over you can have won your first neighbour, or lost one of your own clans. *Words, people and the first year: [opening.md](docs/plan/opening.md).*
 
-The three demands are dealt from fifteen, with new people each time, and none that stood in the last reign. How the old warden went and who chose you are dealt too.
-
-**Test:** of ten newcomers, eight can say afterwards what uses up time and what happens to things they do not go to, and six can say who decides when they are interrupted. After the first year, six can say why one town obeys them.
+**Test:** of ten newcomers, eight can say afterwards what uses up time and what happens to things they do not go to, and who is their strongest neighbour and why he is angry. After the first year, six can say why one people follows them.
 
 **What enters when.** Nothing appears before something in the world needs it.
 
 | Entered by | What is new |
 |---|---|
-| The first night | go, send, leave; the strip; one person in two places; the sentence with gaps |
-| The first weeks | the door, letting time run, three people wanting one post |
-| The first season | grain, silver, hands; seating; a neighbour's request; a first supper; the first undertaking; a nearby town changes its ruler, and somebody who was there says why |
-| The first year | a promise that hurts; the muster; the first battle or the first refusal to fight |
-| Years 2 to 4 | a second place and somebody to hold it; a rival with a council; load showing |
-| Later | waves, leagues, deputies, heirs, the realm that knows you only by reputation |
+| The first night | go, send, leave; the days ahead; one person in two places; the sentence with gaps |
+| The first weeks | the offices, the camp and its workshops, the door, letting time run |
+| The first season | the count, herds and grass; your table; a stronger khan's request; a first supper; something you begin yourself; a land changes its ruler, and somebody who was there says why |
+| The first year | the call; the first war or the first refusal to fight; the shares; the beaten; the reckoning in White Month |
+| Years 2 to 5 | a second people and somebody to lead it; a ruler with a council; new skills; people who wear out |
+| Later | waves, leagues, the army in thousands, the great assembly, walls and stone throwers, heirs, two more maps |
 
 ## 2.13 What it looks, sounds and reads like
 
-**The whole game is one embroidered cloth, and your people stand round it.** You look across a dark table. On the far side sit up to seven people, head and shoulders, close enough to see where they look. Between you lies the map, sewn on dyed cloth. Below it runs the *hem*, where every deed people talk about becomes a small sewn picture on its own scrap of cloth, with a flat caption: NOBODY ASKED TESKE. At the right is the door, with the shapes of whoever is waiting. A lamp shows how much of the day is left.
+**The whole game is one embroidered cloth, and your people stand round it.** You look across a dark table. On the far side sit up to seven people, head and shoulders, close enough to see where they look. Between you lies the map, sewn on dyed cloth. Below it runs the *hem*, where every deed people talk about becomes a small sewn picture on its own scrap of cloth, with a flat caption: NOBODY ASKED THE SMITH. At the right is the door, with the shapes of whoever is waiting. A lamp shows how much of the day is left.
 
 - **Tight stitches mean somebody reliable saw it. Loose stitches mean somebody says so.** When a town leaves you, the thread is pulled out along the road, and the holes stay.
 - **The back of the cloth is the truth:** from the first midwinter after a deed you can lift a corner of its picture and see why it happened, as far as it has come out. What somebody still hides is simply missing. At the end nothing is.
 - **One program, the stitcher, draws everything** from plain outlines. So the work of many workers looks as if one person had sewn it.
-- **The models are textiles of the right age:** the felt hangings from Pazyryk, the embroidered mantles of Paracas, the woven portraits found along the Tarim desert. **Everybody will think of the Bayeux embroidery, so these are banned:** a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin.
+- **The models are textiles from this part of the world:** the embroidered felt carpets of Noin-Ula, found in the mountains north of today's Ulaanbaatar, the felt hangings from Pazyryk in the Altai, the woven portraits found along the Tarim desert. **Everybody will think of the Bayeux embroidery, so these are banned:** a caption that begins with HERE, filling tied down with cross threads, pictures joined in one strip, animals in a margin.
 - **Faces are drawn at random and mean nothing.** Posture and gaze mean something.
+- **The map is right.** Rivers, lakes and ranges lie where they really lie, and the border of each ruler is the widest seam on the cloth.
 - **You will be called something,** and you cannot choose it. By-names come from the deed most retold, separately for each people. In one valley you are the Lawgiver, in the next you are Shut the Gate.
 - **The hem is sewn by an old woman with opinions,** and its margin by a child who is nine when you begin and sews the kitchen's gossip as spoons, boots and bent nails. Later the child takes over.
-- **Voice:** short, concrete, dry, sometimes funny, never when somebody is about to lose something. Nobody states their own feeling. The game's own voice gives only places and dates and never uses an adjective of character.
+- **Voice:** everybody is understood at the first reading. People say what has happened, what they want and why, in common words, and they differ in what counts for them. Sometimes they are funny, never when somebody is about to lose something. The game's own voice says who somebody is, what is at stake and what happens if you do nothing. It gives no advice and no adjective of character. *The rule for every word: [PLAIN.md](docs/PLAIN.md).*
 - **Music:** one piece in seven parts, one part for each place at your table. When you send someone away, their part stops.
 
-The owner has chosen this look. Strangers are asked in the first stage whether they can read it, and what it reminds them of. *Detail: [look-sound-words.md](docs/plan/look-sound-words.md) and [screens.md](docs/plan/screens.md).*
+The owner has chosen this look. Strangers are asked whether they can read it, and what it reminds them of. *Detail: [look-sound-words.md](docs/plan/look-sound-words.md) and [screens.md](docs/plan/screens.md).*
 
-## 2.14 The world, and lines we do not cross
+## 2.14 A real country, and lines we do not cross
 
-Each campaign deals four peoples out of six written ones and ten customs out of forty, in combinations no history contains: an oath over running water binds and writing does not, a town that opens its gate keeps its wall, nobody marches before the first cut of hay. You learn a custom by being told, or by breaking it. Places have plain names that somebody once had a reason for (Two Ovens, Oath Stone, Widow's Ford). Beliefs are written with respect, and an omen changes nothing except what people do about it. [things.md](docs/taste/things.md) lists what exists in this world and what does not.
+**Mongolia in 1190 is somebody's country and somebody's history.** What stands on a page as a fact is true as far as it is known, and what is made up says so. The land, the peoples, the rulers outside your camp, the customs, the tools and the dress are those of the time. Your own people are invented, with names of the time. The bar is [Taste's](docs/taste/): would somebody from Mongolia wince?
 
-**The stakes are real.** Towns can be burned, sieges starve people, and some of the dead have names. No screen offers deaths for a gain. Those who pay for a decision have names before it is taken and can do something afterwards. No bonus is named after a killer. Nobody is owned, bought, sold or made to work as a prisoner, and no line hints at it. Captives are ransomed, released or, if they agree, settled. No people, sex, class or family has a type. No real person appears. No child is in a romantic or sexual situation, marriages of minors do not exist in this world, and nothing sexual is shown.
+**Words.** *Khan* is the one foreign word, explained once as king. Everything else has an English word: tent, great assembly, sworn brother, mare's milk, captain. Never two names on one page that begin alike, and a river says that it is a river.
+
+**The stakes are real.** Camps were burned, people starved, and some of the dead have names. In 1190 people were taken and kept after a war, and the game says so in plain words, through somebody it happened to. You can forbid it, limit it or let it happen. Nobody is ever a price, a store or a button that gives something, no cruelty is shown as a scene, and no screen offers deaths for a gain. Those who pay for a decision have names before it is taken and can do something afterwards. No bonus is named after a killer.
+
+**No people, sex, class or family has a type,** and none is the cruel one or the stupid one. No person who is alive and nobody from the last three hundred years appears. No child is in a romantic or sexual situation, marriages of minors do not exist in this game, and nothing sexual is shown or hinted at.
 
 ## 2.15 What it must not slide into
 
 | Easily mistaken for | We share | On our screen this must be different |
 |---|---|---|
-| King of Dragon Pass | seven people, invented peoples, omens | the seven never advise on a written scene, and there is no list of answers. They carry out your sentence in their own way |
-| Crusader Kings | marriages, heirs, vassals who leave | no trait and no opinion number. You can ask the person who left |
-| Suzerain | a table and petitioners | no chapter is written, and you start things yourself |
-| Total War | a map and battles | you move no unit. You gave each captain one sentence the night before |
-| Civilization | your colour spreading on a map | the colour can be wrong, and it leaves when a person does |
+| Civilization | borders in colours, a capital that grows | nothing is queued or researched with points. A skill comes with a person, and a border moves when somebody accepts it |
+| Crusader Kings | marriages, heirs, vassals who leave, real rulers | no trait and no opinion number. You can ask the person who left |
+| Total War | a map and battles | you move no unit. You gave each captain one sentence the night before, and the arrows came from your own smiths |
+| Age of Empires, Mongol campaign | the same story | nobody tells you what happened next, because it has not |
+| King of Dragon Pass | a few people round you, herds, omens | they never advise on a written scene, and there is no list of answers. They carry out your sentence in their own way |
+| Anno, The Settlers | chains of goods | you never place a building or balance a chain. You meet whoever holds it up |
 | Pentiment | a game drawn as an object of its time | the cloth is evidence, and somebody with opinions sewed it |
+
+## 2.16 The book
+
+**Everything you decide is kept in one book:** what was asked, what you knew, what you said, what you left open, and what came of it, also years later. The pictures on the cloth, the list of decisions and everything between you and one person are three ways into the same book. When the reign ends it is filled in with what was hidden from you, and one page says how you led, counted from your own decisions. Every book stays on a shelf, and two reigns can be laid side by side. *Detail: [record.md](docs/plan/record.md).*
 
 ---
 
@@ -374,7 +392,9 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `packages/stubs` (one simple stand-in for each system) | Keel | contracts |
 | `packages/whole` (joins kernel, systems and stubs into one game) | Keel | every package except cloth, faces, sound, robots |
 | `packages/mind` (SHS, reading, deciding, filling gaps, relations, load, silence) | Mind | contracts |
-| `packages/land` (region, roads, seasons, stocks, works, ties, the wave) | Land | contracts |
+| `packages/land` (lands, routes, seasons, herds, works, ties, the wave) | Land | contracts |
+| `packages/city` (trades, quarters, skills, the count, what rises to the leader) | Land | contracts |
+| `content/city/**` (trades, quarters, skills) | Land, with World's and War's facts | |
 | `packages/affairs` (what people are up to, undertakings, knots, the door, the strip) | Tempo | contracts |
 | `packages/court` (births, posts, hiring, news, vows, kin, ageing) | Court | contracts |
 | `packages/rivals` (beliefs, councils, plans, leagues, succession) | Rivals | contracts |
@@ -387,15 +407,15 @@ TypeScript in strict mode, npm workspaces, Vite, React for text and controls, pl
 | `packages/robots`, `apps/league` | Robots | contracts, whole, and robots for the league |
 | `apps/game` | Screens (`src/plain`, the plain page: Keel) | contracts, voice, cloth, faces, sound. Its workers alone import whole. Never `State` |
 | `apps/lab`, `e2e`, `tools/play` | Proving (Keel writes `e2e/skeleton.spec.ts`) | contracts, whole, faces, cloth, apps/game |
-| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. In stage 1 `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's | contracts, whole and the Lab, and robots for the rules |
+| `accept/rules/**`, `accept/seen/**` (acceptance tests) | Robots, Proving. `accept/rules/land` is Tempo's, `affairs` Land's and `mind` Proving's, because nobody tests their own work | contracts, whole and the Lab, and robots for the rules |
 | `content/lines/**` | Voice (`world/**`, with the names of the months: World. `captions/**`: Chronicle) | |
 | `content/world/**` (peoples, customs, place names, and *loose stones*: rare events set loose by conditions, run by Tempo once a month) | World | |
 | `content/affairs/**`, with `first-night/**` | Tempo | |
 | `content/posts/**` | Mind | |
 | `content/motifs/**`, `content/heads/**` | Cloth (`hem/**`, the compositions: Chronicle), Faces | |
-| `tuning/<team>.json` | that team, from stage 3 Balance alone | |
+| `tuning/<team>.json` | that team, and Balance alone once Direction says so | |
 | `tools/**` except `tools/play`, root files, lockfile, `OWNERS.json` | Harbour | |
-| `PLAN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
+| `PLAN.md`, `docs/PLAIN.md`, `docs/plan/**`, `docs/GAME.md`, `docs/HOLDER.md`, `docs/VERDICTS.md`, `docs/CUTS.md` | Direction | |
 | `docs/taste/**`, with `things.md` and `banned.json` | Taste (`notes/**`: anybody) | |
 
 Tests, experiments and benches inside a rules package may import `stubs` and `whole`. Its `src` may not. Tests of content lie beside it in `content/`, as `*.test.ts`. From outside, the game and the Lab use React and the two typefaces, Vollkorn and Alegreya Sans, and nothing else.
@@ -442,14 +462,16 @@ The skeleton is done when all of this is true on main:
 
 # 4. The teams
 
-*A phase of work is a* stage. *One AI at work, in a thread of its own in this project, is a* worker. *In rules, content and names, wave, thread and wall always mean things in the game.*
+*Since 2 January 2027 the tasks of each team are those of section 5. The cards below say what a team is for, what it may decide and when its work is good. Their lists headed "First" are done or replaced.*
+
+*What the owner can play is a* version. *One AI at work, in a thread of its own in this project, is a* worker. *In rules, content and names, wave, thread and wall always mean things in the game.*
 
 Nineteen teams. Each card says what the team is for, what it needs, what it gives, and how we know it is done. **Acceptance tests are written by Proving or Robots, never by the team being tested.** Until Robots exists, Land's proof is checked by Tempo ([land-and-rivals.md](docs/plan/land-and-rivals.md), section 17), Tempo's by Land ([time-and-trouble.md](docs/plan/time-and-trouble.md), section 13) and Mind's by Proving ([people.md](docs/plan/people.md), sections 21 and 22). The checker writes the test from the card and that section before seeing the result, and reaches the package through `part` in `packages/whole`. Until the team says that it is finished, the test stands on main as `it.skip`, because one red test refuses everybody's work. Then the checker runs it, sends the team whatever is red, and takes the skip away once it is green. Everybody may look at any work for inspiration, may build small models and throw them away, and may search the web within the limits in section 6.
 
 ## Thirteen teams that start straight away
 
 ### 1. Direction (one worker, to the end)
-**For:** one game, and not nineteen. Holds the design, decides disputes, cuts things, and says when a stage is over.
+**For:** one game, and not nineteen. Holds the design, decides disputes, cuts things, and says when a version is over.
 **Needs:** this plan. **Gives:** `docs/GAME.md` (the living design, at most twelve pages), `docs/HOLDER.md` (the other chair of the paper game), numbered decisions in `VERDICTS.md`, `CUTS.md`.
 **First:** 1. `GAME.md`, written so that a newcomer could play the first year with pencil and paper. 2. One year of the game worked through by hand with six people, before the code exists, to find rules that do not fit together. 3. The eight situations of section 7 described from the player's chair.
 **Done when** three fresh readers describe the same game after reading `GAME.md`.
@@ -480,10 +502,11 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **Done when** (a) a judge who sees only behaviour names the first letter in 60 per cent of cases and the type in 40 (chance: 25 and 6); (b) swapping any one layer of a code, or one companion, changes at least a quarter of reactions where that layer or company should show; (c) the best rule that ignores the person predicts at most 60 per cent of answers; (d) good and bad surprises are about equally common; (e) no text names a trait.
 
 ### 6. Land (one worker)
-**For:** honest ground to fight over, and ties that hold or fail for reasons.
-**Needs:** `MindApi.hold` (stub: every tie weighs the same). **Gives:** regions, travel, stocks, ties, the wave.
-**First:** 1. Region maker with 48 places, roads that change with the season, and a list of seeds that passed the checks. 2. **Ties and waves without any screen, with robots that pay for everything, before anything else is built on them:** is there a mixture that is always safe, and are realms neither glass nor stone? 3. Seasons, grain, silver, hands, hunger. 4. Works that take years, and the seat that grows.
-**Done when** 1,000 regions have no unreachable place and no start that is lost before year two, no single mixture of ties is best in more than a fifth of them, and between a tenth and a third of large realms lose half their places to a wave within ten years.
+**For:** honest ground to fight over, ties that hold or fail for reasons, and a camp that lives by itself.
+**Needs:** `MindApi.hold`, World's 62 lands. **Gives:** travel, seasons, grass, herds, ties, the wave (`packages/land`), and the trades, quarters, matters and skills of the camp (`packages/city`).
+**Done so far:** ties and waves, proven without a screen: no mixture is always safe.
+**Now:** 1. Ties, routes and the month on the real lands. 2. Herds, grass and hunger by quarter. 3. Six trades with the count. 4. Quarters. 5. Signs and walking in. 6. Matters ([city.md](docs/plan/city.md)).
+**Done when** a camp left alone for three peaceful years still stands and has changed in five ways that can be named with a person each, "why?" ends in at most five links at a person, the weather or the player, and the proof of the ties still holds on the new map.
 
 ### 7. Tempo (one worker)
 **For:** time to think and high pressure at once.
@@ -513,12 +536,12 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **For:** the table, the map, the sentence, the meeting, the field, the end. Everything the player touches.
 **Needs:** canned views first, then `whole`. **Gives:** the game as people see it.
 **First:** 1. The first night from canned views, clickable from beginning to end, with grey shapes. 2. The sentence builder, which draws itself from `Form`. 3. The meeting, hall and table plainly different. 4. The strip, the door, letting time run. 5. The field, the muster, the end.
-**Done when** the first-night test of 2.12 is passed, everything works at 1280 by 720 and by keyboard, and the rules of [screens.md](docs/plan/screens.md) for blind testers hold.
+**Done when** the first-night test of 2.12 is passed, everything works at 1280 by 640 and by keyboard, and the rules of [screens.md](docs/plan/screens.md) for blind testers hold.
 
 ### 12. World (one worker, closes when its content is finished)
 **For:** a country no history contains.
 **Needs:** `docs/taste/things.md`, and the hooks for customs in Land, War, Court, Mind and Rivals. **Gives:** `content/world/`, and in `content/lines/world/` the words that its files only name by key: the months, by-names, what is rude or funny, why a place has its name, how a custom is told. Voice's editor says which of them must go.
-**First:** 1. Six peoples: names, manners, clothes, what they find rude or funny. Names first, because Voice waits for them, and names for the twelve months. 2. Forty customs, each with a real effect. 3. 300 place names with a reason, at most one in eight of them funny. 4. Fifteen loose stones (a mine giving out, a river about to move, a hidden claimant) set loose by conditions and never by dates.
+**First:** 1. Five peoples, two that stay and three that move (it began with six, see `docs/CUTS.md`): names, manners, clothes, what they find rude or funny. Names first, because Voice waits for them, and names for the twelve months. 2. Forty customs, each with a real effect. 3. 300 place names with a reason, at most one in eight of them funny. 4. Fifteen loose stones (a mine giving out, a river about to move, a hidden claimant) set loose by conditions and never by dates.
 **Done when** names are checked against real ones, a reader can tell the peoples apart by their talk, and three readers asked which real people each one reminds them of, and how strongly from 0 to 3, do not agree on any answer at 2 or more, and none says 3.
 
 ### 13. Proving (one worker)
@@ -535,9 +558,10 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **Done when** nobody ever mentions something they could not know, and over 1,000 campaigns the same post goes to different sorts of people.
 
 ### 15. War (one worker)
-**For:** war from where a leader stands.
-**Needs:** Mind (`fill`, for captains), Land (roads, food). **First:** 1. Battle by breaths without a screen, first one place and a reserve, then three. 2. The call, from both ends, and the muster. 3. Marches, hunger, going home for harvest. 4. The hour after. 5. Sieges.
-**Done when**, with 1.05 to 1.6 men against one, the smaller side wins 20 to 33 per cent of decided battles for reasons that can be named, no standing plan wins across worlds, and testers can say why they lost their last battle.
+**For:** war from where a leader stands, with what the steppe really fought with.
+**Needs:** Mind (`fill`, for captains), Land (herds, arrows, roads). **Done so far:** the battle without a screen, the call, the muster, marches, prisoners.
+**Now:** 1. The fields of a band, all counted. 2. Five tasks, arrows and horses. 3. The night ride on a small neighbour. 4. The chase, with the rule for the spoils. 5. Months together, training, the great hunt, men of a divided people. 6. Grass, water, ice. Then walls ([war.md](docs/plan/war.md)).
+**Done when**, with 1.05 to 1.6 men against one, the smaller side wins 20 to 33 per cent of decided battles for reasons that can be named, no standing plan wins across worlds, a year of good work in the camp can be felt in the field, and testers can say why they lost their last battle.
 
 ### 16. Rivals (two workers: planning, and leagues with succession)
 **For:** leaders who want something particular and can sometimes be satisfied.
@@ -554,7 +578,7 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 **Needs:** `View`. **First:** the arrival sound of each person at the table, thread through cloth, one piece of music that thins out as people leave.
 **Done when** Taste passes it, and the game is complete with sound off.
 
-### 19. Robots (one worker, joined by Balance in stage 3)
+### 19. Robots (one worker, later joined by Balance)
 **For:** finding the recipe before a player does.
 **Needs:** `whole`. **First:** the monkey, the fixed players, twin runs, `accept/rules/`, the nightly table of section 8. Later the breeder and the chatbot.
 **Done when** the table of section 8 is produced every night and each number has an owner.
@@ -563,47 +587,63 @@ Nineteen teams. Each card says what the team is for, what it needs, what it give
 
 # 5. Order of work
 
-**The table of conditions decides who starts when.** Stages only say what counts as finished, and a stage ends on evidence, never on a date. Within a stage everybody works at the same time.
+*Rewritten on 2 January 2027. Until then the plan built every part at once and showed the whole only at the end. The owner understood one line in twenty of what came out of that. From now on every version is something the owner plays, and the next one answers what they said.*
 
-| Stage | Workers | Ends when |
+## The versions
+
+| Version | The owner can | Ends when |
 |---|---|---|
-| **1. The first night** | 13: teams 1 to 13 | The skeleton is on main (3.5). The look is chosen. Ties, affairs and one refusal in many voices have been proven without a screen. The first night can be clicked through |
-| **2. The first year** | about 22: teams 14 to 19 join (Rivals with two), and Mind and Screens get a second worker | One whole year plays from start to finish with no stub in it. The owner has the Lab. Then a contract pause |
-| **3. The whole reign** | about 24: World and the second Rivals worker close, then two writers, Balance and a third worker for Screens join | A full reign plays to the end. The eight situations are finished. The nightly targets hold |
-| **4. Strangers** | Play: ten testers, with only Proving, Harbour, Keel and Direction working, 14. Repair: testers closed, every team with an open bug works, at most 22. Check: five new strangers on the repaired build, repair, then five more | The exit in section 9 |
-| **5. Twice as good** | about 14 | The three things testers talked about most are made twice as good, and everything nobody mentioned is questioned |
+| **0.1.5** | play the last of the old river town, in plain words | it is published. Nothing of the new game is in it |
+| **0.1.6 Khan** | read who they are and what they rule, see the real map with every border, live through the first night as khan, give out the offices, walk through the camp and its workshops, win the first neighbour, and read back every decision | eight of ten strangers pass the tests of [opening.md](docs/plan/opening.md), section 5, points 1 to 3, and the three border questions of [conquest.md](docs/plan/conquest.md), section 10 |
+| **0.1.7 The first year** | fight the war with Jamuka with bands that are equipped from their own workshops, divide the shares, decide about the beaten, hold the great hunt, answer for their promises in White Month, and see new skills grow | one whole year plays from start to finish without a stand-in, and the camp passes [city.md](docs/plan/city.md), section 13 |
+| **0.1.8 The steppe** | conquer all of the first map, be raised to Great Khan, take a fort of the Jin, die, and see thirty years after | a full reign plays to the end. The nightly targets of section 8 hold. Then the ten strangers of section 9 |
+| **0.2 The south** | take walled towns with their quarters and trades, and a capital | as 0.1.8, with the second map |
+| **0.3 The west** | go as far as Samarkand | as 0.1.8, with the third |
 
-About 28 threads can run at once in the project, and this never goes above 25, so there is room for the coordinator and for replacements. Nobody merges into the build that testers are playing. Both writers, the third Screens worker and the second Mind worker close at the end of stage 3. A closed team's bugs go to the worker that Direction names in `VERDICTS.md`, and Harbour enters that worker in `OWNERS.json`, because the gate reads nothing else.
+**A version is cut and not delayed.** Each has a list, the list is worked off from the top, and what is not finished moves to the next one. Direction says where the line is.
 
-**What exactly each team waits for:**
+## 0.1.6, from the top of the list
 
-| Team | Can start when | Until the real thing exists, it uses |
+| | What | Who | Needs |
+|---|---|---|---|
+| 1 | The first map as data: about sixty lands with real edges, routes, peoples, rulers | World (lands, peoples, rulers), Land (routes, seasons) | the facts on 1190, which are checked |
+| 2 | Shared types for lands, borders, titles, calendar. Then goods, camp, visits | Keel | [types page](#the-types) |
+| 3 | The map with borders, clear at every size | Cloth, then Screens | 1 |
+| 4 | *Your people*, the name, the first night about one shot, the offices on the next morning | World and Voice (words), Tempo (rules), Screens (pages), Court (people) | 1, and the frame of the old first night, which stays |
+| 5 | The camp: the month for six trades and five communities, walking in, the count, twelve matters | Land (rules in `packages/city`), Tempo (matters), Voice and World (words), Screens, Cloth and Faces (pictures) | 2 |
+| 6 | The book, first version | Chronicle, Screens | 2 |
+| 7 | The first neighbour, the Suldus, can be won in four ways: letter, marriage, night ride, battle. Jamuka decides for himself whether he comes, and can be held off in at least three ways. The border moves. What becomes of them | War, Land, Rivals, Court | 1, 2 |
+| 8 | The page of skills, to read | War (list), City, Screens | 5 |
+| 9 | Strangers read and play it, and what they do not understand is written again | Proving, Taste | all |
+
+## What becomes of the finished work
+
+| Stands as it is | Stands and gets new content or numbers | Goes |
 |---|---|---|
-| All thirteen teams of the first stage | as soon as this plan and everything 3.5 lists as already there are on main | what is in the repository, and for Mind the SHS folder |
-| Court, War, Chronicle, Robots, Rivals | `packages/whole` runs with stubs on main (Keel, step 2) | the stubs. Rivals begins with beliefs and councils until Land's ties are proven |
-| Sound | the look is chosen | canned views |
-| Second Mind worker | `read` and `decide` are merged | |
-| Second Screens worker | the first night can be clicked through | |
-| Writers | the voice engine is merged and Taste has passed 60 lines | |
-| Balance | the nightly table exists | |
+| the kernel, acts and facts, replay, saves, the gate, landing and releases | **Land:** ties, doors, waves and the monthly round stay. Herds, grass and winter in place of fields and the harvest. Real lands in place of made ones | the region maker and its list of seeds |
+| **Mind:** SHS, reading, deciding, filling gaps, load, silence | **War:** breaths, captains, nerve, the call, ransom and the hour after stay. New: equipment, shooting, drawing on, spare horses, spoils, the beaten, later stone throwers | the river country with its 338 names, five peoples and invented months |
+| **Court:** news, posts, hiring, vows, kin | **Tempo:** affairs, door, knots, undertakings and the frame of the first night stay. New: the gate of matters from the camp, demands of 1190 | the warden, the two families, Oxwait |
+| **Rivals:** beliefs, councils, plans, leagues, succession | **Screens:** the page with a choice, the sentence, the meeting, the field. New: the map with borders, the camp, the visit, the count, the book | all lines in the old, clever manner |
+| **Cloth's** stitcher and **Faces'** people, hands, glances, ageing | **Cloth and Faces:** new map, new dress, riders, workshops | the boats, mills and harbours among the motifs |
+| **Robots** and **Proving's** tools, the Lab, **Sound** | **Chronicle:** pictures, backs and by-names stay, the book is new. **Voice:** the engine and the cores of answers stay | |
+| [PLAIN.md](docs/PLAIN.md) and *Your town*, which is *Your people* now | **World:** everything new, from real sources | |
 
-**What must not wait.** Three questions could change the design, so they are answered in the first stage, without art: Is there a mixture of ties that is always safe (Land)? Do honest collisions give a rhythm (Tempo)? Do two codes sound and act like two people (Mind and Voice)? Each team reports yes or no to Direction in a page. A no changes `GAME.md` before the second stage builds on it.
+**Finished branches land first,** as soon as 0.1.5 is published, because rules that wait on a branch rot: War 150, Mind 137 and Mind 2's 132, Cloth 140, Rivals 2's 139, Chronicle 143 without the captions, Taste 141, Direction 131, then Court and Tempo's rules. **Two do not land:** World's 130 (the old peoples) and Voice's 144 (the old manner; its engine and its good cores are taken out). Land brings its package with the real map and not before.
 
-**Companion file for each team:** Taste, Cloth, Faces, Voice, Chronicle, World and Sound read look-sound-words. Keel and Tempo read time-and-trouble. Mind and Court read people, and Voice reads its section 17. Land and Rivals read land-and-rivals. War reads war. Screens and Proving read screens. Harbour and Robots need sections 6 to 9 of this file. Direction has no fixed one.
+## The types
 
-**The brief for every worker.** The coordinator fills the brackets, pastes this, and attaches the owner's request and the owner's permission to merge checked work:
+What the shared types have to be able to say, and in which order they come, is in the shared folder (`build/direction/plan/types.md`) until Keel has written it into `packages/contracts`. Three steps: lands, borders, titles and the calendar. Then goods, the camp and the visit. Then equipment and the book. Each step lands in one piece in a short contract pause.
 
-> Title: [Team] what this worker does, in at most six words
->
-> You are the [Team] team of the game What Holds, alone in your own container. The repository is this project's, and it is public. Your name for the gate is `[team, or team-2 for a second worker]`.
-> Read in this order: PLAN.md sections 2, 3, 5 and 6, the beginning of section 4 and card [n] in it, [companion file], packages/contracts/src/index.ts, docs/VERDICTS.md if it exists, and /mnt/project-files/build/board/[team].md if it exists. That is enough to begin.
-> Start with item 1 under "First" on your card. If packages/contracts/uses/ holds a file of your team, read it before you write code, and correct it in your first pull request if you mean to use the contract in another way. If it holds none and you call the contract, add one.
-> You may start because: [condition]. You replace: [nobody, or the old thread and its branch].
-> When your context has been compacted, read section 6 again. Land small. Push every hour and before every pause. Never end a turn with work open without an alarm for yourself of 60 minutes or less. When something others wait for has landed, write to them.
-> Work only in your own container. Never use a tool that reaches the owner's computer. Never commit anything from /mnt/project-files/research, and from /mnt/project-files/build/shs only the three files that card 5 names.
-> Finished means "Done when" on your card, shown by a test you did not write. Then send Direction one page and stay available until Direction closes you.
+## Who works when
 
-Blind testers get the other brief, in section 9.
+About 28 threads can run at once in the project. We stay below that, and nobody is woken without a task that can be finished now.
+
+- **First:** Direction, Keel, World, Land, War, Cloth, Faces, Chronicle, Taste.
+- **When 0.1.5 is published:** Screens, Voice, Tempo, Court. Everybody with a finished branch lands it.
+- **When the first neighbour can be won:** Rivals, Mind, Proving, Robots.
+- **Not now:** Sound (its music of string, reed, drum and drone fits the steppe as it is), Rivals 2, Mind 2, and Harbour between releases.
+
+**What did not wait.** Three questions could have changed the design, so they were answered first, and all three with yes on 2 January (verdict 78): does the camp run for three years without a word from the player and still change in ways one can name (Land)? Does a battle of 400 riders against 600 with arrows, spare horses and a pretended flight have reasons that can be told (War)? Do sixty real lands give a map on which a newcomer sees at once what is whose (Cloth)?
 
 ---
 
@@ -626,7 +666,7 @@ Blind testers get the other brief, in section 9.
 | Event | Who decides | What is sent |
 |---|---|---|
 | A condition in the table of section 5 has become true | the team that made it true, confirmed by Harbour on main | to the coordinator: `START <team>. Condition: <line>. Commit: <sha>.` |
-| A stage is over | Direction, after writing one line of evidence for each condition into `VERDICTS.md` | to the coordinator: `STAGE <n> ENDED. Start: ... Close: ...` |
+| A version is ready | Direction, after writing one line of evidence for each condition into `VERDICTS.md` | to the coordinator: `VERSION <n> READY. Missing: ... Next: ...` |
 | Contract pause | Direction | to every worker: `PAUSE. Push, do not merge, until Keel writes OPEN.` Keel writes OPEN to everybody |
 | A worker has stopped | Harbour, which looks every hour for workers that failed, or that have neither pushed nor changed their board for three hours, and writes to them first | to the coordinator: `REPLACE <team>. Old thread: <title>. Branch: <name>.` |
 | A question for the owner | Direction, and only if it changes the owner's goal | to the coordinator: the question, with the answer we use until there is a reply |
@@ -669,7 +709,7 @@ A replacement merges the old worker's branch into its own first, closes the old 
 
 **Releases.** Harbour numbers a release whenever something a player would notice has landed, writes it down in `build/releases.json` in the shared folder, puts a built copy in the shared folder, and makes the comparison sheet. Taste compares it with the last one, blind. Direction and Taste answer with at most five verdicts between them, each with one owner.
 
-**In the third stage the work turns.** Teams keep their folders, but their missions become eight *situations*, each held by two or three workers from different teams and finished from beginning to end:
+**Once the first year plays, the work turns.** Teams keep their folders, but their missions become nine *situations*, each held by two or three workers from different teams and finished from beginning to end:
 
 | | Situation | Led by, with |
 |---|---|---|
@@ -678,17 +718,18 @@ A replacement merges the old worker's branch into its own first, closes the old 
 | 3 | The hungry winter, and the news nobody brings you | Tempo, with Land and Voice |
 | 4 | The battle where they thought you were running | War, with Screens and Cloth |
 | 5 | The morning after victory, when everyone wants land | War, with Court and Chronicle |
-| 6 | The second town, held by somebody who is not you | Land, with Mind and Voice |
+| 6 | The second people, led by somebody who is not you | Land, with Mind and Voice |
 | 7 | The wave, yours and theirs | Land, with Rivals and Cloth |
 | 8 | The end, and thirty years without you | Chronicle, with Sound and Faces |
+| 9 | A walk through the camp, and the matter you find there | Land, with Tempo, Voice and Cloth |
 
 A situation is finished when a stranger can play it from a prepared save, *and* robots run into it without help in at least three campaigns out of ten. If every team only finishes its own part, no scene in the game gets finished.
 
 **The late game is tested from the start.** Every test that begins on the first night is matched by one that begins from a robot's save in years 3, 8 and 15. Otherwise nobody ever sees year 15.
 
-**Two pages.** Harbour's release page changes with every release and is for our own use. **The owner's page is a second one,** published once the exit of section 9 is reached and sent by the coordinator. It gets a new build only after the owner has been told, and only if saves from years 3, 8 and 15 still load in it. A private page can lose what the browser stores, so the reign is also kept in the page's own database, as seed and acts, after every midwinter and whenever the page is hidden. On opening, the newer copy wins. If neither works, the page says so and offers the copy as text. A test runs the release inside a frame without downloads or dialogs and with storage that fails, plays the first night, closes, reopens and continues. Two of the ten testers play in that frame.
+**Two pages.** Harbour's release page changes with every release and is for our own use. **The owner's page is a second one,** and it gets one build for each version of section 5, sent by the coordinator. A version that cannot load the last one's saves says so before anything else. A private page can lose what the browser stores, so the reign is also kept in the page's own database, as seed and acts, after every midwinter and whenever the page is hidden. On opening, the newer copy wins. If neither works, the page says so and offers the copy as text. A test runs the release inside a frame without downloads or dialogs and with storage that fails, plays the first night, closes, reopens and continues. Two of the ten testers play in that frame.
 
-**The language-model extra** is not part of this plan's five stages. If the owner wants it later, it is one small adapter between Voice and the screen: rules decide, the model may only rephrase or read a typed letter, and the game must be complete without it.
+**The language-model extra** is not part of this plan. If the owner wants it later, it is one small adapter between Voice and the screen: rules decide, the model may only rephrase or read a typed letter, and the game must be complete without it.
 
 ---
 
@@ -722,7 +763,7 @@ Robots play through the same `View` and `Act` as a person. At ten seconds a camp
 
 A robot does better than another in a world if more households still answer to its house thirty years after. How many people would come with it again stands beside that and is never added. If a habit wins on the first and loses on the second, Direction hears of it. The player never sees either as a figure.
 
-**Balance alone** changes `tuning/` from the third stage, always with the table before and after. If no number can fix a problem, the rule is wrong, and Direction decides.
+**Balance alone** changes `tuning/` once the first year plays, always with the table before and after. If no number can fix a problem, the rule is wrong, and Direction decides.
 
 ---
 
@@ -766,11 +807,11 @@ Then the owner gets it.
 
 | | Danger | What we do about it |
 |---|---|---|
-| 1 | **Twenty parts, no game.** Everything passes alone and nothing plays | Stubs in main from the start. The third stage is cut by situation |
+| 1 | **Twenty parts, no game.** Everything passes alone and nothing plays | Something playable in main all the time. Every version is a list worked off from the top |
 | 2 | **Correct and dull.** Workers satisfy tests and nobody plays | Play before you land. Blind pairs. Taste may refuse |
 | 3 | **SHS as a label.** Codes exist and everybody behaves alike | The mild-person comparison, blind identification, a test for every layer, the Lab for the owner |
 | 4 | **Too much for one player.** Sixteen systems and a headache | Six rules, the table of what enters when, and the first-night test. A system enters only when one of the eight situations needs it |
-| 5 | **A safe mixture of ties exists,** and the whole land game is one recipe | Tested without art in the first stage, with robots that pay for everything. In a trial, free letters alone raised the share of places held after 15 years from 42 to 89 per cent. Hence riders, paid posts and promises that matter |
+| 5 | **A safe mixture of ties exists,** and the whole land game is one recipe | Tested without art, with robots that pay for everything. In a trial, free letters alone raised the share of places held after 15 years from 42 to 89 per cent. Hence riders, paid posts and promises that matter |
 | 6 | **Calm.** Thinking is free, so nothing feels urgent | What testers say worries them is compared for every release. If most name nothing, Tempo raises the number of matters that cannot be done later. It never adds a clock |
 | 7 | **Realms of glass or of stone.** Waves are hard to tune | The same early test, and numbers in one file |
 | 8 | **A manager's game.** Everybody asks the player for something and nobody conquers | Undertakings, the conqueror's way of rising, and two numbers in section 8 that must hold |
@@ -781,11 +822,11 @@ Then the owner gets it.
 | 13 | **Forgetting.** A replaced worker rebuilds something that was rejected | Numbered verdicts, 40-line boards, short reading lists |
 | 14 | **AI judges flatter AI work** | Pairs and never marks, never judged by the maker. The owner is the first real judge |
 
-**Cut in this order if we must:** a rival's cloth, omens as contests, sieges as their own scene, the wandering peoples, the child's margin, works other than wall, bridge and granary, places from 48 to 36.
+**Cut in this order if we must:** a rival's cloth, omens as contests, the child's margin, long works other than well, granary and wall, communities from twelve to eight, trades from seventeen to ten, the third map, the second.
 
 **Never cut:** thinking is free and acting costs time, one body, sentences with gaps, the four places where people meet, relations and load, ties and the wave, the muster, reasons you can hear, and the end.
 
-**After this plan.** Before anything is sold: a check of the name, a check of every licence, a store version and a price, all of which the owner decides. Then: starting the next campaign forty years later in the same country, as warden of a small town under whatever became of your realm. Other periods and other seats, as the owner suggested. Generated voices.
+**After this plan.** Before anything is sold: a check of the name, a check of every licence, a store version and a price, all of which the owner decides. Then: starting the next reign forty years later in the same country, as a captain or an heir under whatever became of your realm. Other real places and times: Macedon, Gaul. Generated voices.
 
 ---
 
@@ -793,11 +834,16 @@ Then the owner gets it.
 
 | File | Holds | For |
 |---|---|---|
+| [`conquest.md`](docs/plan/conquest.md) | **The main line:** who you are, titles, borders, a year of conquest, the beaten, eighteen rules, three maps | everybody, first |
+| [`steppe.md`](docs/plan/steppe.md) | The map, days and seasons, and why every neighbour is a different problem | World, Land, Rivals, Cloth |
+| [`opening.md`](docs/plan/opening.md) | *Your people*, the first night, the first weeks, the first people | World, Voice, Tempo, Court, Screens |
+| [`city.md`](docs/plan/city.md) | The camp: the month, trades, quarters, walking in, what reaches the khan, skills, from camp to capital | Land, Tempo, Court, World, Screens, Cloth |
+| [`record.md`](docs/plan/record.md) | The book of every decision, *How you led*, past reigns | Chronicle, Screens |
 | [`packages/contracts`](packages/contracts/src/index.ts) | Types, version 1, compiles in strict mode | everybody who writes code |
 | [`time-and-trouble.md`](docs/plan/time-and-trouble.md) | The kernel loop, costs in time, gears, affairs, undertakings, knots, the door, the first night | Tempo, Keel, Screens |
 | [`people.md`](docs/plan/people.md) | From code to person, reading, deciding, filling gaps, load, relations, hiring, silence | Mind, Court, Voice |
-| [`land-and-rivals.md`](docs/plan/land-and-rivals.md) | Region, ties, waves, stocks, works, deputies, how rulers think, leagues, succession | Land, Rivals |
-| [`war.md`](docs/plan/war.md) | The call, marches, battle by breaths, the hour after, sieges | War, Screens |
+| [`land-and-rivals.md`](docs/plan/land-and-rivals.md) | Ties, waves, deputies, how rulers think, leagues, succession | Land, Rivals |
+| [`war.md`](docs/plan/war.md) | The call, marches, the battle hour by hour, the evening after | War, Screens |
 | [`look-sound-words.md`](docs/plan/look-sound-words.md) | Cloth, thread, colour, faces, hem, by-names, music, rules of a line, peoples and customs | Cloth, Faces, Voice, Chronicle, Sound, World, Taste |
 | [`screens.md`](docs/plan/screens.md) | Every screen, the sentence builder, the first night step by step, rules for keyboard and blind testers | Screens, Proving |
 | [`things.md`](docs/taste/things.md), [`banned.json`](docs/taste/banned.json) | What exists in this world, and what no text or picture may contain | everybody who writes or draws |

@@ -5,7 +5,7 @@ import type { Thing } from './gestures.ts';
 import { lathe, tube } from './hands.ts';
 import { STUFF } from './head.ts';
 import { edges, even, pieces, satin, smooth, stem } from './sew.ts';
-import { look, type Form, type P3 } from './solid.ts';
+import { form, look, type Form, type P3 } from './solid.ts';
 import { woven, type Cloth, type Part, type Seam } from './wear.ts';
 
 /** Things that hands turn, hold and line up. */
@@ -14,7 +14,28 @@ export function thing(t: Thing, side: number, table: number, layer: number): { p
   const of = (f: Form, dye: string, more: Partial<Cloth> = {}): Part => ({ form: f, cloth: woven([dye], { w: 1.05, gap: 1, ...more }) });
   const none: Seam[] = [];
   switch (t.what) {
-    case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), palette.clay)], seams: none };
+    // Turned wood, darker than any hand, so that the two are not one lump.
+    case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), shade(palette.clay, -72))], seams: none };
+    case 'bowl': return { parts: [of(lathe([[1, 0], [13, 0], [13, 4], [24, 11], [30, 22], [32, 34], [29.5, 34], [26, 22], [20, 12], [1, 8]], at, lean, S, layer), shade(palette.clay, -60))], seams: none };
+    case 'sheet': {
+      // Paper on a slanting board, with columns of writing that is not finished.
+      const on = (x: number, z: number): P3 => [at[0] + side * x, at[1] - (34 - z) * 0.72, at[2] + z];
+      return {
+        parts: [{ form: form(16, 12, false, STUFF.cloth, layer, (i, j) => ({ p: on(-66 + 126 * (i / 15), -44 + 78 * (j / 11)), along: [1, 0], u: i / 15, v: j / 11 })), cloth: woven([palette.bone], { w: 1.1, gap: 1.05, lift: 0.22, depth: 0.7 }) }],
+        seams: Array.from({ length: 34 }, (_, i) => { const c = Math.floor(i / 5), q = i % 5; return { points: [on(50 - c * 12, -36 + q * 13), on(50.6 - c * 12, -29 + q * 13)] as P3[], w: 1.5, thread: shade(palette.ink, 25) }; }).map((q) => ({ ...q, points: q.points.map((p): P3 => [p[0], p[1] - 2, p[2]]) })),
+      };
+    }
+    case 'brush': { const end = (d: number): P3 => [at[0] + lean[0] * d, at[1] + lean[1] * d, at[2] + lean[2] * d]; return { parts: [of(tube([{ p: end(16), r: 3.6 }, { p: end(96), r: 3.2 }], { cols: 10, rows: 20, stuff: S, layer, ends: [true, true] }), palette.birch), of(tube([{ p: end(0), r: 0.8 }, { p: end(9), r: 4 }, { p: end(18), r: 3.4 }], { cols: 10, rows: 8, stuff: S, layer: layer + 1, ends: [true, false] }), palette.ink)], seams: none }; }
+    case 'falcon': {
+      const on = (x: number, y: number, z: number): P3 => [at[0] + side * x, at[1] - y, at[2] + z], back = shade(palette.hair[1]!, 14), pale = shade(palette.bone, -18), knot = (x: number, y: number, z: number, r: number): { p: P3; r: number } => ({ p: on(x, y, z), r });
+      const body = tube([knot(7, -30, -16, 5), knot(4, 4, -9, 9), knot(1, 26, -1, 17), knot(-1, 46, 2, 18), knot(-3, 62, 3, 12.5), knot(-4, 75, 4, 13), knot(-4, 89, 3, 4)], { cols: 30, rows: 46, stuff: STUFF.cloak, layer, ends: [true, true] });
+      const wing = (s: number): Part => ({ form: tube([knot(s * 14, 55, 3, 7), knot(s * 16, 34, 1, 10), knot(s * 10, 8, -5, 7), knot(s * 3 + 3, -16, -10, 3)], { cols: 16, rows: 26, stuff: STUFF.cloak, layer: layer + 1, ends: [true, true], flat: 0.7 }), cloth: woven([back], { long: 9, w: 1.05, gap: 1 }) });
+      const eye = (s: number): Seam => ({ points: [on(-4 + s * 6, 78, 16), on(-4 + s * 6.4, 76.5, 16)], w: 2.6, thread: palette.soot });
+      return {
+        parts: [{ form: body, cloth: woven([back, pale, shade(back, -12)], { long: 7, w: 1, gap: 0.98, pick: (u, v) => { const f = Math.abs(((u - 0.25 + 1.5) % 1) - 0.5); return f > 0.2 || v > 0.86 || v < 0.16 ? 0 : v < 0.66 && (v * 17) % 1 < 0.3 ? 2 : 1; } }) }, wing(-1), wing(1), of(tube([knot(-4, 74, 15, 3.4), knot(-4.5, 72, 21, 2.4), knot(-5, 68, 22, 0.8)], { cols: 8, rows: 8, stuff: S, layer: layer + 2, ends: [true, true] }), shade(palette.grey, -20))],
+        seams: [eye(-1), eye(1), ...[-5, 4].flatMap((x) => [0, 3].map((d) => ({ points: [on(x + d, 10, 12), on(x + d, -5, 15)], w: 1.8, thread: shade(palette.hair[3]!, d ? -10 : 15) })))],
+      };
+    }
     case 'lamp': {
       // A saucer of clay with a lip for the wick. The flame is the palest thread there is.
       const lip: P3 = [at[0] - side * 26 * k, at[1] - 10 * k, at[2] + 6], tongue = ([[0, 0, 3.6], [1, -12, 5.8], [-1, -24, 2.6], [1.5, -35, 0.8]] as const).map(([x, y, r]) => ({ p: [lip[0] + x * k, lip[1] + y * k, lip[2]] as P3, r: r * k })), flame = tube(tongue, { cols: 14, rows: 20, stuff: S, layer: layer + 1, ends: [true, true] });

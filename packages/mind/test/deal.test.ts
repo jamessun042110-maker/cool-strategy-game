@@ -30,6 +30,12 @@ describe('a life', () => {
       expect(card.watches.length).toBeGreaterThan(1);
     }
   });
+  it('leaves a ruler something to wish for, also in quiet years', () => {
+    for (const [i, { w }] of worlds.entries()) for (const again of [undefined, '1', '2', '3', '4', '5', '6']) {
+      const seed = i + 1, head = w.s.slices.court.people[w.s.slices.rivals.powers['w:hills']!.head!]!, { want, settlesFor } = makeCard(head, w.s, dice(seed), again);
+      for (const g of [want, settlesFor]) { expect(g.that === 'holds' && g.what === null).toBe(false); if (g.what === 's:silver') expect(g.n).toBeGreaterThan(20); }
+    }
+  });
   it('wants what costs others, or nobody can give', () => {
     const yours = all.filter(({ w, who }) => w.s.slices.land.places[w.s.slices.court.people[who]!.home]!.answersTo === 'w:you');
     const none = Math.round((100 * yours.filter(({ w, card }) => !couldGive(YOU, card.want, w.s)).length) / yours.length);

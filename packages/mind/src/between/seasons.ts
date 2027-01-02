@@ -104,12 +104,16 @@ const troubleAtHome = (who: PersonId, s: S): boolean => {
   return false;
 };
 
-/** Four things have to come together: they are near, in one place, at the same work, for a quarter of a year. And they cannot bear each other. */
+/** Four things have to come together: they are near, in one place, at the same work, for a quarter of a year. */
+export function rubs(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
+  if (monthsOf(a, b, s) < 3 || !(beside(a, s).includes(b) || colleagues(a, s).includes(b))) return false;
+  const here = whereIs(a, s), there = whereIs(b, s);
+  return !!here && !!there && placeIn(here) === placeIn(there) && sameWork(k, a, b, s);
+}
+/** And then they cannot bear each other. */
 export function quarrels(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
   const c = codeOf(a, s), d = codeOf(b, s);
-  if (!c || !d || monthsOf(a, b, s) < 3 || !(beside(a, s).includes(b) || colleagues(a, s).includes(b))) return false;
-  const here = whereIs(a, s), there = whereIs(b, s);
-  if (!here || !there || placeIn(here) !== placeIn(there) || !sameWork(k, a, b, s)) return false;
+  if (!c || !d || !rubs(k, a, b, s)) return false;
   return (c.order[0] === 'D' && d.order[0] === 'D') || Math.min(contact(k, a, b, s), contact(k, b, a, s)) <= -5;
 }
 const sameWork = (k: Kit, a: PersonId, b: PersonId, s: S): boolean => {
