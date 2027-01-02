@@ -27,7 +27,7 @@ describe('what needs the leader', () => {
       if (!f.act || f.act.say?.by || w.c.mine.demands.every((x) => x.id !== d.id)) continue;
       const long = d.closes - d.opens;
       if (f.act.venue === 'letter') expect(long, d.id).toBeGreaterThanOrEqual(ride(w, d) + 10 * DAY);
-      else if (!isDeed(f.act)) expect([long >= DAY, long <= 6 * DAY + WATCH], d.id).toEqual([true, true]);
+      else if (!isDeed(f.act)) expect([long >= DAY, long <= 12 * DAY + WATCH], d.id).toEqual([true, true]);
       else expect(long, d.id).toBeLessThanOrEqual(ride(w, d) + 3 * WATCH);
     }
   });

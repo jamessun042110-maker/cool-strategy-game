@@ -171,7 +171,7 @@ export const empty = (): Slices['affairs'] => ({ open: {}, pegs: [], demands: []
 
 const affairs: System<'affairs'> = {
   owns: 'affairs',
-  begin(setup, c) { const o = out(); Object.assign(c.mine, { ...empty(), ...c.mine }); deal(setup, c, o); due(o, 6 * 60 + DAY, 'affair.day', null); const here = dealNight(setup, c, o); return { ...done(c, o), here } as Outcome<'affairs'>; },
+  begin(setup, c) { const o = out(); Object.assign(c.mine, { ...empty(), ...c.mine }); deal(setup, c, o); due(o, 6 * 60 + DAY, 'affair.day', null); const here = dealNight(setup, c, o); return { ...done(c, o), here }; },
   due(d, c) { const o = out(); comes(d, c, o); return done(c, o); },
   hear(f, c) { const o = out(); heard(f, c, o); return done(c, o); },
   news(who, h, c) { const o = out(); told(who, h, c, o); return done(c, o); },

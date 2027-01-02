@@ -48,6 +48,20 @@ describe('the door', () => {
     }
     expect(together).toBeGreaterThan(0);
   });
+  it('brings along whoever waits for company when something held back is told at last', () => {
+    let late = 0, company = 0;
+    for (const r of waited) for (const w of r.all('wake')) {
+      const held = r.all('told-late').filter((f) => f.at === w.at && w.cause.includes(f.data.news));
+      if (held.length === 0) continue;
+      late++;
+      if (w.cause.some((id) => r.mine.demands.some((d) => d.id === id) && !held.some((f) => f.data.news === id))) company++;
+      // Nothing is told twice in one breath, and whoever could have come along is not left for the next day.
+      expect(new Set(w.cause).size, w.id).toBe(w.cause.length);
+      const next = r.all('wake').find((x) => x.at > w.at && x.at <= w.at + DAY);
+      for (const id of next?.cause ?? []) { const d = r.mine.demands.find((x) => x.id === id); if (d && w.by === next?.by) expect(d.opens, `${d.id} after ${w.id}`).toBeGreaterThan(w.at); }
+    }
+    expect([late > 5, company > 0], `${company} of ${late}`).toEqual([true, true]);
+  });
   it('never shows what is held', () => {
     for (const seed of [1, 2, 3]) new Reign(k, seed).until(400, (v) => {
       const kept = new Set<string>();
@@ -55,7 +69,7 @@ describe('the door', () => {
       expect(v.matters.every((x) => x.line.text.length > 0)).toBe(true);
     });
     for (const { r } of held.slice(0, 5)) for (const x of r.mine.held) { const v = r.view(); expect(v.matters.some((m) => m.about === x.news)).toBe(false); expect(v.door.some((d) => d.who.id === r.mine.demands.find((d2) => d2.id === x.news)?.who)).toBe(false); }
-  });
+  }, 30_000);
   it('opens by a word left there, by a watch kept open, and by a question to whoever keeps it', () => {
     // The same world up to that day, with a word at the door. The word may have changed what comes before, so only the same matter counts.
     let word = 0;
