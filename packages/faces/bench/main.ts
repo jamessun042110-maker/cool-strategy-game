@@ -65,9 +65,9 @@ const EIGHT = (): Cell[] => [
   { note: 'Mulke, 22, speaks for the young guards', face: found(h('captain', 1), { people: 'n:mongol', they: 'he', age: 22, wears: on('plates', 'rank 1', 'bare'), bearing: { ...rest, habit: 'square' } }, (w) => w.style?.id === 'two-loops' && w.skin < 3 && w.skin > 0 && !!w.freckles && !w.scars?.length && w.build.wide > 1.05 && w.design.mouth.corner > 1.5) },
   { note: 'Kerait, sister of a khan, 41', face: found(h('sister', 9), { people: 'n:kerait', they: 'she', age: 41, wears: on('rank 3', 'cross'), bearing: { ...rest, habit: 'set-back' } }, (w) => w.cover?.kind === 'cap' && w.skin === 1 && !!w.furred && w.build.wide < 1.1) },
   { note: 'Merkit, smith, 48', face: found(h('smith', 11), { people: 'n:merkit', they: 'he', age: 48, wears: on('smith', 'rank 1'), bearing: { ...rest, pose: 'amused', habit: 'sleeves-up' } }, (w) => w.style?.id !== 'two-loops' && w.skin === 3 && (ask.has('first') ? !w.beard || w.beard.id === 'chin' : w.beard?.id === 'lip-and-chin') && !!w.squints && w.build.wide > 1.05, h('sn', 2)) },
-  { note: 'Onggirat, daughter of a good house, 14', face: found(5, { people: 'n:onggirat', they: 'she', age: 14, wears: on('rank 2', 'bare'), bearing: { ...rest, pose: 'leaning-in', habit: 'good-seat' } }, (w) => w.style?.id === 'looped' && w.skin === 2 && !w.scars?.length) },
-  { note: 'Jin, clerk of the border, 53', face: found(h('clerk', 0), { people: 'n:jin', they: 'he', age: 53, wears: on('office', 'rank 2'), bearing: { ...rest, pose: 'amused', habit: 'upright' } }, (w) => w.skin === 1 && w.beard?.id === 'chin' && !w.squints && w.design.mouth.corner > 0) },
-  { note: 'Tangut, sells horses, 35', face: found(h('seller', 13), { people: 'n:tangut', they: 'she', age: 35, wears: on('rank 2'), bearing: { ...rest, pose: 'nodding-fast', habit: 'sleeves-up' } }, (w) => w.skin === 3 && w.design.eye.lid === 1 && !!w.deel?.round && !w.squints && w.design.brow.arch < 5) },
+  { note: 'Onggirat, daughter of a good house, 14', face: found(5, { people: 'n:onggirat', they: 'she', age: 14, wears: on('rank 2', 'bare', 'falcon'), bearing: { ...rest, pose: 'leaning-in' } }, (w) => w.style?.id === 'looped' && w.skin === 2 && !w.scars?.length) },
+  { note: 'Jin, clerk of the border, 30', face: clerk(h('clerk', 9), h('cn', 0)) },
+  { note: 'Tangut, sells horses, 35', face: found(h('seller', 13), { people: 'n:tangut', they: 'she', age: 35, wears: on('rank 2', 'horse bridle'), bearing: { ...rest, pose: 'nodding-fast', habit: 'sleeves-up' } }, (w) => w.skin === 3 && w.design.eye.lid === 1 && !!w.deel?.round && !w.squints && w.design.brow.arch < 5) },
   { note: 'Uyghur, trader, 38', face: found(h('trader', 2), { people: 'n:uyghur', they: 'he', age: 38, wears: on('rank 1'), bearing: { ...rest, habit: 'cup-in-hands' } }, (w) => w.cover?.kind === 'tall' && (w.beard?.thick ?? 0) > 2.5 && w.beard?.id !== 'no-lip' && !!w.deel?.figured && !w.squints && w.design.mouth.corner > 0, h('tn', 1)) },
 ];
 /** The people of the camp in the first spring, each with a head of their own. The seeds go to whoever deals them, so that one name has one face everywhere. */
@@ -80,11 +80,11 @@ const CAMP: Who[] = [
   ['Checheken', 'she', 6, 5, 'rank 0', { habit: 'square' }],
   ['Bolad', 'he', 36, 181, 'rank 2,bare', { pose: 'nodding-fast', habit: 'square' }],
   ['Dorbei', 'he', 52, 7235, 'smith,rank 1', { pose: 'amused', habit: 'sleeves-up' }, 'merkit'],
-  ['Hugen', 'he', 57, 2380, 'rank 1,hat off', { pose: 'leaning-in', habit: 'upright' }],
+  ['Hugen', 'he', 57, 70, 'rank 1,hat off', { pose: 'leaning-in', habit: 'upright' }],
   ['Arslan', 'he', 45, 146, 'plates,rank 1,bare', { habit: 'square' }],
-  ['Maral', 'she', 38, 288, 'rank 1', { pose: 'leaning-in' }],
+  ['Maral', 'she', 38, 246, 'rank 1', { pose: 'leaning-in' }],
   ['Chagan', 'he', 58, 152, 'rank 3', { habit: 'good-seat' }],
-  ['Gurin', 'he', 55, 65, 'rank 2', { pose: 'amused' }],
+  ['Gurin', 'he', 55, 101, 'rank 2', {}],
   ['Esen', 'she', 63, 309, 'rank 0', { habit: 'sideways' }],
   ['Taki', 'he', 17, 45, 'rank 0,bare', { pose: 'looking-down' }],
   ['Sokatai', 'she', 49, 363, 'rank 1', { pose: 'laughing' }],
@@ -100,6 +100,9 @@ const CAMP: Who[] = [
   ['Degei', 'he', 19, 714, 'rank 0', {}],
   ['Guletu', 'he', 40, 17, 'rank 1', { pose: 'nodding-fast' }],
 ];
+// Who could be this clerk: one of every head.
+const clerk = (head: number, skip = 0): Face => found(head, { people: 'n:jin', they: 'he', age: 30, wears: on('office', 'rank 1'), bearing: { ...rest, habit: 'upright' } }, (w) => !w.beard && !w.scars?.length && !w.squints && w.design.mouth.corner > -0.6 && w.design.mouth.corner < 0.8, skip);
+if (page === 'clerk') sheet(Array.from({ length: 14 }, (_, i) => ({ face: clerk(i, from), note: `${i}: ${clerk(i, from).seed}` })), 7);
 if (page === 'camp') sheet(CAMP.slice(from, from + Number(ask.get('n') ?? 8)).map(([name, they, age, seed, words, bearing, people]) => ({ note: name === 'mother' ? 'Your mother, 47' : `${name}, ${age}`, look: bearing.pose === 'looking-at' ? 0.4 : null, face: face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')), bearing: { ...rest, ...bearing } }) })), Number(ask.get('cols') ?? 4));
 // Riders: two near, or a row of them from far away.
 if (page === 'riders') {

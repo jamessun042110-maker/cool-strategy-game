@@ -146,10 +146,10 @@ describe('faces', () => {
     }
   });
   it('lays hands on the table, and never a coat', () => {
-    // The first holds the hands before them, the third keeps them under the table.
-    const low = (seed: number): number => portrait(face(seed), { ...seat, over: 22 }).stitches.filter((t) => Math.max(t.y1, t.y2) > seat.h + 4).length;
-    expect(low(0)).toBeGreaterThan(40);
-    expect(low(2)).toBe(0);
+    // Whoever has nothing in the hands keeps them in the lap.
+    const low = (habit: NonNullable<Bearing['habit']>): number => portrait(face(0, { bearing: { ...rest, habit } }), { ...seat, over: 22 }).stitches.filter((t) => Math.max(t.y1, t.y2) > seat.h + 4).length;
+    expect(low('cup-in-hands')).toBeGreaterThan(40);
+    expect(low('square')).toBe(0);
   });
   it('ends in loose threads where nobody has a table, and lets the hands hang there', () => {
     const [plain, loose] = [false, true].map((l) => portrait(face(0), { ...seat, loose: l }).stitches);
@@ -163,10 +163,15 @@ describe('faces', () => {
     expect(posture({ ...rest, pose: 'looking-at', at: 'p:x' }, seat, 4).yaw).not.toBe(0);
   });
   it('shows whom somebody serves, at the neck as well as at the wrists', () => {
-    const gold = (wears: Face['wears'], from: number, to: number): number => portrait(face(1, { wears }), seat).stitches.filter((t) => [shade(palette.saffron, 12), shade(palette.saffron, -12), shade(palette.saffron, 15)].includes(t.thread) && t.y1 > from && t.y1 <= to).length;
+    const gold = (wears: Face['wears'], from: number, to: number): number => portrait(face(1, { wears, bearing: { ...rest, habit: 'cup-in-hands' } }), seat).stitches.filter((t) => [shade(palette.saffron, 12), shade(palette.saffron, -12), shade(palette.saffron, 15)].includes(t.thread) && t.y1 > from && t.y1 <= to).length;
     expect(gold([], 0, 248)).toBe(0);
     expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
     expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
+  });
+  it('gives a clerk a sheet and a brush, and a falcon to whoever has one', () => {
+    const of = (what: string): string => JSON.stringify(portrait(face(9, { people: 'n:jin', wears: what ? [{ what, from: null }] : [] }), { ...seat, over: 22 }).felt.map((p) => p.colour));
+    expect(of('falcon')).not.toBe(of(''));
+    for (const habit of ['square', 'upright', 'cup-in-hands'] as const) expect(portrait(face(9, { people: 'n:jin', wears: [{ what: 'office', from: null }], bearing: { ...rest, habit } }), { ...seat, over: 22 }).stitches.some((t) => t.thread === palette.ink)).toBe(true);
   });
   const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur', 'n:forest', 'n:ongut', 'n:khitan', 'n:kyrgyz'] as const;
   it('dresses every people of the first map, and closes the coats of the steppe on the right', () => {

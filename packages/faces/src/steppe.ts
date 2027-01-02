@@ -114,7 +114,7 @@ export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'peo
   const told = /rank (\d)/.exec(f.wears.map((w) => w.what).find((w) => w.startsWith('rank ')) ?? '')?.[1], rank = (told !== undefined ? Number(told) : of('rank') < 0.25 ? 0 : of('rank') < 0.8 ? 1 : 2) as Rank;
   const winter = says(/^winter$/), smith = says(/^smith$/), guard = says(/^plates$/), shaman = says(/^shaman$/), office = says(/^office$/), court = says(/^court$/), child = f.age < 13;
 
-  const silk = rank === 3 || (rank === 2 && of('silk') < 0.55), dye = shaman ? shade(palette.bone, -6) : office ? SILKS[[3, 4, 2][Math.floor(of('grade') * 3)]!]! : smith ? pick([RAW[3]!, RAW[2]!, WOOLS[5]!], 'dye') : pick(rank === 0 ? RAW : silk ? SILKS : WOOLS, 'dye');
+  const silk = rank === 3 || (rank === 2 && of('silk') < 0.55), dye = shaman ? shade(palette.bone, -6) : office ? (rank < 2 ? fade(shade(palette['deep-woad'], 48), palette.grey, 34) : SILKS[[3, 4, 2][Math.floor(of('grade') * 3)]!]!) : smith ? pick([RAW[3]!, RAW[2]!, WOOLS[5]!], 'dye') : pick(rank === 0 ? RAW : silk ? SILKS : WOOLS, 'dye');
   const near = (a: string, b: string): boolean => a === b, other = (from: readonly string[], not: string, what: string): string => { const left = from.filter((d) => !near(d, not)); return left[Math.floor(of(what) * left.length)]!; };
   const trim = shaman ? dull(palette.sky, 35) : other(TRIMS, dye, 'trim'), pelt = rank === 0 ? (of('pelt') < 0.5 ? FURS.lamb : FURS.dog) : rank === 1 ? pick([FURS.lamb, FURS.wolf, FURS.marten], 'pelt') : pick([FURS.fox, FURS.marten, FURS.wolf], 'pelt');
   // Fur is for winter, and for the edges of whoever can afford it all year.

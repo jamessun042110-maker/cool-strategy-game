@@ -170,7 +170,7 @@ function across(from: P3, to: P3): [P3, P3, P3] {
   return [a, [way[1] * a[2] - way[2] * a[1], way[2] * a[0] - way[0] * a[2], way[0] * a[1] - way[1] * a[0]], way];
 }
 /** An arm in its sleeve, from the shoulder over the elbow to the wrist. Bare, the sleeve is pushed up and lies in a roll below the elbow. */
-export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolean; skin: Cloth; cloth: Cloth; trim?: string; /** The other face of the coat, turned back over the wrist. */ turned?: string; layer: number; roll: () => number; /** The hand is in the other sleeve, so the cuff goes on to where it meets the other cuff. */ shut?: boolean; /** A cloak falls over the arm to a little below the elbow. */ over?: { dye: string; hem: string } }): Worn {
+export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolean; skin: Cloth; cloth: Cloth; trim?: string; /** The other face of the coat, turned back over the wrist. */ turned?: string; layer: number; roll: () => number; /** A cloak falls over the arm to a little below the elbow. */ over?: { dye: string; hem: string } }): Worn {
   const [top, elbow, wrist] = line, k = o.size, ph = o.roll() * 6, worn: Worn = { parts: [], seams: [] };
   const fold = (a: number, t: number): number => (1.3 * Math.sin(a * 4 + ph + t * 9) + 1.5 * Math.sin(t * 34 + a * 2 + ph) * bell((t - 0.52) / 0.16)) * k;
   // Cut straight, in one line with the shoulder. It is widest at the elbow, where cloth gathers.
@@ -187,14 +187,14 @@ export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolea
     worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.1), r: 27 * k }, { p: mixed(elbow, wrist, 0.2), r: 28.5 * k }, { p: mixed(elbow, wrist, 0.3), r: 25 * k }], { cols: 34, rows: 10, stuff: STUFF.cloth, layer: o.layer + 2, along: [1, 0.2], fold: (a, t) => 1.2 * Math.sin(a * 3 + ph + t * 8), ends: [true, true] }), cloth: o.cloth });
     return worn;
   }
-  if (!o.shut) worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 14 * k }, { p: wrist, r: 13 * k }], { cols: 22, rows: 10, stuff: STUFF.hand, layer: o.layer, flat: 0.9 }), cloth: o.skin });
-  const cuff = mixed(elbow, wrist, o.shut ? 1.2 : 0.9), [a, b, way] = across(elbow, wrist);
+  worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 14 * k }, { p: wrist, r: 13 * k }], { cols: 22, rows: 10, stuff: STUFF.hand, layer: o.layer, flat: 0.9 }), cloth: o.skin });
+  const cuff = mixed(elbow, wrist, 0.9), [a, b, way] = across(elbow, wrist);
   worn.parts.push({ form: tube([...upper, { p: elbow, r: 24 * k }, { p: mixed(elbow, wrist, 0.45), r: 20.5 * k }, { p: cuff, r: 17 * k }], { cols: 26, rows: 32, stuff: STUFF.cloth, layer: o.layer + 1, fold, ends: [true, false] }), cloth: o.cloth });
   if (o.turned) worn.parts.push({ form: tube([{ p: mixed(elbow, cuff, 0.67), r: 20.5 * k }, { p: mixed(elbow, cuff, 0.84), r: 20.5 * k }, { p: cuff, r: 18.5 * k }], { cols: 26, rows: 10, stuff: STUFF.cloth, layer: o.layer + 4, along: [1, 0.1] }), cloth: woven([o.turned]) });
   // The hem of the sleeve, seen where it is not hidden.
   // Whoever looks into the sleeve sees the dark.
   const ring = (d: number, r: number, w: number): P3 => [0, 1, 2].map((n) => cuff[n]! - way[n]! * d * k + r * k * (a[n]! * Math.cos(w) + b[n]! * Math.sin(w))) as P3;
-  if (!o.shut) worn.parts.push({ form: form(24, 2, true, STUFF.cloth, o.layer + 2, (i, j) => ({ p: ring(2.5, j ? 16.6 : 0.1, (i / 24) * 2 * Math.PI), along: [1, 0], u: 0, v: 0 })), cloth: { ...o.cloth, dyes: [o.cloth.dyes[0]!.map(() => o.cloth.dark)], dark: o.cloth.dark, rim: o.cloth.dark } });
+  worn.parts.push({ form: form(24, 2, true, STUFF.cloth, o.layer + 2, (i, j) => ({ p: ring(2.5, j ? 16.6 : 0.1, (i / 24) * 2 * Math.PI), along: [1, 0], u: 0, v: 0 })), cloth: { ...o.cloth, dyes: [o.cloth.dyes[0]!.map(() => o.cloth.dark)], dark: o.cloth.dark, rim: o.cloth.dark } });
   const front = Math.atan2(b[2], a[2]);
   // Bare cuffs have a hem in their own dye. In a ruler's thread it is broad enough to be seen across a hall.
   for (const d of o.trim ? [1.5, 6, 10.5] : [2]) worn.seams.push({ points: Array.from({ length: 25 }, (_, i) => ring(d, 17.6 + d * 0.12, front + (i / 12 - 1) * 1.62)), w: o.trim ? 1.7 : 1.1, thread: o.trim ? shade(o.trim, d > 5 && d < 7 ? 15 : -12) : o.cloth.rim });

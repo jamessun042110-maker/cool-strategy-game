@@ -148,11 +148,12 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
         line = [top, elbow, h.wrist];
-        if (!r.tucked) { for (const f of h.forms) add(f, handy, big, EDGE * grown); for (const points of h.nails) seams.push({ points, w: 2.1, thread: shade(fade(palette.rose, skin[5]!, 82), 20), turn: big }); }
+        for (const f of h.forms) add(f, handy, big, EDGE * grown);
+        for (const points of h.nails) seams.push({ points, w: 2.1, thread: doing.inked && r === doing.lead ? palette.ink : shade(fade(palette.rose, skin[5]!, 82), 20), turn: big });
       }
-      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, ...(r?.tucked && { shut: true }), skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.deel ? (who.cuffs ?? who.furred) && { turned: (who.furred ?? who.cuffs)! } : who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
-      // An arm that hangs goes on under the table.
-      for (const p of w.parts) add(p.form, p.cloth, big, r ? EDGE * grown : undefined);
+      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.deel ? (who.cuffs ?? who.furred) && { turned: (who.furred ?? who.cuffs)! } : who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
+      // An arm that hangs goes on under the table, and so does one whose elbow is behind its edge.
+      for (const p of w.parts) add(p.form, p.cloth, big, r && !(r.elbow && r.elbow[1] < 0) ? EDGE * grown : undefined);
       for (const q of w.seams) seams.push({ ...q, turn: big });
       if (who.furred && !doing.bare) { const r0 = chance(shot.key, 'cuff', side), [, e, wr] = line; for (const q of shag(Array.from({ length: 46 }, () => { const t = 0.6 + 0.34 * r0(), a = (r0() * 2 - 1) * 1.9, p = mixed(e, wr, t), out: P3 = [Math.sin(a) * 0.5, -0.7 + Math.abs(a) * 0.5, Math.cos(a)]; return { p: [p[0] + 17 * k * Math.sin(a) * 0.4, p[1] + 19 * k * out[1], p[2] + 17 * k * Math.cos(a)] as P3, out }; }), who.furred, 7, r0)) seams.push({ ...q, turn: big }); }
       if (who.deel?.plates) { const g = guard(line, who.build.wide, who.deel.plates, layer + 11); for (const p of g.parts) add(p.form, p.cloth, big); for (const q of g.seams) seams.push({ ...q, turn: big }); }
