@@ -1,8 +1,11 @@
 import type { Int, Minute, View } from '@holds/contracts';
 
 export const BREATH = 5, FIELD_BREATH = 30, WATCH = 240, DAY = 1440, WEEK = 7 * DAY, MONTH = 30 * DAY, YEAR = 360 * DAY;
-/** The game opens at 22:00 of day 0. The first night is over at 06:00, and until 22:00 of day 1 time goes in watches. */
-export const OPENS = 1320, DAWN = 1800, FIRST_DAY_OVER = DAY + 1320;
+/** The dealt country opens at 22:00 of day 0. A real one says itself when. */
+export const OPENS = 1320;
+/** The first night is over at 06:00, and until 22:00 of that day time goes in watches. */
+export const firstMorning = (opens: Minute): Minute => morning(opens + 1);
+export const firstDayOver = (opens: Minute): Minute => firstMorning(opens) + 960;
 export const MIDWINTER = 315;
 
 const within = (at: Minute, length: Int): Int => ((at % length) + length) % length;
@@ -23,7 +26,11 @@ export const watchEnd = (at: Minute): Minute => nextWatch(at) + (WATCH - intoWat
 export const morning = (at: Minute): Minute => at + within(360 - clockOf(at), DAY);
 
 const SEASONS = ['spring', 'summer', 'harvest', 'winter'] as const;
-export function dateOf(now: Minute): View['date'] {
+/** `begins`: the month and year of minute 0, in a country that exists. There the year on the page changes with January. */
+export function dateOf(now: Minute, begins?: { year: Int; month: Int }): View['date'] {
   const day = dayOf(now), month = Math.floor(within(day, 360) / 30);
-  return { year: 1 + Math.floor(day / 360), season: SEASONS[Math.floor(month / 3)]!, month: 1 + month, day: 1 + within(day, 30) };
+  const date = { year: 1 + Math.floor(day / 360), season: SEASONS[Math.floor(month / 3)]!, month: 1 + month, day: 1 + within(day, 30) };
+  if (!begins) return date;
+  const months = Math.floor(day / 30) + begins.month - 1;
+  return { ...date, real: { year: begins.year + Math.floor(months / 12), month: 1 + within(months, 12), day: date.day } };
 }
