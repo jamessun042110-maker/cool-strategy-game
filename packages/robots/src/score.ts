@@ -2,13 +2,23 @@
 import type { Fact, Int, PersonId, PowerId, State } from '@holds/contracts';
 import { leaderOf, YEAR } from './campaign.ts';
 
-/** The leader's own blood, and whoever married into it: enough for a grandchild or a nephew who follows. */
+/** The leader's own blood, and whoever married into it with their children: enough for a grandchild or a nephew who follows. The brothers of a wife rule for a house of their own. */
 export function family(s: State, of: PersonId = leaderOf(s)): Set<PersonId> {
-  const { people } = s.slices.court, all = new Set([of]);
-  for (let near = [of], step = 0; step < 3; step++) near = near.flatMap((p) => people[p]?.kin ?? []).flatMap(({ who, as }) => (as === 'parent' && step > 0) || all.has(who) ? [] : (all.add(who), [who]));
+  const { people } = s.slices.court, all = new Set([of]), blood = new Set([of]);
+  for (let near = [of], step = 0; step < 3; step++) {
+    const next: PersonId[] = [];
+    for (const p of near) for (const { who, as } of people[p]?.kin ?? []) {
+      const isBlood = as === 'child' || (blood.has(p) && (as === 'sibling' || (as === 'parent' && step === 0)));
+      if (all.has(who) || !(isBlood || (as === 'spouse' && blood.has(p)))) continue;
+      all.add(who);
+      if (isBlood) blood.add(who);
+      next.push(who);
+    }
+    near = next;
+  }
   return all;
 }
-/** Powers of the house: the leader's own, whatever one of the family heads, and everything under these. */
+/** Powers of the house: the leader's own unless a stranger heads it by now, whatever one of the family heads, and everything under these. */
 export function houseOf(s: State, own: PowerId | null = ownPower(s)): Set<PowerId> {
   const { powers } = s.slices.rivals, kin = family(s), all = new Set<PowerId>();
   for (const p of Object.values(powers)) {
@@ -16,7 +26,7 @@ export function houseOf(s: State, own: PowerId | null = ownPower(s)): Set<PowerI
     for (let at: PowerId | null = p.id; at !== null && !way.includes(at); at = powers[at]?.under ?? null) {
       way.push(at);
       const head = powers[at]?.head;
-      if (all.has(at) || at === own || (head && kin.has(head))) { for (const x of way) all.add(x); break; }
+      if (all.has(at) || (head ? kin.has(head) : at === own)) { for (const x of way) all.add(x); break; }
     }
   }
   return all;
@@ -44,8 +54,9 @@ export function yearOf(s: State, own?: PowerId | null): Year {
   const sum = (x: 'grain' | 'silver'): Int => stores.reduce((n, p) => n + p.stock[x], 0);
   return { year: Math.floor(s.slices.time.now / YEAR) + 1, places, households, grain: sum('grain'), silver: sum('silver') };
 }
-/** A place that came to the leader's power because it was attacked: the year, counted from 1, of each. */
-export function takenByForce(made: readonly Fact[], own: PowerId | null): Int[] {
-  const fought = made.some((f) => (f.kind === 'field.won' && f.data.of === own) || ((f.kind === 'order.done' || f.kind === 'came') && f.act?.say?.aim === 'take'));
-  return fought ? made.filter((f) => f.kind === 'place.joined' && f.data.to === own).map((f) => Math.floor(f.at / YEAR) + 1) : [];
+/** A place that came to the leader's power because its gate was opened or a field was won there: the year, counted from 1, of each. */
+export function takenByForce(made: readonly Fact[], own: PowerId | null, s: State): Int[] {
+  const isForce = (f: Fact, at: Fact['where']): boolean => f.where === at && (f.kind === 'gate.opened' || (f.kind === 'field.won' && f.data.of === own));
+  const forced = (f: Fact, at: Fact['where'], deep = 4): boolean => isForce(f, at) || (deep > 0 && f.cause.some((id) => { const c = s.facts[id]; return c ? forced(c, at, deep - 1) : false; }));
+  return made.filter((f) => f.kind === 'place.joined' && f.data.to === own && forced(f, f.where)).map((f) => Math.floor(f.at / YEAR) + 1);
 }
