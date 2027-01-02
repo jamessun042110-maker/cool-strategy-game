@@ -254,18 +254,18 @@ export function lines(text: string, most = 18, many = 4): string[] {
 const SIGNS: Record<string, string> = { '.': 'stop', ',': 'comma', "'": 'apostrophe', '’': 'apostrophe', '-': 'hyphen', '?': 'question', '&': 'and' };
 const letter = (c: string): Motif | undefined => motifs.get(`letter.${SIGNS[c] ?? c.toLowerCase()}`);
 /** One line of stitched capitals `high` px high. `at` is the left end of the line they stand on. Whatever has no letter of its own is left out. */
-export function letters(text: string, at: Point, high: number, thread: string, key = text): Stitch[] {
+export function letters(text: string, at: Point, high: number, thread: string, key = text, gap = 0.1): Stitch[] {
   const size = high / 0.7, all: Stitch[] = [];
   let x = at[0];
   [...text.normalize('NFD').replace(/\p{M}/gu, '').toUpperCase()].forEach((c, i) => {
     const m = letter(c), h = hand(`${key} ${i}`);
-    if (!m) { if (c === ' ') x += high * 0.42; return; }
+    if (!m) { if (c === ' ') x += high * (0.32 + gap); return; }
     all.push(...sew(m, { x: x + size / 2, y: at[1] - 0.35 * size + about(h, high * 0.02), size, yarn: high / 26, turn: about(h, 1.4) }, { mark: thread }, `${key} ${i}`));
-    x += (m.anchors['next']![0] / 1000) * size + high * 0.1;
+    x += (m.anchors['next']![0] / 1000) * size + high * gap;
   });
   return all;
 }
-export const width = (text: string, high: number): number => [...text].reduce((w, c) => w + (c === ' ' ? high * 0.42 : ((letter(c)?.anchors['next']?.[0] ?? 0) / 700) * high + high * 0.1), 0);
+export const width = (text: string, high: number, gap = 0.1): number => [...text].reduce((w, c) => w + (c === ' ' ? high * (0.32 + gap) : ((letter(c)?.anchors['next']?.[0] ?? 0) / 700) * high + high * gap), 0);
 function caption(text: string, [x, y]: Point, room: number, thread: string): Stitch[] {
   const all = lines(text), high = Math.min(22, ...all.map((l) => (22 * room) / Math.max(1, width(l, 22))));
   return all.flatMap((l, i) => letters(l, [x, y + i * 33], high, thread, `caption ${l}`));

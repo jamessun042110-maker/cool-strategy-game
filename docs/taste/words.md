@@ -30,7 +30,13 @@ What one has to know to follow the speech stands **above** it, and what is at st
 
 **A note in the margin is a sentence too.** "In autumn 13,000", "Your border moved" and "Left alone" were understood by half of the readers: bought or born, which way, by whom? "The others are too thin", "Your land is bigger now" and "You said nothing" were not asked about.
 
-**Somebody must have a reason to go where no number stands.** All six went only to the two places marked 1 and 2. So at least one line on a page of places says something odd and true that nobody explains: "Hugen counts again tonight. Nobody asked him to."
+**Somebody must have a reason to go where no number stands.** All six went only to the two places marked 1 and 2. So at least one line on a page of places says something odd and true that nobody explains: "Hugen, who keeps your stores, counted twice today. Nobody asked him to." The first version had only his name, and six of six asked who he is.
+
+**Nobody is only a name.** Whoever stands on a page for the first time gets one word that says who they are: "your friend Yadir", "Jamuka's best captain". On a page with a battle that counts for both sides.
+
+**An answer that nobody takes is missing its reason.** The price stands beside an answer. What one gets for it has to stand in the answer itself: "Wait for 12 more arrows each", "Ride by the river, with water". Nine unlike people chose, and none of them took the river, the uncle or "nowhere yet", because nothing spoke for them.
+
+**Ask what people would have pressed.** All three who pressed "Something else" before the war wanted the same: to ask the strong neighbour for help. What half of them invent belongs on the page, with its price.
 
 ### Say it back
 
