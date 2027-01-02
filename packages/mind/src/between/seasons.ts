@@ -1,5 +1,5 @@
 /** What time does to people: the company they keep, what a post and a season cost them, who falls out with whom, and what the years do to a manner. */
-import type { Fact, FactId, Int, Kit, PersonId, PlaceId, State } from '@holds/contracts';
+import type { Fact, FactId, FactOf, Int, Kit, PersonId, PlaceId, Post, State } from '@holds/contracts';
 import { drift as drifts, fit, movesFirst, type Psyche, rest, type Roll, season, temper, wayOut } from '../shs/rules.ts';
 import type { Shock } from '../shs/table.ts';
 import {
@@ -14,21 +14,18 @@ export function beside(who: PersonId, s: S): PersonId[] {
   const { seats } = s.slices.court, i = seats.indexOf(who);
   return i < 0 ? [] : [seats[i - 1], seats[i + 1]].filter((x): x is PersonId => aliveNow(x, s));
 }
-const stool = (f: Fact): Int => (f.act?.about?.startsWith('j:seat-') ? Number(f.act.about.slice(7)) - 1 : -1);
-/** Where they sat before this move, if an earlier move says so. Otherwise they are taken to have sat where they went. */
-function seatBefore(who: PersonId, move: Fact, s: S): Int {
-  const list = s.about[who] ?? [];
-  for (let i = list.length - 1; i >= 0; i--) { const f = s.facts[list[i]!]; if (f && f.kind === 'seat.moved' && f.at < move.at && f.who.includes(who)) return stool(f); }
-  return stool(move);
+/** The stool they came from. Whoever had none sat nowhere. */
+const stool = (f: FactOf<'seat.moved'>): Int => (f.data?.from?.startsWith('j:seat-') ? Number(f.data.from.slice(7)) - 1 : -1);
+/** When they changed stools since then, the last time first. */
+function moved(who: PersonId, since: Int, s: S): FactOf<'seat.moved'>[] {
+  const list = s.about[who] ?? [], out: FactOf<'seat.moved'>[] = [];
+  for (let i = list.length - 1; i >= 0; i--) { const f = s.facts[list[i]!]; if (!f || f.at < since) break; if (f.kind === 'seat.moved' && f.who.includes(who) && f.at > (s.slices.time.opened ?? 0)) out.push(f); }
+  return out;
 }
 /** Who has sat beside them on most days of the season, worked out backwards from how they sit now. Whoever changes stools near its end has been where they were. */
 function neighbours(who: PersonId, s: S): PersonId[] {
   const now = s.slices.time.now, since = now - QUARTER, days = new Map<PersonId, Int>(), moves: { at: Int; who: PersonId; from: Int }[] = [];
-  for (const id of new Set(s.slices.court.seats.filter((x): x is PersonId => x !== null).flatMap((x) => (s.about[x] ?? []).slice(-60)))) {
-    const f = s.facts[id];
-    if (!f || f.kind !== 'seat.moved' || f.at < since || f.at <= 0) continue;
-    for (const x of f.who) moves.push({ at: f.at, who: x, from: seatBefore(x, f, s) });
-  }
+  for (const x of s.slices.court.seats) if (x) for (const f of moved(x, since, s)) moves.push({ at: f.at, who: x, from: stool(f) });
   const seats = [...s.slices.court.seats];
   let end = now;
   const count = (from: Int): void => {
@@ -106,16 +103,19 @@ const troubleAtHome = (who: PersonId, s: S): boolean => {
   return false;
 };
 
-/** Most of a season side by side: at the table by where they sat, and at work by who came last. What was so on the first day had been so for long. */
-function longBeside(a: PersonId, b: PersonId, s: S): boolean {
-  const { seats } = s.slices.court;
-  if (seats.includes(a) && seats.includes(b)) return neighbours(a, s).includes(b);
-  const since = (x: PersonId): Int => Math.max(-QUARTER, ...postsOf(x, s).map((p) => p.since).filter((at) => at > 0));
-  return s.slices.time.now - Math.max(since(a), since(b)) > QUARTER / 2;
+/** Most of a season beside each other, and most of a season at the work they share. What was so on the first day had been so for long. */
+function longBeside(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
+  const { seats } = s.slices.court, { now } = s.slices.time, first = s.slices.time.opened ?? 0, old = (at: Int): boolean => at <= first || now - at > QUARTER / 2;
+  if (seats.includes(a) && seats.includes(b)) { if (!neighbours(a, s).includes(b)) return false; }
+  // Whoever has lost their stool is beside the other at work from that day on, and not before.
+  else if ([a, b].some((x) => !seats.includes(x) && moved(x, now - QUARTER, s).some((f) => stool(f) >= 0 && !old(f.at)))) return false;
+  const aims = (p: Post): readonly string[] => k.content.posts.find((x) => x.id === p.job)?.aims ?? [], theirs = postsOf(b, s);
+  const both = postsOf(a, s).flatMap((p) => theirs.filter((q) => aims(p).some((x) => aims(q).includes(x))).map((q) => Math.max(p.since, q.since)));
+  return both.length === 0 || both.some(old);
 }
 /** Four things have to come together: they are near, in one place, at the same work, and have been for most of a season. */
 export function rubs(k: Kit, a: PersonId, b: PersonId, s: S): boolean {
-  if (monthsOf(a, b, s) < 3 || !daily(a, s).includes(b) || !longBeside(a, b, s)) return false;
+  if (monthsOf(a, b, s) < 3 || !daily(a, s).includes(b) || !longBeside(k, a, b, s)) return false;
   const here = whereIs(a, s), there = whereIs(b, s);
   return !!here && !!there && placeIn(here) === placeIn(there) && sameWork(k, a, b, s);
 }

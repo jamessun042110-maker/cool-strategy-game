@@ -1,9 +1,12 @@
 /** What one of two people says aloud about the other when the leader hears what they have been doing: people.md, section 10. */
-import type { Act, Fact, Fn, NewFact, PersonId, Sentence } from '@holds/contracts';
+import type { Act, Fact, FactId, Fn, Int, NewFact, PersonId, Sentence } from '@holds/contracts';
 import { fnAt } from '../shs/rules.ts';
 import { temptation } from '../person/fill.ts';
-import { between, codeOf, DAY, leaderOf, MONTH, monthsOf, pairOf, placeIn, QUARTER, type S, whereIs } from '../who.ts';
+import { effects, nearer } from '../person/goals.ts';
+import { between, cardOf, codeOf, DAY, innerOf, isPlace, leaderOf, MONTH, monthsOf, pairOf, placeIn, QUARTER, reports, type S, serves, whereIs } from '../who.ts';
 import { relation } from './contact.ts';
+import { became } from './rooms.ts';
+import { spent } from './seasons.ts';
 
 type Sign = NewFact<'sign'>;
 const here = (who: PersonId, s: S): boolean => { const x = whereIs(who, s), y = whereIs(leaderOf(s), s); return s.slices.court.people[who]?.dead === null && !!x && !!y && placeIn(x) === placeIn(y); };
@@ -60,22 +63,43 @@ function adds(f: Fact, s: S): Sign | null {
   return { kind: 'sign', at: now, where: whereIs(x.by, s), by: x.by, who: [x.who], act: null, data: { line: `${what}${fn}` }, charges: [], cause: [f.id], seenBy: [...new Set([leaderOf(s), x.by, ...(here(x.who, s) ? [x.who] : [])])] };
 }
 
-/** What this person was told last and has not finished, if it is not older than a season. */
-function unfinished(who: PersonId, s: S): Fact | null {
-  const list = s.about[who] ?? [];
+/** Somebody has done it in the meantime, whoever it was. */
+const isDone = (order: Fact, say: Sentence, s: S): boolean => (s.about[say.about ?? order.by!] ?? []).concat(order.who.flatMap((x) => s.about[x] ?? [])).some((id) => {
+  const f = s.facts[id];
+  return f?.kind === 'order.done' && f.at >= order.at && (f.cause.includes(order.id) || (f.act?.say?.aim === say.aim && f.act.say.about === say.about));
+});
+/** What this person was told last and has dropped: they had not said no to it before, they are not at it any more, and nobody has done it. Not older than a season. */
+function dropped(who: PersonId, at: Int, s: S): Fact | null {
+  const list = s.about[who] ?? [], free = s.slices.court.people[who]?.dead === null && !s.slices.war.taken[who];
+  const isOnIt = (x: PersonId, order: FactId): boolean => { const b = s.slices.time.bodies[x]; return (x !== who || free) && !!b && [b.doing?.act, b.paused?.act, ...b.then].some((a) => a?.cause?.includes(order)); };
   for (let i = list.length - 1; i >= 0; i--) {
-    const f = s.facts[list[i]!];
+    const f = s.facts[list[i]!], say = f?.act?.say;
     if (!f || s.slices.time.now - f.at > QUARTER) return null;
     if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by === who) return null;
-    if (f.kind === 'order.given' && f.who.includes(who) && f.act?.say) return f;
+    if (f.kind !== 'order.given' || !f.who.includes(who) || !say || f.at > at) continue;
+    // Whoever still can, and has it before them, does it themselves. Whoever puts it off now has dropped it.
+    const said = became(who, f, s);
+    return (Object.keys(s.slices.time.bodies) as PersonId[]).some((x) => isOnIt(x, f.id)) || said?.what === 'over' || (said?.what === 'no' && said.at < at) || (free && said?.what !== 'no') || isDone(f, say, s) ? null : f;
   }
   return null;
 }
-/** Somebody has broken down, has been taken or has died over a piece of work. Their other half, once the two have been through something together, finishes it unasked. */
-export function finishes(who: PersonId, f: Fact, s: S): Act | null {
-  const x = f.kind === 'broke-down' ? f.by : f.kind === 'person.died' || f.kind === 'person.taken' ? f.who[0] : null, at = whereIs(who, s);
-  if (!x || x === who || !at || s.slices.time.bodies[who]?.doing || relation(who, x, s) !== 'dual' || !pairOf(who, x, s)?.hardship) return null;
-  const order = unfinished(x, s), say = order?.act?.say;
-  if (!order || !say || order.who.includes(who) || order.act!.by === who) return null;
-  return { by: who, verb: 'go', to: [], venue: 'road', at: say.at ?? at, before: [], about: say.about, say: { ...say, left: [] }, give: [], want: [], until: null, cause: [order.id] };
+/** Whoever can no more, if that is what has happened. */
+export const fallen = (f: Fact): PersonId | null => (f.kind === 'broke-down' ? f.by : f.kind === 'person.died' || f.kind === 'person.taken' ? f.who[0] ?? null : null);
+/** It is their other half, and the two have been through something together. */
+export const isHalf = (who: PersonId, f: Fact, s: S): boolean => { const x = fallen(f); return !!x && x !== who && relation(who, x, s) === 'dual' && !!pairOf(who, x, s)?.hardship; };
+/** They know of it, have nothing else to do, and can still carry something themselves. */
+const isFree = (who: PersonId, f: Fact, s: S): boolean => (f.seenBy.includes(who) || !!s.slices.court.heard[who]?.some((h) => h.fact === f.id)) && s.slices.court.people[who]?.dead === null
+  && !s.slices.war.taken[who] && !s.slices.time.bodies[who]?.doing && innerOf(who, s).load < 10 && !spent(who, s);
+/** Somebody has broken down, has been taken or has died over a piece of work. Their other half, once the two have been through something together, finishes it unasked. Only one does. */
+export function finishes(f: Fact, s: S): Act | null {
+  const x = fallen(f), order = x && dropped(x, f.at, s), say = order?.act?.say, lord = order?.by;
+  // Nobody comes home in place of somebody else.
+  if (!order || !say || !lord || say.aim === 'come-back') return null;
+  for (const who of (Object.keys(s.slices.mind.cards) as PersonId[]).sort()) {
+    const at = whereIs(who, s);
+    if (who === lord || !at || !isHalf(who, f, s) || order.who.includes(who) || !isFree(who, f, s) || !(serves(who, lord, s) || reports(who, lord, s))) continue;
+    const act: Act = { by: who, verb: 'go', to: [], venue: 'road', at: say.at ?? (isPlace(say.about) ? placeIn(say.about) : at), before: [], about: say.about, say: { ...say, left: [] }, give: [], want: [], until: null, cause: [order.id] };
+    if (!nearer(cardOf(who, s).line, effects(act, s))) return act;
+  }
+  return null;
 }

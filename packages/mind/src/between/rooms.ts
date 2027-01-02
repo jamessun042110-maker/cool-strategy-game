@@ -29,14 +29,14 @@ const council = (who: PersonId, a: Act, more: readonly PersonId[], s: S): Mood[]
 
 const shown = (f: Fact, who: PersonId, s: S): boolean => f.seenBy.includes(who) && f.seenBy.filter((x) => s.slices.court.seats.includes(x)).length >= FULL;
 /** What became of an order: they did not say yes to it, or it is over, done as it was said or otherwise. */
-function became(who: PersonId, order: Fact, s: S): 'no' | 'over' | null {
+export function became(who: PersonId, order: Fact, s: S): { what: 'no' | 'over'; at: Int } | null {
   const list = s.about[who] ?? [];
   for (let i = list.length - 1; i >= 0; i--) {
     const f = s.facts[list[i]!];
     if (f && f.at < order.at) return null;
     if (f?.by !== who || !f.cause.includes(order.id)) continue;
-    if (f.kind === 'order.done' || f.kind === 'order.bent') return 'over';
-    if (f.kind === 'answered' && !WILL.has(f.data.does)) return 'no';
+    if (f.kind === 'order.done' || f.kind === 'order.bent') return { what: 'over', at: f.at };
+    if (f.kind === 'answered' && !WILL.has(f.data.does)) return { what: 'no', at: f.at };
   }
   return null;
 }
@@ -48,7 +48,7 @@ function laidOut(who: PersonId, asked: Act, s: S): Fact | null {
     const f = s.facts[list[i]!];
     if (!f || f.at < s.slices.time.now - QUARTER) return null;
     if (f.kind !== 'order.given' || f.by !== asked.by || f.at === s.slices.time.now || !f.who.includes(who) || f.act?.say?.about !== say.about || !shown(f, who, s)) continue;
-    const end = became(who, f, s);
+    const end = became(who, f, s)?.what;
     if (end === 'no') continue;
     return end === 'over' || (f.act.say.aim === say.aim && f.act.say.at === say.at) ? null : f;
   }

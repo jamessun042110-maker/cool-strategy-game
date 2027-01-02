@@ -126,11 +126,11 @@ export function says(who: PersonId, x: Silence, s: S): Act | null {
 }
 const ASKING = new Set<Fact['kind']>(['asked', 'order.given', 'war.called']);
 /**
- * You have heard of it, so they keep nothing from you any more. What somebody keeps back of an answer, out of kindness, is their no and not your asking:
+ * You have heard of it, so they keep nothing from you any more. What somebody keeps back when they say yes and mean no is their no, and not your asking:
  * that lasts until they have told you, until it is done all the same, or for a season.
  */
 export function known(who: PersonId, x: Silence, s: S): boolean {
-  const f = s.facts[x.fact], no = f && x.because === 'kindness' && f.by === x.about && ASKING.has(f.kind);
+  const f = s.facts[x.fact], no = f && f.by === x.about && ASKING.has(f.kind) && !!f.act?.to.includes(who);
   if (!f || !no) return !f || sees(x.about, f, s);
   if (s.slices.time.now - f.at > QUARTER) return true;
   return (s.about[who] ?? []).slice(-60).some((id) => {

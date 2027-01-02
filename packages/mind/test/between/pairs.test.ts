@@ -135,23 +135,67 @@ describe('what readers found', () => {
 });
 
 describe('two who complete each other', () => {
-  const [a, b] = pairs('dual')[0]!;
-  /** Ann was told to guard the ford, and breaks down over it. */
-  const over = (w: World, hard = true): Act | null => {
-    if (hard) w.s.slices.mind.pairs[`${ANN}|${BO}`]!.hardship = 'f:0';
-    w.fact('order.given', null as never, { by: YOU, who: [ANN], act: w.act('order', [ANN], { say: say('guard', 'l:hill', { at: 'l:hill' }) }), seenBy: [YOU, ANN] });
-    return finishes(BO, w.fact('broke-down', null, { by: ANN, seenBy: [ANN, BO] }), w.s);
-  };
-  it('finish what the other had to drop, once they have been through something together', () => {
-    const w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6);
-    expect(over(w)).toMatchObject({ by: BO, verb: 'go', at: 'l:hill', say: { aim: 'guard' }, cause: ['f:1'] });
-    expect(over(two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6), false)).toBeNull();
-    expect(over(two(`${a}-${ORDER.D}`, `${a}-${ORDER.H}`, 6))).toBeNull();
+  const [a, b] = pairs('dual')[0]!, CY: PersonId = 'p:cy', HILL = 'l:hill' as const;
+  const both = (): World => { const w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6); w.place(HILL, {}); for (const [i, x] of [ANN, BO].entries()) { w.s.slices.court.seats[i] = x; w.post(i === 0 ? 'steward' : 'judge', x); } w.s.slices.mind.pairs[`${ANN}|${BO}`]!.hardship = 'f:0'; return w; };
+  /** Ann was told to guard the ford. */
+  const told = (w: World, more: Partial<Act> = {}, by: PersonId = YOU): Fact => w.fact('order.given', null as never, { by, who: [ANN], act: w.act('order', [ANN], { by, say: say('guard', HILL), ...more }), seenBy: [by, ANN] });
+  const answers = (w: World, f: Fact, does: 'stalls' | 'refuses' | 'as-you-would'): Fact => w.fact('answered', { does, asksFor: null }, { by: ANN, who: [YOU], act: f.act, cause: [f.id] });
+  const falls = (w: World, more: Partial<Fact> = {}): Fact => { const f = w.fact('broke-down', null, { by: ANN, seenBy: [ANN, BO], ...more }); w.s.slices.mind.inner[ANN] = { ...w.s.slices.mind.inner[ANN]!, load: 10 }; return f; };
+  /** She is told, breaks down over it, and says that it has to wait. */
+  const over = (w: World, more: Partial<Act> = {}, by: PersonId = YOU): Act | null => { const f = told(w, more, by), fell = falls(w); answers(w, f, 'stalls'); return finishes(fell, w.s); };
+  it('finish what the other had to drop, once they have been through something together, and go there for it', () => {
+    expect(over(both())).toMatchObject({ by: BO, verb: 'go', at: HILL, say: { aim: 'guard' }, cause: ['f:1'] });
+    const fresh = both();
+    fresh.s.slices.mind.pairs[`${ANN}|${BO}`]!.hardship = null;
+    expect(over(fresh)).toBeNull();
+    const same = both();
+    same.s.slices.court.people[BO]!.code = `${a}-${ORDER.H}`;
+    expect(over(same)).toBeNull();
+    expect(over(both(), { say: say('come-back', null) })).toBeNull();
   });
-  it('and not if it was done already', () => {
-    const w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.H}`, 6);
-    expect(over(w)).not.toBeNull();
-    w.fact('order.done', { aim: 'guard' }, { by: ANN });
-    expect(finishes(BO, w.fact('broke-down', null, { by: ANN, seenBy: [ANN, BO] }), w.s)).toBeNull();
+  it('and leave what was not dropped: said yes to and under way, refused, put off before, or done by somebody', () => {
+    const play = (f: (w: World, order: Fact) => void): Act | null => { const w = both(); f(w, told(w)); return finishes(Object.values(w.s.facts).findLast((x) => x.kind === 'broke-down')!, w.s); };
+    expect(play((w, o) => { answers(w, o, 'as-you-would'); falls(w); })).toBeNull();
+    expect(play((w, o) => { answers(w, o, 'refuses'); w.now += DAY; falls(w); })).toBeNull();
+    expect(play((w, o) => { answers(w, o, 'stalls'); w.now += DAY; falls(w); })).toBeNull();
+    expect(play((w, o) => { falls(w); answers(w, o, 'stalls'); })).not.toBeNull();
+    expect(play((w, o) => { falls(w); answers(w, o, 'stalls'); w.s.slices.time.bodies[CY] = { at: 'l:ferry', doing: null, paused: null, then: [w.act('go', [], { by: CY, cause: [o.id] })] }; })).toBeNull();
+    expect(play((w, o) => { falls(w); answers(w, o, 'stalls'); w.fact('order.done', { aim: 'guard' }, { by: CY, where: HILL, act: w.act('go', [], { by: CY, about: HILL, say: say('guard', HILL) }) }); })).toBeNull();
+  });
+  it('a prisoner\'s or a dead one\'s work too, if they had said yes', () => {
+    for (const kind of ['person.taken', 'person.died'] as const) {
+      const w = both(), f = told(w);
+      answers(w, f, 'as-you-would');
+      if (kind === 'person.died') w.s.slices.court.people[ANN]!.dead = w.now; else w.s.slices.war.taken[ANN] = { by: CY, since: w.now } as never;
+      expect(finishes(w.fact(kind, { of: 'battle', by: 'w:hill' } as never, { by: null, who: [ANN], seenBy: [BO] }), w.s), kind).toMatchObject({ by: BO });
+    }
+  });
+  it('only if they know it, serve the same one, can carry it, and would do it', () => {
+    const play = (f: (w: World) => void, by: PersonId = YOU): Act | null => { const w = both(); w.person(CY, 'SEI-HNCD'); f(w); return over(w, {}, by); };
+    expect(play(() => undefined)).not.toBeNull();
+    expect(play(() => undefined, CY)).toBeNull();
+    expect(play((w) => { w.s.slices.mind.inner[BO] = { ...w.s.slices.mind.inner[BO]!, load: 10 }; })).toBeNull();
+    expect(play((w) => { w.s.slices.war.taken[BO] = { by: CY, since: 0 } as never; })).toBeNull();
+    expect(play((w) => { w.s.slices.mind.cards[BO]!.line = { that: 'is-safe', who: HILL, what: null, not: true } as never; w.s.slices.mind.cards[BO]!.line = { that: 'comes', who: BO, what: HILL } as never; })).toBeNull();
+    const w = both(), f = told(w), fell = falls(w, { seenBy: [ANN] });
+    answers(w, f, 'stalls');
+    expect(finishes(fell, w.s)).toBeNull();
+  });
+  it('one order is finished by one person, also if the two have the same other half', () => {
+    const w = new Living();
+    w.now = 400 * DAY;
+    w.place('l:ferry', { holder: YOU }); w.place(HILL, {});
+    w.body(YOU);
+    for (const [i, [who, type]] of ([[ANN, a], [BO, b], [CY, b]] as const).entries()) { w.person(who, `${type}-${ORDER.H}`); w.body(who); w.s.slices.court.seats[i] = who; }
+    for (const x of [BO, CY]) w.s.slices.mind.pairs[`${ANN}|${x}`] = { since: 0, hardship: 'f:0', flipsAt: 40, parts: 9 };
+    const queue = (): void => { w.s.slices.time.queue = w.dues.map((x, seq) => ({ at: x.at, lane: 0, began: 0, tie: 0, seq, what: { due: x } })); }, { news, due } = w.sys;
+    w.sys.news = (who, h, c) => { queue(); return news!(who, h, c); };
+    w.sys.due = (d, c) => { queue(); return due(d, c); };
+    const f = told(w), fell = falls(w, { seenBy: [ANN, BO, CY] });
+    w.tell(fell);
+    expect(w.acts.filter((x) => x.cause?.includes(f.id))).toEqual([]);
+    answers(w, f, 'stalls');
+    w.pass(1);
+    expect(w.acts.filter((x) => x.cause?.includes(f.id))).toHaveLength(1);
   });
 });

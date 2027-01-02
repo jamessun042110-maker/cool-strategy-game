@@ -1,8 +1,8 @@
 /** How two people fall out: the sign a month before, the four ways it goes, the end of it, and whoever goes for good. docs/plan/people.md, section 10. */
-import type { Act, Fact, FactId, FactOf, Goal, Int, Kit, NewFact, PersonId, Ref } from '@holds/contracts';
+import type { Act, Fact, FactId, FactOf, Goal, Int, Kit, NewFact, PersonId, Post, Ref } from '@holds/contracts';
 import { reason } from '../person/reasons.ts';
 import { T } from '../shs/table.ts';
-import { between, codeOf, DAY, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, powerOf, QUARTER, reports, type S, serves, whereIs, YEAR } from '../who.ts';
+import { between, codeOf, DAY, homeOf, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, powerOf, QUARTER, reports, type S, serves, whereIs, YEAR } from '../who.ts';
 import { contact, relation } from './contact.ts';
 import { moods, today } from './rooms.ts';
 import { behind, beside, daily, present, quarrels, rubs, starts, WEEK } from './seasons.ts';
@@ -64,6 +64,11 @@ function against(who: PersonId, other: PersonId, lord: PersonId, s: S): Fact | n
 const act = (by: PersonId, verb: Act['verb'], to: PersonId, s: S, more: Partial<Act>): Act =>
   ({ by, verb, to: [to], venue: 'table', at: whereIs(by, s) ?? 'l:nowhere', before: [], about: null, say: null, give: [], want: [], until: null, ...more });
 
+/** They ask to be let go: out of a post, or if they have none, out of it all. */
+export const wantsOut = (a: Act): boolean => a.verb === 'ask' && a.want[0]?.who === a.by && (a.want[0].that === 'loses' || a.want[0].what === 't:freedom');
+/** They fell out because of each other, and not because one of them could not go on. */
+const isHabit = (f: Fact): boolean => f.kind === 'quarrel' && f.because?.[0].kind !== 'load';
+
 export interface Strife { facts: Made[]; acts: Act[]; ends: FactId[] }
 /** Once a month, for everybody who has a life: what there is between them and whoever is beside them every day, and what is over. */
 export function strife(k: Kit, who: PersonId, s: S): Strife {
@@ -79,7 +84,7 @@ export function strife(k: Kit, who: PersonId, s: S): Strife {
   return out;
 }
 function grows(a: PersonId, b: PersonId, s: S, out: Strife): void {
-  const now = s.slices.time.now, [from, to] = starts(a, b, s), way = wayOf(from, s), before = last(a, b, (f) => f.kind === 'quarrel', s);
+  const now = s.slices.time.now, [from, to] = starts(a, b, s), way = wayOf(from, s), before = last(a, b, isHabit, s);
   if (before && now - before.at < AGAIN[way]) {
     // It is only a month old, and still nothing has changed.
     if (way === 'silent' && near(from, s)) out.facts.push(sign('sign.silence', from, to, s));
@@ -103,26 +108,36 @@ export function council(k: Kit, f: Fact, s: S): Strife {
   const { seats } = s.slices.court, all = f.kind === 'met' ? [...new Set([...(f.by ? [f.by] : []), ...f.who])].filter((x) => seats.includes(x)) : [];
   const out: Strife = { facts: [], acts: [], ends: [] };
   if (moods(all, today(s), s).includes('heated')) for (const a of all) for (const b of beside(a, s)) if (a < b && all.includes(b) && quarrels(k, a, b, s)) {
-    const [from, to] = starts(a, b, s), before = last(a, b, (x) => x.kind === 'quarrel', s);
+    const [from, to] = starts(a, b, s), before = last(a, b, isHabit, s);
     if (before && s.slices.time.now - before.at < AGAIN[wayOf(from, s)]) continue;
     const fell = falls(from, to, s);
     begins(from, to, { ...fell, cause: [f.id], seenBy: wayOf(from, s) === 'silent' ? fell.seenBy : [...new Set([from, to, ...f.seenBy])] }, out, s);
   }
   return out;
 }
-/** What was said in a quarrel is over within a month once nothing of what it needs is left between the two who had it. A day on the road ends nothing. */
+/** They are on the road, or have been somewhere else for less than two weeks and neither live nor have a post there. */
+function onErrand(who: PersonId, s: S): boolean {
+  const at = whereIs(who, s), list = s.about[who] ?? [];
+  if (!at) return true;
+  if ([homeOf(who, s), ...postsOf(who, s).flatMap((p) => p.at)].some((x) => x && placeIn(x) === placeIn(at))) return false;
+  for (let i = list.length - 1; i >= 0; i--) { const f = s.facts[list[i]!]; if (!f || f.at < s.slices.time.now - 2 * WEEK) return false; if ((f.kind === 'came' || f.kind === 'set-out') && f.by === who) return true; }
+  return false;
+}
+/** What was said in a quarrel is over within a month once nothing of what it needs is left between the two who had it. An errand ends nothing. */
 export function over(k: Kit, who: PersonId, s: S): FactId[] {
   return (s.slices.mind.stances[who] ?? []).flatMap((x) => x.injuries.filter((i) => !i.repairedBy).map((i) => s.facts[i.fact]))
-    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && [f.by, ...f.who].every((x) => x === leaderOf(s) || s.slices.court.people[x]?.dead !== null || whereIs(x, s) !== null) && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 && rubs(k, f.who[0]!, f.by, s) : quarrels(k, f.who[0]!, f.by, s))).map((f) => f.id);
+    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && [f.by, ...f.who].every((x) => x === leaderOf(s) || s.slices.court.people[x]?.dead !== null || !onErrand(x, s)) && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 && rubs(k, f.who[0]!, f.by, s) : quarrels(k, f.who[0]!, f.by, s))).map((f) => f.id);
 }
+/** The post in which they have to do with the other one every day. */
+const shared = (who: PersonId, x: PersonId, s: S): Post | undefined => postsOf(who, s).find((p) => postsOf(x, s).some((y) => y.of === p.of && y.at.some((at) => p.at.includes(at))));
 /** Of pairs in revision nine in ten part at their turn. In the year it lasts the one on whom it weighs more asks to be let go, and that once. Whoever was past it on your first day has stayed. */
 function parting(k: Kit, who: PersonId, x: PersonId, s: S): Act | null {
   const pair = pairOf(who, x, s), is = relation(who, x, s), mine = contact(k, who, x, s), theirs = contact(k, x, who, s), you = leaderOf(s);
   const months = monthsOf(who, x, s), able = whereIs(who, s) !== null && !s.slices.war.taken[who] && innerOf(who, s).load < 10;
   if (!pair || (is !== 'reviser' && is !== 'revised') || pair.parts >= 9 || months < pair.flipsAt || months >= pair.flipsAt + 12 || !able || !serves(who, you, s) || mine > theirs || (mine === theirs && who > x)) return null;
-  const turned = pair.since + pair.flipsAt * MONTH, post = postsOf(who, s)[0], asks = (a: PersonId, b: PersonId | null, since: Int): boolean => last(a, you, (f) => f.act?.verb === 'ask' && f.act.by === a && !!f.act.about?.startsWith('p:') && f.act.want.length > 0 && (f.act.about === b || (!b && f.act.want[0]!.that === 'loses')), s, since) !== null;
+  const turned = pair.since + pair.flipsAt * MONTH, post = shared(who, x, s) ?? postsOf(who, s)[0], asks = (a: PersonId, b: PersonId | null, since: Int): boolean => last(a, you, (f) => f.act?.verb === 'ask' && f.act.by === a && !!f.act.about?.startsWith('p:') && f.act.want.length > 0 && (f.act.about === b || (!b && wantsOut(f.act))), s, since) !== null;
   // Whoever has asked this year because of one of them does not ask again because of another.
-  if (turned < 0 || asks(who, x, 2 * YEAR) || asks(x, who, 2 * YEAR) || asks(who, null, YEAR)) return null;
+  if (turned < (s.slices.time.opened ?? 0) || asks(who, x, 2 * YEAR) || asks(x, who, 2 * YEAR) || asks(who, null, YEAR)) return null;
   const what: Ref = post ? post.id : 't:freedom', want: Goal = post ? { that: 'loses', who, what } : { that: 'gets', who, what };
   return act(who, 'ask', you, s, { venue: near(who, s) ? 'table' : 'letter', about: x, want: [want] });
 }

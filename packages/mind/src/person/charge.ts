@@ -244,7 +244,9 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       break;
     case 'dismiss': {
       const wished = to.some((who) => cause(act, who, s) || askedToGo(act, who, s));
-      put(['L', -1], 3, 'pressed', to, wished ? {} : { harm: true });
+      // Whoever has asked for it gets something, and loses nothing.
+      if (wished) put(['I', 1], 2, 'gave', to);
+      else put(['L', -1], 3, 'pressed', to, { harm: true });
       wounds = !wished;
       break;
     }
