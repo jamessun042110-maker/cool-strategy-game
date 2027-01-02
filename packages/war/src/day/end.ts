@@ -1,5 +1,5 @@
 /** What a day leaves behind: the dead, the taken, the baggage, a place with an open gate, and the way home of those who lost. War.md, section 12. */
-import type { Act, Band, BandId, Field, Int, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
+import type { Act, Band, BandId, Because, Field, Int, Part, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { FACES, isFront, LAST_BREATH, other, PARTS, type Side, SIDES } from '../field/shape.ts';
 import { heirs, home } from '../road.ts';
 import { after } from '../siege.ts';
@@ -19,13 +19,16 @@ export function over(field: Field, b: Between, holds: Side | null, before: Made[
   const won = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], b.cause, { who: all[s].filter((x) => x !== b.leads[s]), charges: triumph(all[s]), act: s === 0 ? said : null }), kind: 'field.won', data: { of: field.sides[s], over: known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
   const lose = (s: Side): number => facts.push({ ...here(c.s, b.at, b.leads[s], [...b.cause, ...undoing(field, b, s, before, c)], { who: all[s].filter((x) => x !== b.leads[s]), charges: defeat(all[s]), act: s === 0 ? said : null }), kind: 'field.lost', data: { of: field.sides[s], to: holds === null ? null : known(field.sides[other(s)]), men: [began[s], began[other(s)]], lost: lost[s] } });
   if (b.how === 'raid') return raided(b, field.sides[0], b.bands[0], b.leads[0], holds === 0, facts, c);
-  for (const s of SIDES) if (known(field.sides[s])) { if (holds === s) won(s); else lose(s); }
-  const out: Out = { ...nothing(c), facts }, runs = (s: Side): Out => flee(b.bands[s].flatMap((id) => c.mine.bands[id] ?? []), b.at, c);
+  // Three breaths in which nobody has gone forward are no battle, and nobody has lost one.
+  const met = holds !== null || SIDES.some((s) => Object.keys(b.fell[s]).length > 0);
+  if (!met) facts.push({ ...here(c.s, b.at, null, b.cause, { who: all.flat() }), kind: 'field.none', data: null });
+  for (const s of SIDES) if (met && known(field.sides[s])) { if (holds === s) won(s); else lose(s); }
+  const out: Out = { ...nothing(c), facts }, near1 = b.after?.near.gate ?? null, no = did.gate === 'burn' && near1 ? unwilling(near1, b.leads[0], b.at, c) : null, runs = (s: Side): Out => flee(b.bands[s].flatMap((id) => c.mine.bands[id] ?? []), b.at, c);
   const aim = said?.say?.aim ?? 'take', place = placeAt(b.at, c.s);
   if (holds !== null) out.facts.push(...baggage(field, b, holds, began, did, c));
   after(b.at, holds === null ? null : field.sides[holds], holds === 0 && aim === 'take' && place?.answersTo !== field.sides[0], c);
-  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')], did.gate === 'burn'), ...(did.gate === 'raid' ? [sacked(b, b.leads[0], c)] : []), hands(field, b, holds, did, c), runs(1));
-  if (said) facts.push(order(said, c, aim, [facts.findIndex((f) => f.kind === 'field.lost')], why0));
+  if (holds === 0) return also(out, taken(b, c, field.sides[0], b.leads[0], [facts.findIndex((f) => f.kind === 'field.won')], did.gate === 'burn' && !no), ...(no ? [{ ...nothing(c), facts: [bent(near1!, b.at, no, c, [...b.cause])] }] : []), ...(did.gate === 'raid' ? [sacked(b, b.leads[0], c)] : []), hands(field, b, holds, did, c), runs(1));
+  if (said) facts.push(order(said, c, aim, [facts.findIndex((f) => f.kind === (met ? 'field.lost' : 'field.none'))], why0));
   return also(out, holds === null ? nothing(c) : hands(field, b, holds, did, c), runs(0));
 }
 /** What took the last heart of each part that broke. Whoever asks why the day was lost gets one of these. */
@@ -121,10 +124,20 @@ export function taken(m: Pick<Ground, 'at' | 'how' | 'cause' | 'act'>, c: C, by:
   const place = placeAt(m.at, c.s), a = m.act, aim = a?.say?.aim ?? 'hold', out: Out = nothing(c);
   if (!who || !place) return out;
   if (aim === 'take' && place.answersTo !== by) out.facts.push({ ...here(c.s, m.at, who, [...m.cause, ...cause], { act: a }), kind: 'gate.opened', data: null });
-  if (aim === 'burn' || burn) out.facts.push(burns(m.at, who, a, c, [...m.cause, ...cause]));
-  if (a) out.facts.push(order(a, c, aim, [...m.cause, ...cause]));
+  const no = aim === 'burn' ? unwilling(who, giver(a, by, c), m.at, c) : null;
+  if ((aim === 'burn' && !no) || burn) out.facts.push(burns(m.at, who, a, c, [...m.cause, ...cause]));
+  if (a) out.facts.push(no ? bent(who, m.at, no, c, [...m.cause, ...cause], a) : order(a, c, aim, [...m.cause, ...cause]));
   return out;
 }
+/** Whose word it was: whoever gave the order, or else the head of the power. */
+export const giver = (a: Act | null, of: PowerId, c: C): PersonId | null => (a?.cause ?? []).map((id) => c.s.facts[id]).find((f) => f?.kind === 'order.given')?.by ?? c.s.slices.rivals.powers[of]?.head ?? null;
+/** Nobody lights a town because a sentence says so. Whoever is told to asks himself first, and this is why he will not. */
+export function unwilling(who: PersonId, by: PersonId | null, at: PlaceId, c: C): Because | null {
+  if (!by || by === who) return null;
+  const d = c.ask.mind.decide(who, act({ by, verb: 'order', to: [who], at, about: at, say: say({ aim: 'burn', about: at }) }), c.s);
+  return ['as-you-would', 'own-way', 'usual'].includes(d.does) ? null : d.because;
+}
+export const bent = (who: PersonId, at: PlaceId, because: Because, c: C, cause: Made['cause'], a: Act = act({ by: who, verb: 'go', at, venue: 'road', about: at, say: say({ aim: 'burn', about: at, at }) })): Made => ({ ...order(a, c, 'burn', cause, because), data: { aim: 'guard' } }) as Made;
 /** Nobody gains anything by it. */
 export const burns = (at: PlaceId, by: PersonId, a: Act | null, c: C, cause: Made['cause']): Made => {
   const there = present(at, c.s).filter((p) => p !== by && base(c.s.slices.court.people[p]?.home ?? 'l:') === base(at));

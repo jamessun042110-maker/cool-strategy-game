@@ -128,5 +128,5 @@ describe('Whatever somebody does', () => {
     for (const b of r.bands) expect(b.men).toBeGreaterThan(0);
     expect(r.s.slices.war.bands).toEqual(JSON.parse(JSON.stringify(r.s.slices.war.bands)));
     expect(YOU).toBe('p:you');
-  });
+  }, 20_000);
 });

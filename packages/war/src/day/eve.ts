@@ -80,12 +80,13 @@ export function digs(field: Field, b: Between, side: Side, part: Part | null): v
   b.dug = part;
   Object.assign(p, { ground: BANK, told: sentence('hold'), nerve: Math.max(2, p.nerve - 1) });
 }
-/** Whoever comes on and sees a bank in the morning goes against it with three men to two, and otherwise waits there. If nobody touches anybody, his host goes home. */
+/** Whoever comes on and sees a bank in the morning goes against it with three men to two, and a leader who pushes with as many as they are. Otherwise he waits there. If nobody touches anybody, his host goes home. */
 export function wary(field: Field, b: Between, c: C): void {
-  if (b.how !== 'field' || b.leads[0] === leaderOf(c.s)) return;
+  const lead = b.leads[0] ?? captainsOf(field, 0)[0] ?? null, enough = lead && c.s.slices.court.people[lead]?.code?.split('-')[1]?.startsWith('D') ? 100 : 150;
+  if (b.how !== 'field' || lead === leaderOf(c.s)) return;
   for (const p of FRONTS) {
     const mine = field.parts[0][p], foe = facing(field, 0, p);
-    if (inLine(mine) && inLine(foe) && foe.ground >= BANK && 100 * mine.men < 150 * foe.men && mine.told?.aim === 'take') mine.told = sentence('hold');
+    if (inLine(mine) && inLine(foe) && foe.ground >= BANK && 100 * mine.men < enough * foe.men && mine.told?.aim === 'take') mine.told = sentence('hold');
   }
 }
 /** You have walked the ground by the last light. You know every front, and the part you named gets the best of it. */

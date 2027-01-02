@@ -5,8 +5,8 @@ import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { crosses, strangers } from './near.ts';
 import { boards, can as canFree, deal, gives, month, overWith, rescues } from './held.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
-import { burns } from './day/end.ts';
-import { briefed, dawn, evening, far, meets, type Meets, next, said } from './day/field.ts';
+import { bent, burns, giver, unwilling } from './day/end.ts';
+import { briefed, dawn, evening, far, meets, type Meets, next, said, turnsBack } from './day/field.ts';
 import { can as canFight, scene } from './day/look.ts';
 import { tempted, walks } from './day/eve.ts';
 import { ends } from './over.ts';
@@ -42,6 +42,8 @@ function attack(a: Act, c: C, how: Meets['how']): Out {
   // It follows from their coming, whoever sent them.
   const cause = [...coming(a, c), ...(place && of ? callsFor([of, place.answersTo ?? NOBODY], place.id, c) : [])];
   if (!place || !of || ours.length === 0) return done(a, c);
+  const no = a.say?.aim === 'burn' && place.answersTo === of ? unwilling(a.by, giver(a, of, c), place.id, c) : null;
+  if (no) return { ...done(a, c), facts: [bent(a.by, place.id, no, c, cause, a)] };
   if (a.say?.aim === 'burn' && placeOf(a.by, c.s) === place.id && place.answersTo === of) return { ...done(a, c), facts: [burns(place.id, a.by, a, c, cause), order(a, c, 'burn', [0])] };
   if (place.answersTo === of) return siegeAt(place.id, c) && a.say?.aim === 'take' ? sallies(a, of, cause, c) : done(a, c);
   // With a day more than five days off it is a siege.
@@ -76,7 +78,7 @@ export const make: Make<'war'> = () => ({
     },
     hear(f, c) {
       switch (f.kind) {
-        case 'set-out': return also(takesAlong(f, c), setOut(f, c), sighted(f, c), strangers(f, c), opens(f, c));
+        case 'set-out': return also(takesAlong(f, c), setOut(f, c), turnsBack(f, c), sighted(f, c), strangers(f, c), opens(f, c));
         case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': heirs(f.who, c); return nothing(c);

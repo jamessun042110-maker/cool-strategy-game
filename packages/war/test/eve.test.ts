@@ -74,6 +74,25 @@ describe('The evening', () => {
     wary(field, b, ctx);
     expect(field.parts[0].middle.told!.aim).toBe('hold');
   });
+  it('ends with nobody beaten, if nobody has gone forward in the morning', () => {
+    const r = evening();
+    // He has nobody behind his line who could come round a side.
+    delete r.s.slices.war.bands['b:hired' as never];
+    r.do('shout', { about: 'x:middle', to: ['p:captain-you'], say: say({ aim: 'hold', about: 'x:middle' }) }, (f) => f.aims.includes('hold'));
+    r.until((Math.floor(r.now / DAY) + 1) * DAY + 360);
+    for (let i = 0; i < 10 && r.view.scene.kind === 'field'; i++) r.do('stand');
+    expect(r.made('field.breath')).toHaveLength(4);
+    expect(r.made('field.won', 'field.lost')).toEqual([]);
+    expect(r.made('field.none').map((f) => [f.where, f.who.includes(YOU), f.who.includes(HEAD)])).toEqual([[MARSH, true, true]]);
+  });
+  it('is over if you set out with everybody, and both hosts have seen it', () => {
+    const r = evening();
+    r.do('go', { at: HOME, say: say({ aim: 'hold', about: HOME, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => (f.means?.bands.length ?? 0) > 0);
+    expect(r.view.scene.kind).not.toBe('field');
+    r.until((Math.floor(r.now / DAY) + 1) * DAY + 400);
+    expect(r.made('field.refused').map((f) => [f.by, f.seenBy.includes(HEAD)])).toEqual([[YOU, true]]);
+    expect(r.made('field.breath', 'field.won', 'field.lost')).toEqual([]);
+  });
   it('has a way back, unless you would starve on it', () => {
     const r = evening();
     expect(r.form('break-off').blocked).toBeUndefined();

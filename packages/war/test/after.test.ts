@@ -68,6 +68,13 @@ describe('The hour after a day you have won', () => {
     r.do('stand'); r.do('stand');
     expect(r.made('place.burned').map((f) => [f.where, f.by])).toEqual([[KITCHEN, YOU]]);
   });
+  it('does not, if the captain in the gate will not light it', () => {
+    const r = ended(morning(200, { burn: 'refuses' }));
+    goTo(r, 'gate', 'burn');
+    r.do('stand'); r.do('stand');
+    expect(r.made('place.burned')).toEqual([]);
+    expect(r.made('order.bent').filter((f) => f.act?.say?.aim === 'burn').map((f) => [f.by, f.where, f.data.aim, f.because!.length > 0])).toEqual([[expect.stringMatching(/^p:/), KITCHEN, 'guard', true]]);
+  });
 });
 
 describe('If the part you stand in breaks', () => {

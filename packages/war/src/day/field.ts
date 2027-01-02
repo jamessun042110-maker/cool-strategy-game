@@ -1,8 +1,8 @@
 /** A field in the world, from the evening on which two hosts stand at one place to the minute somebody holds it. War.md, sections 5 to 8 and 12. */
-import type { Act, Band, BandId, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
+import type { Act, Band, BandId, FactOf, Field, Int, Json, Part, PersonId, PlaceId, PowerId, Sentence } from '@holds/contracts';
 import { facing, inLine, isFront, isSmall, LAST_BREATH, other, partOf, PARTS, sentence, type Side, SIDES, sideOf, standardOf } from '../field/shape.ts';
 import {
-  act, also, bandsOf, base, BREATH, type C, charge, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, why,
+  act, also, bandsOf, base, BREATH, type C, charge, DAY, dawnAfter, due, here, isFree, lately, leaderOf, type Made, NOBODY, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, seatOf, standsAt, under, why,
 } from '../world.ts';
 import { friendsOf } from '../call.ts';
 import { secretly } from '../siege.ts';
@@ -52,6 +52,18 @@ export const inBattle = (at: PlaceId, c: C): boolean =>
   c.mine.field?.at === at || c.s.slices.time.queue.some((q) => 'due' in q.what && q.what.due.to === 'war' && WAITS.includes(q.what.due.what) && meetsOf(q.what.due.data).at === at);
 const sameField = (a: Meets, b: Meets): boolean => a.at === b.at && a.sides.includes(b.sides[0]) && a.sides.includes(b.sides[1]);
 
+/** A whole host that sets out before the morning has refused the day, and whoever lies opposite has seen it. Nobody who rides away has an evening there. */
+export function turnsBack(f: FactOf<'set-out'>, c: C): Out {
+  const out = nothing(c), at = f.where && base(f.where), a = f.act, by = f.by, of = by && under(by, c.s), eve = c.mine.field?.at === at && betweenOf(c.mine.field)?.phase === 'eve';
+  if (!at || !a || !by || !of) return out;
+  const waits = c.s.slices.time.queue.find((q) => 'due' in q.what && q.what.due.to === 'war' && q.what.due.what === 'field.dawn' && meetsOf(q.what.due.data).at === at), m = waits && 'due' in waits.what ? meetsOf(waits.what.due.data) : null;
+  const own = m?.sides.map((w) => friendsOf(w, c)).find((list) => list.includes(of)), goes = a.say?.means.bands ?? [], there = own ? bandsOf(c, (b) => own.includes(b.of) && (standsAt(b) === at || goes.includes(b.id))) : [];
+  if (eve && by === leaderOf(c.s)) c.mine.field = null;
+  if (there.length === 0 || there.some((b) => !goes.includes(b.id))) return out;
+  for (const x of lately(c.s, at, c.s.slices.time.now - DAY, 'field.refused')) if (x.by && own!.includes(under(x.by, c.s) ?? NOBODY)) return out;
+  const who = there.map((b) => b.captain).filter((p) => p !== by);
+  return { ...out, facts: [{ ...here(c.s, at, by, [...m!.cause, f.id], { act: a, who: [...new Set(who)], seenBy: [...new Set([by, ...who, ...present(at, c.s)])] }), kind: 'field.refused', data: null }] };
+}
 /** The morning. Those who came in the night stand with the reserve, and whoever is not played by anybody is placed anew. */
 export function dawn(m: Meets, c: C): Out {
   m = { ...m, how: howIs(m, c) };
@@ -152,7 +164,10 @@ export function next(c: C): Out {
   }
   const at = standardOf(field, me)?.part ?? null, { out, facts } = step(c, field, b, asksOf(c, b.how));
   const all: Made[] = [{ ...here(c.s, b.at, null, b.cause), kind: 'field.breath', data: { breath: field.breath } }, ...facts];
-  if (side !== null && at && at !== 'reserve' && b.how !== 'raid' && out.went.some((x) => x.side === side && x.part === at && x.how === 'broken')) {
+  if (side !== null && at && at !== 'reserve' && b.how !== 'raid' && !out.end && inLine(field.parts[side][at]) && out.went.some((x) => x.side === side && x.part === at)) {
+    // Fresh men have come just as the others ran, and now they stand round you.
+    standardOf(field, me)!.part = at;
+  } else if (side !== null && at && at !== 'reserve' && b.how !== 'raid' && out.went.some((x) => x.side === side && x.part === at && x.how === 'broken')) {
     b.caught = { part: at, end: out.end };
     return on([...all, ...warned(field, side, at, all.length - 1, c)]);
   }

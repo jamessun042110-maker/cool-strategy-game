@@ -31,8 +31,8 @@ export function gathers(at: PlaceId, c: C): Out {
   }
   return out;
 }
-/** By eye, and not by counting. */
-const about = (men: Int): Int => (men < 100 ? Math.max(10, Math.floor((men + 5) / 10) * 10) : Math.floor((men + 25) / 50) * 50);
+/** By eye, to the nearest fifty. Anybody can count fewer than a hundred while they come in. */
+const byEye = (men: Int): { value: Int; how: 'counted' | 'guessed' } => (men < 100 ? { value: men, how: 'counted' } : { value: Math.floor((men + 25) / 50) * 50, how: 'guessed' });
 /** The day of the muster, for whoever called and stands there. */
 export function scene(who: PersonId, c: C): Scene | null {
   const at = placeOf(who, c.s), { now } = c.s.slices.time;
@@ -42,7 +42,7 @@ export function scene(who: PersonId, c: C): Scene | null {
     if (!f || !day || now - day.at >= DAY) continue;
     const list = came(x, f, c);
     return {
-      kind: 'muster', came: list.map((y) => ({ standard: y.who, men: { value: about(y.men), saidBy: null, asOf: now, how: 'guessed' as const } })),
+      kind: 'muster', came: list.map((y) => ({ standard: y.who, men: { ...byEye(y.men), saidBy: null, asOf: now } })),
       missing: f.act!.to.filter((p) => !list.some((y) => y.who === p) && isFree(p, c.s)),
     };
   }

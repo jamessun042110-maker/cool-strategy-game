@@ -1,6 +1,6 @@
 /** What somebody sees who stands in a field, and what they can say there. War.md, section 10. */
 import type { FactId, Field, FieldPart, FieldScene, Form, Goal, Line, Minute, Part, PersonId, PlaceId, Sentence } from '@holds/contracts';
-import { FACES, facing, goesRound, inLine, isFront, isSmall, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
+import { FACES, facing, goesRound, inLine, isFront, isSmall, LAST_BREATH, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
 import { type C, form, lately, leaderOf, seatOf, powerOf } from '../world.ts';
 import { can as canAfter, scene as afterwards } from './after.ts';
 import { can as canEvening } from './eve.ts';
@@ -15,10 +15,10 @@ const look = (p: FieldPart, breath: number): Seen['stance'] => (inLine(p) ? stan
 const was = (p: FieldPart): boolean => p.state !== 'spent';
 
 interface Stand { field: Field; b: Between; side: Side; part: Part | null }
-/** Whether somebody stands in the field of this minute, and where. */
+/** Whether somebody stands in the field of this minute, and where. Whoever saw his part run is still among them for a breath. */
 export function standsIn(who: PersonId, c: C): Stand | null {
   const field = c.mine.field, b = betweenOf(field), standard = field && standardOf(field, who), side = field && b ? sideOf(field, b.leads, who) : null;
-  return field && b && standard && side !== null ? { field, b, side, part: standard.part } : null;
+  return field && b && standard && side !== null ? { field, b, side, part: b.caught?.part ?? standard.part } : null;
 }
 
 export function scene(who: PersonId, c: C): FieldScene | null {
@@ -37,7 +37,7 @@ export function scene(who: PersonId, c: C): FieldScene | null {
   } else if (part) for (const p of PARTS) if (was(mine[p])) saw(p, side, p === 'reserve' || inLine(mine[p]) ? 'straight' : look(mine[p], field.breath));
   if (!eve && side !== null && who === leaderOf(c.s)) for (const w of b.words) if (!see.some((x) => x.side === 'ours' && x.part === w.part)) see.push({ part: w.part, side: 'ours', stance: w.gone ? 'gone' : stanceOf(w), how: 'told', asOf: w.at });
   const told = PARTS.filter((p) => was(mine[p])).map((p) => ({ part: p, captain: mine[p].captain, say: mine[p].told }));
-  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : field.breath + 1, see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side] };
+  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : Math.min(LAST_BREATH, field.breath + 1), see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side] };
 }
 /** Whoever comes from there says how it stood when he left. */
 function rider({ field, b, side }: Stand, c: C): Line | null {
