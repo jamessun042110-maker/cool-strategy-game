@@ -25,3 +25,9 @@
 .words .telling .said p { font: 400 1.75rem/1.36 var(--said); }
 .words .letter.lying { flex: 0 1 auto; margin: 0 0 1rem; max-width: 46rem; }
 @media (max-height: 760px) { .words { padding-top: 1.3rem; } }
+/* Whatever is opened to read stands in the same column, in the same letter, on the same dark ground. */
+.words .leaf, .words .letter, .words .meanwhile { --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak); color: var(--bone); background: none; clip-path: none; position: static; }
+.words .leaf::before, .words .letter::before, .words .meanwhile::before { content: none; }
+.words .leaf { align-self: stretch; justify-self: stretch; width: 100%; max-width: none; height: 100%; margin: 0; } .words .leaf header { padding: 0 0 0.5rem; } .words .leaf header h2 { font: 600 1.9rem/1.1 var(--said); color: var(--bone); margin: 0; }
+.words .leaf .body { padding: 0 0.4rem 0.8rem 0; font-size: 1.1875rem; line-height: 1.32; } .words .leaf .birch { min-height: 0; display: flex; flex-direction: column; flex: 1; } .words .leaf footer { padding: 0.5rem 0 0; border-top: 1px solid var(--oak-line); }
+.words .leaf .body h3 { font: 600 1.25rem/1.2 var(--said); color: var(--saffron); margin: 0.8rem 0 0.2rem; } .words .leaf .verb, .words .leaf .row { font-size: 1.1875rem; }
