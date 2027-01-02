@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
 import { make } from '@holds/voice';
-import type { Fact, FactKind, Said, VoiceLine } from '@holds/contracts';
+import type { CampFact, CampNews, Fact, FactKind, Said, VoiceLine } from '@holds/contracts';
 import { relations, wider } from '../src/lines.ts';
 import { DAY, NOW, act, ctx, fact, heard, kit, line, people, reason, world } from './cast.ts';
 
@@ -248,6 +248,10 @@ describe('where a line is looked for when nobody has written one for this', () =
 
 describe('what every kind of fact has', () => {
   /** Whoever adds a kind adds a word here, and the test says what is still to be written. */
+  const CAMP: CampNews[] = [
+    'narrow', 'master-dead', 'master-new', 'learner', 'dry', 'grass-full', 'winter', 'traders', 'no-traders', 'hungry', 'kept-back', 'leaving', 'moved', 'left', 'came', 'joined', 'grown', 'speaker',
+    'lent', 'asked-back', 'grass-given', 'grass-found', 'grass-refused', 'quarrel', 'settled', 'custom', 'called', 'hands',
+  ];
   const NEVER: readonly string[] = ['person.changed', 'field.breath', 'sign'];
   const KINDS: Record<Exclude<FactKind, `${'body' | 'sky' | 'after' | 'stone'}.${string}`>, true> = {
     'set-out': true, came: true, cannot: true, 'order.done': true, 'order.bent': true, said: true, asked: true, answered: true, shown: true, judged: true, named: true, omen: true,
@@ -259,7 +263,8 @@ describe('what every kind of fact has', () => {
     'enemy-in-sight': true, 'raid.done': true, 'siege.set': true, yielded: true, 'gate.opened': true, 'place.burned': true, 'person.taken': true, 'field.refused': true,
     'field.none': true, 'field.breath': true, 'field.won': true, 'field.lost': true, 'nerve.lost': true, wake: true, unattended: true, held: true, 'told-late': true, told: true,
     met: true, waited: true, 'border.crossed': true, 'border.sworn': true, 'border.ended': true, 'people.accepted': true, 'place.claimed': true, 'place.held': true,
-    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true,
+    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true, 'spoils.rule': true, 'spoils.shared': true, 'men.divided': true, 'stock.brought': true, 'know-how.changed': true,
+    ...(Object.fromEntries(CAMP.map((x) => [`camp.${x}`, true])) as Record<CampFact, true>),
   };
   const bare = (key: string) => content.lines.some((l) => l.key === key && l.slots.length === 0 && Object.keys(l.when).length === 0);
   it('has a name that needs nothing, and words when somebody tells it who knows nothing more', () => {
