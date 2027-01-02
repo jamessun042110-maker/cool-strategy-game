@@ -26,7 +26,10 @@ export function overheard(told: (x: Learnt, f: Fact | undefined, s: Readonly<Sta
       return o;
     };
     const all = (list: Partial<Record<string, Does>>): Partial<Record<string, Does>> => Object.fromEntries(Object.entries(list).map(([k, f]) => [k, (a, c) => watch(f!(a, c), c.s)] as [string, Does]));
-    return { api, system: { ...system, due: (d, c) => watch(system.due(d, c), c.s), hear: (f, c) => watch(system.hear(f, c), c.s), act: all(system.act!) as NonNullable<typeof system.act>, aim: all(system.aim!) } };
+    return { api, system: {
+      ...system, due: (d, c) => watch(system.due(d, c), c.s), hear: (f, c) => watch(system.hear(f, c), c.s), news: (who, h, c) => watch(system.news!(who, h, c), c.s), letter: (a, c) => watch(system.letter!(a, c), c.s),
+      act: all(system.act!) as NonNullable<typeof system.act>, aim: all(system.aim!),
+    } };
   };
 }
 /** Everybody but Court is a stand-in, and `decide` says what the test wants it to. */
