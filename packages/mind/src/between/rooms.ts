@@ -1,5 +1,5 @@
 /** What the mixture at a full table does to everybody who sits there: what they say yes to, what gets finished, what is heard. docs/plan/people.md, section 10. */
-import type { Act, Decision, Fact, Int, PersonId } from '@holds/contracts';
+import type { Act, Decision, Fact, FactId, Int, PersonId } from '@holds/contracts';
 import { reason } from '../person/reasons.ts';
 import { DAY, leaderOf, QUARTER, type S } from '../who.ts';
 import { room } from './contact.ts';
@@ -32,21 +32,23 @@ function laidOut(who: PersonId, asked: Act, s: S): Fact | null {
   }
   return null;
 }
-const WILL = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual']), WONT = new Set<Decision['does']>(['refuses', 'asks-for', 'stalls']);
+/** The fact of this very asking. */
+const asking = (asked: Act, s: S): FactId | null => (s.about[asked.by] ?? []).slice(-20).findLast((id) => { const f = s.facts[id]; return f?.at === s.slices.time.now && f.by === asked.by && f.act?.verb === asked.verb && f.act.about === asked.about && f.act.say?.aim === asked.say?.aim; }) ?? null;
+const ASKS = new Set<Act['verb']>(['order', 'ask', 'call']), WILL = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual']), WONT = new Set<Decision['does']>(['refuses', 'asks-for', 'stalls']);
 /** What becomes of an answer that is given at a full table. Taken aside, everybody answers for themselves. */
 export function atTable(who: PersonId, asked: Act, d: Decision, s: S): Decision {
   const you = leaderOf(s);
-  if (asked.by !== you || (asked.verb !== 'order' && asked.verb !== 'ask')) return d;
+  if (asked.by !== you || !ASKS.has(asked.verb)) return d;
   const is = council(who, asked, [], s);
   if (is.length === 0) return d;
   // What has been shown once is not changed again.
   const before = is.includes('shut') && asked.verb === 'order' && (d.does === 'own-way' || d.does === 'usual') ? laidOut(who, asked, s) : null;
   if (before) return { ...d, does: 'stalls', because: [reason(who, 'habit', -1, before.id, s)] };
   // What everybody is to do nobody does.
-  if (is.includes('loose') && asked.verb === 'order' && asked.to.length > 1 && WILL.has(d.does)) return { ...d, does: 'says-yes-does-little', because: [reason(who, 'habit', -1, null, s)] };
+  if (is.includes('loose') && asked.to.length > 1 && WILL.has(d.does)) return { ...d, does: 'says-yes-does-little', because: [reason(who, 'habit', -1, null, s)] };
   // Nobody says no before the others. Whoever asks them alone hears it.
-  const fact = asked.cause?.[0];
-  if (is.includes('agreed') && fact && WONT.has(d.does) && !d.hides && !d.because.some((r) => r.kind === 'line' || r.kind === 'injury')) {
+  const fact = is.includes('agreed') ? asking(asked, s) : null;
+  if (fact && WONT.has(d.does) && !d.hides && !d.because.some((r) => r.kind === 'line' || r.kind === 'injury')) {
     return { ...d, does: 'says-yes-does-little', asksFor: null, hides: { fact, about: you, rung: 2, because: 'kindness' } };
   }
   return d;
