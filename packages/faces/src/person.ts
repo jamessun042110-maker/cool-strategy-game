@@ -153,7 +153,8 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   d.fold += 3.2 * mid + 1.6 * old - 1.5 * child;
   d.mouth.upper *= 1 - 0.38 * old;
   d.mouth.lower *= 1 - 0.25 * old;
-  d.mouth.corner -= 1.7 * old;
+  // A mouth that only turned down with the years made every old face a sour one.
+  d.mouth.corner -= 0.5 * old;
   d.cheek.hollow += 3.5 * old * (heavy > 0.3 ? 0.3 : 1);
   for (const l of d.levels) if (l[0] > 62 && l[0] < 95) l[1] *= 1 + 0.07 * old;
   d.nose.out *= 1 + 0.07 * old;

@@ -109,9 +109,11 @@ describe('faces', () => {
     const patches = (age: number): number => Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:salt', age })).cut?.patches?.length ?? 0).reduce((a, b) => a + b, 0);
     expect(patches(65)).toBeGreaterThan(3 * patches(24));
   });
+  /** What somebody looks like from across a hall: the hands where they are seen, and the line of the shoulders where they are not. */
+  const outline = (b: Bearing, seed: number): string => { const { lead, other, sits } = posture(b, { venue: 'hall', look: null }, seed).hands; return JSON.stringify([lead, other, sits ?? null]); };
   it('has several ways to hold the hands for every habit', () => {
     for (const habit of ['square', 'sideways', 'upright', 'set-back', 'good-seat', 'feet-up', 'sleeves-up', 'cup-in-hands'] as const) {
-      const ways = new Set(Array.from({ length: 14 }, (_, i) => JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture({ ...rest, habit }, { venue: 'hall', look: null }, i).hands.other)));
+      const ways = new Set(Array.from({ length: 14 }, (_, i) => outline({ ...rest, habit }, i)));
       expect(ways.size, habit).toBeGreaterThanOrEqual(3);
     }
   });
@@ -124,7 +126,7 @@ describe('faces', () => {
   });
 
   it('seats people with different heads so that never more than two hold their hands alike', () => {
-    const ways = Array.from({ length: 14 }, (_, i) => JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.lead) + JSON.stringify(posture(rest, { venue: 'hall', look: null }, i).hands.other));
+    const ways = Array.from({ length: 14 }, (_, i) => outline(rest, i));
     for (const w of ways) expect(ways.filter((x) => x === w).length).toBeLessThanOrEqual(2);
     expect(new Set(ways).size).toBeGreaterThanOrEqual(8);
   });

@@ -148,9 +148,9 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
         line = [top, elbow, h.wrist];
-        if (!r.tucked) for (const f of h.forms) add(f, handy, big, EDGE * grown);
+        if (!r.tucked) { for (const f of h.forms) add(f, handy, big, EDGE * grown); for (const points of h.nails) seams.push({ points, w: 2.1, thread: shade(fade(palette.rose, skin[5]!, 82), 20), turn: big }); }
       }
-      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.deel ? (who.cuffs ?? who.furred) && { turned: (who.furred ?? who.cuffs)! } : who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
+      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, ...(r?.tucked && { shut: true }), skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.deel ? (who.cuffs ?? who.furred) && { turned: (who.furred ?? who.cuffs)! } : who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
       // An arm that hangs goes on under the table.
       for (const p of w.parts) add(p.form, p.cloth, big, r ? EDGE * grown : undefined);
       for (const q of w.seams) seams.push({ ...q, turn: big });
@@ -379,7 +379,9 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   // A scar is a seam with a shadow under it, pale on dark skin and dark on pale.
   const healed = pale ? shade(fade(rose, skin[2]!, 60), -25) : fade(rose, skin[6]!, 78);
   for (const l of who.scars ?? []) { line(l.map(([x, y]) => on(x + 1, y + 1.2, 1.8)), W, skin[1]!); line(l.map(([x, y]) => on(x, y, 2.4)), W * 1.15, healed); }
-  for (const l of d.lines) line(l.at.map(([x, y]) => on(x, y)), W * l.w, brown);
+  // A line of the forehead goes under the lock, and not over it.
+  const lock = who.style?.tuft && !who.cover;
+  for (const l of d.lines) for (const side of lock && l.at.every(([, y]) => y < d.brow.y - 6) ? [-1, 1] : [0]) line(l.at.filter(([x]) => side === 0 || side * x > 19).map(([x, y]) => on(x, y)), W * l.w, brown);
   return work;
 }
 

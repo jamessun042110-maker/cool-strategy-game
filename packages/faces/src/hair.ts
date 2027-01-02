@@ -100,11 +100,11 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
       return { p: [p[0] - k * Math.cos(a), p[1], p[2] + k * 0.8 * Math.sin(a)], along: [0.9 * (Math.floor(t * n) % 2 ? 1 : -1), 1], u: 0, v: t };
     }));
   };
-  // Seen from the front a loop is a drop of plaited hair below each ear.
+  // A plait that is taken up again: two strands side by side, from behind the ear down along the neck. With a hole in the middle it was an earring.
   const tie = (at: P3, r: number): void => { if (st.tied) forms.push(form(14, 6, true, STUFF.cloth, 7, (i, j) => { const a = (i / 14) * 2 * Math.PI; return { p: [at[0] - r * Math.cos(a), at[1] + 8 * (j / 5 - 0.5), at[2] + r * 0.85 * Math.sin(a)], along: [1, 0], u: 0, v: 0 }; })); };
   if (st.sides === 'loops') for (const s of [-1, 1]) {
-    rope((t) => { const w = Math.PI * t; return [s * (widest[1] + 7 - 11.5 * Math.cos(w) * Math.sin(w * 0.94 + 0.1) ** 0.25), 10 + 70 * Math.sin(w) ** 0.75, -14 + 32 * Math.sin(w) + 6 * t]; }, 6, 19, s < 0 ? 5 : 6);
-    tie([s * (widest[1] + 7), 22, 2], 13);
+    rope((t) => { const q = 2 * t - 1, y = 8 + 76 * (1 - Math.abs(q) ** 1.25); return [s * (widest[1] - 3 - 0.16 * (y - 8) + 6.4 * Math.max(-1, Math.min(1, q * 4.5))), y, -24 + 0.22 * (y - 8) + 3 * q]; }, 7.2, 22, s < 0 ? 5 : 6);
+    tie([s * (widest[1] - 6), 32, -18], 14);
   }
   if (st.sides === 'locks') for (const s of [-1, 1]) forms.push(combed(form(12, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 11) * 2 - 1, t = j / 21, y = mix(-40, 62, t), l = h.level(y), a = s * (1.28 + 0.16 * f * (1 - 0.6 * t)); return { p: [(l[1] + 4.5 - 2.5 * f * f) * Math.sin(a), y, Math.max(h.z(l[1] * Math.sin(a) * 0.99, y), 10) + 4], along: [0, 1], u: a, v: y }; }, (_, y) => y < 58), () => [0, 1, 0]));
   if (st.tuft) forms.push(combed(form(22, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 21) * 2 - 1, t = j / 21, y = mix(-78, h.d.brow.y + 1, t), x = f * mix(15, 25, t ** 0.8); return { p: [x, y, h.z(x, y) + 0.5 + 5 * step(0, 0.5, t) * Math.sqrt(1 - f * f)], along: [0, 1], u: x, v: y }; }, (x, y) => y > -75 + 0.02 * x * x + 2.5 * Math.sin(x * 1.9 + phase2) && y < h.d.brow.y - 17 + 5 * Math.sin(x * 0.8 + phase) + 5 * Math.sin(x * 2.1 + phase2) - 0.02 * x * x), (p) => [p[0] * 0.012, 1, 0.1]));

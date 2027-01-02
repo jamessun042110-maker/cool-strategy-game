@@ -14,7 +14,8 @@ export function thing(t: Thing, side: number, table: number, layer: number): { p
   const of = (f: Form, dye: string, more: Partial<Cloth> = {}): Part => ({ form: f, cloth: woven([dye], { w: 1.05, gap: 1, ...more }) });
   const none: Seam[] = [];
   switch (t.what) {
-    case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), palette.clay)], seams: none };
+    // Turned wood, darker than any hand, so that the two are not one lump.
+    case 'cup': return { parts: [of(lathe([[1, 0], [16, 0], [18.5, 8], [21.5, 26], [23, 46], [20.5, 46], [18.5, 26], [15, 8], [1, 6]].map(([r, y]) => [r! * k, y! * k] as [number, number]), at, lean, S, layer), shade(palette.clay, -72))], seams: none };
     case 'lamp': {
       // A saucer of clay with a lip for the wick. The flame is the palest thread there is.
       const lip: P3 = [at[0] - side * 26 * k, at[1] - 10 * k, at[2] + 6], tongue = ([[0, 0, 3.6], [1, -12, 5.8], [-1, -24, 2.6], [1.5, -35, 0.8]] as const).map(([x, y, r]) => ({ p: [lip[0] + x * k, lip[1] + y * k, lip[2]] as P3, r: r * k })), flame = tube(tongue, { cols: 14, rows: 20, stuff: S, layer: layer + 1, ends: [true, true] });
