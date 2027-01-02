@@ -30,15 +30,15 @@ export interface CampSpot { id: string; x: number; y: number; w: number; h: numb
 
 const PLAN = { w: 850, h: 640 };
 /** Middle, half width and half height of each place on the plan, and the foot of its name. */
-const LIES: Record<CampKind, { at: Point; rx: number; ry: number; label: Point; wide: number }> = {
+const LIES: Record<CampKind, { at: Point; rx: number; ry: number; label: Point; wide: number; /** Left, top, right and bottom of what a finger finds, where that is more than the worn ground. */ spot?: [number, number, number, number] }> = {
   khan: { at: [430, 322], rx: 128, ry: 66, label: [430, 264], wide: 130 },
   felt: { at: [184, 226], rx: 112, ry: 58, label: [184, 138], wide: 240 },
   families: { at: [170, 404], rx: 118, ry: 62, label: [170, 318], wide: 240 },
-  smiths: { at: [690, 226], rx: 126, ry: 56, label: [672, 132], wide: 270 },
-  bows: { at: [704, 394], rx: 92, ry: 38, label: [690, 322], wide: 250 },
+  smiths: { at: [690, 226], rx: 126, ry: 56, label: [666, 132], wide: 306 },
+  bows: { at: [704, 394], rx: 92, ry: 38, label: [684, 322], wide: 290 },
   stores: { at: [564, 404], rx: 50, ry: 34, label: [590, 364], wide: 100 },
   newcomers: { at: [738, 522], rx: 92, ry: 46, label: [734, 452], wide: 180 },
-  horses: { at: [170, 568], rx: 156, ry: 50, label: [150, 482], wide: 230 },
+  horses: { at: [170, 568], rx: 156, ry: 50, label: [150, 482], wide: 230, spot: [12, 486, 440, 630] },
   traders: { at: [520, 504], rx: 78, ry: 40, label: [504, 456], wide: 200 },
 };
 export interface Thing { id: string; y: number; make: () => Stitch[]; shadow?: [Point, number] }
@@ -81,7 +81,7 @@ export function planned(view: CampView): { things: Thing[]; spots: CampSpot[]; l
   /** Something `size` px wide that stands on its foot. */
   const put = (id: string, [x, y]: Point, size: number, more: { roles?: Roles; flip?: boolean; flat?: boolean; yarn?: number } = {}): void => {
     if (snow && INSIDE.has(id)) return;
-    if (snow && id === 'tent') things.push({ id: 'smoke', y: y + 1, make: () => smoke([x + 1, y - size * 0.6], 30, dye) });
+    if (snow && /^tent(-worn|-trader)?$/.test(id)) things.push({ id: 'smoke', y: y + 1, make: () => smoke([x + 1, y - size * 0.6], 30, dye) });
     const i = things.length, m = motif(`steppe.${id === 'tent' && snow ? 'snow-tent' : id}`), turn = { size, ...(more.flip && { mirrored: true }) }, [fx, fy] = place({ x: 0, y: 0, ...turn })(m.anchors['foot'] ?? [500, 900]);
     highest = Math.min(highest, y - size * 0.72);
     things.push({ id, y: more.flat ? y - 30 : y, ...(more.flat ? {} : { shadow: [[x, y], size * 0.36] as [Point, number] }), make: () => sew(m, { x: x - fx, y: y - fy, ...turn, yarn: more.yarn ?? Math.max(0.34, Math.min(1, size / 130)) }, { owner: P.saffron, mark: P.bone, ...COATS[i % COATS.length]!, ...more.roles }, `${id} ${x} ${y}`) });
@@ -96,12 +96,14 @@ export function planned(view: CampView): { things: Thing[]; spots: CampSpot[]; l
       put(kind, [cx + rx * wide * Math.cos(a) + about(h, 4), cy + ry * (second ? 1.55 : 1) * Math.sin(a) + about(h, 3)], size * (0.92 + h() * 0.18), { flip: h() < 0.5 });
     }
   };
+  /** Whatever number comes, it is one of the four. */
+  const step = (v: number | undefined): 0 | 1 | 2 | 3 => Math.min(3, Math.max(0, Math.round(v === undefined || Number.isNaN(v) ? 2 : v))) as 0 | 1 | 2 | 3;
   const spots = view.places.map((p): CampSpot => {
-    const { at: [x, y], rx, ry, label, wide } = LIES[p.kind], n = p.tents <= 0 ? 0 : Math.min(18, Math.max(1, Math.round(p.tents / 9))), busy = p.busy ?? 2, stock = p.stock ?? 2;
+    const { at: [x, y], rx, ry, label, wide, spot: [x0, y0, x1, y1] = [x - rx, y - ry, x + rx, y + ry] } = LIES[p.kind], n = p.tents <= 0 ? 0 : Math.min(18, Math.max(1, Math.round(p.tents / 9))), busy = step(p.busy), stock = step(p.stock);
     highest = Infinity;
-    PEOPLE[p.kind]({ put, who, ring, n, busy, stock, month, odd: strange, smoke: (at, high) => things.push({ id: 'smoke', y: at[1] + 1, make: () => smoke(at, high, dye) }) });
+    if (p.kind === 'khan' || n + busy + stock > 0) PEOPLE[p.kind]({ put, who, ring, n, busy, stock, month, odd: strange, smoke: (at, high) => things.push({ id: 'smoke', y: at[1] + 1, make: () => smoke(at, high, dye) }) });
     // A name stands above the highest tent, also when the place has grown.
-    return { id: p.id, x: left + (x - rx) * k, y: top + (y - ry) * k, w: rx * 2 * k, h: ry * 2 * k, label: [left + label[0] * k, top + (p.kind === 'khan' || p.kind === 'horses' ? label[1] : Math.min(label[1], highest - 8)) * k], wide: wide * k };
+    return { id: p.id, x: left + x0 * k, y: top + y0 * k, w: (x1 - x0) * k, h: (y1 - y0) * k, label: [left + label[0] * k, top + (p.kind === 'khan' || p.kind === 'horses' ? label[1] : Math.min(label[1], highest - 8)) * k], wide: wide * k };
   });
   for (const [i, [id, x, y, size]] of DOOR.slice(0, Math.max(0, view.waiting ?? 0)).entries()) {
     put(id, [x, y], size, { flip: x > 430, roles: COATS[(i * 3 + 1) % COATS.length]! });
@@ -134,7 +136,8 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
     const one = n < 12 ? n : 8, two = n - one;
     ring('khan west', [430, 312], 126, 50, Math.ceil(one / 2), 42, 9, 0.49, 0.655);
     ring('khan east', [430, 312], 126, 50, Math.floor(one / 2), 42, 9, 0.845, 1.01);
-    if (two > 0) ring('khan outside', [430, 306], 176, 92, two, 42, 99, 0.56, 0.94);
+    // A great camp grows behind you and not into the places of the others.
+    if (two > 0) { ring('khan outside', [430, 306], 150, 88, Math.ceil(two / 2), 42, 99, 0.65, 0.85); ring('khan far', [430, 300], 170, 120, Math.floor(two / 2), 42, 99, 0.66, 0.84); }
     put('tent-khan', [430, 352], 126, { yarn: 0.95 });
     smoke([444, 282], 40);
     put('standard-lance', [508, 374], 74);
@@ -175,7 +178,7 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
     for (const [x, y] of ([[588, 214], [642, 196], [704, 198], [764, 204], [814, 222], [566, 248]] as Point[]).slice(0, n)) put('tent', [x, y], 48, { flip: x > 680 });
     // A smith's fire lies low in its pit, and its smoke is thin.
     const fires: Point[] = [[638, 238], [732, 242], [612, 276], [764, 278]];
-    fires.slice(0, Math.min(odd.has('cold-fire') ? 3 : 4, busy + 1)).forEach(([x, y], i) => { put('forge', [x, y], 42); if (!snowy(month)) smoke([x - 2, y - 12], 38 - i * 4); });
+    fires.slice(0, busy && Math.min(odd.has('cold-fire') ? 3 : 4, busy + 1)).forEach(([x, y], i) => { put('forge', [x, y], 42); if (!snowy(month)) smoke([x - 2, y - 12], 38 - i * 4); });
     if (busy > 0) who('smith', [685, 244], 48, true);
     if (busy > 1) { who('smith', [780, 248], 46, true); who('bellows', [704, 278], 40); }
     if (busy > 2) who('smith', [658, 282], 45, true);
@@ -192,12 +195,12 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
     if (busy > 2) who('carpenter', [812, 428], 40, true);
   },
   stores({ put, who, stock, busy }) {
-    for (let i = 0; i < stock + 1; i++) put('cart-chest', ([[552, 406], [596, 402], [566, 426], [608, 422]] as Point[])[i]!, 42, { flip: i % 2 === 1 });
+    for (let i = 0; i < (stock && stock + 1); i++) put('cart-chest', ([[552, 406], [596, 402], [566, 426], [608, 422]] as Point[])[i]!, 42, { flip: i % 2 === 1 });
     if (stock > 0) put('grain', [528, 428], 28);
     if (busy > 0) who('scribe', [594, 444], 36);
   },
-  newcomers({ put, who, n, busy, stock }) {
-    for (const [x, y] of ([[664, 512], [706, 500], [750, 506], [794, 516], [730, 528], [814, 534], [776, 496]] as Point[]).slice(0, n)) put('tent-worn', [x, y], 40, { flip: x > 700 });
+  newcomers({ put, who, n, busy, stock, month }) {
+    for (const [x, y] of ([[664, 512], [706, 500], [750, 506], [794, 516], [730, 528], [814, 534], [776, 496]] as Point[]).slice(0, n)) put('tent-worn', [x, y], 40, { flip: x > 700, ...(snowy(month) && { roles: dyed({ birch: P.cream, grey: P.birch, clay: fade(P.birch, P.oak, 30) }) }) });
     put('tent-cart', [648, 534], 42, { flip: true });
     if (stock > 0) put('cart', [812, 554], 36);
     if (stock > 1) put('tent-folded', [782, 540], 30);
@@ -217,11 +220,11 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
       }
       stand.forEach(each);
     };
-    graze(5 + stock * 4, [202, 560], 92, 44, 37, (at, i) => {
-      const id = (['horse', 'horse-grazing', 'mare', 'horse-grazing'] as const)[cold ? (i % 2) * 1 : i % 4]!, [body, mane] = HORSES[Math.floor(h() * HORSES.length)]!;
-      put(id, at, 36 + h() * 6, { flip: h() < 0.5, roles: dyed(id === 'horse-grazing' ? { birch: body, grey: mane } : { clay: body, oak: mane }) });
+    graze(stock && 5 + stock * 4, [202, 560], 92, 44, 37, (at, i) => {
+      const id = (cold ? (['horse', 'horse-winter'] as const)[i % 2] : (['horse', 'horse-grazing', 'mare', 'horse-grazing'] as const)[i % 4])!, [body, mane] = HORSES[Math.floor(h() * HORSES.length)]!;
+      put(id, at, 36 + h() * 6, { flip: h() < 0.5, roles: dyed(id === 'horse-grazing' || id === 'horse-winter' ? { birch: body, grey: mane } : { clay: body, oak: mane }) });
     });
-    graze(7 + stock * 5, [376, 528], 36 + stock * 8, 20 + stock * 7, 21, (at, i) => put(i % 6 === 3 ? 'goat' : i % 7 === 5 && !cold ? 'ewe-lamb' : 'sheep', at, 19 + h() * 4, { flip: h() < 0.4, yarn: 0.36 }));
+    graze(stock && 7 + stock * 5, [376, 528], 36 + stock * 8, 20 + stock * 7, 21, (at, i) => put(i % 6 === 3 ? 'goat' : i % 7 === 5 && !cold ? 'ewe-lamb' : 'sheep', at, 19 + h() * 4, { flip: h() < 0.4, yarn: 0.36 }));
     if (busy > 0) who('herder', [262, 622], 46);
     if (busy > 1) who('rider', [326, 496], 46, true);
     if (busy > 2) who('child-with-lamb', [420, 560], 28);

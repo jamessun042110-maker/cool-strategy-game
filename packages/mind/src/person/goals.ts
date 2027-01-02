@@ -78,6 +78,8 @@ export function done(say: Sentence, by: PersonId, to: PersonId | null, s: S): Go
     case 'leave': out.push(goal('is-away', to ?? by, about)); break;
     case 'come-back': if (to) out.push(goal('returns', to, say.at), goal('gets', to, 't:rest')); break;
     case 'marry': out.push(goal('marries', about)); break;
+    case 'free': out.push(goal('gets', about, 't:freedom'), goal('returns', about)); break;
+    case 'divide': if (owner) out.push(goal('loses', owner, about)); break;
     case 'decide-yourself': if (to) out.push(goal('gets', to, 't:freedom')); break;
     default:
   }
@@ -155,6 +157,12 @@ export function outcome(f: Fact, s: S): Goal[] {
       for (const who of [head(f.data.to), f.data.to].filter(some)) out.push(goal('gets', who, at));
       break;
     }
+    case 'ruler.under': {
+      const from = head(f.data.from), to = head(f.data.to);
+      if (from) out.push(goal('loses', from, f.data.of));
+      if (to) out.push(goal('gets', to, f.data.of), goal('holds', f.data.of, to));
+      break;
+    }
     case 'place.burned': if (at) { out.push(goal('loses', at, 's:grain')); const o = ownerOf(at, s); if (o) out.push(goal('loses', o, at)); } break;
     case 'raid.done': case 'store.short': if (at) out.push(goal('loses', at, 's:grain')); break;
     case 'starved': for (const who of f.who) out.push(goal('dies', who)); break;
@@ -167,7 +175,7 @@ export function outcome(f: Fact, s: S): Goal[] {
   }
   return out;
 }
-const DONE = new Set<Fact['kind']>(['shared', 'post.given', 'person.married', 'vow.kept', 'came', 'place.joined', 'place.left', 'person.died']);
+const DONE = new Set<Fact['kind']>(['shared', 'post.given', 'person.married', 'vow.kept', 'came', 'place.joined', 'place.left', 'person.died', 'ruler.under']);
 /** Whether it is so by now: read from the world where the world shows it, and otherwise from a deed within a year. A promise is not yet a deed. */
 export function isSo(g: Goal, s: S): boolean {
   const { people, posts } = s.slices.court, { who, what } = g, [state, sign] = STATE[g.that], here = isPerson(who) ? whereIs(who, s) : null;
@@ -183,8 +191,10 @@ export function isSo(g: Goal, s: S): boolean {
   if (isPlace(what) && !what.includes('/')) {
     // Whoever heads a power has a place when it answers to them, whoever holds it.
     const p = s.slices.land.places[what], to = p?.answersTo;
-    return p?.holder === who || (!!to && s.slices.rivals.powers[to]?.head === who);
+    return p?.holder === who || to === who || (!!to && s.slices.rivals.powers[to]?.head === who);
   }
+  // A power somebody wants to have under them.
+  if (who.startsWith('w:') && isPerson(what)) { const { powers } = s.slices.rivals, over = powers[who as `w:${string}`]?.under; if (over && powers[over]?.head === what) return true; }
   const mine = s.about[who] ?? [];
   for (let i = mine.length - 1; i >= 0; i--) {
     const f = s.facts[mine[i]!];
