@@ -5,7 +5,7 @@
 import type { Act, Goal, VoiceLine } from '@holds/contracts';
 import { index } from './lines.ts';
 import type { Lines } from './lines.ts';
-import { eyes, parts } from './phrase.ts';
+import { eyes, means, parts } from './phrase.ts';
 import type { Seen } from './phrase.ts';
 import { sentence, words } from './words.ts';
 import type { Eyes, Words } from './words.ts';
@@ -46,7 +46,7 @@ export function speechWith(lines: Lines): (e: Eyes, act: Act, open?: readonly Pi
         case 'until': return act.until === null ? '' : part(e, 'until', act.until);
         case 'at': return say?.at ? w.at(say.at, e) : '';
         case 'by': return say && say.by !== null ? part(e, 'by', say.by) : '';
-        case 'means': { const m = say?.means; return m && (m.people.length > 0 || m.bands.length > 0 || Object.values(m.stock).some((n) => n)) ? part(e, 'means', m) : ''; }
+        case 'means': { const m = say?.means; return m && (m.people.length > 0 || m.bands.length > 0 || Object.values(m.stock).some((n) => n)) ? means(w, m, e, say.aim) : ''; }
         case 'doNot': case 'ifThen': case 'tellMe': case 'why': return say?.[p] ? part(e, p, say[p]) : '';
       }
     };

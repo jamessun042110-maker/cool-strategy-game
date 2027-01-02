@@ -1,10 +1,10 @@
 [
   {"key":"phrase.creed.gets.power-place.not","text":"we will stop obeying {who}","when":{},"slots":["who"]},
   {"key":"phrase.creed.holds.place-grain","text":"I want to make sure that nobody in this town goes hungry","when":{},"slots":[]},
-  {"key":"phrase.creed.holds.power-people","text":"I want to unite {what} under one warden","when":{},"slots":["what"]},
-  {"key":"phrase.creed.holds.me-place","text":"I want to stay warden, whatever it takes","when":{},"slots":[]},
+  {"key":"phrase.creed.holds.power-people","text":"I want to unite {what} under one ruler","when":{},"slots":["what"]},
+  {"key":"phrase.creed.holds.me-place","text":"I want to stay in power, whatever it takes","when":{},"slots":[]},
   {"key":"phrase.creed.is-asked.people-spot","text":"I will ask the people before I decide anything big","when":{},"slots":[]},
-  {"key":"phrase.creed.learns.place-fact","text":"I don't know yet what I want to do as warden","when":{},"slots":[]},
+  {"key":"phrase.creed.learns.place-fact","text":"I don't know yet what I want to do as your ruler","when":{},"slots":[]},
   {"key":"phrase.gift.comes.you-place","text":"you may come to {what}","when":{},"slots":["what"]},
   {"key":"phrase.gift.moves.you-here","text":"you may come over to us","when":{},"slots":[]},
   {"key":"phrase.gift.moves.you-here.n","text":"you may come over to us, {n} at a time","when":{},"slots":["n"]},
