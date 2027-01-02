@@ -12,5 +12,6 @@ export const sorted = <T extends { id: string }>(xs: Record<string, T>): T[] => 
 /** Tells something and gives back its reasons as a chain: itself, and behind it the longest of the chains it came from. */
 export function tell(m: Month, n: Omit<News, 'because'>, ...from: (Why | undefined)[]): Why {
   const whys = from.filter((w): w is Why => w !== undefined && w.length > 0), long = whys.reduce<Why>((a, b) => (b.length > a.length ? b : a), []);
-  return [m.tell({ ...n, because: [...new Set(whys.map((w) => w[0]!))].slice(0, 3) }), ...long].slice(0, 5);
+  const id = m.tell({ ...n, because: [...new Set(whys.map((w) => w[0]!))].slice(0, 3) });
+  return id ? [id, ...long].slice(0, 5) : long;
 }

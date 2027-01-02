@@ -31,7 +31,7 @@ function open(camp: Camp, s: City, m: Month, kind: string, sides: Side[], falls:
   if (s.disputes[id] || sides[0]!.who === sides[1]!.who || s.rulings.some((r) => r.kind === kind && m.at - r.at < YEAR - MONTH)) return;
   const g = gate(kind, sides, falls, s, m);
   s.disputes[id] = { id, at: camp.at, kind, sides, falls, until: m.at + days * 1440, gate: g, why: [] };
-  s.disputes[id].why = tell(m, { what: 'dispute', who: sides[0]!.who, about: id, n: g, word: kind }, why);
+  s.disputes[id].why = tell(m, { what: 'quarrel', who: sides[0]!.who, about: id, n: g, word: kind }, why);
 }
 
 export function disputes(camp: Camp, s: City, m: Month): void {
@@ -42,7 +42,7 @@ export function disputes(camp: Camp, s: City, m: Month): void {
   // October. Who has lent animals wants them back when the grass is short or the animals are thin. They are theirs, and the others live on them.
   if (m.month === 8) for (const q of all) {
     const by = q.lent && s.quarters[q.lent.by]; if (!q.lent || !by || q.tents < 5) continue;
-    if (camp.fat < 2 || camp.why.winter) { const why = tell(m, { what: 'asked.back', who: by.speaker, about: q.id, n: q.lent.sheep }, camp.why.fat ?? camp.why.winter); open(camp, s, m, 'loan', [quarter(by), quarter(q)], steward, why, 20); break; }
+    if (camp.fat < 2 || camp.why.winter) { const why = tell(m, { what: 'asked-back', who: by.speaker, about: q.id, n: q.lent.sheep }, camp.why.fat ?? camp.why.winter); open(camp, s, m, 'loan', [quarter(by), quarter(q)], steward, why, 20); break; }
   }
   // October: who takes the good winter grass? There is room on it for two circles, and the old families have always had it.
   if (m.month === 8) {

@@ -6,12 +6,12 @@
  */
 import { readFileSync } from 'node:fs';
 import type { FactId, Int, PersonId, PlaceId } from '@holds/contracts';
-import { comeHome, found, month, rideOut, ripe, settle, tentsOf, worth } from '../src/index.ts';
+import { cityContent, comeHome, found, month, rideOut, ripe, settle, tentsOf, worth } from '../src/index.ts';
 import type { City, CityContent, Dice, Dispute, Month, News, Quarter } from '../src/index.ts';
 
-const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../content/city/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
-const without = (x: Record<string, unknown>) => Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'about'));
-export const content = { herds: without(read('herds')), crafts: without(read('crafts')), quarters: without(read('quarters')) } as unknown as CityContent;
+const read = (name: string) => JSON.parse(readFileSync(new URL(`../../../content/city/${name}/camp.json`, import.meta.url), 'utf8')) as never;
+const knobs = JSON.parse(readFileSync(new URL('../../../tuning/city.json', import.meta.url), 'utf8')) as { id: string; value: Int }[];
+export const content = cityContent({ herds: read('herds'), crafts: read('crafts'), quarters: read('quarters') }, (id) => knobs.find((k) => k.id === id)!.value) as CityContent;
 
 /** The same roll for the same key, whatever else is rolled. */
 export function diceOf(seed: Int, at: () => Int): Dice {
@@ -32,6 +32,9 @@ export function reign(seed: Int, tents = 400): Reign {
       away: (q: Quarter) => ({ riders: Math.floor((r.army.riders * q.tents) / all), craftsmen: r.army.craftsmen && r.army.riders > 0, why: called }),
       riders: () => r.army.riders, realm: () => 5000,
       elsewhere: () => ({ who: 'p:neighbour' as PersonId, why: [], allows: diceOf(seed, () => r.at).chance(600, 'elsewhere') }),
+      weather: (camp) => { const d = diceOf(seed, () => r.at); return { rain: d.int(0, 99, 'rain', camp.at), cold: d.int(0, 99, 'winter', camp.at), why: [] }; },
+      pasture: () => ({ at: null, who: null, worth: 0, why: [] }), goes: () => undefined,
+      comes: (_, n) => ({ tents: n, herd: { sheep: n * 42, cattle: n * 3, horses: n * 4 }, why: [] }),
       caravan: () => ({ who: 'p:trader' as PersonId, why: [], comes: r.roads }),
       officer: (_, of) => `p:${of}` as PersonId,
       // An officer whom nobody watches gives way to whoever has been nearest for longest.
@@ -79,7 +82,7 @@ if (process.argv[1]?.endsWith('reigns.ts')) {
     for (let seed = 1; seed <= n; seed++) {
       const r = reign(seed); let least = 9999;
       for (let i = 0; i < years * 12; i++) { r.step(); least = Math.min(least, tentsOf(AT, r.s)); for (const q of Object.values(r.s.quarters)) (rungs[q.kind] ??= [0, 0, 0, 0, 0])[q.rung]!++; for (const t of Object.values(r.s.crafts)) { const k = `${t.kind}: ${content.crafts[t.kind]!.steps[t.narrow.step]!.id} ${t.narrow.what}`; (narrow[t.kind] ??= {})[k] = (narrow[t.kind]![k] ?? 0) + 1; } }
-      for (const f of Object.values(r.facts)) told[f.what === 'settled' || f.what === 'dispute' ? `${f.what} ${f.word}` : f.what] = (told[f.what === 'settled' || f.what === 'dispute' ? `${f.what} ${f.word}` : f.what] ?? 0) + 1;
+      for (const f of Object.values(r.facts)) told[f.what === 'settled' || f.what === 'quarrel' ? `${f.what} ${f.word}` : f.what] = (told[f.what === 'settled' || f.what === 'quarrel' ? `${f.what} ${f.word}` : f.what] ?? 0) + 1;
       for (const id of Object.keys(r.facts) as FactId[]) links.push(chain(id, r.facts).length);
       ends.push(r.s); low.push(least);
     }

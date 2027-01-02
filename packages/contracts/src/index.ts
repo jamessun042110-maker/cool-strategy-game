@@ -49,9 +49,18 @@ export type Part = 'left' | 'middle' | 'right' | 'reserve';
 export type PartId = `x:${Part}`;
 /** What somebody can want for themselves and that has no id of its own: to be rested, under nobody's orders, well, and at your table. */
 export type SelfId = 't:rest' | 't:freedom' | 't:health' | 't:seat';
-export type Stock = 'grain' | 'silver' | 'hands';
+/** Herds are sheep (and goats), cattle and horses. Everything else a craft needs or makes. `gear` is bits, stirrups, knives and kettles. */
+export type Animal = 'sheep' | 'cattle' | 'horses';
+export type Good = 'wool' | 'hides' | 'sinew' | 'horn' | 'wood' | 'charcoal' | 'iron' | 'felt' | 'bows' | 'arrows' | 'lances' | 'armour' | 'carts' | 'gear';
+export type Stock = 'grain' | 'silver' | 'hands' | Animal | Good;
+/** The first three are always there. Of the others a place has no entry if it has none. */
+export type Stocks<T = Int> = Record<'grain' | 'silver' | 'hands', T> & Partial<Record<Stock, T>>;
+/** A community of a camp or a land: "q:widows@blue-lake". A craft: "c:bows@blue-lake". Two who want what only one can have: "i:loan@blue-lake". */
+export type QuarterId = `q:${string}`;
+export type CraftId = `c:${string}`;
+export type DisputeId = `i:${string}`;
 export type Ref =
-  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId
+  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId | QuarterId | CraftId | DisputeId
   | FactId | VowId | AffairId | PostId | PartId | SelfId | `s:${Stock}`;
 
 /** Key of a line, or of a family of lines, in content/. Rules never contain a sentence. */
@@ -369,7 +378,7 @@ export interface Emits {
   land:
     | 'place.left' | 'place.joined' | 'place.held' | 'place.split' | 'border.sworn' | 'border.ended' | 'tie.ending' | 'moved-house' | 'starved' | 'fire' | 'office' | 'sign'
     | 'shared' | 'tenth.paid' | 'store.short' | 'stock.drawn' | 'work.done' | 'work.stopped'
-    | 'order.done' | 'order.bent' | `sky.${string}`;
+    | 'order.done' | 'order.bent' | `sky.${string}` | CampFact;
   rivals: 'ruler.named' | 'ruler.under' | 'claim.made' | 'place.claimed' | 'people.accepted' | 'title.raised' | 'league.made' | 'league.ended' | 'office' | 'sign';
   war:
     | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
@@ -398,8 +407,17 @@ export type NerveWhy =
  */
 export interface Word { of: PersonId; skill: Skill; n: Int; met: Venue | null; as: Letter | Fn | null }
 
+/**
+ * What can happen in a camp or a land without anybody having ordered it. `about` is the quarter, the craft, the quarrel or the land it happened to, and the
+ * one who did it or speaks for it stands in `by`.
+ */
+export type CampNews =
+  | 'narrow' | 'master-dead' | 'master-new' | 'learner' | 'dry' | 'grass-full' | 'winter' | 'traders' | 'no-traders'
+  | 'hungry' | 'kept-back' | 'leaving' | 'moved' | 'left' | 'came' | 'joined' | 'grown' | 'speaker' | 'lent' | 'asked-back'
+  | 'grass-given' | 'grass-found' | 'grass-refused' | 'quarrel' | 'settled' | 'custom' | 'called' | 'hands';
+export type CampFact = `camp.${CampNews}`;
 /** What `Fact.data` holds, by kind. A kind without a row carries null. The team that makes a kind writes its row. */
-export interface FactData {
+export interface FactData extends Record<CampFact, { about: PlaceId | QuarterId | CraftId | DisputeId; n?: Int; word?: string }> {
   /** `to` is where the whole journey ends, `due` when. A journey makes one for every link of the way. The next stop stands in the body's `at`. */
   'set-out': { to: PlaceId; due: Minute };
   'came': { from: PlaceId };
@@ -545,6 +563,107 @@ export interface Vow {
 
 // ------------------------------------------------------------------ 5. Land, powers, war
 
+/** Why something is as it is: up to five facts, the nearest first. The last one is a person, the weather or the ruler. The kernel keeps what stands here. */
+export type Why = FactId[];
+export type Herd = Record<Animal, Int>;
+/** What holds a step of a craft back. `before`: the step before it has sent nothing. `enough`: nobody wants more. */
+export type Narrow = Good | 'hands' | 'masters' | 'before' | 'enough';
+/**
+ * The herds and the grass of a land, or of the ruler's own camp, which is a spot in its land ("l:blue-lake/camp"). Counted for everybody who lives there,
+ * never for one person.
+ */
+export interface Camp {
+  at: PlaceId;
+  /** What the workshops have made and what lies ready for them. */
+  store: Partial<Record<Good, Int>>;
+  /** How many animals, counted in sheep, its winter grass can carry. `fat`: how the animals went into the winter, 0 to 3. */
+  grass: Int;
+  fat: Int;
+  winter: 'mild' | 'usual' | 'hard' | 'killing';
+  /** In a bad winter: part of the herds found other grass. */
+  away: boolean;
+  /** Until spring: whose grass some of its herds stand on, and how many animals, counted in sheep. */
+  guests?: { at: PlaceId; worth: Int; why: Why }[];
+  /** Dead since December, counted in sheep. */
+  dead: Int;
+  /** Tents whose felt is 0 to 4 years old. */
+  felt: [Int, Int, Int, Int, Int];
+  /** The newest fact that explains why a good is short, why the animals are thin, why so many of them died. */
+  why: Partial<Record<Good | 'fat' | 'winter' | 'came', Why>>;
+}
+/** People who live together and have somebody who speaks for them: the smiths' row, the widows' tents, the chief's own house. */
+export interface Quarter {
+  id: QuarterId;
+  at: PlaceId;
+  kind: string;
+  tents: Int;
+  /** Tents of theirs without felt on them. */
+  bare: Int;
+  herd: Herd;
+  /** Killed since spring. */
+  killed: Herd;
+  /** Days of food for one tent, all tents together. */
+  food: Int;
+  /** How hungry they are: not at all, living on what others give, thin soup and hunting, killing the animals that should bear young, people die or ride off. */
+  rung: 0 | 1 | 2 | 3 | 4;
+  /** Animals among theirs that belong to another quarter. The milk and the wool are theirs while they have them. */
+  lent?: { by: QuarterId; sheep: Int; cattle: Int; horses: Int; since: Minute; why: Why };
+  /** Some of them have said that they will go before the winter. */
+  leaving?: Why;
+  /** Since when they are as hungry as they are, and why. */
+  since: Minute;
+  why: Why;
+  speaker: PersonId;
+  second: PersonId | null;
+  /** It has the good winter grass this year. */
+  good: boolean;
+  /** Tents, a circle, a quarter, a body with rights of its own. */
+  stage: 0 | 1 | 2 | 3;
+  raisedBy: FactId[];
+}
+/** One trade: steps in a row, and at any time one thing that holds the whole trade back. */
+export interface Craft {
+  id: CraftId;
+  at: PlaceId;
+  kind: string;
+  head: PersonId;
+  /** For each step: what lies in front of it, and the hands at it. */
+  stock: Int[];
+  hands: Int[];
+  /** Only where a step has to lie for a while: what is ready in one month, in two, and so on. */
+  lying: Int[];
+  masters: Int;
+  /** When each learner will be a master. */
+  learners: Minute[];
+  /** `gone`: there is none of it left at all, and not only too little. */
+  narrow: { step: Int; what: Narrow; since: Minute; gone?: true };
+  /** What held it back in each month of the last year, March first. Only what differs from that is news. */
+  usual: string[];
+  why: Why;
+  /** Of the finished goods, in the last twelve months, the newest last. */
+  made: Int[];
+}
+/** Two people want what only one can have. `gate` says why it is above everybody else there, 0 if it is not. */
+export interface Dispute {
+  id: DisputeId;
+  at: PlaceId;
+  kind: string;
+  sides: { who: PersonId; of: QuarterId | CraftId }[];
+  /** Who decides if nobody asks the ruler, and by when. */
+  falls: PersonId;
+  until: Minute;
+  gate: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  why: Why;
+}
+export interface City {
+  camps: Record<PlaceId, Camp>;
+  quarters: Record<QuarterId, Quarter>;
+  crafts: Record<CraftId, Craft>;
+  disputes: Record<DisputeId, Dispute>;
+  /** How like cases were settled: kind of matter, for which kind of side, by the ruler or in the ruler's name. */
+  rulings: { kind: string; forKind: string; by: PersonId; at: Minute }[];
+}
+
 export type TieKind = 'force' | 'need' | 'word' | 'office' | 'name';
 /** Worked out from facts whenever somebody has to decide. Never stored, never shown as a table. */
 export interface Tie {
@@ -596,7 +715,8 @@ export interface Place {
   /** Called tents wherever people live in tents. */
   households: Int;
   larder: Int;
-  stock: Record<Stock, Int>;
+  /** On the steppe the animals are those of whoever runs the land: what can be given away. What the people have stands in their quarters. */
+  stock: Stocks;
   wall: 0 | 1 | 2;
   gift: Gift | null;
   /** Null: dead or gone, and nobody follows yet. */
@@ -978,6 +1098,8 @@ export interface Slices {
     /** The ids of `place.left` and `place.joined` of the last ten years, for each place. The kernel would drop them after three. */
     kept: Partial<Record<PlaceId, FactId[]>>;
     sky: { until: Minute; harvest: Int; rain: Int; frost: boolean; flood: boolean }[];
+    /** Herds, quarters, crafts and quarrels of every land where people live. Missing: the country was dealt without herds. */
+    city?: City;
   };
   rivals: {
     powers: Record<PowerId, Power>;
@@ -1578,7 +1700,7 @@ export interface View {
   borders?: KnownBorder[];
   powers: KnownPower[];
   bands: KnownBand[];
-  stocks: Record<Stock, Claim<Int> | null>;
+  stocks: Stocks<Claim<Int> | null>;
   /** How many riders are at home, and when the others are expected. */
   riders: { free: Int; back: Minute[] };
   hem: Picture[];
@@ -1619,7 +1741,23 @@ export interface Content {
   ways?: Road[];
   realms?: Realm[];
   figures?: Figure[];
+  /** What a camp of herders lives on, and what it is made of. */
+  herds?: Beast[];
+  quarters?: QuarterKind[];
+  crafts?: CraftKind[];
 }
+
+/** What an animal gives and costs. All numbers are of 100 animals, and `worth` counts it in sheep. content/city/README.md says what each one means. */
+export interface Beast {
+  id: Animal;
+  worth: Int; mix: Int; meat: Int; milked: Int; milk: Int; milkMonths: Int[]; bear: Int; raise: Int; born: Int; spare: Int; loses: Int; wool: Int; hide: Int; sinew: Int; horn: Int;
+}
+export interface CraftStep {
+  id: string;
+  months?: Int[]; much?: Int; led?: Int; needs?: Partial<Record<Good, Int>>; of?: Int; fails?: Int; rest?: Int; all?: boolean; makes?: Good; gives?: Int; keep?: Int; carted?: boolean;
+}
+export interface CraftKind { id: string; home: string; ride: Int; good: Good; want?: { riders?: Int; tents?: Int; realm?: Int }; used?: Int; wears?: Int; steps: CraftStep[] }
+export interface QuarterKind { id: string; tents: Int; herd: Herd; lent?: { by: string; sheep: Int; cattle: Int }; fedBy: string[]; least: Int; share?: Int; due?: Int; first: Int }
 
 // The real country. Screens and Cloth read all of it from here. A State holds only what can change.
 
@@ -1658,6 +1796,11 @@ export interface Land {
   riders: Int;
   wall: Place['wall'];
   good: Gift[];
+  /** How many tents get through an ordinary winter there, and how many the grass feeds in summer. Missing: as many as live there. */
+  winter?: Int;
+  summer?: Int;
+  /** Which animals they have, most first. */
+  herds?: (Animal | 'camels')[];
   /** What it is to somebody on the Kherlen, in one sentence. */
   tells: LineKey;
 }

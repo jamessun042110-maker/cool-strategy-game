@@ -83,8 +83,8 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
         if ((f.kind === 'place.left' || f.kind === 'place.joined') && f.where) (c.mine.kept[f.where] ??= []).push(f.id);
         if (f.kind === 'stock.drawn') {
           const from = c.mine.places[base(f.data.from)], to = f.data.to && c.mine.places[base(f.data.to)], { stock, n } = f.data;
-          if (from) from.stock[stock] = Math.max(0, from.stock[stock] - n);
-          if (to) to.stock[stock] += n;
+          if (from) from.stock[stock] = Math.max(0, (from.stock[stock] ?? 0) - n);
+          if (to) to.stock[stock] = (to.stock[stock] ?? 0) + n;
         }
         if (f.kind === 'person.died') for (const p of Object.values(c.mine.places)) {
           if (p.voice !== null && f.who.includes(p.voice)) p.voice = f.who.includes(p.holder ?? 'p:') ? null : p.holder;

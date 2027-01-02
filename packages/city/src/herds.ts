@@ -1,6 +1,6 @@
 import type { Int } from '@holds/contracts';
 import { between, div, tell, up } from './numbers.ts';
-import type { Animal, Camp, City, CityContent, Herd, Month, Quarter, Rung, Winter } from './types.ts';
+import type { Animal, Camp, City, CityContent, Herd, Month, Quarter, Rung, Why, Winter } from './types.ts';
 
 /*
  * Herds, milk and meat. A tent eats thirty days of food a month. Milk comes from May to October, meat is killed in November and keeps in the frost.
@@ -24,6 +24,8 @@ const reached = (camp: Camp, tents: Int): Int => between(50 + div((camp.store.ca
 /** A herd counted in sheep, by what it eats. */
 export const worth = (h: Herd, c: CityContent): Int => ANIMALS.reduce((n, k) => n + h[k] * c.herds[k].worth, 0);
 export const quartersOf = (at: string, s: City): Quarter[] => Object.values(s.quarters).filter((q) => q.at === at).sort((a, b) => (a.id < b.id ? -1 : 1));
+/** What stands on somebody else's grass until spring, counted in sheep. */
+export const guestsOf = (camp: Camp): Int => (camp.guests ?? []).reduce((n, g) => n + g.worth, 0);
 export const totalOf = (all: Quarter[], c: CityContent): Int => all.reduce((n, q) => n + worth(q.herd, c), 0);
 
 /** What can still be killed this year without touching the animals that bear. */
@@ -60,9 +62,16 @@ function live(camp: Camp, q: Quarter, over: Int, m: Month): void {
 
 /** October. Rain or none, and too many mouths on one grass, decide how the animals go into the winter. */
 function autumn(camp: Camp, all: Quarter[], m: Month): void {
-  const c = m.content, rain = m.dice.int(0, 99, 'rain', camp.at), over = totalOf(all, c) > camp.grass;
+  const c = m.content, { rain, why } = m.weather(camp), much = totalOf(all, c) - camp.grass;
+  // More animals than winter grass: some families ask for a neighbour's, and go there in November with their herds.
+  if (much > 0) {
+    const g = m.pasture(camp, much); let to: Why = [];
+    if (g.who || g.worth > 0) to = tell(m, { what: g.worth > 0 ? 'grass-given' : 'grass-refused', who: g.who, about: camp.at, n: div(g.worth, 300), ...(g.at ? { word: g.at } : {}) }, g.why);
+    if (g.at && g.worth > 0) camp.guests = [{ at: g.at, worth: g.worth, why: to }];
+  }
+  const over = much > guestsOf(camp);
   camp.fat = between((rain < 22 ? 1 : rain < 75 ? 2 : 3) - (over ? 1 : 0), 0, 3); delete camp.why.fat;
-  if (camp.fat < 2) camp.why.fat = tell(m, { what: over ? 'grass.full' : 'rain.none', who: null, about: camp.at });
+  if (camp.fat < 2) { const f = tell(m, { what: over ? 'grass-full' : 'dry', who: null, about: camp.at }, over ? [] : why); if (f.length > 0) camp.why.fat = f; }
   for (const q of all) q.food -= div(Math.max(0, q.food), 6); // spoilt, or eaten by guests
   crowded(camp, all, m);
   for (const q of all) if (few(q, c) > 0) { q.leaving = tell(m, { what: 'leaving', who: q.speaker, about: q.id, n: few(q, c) }, q.why, camp.why.winter, camp.why.fat); }
@@ -86,18 +95,18 @@ function slaughter(camp: Camp, all: Quarter[], m: Month): void {
     for (const k of byMix(q.herd, c)) { if (need <= 0) break; const meat = kill(camp, q, k, Math.min(spare(q, k, c), up(need, c.herds[k].meat)), c); q.food += meat; need -= meat; }
   }
   // Nobody takes more animals into the winter than the grass can carry. Who has most lends to those who have few, sells, and gives feasts.
-  let much = totalOf(all, c) - camp.grass;
+  let much = totalOf(all, c) - camp.grass - guestsOf(camp);
   for (const q of [...all].sort((a, b) => worth(b.herd, c) * a.tents - worth(a.herd, c) * b.tents || (a.id < b.id ? -1 : 1))) {
     if (much <= 0 || worth(q.herd, c) < q.tents * 190) break;
     for (const k of byMix(q.herd, c)) { const n = between(div(much, c.herds[k].worth), 0, div(q.herd[k], 7)); q.herd[k] -= n; much -= n * c.herds[k].worth; }
   }
-  let roll = m.dice.int(0, 99, 'winter', camp.at);
+  const { cold, why } = m.weather(camp); let roll = cold;
   for (const [name, share] of WINTERS) { if (roll < share) { camp.winter = name; break; } roll -= share; }
   delete camp.why.winter; camp.away = false;
   if (camp.winter === 'mild' || camp.winter === 'usual') return;
   // The first thing a herder does in a bad winter: part of the family drives the animals to other grass. It is somebody's land.
   const other = m.elsewhere(camp); camp.away = other.allows;
-  camp.why.winter = tell(m, { what: other.allows ? 'grass.elsewhere' : 'grass.refused', who: other.who, about: camp.at, word: camp.winter }, other.why);
+  camp.why.winter = tell(m, { what: other.allows ? 'grass-found' : 'grass-refused', who: other.who, about: camp.at, word: camp.winter }, other.why, why);
 }
 
 /** December to April. Thin animals die first, and those on the poor grass. Whatever dies is eaten. */
@@ -134,8 +143,8 @@ function pots(camp: Camp, all: Quarter[], m: Month): void {
     for (const k of byMix(q.herd, c)) { const n = Math.min(div(q.herd[k], 4), up(-q.food, c.herds[k].meat)); if (q.food < 0 && n > 0) { rung = 3; q.food += kill(camp, q, k, n, c); } }
     if (q.food < -q.tents * 3) { rung = 4; go(camp, q, all, Math.max(1, Math.min(div(q.tents, 10), up(-q.food, 60))), m); }
     q.food = Math.max(0, q.food);
-    if (kept && rung >= 2 && before < 2) q.why = tell(m, { what: 'kept.back', who: kept.speaker, about: kept.id }, camp.why.winter, camp.why.fat);
-    if (rung >= 2 && rung > before) q.why = tell(m, { what: 'rung', who: q.speaker, about: q.id, n: rung }, ...(q.why.length > 0 ? [q.why] : [camp.why.winter, camp.why.fat]));
+    if (kept && rung >= 2 && before < 2) q.why = tell(m, { what: 'kept-back', who: kept.speaker, about: kept.id }, camp.why.winter, camp.why.fat);
+    if (rung >= 2 && rung > before) q.why = tell(m, { what: 'hungry', who: q.speaker, about: q.id, n: rung }, ...(q.why.length > 0 ? [q.why] : [camp.why.winter, camp.why.fat]));
     if (rung !== before) q.since = m.at;
     if (rung < 2) q.why = [];
     q.rung = rung;
@@ -147,8 +156,9 @@ function go(camp: Camp, q: Quarter, all: Quarter[], n: Int, m: Month): void {
   const c = m.content, to = all.filter((x) => x !== q && x.kind !== 'house' && worth(x.herd, c) > x.tents * 165).sort((a, b) => worth(b.herd, c) * a.tents - worth(a.herd, c) * b.tents || (a.id < b.id ? -1 : 1))[0];
   const tents = Math.min(n, q.tents), had = Math.max(1, q.tents), bare = Math.min(q.bare, div(q.bare * tents, had));
   q.tents -= tents; q.bare -= bare;
-  for (const k of ANIMALS) { const x = div(q.herd[k] * tents * 6, had * 10); q.herd[k] -= x; if (to) to.herd[k] += x; }
-  if (to) { to.tents += tents; to.bare += bare; }
+  const took: Herd = { sheep: 0, cattle: 0, horses: 0 };
+  for (const k of ANIMALS) { took[k] = div(q.herd[k] * tents * 6, had * 10); q.herd[k] -= took[k]; if (to) to.herd[k] += took[k]; }
+  if (to) { to.tents += tents; to.bare += bare; } else m.goes(camp, q, tents, bare, took);
   tell(m, { what: to ? 'moved' : 'left', who: q.speaker, about: q.id, n: tents, ...(to ? { word: to.kind } : {}) }, ...(q.leaving ? [q.leaving] : q.why.length > 0 ? [q.why] : [camp.why.winter]));
 }
 
@@ -157,7 +167,8 @@ function summer(camp: Camp, all: Quarter[], m: Month): void {
   const c = m.content, total = totalOf(all, c), tents = all.reduce((n, q) => n + q.tents, 0);
   for (const q of all) { const born = div(q.tents * 10 + m.dice.int(0, 999, 'born', q.id), 1000); q.tents += born; q.bare += born; }
   const each = div(total, Math.max(1, tents)), room = 90 - div(total * 100, camp.grass), come = each > ENOUGH + 15 && room > 0 ? div(tents * Math.min(20, each - ENOUGH - 15, room * 2), 300) : 0, q = all.find((x) => x.kind === 'newcomers');
-  if (q && come >= 3) { q.tents += come; q.bare += come; q.herd.sheep += come * 42; q.herd.cattle += come * 3; q.herd.horses += come * 4; camp.why.came = tell(m, { what: 'came', who: q.speaker, about: q.id, n: come }); }
+  const kin = q && come >= 3 ? m.comes(camp, come) : null;
+  if (q && kin && kin.tents > 0) { q.tents += kin.tents; q.bare += kin.tents; for (const k of ANIMALS) q.herd[k] += kin.herd[k]; camp.why.came = tell(m, { what: 'came', who: q.speaker, about: q.id, n: kin.tents }, kin.why); }
   // What the camp needs, it raises: a smith's widow takes in a boy, the guard takes younger sons. And the khan's herd gets its custom due.
   const old = all.find((x) => x.kind === 'circle'), house = all.find((x) => x.kind === 'house');
   for (const x of all) {
@@ -189,17 +200,19 @@ function market(camp: Camp, all: Quarter[], m: Month): void {
   const seller = [...all].sort((a, b) => b.herd.horses - a.herd.horses || (a.id < b.id ? -1 : 1))[0];
   if (seller) seller.herd.horses -= Math.min(seller.herd.horses, price);
   if (t.comes) for (const q of all) q.food += q.tents * 5;
-  const f = tell(m, { what: t.comes ? 'caravan.came' : 'caravan.stayed', who: t.who, about: camp.at, n: iron }, t.why);
+  const f = tell(m, { what: t.comes ? 'traders' : 'no-traders', who: t.who, about: camp.at, n: iron }, t.why);
   if (iron < tents * 3) camp.why.iron = f;
 }
 
 export function herds(camp: Camp, s: City, m: Month): void {
-  const all = quartersOf(camp.at, s), tents = all.reduce((n, q) => n + q.tents, 0), over = Math.max(0, div(totalOf(all, m.content) * 100, Math.max(1, div(camp.grass * reached(camp, tents), 100))) - 100);
+  if (m.month === 3) delete camp.guests;
+  const all = quartersOf(camp.at, s), tents = all.reduce((n, q) => n + q.tents, 0), over = Math.max(0, div((totalOf(all, m.content) - guestsOf(camp)) * 100, Math.max(1, div(camp.grass * reached(camp, tents), 100))) - 100);
+  const workshops = Object.values(s.crafts).some((t) => t.at === camp.at);
   for (const q of all) live(camp, q, over, m);
   if (m.month === 2) crowded(camp, all, m);
   if (m.month === 5) summer(camp, all, m);
-  if (m.month === 7) for (const q of all) swap(q, m.content);
-  if (m.month === 7) market(camp, all, m);
+  if (m.month === 7 && workshops) for (const q of all) swap(q, m.content);
+  if (m.month === 7 && workshops) market(camp, all, m);
   if (m.month === 8) autumn(camp, all, m);
   if (m.month === 9) slaughter(camp, all, m);
   if (DIE[m.month]) winter(camp, all, over, m);

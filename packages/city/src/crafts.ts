@@ -90,6 +90,15 @@ function narrow(t: Craft, now: { step: Int; what: Narrow }, camp: Camp, home: Qu
   t.why = tell(m, { what: 'narrow', who: t.head, about: t.id, word: `${m.content.crafts[t.kind]!.steps[now.step]!.id}:${now.what}${gone ? ':gone' : ''}` }, ...reason(t, now.what, camp, home, m));
 }
 
+/** A land without workshops: every family makes its own bows, arrows and carts, and mends its own tent. What has been lost is made good in a year or so. */
+export function byHand(camp: Camp, s: City, m: Month): void {
+  const tents = tentsOf(camp.at, s), here = Math.max(0, tents - m.riders(camp.at));
+  for (const g of sorted2(m.content.byHand)) { const want = div(m.content.byHand[g]! * tents, 100), have = camp.store[g] ?? 0; camp.store[g] = have < want ? Math.min(want, have + up(want * here, 12 * Math.max(1, tents))) : have - div(have - want, 24); }
+  const fifth = div(tents, 5); camp.felt = [tents - 4 * fifth, fifth, fifth, fifth, fifth];
+  for (const q of Object.values(s.quarters)) if (q.at === camp.at) q.bare = 0;
+}
+const sorted2 = (x: Partial<Record<Good, Int>>): Good[] => (Object.keys(x) as Good[]).sort();
+
 /** New felt: tents that have none first, then the oldest. */
 function dress(camp: Camp, s: City, n: Int): void {
   let left = n;
@@ -113,10 +122,10 @@ function wear(camp: Camp, all: Craft[], s: City, m: Month): void {
 export function skill(camp: Camp, s: City, m: Month): void {
   for (const t of craftsOf(camp.at, s)) {
     const ready = t.learners.filter((x) => x <= m.at).length;
-    if (ready > 0) { t.learners = t.learners.filter((x) => x > m.at); t.masters += ready; tell(m, { what: 'master.new', who: t.head, about: t.id, n: t.masters }, t.why); }
+    if (ready > 0) { t.learners = t.learners.filter((x) => x > m.at); t.masters += ready; tell(m, { what: 'master-new', who: t.head, about: t.id, n: t.masters }, t.why); }
     if (m.month !== 3) continue;
     const steps = m.content.crafts[t.kind]!.steps, led = steps.map((p, i) => (p.led ? up(t.hands[i]!, p.led) : 0)), need = Math.max(1, ...led), home = Object.values(s.quarters).find((q) => q.at === t.at && q.kind === m.content.crafts[t.kind]!.home);
-    if (t.masters > 0 && m.dice.chance(t.masters * 33, 'master', t.id)) { t.masters--; t.why = tell(m, { what: 'master.dead', who: t.head, about: t.id, n: t.masters }); }
+    if (t.masters > 0 && m.dice.chance(t.masters * 33, 'master', t.id)) { t.masters--; t.why = tell(m, { what: 'master-dead', who: t.head, about: t.id, n: t.masters }); }
     // When the last master is dead, somebody who has watched for years begins to try at night. It takes longer, and the first pieces break.
     if (t.masters === 0 && t.learners.length === 0) { t.learners.push(m.at + 6 * YEAR); tell(m, { what: 'learner', who: t.head, about: t.id, n: 1, word: 'alone' }, t.why); }
     if (t.masters > 0 && t.learners.length < t.masters * 3 && t.masters + t.learners.length <= need) { t.learners.push(m.at + 4 * YEAR); tell(m, { what: 'learner', who: t.head, about: t.id, n: t.learners.length }, t.why); }

@@ -14,7 +14,7 @@ describe('a ruler who says nothing', () => {
     for (const seed of SEEDS) {
       const r = reign(seed), before = tentsOf(AT, r.s); for (let i = 0; i < 36; i++) r.step();
       expect(tentsOf(AT, r.s) * 100, `tents in world ${seed}`).toBeGreaterThan(before * 60);
-      const named = facts(r).filter((f) => f.at >= 0 && f.who !== null && f.what !== 'caravan.came');
+      const named = facts(r).filter((f) => f.at >= 0 && f.who !== null && f.what !== 'traders');
       expect(new Set(named.map((f) => `${f.what} ${f.about} ${f.word ?? ''}`)).size, `changes in world ${seed}`).toBeGreaterThanOrEqual(5);
       expect(new Set(named.map((f) => f.what)).size, `kinds of change in world ${seed}`).toBeGreaterThanOrEqual(4);
     }
@@ -27,7 +27,7 @@ describe('a ruler who says nothing', () => {
 describe('why', () => {
   it('leads in five links at most to a person, the weather, the traders or the ruler', () => {
     const roots: Record<string, number> = {};
-    for (const seed of SEEDS) { const r = run(seed, 60); for (const f of facts(r)) { const links = chain(f.id, r.facts), last = r.facts[links.at(-1)!]!; roots[last.what] = (roots[last.what] ?? 0) + 1; expect(last.who !== null || ['rain.none', 'grass.full', 'winter', 'grass.refused', 'grass.elsewhere'].includes(last.what), `${f.what} ends at ${last.what}`).toBe(true); } for (const q of Object.values(r.s.quarters)) expect(q.why.length).toBeLessThanOrEqual(5); for (const t of Object.values(r.s.crafts)) expect(t.why.length).toBeLessThanOrEqual(5); }
+    for (const seed of SEEDS) { const r = run(seed, 60); for (const f of facts(r)) { const links = chain(f.id, r.facts), last = r.facts[links.at(-1)!]!; roots[last.what] = (roots[last.what] ?? 0) + 1; expect(last.who !== null || ['dry', 'grass-full', 'winter', 'grass-refused', 'grass-found'].includes(last.what), `${f.what} ends at ${last.what}`).toBe(true); } for (const q of Object.values(r.s.quarters)) expect(q.why.length).toBeLessThanOrEqual(5); for (const t of Object.values(r.s.crafts)) expect(t.why.length).toBeLessThanOrEqual(5); }
   });
   it('is known for every quarter that is hungry', () => {
     for (const seed of SEEDS) { const r = reign(seed); for (let i = 0; i < 60; i++) { r.step(); for (const q of Object.values(r.s.quarters)) if (q.rung >= 2) expect(q.why.length, `${q.id} in world ${seed}`).toBeGreaterThan(0); } }
@@ -73,7 +73,7 @@ describe('crafts', () => {
   });
   it('stop without traders, and say so', () => {
     const r = run(6, 5); r.roads = false; for (let i = 0; i < 30; i++) r.step();
-    const t = Object.values(r.s.crafts).find((x) => x.kind === 'smiths')!; expect(t.narrow.what).toBe('iron'); expect(t.why.map((id) => r.facts[id]!.what)).toContain('caravan.stayed');
+    const t = Object.values(r.s.crafts).find((x) => x.kind === 'smiths')!; expect(t.narrow.what).toBe('iron'); expect(t.why.map((id) => r.facts[id]!.what)).toContain('no-traders');
   });
 });
 
