@@ -13,15 +13,17 @@ const minds = (says: (who: PersonId, asked: Act) => Decision['does'] | null): Ma
   };
   return { ...p, api: { ...p.api, decide } };
 };
+/** What they have done. Besides, somebody rides out to look at the neighbours. */
+const deeds = (w: World): Act[] => orders(w).filter((a) => a.say!.aim !== 'find-out');
 const orders = (w: World): Act[] => w.made('order.given').filter((f) => f.by === HEAD).map((f) => f.act!);
 const world = (says: Parameters<typeof minds>[0] = () => null): World => new World(withRulers({ instead: { mind: minds(says) } })).wants(HEAD, { that: 'gets', who: HEAD, what: FREE }, NOTHING);
 
 describe('four plans', () => {
-  it('takes what is weak enough', () => expect(orders(world().until(40 * DAY))[0]!.say).toMatchObject({ aim: 'take', about: FREE, means: { bands: ['b:guard-grey-stairs'] } }));
+  it('takes what is weak enough', () => expect(deeds(world().until(40 * DAY))[0]!.say).toMatchObject({ aim: 'take', about: FREE, means: { bands: ['b:guard-grey-stairs'] } }));
   it('sends an envoy with a present if there are too few men', () => {
     const w = world();
     w.s.slices.war.bands['b:guard-grey-stairs']!.men = 5;
-    const [first] = orders(w.until(40 * DAY));
+    const [first] = deeds(w.until(40 * DAY));
     expect(first).toMatchObject({ to: [ENVOY], say: { aim: 'win-over', about: FREE } });
     expect(first!.say!.means.stock.silver).toBeGreaterThan(40);
     expect(w.s.slices.land.places[FREE]!.answersTo).toBe(NEIGHBOUR);
@@ -41,7 +43,7 @@ describe('four plans', () => {
 describe('consent', () => {
   it('fails if whoever would have to do it will not, and then another plan has its turn', () => {
     const w = world((who, a) => (who === CAPTAIN && a.say?.aim === 'take' ? 'refuses' : null)).until(40 * DAY);
-    expect(orders(w).map((a) => a.say!.aim)).toEqual(['win-over']);
+    expect(deeds(w).map((a) => a.say!.aim)).toEqual(['win-over']);
     // Somebody has seen that there was a quarrel, and it carries the reason of the one who said no.
     const [quarrel] = w.made('sign').filter((f) => f.data.line === 'sign.rival.council');
     expect(quarrel).toMatchObject({ by: CAPTAIN, where: 'l:grey-stairs' });

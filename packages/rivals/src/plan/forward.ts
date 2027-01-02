@@ -5,7 +5,7 @@
 import type { Goal, Int, PlaceId, PowerId } from '@holds/contracts';
 import { byId, goal, type C } from '../half.ts';
 import { daysTo, grip, might, type Idea, type Known } from './know.ts';
-import { onWall, toRaid, toStorm, type Kind, type Plan } from './make.ts';
+import { isBare, onWall, toRaid, toStorm, type Kind, type Plan } from './make.ts';
 import { keeps, price } from './search.ts';
 import { so, type Wish } from './want.ts';
 
@@ -57,7 +57,7 @@ const loosen = (p: Plan, r: Run): void => { for (const y of r.board) if (p.hits.
 const DEEDS: Record<Kind, (p: Plan, x: Spot, r: Run) => boolean> = {
   take(p, x, r) { const need = p.say.by === null ? toStorm(r.c, { ...x.i, wall: x.wall }, x.men) : onWall(r.c, x.i, x.men) + 1; if (!fight(x, r, p.men + p.others, need) || !odds(p, r)) return false; comesOver(x, r, 2); garrisoned(x, r); return true; },
   league(p, x, r) { if (!odds(p, r)) return false; if (p.say.at === null) { r.calm.add(p.say.about as PowerId); return true; } if (fight(x, r, p.men, toStorm(r.c, { ...x.i, wall: x.wall }, x.men))) { comesOver(x, r, 2); garrisoned(x, r); } return true; },
-  raid(p, x, r) { if (!fight(x, r, p.men, toRaid(r.c, { ...x.i, wall: x.wall }, x.men))) return false; x.grip--; if (p.say.aim === 'burn') { x.whose = null; x.men = 0; r.angry = new Set(r.strong.keys()); } return true; },
+  raid(p, x, r) { if (!fight(x, r, p.men, toRaid(r.c, { ...x.i, wall: x.wall }, x.men, isBare(r.k, x.i, r.c)))) return false; x.grip--; if (p.say.aim === 'burn') { x.whose = null; x.men = 0; r.angry = new Set(r.strong.keys()); } return true; },
   shut(p, _, r) { loosen(p, r); return true; },
   shelter(p, _, r) { loosen(p, r); for (const at of p.hits) r.claims.add(at); return true; },
   win(p, x, r) { if (!odds(p, r)) return false; if (x.whose === r.me) x.grip++; else comesOver(x, r, 2); return true; },
@@ -83,10 +83,10 @@ export function tryOut(p: Plan, wants: readonly Wish[], k: Known, c: C, apart: R
     for (let season = 0; season < SEASONS; season++) {
       r.helps = new Map();
       for (const w of powers) {
-        const does = r.roll(0, 99, 'does', w, String(season)), cross = does >= 15, men = r.strong.get(w)!, mine = board.filter((x) => x.whose === w);
+        const does = r.roll(0, 99, 'does', w, String(season)), feared = k.fears.has(w) && !r.calm.has(w), cross = does >= 15 || feared, men = r.strong.get(w)!, mine = board.filter((x) => x.whose === w);
         if (mine.length === 0) continue;
-        if (does < (r.angry.has(w) ? 50 : 15)) {
-          // They come out against the weakest place within five days of one of theirs. Whoever comes only because they are angry comes to this ruler.
+        if (does < (r.angry.has(w) ? 50 : feared ? 40 : 15)) {
+          // They come out against the weakest place within five days of one of theirs. Whoever is angry or feared comes to this ruler, until a peace or a league has made them think again.
           const prey = board.filter((x) => x.whose !== w && (!cross || x.whose === me) && !(x.whose === me && r.calm.has(w)) && mine.some((y) => apart(y.i.id, x.i.id) <= 5)).map((x) => ({ x, id: x.i.id, need: toStorm(c, { ...x.i, wall: x.wall }, x.men - (x.whose === me && season === strike ? Math.min(x.men, deep) : 0)) })).sort((a, b) => a.need - b.need || byId(a, b))[0];
           if (prey && men >= prey.need) { prey.x.whose = w; prey.x.grip = 1; } else r.strong.set(w, men - Math.floor(men / 10));
         } else if (does < 60) {
