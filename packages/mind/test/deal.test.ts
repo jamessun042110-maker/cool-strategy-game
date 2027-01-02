@@ -31,8 +31,8 @@ describe('a life', () => {
     }
   });
   it('leaves a ruler something to wish for, also in quiet years', () => {
-    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8]) for (const again of [undefined, '1', '2', '3']) {
-      const { w } = country(seed), head = w.s.slices.court.people[w.s.slices.rivals.powers['w:hills']!.head!]!, { want, settlesFor } = makeCard(head, w.s, dice(seed), again);
+    for (const [i, { w }] of worlds.entries()) for (const again of [undefined, '1', '2', '3', '4', '5', '6']) {
+      const seed = i + 1, head = w.s.slices.court.people[w.s.slices.rivals.powers['w:hills']!.head!]!, { want, settlesFor } = makeCard(head, w.s, dice(seed), again);
       for (const g of [want, settlesFor]) { expect(g.that === 'holds' && g.what === null).toBe(false); if (g.what === 's:silver') expect(g.n).toBeGreaterThan(20); }
     }
   });
