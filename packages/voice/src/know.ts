@@ -150,6 +150,8 @@ export function knows(lines: Lines, ask: () => Services): Knows {
       const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
       for (const [slot, word] of Object.entries(given)) {
         if (!/^[a-z]:/.test(word)) out[slot] = word;
+        // Who is behind a deed is somebody, and not the deed.
+        else if (slot === 'who' && word.startsWith('f:')) { const f = s.facts[word as `f:${string}`], who = f && third(f, e); if (who) Object.assign(out, w.subject(who, e).slots); }
         else if (slot === 'who') Object.assign(out, w.subject(word as PersonId, e).slots);
         else out[slot] = slot === 'at' ? w.at(word as PlaceId, e) : w.name(word as Ref, e);
       }
