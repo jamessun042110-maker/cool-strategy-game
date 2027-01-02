@@ -152,11 +152,11 @@ export const make: Make<'voice'> = (kit: Kit) => {
   function putsTo(act: Act, e: Eyes, s: Readonly<State>): [LineKey, Slots] | null {
     const about = act.about?.startsWith('f:') ? s.facts[act.about as `f:${string}`] : undefined, [want] = act.want, [give] = act.give, { w } = know;
     if (act.verb !== 'ask' || act.say || !want) return null;
+    if (want.that === 'learns' && want.not) return ['ask.quiet', { who: w.name(want.who, e) }];
     if (about?.kind === 'vow.made') {
       const to = s.slices.court.vows[about.data.vow]?.to ?? about.act?.to ?? [];
       return ['ask.in-your-name', { give: w.goal(want, e), ...(to[0] && { to: w.name(to[0], e) }) }];
     }
-    if (want.that === 'learns' && want.not) return ['ask.quiet', { who: w.name(want.who, e) }];
     const stock = want.what?.startsWith('s:') ? want.what.slice(2) as Stock : null;
     if (stock && want.n && give?.that === 'gets' && give.what === want.what && act.until !== null) return ['ask.loan', { amount: w.amount(stock, want.n), ...(typeof act.until === 'number' && { due: w.time(act.until, s.slices.time.now) }) }];
     return null;
