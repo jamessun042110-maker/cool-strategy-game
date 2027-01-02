@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Act, BookAsk, Fact, FactKind, PersonId, Written } from '@holds/contracts';
+import { steppe } from '@holds/contracts/content';
+import { PARTS, whole } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { bookOf } from '../src/book/keep.ts';
 import type { Kept } from '../src/book/types.ts';
@@ -222,6 +224,16 @@ describe('the book of a played reign', () => {
   it('names no fact, or the kernel would keep it for ever', () => {
     expect(JSON.stringify([mine.book, mine.traces, mine.asks])).not.toMatch(/"f:/);
     expect(JSON.parse(JSON.stringify(mine.book))).toEqual(mine.book);
+  });
+});
+
+describe('the book of a reign in the real country', () => {
+  it('gives the years as they were called, and the people their own names', () => {
+    const k = whole(steppe, PARTS, { watched: true, instead: { chronicle: make } }), r = new Reign(k, 3).random(40), got = k.book(r.s, {}).entries;
+    expect(got.length).toBeGreaterThan(5);
+    const texts = got.flatMap((e) => [e.text, e.open, e.asked?.text, e.by?.text, ...lines(e)]).filter((t): t is string => typeof t === 'string');
+    for (const t of texts) expect(t).toMatch(/^[\p{Lu}\d][^{}]*\.$/u);
+    expect(texts.join(' ')).not.toMatch(/of year/);
   });
 });
 
