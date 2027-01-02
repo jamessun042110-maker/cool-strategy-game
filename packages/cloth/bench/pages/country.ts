@@ -12,7 +12,7 @@ export const RULERS: Ruler[] = [
   { id: 'kerait', big: 'KERAITS', small: 'Togrul', near: true, seat: 'black-forest' },
   { id: 'jadaran', big: 'JAMUKA', small: 'Mongols too', near: true, seat: 'khorkhonag' },
   { id: 'tayichiud', big: 'TARGUTAI', small: 'Mongols too', near: true, seat: 'lower-onon' },
-  { id: 'suldus', big: 'SULDUS', small: 'Mongols too', near: true, seat: 'deluun' },
+  { id: 'suldus', big: 'SULDUS', small: 'Mongols too', near: true, seat: 'deluun', under: 'tayichiud' },
   { id: 'tatar', big: 'TATARS', small: 'Megujin', near: true, seat: 'buir' },
   { id: 'merkit', big: 'MERKITS', small: 'Toktoa', near: true, seat: 'buur' },
   { id: 'naiman', big: 'NAIMANS', small: 'Inanch', seat: 'altai-south' },
@@ -25,7 +25,7 @@ export const RULERS: Ruler[] = [
   { id: 'uyghur', big: 'UYGHURS', seat: 'beshbalik', looks: 'town' },
 ];
 if (asked.get('me') === 'name') RULERS[0] = { ...RULERS[0]!, big: 'MONGOLS', small: 'you' };
-export const SIGNS: CountryView['signs'] = [
+export const SIGNS: NonNullable<CountryView['signs']> = [
   { text: 'The Gobi, where nobody rules', at: [107, 43.2] }, { text: 'Altai Mountains', at: [91, 47.6] }, { text: 'Hingan Mountains', at: [121.6, 51.4] }, { text: 'Zhongdu, today’s Beijing', at: [116.4, 39.6] },
 ];
 export const held = (after: boolean): Held[] => world.lands.map((l): Held => {
