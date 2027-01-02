@@ -12,8 +12,6 @@ import { repliesTo } from './reply.ts';
 import { usePage } from '../game/store.ts';
 import { plain } from '../plainly.ts';
 
-/** Lines that have been in sight. */
-const heard = new WeakSet<Line>();
 /** Somebody can wake you while no meeting is on. Then it is a talk with them alone, over the map. */
 export const meeting = (v: View): MeetingScene =>
   v.scene.kind === 'meeting' ? v.scene : { kind: 'meeting', venue: 'hall', who: v.woken?.by ? [v.woken.by] : [], said: [], leaving: false };
@@ -21,21 +19,26 @@ export const meeting = (v: View): MeetingScene =>
 /** What you are woken for may be a letter. Then it lies there to be read, and the words of whoever brought it stand beside it. */
 export const letterIn = (v: View): Line[] => (v.woken && v.scene.kind === 'meeting' ? v.scene.said.filter((l) => l.who !== null && !meeting(v).who.includes(l.who)) : []);
 
-/** What was said here, the newest last. Of several new lines the first stands at the top. */
+/** What was said here, the newest last and always in sight. */
 export function Lines({ v, lines, alone, beside }: { v: View; lines: readonly Line[]; alone: PersonId | null; beside?: (l: Line) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const b = box.current, first = b?.children[lines.reduce((n, l, i) => (heard.has(l) ? i + 1 : n), 0)] as HTMLElement | undefined;
-    // The last thing that was said is never cut, however low the window is.
-    if (b) b.style.minHeight = `${Math.min((b.lastElementChild as HTMLElement | null)?.offsetHeight ?? 0, 260)}px`;
+    const b = box.current;
     if (!b) return undefined;
-    // Older words that have no room as a whole are out of sight as a whole, and never half a line of them.
-    b.style.maxHeight = '';
-    const over = b.scrollHeight - b.clientHeight, whole = [...b.children].map((c) => (c as HTMLElement).offsetTop - b.offsetTop).find((y) => y >= over - 2);
-    if (over > 2 && whole !== undefined) b.style.maxHeight = `${b.scrollHeight - whole}px`;
-    b.scrollTop = first ? first.offsetTop - b.offsetTop : b.scrollHeight;
-    const t = setTimeout(() => { for (const l of lines) heard.add(l); }, 400);
-    return () => clearTimeout(t);
+    const fit = (): void => {
+      // The last thing that was said is never cut, however low the window is. Older words that have no room as a whole are out of sight as a whole.
+      b.style.maxHeight = '';
+      b.style.minHeight = `${Math.min((b.lastElementChild as HTMLElement | null)?.offsetHeight ?? 0, 260)}px`;
+      const over = b.scrollHeight - b.clientHeight, whole = [...b.children].map((c) => (c as HTMLElement).offsetTop - b.offsetTop).find((y) => y >= over - 2);
+      if (over > 2 && whole !== undefined) b.style.maxHeight = `${b.scrollHeight - whole}px`;
+      b.scrollTop = b.scrollHeight;
+    };
+    fit();
+    // What can be answered stands below it and changes its height afterwards.
+    const o = new ResizeObserver(fit);
+    o.observe(b.parentElement!);
+    if (b.parentElement!.lastElementChild) o.observe(b.parentElement!.lastElementChild);
+    return () => o.disconnect();
   }, [lines]);
   const answered = new Set<number>();
   return (

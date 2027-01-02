@@ -103,4 +103,5 @@
 /* Above the table, beside whoever sits there: what the page itself has to say about today. */
 .today { position: absolute; left: 21rem; right: 12rem; top: 0; height: calc(var(--table) + 0.5rem); display: flex; align-items: center; } .today .stands { margin: 0; max-width: 46rem; }
 /* In a low window a leaf that needs more room than the cloth has goes on over the edge of the table. */
-@media (max-height: 899px) { .page.whole > .leaf:not(.says) { grid-row: table-start / hem-end; height: auto; max-height: calc(100% - 0.5rem); min-height: 0; } .leaf .rows .row { padding: 0.22rem 0.15rem 0.28rem; } }
+@media (max-height: 899px) { .yard .hearing { padding-top: 0.6rem; } .room .talk .lines { margin: 0.55rem 0 0.6rem; } .stands { margin-bottom: 0.6rem; } .room .talk .lines .said p { font-size: 1.4375rem; line-height: 1.32; } .rows .row { padding: 0.22rem 0.15rem 0.28rem; }
+  .page.whole > .leaf { grid-row: table-start / hem-end; height: auto; max-height: calc(100% - 0.5rem); min-height: 0; } .leaf .rows .row { padding: 0.22rem 0.15rem 0.28rem; } }

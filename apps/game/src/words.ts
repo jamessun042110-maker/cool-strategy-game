@@ -116,7 +116,7 @@ export const PRICE = {
   also: (names: string, n: number) => `${cap(names)} ${n === 1 ? 'hears' : 'hear'} it too.`,
   nobodyElse: 'Nobody else hears it.', noTime: 'Takes no time.',
   company: (names: string, n: number) => `${names} ${n === 1 ? 'is' : 'are'} there as well`,
-  spared: 'Nothing is taken.', unheard: (whom: string) => `You have not heard ${whom}.`,
+  spared: 'There is no punishment.', unheard: (whom: string) => `You have not heard ${whom}.`,
   reign: 'Then you are no longer the ruler, and the game ends.',
   seen: 'They have seen this.',
   went: (what: string) => `Choose again: ${what}. What you chose is no longer possible.`,
@@ -145,7 +145,7 @@ export const PIECE: Record<Piece, { ask: string; open: string; name: string }> =
 };
 /** With some verbs the two lists mean something of their own. */
 const PIECE_WITH: Partial<Record<Verb, Partial<typeof PIECE>>> = {
-  judge: { give: { ask: 'What do the wronged get?', open: 'what the wronged get', name: 'What the wronged get' }, want: { ask: 'What is taken?', open: 'what is taken', name: 'What is taken' } },
+  judge: { give: { ask: 'What do the wronged get?', open: 'what the wronged get', name: 'What the wronged get' }, want: { ask: 'What is the punishment?', open: 'what the punishment is', name: 'The punishment' } },
   threaten: { give: { ask: 'What happens otherwise?', open: 'what happens otherwise', name: 'What happens otherwise' } },
   promise: { give: { ask: 'What do you promise?', open: 'what I promise', name: 'What I promise' } },
   swear: { give: { ask: 'What do you swear?', open: 'what I swear', name: 'What I swear' } },

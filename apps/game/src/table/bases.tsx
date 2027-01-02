@@ -104,7 +104,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
 }
 /** Who else is in the room: whoever was brought before you, whoever listens, and the people behind you. */
 function Yours({ v, there }: { v: View; there: readonly PersonId[] }) {
-  const m = meeting(v), large = useLarge(), h = large ? 128 : 104, stands = new Set([...m.who, ...there, ...(m.behind ?? []).map((b) => b.who)]);
+  const m = meeting(v), large = useLarge(), h = large ? 128 : 84, stands = new Set([...m.who, ...there, ...(m.behind ?? []).map((b) => b.who)]);
   const listen = v.table.flatMap((f) => (f && !stands.has(f.id) && v.can.some((c) => c.seenBy.includes(f.id)) ? [f.id] : []));
   const mine = (m.behind ?? []).filter((b) => b.of === v.me.id), named = mine.flatMap((b) => (b.who ? [b.who] : [])), many = mine.some((b) => (b.men?.value ?? 0) > 0);
   const all = [...there, ...named, ...listen].slice(0, 5);

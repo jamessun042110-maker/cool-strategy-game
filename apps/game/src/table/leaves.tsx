@@ -91,7 +91,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
       <Said v={v} line={m.line} />
       <div className="stands">
         {m.due ? <p>{MATTER.until(untilWhen(v, m.due.value))}</p> : <p>{MATTER.noDate}</p>}
-        {then && then.label.text !== m.line.text && <p>{MATTER.then} {then.label.text}</p>}
+        {then && then.label.text !== m.line.text && <p>{/\bunless\b/.test(then.label.text) ? '' : `${MATTER.then} `}{then.label.text}</p>}
       </div>
       {folded ? (
         <>
@@ -105,7 +105,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
             {first.map((f) => { const takes = small(priceOf(v, f)), beside = f.verb === 'see' && f.at.includes('/') && f.to.length > 0 ? MATTER.meet(names(v, f.to, 'or'), takes) : takes; return <Chosen key={keyOf(f)} name={labelOf(v, f)} beside={beside} on={() => doIt(v, f, { about: m.about })} />; })}
             {sent.length <= 2 && sent.map((s) => <Chosen key={s.who} name={MATTER.sendWho(nameOf(v, s.who))} beside={MATTER.sends(face(v, s.who)?.they ?? 'he')} on={() => openFor(s.form, s.who, s.about)} />)}
             {sent.length > 2 && <Chosen name={MATTER.send} beside={MATTER.stay} on={() => openLeaf({ kind: 'send', matter: m.about })} />}
-            <Chosen name={MATTER.leave} beside={near ? MATTER.leaves(near) : undefined} on={() => fold(m.about, true)} />
+            <Chosen name={MATTER.leave} beside={near && !then ? MATTER.leaves(near) : undefined} on={() => fold(m.about, true)} />
           </ul>
           <Doables v={v} forms={rest} known={{ about: m.about }} />
         </>
@@ -115,7 +115,7 @@ function MatterLeaf({ id }: { id: Matter['about'] }) {
 }
 function Chosen({ name, beside, on }: { name: string; beside?: string | undefined; on: () => void }) {
   const doing = usePage((p) => p.doing !== null);
-  return <li><button type="button" className="row" disabled={doing} onClick={on}><b>{name}</b>{beside && <small>{beside}</small>}</button></li>;
+  return <li><button type="button" className="row" disabled={doing} onClick={on}><b>{name}</b>{beside && <small> {beside}</small>}</button></li>;
 }
 function Send({ id }: { id: Matter['about'] }) {
   const v = useView(), m = v.matters.find((x) => x.about === id);

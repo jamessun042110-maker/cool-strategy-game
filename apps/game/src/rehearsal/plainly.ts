@@ -57,7 +57,7 @@ function stands(n: Night, v: View): string[] {
       if (n.nessit?.to === CELLAR) return ['The prisoner is alive.'];
       if (n.nessit?.to === GATE) return [n.nessit.aim === 'find-out' ? 'Nothing has changed at the gate. Gorvin opens it only if you order it yourself.' : 'The sixty farmers are safe for tonight.'];
       return ["The riders' horses are thin, and the grass on their side is gone. Now you know it before Drusk comes."];
-    case 'two': return ['It is two in the morning. At dawn Drusk comes with forty riders. Your guards have to stay at the gate, so they will not stand beside you. There is time for one more talk.'];
+    case 'two': return ['It is two in the morning. At dawn Drusk comes with forty riders. Your guards have to stay at the gate, so they will not stand beside you. There is time for one more talk. Open the note about the riders and choose with whom.'];
     case 'late': {
       const who = withHim(n);
       if (who === harket.id) return ['He offers you ten men and asks for nothing. They will stand beside you when Drusk comes at dawn.'];
@@ -113,7 +113,7 @@ function couldSay(n: Night, v: View): Answers {
     case 'report': return [...answer(v, 'promise', nessit.id, {}, 'Yes, I will pay Ulpet back', 'about four sacks of grain, out of your store'), ...answer(v, 'refuse', nessit.id, {}, 'No, I did not promise that', 'Nessit has to tell Ulpet tonight')];
     case 'late': { const give = v.can.find((x) => x.verb === 'promise')?.goals?.give?.slice(0, 1) ?? []; return [...answer(v, 'promise', ulpet.id, { give }, give[0]?.that === 'returns' ? 'Yes, I will pay back your beans' : 'Yes, you get a sack of grain', 'thirty of her people stand beside you at dawn'), ...answer(v, 'refuse', ulpet.id, {}, 'No', 'her people stay at home')]; }
     case 'dawn': {
-      const all = goal(v, 'offer', 'give', (g) => g.that === 'gets'), ten = goal(v, 'offer', 'give', (g) => g.that === 'moves'), silver = goal(v, 'offer', 'want', (g) => g.that === 'pays'), stop = goal(v, 'threaten', 'want', () => true), lose = goal(v, 'threaten', 'give', () => true), against = `he has 40 riders, and you have ${BESIDE[n.people ?? 'nobody'][1]}`;
+      const all = goal(v, 'offer', 'give', (g) => g.that === 'moves' && g.n === undefined), ten = goal(v, 'offer', 'give', (g) => g.that === 'moves' && g.n !== undefined), silver = goal(v, 'offer', 'want', (g) => g.that === 'pays'), stop = goal(v, 'threaten', 'want', () => true), lose = goal(v, 'threaten', 'give', () => true), against = `he has 40 riders, and you have ${BESIDE[n.people ?? 'nobody'][1]}`;
       return [
         ...answer(v, 'yield', drusk, { give: all }, 'Yes, cross now', 'the animals trample part of your grain'), ...answer(v, 'offer', drusk, { give: ten }, 'Cross, but only ten at a time', 'the grain is safe, and Drusk has to agree'),
         ...answer(v, 'offer', drusk, { give: all, want: silver }, 'Cross, and pay 12 pieces of silver for the grass', 'Drusk has to agree'), ...answer(v, 'refuse', drusk, {}, 'No, stay on your side', against), ...answer(v, 'threaten', drusk, { give: lose, want: stop }, 'If you cross, we will fight you', 'he may take you at your word'),
@@ -141,7 +141,7 @@ function couldSay(n: Night, v: View): Answers {
 /** One line from the page after every act: what came of it. */
 export function cameOf(was: Night, a: Act, is: Night): string | null {
   const reply = is.lines.at(-1), yes = a.verb === 'promise' || a.verb === 'offer';
-  if (a.verb === 'ask') return reply && /I don't know|all I'm going to say/.test(reply.text) ? 'You did not get an answer to your question.' : null;
+  if (a.verb === 'ask') return reply && /all I'm going to say/.test(reply.text) ? 'He did not tell you everything, because his men are listening.' : null;
   if (is.step !== was.step && !['cellar-close', 'caught', 'gate-close', 'asked'].includes(is.step)) return null;
   if (a.verb === 'see') return 'You are alone together now. Nobody else hears you.';
   const judged = (today: boolean) => ({
@@ -149,7 +149,8 @@ export function cameOf(was: Night, a: Act, is: Night): string | null {
     'is-away': 'The ferrymen take the prisoner over the river tonight. He may never come back.', free: today ? 'The prisoner is free.' : 'The prisoner is free. Oddoc wants you to tell his men yourself.',
   })[is.verdict!] ?? null;
   switch (was.step) {
-    case 'map': return a.verb === 'order' ? `Nessit goes ${is.nessit?.to === GATE ? 'to the gate' : is.nessit?.to === CELLAR ? 'to the cellar' : 'to the riders'}. She is back at two.` : null;
+    // Where Nessit is now stands in the page's sentence already.
+    case 'map': return null;
     case 'cellar': case 'cellar-close': case 'caught':
       if (a.verb === 'judge') return judged(false);
       if (a.verb === 'offer') return was.step === 'cellar' ? 'Oddoc says no. His men are listening. The prisoner is still alive.' : 'Oddoc agrees to the hearing, but he has two conditions.';
@@ -160,7 +161,7 @@ export function cameOf(was: Night, a: Act, is: Night): string | null {
     case 'gate': case 'gate-close': return a.verb !== 'order' ? null : a.say?.aim === 'open' ? 'The gate is open. The farmers come in, and they will sleep in Ulpet\'s barn.' : 'The gate stays shut. The farmers are still outside.';
     case 'report': return a.verb === 'promise' ? 'You owe Ulpet the grain that Nessit promised her.' : a.verb === 'refuse' ? 'Nessit goes to Ulpet and takes the promise back.' : null;
     case 'late': return a.verb === 'promise' ? 'Ulpet brings thirty people at dawn. You owe her what you promised.' : a.verb === 'refuse' ? 'Ulpet comes alone. Her people stay at home.' : null;
-    case 'dawn': return is.step !== 'asked' ? null : is.let === 'over' ? 'Drusk agrees. Ten animals at a time go over now. The last are across by noon.' : 'Drusk does not accept it. He crosses at noon without your permission.';
+    case 'dawn': return is.step !== 'asked' ? null : is.let === 'over' ? (a.give.some((g) => g.n === 10) ? 'Drusk agrees. Ten animals at a time go over now. The last are across by noon.' : 'Drusk agrees. All his animals go over now, straight through the field with your grain.') : 'Drusk does not accept it. He crosses at noon without your permission.';
     case 'asked': return a.verb === 'promise' ? 'Both families have heard your promise.' : a.verb === 'tell' ? 'You have promised nothing. Both families have heard that too.' : null;
     case 'hearing': return a.verb === 'judge' ? judged(true) : null;
     default: return null;

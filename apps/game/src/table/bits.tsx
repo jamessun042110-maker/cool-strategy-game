@@ -94,7 +94,7 @@ export function Examples({ v, forms, known, to }: { v: View; forms: readonly For
       {list.map((d, i) => {
         const brief = short[i] !== undefined && short.indexOf(short[i]) === short.lastIndexOf(short[i]) ? short[i] : d.label, example = exampleOf(v, d.form, to ?? []), beside = [FOLLOWS[d.form.verb] ?? null, priceOf(v, d.form)].filter(Boolean).map((s) => small(s)).join(', ');
         if (d.form.blocked) return <li key={keyOf(d.form) + d.label} className="blocked"><b>{brief}</b> <span>{d.form.blocked.text}{d.form.blocked.who ? ` ${sayer(v, d.form.blocked.who)}` : ''}</span></li>;
-        return <li key={keyOf(d.form) + d.label}><button type="button" className="row" disabled={doing} onClick={() => doIt(v, d.form, known)}><b>{brief}</b>{example ? <small><q>{typeset(example)}</q></small> : beside && <small>{beside}</small>}</button></li>;
+        return <li key={keyOf(d.form) + d.label}><button type="button" className="row" disabled={doing} onClick={() => doIt(v, d.form, known)}><b>{brief}</b>{example ? <small> <q>{typeset(example)}</q></small> : beside && <small>{beside}</small>}</button></li>;
       })}
     </ul>
   );

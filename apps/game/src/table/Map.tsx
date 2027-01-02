@@ -194,11 +194,11 @@ function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden, onFocus }: { v:
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);
   const old = agedOf(v, p);
-  const line = isTo(v, p) ?? `${whose(v, p.whose, p.name)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
+  const known = plain(v).isTo?.[p.id as PlaceId]?.short.text, line = known !== undefined ? (known === p.name ? '' : known) : `${whose(v, p.whose, p.name)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
   return (
     <li>
-      <button type="button" className="place" disabled={hidden} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onFocus(); }} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${cap(line)}${line.endsWith('.') ? '' : '.'}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
-        <span className="tag" aria-hidden="true">{line}</span>
+      <button type="button" className="place" disabled={hidden} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onFocus(); }} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}.${line ? ` ${cap(line)}${line.endsWith('.') ? '' : '.'}` : ''}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
+        {line && known === undefined && <span className="tag" aria-hidden="true">{line}</span>}
       </button>
       {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em>{old}</em> : null}</span>}
     </li>

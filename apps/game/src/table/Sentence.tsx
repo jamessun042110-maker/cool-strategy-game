@@ -113,7 +113,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
   return (
     <LeafSheet heading={told && who ? SAY.heading(who) : labelOf(v, d.to?.length ? { ...form, to: d.to } : form)} sub={told ? (others.length > 0 ? SAY.hear(names(v, others), others.length) : SAY.nobodyHears) : undefined} wide={told || form.goals ? 'one' : undefined} close={null} style={dyeOf(v, one)} above={(
       <div className="over">
-        {who && <h3>{who}</h3>}
+        {who && <h3>{cap(who)}</h3>}
         {last && <Said v={v} line={last} keep={false} alone={last.who === one} />}
       </div>
     )} footer={(
