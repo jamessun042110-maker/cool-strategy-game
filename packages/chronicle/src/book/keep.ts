@@ -1,0 +1,174 @@
+/**
+ * The book of the reign: every decision of the leader, written in the minute in which it is made, and below it what comes of it, also years later. It follows
+ * the causes of a fact and the reasons people have. Almost everything that comes late comes as somebody's reason.
+ */
+import type { Act, Fact, FactId, Heard, Int, Minute, PersonId, VoiceLine } from '@holds/contracts';
+import { base, causes, DAY, leaderOf, uniq, type C, type S } from '../look.ts';
+import { askOf, deedOf, noteOf, roleOf, wordsOf } from './notes.ts';
+import { telling } from './tell.ts';
+import { bare, type BookAsk, type BookPage, type Came, type Entry, type Kept } from './types.ts';
+
+/** So many links away something still came of a decision. So many entries one fact belongs to, and so many lines one entry has. */
+const DEEP = 5, TWO = 2, LINES = 24, PAGE = 30, KNEW = 3, LATELY = 60 * DAY, WAITS = 3 * DAY;
+/** These say that an act was done. */
+const DONE: readonly Fact['kind'][] = ['order.given', 'asked', 'vow.made', 'said', 'judged', 'named', 'shared', 'war.called', 'yielded', 'post.given', 'post.taken', 'seat.moved'];
+const DECIDES: readonly Act['verb'][] = ['order', 'offer', 'promise', 'swear', 'threaten', 'refuse', 'tell', 'appoint', 'dismiss', 'seat', 'judge', 'share', 'name', 'call', 'yield'];
+const RIDES: readonly (string | undefined)[] = ['take', 'raid', 'burn', 'chase', 'cross'];
+/** What comes over somebody of itself. It is told if the entry is about that person, and nothing that follows from it is. */
+const ENDS = /^(?:quarrel|broke-down|person\.changed|omen|fire|body\.|sky\.)/;
+/** That somebody said yes and did what they were told is no news. */
+const HOLLOW: readonly Fact['kind'][] = ['answered', 'order.done', 'post.given', 'asked'];
+const AGREES: readonly string[] = ['as-you-would', 'own-way', 'usual', 'says-yes-does-little'];
+
+const kept = (c: C): Required<Kept> => { const k = c.mine as Kept; k.book ??= []; k.traces ??= {}; k.asks ??= {}; return k as Required<Kept>; };
+const factOf = (num: string, s: S): Fact | undefined => s.facts[`f:${num}` as FactId];
+/** An act without its empty parts. Names of facts go, or the kernel would keep those facts for ever. */
+function lean(a: Act): Partial<Act> {
+  const empty = (v: unknown): boolean => v === null || v === undefined || (Array.isArray(v) && v.length === 0) || (typeof v === 'string' && v.startsWith('f:'));
+  const { by: _by, cause: _cause, words: _words, ...rest } = a, say = a.say && Object.fromEntries(Object.entries(a.say).filter(([k, v]) => !empty(v) && k !== 'because' && !(k === 'means' && Object.values(v as object).every((x) => Object.keys(x as object).length === 0))));
+  return structuredClone(Object.fromEntries(Object.entries({ ...rest, say }).filter(([, v]) => !empty(v)))) as Partial<Act>;
+}
+/** The same said to the same people. */
+const same = (a: Partial<Act>, b: Partial<Act>): boolean => JSON.stringify([a.to, a.give ?? [], a.claims ?? null]) === JSON.stringify([b.to, b.claims ? [] : b.give ?? [], b.claims ?? null]);
+const peopleIn = (e: Entry): PersonId[] => [...(e.act.to ?? []), ...(e.by?.who ? [e.by.who] : []), ...(e.asked?.who ? [e.asked.who] : []), ...(e.act.about?.startsWith('p:') ? [e.act.about as PersonId] : [])];
+
+export function bookOf(lines: readonly VoiceLine[]) {
+  const words = wordsOf(lines);
+
+  /** Did the leader decide this? What an officer does in the leader's name has a cause, and a free choice has none. */
+  const decided = (f: Fact, s: S): f is Fact & { act: Act } => {
+    const a = f.act, you = leaderOf(s);
+    if (!a || a.by !== you || a.cause?.length) return false;
+    if (a.verb === 'go') return f.kind === 'set-out' && f.by === you && RIDES.includes(a.say?.aim);
+    return f.by === you && DONE.includes(f.kind) && DECIDES.includes(a.verb) && !(a.verb === 'appoint' && !a.about) && !(a.verb === 'tell' && !a.claims);
+  };
+  const roles = (who: readonly (string | null | undefined)[], e: Entry, s: S): void => {
+    for (const p of uniq(who)) { const is = p?.startsWith('p:') && !e.roles?.[p as PersonId] ? roleOf(p as PersonId, s) : null; if (is) (e.roles ??= {})[p as PersonId] = is; }
+  };
+  const all = (e: Came | Entry['asked']): string[] => (e ? [e.who ?? '', ...Object.values(e.slots)] : []);
+
+  /** What the leader had been told of it before: of the same people and places, the nearest first. */
+  function knew(f: Fact, e: Entry, c: C): Came[] {
+    const { s } = c, you = leaderOf(s), home = f.where, a = e.act, refs = new Set<string>([...(a.to ?? []), a.about ?? '', a.say?.about ?? '', ...[...(a.give ?? []), ...(a.want ?? []), ...(a.claims ? [a.claims] : [])].flatMap((g) => [g.who, g.what ?? ''])].map((r) => r.split('/')[0]!).filter((r) => /^[pl]:/.test(r) && r !== you && r !== home));
+    const got: [Int, Came][] = [];
+    for (const h of [...(s.slices.court.heard[you] ?? [])].reverse()) {
+      const x = s.facts[h.fact];
+      if (h.at < f.at - LATELY || got.length >= 12) break;
+      if (!x || x.by === you || x.act?.by === you || bare(x.id) === e.of || HOLLOW.includes(x.kind) || x.id === (f.act?.about as string)) continue;
+      const near = [x.by, ...x.who, x.where && base(x.where), x.act?.about].filter((r) => r && refs.has(r)).length, n = near > 0 ? noteOf(words, x, h.as, s, true) : null;
+      if (n && !got.some(([, y]) => y.key === n.key && y.who === n.who)) got.push([near, { ...n, heard: h.at, ...(h.from && { from: h.from }) }]);
+    }
+    return got.sort(([m, x], [n, y]) => n - m || y.at - x.at).slice(0, KNEW).map(([, x]) => x).sort((x, y) => x.at - y.at);
+  }
+  /** A decision is written down, or, if `act` is null, that the leader gave no answer. */
+  function open(of: string, f: Fact, a: Act | null, asked: Fact | undefined, c: C): void {
+    const k = kept(c), { s } = c, ask = asked ? askOf(words, asked, s) : null, is = a ? deedOf(words, a, s) : ask?.who ? { key: [`book.left.${asked!.act?.verb}`, 'book.left'].find((x) => words.has(x))!, slots: { by: ask.who } } : null;
+    if (!is) return;
+    const act = a ? lean(a) : {}, e: Entry = { n: k.book.length + 1, at: s.slices.time.now, where: f.where ? base(f.where) : null, how: a ? 'did' : 'left', act, is, of, asked: ask, knew: [], by: null, came: [] };
+    if (a) e.knew = knew(f, e, c);
+    roles([...(act.to ?? []), act.about, act.say?.about, ...(act.give ?? []).map((g) => g.who), ...all(e.asked), ...e.knew.flatMap(all)], e, s);
+    k.book.push(e);
+    (k.traces[of] ??= { to: [] }).to = [[e.n, 0]];
+    if (asked) { delete k.asks[bare(asked.id)]; (k.traces[bare(asked.id)] ??= { to: [] }).to.push([e.n, 0]); }
+  }
+
+  /** Which entries a fact came of, the nearest first. By its causes, and by the first reason of whoever did it. */
+  function cameOf(f: Fact, k: Required<Kept>, s: S): { n: Int; links: Int; why?: Came['why'] }[] {
+    const by = new Map<Int, { n: Int; links: Int; why?: Came['why'] }>(), reason = f.because?.find((r) => r.fact && r.kind !== 'manner');
+    for (const id of f.cause) for (const [n, l] of k.traces[bare(id)]?.to ?? []) if (l < DEEP && l + 1 < (by.get(n)?.links ?? DEEP + 1)) by.set(n, { n, links: l + 1 });
+    // A promise is kept or broken by its words. Two of them can be given to the same person in one minute.
+    const word = f.kind.startsWith('vow.') && f.act ? [...by.values()].flatMap((x) => k.book.filter((e) => e.at === k.book[x.n - 1]!.at && e.act.verb === f.act!.verb && same(e.act, f.act!)))[0] : undefined;
+    if (word) return [{ n: word.n, links: 1 }, ...[...by.values()].filter((x) => x.n !== word.n && k.book[x.n - 1]!.act.verb !== f.act!.verb).slice(0, 1)];
+    const caused = [...by.values()].sort((a, b) => a.links - b.links || b.n - a.n).slice(0, TWO);
+    if (!reason?.fact || !f.by || f.by === leaderOf(s)) return caused;
+    // Who agrees gives no reason, and who keeps something back does not name it either.
+    const quiet = (f.kind === 'answered' && AGREES.includes(f.data.does)) || (s.slices.mind.silences[f.by] ?? []).some((x) => x.fact === reason.fact && x.rung >= 3);
+    const [n, l] = [...(k.traces[bare(reason.fact)]?.to ?? [])].sort((a, b) => a[1] - b[1])[0] ?? [];
+    return n === undefined || l! >= DEEP || caused.some((x) => x.n === n) ? caused : [...caused, { n, links: l! + 1, why: quiet ? 'silent' : 'aloud' }];
+  }
+  /** One line below an entry. The same person doing the same again is one line that counts on. */
+  function row(e: Entry, x: Came, by: boolean): Int {
+    if (by && !e.by) { e.by = x; return -1; }
+    const same = e.came.findIndex((y) => y.key === x.key && y.who === x.who && y.why === x.why), y = e.came[same];
+    if (y) { y.times = (y.times ?? 1) + 1; y.last = x.at; return same; }
+    return e.came.length < LINES ? e.came.push(x) - 1 : -2;
+  }
+
+  return {
+    hear(f: Fact, c: C): void {
+      const k = kept(c), { s } = c, num = bare(f.id), you = leaderOf(s);
+      if (f.at < 0) return;
+      if (decided(f, s)) {
+        const about = [f.act.about, ...f.cause].flatMap((id) => (id?.startsWith('f:') ? s.facts[id as FactId] ?? [] : [])).find((x) => x.by !== you && x.who.includes(you) && (x.kind === 'asked' || x.kind === 'said'));
+        // Whoever answers by doing it has answered too.
+        const done = about ?? Object.keys(k.asks).flatMap((id) => factOf(id, s) ?? []).find((x) => x.by && f.act.to.includes(x.by) && x.act?.about && x.act.about === f.act.about);
+        open(num, f, f.act, done, c);
+        return;
+      }
+      if (f.kind === 'unattended') {
+        const d = factOf(bare(f.data.demand), s);
+        if (!f.data.word && d && !k.book.some((e) => e.of === bare(d.id))) open(bare(d.id), d, null, d, c);
+        k.traces[num] = { to: [...(k.traces[bare(f.data.demand)]?.to ?? [])] };
+        return;
+      }
+      const from = cameOf(f, k, s), ends = ENDS.test(f.kind), truth = from.length > 0 ? noteOf(words, f, f.data, s) : null, rows: [Int, Int][] = [];
+      // Somebody who acts of their own accord for an old reason goes on from there. If something nearer moved them, the old reason gets its line and no more.
+      if (from.length > 0 && !ends) k.traces[num] = { to: from.filter((x) => !x.why || (from.every((y) => y.why) && x.why === 'aloud')).map((x) => [x.n, x.links]) };
+      if (!truth) return;
+      for (const { n, links, why } of from) {
+        const e = k.book[n - 1]!;
+        if (ends && ![f.by, ...f.who].some((p) => p && peopleIn(e).includes(p))) continue;
+        // Nobody has to tell the leader that a promise is kept by what the leader has just done.
+        const sees = f.kind === 'vow.kept' && f.by === you && causes(f, s).some((x) => x.at === f.at && x.act?.by === you);
+        const at = row(e, { ...structuredClone(truth), heard: sees ? f.at : null, ...(why && { why }) }, links <= TWO && (f.kind === 'order.done' || f.kind === 'order.bent') && !!f.by && (e.act.to ?? []).includes(f.by));
+        if (at >= -1) { rows.push([n, at]); roles(all(truth), e, s); }
+      }
+      if (rows.length > 0) (k.traces[num] ??= { to: [] }).row = rows;
+    },
+    /** The leader hears of it. Until the reign is over the book says no more than that. */
+    news(who: PersonId, h: Heard, c: C): { at: Minute; num: string } | null {
+      const { s } = c, k = kept(c), f = s.facts[h.fact], num = bare(h.fact);
+      if (who !== leaderOf(s) || !f) return null;
+      for (const [n, at] of k.traces[num]?.row ?? []) {
+        const e = k.book[n - 1]!, x = at < 0 ? e.by! : e.came[at]!, as = noteOf(words, f, h.as, s, true);
+        if (x.heard !== null) continue;
+        x.heard = h.at;
+        if (h.from && h.from !== f.by) x.from = h.from;
+        if (as && (as.key !== x.key || JSON.stringify(as.slots) !== JSON.stringify(x.slots))) x.told = { key: as.key, slots: as.slots };
+        roles([h.from, ...(as ? all({ ...as }) : [])], e, s);
+      }
+      if (f.kind !== 'asked' || f.by === who || f.act?.by === who || !f.who.includes(who) || k.asks[num] !== undefined || k.traces[num]?.to.some(([, l]) => l === 0)) return null;
+      k.asks[num] = h.at;
+      return { at: h.at + WAITS, num };
+    },
+    /** Three days have gone by, and a question has no answer. */
+    unanswered(num: string, c: C): void {
+      const k = kept(c), f = factOf(num, c.s);
+      if (k.asks[num] === undefined) return;
+      delete k.asks[num];
+      if (f) open(num, f, null, f, c);
+    },
+    /** The leader's own words, as Voice made them after the entry was written. */
+    quote(c: C): void {
+      const e = kept(c).book.at(-1), id = e && `f:${e.of}`;
+      if (!e || e.how === 'left' || e.act.words !== undefined) return;
+      const said = c.s.slices.voice.said.findLast((x) => x.fact === id && x.key === 'own')?.slots['text'];
+      if (said && !/\s[.,?!]|\s\s/.test(said)) e.act.words = said;
+    },
+    /** What the kernel has dropped leads nowhere any more. */
+    forget(c: C): void {
+      const k = kept(c);
+      for (const num in k.traces) if (!factOf(num, c.s)) delete k.traces[num];
+    },
+    page(ask: BookAsk, c: C): BookPage {
+      const k = kept(c), found: BookPage = { entries: [], more: false };
+      for (let i = Math.min(k.book.length, (ask.before ?? Infinity) - 1) - 1; i >= 0; i--) {
+        const w = telling(words, c.s, k.book[i]!, !!c.mine.end);
+        if ((ask.about && !w.about.includes(ask.about)) || (ask.sort && !w.sorts.includes(ask.sort)) || (ask.open && w.vow?.state !== 'open')) continue;
+        if (found.entries.length === PAGE) return { ...found, more: true };
+        found.entries.push(w);
+      }
+      return found;
+    },
+  };
+}
