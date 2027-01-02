@@ -3,7 +3,7 @@
   {"key":"caption.kept-word.flat","text":"{b} UNTIED THE KNOT AND KEPT THE CORD.","when":{},"slots":["b"]},
   {"key":"caption.kept-word.flat","text":"NOBODY AT THE WELL COULD FIND A FAULT.","when":{},"slots":[]},
   {"key":"caption.kept-word.flat","text":"{b} HAD PUT TWO EGGS ON IT.","when":{},"slots":["b"]},
-  {"key":"caption.kept-word.flat","text":"{a} DID IT IN {month} AND WENT HOME.","when":{},"slots":["a","month"]},
+  {"key":"caption.kept-word.flat","text":"{a} DID IT IN THE MONTH OF {month}.","when":{},"slots":["a","month"]},
   {"key":"caption.kept-word.flat","text":"AT {place} IT WAS TALK FOR ONE DAY.","when":{},"slots":["place"]},
   {"key":"caption.kept-word.flat.again","text":"PEOPLE NO LONGER ASK {a} TWICE.","when":{},"slots":["a"]},
   {"key":"caption.kept-word.flat.winter","text":"{a} DID IT WITH CHILBLAINS.","when":{},"slots":["a"]},

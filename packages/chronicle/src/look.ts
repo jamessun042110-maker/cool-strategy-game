@@ -42,3 +42,5 @@ export function toneOf(who: PersonId, about: PersonId | undefined, s: S): Tone {
   if (x.injuries.some((i) => !i.repairedBy) || x.sentence.line.endsWith('.bad')) return 'sour';
   return x.owes.length > 0 || x.sentence.line.endsWith('.good') ? 'fond' : 'flat';
 }
+/** The first no of somebody who was brought up to say it. It is politeness, and the real answer comes later. */
+export const polite = (f: Fact): boolean => f.kind === 'answered' && f.because?.[0].line === 'custom.third-no.told';
