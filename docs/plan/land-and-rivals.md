@@ -2,6 +2,14 @@
 
 # Land and rivals
 
+> **Since 2 January 2027** the land is Mongolia in 1190. Of this page:
+>
+> | Holds | Holds, with new content | Gone |
+> |---|---|---|
+> | the five ties (5), how a person weighs them (6), the wave (7), what the map may claim (9), deputies (10), how rulers think (11, 12), threats and leagues (13), death and heirs (14), the proof (17), thirty years after (18), cases (19) | travel (3): the lengths come from [steppe.md](steppe.md), section 2. Customs (16): World's list of real ones. In the ties, *bread* is food and grass, and *pay* is a share of what was won | the region maker (2), the economy of grain, silver and the tenth (4): [city.md](city.md) takes its place, with herds, grass and trades. The nine ways to rise (15): [conquest.md](conquest.md), sections 5 and 6, and [steppe.md](steppe.md), section 5 |
+>
+> Names in the examples are from the old country. Town, household and harvest mean camp, tent and autumn slaughter.
+
 Every number is a first guess and belongs in `tuning/land.json` or `tuning/rivals.json`. Names are invented. The words tie, margin, burden, door and wave are never on a screen, nor are type codes.
 
 ## 1. Ground rules
@@ -68,7 +76,7 @@ A sack feeds one grown mouth for a month. A household is five people, eats four 
 4. Both lose `floor(stock × 15 / 1000)`, about a sixth in a year.
 5. In month 7: `grown = floor(households × 66 × harvest / 100) − 40` for each hand away the whole of month 7 `− 15` for each away the whole of month 1, and for fewer days in proportion (hands × days / 30). Each day of month 7 under siege takes a thirtieth of the cut. A tenth goes to the store, the rest to larders.
 
-`sky.harvest` is 60 in one year of four, 100 in two and 129 in one, for the whole region. In the first year 80 takes the place of 60. Monthly dues are a twelfth of the households at a market (harbour, crossing, or 600 households) and a forty-eighth elsewhere. A crossing earns 3 silver a month, in months 1 to 9, for each place whose shortest way to market uses it. One silver buys 4 sacks, 2 after a bad cut, 6 after a good one, and only a place that is short or will be before the next cut, or a host, buys. A ruler may by custom draw half of a place's tenth and half its dues. The place brings them itself, with its own hands and carts: its dues on the last day of each month, its tenth in month 8, less what carts and boats lose on the way. Nobody is ordered to fetch them. All other grain moves only when somebody moves it. From the seat of a ruler who stands under another, the one above draws half the tenth and no silver, and its growth stays there.
+`sky.harvest` is 60 in one year of four, 100 in two and 129 in one, for the whole region. In the first year 80 takes the place of 60. Monthly dues are a twelfth of the households at a market (harbour, crossing, or 900 households) and a forty-eighth elsewhere. A crossing earns 3 silver a month, in months 1 to 9, for each place whose shortest way to market uses it. One silver buys 4 sacks, 2 after a bad cut, 6 after a good one, and only a place that is short or will be before the next cut, or a host, buys. A ruler may by custom draw half of a place's tenth and half its dues. The place brings them itself, with its own hands and carts: its dues on the last day of each month, its tenth in month 8, less what carts and boats lose on the way. Nobody is ordered to fetch them. All other grain moves only when somebody moves it. From the seat of a ruler who stands under another, the one above draws half the tenth and no silver, and its growth stays there.
 
 **One town: 420 households, 60 guards, a crossing used by 8 places. Whenever the larders run short, somebody shares out of the store.**
 
@@ -166,26 +174,26 @@ Each place **watches** the nearest two places within 4 days and the largest of t
 
 ## 8. One loss followed through
 
-**Before.** Ruvane (ESI) wants Grey Stairs back, a toll town that was her brother's. She has taken two places in within ten years, so she is a door for everybody within 4 days of her. She believes your towns follow you for two won fields, and that your one band nearby, Tovrel's, goes home at the cut. Her best plan is to shut the river (9 points). Her master of boats lives by it and refuses. Taking Grey Stairs in month 6 (8 points) wins over her captain and steward. Hay is bought in two towns, and her envoy rides to Oxwait. You hear of the hay.
+**Before.** Ruvane (ESI) wants Jorva back, a toll town that was her brother's. She has taken two places in within ten years, so she is a door for everybody within 4 days of her. She believes your towns follow you for two won fields, and that your one band nearby, Tovrel's, goes home at the cut. Her best plan is to shut the river (9 points). Her master of boats lives by it and refuses. Taking Jorva in month 6 (8 points) wins over her captain and steward. Hay is bought in two towns, and her envoy rides to Galder. You hear of the hay.
 
-**Day 0.** You lose at Grey Stairs in person and Tovrel's band is broken. Name and Force end wherever the news arrives. From there Nine Kilns is 3 days on foot, Sallow Weir 5, Oxwait 6. Nine Kilns is 2 from Sallow Weir and 4 from Oxwait, Sallow Weir 2 from Oxwait.
+**Day 0.** You lose at Jorva in person and Tovrel's band is broken. Name and Force end wherever the news arrives. From there Bellmarket is 3 days on foot, Fenmoor 5, Galder 6. Bellmarket is 2 from Fenmoor and 4 from Galder, Fenmoor 2 from Galder.
 
 **If you go home:**
 
 | Day | Who hears what | Reckoning | Result |
 |---|---|---|---|
-| 4 | Nine Kilns, of the loss. Holder Pell (LSI-NHCD) | no tie, 1 burden: −1 | would wait 6 days |
+| 4 | Bellmarket, of the loss. Holder Pell (LSI-NHCD) | no tie, 1 burden: −1 | would wait 6 days |
 | 4 | Voice Sivra, a miller (IEE-CDNH) | the same: −1 | acts at once, and the town goes to Ruvane |
-| 6 | Sallow Weir, of the loss. Holder Dorrim (SEE-DCNH) | thin Need, loud, 2 − 2 burdens = 0 | wavers |
+| 6 | Fenmoor, of the loss. Holder Dorrim (SEE-DCNH) | thin Need, loud, 2 − 2 burdens = 0 | wavers |
 | 6 | Voice Anwe, a priest (EII-HNCD). You swore her shrine its winter grain, four years ago | thin Word, loud, 2 − 1 burden = 1 | holds |
-| 7 | Sallow Weir, of Nine Kilns | Dorrim 2 − 2 − 1 = −1. Anwe has a door now, you are beaten, and she moves first: 2 − 1 − 1 − 1 = −1 | leaves on day 8 |
-| 7 | Oxwait, of the loss. Teml (ILI-NCDH), your judge for 4 years, paid and appointed face to face, is holder and voice | thin Office, loud, 2 − 1 burden = 1 | holds |
-| 9 | Oxwait, of Nine Kilns | 2 − 1 − 1 = 0 | wavers |
-| 11 | Oxwait, of Sallow Weir. It watches only these | 2 − 1 − 3 = −2 | leaves on day 17 |
+| 7 | Fenmoor, of Bellmarket | Dorrim 2 − 2 − 1 = −1. Anwe has a door now, you are beaten, and she moves first: 2 − 1 − 1 − 1 = −1 | leaves on day 8 |
+| 7 | Galder, of the loss. Teml (ILI-NCDH), your judge for 4 years, paid and appointed face to face, is holder and voice | thin Office, loud, 2 − 1 burden = 1 | holds |
+| 9 | Galder, of Bellmarket | 2 − 1 − 1 = 0 | wavers |
+| 11 | Galder, of Fenmoor. It watches only these | 2 − 1 − 3 = −2 | leaves on day 17 |
 
-**If you ride to Sallow Weir** you arrive on day 2 and keep a watch open in the market. On day 7 Dorrim and Anwe both stand at −1 + 2 = 1, and the town answers. On day 9 Oxwait hears of Nine Kilns, and of you in the market: 2 − 1 − 1 + 1 = 1. One town is lost. If you leave on day 3, both reckon without you on day 13. Swear again with Anwe face to face and her tie is firm, 4 − 1 − 1 − 1 = 1. Take one burden from Dorrim and he has 2 − 1 − 1 = 0. Then the town stays and sends 8 tenths.
+**If you ride to Fenmoor** you arrive on day 2 and keep a watch open in the market. On day 7 Dorrim and Anwe both stand at −1 + 2 = 1, and the town answers. On day 9 Galder hears of Bellmarket, and of you in the market: 2 − 1 − 1 + 1 = 1. One town is lost. If you leave on day 3, both reckon without you on day 13. Swear again with Anwe face to face and her tie is firm, 4 − 1 − 1 − 1 = 1. Take one burden from Dorrim and he has 2 − 1 − 1 = 0. Then the town stays and sends 8 tenths.
 
-**If you ride to Nine Kilns** you arrive on day 1. Pell and Sivra both stand at −1 + 2 = 1, so all three towns stay while you do and ten days longer. Ruvane's army is three days away.
+**If you ride to Bellmarket** you arrive on day 1. Pell and Sivra both stand at −1 + 2 = 1, so all three towns stay while you do and ten days longer. Ruvane's army is three days away.
 
 You are shown Pell's letter asking after your health, and hear of the miller with a stranger.
 
@@ -343,7 +351,11 @@ Build it in `packages/land/lab/` and send Direction one page. Tempo checks it wi
 
 Conquerors who never changed ground lost half in 54 cases of 100, sharers in 23, the voice of a people in 15, all others in 6 or fewer. With "others gone" left out, it was 5 realms in 100. The reader was on the road two weeks a year for 16 places and six for 40.
 
-**Tempo, Mind and Rivals must confirm** what the trial assumed. Of 27 matters a year at home, a third of those that fall into an absence injure somebody. Three people in ten want nothing this ruler could give, and one want in four costs somebody else in the realm. A rival cuts a tie every second year. One holder or voice in 40 dies each year. After six rulers' deaths in ten a claimant takes every place without a margin of 1.
+**Measured on the real map** on 27 December, 400 worlds for the first three lines and 993 waves for the others: 22, 35, 70, 20, 60, 23. So no mixture is always safe, and realms are neither glass nor stone. The first line is over by two, with an error of two. It rests on the guard at the seat: a ruler who pays for none and puts the silver into posts and gifts makes the even spread best in 32 worlds of 100. So **a seat without a guard is an easy ride.** Any ruler who knows of one that lies four days' ride away or less has the raid on it among the first plans to weigh, whatever the ties there, and what they win is what lies in the chest. Rivals and War show that somebody comes within two years in at least eight campaigns of ten, and that the player could have seen it.
+
+**Two chances to notice.** In a world told from beginning to end the player could have known twice. Before the wave five towns gave the same reason for staying. After the lost field there were two days in which one ride would have saved everything. So a place always says *why* it stays, in one line, and the news of a lost field reaches the ruler no later than the places that hang on it.
+
+**Tempo, Mind and Rivals must confirm** what the trial assumed, and the runs are repeated once Court, Rivals and War play with their real parts. Of 27 matters a year at home, a third of those that fall into an absence injure somebody. Three people in ten want nothing this ruler could give, and one want in four costs somebody else in the realm. A rival cuts a tie every second year. One holder or voice in 40 dies each year. After six rulers' deaths in ten a claimant takes every place without a margin of 1.
 
 **If it fails,** change one thing at a time, in this order. Glass or stone: others gone, presence, the 2 and 5 days of Force. Reader too weak: the days of Force, then the 360 days of others gone. Office too safe: years to grow, pay, then the promised-posts rule. Word too safe: what the ruler must owe, and to whom it counts. If nothing works, Direction decides whether five ties are too many. Never add a penalty for size.
 

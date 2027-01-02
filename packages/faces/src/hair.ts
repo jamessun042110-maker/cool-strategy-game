@@ -100,14 +100,14 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
       return { p: [p[0] - k * Math.cos(a), p[1], p[2] + k * 0.8 * Math.sin(a)], along: [0.9 * (Math.floor(t * n) % 2 ? 1 : -1), 1], u: 0, v: t };
     }));
   };
-  // Seen from the front a loop is a drop of plaited hair below each ear.
+  // A plait that is taken up again: two strands side by side, from behind the ear down along the neck. With a hole in the middle it was an earring.
   const tie = (at: P3, r: number): void => { if (st.tied) forms.push(form(14, 6, true, STUFF.cloth, 7, (i, j) => { const a = (i / 14) * 2 * Math.PI; return { p: [at[0] - r * Math.cos(a), at[1] + 8 * (j / 5 - 0.5), at[2] + r * 0.85 * Math.sin(a)], along: [1, 0], u: 0, v: 0 }; })); };
   if (st.sides === 'loops') for (const s of [-1, 1]) {
-    rope((t) => { const w = Math.PI * t; return [s * (widest[1] + 7 - 11.5 * Math.cos(w) * Math.sin(w * 0.94 + 0.1) ** 0.25), 10 + 70 * Math.sin(w) ** 0.75, -14 + 32 * Math.sin(w) + 6 * t]; }, 6, 19, s < 0 ? 5 : 6);
-    tie([s * (widest[1] + 7), 22, 2], 13);
+    rope((t) => { const q = 2 * t - 1, y = 8 + 76 * (1 - Math.abs(q) ** 1.25); return [s * (widest[1] - 3 - 0.16 * (y - 8) + 6.4 * Math.max(-1, Math.min(1, q * 4.5))), y, -24 + 0.22 * (y - 8) + 3 * q]; }, 7.2, 22, s < 0 ? 5 : 6);
+    tie([s * (widest[1] - 6), 32, -18], 14);
   }
   if (st.sides === 'locks') for (const s of [-1, 1]) forms.push(combed(form(12, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 11) * 2 - 1, t = j / 21, y = mix(-40, 62, t), l = h.level(y), a = s * (1.28 + 0.16 * f * (1 - 0.6 * t)); return { p: [(l[1] + 4.5 - 2.5 * f * f) * Math.sin(a), y, Math.max(h.z(l[1] * Math.sin(a) * 0.99, y), 10) + 4], along: [0, 1], u: a, v: y }; }, (_, y) => y < 58), () => [0, 1, 0]));
-  if (st.tuft) forms.push(combed(form(22, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 21) * 2 - 1, t = j / 21, y = mix(-78, h.d.brow.y + 1, t), x = f * mix(19, 27, t ** 0.7); return { p: [x, y, h.z(x, y) + 0.5 + 6.5 * step(0, 0.5, t) * Math.sqrt(1 - f * f)], along: [0, 1], u: x, v: y }; }, (x, y) => y > -76 + 0.012 * x * x + 3 * Math.sin(x * 1.1 + phase2) && y < h.d.brow.y - 6 + 3.4 * Math.sin(x * 0.9 + phase) - 0.16 * Math.abs(x)), (p) => [p[0] * 0.012, 1, 0.1]));
+  if (st.tuft) forms.push(combed(form(22, 22, false, STUFF.hair, 4, (i, j) => { const f = (i / 21) * 2 - 1, t = j / 21, y = mix(-78, h.d.brow.y + 1, t), x = f * mix(15, 25, t ** 0.8); return { p: [x, y, h.z(x, y) + 0.5 + 5 * step(0, 0.5, t) * Math.sqrt(1 - f * f)], along: [0, 1], u: x, v: y }; }, (x, y) => y > -75 + 0.02 * x * x + 2.5 * Math.sin(x * 1.9 + phase2) && y < h.d.brow.y - 17 + 5 * Math.sin(x * 0.8 + phase) + 5 * Math.sin(x * 2.1 + phase2) - 0.02 * x * x), (p) => [p[0] * 0.012, 1, 0.1]));
   if (st.braid === 'two') for (const s of [-1, 1]) tie([s * (widest[1] + 2 + 6 * Math.sin(2.3)), 130, 54], 10);
   if (st.braid === 'two') for (const s of [-1, 1]) rope((t) => [s * (widest[1] + 2 + 6 * Math.sin(t * 2.6)), 16 + t * 128, mix(-14, 58, step(0.1, 0.8, t))], 11, 9, s < 0 ? 5 : 6);
   if (st.braid === 'one') rope((t) => [-(widest[1] * 0.75) + 12 * t, 34 + t * 118, mix(-46, 60, step(0, 0.7, t))], 14, 8, 5);
@@ -120,6 +120,14 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
     }));
   }
   return forms;
+}
+
+/** The lock over the forehead ends in single hairs, each of a length of its own. */
+export function strands(h: Head, roll: () => number): P3[][] {
+  return Array.from({ length: 34 }, () => {
+    const x = (roll() * 2 - 1) * 20, y = mix(-62, -44, roll()), to = h.d.brow.y - 1 - 16 * roll() * roll() - 0.012 * x * x, side = x * mix(0.12, 0.42, roll()), bend = (roll() - 0.5) * 4;
+    return Array.from({ length: 6 }, (_, i) => { const t = i / 5, a = x + side * t + bend * 4 * t * (1 - t), b = mix(y, to, t); return [a, b, h.z(a, b) + mix(6.5, 3, t)] as P3; });
+  });
 }
 
 export interface BeardStyle {
@@ -148,9 +156,16 @@ export function wisps(h: Head, st: BeardStyle, roll: () => number): P3[][] {
   return all;
 }
 
+/** Where a closed beard begins on the cheek one sees single hairs, and the skin between them. */
+export function stubble(h: Head, st: BeardStyle, roll: () => number): P3[][] {
+  return [-1, 1].flatMap((s) => Array.from({ length: 30 }, () => { const t = roll(), w = h.level(mix(4, 46, t))[1], x = s * w * mix(0.97, 0.62, t), y = mix(8, st.cheek + 4, t) - 6 + 9 * roll(), dx = -s * 1.5 * roll(), dy = 5 + 5 * roll(); return [0, 0.5, 1].map((k) => { const a = x + dx * k, b = y + dy * k; return [a, b, h.z(Math.max(-w, Math.min(w, a)), b) + 2.4] as P3; }); }));
+}
+
 export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
   const { mouth, nose, chin } = h.d, end = 101 + st.long, phase = roll() * 6, cols = 60, rows = 50, from = Math.min(st.cheek, nose.base, st.only > 0 ? 99 : 0) - 8;
-  const jaw = h.level(90);
+  const jaw = h.level(90), under0 = h.level(58)[1];
+  /** Single hairs stand higher than the rest, each of a height of its own. */
+  const ragged = (x: number): number => { const q = Math.sin(x * 2.1 + phase * 5) + 0.7 * Math.sin(x * 4.7 + phase * 3) + 0.5 * Math.sin(x * 9.1 - phase); return q > 0 ? q * q : 0; };
   const keep = (x: number, y: number): boolean => {
     const ax = Math.abs(x);
     // On the lip it is thickest under the nose and runs out in two ends beside the mouth.
@@ -163,23 +178,26 @@ export function beard(h: Head, st: BeardStyle, roll: () => number): Form[] {
     if (st.id === 'lip-only') return false;
     if (st.only > 0 && ax > st.only * (1.1 - 0.35 * step(mouth.y, chin.y, y))) return false;
     const l = h.level(Math.min(y, 99));
+    // Behind the jaw it ends before the ear does.
+    if (ax > l[1] * 1.06 + 0.8 * Math.sin(y * 1.7 + phase) || y > 54 + (end - 54) * Math.sqrt(Math.max(0, 1 - Math.min(1, ax / (under0 * 1.08)) ** 2.4)) + 1.5 * ragged(x)) return false;
     // Down the cheek in a curve: high at the ear, low towards the mouth.
     const low = mix(mouth.y - 3, st.cheek, step(mouth.wide * 0.9, l[1] * 0.98, ax)), line = st.only > 0 ? low : mix(low, -8, step(l[1] * 0.84, l[1] * 0.985, ax));
     const under = h.lips(Math.max(-1, Math.min(1, x / mouth.wide)));
     if (ax < mouth.wide + 3 && y > under.top - 1.6 && y < under.bottom + 3.2 + 2 * bell(x / 9)) return false;
     if (ax < mouth.wide + 4 && y < under.bottom + 2) return st.lip && st.only === 0 && ax > mouth.wide - 1 && y > mouth.y - 4;
-    // It thins out: single hairs stand higher than the rest.
-    return y > line + 1.6 * Math.sin(ax * 0.7 + phase) + 2.6 * Math.sin(ax * 2.3 + phase * 3);
+    // It thins out: one sees the cheek between its highest hairs.
+    return y > line + 5 - 3.4 * ragged(x);
   };
   const shell = form(cols, rows, false, STUFF.beard, 7, (i, j) => {
-    const a = ((i / (cols - 1)) * 2 - 1) * 1.45, y = mix(from, end, j / (rows - 1)), below = step(84, end + 1, y), l = h.level(Math.min(y, 90));
+    const a = ((i / (cols - 1)) * 2 - 1) * 1.86, y = mix(from, end, j / (rows - 1)), below = step(84, end + 1, y), l = h.level(Math.min(y, 90));
     const hang = Math.pow(Math.max(0, 1 - below ** (st.point > 0.5 ? 1.25 : 3.2)), st.point > 0.5 ? 0.9 : 0.55);
     const edge = 0.3 + 0.7 * step(st.cheek - 4, st.cheek + 24, y), wave = st.curl * (Math.sin(a * 9 + y * 0.12 + phase) + 0.6 * Math.sin(y * 0.3 - a * 6));
     const k = Math.max(1.2, st.thick * edge + wave), wide = y < 84 ? l[1] : Math.max(1, mix(Math.max(jaw[1], chin.wide + 14), l[1], 0.2) * hang);
-    const x = (wide + k * (y < 84 ? 1 : hang)) * Math.sin(a);
+    const q = Math.sin(a), behind = Math.abs(a) > Math.PI / 2, x = (wide + k * (y < 84 ? 1 : hang)) * q;
     // It lies on whatever cheek is under it, a high one too.
-    const z = y < 84 ? Math.max(h.z(wide * Math.sin(a), y), h.z(Math.max(-l[1], Math.min(l[1], x)), y)) + k * Math.max(0.5, Math.cos(a)) : (jaw[2] + 4 + k - 8 * below) * Math.cos(a) * (0.6 + 0.4 * hang) + 6;
-    return { p: [x, y, z], along: [0, 1], u: x, v: y };
+    const z = y < 84 ? (behind ? l[3] * 0.7 * Math.cos(a) + 3 : Math.max(h.z(wide * Math.sin(a), y), h.z(Math.max(-l[1], Math.min(l[1], x)), y)) + k * Math.max(0.5, Math.cos(a))) : (jaw[2] + 4 + k - 8 * below) * Math.cos(a) * (0.6 + 0.4 * hang) + 6;
+    // Behind the widest place `u` goes on growing, or the two sides of the jaw would be one.
+    return { p: [x, y, z], along: [0, 1], u: behind ? 2 * wide * Math.sign(a) - x : x, v: y };
   }, keep);
   return [combed(shell, (p, k) => {
     const x = shell.uv[k * 2]!, y = shell.uv[k * 2 + 1]!, w = st.curl * 0.35 * Math.sin(y * 0.22 + x * 0.16 + phase);

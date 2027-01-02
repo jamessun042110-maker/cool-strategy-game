@@ -43,7 +43,8 @@ function through(p: readonly (readonly number[])[], t: number, k: number): numbe
   return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
 }
 
-export function hat(h: Head, kind: HatKind, [dye, edge, line]: HatDyes, roll: () => number): Worn {
+/** `back`: how much farther from the brow it sits, so that hair is seen under it. `untied`: no cord under the chin, where a beard would hide half of it. */
+export function hat(h: Head, kind: HatKind, [dye, edge, line]: HatDyes, roll: () => number, back = 0, untied = false): Worn {
   const worn: Worn = { parts: [], seams: [] }, base: Level = h.level(-42), ph = roll() * 6, side = roll() < 0.5 ? -1 : 1;
   /** Round the head at the height of the rim, `k` outside of it, `s` times as far. */
   const round = (a: number, y: number, k: number, s = 1, back = 0): P3 => { const q = Math.sin(a), c = Math.cos(a), l = base[4]; return [(base[1] + k) * s * q, y, (c > 0 ? (base[2] + k) * Math.max(0, 1 - Math.abs(q) ** l) ** (1 / l) : (base[3] + k) * c) * s + back]; };
@@ -77,9 +78,9 @@ export function hat(h: Head, kind: HatKind, [dye, edge, line]: HatDyes, roll: ()
     worn.parts.push({ form: tube([{ p: [0, -140, 0], r: 3 }, { p: [0, -135, 0], r: 5 }], { cols: 12, rows: 8, stuff: STUFF.hood, layer: 12, ends: [true, true] }), cloth: woven([line], { long: 5 }) });
   }
   if (kind === 'cap') {
-    const at = dome([[-122, 0.02], [-119, 0.3], [-108, 0.66], [-88, 0.9], [-64, 1], [-46, 1]], 6, { front: -4, behind: 18, cloth: woven([dye, shade(dye, -28)], { long: 12, w: 1.2, gap: 1.12, pick: (a) => (Math.floor((a + 9) / (Math.PI / 3)) % 2 ? 1 : 0) }) });
+    const at = dome([[-122, 0.02], [-119, 0.3], [-108, 0.66], [-88, 0.9], [-64, 1], [-46, 1]], 6, { front: -4 - back, behind: 18 + 0.4 * back, cloth: woven([dye, shade(dye, -28)], { long: 12, w: 1.2, gap: 1.12, pick: (a) => (Math.floor((a + 9) / (Math.PI / 3)) % 2 ? 1 : 0) }) });
     for (let k = 0; k < 6; k++) seam(16, (t) => at((k - 2.5) * (Math.PI / 3) + 0.29, mix(0.04, 0.82, t), 1.4), 1.1, line);
-    roll0(-49, 8.5, 6, -4, 16);
+    roll0(-49, back ? 7.5 : 8.5, 6, -4 - back, 16 + 0.4 * back);
   }
   if (kind === 'black') {
     // A low front drawn over the forehead, a higher box behind it, and two soft tails in the neck.
@@ -94,6 +95,7 @@ export function hat(h: Head, kind: HatKind, [dye, edge, line]: HatDyes, roll: ()
     band(-60, -44, 9, 8, -4, 18, woven([edge], { long: 9 }), 11);
     for (const s of [-1, 1]) seam(20, (t) => at(s * 0.9, mix(0.06, 0.8, t), 1.5), 1.3, shade(edge, 20));
     // A cord from both sides of it, tied under the chin.
+    if (untied) return worn;
     const jaw = h.d.chin.y + 12;
     for (const s of [-1, 1]) seam(30, (t) => { const y = mix(-36, jaw, t), l = h.level(Math.min(94, y)), x = mix(base[1] + 2, 3, step(0.45, 1, t) ** 1.2); return [s * Math.min(x, l[1] + 4), y, Math.max(mix(26, 30, t), y > -30 && x < l[1] ? h.z(x * 0.98, Math.min(95, y)) + 4 : 20)]; }, 2.1, edge);
     for (const s of [-1, 1]) seam(8, (t) => [s * 9 * Math.sin(t * 2.6), jaw + 22 * t, 46], 2, edge);
