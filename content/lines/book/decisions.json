@@ -97,5 +97,6 @@
   {"key":"book.you.call.raid.place","text":"You called {to} to war to raid {about}.","when":{},"slots":["to","about"]},
   {"key":"book.you.call.burn.place","text":"You called {to} to war to burn {about}.","when":{},"slots":["to","about"]},
   {"key":"book.you.call.guard.place","text":"You called {to} to war to guard {about}.","when":{},"slots":["to","about"]},
-  {"key":"book.you.call.hold.place","text":"You called {to} to war to hold {about}.","when":{},"slots":["to","about"]}
+  {"key":"book.you.call.hold.place","text":"You called {to} to war to hold {about}.","when":{},"slots":["to","about"]},
+  {"key":"book.you.judge.want","text":"You judged {to}. {ruling}.","when":{},"slots":["to","ruling"]}
 ]
