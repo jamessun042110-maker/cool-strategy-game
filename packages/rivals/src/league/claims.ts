@@ -4,6 +4,7 @@ import { base, DAY, due, goal, headed, join, nothing, turnNow, YEAR, type C, typ
 import { dress } from '../plan/realm.ts';
 import { could } from './customs.ts';
 import { has, house, isGrown, lastNamed, realm, shares, trusted, unwalked, waits, wanders, wardOf } from './house.ts';
+import { frees } from './lesser.ts';
 import { alive, days, knows, lately, made, may, NUMBERS, powerOf, present, turned, YES } from './words.ts';
 
 export const SETTLED = 40;
@@ -105,6 +106,7 @@ function stood(c: C, w: Power, who: PersonId, seat: PlaceId, places: PlaceId[] |
     dress(c);
   }
   me.claims = w.id;
+  if (me.under === w.id) me.under = null;
   const fact = made('claim.made', { of: w.id, as: me.id, ...(places ? { places } : {}) }, {
     at: now, where: f ? f.where ?? seat : w.seat, by: f ? who : null, who: [...(f ? [] : [who]), ...(w.head ? [w.head] : [])], act: f?.act ?? null, cause: [f?.id ?? (cause as FactId)],
     seenBy: f ? [...new Set([who, ...f.seenBy, ...f.who])] : here,
@@ -136,6 +138,7 @@ export function settle(x: { of: PowerId; as: PowerId; since: Minute; places?: Pl
   if (land.length === 0 && me.head !== c.s.slices.court.leader) {
     if (!x.as.startsWith('w:claim-')) return isBeaten(c, me) && !isGuest(c, me) ? flight(c, me, null) : nothing(c);
     me.head = null;
+    frees(c, me.id);
   }
   if (land.length === 0) return nothing(c);
   return { ...nothing(c), dues: asRealm(c, me) };

@@ -13,7 +13,7 @@ export interface HeadDesign {
   fact: string;
   levels: Level[];
   brow: { y: number; from: number; to: number; arch: number; tilt: number; thick: number; ridge: number };
-  eye: { x: number; y: number; wide: number; up: number; down: number; tilt: number; bulge: number; socket: number; fold: number; bag: number; low: [number, number] };
+  eye: { x: number; y: number; wide: number; up: number; down: number; tilt: number; bulge: number; socket: number; fold: number; bag: number; low: [number, number]; /** 0: the upper lid has a crease of its own. 1: its fold hangs to the lashes, and covers the corner at the nose. Neither makes an eye narrower. */ lid: number };
   nose: { top: number; dip: number; tip: number; base: number; out: number; bridge: number; wide: number; wings: number; bump: number; bumpY: number; bend: number; lean: number; ball: number };
   mouth: { y: number; wide: number; upper: number; lower: number; out: number; bow: number; corner: number; apart: number; gap: number };
   cheek: { x: number; y: number; out: number; hollow: number; full: number };

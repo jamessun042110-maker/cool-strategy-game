@@ -1,4 +1,4 @@
-import type { Act, Aim, Band, BandId, Ctx, Emits, Make, NewFact, Outcome, PersonId, PlaceId, PowerId } from '@holds/contracts';
+import type { Act, Aim, Band, BandId, Ctx, Emits, FactId, Make, NewFact, Outcome, PersonId, PlaceId, PowerId, Ref } from '@holds/contracts';
 import { act, base, byId, DAY, due, form, nothing, placeOf, powerOf, present, say, seatOf, under, type S } from './common.ts';
 
 type C = Ctx<'war'>;
@@ -11,6 +11,11 @@ const strength = (place: PlaceId, s: S): number => {
   const p = s.slices.land.places[base(place)];
   return p ? menIn(bandsAt(p.id, p.answersTo, s)) + Math.floor(p.households / 6) + 50 * p.wall : 0;
 };
+/** There is war as long as the riders of one are called against a place of the other. */
+const warOf = (a: PowerId, b: PowerId, s: S): FactId | null => {
+  const heads = [a, b].map((w) => s.slices.rivals.powers[w]?.head), against = (x: Ref | null): PowerId | null => (x?.startsWith('l:') ? (s.slices.land.places[base(x as PlaceId)]?.answersTo ?? null) : null);
+  return s.slices.war.calls.find((x) => (x.by === heads[0] && against(x.say.about) === b) || (x.by === heads[1] && against(x.say.about) === a))?.fact ?? null;
+};
 const plain = (s: S, where: PlaceId | null, by: PersonId | null, cause: NewFact['cause']) =>
   ({ at: s.slices.time.now, where, by, who: [], act: null, charges: [], cause, seenBy: where ? present(where, s) : by ? [by] : [] });
 
@@ -18,6 +23,7 @@ const plain = (s: S, where: PlaceId | null, by: PersonId | null, cause: NewFact[
 export const war: Make<'war'> = () => ({
   api: {
     strength,
+    atWar: warOf,
     wouldCome: (power, _say, s) => Object.values(s.slices.land.places).filter((p) => p.answersTo === power && p.holder && s.slices.rivals.powers[power]?.seat !== p.id)
       .sort(byId).map((p) => ({ who: p.holder!, men: Math.floor(p.households / LEVY) })),
   },
@@ -62,7 +68,11 @@ export const war: Make<'war'> = () => ({
         if (!b || !f.by) continue;
         const common = { ...plain(c.s, f.where, f.by, [f.id]), seenBy: f.seenBy, data: { band: id, of: b.of, men: b.men } };
         if (f.kind === 'came') {
+          const from = typeof b.at === 'string' ? null : b.at.road[0], land = f.where ? c.s.slices.land.places[base(f.where)] : null, whose = land?.answersTo ?? null;
           b.at = f.where ?? b.at;
+          // Only a country with borders has any to cross.
+          if (from && land && land.held !== undefined && whose && whose !== b.of && c.s.slices.land.places[from]?.answersTo !== whose && !warOf(b.of, whose, c.s))
+            facts.push({ ...common, kind: 'border.crossed', data: { of: whose, by: b.of, over: c.ask.land.beside?.(land.id, c.s).find((x) => x.at === from)?.over[0] ?? null, men: b.men } });
           facts.push({ ...common, kind: 'band.arrived' });
           if (b.from !== null && b.from === f.where && f.act?.say?.aim === 'come-back') delete c.mine.bands[id];
           continue;
