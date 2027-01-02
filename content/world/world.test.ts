@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Nuisance, Omen, PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
+import type { Land, Nuisance, Omen, PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
 
 const here = import.meta.dirname, lineFolder = path.join(here, '../lines/world');
 const all = <T>(folder: string): T[] => readdirSync(folder).filter((f) => f.endsWith('.json')).sort().flatMap((f) => JSON.parse(readFileSync(path.join(folder, f), 'utf8')) as T | T[]);
@@ -28,6 +28,7 @@ describe('the lines', () => {
       ...omens.flatMap((o) => ['seen', 'go', 'stay', 'name.go', 'name.stay', 'name.plain'].map((x) => `omen.${o.id}.${x}`)),
       ...nuisances.flatMap((n) => [...n.shows, 'knows', 'about', 'sent', 'kept', 'gone'].map((x) => `nuisance.${n.id}.${x}`)),
       ...Array.from({ length: 12 }, (_, i) => [`month.${i + 1}`, `month.why.${i + 1}`]).flat(),
+      ...all<Land>(path.join(here, 'lands')).map((l) => l.tells),
     ];
     expect(named.filter((k) => !keys.has(k))).toEqual([]);
     expect([...keys].filter((k) => !named.includes(k) && !k.startsWith('byname.'))).toEqual([]);

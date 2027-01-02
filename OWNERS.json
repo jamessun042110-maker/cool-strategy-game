@@ -43,7 +43,6 @@
     "packages/robots/**": "robots",
 
     "apps/game/**": "screens",
-    "apps/game/src/plain/**": "keel",
     "apps/lab/**": "proving",
     "apps/league/**": "robots",
 
@@ -53,12 +52,14 @@
     "accept/rules/mind/**": "proving",
     "accept/seen/**": "proving",
     "e2e/**": "proving",
-    "e2e/skeleton.spec.ts": "keel",
+    "e2e/skeleton.spec.ts": "screens",
     "tools/play/**": "proving",
 
     "content/affairs/**": "tempo",
+    "content/city/**": "land",
     "content/heads/**": "faces",
     "content/lines/**": "voice",
+    "content/lines/book/**": "chronicle",
     "content/lines/captions/**": "chronicle",
     "content/lines/world/**": "world",
     "content/motifs/**": "cloth",
@@ -66,6 +67,7 @@
     "content/posts/**": "mind",
     "content/world/**": "world",
     "tuning/<team>.json": "<team>",
+    "tuning/city.json": "land",
 
     "PLAN.md": "direction",
     "docs/**": "direction",
@@ -80,10 +82,11 @@
     "packages/contracts": [],
     "packages/kernel": ["contracts"],
     "packages/stubs": ["contracts"],
-    "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "affairs", "court", "rivals", "war", "chronicle", "voice"],
+    "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "city", "affairs", "court", "rivals", "war", "chronicle", "voice"],
 
     "packages/mind": ["contracts"],
-    "packages/land": ["contracts"],
+    "packages/land": ["contracts", "city"],
+    "packages/city": ["contracts"],
     "packages/affairs": ["contracts"],
     "packages/court": ["contracts"],
     "packages/rivals": ["contracts"],

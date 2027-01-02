@@ -38,7 +38,7 @@ describe('Whoever is called', () => {
   it('may promise everything and bring a sixth. You read the promise first and see the men afterwards', () => {
     const r = until(called({ [ACRE]: 'says-yes-does-little' }), (x) => met(x) !== null);
     expect([answer(r), levy(r), letters(r)]).toEqual(['short', 35, ['promise']]);
-    expect(met(r)!.came.map((x) => [x.standard, x.men.value, x.men.how])).toEqual([[GUARD, 200, 'guessed'], [ACRE, 40, 'guessed']]);
+    expect(met(r)!.came.map((x) => [x.standard, x.men.value, x.men.how])).toEqual([[GUARD, 200, 'guessed'], [ACRE, 35, 'counted']]);
     expect(met(r)!.missing).toEqual([]);
   });
   it('writes if they refuse, says nothing if they put it off, and is missing on the day', () => {

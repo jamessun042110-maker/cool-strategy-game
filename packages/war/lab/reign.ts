@@ -1,5 +1,5 @@
 /** A small world of stand-ins with the real War in it, and short words for playing it. */
-import type { Act, Band, Fact, FactKind, FactOf, Form, Kernel, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
+import type { Act, Aim, Band, BandId, Fact, FactKind, FactOf, Form, Kernel, Make, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { whole, type More } from '@holds/whole';
 import { make } from '../src/system.ts';
@@ -15,7 +15,8 @@ export class Reign {
   get view(): View { return this.k.view(this.s, YOU); }
   get bands(): Band[] { return Object.values(this.s.slices.war.bands); }
   form(verb: Verb, fits: (f: Form) => boolean = () => true): Form {
-    const f = this.view.can.find((x) => x.verb === verb && fits(x));
+    // What was interrupted stands there as it was, and nobody here wants to go on with it.
+    const f = this.view.can.find((x) => x.verb === verb && !x.again && fits(x));
     if (!f) throw new Error(`No form for "${verb}".`);
     return f;
   }
@@ -34,3 +35,18 @@ export class Reign {
 export const say = (x: Pick<Sentence, 'aim'> & Partial<Sentence>): Sentence =>
   ({ about: null, at: null, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [], ...x });
 export type { PlaceId };
+export interface Errand { by: PersonId; at: PlaceId; aim: Aim; bands?: BandId[]; stock?: Sentence['means']['stock']; day?: number }
+/** What somebody else's half of the game would give: on that day (the second, if none is named) each captain sets out with the sentence as it stands. */
+export const errands = (...list: Errand[]): Make<'war'> => (kit) => {
+  const real = make(kit);
+  return {
+    ...real,
+    system: {
+      ...real.system,
+      due: (d, c) => {
+        const out = real.system.due(d, c), today = Math.floor(c.s.slices.time.now / DAY), now = d.what === 'day' ? list.filter((x) => (x.day ?? 2) === today) : [];
+        return { ...out, acts: [...out.acts, ...now.map((x): Act => ({ by: x.by, verb: 'go', to: [], venue: 'road', at: x.at, before: [], about: x.at, say: say({ aim: x.aim, about: x.at, means: { stock: x.stock ?? {}, bands: x.bands ?? [], people: [] } }), give: [], want: [], until: null, cause: [] }))] };
+      },
+    },
+  };
+};
