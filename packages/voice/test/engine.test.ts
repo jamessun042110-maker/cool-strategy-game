@@ -170,6 +170,14 @@ describe('what is said besides', () => {
     expect(mine({ from: 'p:hesk' }).said.filter((x) => x.who === 'p:you')).toEqual([]);
     expect(when([{ ...order, act: { ...order.act!, verb: 'go' } } as Fact], []).said).toEqual([]);
   });
+  it('puts a promise, a secret and a loan to you as what they are', () => {
+    const vow = fact('f:vow', 'vow.made', 'p:teske', { act: act('p:teske', 'promise', { to: ['p:hesk'] }), data: { vow: 'v:word' } }), sacks = (who: `p:${string}`) => ({ that: 'gets', who, what: 's:grain', n: 40 });
+    const asks = (more: object) => when([vow, fact('f:asks', 'asked', 'p:teske', { act: act('p:teske', 'ask', more) })], content.lines).text.at(-1);
+    expect(asks({ about: 'f:vow', want: [sacks('p:hesk')] })).toMatch(/promised (?:in your name that Hesk gets forty sacks|something in your name: Hesk gets forty sacks)/);
+    expect(asks({ about: 'f:vow', want: [{ that: 'learns', who: 'p:hesk', what: 'f:vow', not: true }] })).toMatch(/promise/);
+    expect(asks({ about: 'f:judged', want: [{ that: 'learns', who: 'p:hesk', what: 'f:judged', not: true }] })).toMatch(/Hesk|between us/);
+    expect(asks({ about: 's:grain', want: [sacks('p:teske')], give: [sacks('p:you')], until: NOW + 9 * 1440 })).toMatch(/lend me forty sacks/);
+  });
   it('lets somebody in the council notice once how it is with them', () => {
     const council = (n: number) => {
       const s = world(refusal(), refusal({ id: 'f:again' })), k = kit([...WORDS, line('answer.refuses', 'No.'), line('answer.refuses', 'Not me.'), line('room.closure.high', 'That is settled, then.')]), voice = make(k);
