@@ -37,7 +37,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
   const late = (at: Int, s: S): boolean => yearOf(at) < yearOf(s.slices.time.now);
   /** One deed becomes a picture. She makes those she likes a tenth larger and those she does not a fifth smaller, and at the edge she may leave somebody out. */
   function sew(f: Fact, d: Deed, known: Heard | null, c: C): void {
-    const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast];
+    const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast], entry = book.entryOf(f.id, c);
     const loathed = (p: PersonId): boolean => { const x = stanceOf(sewer, p, s); return !!x && x.sentence.line.endsWith('.bad') && x.injuries.some((i) => !i.repairedBy); };
     while (cast.length > 1 && loathed(cast.at(-1)!)) cast.pop();
     const twice = cast.length > 0 && mine.pictures.some((p) => p.shows === d.shows && p.cast[0] === cast[0]);
@@ -45,7 +45,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
       places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
-      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said,
+      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said, ...(entry !== null && { entry }),
     });
   }
   /** What the leader came for is sewn as soon as she takes up the needle, or at the latest when the leader is gone, with whatever has become of it by then. */

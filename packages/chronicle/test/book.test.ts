@@ -221,6 +221,11 @@ describe('the book of a played reign', () => {
     expect(got.length).toBeGreaterThan(10);
     for (const t of got.flatMap((e) => [e.text, e.open, e.asked?.text, e.by?.text, ...e.knew.map((x) => x.text), ...lines(e)])) if (typeof t === 'string') expect(t).toMatch(/^[\p{Lu}\d][^{}]*\.$/u);
   });
+  it('is where a picture leads: to the decision it came of, and to nothing if it came of none', () => {
+    const hem = r.view.hem, led = hem.filter((p) => p.entry !== undefined), got = new Map(all().map((e) => [e.n, e]));
+    expect(led.length).toBeGreaterThan(0);
+    for (const p of led) expect([YOU, ...got.get(p.entry!)!.about].some((x) => [...p.cast, ...p.places].includes(x as never)), p.shows).toBe(true);
+  });
   it('names no fact, or the kernel would keep it for ever', () => {
     expect(JSON.stringify([mine.book, mine.traces, mine.asks])).not.toMatch(/"f:/);
     expect(JSON.parse(JSON.stringify(mine.book))).toEqual(mine.book);

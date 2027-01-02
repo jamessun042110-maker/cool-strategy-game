@@ -225,6 +225,11 @@ export function bookOf(content: Content) {
       const said = c.s.slices.voice.said.findLast((x) => x.fact === id && x.key === 'own')?.slots['text'];
       if (said && !/\s[.,?!]|\s\s/.test(said)) e.act.words = said;
     },
+    /** In which entry a deed stands, for the picture of it. Null: in none, or nobody has told the leader yet that it came of anything. */
+    entryOf(id: FactId, c: C): Int | null {
+      const k = kept(c), t = k.traces[bare(id)];
+      return t?.to.find(([, l]) => l === 0)?.[0] ?? t?.row?.find(([n, at]) => (at < 0 ? k.book[n - 1]!.by! : k.book[n - 1]!.came[at]!).heard !== null)?.[0] ?? null;
+    },
     /** What the kernel has dropped leads nowhere any more. */
     forget(c: C): void {
       const k = kept(c);
