@@ -1,4 +1,4 @@
-/** The war of the fourth year, from docs/plan/war.md, section 14: you came for the toll house at Sarn Ford, and Ormec came to keep it. */
+/** The war of the fourth year, from docs/plan/war.md, section 14: you came for the toll house at Sarnwall, and Ormec came to keep it. */
 import type { KnownPlace, Minute, View } from '@holds/contracts';
 import { as, empty, onDate, pose } from './say.ts';
 import { hem } from './hem.ts';
@@ -13,7 +13,7 @@ export const names: View['names'] = {
   'p:hannet': 'Hannet', 'p:merrun': 'Merrun', 'p:tovik': 'Tovik', 'p:haddo': 'Haddo', 'p:bress': 'Bress',
   'b:daro': "Daro's men", 'b:kolmet': "Kolmet's men", 'b:sunnet': "Sunnet's men", 'b:yessa': "Yessa's riders", 'b:ormec': "Ormec's host",
   'x:left': 'the left', 'x:middle': 'the middle', 'x:right': 'the right', 'x:reserve': 'the reserve',
-  'f:war': 'the war for the toll house', 'v:term': 'what you said the war was for', 'f:left-bends': 'the left giving ground', 'f:sallow': 'the empty place where Sallow Weir would stand',
+  'f:war': 'the war for the toll house', 'v:term': 'what you said the war was for', 'f:left-bends': 'the left giving ground', 'f:sallow': 'the empty place where Fenmoor would stand',
 };
 
 export function host(now: Minute, where: View['at']): View {
@@ -29,14 +29,14 @@ export function host(now: Minute, where: View['at']): View {
     look: { ground: 'ox-red', scale: 0, root: 110 },
     table: [grown.nessit, grown.teske, kolmet, daro, sunnet, yessa, null],
     people: [
-      known(kolmet, saw(here), 'leads the men of Eel Weir'),
-      known(daro, saw(here), 'set over the men of Thin Acre a week ago'),
-      known(sunnet, saw(here), 'leads the men of Ladder Ford'),
+      known(kolmet, saw(here), 'leads the men of Eelford'),
+      known(daro, saw(here), 'set over the men of Larkacre a week ago'),
+      known(sunnet, saw(here), 'leads the men of Pikewater'),
       known(yessa, saw(here), 'leads the riders'),
       known(grown.nessit, saw(HOME, left), 'keeps the door'),
       known(grown.teske, saw(HOME, left), 'keeps the stores'),
       known(grown.oddoc, saw(HOME, left), 'keeps the boats'),
-      known(ormec, told('p:yessa', FORD, now - 1440), 'rules Iron Stair'),
+      known(ormec, told('p:yessa', FORD, now - 1440), 'rules Kestrand'),
     ],
     strip: [
       { at: HAY, label: line('p:kolmet', 'The cut. They go home that morning, whoever is winning.', 'strip.home-by'), sure: 'told' },
@@ -72,7 +72,7 @@ export function host(now: Minute, where: View['at']): View {
           },
         },
         state: saw('open', left),
-        text: 'The war is for the toll house at Sarn Ford, and for nothing after it.',
+        text: 'The war is for the toll house at Sarnwall, and for nothing after it.',
       },
     ],
     names,

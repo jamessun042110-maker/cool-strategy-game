@@ -71,6 +71,8 @@ const BEARDS: (BeardStyle & { often: number })[] = [
 ];
 
 /** Wool as the sheep wears it, and what the dyers of this country can do. Dark dyes are lifted, or they would be lost on the table. */
+/** The pale side of a coat with two faces. */
+const PALE = [shade(palette.bone, -12), shade(palette.birch, 5), shade(palette.grey, 95)];
 const WOOL = [palette.bone, palette.clay, shade(palette.grey, 40), shade(palette.hair[1]!, 25), palette.hair[4]!, shade(palette.birch, -30)];
 const dull = (hex: string, by: number, light = 0): string => shade(fade(hex, palette.grey, by), light);
 /** The dyes of the map: roof red, river blue, field green, rust, walnut. Nothing here may be brighter than a face, and nobody wears a whole garment in a ruler's thread. */
@@ -85,7 +87,7 @@ export const garmentOf = (words: readonly string[], at: number): Garment => {
 };
 /** What the words of `content/world/peoples` look like when they are sewn: the cuts of a people, dealt by chance. */
 const HABITS: Record<string, Garment[]> = {
-  'n:river': ['coat', 'apron', 'tunic'], 'n:salt': ['coat', 'coat', 'tunic'], 'n:immery': ['mantle', 'mantle', 'tunic'], 'n:walkers': ['layers'], 'n:low-boats': ['cape', 'cape', 'tunic'], 'n:twice-housed': ['coat', 'coat', 'tunic'],
+  'n:river': ['coat', 'apron', 'tunic'], 'n:salt': ['coat', 'coat', 'coat', 'coat', 'coat', 'tunic'], 'n:immery': ['mantle', 'mantle', 'tunic'], 'n:walkers': ['layers'], 'n:low-boats': ['cape', 'cape', 'tunic'], 'n:twice-housed': ['coat', 'coat', 'coat', 'coat', 'tunic'],
 };
 /** Old sails, tanned red or left as they are, and whatever colour was at hand to mend them with. */
 const SAIL = [dull(palette.rose, 12, -35), shade(palette.bone, -55), dull(palette.hair[2]!, 22, -25), shade(palette.birch, -60), dull(palette.rose, 30, -60)];
@@ -190,10 +192,12 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
   const scarred = age > 15 && of('scar') < 0.1 + 0.1 * step(20, 60, age), scar = Math.floor(of('scar-where') * SCARS.length), hit = of('scar-side') < 0.5 ? -1 : 1, scars = [...(scarred ? [SCARS[scar]!.map(([x, y]) => [x * hit, y] as [number, number])] : []), ...(f.wears.some((w) => /scar/.test(w.what)) ? [SCARS[(scar + 3) % SCARS.length]!] : [])];
 
   // Clothes: the cut from the people, the dyes from chance.
-  const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), salt = f.people === 'n:salt' && garment === 'coat', dyed = salt ? pick(SAIL, 'dye') : pick(DYED, 'dye'), wool = salt ? pick(DYED, 'wool') : pick(WOOL, 'wool');
+  const cuts = HABITS[f.people] ?? ['tunic', 'coat', 'layers'], garment = pick(cuts, 'cut'), salt = f.people === 'n:salt' && garment === 'coat', two = f.people === 'n:twice-housed' && garment === 'coat', out = pick(DYED, 'dye');
+  // A coat with two faces, one for the sun and one for the shade: whichever is out, the other shows at the collar and the cuffs.
+  const faces = [shade(out, -25), pick(PALE, 'face')], shaded = of('side') < 0.5, dyed = salt ? pick(SAIL, 'dye') : two ? faces[shaded ? 1 : 0]! : out, wool = salt ? pick(DYED, 'wool') : two ? faces[shaded ? 0 : 1]! : pick(WOOL, 'wool');
   // What years leave on a coat, and what a people carries on it. The same all day, wherever somebody sits.
-  const years = Math.max(0, age - 16), cut: Cut = salt ? { patches: Array.from({ length: Math.min(7, Math.floor(years / 9 + 1.6 * of('mended'))) }, (_, i) => SCRAPS[Math.floor(of(`scrap-${i}`) * SCRAPS.length)]!) } : garment === 'mantle' ? { stripes: 1 + Math.min(3, Math.floor((years / 18) * (0.4 + 1.2 * of('walls')))) } : f.people === 'n:twice-housed' && garment === 'coat' ? { turned: true } : {};
-  const carries = f.people === 'n:salt' && age > 15 && of('cord') < 0.55 ? [`voyages ${Math.min(8, Math.floor((years / 6) * of('voyages')))}`] : f.people === 'n:low-boats' && of('reed') < 0.6 ? ['reed'] : f.people === 'n:walkers' && !near && of('load') < 0.75 ? ['back-cloth'] : [];
+  const years = Math.max(0, age - 16), cut: Cut = salt ? { patches: Array.from({ length: Math.min(7, Math.floor((years > 2 ? 1 : 0) + years / 9 + 1.2 * of('mended'))) }, (_, i) => SCRAPS[Math.floor(of(`scrap-${i}`) * SCRAPS.length)]!) } : garment === 'mantle' ? { stripes: 1 + Math.min(3, Math.floor((years / 18) * (0.4 + 1.2 * of('walls')))) } : two ? { turned: true } : {};
+  const carries = f.people === 'n:salt' && age > 15 && of('cord') < 0.55 ? [`voyages ${Math.min(8, Math.floor((years / 6) * of('voyages')))}`] : f.people === 'n:low-boats' && of('reed') < 0.6 ? ['reed'] : f.people === 'n:walkers' && !near && of('load') < 0.75 ? ['back-cloth'] : f.people === 'n:twice-housed' && age > 12 && of('door') < 0.3 ? ['peg'] : [];
   const given = f.wears.find((w) => w.what === 'cloak'), serves = f.wears.map((w) => /^cuff (\d+)$/.exec(w.what)?.[1]).find(Boolean);
   // Three widths of shoulder, two necks, and one back that has carried too much. The outline is what one knows from across a hall.
   const broad = weighed([{ w: 0.95, he: 1, she: 4 }, { w: 1.08, he: 3, she: 3 }, { w: 1.24, he: 3, she: 1 }], (b) => (she ? b.she : b.he), 'shoulders').w, wide = broad * between(0.97, 1.03, 'shoulders-too') * (1 - 0.24 * child);
@@ -208,7 +212,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     ...(!near && !given && hooded && { hood: [pick(FELT, 'felt'), dyed] as [string, string] }),
     ...(covered && { cover: covered }),
     ...(serves && { cuff: palette[rulers[Number(serves) % rulers.length]!] }),
-    keeps: [...f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), ...(f.wears.some((w) => /key|cord|knot|peg|bridle|scale|cloak/.test(w.what)) ? [] : carries)], scars,
+    keeps: [...f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)), ...(f.wears.some((w) => /key|cord|knot|peg|bridle|scale|cloak|voyages/.test(w.what) && !/knotted/.test(w.what)) ? [] : carries)], scars,
     uneven: { eye: [between(-1.4, 1.4, 'ue1'), between(-1.4, 1.4, 'ue2')], brow: [between(-2, 2, 'ub1'), between(-2, 2, 'ub2')], mouth: (of('um') < 0.5 ? -1 : 1) * between(0.6, 1.8, 'um2'), side: (of('us') < 0.5 ? -1 : 1) * between(0.03, 0.045, 'us2'), lean: between(-0.02, 0.02, 'ul') },
     grown: 1 + 0.16 * step(50, 85, age), small: 1 - 0.2 * child,
   };
