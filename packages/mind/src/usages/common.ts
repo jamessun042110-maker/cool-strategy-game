@@ -90,19 +90,6 @@ export function breach(id: string, who: PersonId, by: PersonId, size: 1 | 2, cau
     charges: [{ fn: 'L', size, sign: -1, mode: 'pressed', on: [who, ...others], harm: true }], seenBy: [...new Set([who, ...others, ...(aloud && together(who, by, s) ? [by] : [])])],
   };
 }
-/** Nobody is blamed for what nobody has told them. Until somebody has said how it is done here, the leader goes against it freely, and is told. `cause`: that very deed. */
-export function free(id: string, by: PersonId, cause: FactId, s: S): boolean {
-  const said = by === leaderOf(s) ? came(id, 'told', s) : null;
-  return by === leaderOf(s) && (!said || said.cause.includes(cause));
-}
-/** Somebody has gone against it. The first time they are told, and after that it hurts. */
-export const wrongs = (id: string, who: PersonId, by: PersonId, size: 1 | 2, cause: FactId, s: S, others: PersonId[] = [], more: FactId[] = []): Sign[] =>
-  (free(id, by, cause, s) ? tells(id, who, [cause], s) : hurtBy(id, who, cause, s) ? [] : [breach(id, who, by, size, cause, s, true, others, more)]);
-/** The same fact, and something more in it for them. */
-export const withCharge = (f: Fact, who: PersonId, more: Omit<Fact['charges'][number], 'on'>): Fact => ({ ...f, charges: [...f.charges, { ...more, on: [who] }] });
-/** Somebody is dead, and not from age, hunger, illness or a battle: somebody did it, and no judge had said so. */
-export const isKilling = (f: Fact | undefined, s: S): f is FactOf<'person.died'> & { by: PersonId } =>
-  f?.kind === 'person.died' && f.data.of === 'violence' && !!f.by && !f.cause.some((x) => s.facts[x]?.kind === 'judged');
 export const broken = (id: string, weight: Int, fact: FactId | null): Reason => ({ kind: 'injury', weight, fact, fn: null, line: line(id, 'broken') });
 /** What this custom has done to somebody, the last of it first, back to `since`. */
 export function* hurts(id: string, who: PersonId, s: S, since: Int = -YEAR): Generator<Fact> {
@@ -114,17 +101,27 @@ export function hurtBy(id: string, who: PersonId, cause: FactId, s: S): boolean 
   for (const f of hurts(id, who, s, s.facts[cause]?.at)) if (f.cause.includes(cause)) return true;
   return false;
 }
+/** They were wronged by this custom today. */
+export const hurtSince = (id: string, who: PersonId, since: Int, s: S): boolean => !hurts(id, who, s, since).next().done;
 
 // ------------------------------------------------------------------ asking
 
 /** A plain question about something. */
 export const isQuestion = (a: Act): boolean => a.verb === 'ask' && a.say === null && a.want.length === 0 && a.about !== null;
+/** Nobody else hears it or reads it. */
+export const forOnly = (a: Act, who: PersonId): boolean => a.to.length === 1 && a.to[0] === who && a.before.every((x) => x === a.by || x === who);
+/** The two of them are by themselves. */
+export const alone = (a: Act, who: PersonId): boolean => a.venue !== 'letter' && forOnly(a, who);
 export const knows = (who: PersonId, fact: FactId, s: S): boolean => !!s.facts[fact]?.seenBy.includes(who) || !!s.slices.court.heard[who]?.some((h) => h.fact === fact);
 
 const YES = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual']);
 export const saysYes = (does: Decision['does']): boolean => YES.has(does);
+export const NO = new Set<Decision['does']>(['refuses', 'leaves']);
 /** An offer or a request. A plain question is none, and an order or a call is answered at once. */
 export const isRequest = (a: Act): boolean => a.verb === 'offer' || a.verb === 'appoint' || (a.verb === 'ask' && (a.say !== null || a.want.length > 0));
+const ASKED = new Set<Fact['kind']>(['asked', 'order.given']);
+/** It has been asked this very minute. Rulers also wonder by themselves what somebody would still say, and no custom answers that. */
+export const isAsked = (a: Act, s: S): boolean => !!a.cause?.some((id) => { const f = s.facts[id]; return !!f && f.at === s.slices.time.now && f.by === a.by && ASKED.has(f.kind); });
 /** What it is about: the aim with its object and its place, or else whatever is wanted, or offered. The price may change from one time to the next. */
 export function thingsOf(a: Act): string[] {
   const say = a.say, gets = (g: Goal): string => [g.that, g.who, g.what, ...(a.about?.startsWith('w:') ? [a.about] : [])].join(' ');
@@ -148,10 +145,6 @@ export function answersTo(who: PersonId, asked: Act, s: S, whole: boolean = fals
   return out;
 }
 export const said = (f: Fact, id: string, how: 'told' | 'broken'): boolean => f.because?.[0].line === line(id, how);
-/** They have done it for the sake of this custom. */
-export const isTold = (f: Fact, id: string): boolean => !!f.because?.some((r) => r.line === line(id, 'told'));
-/** What goods are worth in silver, one of each. A sheep is the measure. */
-export const SILVER: Readonly<Record<string, Int>> = { 's:horses': 7, 's:cattle': 7, 's:sheep': 1, 's:silver': 1 };
 /** An answer that a custom gives in place of theirs. */
 export const answer = (who: PersonId, asked: Act, does: Decision['does'], why: Because): Decision => ({ by: who, about: asked, does, asksFor: null, hides: null, because: why });
 export const custom = (id: string, fact: FactId | null = null): Reason => ({ kind: 'habit', weight: 0, fact, fn: null, line: line(id, 'told') });
@@ -168,3 +161,13 @@ export const firstly = (r: Reason, rest: readonly Reason[]): Because => { const 
 // ------------------------------------------------------------------ days
 
 export const SEASON = 90 * DAY, HOUR = 60;
+/** A day begins at first light. What is said at night belongs to the evening before. */
+export const dayOf = (t: Int): Int => Math.floor((t - 6 * HOUR) / DAY);
+/** The watches change at two, six, ten, and so on. */
+export const watchOf = (t: Int): Int => Math.floor((t - 2 * HOUR) / (4 * HOUR));
+/** That day of the year, counted from 0, in the week that begins now. Null if it is not in it. */
+export function dayInWeek(day: Int, s: S, until: Int): Int | null {
+  const now = s.slices.time.now, year = Math.floor(now / (360 * DAY));
+  for (const y of [year, year + 1]) { const t = (y * 360 + day) * DAY; if (t > now && t <= until) return t; }
+  return null;
+}
