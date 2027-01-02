@@ -11,7 +11,8 @@ import { AIM, charge, louder } from './charge.ts';
 import { couldGive, effects, flip, nearer, outcome } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { jobOf, relation } from '../between/contact.ts';
-import { jobOf as jobInHand, temptation } from './fill.ts';
+import { jobOf as jobInHand, over, temptation } from './fill.ts';
+import { beside, colleagues, rubs } from '../between/seasons.ts';
 import { after, moment } from './moments.ts';
 import { honours } from './read.ts';
 
@@ -197,12 +198,12 @@ function flares(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
   if (c.order[0] === 'H') { const friend = d.near[0]; if (friend) d.put({ verb: 'see', to: [friend], venue: 'table' }); }
   return d.out[0] ?? null;
 }
-/** With whom they pick a quarrel, because it is the first letter D that shows. Whoever they talk to most is nearest. */
-export function picks(who: PersonId, s: S): PersonId | null {
+/** With whom they pick a quarrel, because it is the first letter D that shows: somebody they rub against every day, and first whoever they watch. */
+export function picks(k: Kit, who: PersonId, s: S): PersonId | null {
   const { load } = innerOf(who, s), at = whereIs(who, s), card = cardOf(who, s), now = s.slices.time.now;
   if (load < 4 || load > 6 || !at || codeOf(who, s)?.order[0] !== 'D' || stirred(who, s)?.kind !== 'load') return null;
   if ((s.about[who] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return f?.kind === 'quarrel' && f.by === who && now - f.at < REST; })) return null;
-  return [...card.watches, ...card.talksTo, ...card.trusts].find((x) => x !== who && x !== leaderOf(s) && s.slices.court.people[x]?.dead === null && samePlace(x, placeIn(at), s)) ?? null;
+  return [...new Set([...card.watches, ...card.talksTo, ...card.trusts, ...beside(who, s), ...colleagues(who, s)])].find((x) => x !== who && x !== leaderOf(s) && s.slices.court.people[x]?.dead === null && rubs(k, who, x, s)) ?? null;
 }
 /** Sent somewhere, and nothing more to do there: they go home. */
 function homeward(k: Kit, who: PersonId, c: Psyche, s: S): Act | null {
@@ -219,7 +220,7 @@ function inHand(who: PersonId, s: S): boolean {
   for (let i = list.length - 1; i >= 0; i--) {
     const f = s.facts[list[i]!];
     if (!f || s.slices.time.now - f.at > 180 * DAY) return false;
-    if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by === who) return false;
+    if (over(f, who, s)) return false;
     if (f.kind === 'order.given' && f.who.includes(who)) return true;
   }
   return false;

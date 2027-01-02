@@ -1,7 +1,7 @@
 /** A ruler calls others together against somebody: whom they ask, what they offer each, who shall command. It leaves as letters, one for each. */
 import type { Act, Fact, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
-import { allies, leagues, shareOf, unpaid } from './pacts.ts';
+import { against, allies, leagues, offered, shareOf, unpaid } from './pacts.ts';
 import { isYearOfTwo } from '../../usages/year-of-two.ts';
 import { has, lastNamed } from './house.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
@@ -23,6 +23,8 @@ export function convene(c: C, me: Power, say: Sentence): Out {
     Object.assign(terms, { aim: old.aim, place: old.place, by: old.until, leads: old.leads });
     for (const m of old.members) { const at = shareOf(m), of = powerOf(c, m.with)?.id; if (at && of) terms.shares.set(of, at); }
   }
+  // What stands in letters that are still open is promised too.
+  for (const x of offered(c, who)) { const at = x.act.about === foe && place(x.act), of = powerOf(c, x.to)?.id; if (at && of && !asked.some((w) => w.id === of)) terms.shares.set(of, at); }
   for (const x of asked) {
     const act = letter(c, me, x, foe, terms, v);
     if (act) out.acts.push(act);
@@ -31,6 +33,7 @@ export function convene(c: C, me: Power, say: Sentence): Out {
   return out;
 }
 
+const place = (a: Act): PlaceId | null => (a.give.find((g) => g.that === 'gets' && g.what?.startsWith('l:'))?.what ?? null) as PlaceId | null;
 interface Terms { aim: 'take' | 'guard'; place: PlaceId | null; by: Minute; leads: PersonId; shares: Map<PowerId, PlaceId>; why: Sentence['why']; cause: NonNullable<Act['cause']> }
 function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: View): Terms {
   const { now } = c.s.slices.time, theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), card = c.s.slices.mind.cards[me.head!];
@@ -45,14 +48,14 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
   };
 }
 
-/** Whoever has the same enemy: near to them, hurt by them, not bound to them, and nobody I am at war with myself. The likeliest first. */
+/** Whoever has the same enemy: near to them, hurt by them, not bound to them, and nobody I am at war with myself or have given others my word against. The likeliest first. */
 export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   const { powers } = c.s.slices.rivals, who = me.head!, head = powers[foe]?.head ?? null, since = c.s.slices.time.now - 3 * YEAR;
   const theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), rows: { w: Power; id: PowerId; sum: Int }[] = [];
-  const fear = new Map(rated(c, me, v).map((t) => [t.of, t.size])), worst = fear.get(foe) ?? 0;
+  const fear = new Map(rated(c, me, v).map((t) => [t.of, t.size])), worst = fear.get(foe) ?? 0, enemies = against(c, who);
   for (const w of Object.values(powers).sort(byId)) {
     const known = v.powers.find((p) => p.id === w.id)?.head;
-    if (w.id === me.id || w.id === foe || !known || w.under === foe || powers[foe]?.under === w.id || v.places.every((p) => p.whose.value !== w.id)) continue;
+    if (w.id === me.id || w.id === foe || !known || w.under === foe || powers[foe]?.under === w.id || enemies.includes(w.id) || v.places.every((p) => p.whose.value !== w.id)) continue;
     // Nobody calls in somebody whom they fear as much.
     if ((head && bondKnown(c, who, known, head)) || (worst > 0 && fear.get(w.id)! >= worst)) continue;
     if (tired(c, who, known, foe)) continue;
@@ -112,30 +115,34 @@ function letter(c: C, me: Power, to: Power, foe: PowerId, t: Terms, v: View): Ac
   return { by: who, verb: 'offer', to: [other], venue: 'letter', at: f.at, before: [], about: foe, say, give: has(give) ? [give] : [], want: [goal('stays', other, me.id)], until: null, cause: t.cause };
 }
 
-/** Whoever was asked has named a price. If I have it to give, and it is worth it, a second letter goes out with the price in it. There is no third. */
-export function haggle(c: C, me: Power, f: Extract<Fact, { kind: 'answered' }>): Out {
+/** Whoever was asked has named a price. If I have it to give, and it is worth it, a second letter goes out with the price in it. There is no third. `left`: on so many more days it is tried again if there is no rider, or nobody to write about. */
+export function haggle(c: C, me: Power, f: Extract<Fact, { kind: 'answered' }>, left: Int): Out {
   const out = nothing(c), who = me.head!, a = f.act, price = f.data.does === 'asks-for' ? f.data.asksFor : null, { now } = c.s.slices.time;
   if (!price || !a?.say || !f.by || a.by !== who || a.verb !== 'offer' || !a.about?.startsWith('w:') || (a.say.by ?? now) < now + NUMBERS.sharesDays * DAY) return out;
-  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other), v = c.view(who), friends = allies(c, me);
-  if (!w || w.id === foe || me.id === foe || friends.includes(foe) || friends.includes(w.id)) return out;
-  if ([...lately(c, who, now - YEAR)].filter((x) => x.kind === 'asked' && x.by === who && x.act?.verb === 'offer' && x.act.about === foe && x.act.to.includes(other)).length > 1) return out;
-  let give = a.give;
+  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other), friends = allies(c, me);
+  if (!w || w.id === foe || me.id === foe || friends.includes(foe) || friends.includes(w.id) || against(c, who).includes(w.id)) return out;
+  // They have been offered a price once within the year, or something newer has been written to them since.
+  const open = offered(c, who), named = (x: Act): boolean => (x.cause ?? []).some((id) => c.s.facts[id]?.kind === 'answered');
+  if (open.some((x) => x.to === other && x.act.about === foe) || [...lately(c, who, now - YEAR)].some((x) => x.kind === 'asked' && x.act?.by === who && x.act.verb === 'offer' && x.act.about === foe && x.act.to.includes(other) && named(x.act))) return out;
+  const v = c.view(who);
+  let give = a.give, sends = true;
   if (price.what?.startsWith('l:')) {
     // Another place than the one they were offered: theirs to take, as long as nobody else was promised it.
-    const at = price.what as PlaceId, taken = [a.say.about, ...lettersOut(c, who, foe).filter((x) => !x.to.includes(other)).flatMap((x) => x.give.map((g) => g.what))];
+    const at = price.what as PlaceId, league = leagues(c).find((l) => l.convener === who && l.against === foe);
+    const taken = [a.say.about, league?.place, ...(league?.members ?? []).map(shareOf), ...open.filter((x) => x.act.about === foe).map((x) => place(x.act))];
     if (v.places.find((p) => p.id === at)?.whose.value !== foe || taken.includes(at)) return out;
     give = give.filter((g) => g.that !== 'gets');
   }
   if (price.what === 's:silver' || price.what === 's:grain') {
     // Nobody gives away more than a third of what lies in their store, and nobody promises what cannot be sent.
     const has = c.s.slices.land.places[me.seat]?.stock[price.what === 's:silver' ? 'silver' : 'grain'] ?? 0, n = [price, ...unpaid(c, who)].reduce((sum, g) => sum + (g.what === price.what ? g.n ?? 1 : 0), 0);
-    if (n * 3 > has || !(may(v, 'share', 'letter', other, null) ?? may(v, 'share', 'table', other, null))) return out;
+    if (n * 3 > has) return out;
+    sends = (may(v, 'share', 'letter', other, null) ?? may(v, 'share', 'table', other, null)) !== null;
   }
   give = [...give, price];
   const fits = (x: Form): boolean => x.aims.includes(a.say!.aim) && give.every((g) => x.goals?.give?.some((y) => y.that === g.that && y.who === g.who && y.what === g.what && (y.n ?? 0) >= (g.n ?? 0)));
-  const form = may(v, 'offer', 'letter', other, foe, fits) ?? may(v, 'offer', 'table', other, foe, fits);
+  const form = sends ? may(v, 'offer', 'letter', other, foe, fits) ?? may(v, 'offer', 'table', other, foe, fits) : null;
   if (form) out.acts.push({ ...a, venue: form.venue, at: form.at, before: [], give, cause: [f.id, ...(a.cause ?? [])].slice(0, 4) });
+  else if (left > 0) out.dues.push(due('league.price', now + DAY, { answer: f.id, left: left - 1 }));
   return out;
 }
-/** What somebody has written to others about one enemy within the year. */
-const lettersOut = (c: C, who: PersonId, foe: PowerId): Act[] => [...lately(c, who, c.s.slices.time.now - YEAR)].flatMap((x) => (x.kind === 'asked' && x.by === who && x.act?.verb === 'offer' && x.act.about === foe ? [x.act] : []));

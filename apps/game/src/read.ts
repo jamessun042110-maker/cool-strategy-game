@@ -1,5 +1,5 @@
 /** A sentence as it is read aloud, from the pieces that were picked or from an act that was done. Voice knows how the leader talks. */
-import type { Act, Form, Line, PersonId, Sentence, View } from '@holds/contracts';
+import type { Act, Form, Line, PersonId, PhrasePart, Sentence, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { speaker, type Spoken } from '@holds/voice';
 import { PIECES, isOpen, notsFor, offers, toAct, type Piece } from './game/draft.ts';
@@ -7,7 +7,7 @@ import type { Draft } from './game/types.ts';
 import { nameOf, names } from './say.ts';
 import { REPLY, cap, pieceOf } from './words.ts';
 
-const speech = speaker(content.lines);
+export const speech = speaker(content.lines);
 /** In these the matter is known to everybody who listens, and only what is given and wanted is said. */
 const KNOWN = new Set<Act['verb']>(['offer', 'promise', 'swear', 'threaten', 'share', 'yield']);
 const plain = (a: Act): Act => (KNOWN.has(a.verb) ? { ...a, about: null, say: a.say && { ...a.say, about: null } } : a);
@@ -40,6 +40,34 @@ export function spoken(v: View, a: Act): string | null {
 const goesFree = (v: View, a: Act): string => REPLY.free(a.about && a.to.includes(a.about as PersonId) ? null : nameOf(v, a.about));
 /** The last thing one of them said to you. */
 const lastOf = (v: View, of: readonly PersonId[]): Line | undefined => [...(v.scene.kind === 'meeting' ? v.scene.said : v.meanwhile), ...(v.woken ? [v.woken.news] : [])].filter((l) => l.who !== null && of.includes(l.who)).at(-1);
+/** An order that comes back: your words, those of them that they say they did, those they have not said a word about, those they went against, and theirs. */
+export interface Hand { how: 'yours' | 'done' | 'unsaid' | 'crossed' | 'theirs'; text: string }
+const bare = (m: Sentence['means'] | undefined): boolean => !m || (m.people.length === 0 && m.bands.length === 0 && Object.values(m.stock).every((n) => !n));
+export function inTwoHands(v: View, { given, did, silent }: NonNullable<Line['order']>): Hand[] {
+  const texts = (a: Act) => new Map(speech(v, a).flatMap((x) => (x.piece ? [[x.piece, x.text.trim()] as const] : []))), yours = (text: string): Hand => ({ how: 'yours', text });
+  if (!did?.say || !given.say) return speech(v, given).map((x) => yours(x.text));
+  const a = given.say, c = did.say, broken = a.doNot?.aim === 'promise' && did.give.length > 0;
+  const kept = (p: Spoken['piece'] | undefined): Hand['how'] => (!p || p === 'to' ? 'yours' : broken && p === 'doNot' ? 'crossed' : silent.includes(p as PhrasePart) ? 'unsaid' : 'done');
+  /** A piece of your sentence, with the space before it left bare. */
+  const mine = (x: { text: string; piece?: Spoken['piece'] }): Hand[] => { const lead = /^\s*/.exec(x.text)![0]; return [yours(lead), { how: kept(x.piece), text: x.text.slice(lead.length) }]; };
+  let out: Hand[];
+  // Whoever was left to decide has gone against nothing, and what they decided is a sentence of its own.
+  if (a.aim === 'decide-yourself' && c.aim !== a.aim) out = [...speech(v, given).flatMap(mine), yours(' '), { how: 'theirs', text: cap(speech(v, { ...did, give: [] }).filter((x) => x.piece !== 'to').map((x) => x.text).join('').replace(/^[,\s]+/, '')) }];
+  else {
+    // Your sentence with their words in its gaps, so that it still reads as one.
+    const say: Sentence = { ...a, about: a.about ?? c.about, at: a.at ?? c.at, by: a.by ?? c.by, means: bare(a.means) ? c.means : a.means, doNot: a.doNot ?? c.doNot, ifThen: a.ifThen ?? c.ifThen };
+    const own = texts(given), theirs = texts(did);
+    out = speech(v, { ...given, say, about: given.about ?? did.about }).flatMap((x): Hand[] => {
+      const p = x.piece, was = p ? own.get(p) : undefined, its = p ? theirs.get(p) : undefined, lead = yours(/^\s*/.exec(x.text)![0]);
+      if (!p || p === 'to' || (was !== undefined && (its === undefined || its === was || (p === 'about' && (c.about ?? did.about) === (a.about ?? given.about))))) return mine(x);
+      if (was === undefined) return [lead, { how: 'theirs', text: its ?? x.text.trim() }];
+      return [lead, { how: 'crossed', text: was }, yours(' '), { how: 'theirs', text: its! }];
+    });
+  }
+  // What they promised for it, they promised in your name.
+  const word = did.give.length > 0 && given.give.length === 0 ? speech(v, { ...did, verb: 'promise', to: [], say: null, about: null }).find((x) => x.piece === 'give')?.text : undefined;
+  return (word ? [...out, yours(' '), { how: 'theirs' as const, text: REPLY.word(cap(word)) }] : out).filter((x) => x.text !== '');
+}
 /** What somebody was told to do, as it was said to them. */
 export const toldTo = (v: View, to: PersonId | null, s: Sentence): string =>
   speech(v, { by: v.me.id, verb: 'order', to: to ? [to] : [], at: 'l:nowhere', venue: 'hall', before: [], about: s.about, say: s, give: [], want: [], until: null }).map((x) => x.text).join('');

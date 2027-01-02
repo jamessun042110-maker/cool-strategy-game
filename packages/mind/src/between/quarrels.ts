@@ -4,7 +4,7 @@ import { reason } from '../person/reasons.ts';
 import { T } from '../shs/table.ts';
 import { between, codeOf, DAY, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, QUARTER, type S, whereIs, YEAR } from '../who.ts';
 import { contact, relation } from './contact.ts';
-import { behind, beside, colleagues, present, quarrels, starts, WEEK } from './seasons.ts';
+import { behind, daily, present, quarrels, rubs, starts, WEEK } from './seasons.ts';
 
 type Made = NewFact<'quarrel' | 'sign'>;
 /** Loud and long. A trick, then terms. Silence. One rebuff, then giving way. */
@@ -53,23 +53,16 @@ function against(who: PersonId, other: PersonId, s: S): Fact | null {
 const act = (by: PersonId, verb: Act['verb'], to: PersonId, s: S, more: Partial<Act>): Act =>
   ({ by, verb, to: [to], venue: 'table', at: whereIs(by, s) ?? 'l:nowhere', before: [], about: null, say: null, give: [], want: [], until: null, ...more });
 
-/** Whom somebody has beside them every day. Two who both have a stool meet at the table, and there only the next one counts. */
-function daily(who: PersonId, s: S): PersonId[] {
-  const { seats } = s.slices.court, seated = seats.includes(who);
-  return [...beside(who, s), ...colleagues(who, s).filter((x) => !seated || !seats.includes(x))];
-}
-const grinds = (k: Kit, a: PersonId, b: PersonId, s: S): boolean => daily(a, s).includes(b) && quarrels(k, a, b, s);
-
 export interface Strife { facts: Made[]; acts: Act[]; ends: FactId[] }
 /** Once a month, for everybody who has a life: what there is between them and whoever is beside them every day, and what is over. */
 export function strife(k: Kit, who: PersonId, s: S): Strife {
   const out: Strife = { facts: [], acts: [], ends: over(k, who, s) };
-  for (const x of new Set(daily(who, s))) {
+  for (const x of daily(who, s)) {
     const goes = parting(k, who, x, s);
     if (goes) out.acts.push(goes);
     // Two people have one quarrel. Whoever has the smaller name looks after it.
     if (who > x && s.slices.mind.cards[x]) continue;
-    if (grinds(k, who, x, s)) grows(who, x, s, out);
+    if (quarrels(k, who, x, s)) grows(who, x, s, out);
   }
   return out;
 }
@@ -90,7 +83,7 @@ function grows(a: PersonId, b: PersonId, s: S, out: Strife): void {
 /** What was said in a quarrel is over within a month once nothing of what it needs is left. */
 export function over(k: Kit, who: PersonId, s: S): FactId[] {
   return (s.slices.mind.stances[who] ?? []).flatMap((x) => x.injuries.filter((i) => !i.repairedBy).map((i) => s.facts[i.fact]))
-    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 : grinds(k, who, f.by, s))).map((f) => f.id);
+    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 && rubs(k, who, f.by, s) : quarrels(k, who, f.by, s))).map((f) => f.id);
 }
 /** Of pairs in revision nine in ten part at their turn. The one on whom it weighs more asks to be let go, once. */
 function parting(k: Kit, who: PersonId, x: PersonId, s: S): Act | null {

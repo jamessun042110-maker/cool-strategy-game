@@ -3,7 +3,7 @@
  * Whatever somebody says, and the words for a goal, a thing or a posture, come from Voice.
  * Rules for this file: docs/plan/screens.md, section 15, and docs/taste/banned.json.
  */
-import type { Minute, Season, Stock, Verb, View } from '@holds/contracts';
+import type { Minute, PhrasePart, Season, Stock, Verb, View } from '@holds/contracts';
 import type { Piece } from './game/draft.ts';
 import type { NoteLine, SaidFilter } from './game/types.ts';
 import { dayOf, dayOfMonth, isNight, monthOf, partOfDay, watchEnd, watchFresh, type PartOfDay } from './game/time.ts';
@@ -36,7 +36,8 @@ export function when(now: Minute, at: Minute): string {
   const days = dayOf(at) - dayOf(now);
   if (days === 0) return 'today';
   if (days === 1) return 'tomorrow';
-  if (days === -1) return 'yesterday';
+  // Before first light the evening still belongs to the same night.
+  if (days === -1) return now - at < 600 && now % 1440 < 360 ? 'earlier tonight' : 'yesterday';
   return monthOf(at) === monthOf(now) && Math.abs(days) < 30 ? theDay(at) : `${theDay(at)}${far(now, at)}`;
 }
 const MONTHS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
@@ -276,7 +277,13 @@ export const TALK = {
   stand: (who: string, list: string, n: number) => `Behind ${who} ${n === 1 ? 'stands' : 'stand'} ${list}.`, words: 'What was said', verbs: 'What you can do',
 };
 /** What you say to somebody who has asked you something. */
-export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why' };
+export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
+/** An order that comes back. `kept` is what they have said nothing about, and it is there to make you ask. */
+export const HANDS = {
+  heading: (they: 'he' | 'she') => `What you said, and what ${they} did with it`, said: (day: string) => `Said ${day}`, theirs: (they: 'he' | 'she') => `${they === 'he' ? 'His' : 'Her'} part:`,
+  silent: (what: string, they: 'he' | 'she') => `${what}, ${they} has not told you.`, nothing: 'Nothing of this has been done.', unsaid: (they: 'he' | 'she') => `About this ${they} has not said a word.`,
+  kept: { aim: 'How it ended', about: 'What it was about', at: 'Where that was', by: 'When it was done', means: 'What it cost', doNot: 'What was done all the same', ifThen: 'What happened then', tellMe: 'What else there was to see', give: 'What was promised in your name', want: 'What came back for it', why: 'What for' } as Partial<Record<PhrasePart, string>>,
+};
 export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
 export const STRIP = {
   run: 'Let time run', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning open for whoever comes',

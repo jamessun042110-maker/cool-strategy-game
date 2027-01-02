@@ -8,6 +8,7 @@ import { charge } from '../src/person/charge.ts';
 import { decide } from '../src/person/decide.ts';
 import { fill } from '../src/person/fill.ts';
 import { own } from '../src/person/own.ts';
+import { T } from '../src/shs/table.ts';
 import { take } from '../src/person/take.ts';
 import { ageOf, eveningOf, read as codeFrom, voiceOf } from '../src/who.ts';
 import { DAY, dice, goal, on, say, World, YOU } from './world.ts';
@@ -135,6 +136,25 @@ describe('silence', () => {
     const all = ['SLE-DCNH', 'LSE-NHDC', 'ESI-HNCD', 'ILE-CDHN', 'SEE-DCNH', 'EIE-CNHD', 'LII-NHDC', 'ESE-DHCN'] as Code[];
     expect(rung(all, 30)).toContain(1);
     expect(rung(all, 90)).not.toContain(1);
+  });
+});
+
+describe('work that nobody had asked for', () => {
+  const codes = Object.keys(T.temper).map((type) => `${type}-NHDC` as Code);
+  const kept = (code: Code, at: 'l:ferry' | 'l:mill', cause: boolean, honesty = 3): number | null => {
+    const w = town(code), means = { stock: { grain: 8 }, bands: [], people: [] };
+    w.post('steward', ANN);
+    w.s.slices.court.people[ANN]!.honesty = honesty;
+    const f = w.fact('order.done', { aim: 'feed' } as never, { by: ANN, where: at, seenBy: [ANN], act: w.act('go', [], { by: ANN, say: say('feed', at, at === 'l:ferry' ? { means } : {}), ...(cause ? { cause: [w.does('order', [ANN], {}, 'order.given').id] } : {}) }) });
+    return begins(ANN, f, YOU, w.s)?.rung ?? null;
+  };
+  it('some come and tell you of, and others leave you to find out', () => {
+    const all = codes.map((code) => kept(code, 'l:ferry', false));
+    expect(new Set(all)).toEqual(new Set([1, 2]));
+    expect(codes.map((code) => kept(code, 'l:ferry', false, 1))).toContain(3);
+  });
+  it('is nothing to tell if it was an order, or done where you have no say', () => {
+    expect([kept('LSI-NHDC', 'l:ferry', true), kept('LSI-NHDC', 'l:mill', false)]).toEqual([null, null]);
   });
 });
 
