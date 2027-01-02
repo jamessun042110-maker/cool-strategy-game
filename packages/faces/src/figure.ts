@@ -79,7 +79,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const build = { ...who.build, neck: d.neck.wide * 1.1 }, at = shoulders(build), over = shoulders(build, true);
   const leant = turner({ yaw: shot.body, pitch: 0, roll: shot.tilt, pivot: [0, 120, -18], move: [0, who.build.drop, 0] });
   // The broadest are a little less so where the picture ends.
-  const grown = Math.min(GROWN, Math.max(1, (shot.w / 2 - 2) / px / (over(200)[1] + (who.garment === 'cape' || who.cloak ? 17 : 11)))), trunk = (p: P3): P3 => leant([p[0] * grown, 112 + (p[1] - 112) * grown, -18 + (p[2] + 18) * grown]);
+  const grown = Math.min(GROWN, Math.max(1, (shot.w / 2 - 2) / px / (over(200)[1] + (who.cloak ? 22 : who.garment === 'cape' ? 17 : 11)))), trunk = (p: P3): P3 => leant([p[0] * grown, 112 + (p[1] - 112) * grown, -18 + (p[2] + 18) * grown]);
 
   const skin = skinDyes(who.skin), /** On a pale face a rim as light as the light itself looks cut out. */ flesh: Cloth = { dyes: [skin], rim: who.skin < 3 ? fade(skin[4]!, skin[3]!, 35) : skin[5]!, dark: skin[0]!, long: 9 + 3 * px, w: 1, gap: 1.02, lift: 0, depth: 1 };
   // The palm of a hand is paler than its back, and the darker the skin, the more so.
@@ -106,7 +106,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     if (who.cover.kind === 'hood') { const low = cowl(at, who.cover.dyes[0], who.cover.dyes[1], roll); for (const p of low.parts) add(p.form, p.cloth, trunk); }
   }
   if (who.beard) for (const f of beard(h, who.beard, roll)) add(f, { ...hairy, long: 14 }, turn);
-  const worn = [dress(who.garment, at, over, who.dyes, chance(shot.key, 'dress'), { ...who.cut, under: !!who.hood || who.cover?.kind === 'hood', ...(who.cuff && { trim: who.cuff }) }), ...(who.cloak ? [cloak(shoulders({ ...build, wide: Math.max(1, build.wide * 1.06) }, true), who.cloak[0], who.cloak[1], roll)] : []), ...(who.hood && who.cover?.kind !== 'hood' ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, chance(shot.key, what)))];
+  const worn = [dress(who.garment, at, over, who.dyes, chance(shot.key, 'dress'), { ...who.cut, under: !!who.hood || who.cover?.kind === 'hood', ...(who.cuff && { trim: who.cuff }) }), ...(who.cloak ? [cloak(shoulders({ ...build, wide: Math.max(1, build.wide * 1.06) }, true), who.cloak[0], who.cloak[1], chance(shot.key, 'cloak'), who.cover?.kind === 'hood' ? 112 : 101)] : []), ...(who.hood && who.cover?.kind !== 'hood' ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, chance(shot.key, what)))];
   for (const w of worn) { for (const p of w.parts) add(p.form, p.cloth, trunk); for (const q of w.seams) seams.push({ ...q, turn: trunk }); }
 
   if (shot.hands) {
@@ -123,11 +123,12 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
         line = [top, elbow, h.wrist];
         if (!r.tucked) for (const f of h.forms) add(f, handy, big, EDGE * grown);
       }
-      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), layer: layer + 6, roll, ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
+      const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
       // An arm that hangs goes on under the table.
       for (const p of w.parts) add(p.form, p.cloth, big, r ? EDGE * grown : undefined);
       for (const q of w.seams) seams.push({ ...q, turn: big });
-      if (side === 1 && who.keeps?.some((k) => /mourning/.test(k))) for (const q of mourning(line, who.build.wide, who.cloak ? 34 : 29)) seams.push({ ...q, turn: big });
+      // On the arm that a mantle leaves free, and below the hem of a cape.
+      if (side === (who.garment === 'mantle' ? -1 : 1) && who.keeps?.some((k) => /mourning/.test(k))) for (const q of mourning(line, who.build.wide, who.cloak ? 34 : 29, who.garment === 'cape' ? 0.22 : 0)) seams.push({ ...q, turn: big });
     });
     doing.things.forEach((t, i) => { const w = thing(t, doing.side, table, 40 + 2 * i); for (const p of w.parts) add(p.form, p.cloth, big, EDGE * grown); for (const q of w.seams) seams.push({ ...q, turn: big }); });
   }
