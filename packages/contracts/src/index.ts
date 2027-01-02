@@ -1422,6 +1422,10 @@ export interface RivalsApi {
   lacks(who: PersonId, asked: Act, s: Readonly<State>): Goal | null;
   /** The newest first, five at most. */
   came(to: PowerId, knower: PersonId, s: Readonly<State>): Won[];
+  /** What speaks for and against keeping the peace for a season, for a ruler who is offered one. Empty: the act is no such offer, or nothing changes. */
+  still?(who: PersonId, asked: Act, s: Readonly<State>): Reason[];
+  /** What they name as their price, if the act has nothing of it. Null: nothing. */
+  names?(who: PersonId, asked: Act, s: Readonly<State>): Goal | null;
 }
 
 export interface WarApi {
