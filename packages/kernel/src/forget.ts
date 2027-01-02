@@ -16,7 +16,8 @@ export function forget(s: State): void {
   walk(s.slices);
   walk(s.ext);
   // The back of the cloth goes one step further than the picture itself.
-  for (const p of s.slices.chronicle.pictures) for (const id of p.behind) s.facts[id]?.cause.forEach((x) => kept.add(x));
+  const { pictures, theirs } = s.slices.chronicle;
+  for (const p of [...pictures, ...(theirs?.pictures ?? [])]) for (const id of p.behind) s.facts[id]?.cause.forEach((x) => kept.add(x));
 
   const old = s.slices.time.now - 3 * YEAR;
   let gone = 0;

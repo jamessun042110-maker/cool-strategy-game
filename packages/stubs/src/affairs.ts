@@ -26,7 +26,9 @@ export const affairs: Make<'affairs'> = () => ({
         return who && door ? { ...nothing(c), facts: [{ ...plain(c.s, at, who, [], [door]), kind: 'sign', data: { line: 'sign.first-night' } }] } : nothing(c);
       }
       if (d.what === 'demand') {
-        const seat = seatOf(me, c.s), far = Object.values(c.s.slices.land.places).filter((p) => p.holder && p.holder !== me && !busy(p.holder, c)).sort(byId).map((p) => p.holder!);
+        // Whoever heads a house of their own sends somebody. They do not leave it to stand at a gate.
+        const seat = seatOf(me, c.s), heads = Object.values(c.s.slices.rivals.powers).map((w) => w.head);
+        const far = Object.values(c.s.slices.land.places).filter((p) => p.holder && !heads.includes(p.holder) && !busy(p.holder, c)).sort(byId).map((p) => p.holder!);
         const who = far.length > 0 ? c.dice.pick(far, 'demand', String(now)) : null, next = due('affairs', 'demand', now + EVERY);
         if (!who) return { ...nothing(c), dues: [next] };
         c.mine.open[`a:${who.slice(2)}`] = { id: `a:${who.slice(2)}`, kind: 'comes', of: who, inCharge: null, wish: { that: 'is-asked', who, what: me }, next: null, notBefore: now, needs: [], signs: [], since: null, moved: now, tried: [] };
@@ -50,7 +52,13 @@ export const affairs: Make<'affairs'> = () => ({
       const visit = f.by ? c.mine.open[`a:${f.by.slice(2)}`] : undefined, seat = seatOf(me, c.s);
       if (f.kind === 'sign' && f.data.line === 'sign.first-night' && f.by) return opens(c, f, f.by, DAY + 600);
       if (f.kind === 'came' && f.by && visit && f.where === seat) return opens(c, f, f.by, now + STAYS);
-      if (f.kind === 'person.died') for (const who of f.who) { c.mine.waiting = c.mine.waiting.filter((x) => x.who !== who); delete c.mine.open[`a:${who.slice(2)}`]; }
+      if (f.kind === 'person.died') for (const who of f.who) {
+        c.mine.waiting = c.mine.waiting.filter((x) => x.who !== who);
+        delete c.mine.open[`a:${who.slice(2)}`];
+        const talk = c.mine.meeting;
+        if (talk) talk.who = talk.who.filter((x) => x !== who);
+        if (talk?.who.length === 0) c.mine.meeting = null;
+      }
       // Each thing said is a breath, and uses up some of everybody's patience, twice as much if it is said to somebody else.
       const talk = c.mine.meeting;
       if (talk && f.act?.by === me && f.by === me && f.act.venue !== 'letter' && f.kind !== 'met' && f.at === now) {
