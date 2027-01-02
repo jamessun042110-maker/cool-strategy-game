@@ -27,6 +27,8 @@ export interface Knows {
   /** The world as `i` would speak of it to `you`. */
   eyes(i: PersonId | null, you: PersonId | null, s: Readonly<State>): Eyes;
   slots(t: Telling, s: Readonly<State>): Slots;
+  /** Whether the speaker knows enough to tell it. "Hesk asked somebody something" is no news. */
+  tells(t: Telling, s: Readonly<State>): boolean;
   /** A caller may hand over an id in place of words: `{ who: 'p:nessit' }` also fills he, him and his. */
   named(given: Slots, speaker: PersonId | null, s: Readonly<State>): Slots;
   /** What did it: the act, or the kind of fact. And `told`, if the speaker was not there and has it from others. */
@@ -142,8 +144,19 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     [f.by, ...f.who, ...(f.act?.to ?? [])].find((p): p is PersonId => p !== null && p !== e.i && p !== e.you) ?? null;
   const heard = (who: PersonId | null, f: Fact, s: Readonly<State>): Fact['data'] => (who && ask().court.knows(who, f.id, s)?.as) ?? f.data;
 
+  /** What happened, in a sentence that tells it: what this kind of fact says best, or the act behind it. Empty if too little is known. */
+  const whole = (f: Fact, told: Slots, form: Int): string =>
+    first([`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : [])], told, form);
+  /** The first of these for which every word is known. */
+  const first = (keys: LineKey[], told: Slots, form: Int): string => keys.map((key) => w.say(key, told, form)).find((x) => x !== '' && !x.includes('{')) ?? '';
+
   return {
     w, eyes,
+    tells(t, s) {
+      if (!t.fact) return false;
+      const e = eyes(t.who, t.to, s), f = t.fact, doer = f.by ?? f.who[0];
+      return whole(f, about(f, heard(t.who, f, s), e, s), doer ? w.subject(doer, e).form : 0) !== '';
+    },
     named(given, speaker, s) {
       const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
       for (const [slot, word] of Object.entries(given)) {
@@ -164,9 +177,8 @@ export function knows(lines: Lines, ask: () => Services): Knows {
       if (f) {
         const as = heard(t.who, f, s), told = about(f, as, e, s);
         const doer = f.by ?? f.who[0], form = doer ? w.subject(doer, e).form : 0;
-        // First what this kind of fact says best, then the act behind it, then as much as is known.
-        const says = [`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : []), `deed.short.${f.kind}`].map((key) => w.say(key, told, form));
-        const deed = says.find((x) => x !== '' && !x.includes('{')) ?? '';
+        // "I trust you, because you gave somebody an order" says nothing, so a reason does without.
+        const deed = whole(f, told, form) || (t.reason ? '' : first([`deed.short.${f.kind}`], told, form));
         // Who did it and to whom, as they stand in a sentence about the past: "{doer} said", whoever it was. Nobody says so of themselves.
         if (doer && doer !== t.who) { told.doer = w.subject(doer, e).slots.who as string; if (told.to) told.other = told.to; }
         // In a line `{who}` is always somebody with a name. "You" and "I" only stand in the deed, where the verb can follow them.

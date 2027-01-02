@@ -40,6 +40,26 @@ describe('a present at your own cost', () => {
     expect(Object.keys(reads).sort()).toEqual(['debt', 'kindness', 'price']);
     expect(share(reads)).toBeLessThan(0.65);
   });
+  it('is answered within three days, each in their own way', () => {
+    const did = count(all, (c) => { const w = town(c); w.does('share', [ANN], { venue: 'table', give: [goal('gets', ANN, 's:silver', 18)] }, 'shared'); w.now += DAY; const x = own(w.kit, ANN, w.s)!.does; return `${x.verb} ${x.say?.aim ?? ''} ${x.to[0] ?? ''}`; });
+    expect(share(did)).toBeLessThan(0.3);
+    expect(Object.keys(did).length).toBeGreaterThan(6);
+  });
+  it('does not make anybody forget a death', () => {
+    for (const c of some) {
+      const w = town(c), died = dies(w);
+      w.now += DAY;
+      const gave = w.does('share', [ANN], { venue: 'table', give: [goal('gets', ANN, 's:silver', 18)] }, 'shared');
+      expect([c, moment(ANN, w.s)?.fact.id]).toEqual([c, died.id]);
+      w.fact('said', { claims: null }, { by: ANN, act: w.act('see', [BEN], { by: ANN }), cause: [died.id] });
+      expect([c, moment(ANN, w.s)?.fact.id]).toEqual([c, gave.id]);
+    }
+  });
+  it('asks for no answer if it is small', () => {
+    const w = town('ESE-HCND');
+    w.does('share', [ANN], { venue: 'table', give: [goal('gets', ANN, 's:silver', 1)] }, 'shared');
+    expect(moment(ANN, w.s)).toBeNull();
+  });
 });
 
 describe('after a death', () => {
