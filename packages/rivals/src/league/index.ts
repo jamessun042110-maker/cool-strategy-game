@@ -11,6 +11,7 @@ export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
 export { convene } from './convene.ts';
 export { bows, lacks } from './bows.ts';
+export { came } from './won.ts';
 
 const as = <T>(d: Json): T => d as unknown as T;
 export const league: Half = {

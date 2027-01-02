@@ -4,6 +4,7 @@
  */
 import type { Act, Goal, Int, Kit, Person, PersonId, PlaceId, Power, PowerId, Reason, ReasonKind, State } from '@holds/contracts';
 import { byId, DAY, headed, YEAR } from '../half.ts';
+import { came, early } from './won.ts';
 import { lately, NUMBERS, powerOf, turned } from './words.ts';
 
 /** What a service is given: no view and no dice, because Mind asks in the middle of a decision. */
@@ -57,6 +58,8 @@ export function bows(c: K, who: PersonId, asked: Act): Reason[] {
   const foe = dreads(c, me, x.to);
   if (foe && riders(c, withTheirs(c, x.to), me.seat, NUMBERS.reachDays) >= riders(c, withTheirs(c, foe.of), me.seat, NUMBERS.reachDays)) out.push(reason('fear', 'kept-off', 1, foe.fact));
   if (x.wed) out.push(reason('tie', 'marriage', 1));
+  const before = early(came(c, x.to, who));
+  if (before.n !== 0) out.push(reason(before.n > 0 ? 'others-will' : 'others-punished', before.n > 0 ? 'early' : 'early-badly', before.n, before.fact));
   return out;
 }
 /** His own people would rather leave him: whoever speaks for the place where he lives, or for half of his places. */
