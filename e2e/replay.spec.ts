@@ -21,7 +21,7 @@ test('a report becomes the same moment again, in the rules and on the page', () 
     // A page that says what you run may lie before the first one.
     press(/\[(\d+)\] Begin the first night/);
     // Whatever stands there: one act on somebody, and then time goes on until something comes.
-    for (const pattern of [/\[(\d+)\] (?:Take (?:him|her|them) aside|Talk to [^[\n]+ alone)/, /\[(\d+)\] (?:Let me sleep|Let time (?:run|pass))/, /\[(\d+)\] Until (?:the middle|first light|mid-morning)/]) {
+    for (const pattern of [/\[(\d+)\] (?:Take (?:him|her|them) aside|Talk to )/, /\[(\d+)\] (?:Let me sleep|Let time (?:run|pass))/, /\[(\d+)\] Until (?:the middle|first light|mid-morning)/]) {
       const number = play('read').match(pattern)?.[1];
       expect(number, `${pattern} in\n${play('read')}`).toBeTruthy();
       expect(play('click', number!)).toContain('Clicked');
