@@ -1,36 +1,25 @@
 /**
- * The customs of a people, as far as they change what somebody answers, keeps back or carries away: content/world/customs.md, the rows for Mind.
- * `rule` in content/world/customs names a function here. Both sides judge by the customs of their own people, so everything asks for `who`.
+ * The customs of the steppe in 1190, as far as they change what somebody answers, keeps back or carries away. Each is said aloud before it costs
+ * anything, can be used as well as broken, and is remembered by its name. `rule` in content/world/customs names a function here.
+ * Everybody judges by the customs of their own people, so everything asks for `who`.
  */
 import type { Act, Ctx, Decision, Due, Fact, FactId, Kit, Outcome, PersonId, Reason, Silence, Stance } from '@holds/contracts';
 import { openInjury, type S, stanceOf } from '../who.ts';
 import { alive, broken, breach, type Custom, type Day, type Does, firstly, hurtBy, keeps, line, saysYes, type Sign, without } from './common.ts';
-import { bearersBowl } from './bearers-bowl.ts';
 import { bloodPrice, revenge } from './blood.ts';
 import { cupOrder } from './cup-order.ts';
 import { giftReturned } from './gift-returned.ts';
 import { guest } from './guest.ts';
 import { layHands } from './lay-hands.ts';
 import { yesIsOath } from './yes-is-oath.ts';
-import { dayInTheDoor } from './day-in-the-door.ts';
-import { deadInCourt } from './dead-in-court.ts';
-import { eatenHere } from './eaten-here.ts';
-import { evenHands } from './even-hands.ts';
-import { guestStool } from './guest-stool.ts';
-import { nightBetween } from './night-between.ts';
-import { sevenNames } from './seven-names.ts';
-import { thirdNo } from './third-no.ts';
-import { washStones } from './wash-stones.ts';
 
 /** By the name in `Usage.rule`. */
 export const CUSTOMS: Readonly<Record<string, Custom>> = {
-  'third-no': thirdNo, 'night-between': nightBetween, 'even-hands': evenHands, 'seven-names': sevenNames, 'dead-in-court': deadInCourt, 'day-in-the-door': dayInTheDoor,
-  'guest-stool': guestStool, 'eaten-here': eatenHere, 'wash-stones': washStones, 'bearers-bowl': bearersBowl,
   'yes-is-oath': yesIsOath, 'cup-order': cupOrder, guest, 'gift-returned': giftReturned, 'lay-hands': layHands, 'blood-price': bloodPrice, revenge,
 };
 type Own = readonly (readonly [id: string, custom: Custom])[];
 const ALL: Own = Object.entries(CUSTOMS);
-/** What holds for somebody. Most campaigns deal two or three of these, and to one people each. */
+/** What holds for somebody. */
 const of = (who: PersonId, s: S): Own => (s.slices.land.usages.length === 0 ? [] : ALL.filter(([id]) => keeps(who, id, s)));
 function first<X>(own: Own, ask: (c: Custom) => X | null | undefined): X | null {
   for (const [, c] of own) { const x = ask(c); if (x !== null && x !== undefined) return x; }

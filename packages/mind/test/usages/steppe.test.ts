@@ -1,15 +1,26 @@
 /** The first customs of 1190: that somebody says each of them before it costs anything, what it is good for, and what breaks it. */
 import { describe, expect, it } from 'vitest';
-import type { PersonId } from '@holds/contracts';
+import type { PeopleId, PersonId } from '@holds/contracts';
+import { CUSTOMS } from '../../src/usages/index.ts';
 import { heard } from '../../src/usages/yes-is-oath.ts';
 import { goal, say, YOU } from '../world.ts';
 import { ANN, BO, words } from './village.ts';
-import { CAMP, FAR, Steppe } from './steppe.ts';
+import { CAMP, FAR, SEVEN, Steppe } from './steppe.ts';
 
 const CID: PersonId = 'p:cid', DEE: PersonId = 'p:dee', LORD: PersonId = 'p:lord', TOM: PersonId = 'p:tom';
 const wish = { say: say('guard', CAMP) };
 /** Somebody who is afraid, wants nothing of it, and would rather nod. */
 const afraid = (w: Steppe, who: PersonId): void => { w.lives(who, 'LSI-CNDH', { courage: 0 }, { fear: goal('gets', YOU, 'l:ferry/boat') }); w.hurts(who); };
+
+describe('the customs', () => {
+  it('each have a rule, and hold for one people, for everybody, or for nobody, as the country has them', () => {
+    expect(Object.keys(CUSTOMS).sort()).toEqual([...SEVEN].sort());
+    const w = new Steppe('yes-is-oath'), says = (people: PeopleId | null): string => { w.s.slices.land.usages = [{ people, id: 'yes-is-oath' }]; return w.asks(ANN, { want: [goal('gets', YOU, 'l:ferry/boat')], before: [BO] }).does; };
+    afraid(w, ANN);
+    w.lives(BO);
+    expect([says(null), says('n:river'), says('n:salt')]).toEqual(['refuses', 'refuses', 'says-yes-does-little']);
+  });
+});
 
 describe('a yes binds like an oath', () => {
   const boat = { want: [goal('gets', YOU, 'l:ferry/boat')] };

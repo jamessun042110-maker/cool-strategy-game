@@ -114,27 +114,17 @@ export function hurtBy(id: string, who: PersonId, cause: FactId, s: S): boolean 
   for (const f of hurts(id, who, s, s.facts[cause]?.at)) if (f.cause.includes(cause)) return true;
   return false;
 }
-/** They were wronged by this custom today. */
-export const hurtSince = (id: string, who: PersonId, since: Int, s: S): boolean => !hurts(id, who, s, since).next().done;
 
 // ------------------------------------------------------------------ asking
 
 /** A plain question about something. */
 export const isQuestion = (a: Act): boolean => a.verb === 'ask' && a.say === null && a.want.length === 0 && a.about !== null;
-/** Nobody else hears it or reads it. */
-export const forOnly = (a: Act, who: PersonId): boolean => a.to.length === 1 && a.to[0] === who && a.before.every((x) => x === a.by || x === who);
-/** The two of them are by themselves. */
-export const alone = (a: Act, who: PersonId): boolean => a.venue !== 'letter' && forOnly(a, who);
 export const knows = (who: PersonId, fact: FactId, s: S): boolean => !!s.facts[fact]?.seenBy.includes(who) || !!s.slices.court.heard[who]?.some((h) => h.fact === fact);
 
 const YES = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual']);
 export const saysYes = (does: Decision['does']): boolean => YES.has(does);
-export const NO = new Set<Decision['does']>(['refuses', 'leaves']);
 /** An offer or a request. A plain question is none, and an order or a call is answered at once. */
 export const isRequest = (a: Act): boolean => a.verb === 'offer' || a.verb === 'appoint' || (a.verb === 'ask' && (a.say !== null || a.want.length > 0));
-const ASKED = new Set<Fact['kind']>(['asked', 'order.given']);
-/** It has been asked this very minute. Rulers also wonder by themselves what somebody would still say, and no custom answers that. */
-export const isAsked = (a: Act, s: S): boolean => !!a.cause?.some((id) => { const f = s.facts[id]; return !!f && f.at === s.slices.time.now && f.by === a.by && ASKED.has(f.kind); });
 /** What it is about: the aim with its object and its place, or else whatever is wanted, or offered. The price may change from one time to the next. */
 export function thingsOf(a: Act): string[] {
   const say = a.say, gets = (g: Goal): string => [g.that, g.who, g.what, ...(a.about?.startsWith('w:') ? [a.about] : [])].join(' ');
@@ -174,13 +164,3 @@ export const firstly = (r: Reason, rest: readonly Reason[]): Because => { const 
 // ------------------------------------------------------------------ days
 
 export const SEASON = 90 * DAY, HOUR = 60;
-/** A day begins at first light. What is said at night belongs to the evening before. */
-export const dayOf = (t: Int): Int => Math.floor((t - 6 * HOUR) / DAY);
-/** The watches change at two, six, ten, and so on. */
-export const watchOf = (t: Int): Int => Math.floor((t - 2 * HOUR) / (4 * HOUR));
-/** That day of the year, counted from 0, in the week that begins now. Null if it is not in it. */
-export function dayInWeek(day: Int, s: S, until: Int): Int | null {
-  const now = s.slices.time.now, year = Math.floor(now / (360 * DAY));
-  for (const y of [year, year + 1]) { const t = (y * 360 + day) * DAY; if (t > now && t <= until) return t; }
-  return null;
-}
