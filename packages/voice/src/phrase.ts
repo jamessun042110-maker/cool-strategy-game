@@ -46,15 +46,15 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
   const { me = null, at } = v as Partial<View>, you = to.length === 1 ? to[0] as PersonId : null;
   const known = (ref: Ref): string | undefined =>
     v.names[ref] ?? v.people.find((p) => p.who.id === ref)?.who.name ?? v.places.find((p) => p.id === ref)?.name ?? v.powers.find((p) => p.id === ref)?.name;
-  const called = you && known(you);
+  // "The riders of Drusk of Tave" and "Drusk's riders" are both "your riders" to Drusk.
+  const called = you && known(you)?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
   return {
     now: v.now, i: me?.id ?? null, you, here: typeof at === 'string' ? at as PlaceId : null,
     name: (ref) => {
       const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me').replace(/^(?:the )?(\w+) of me$/, 'my $1') : own;
       if (ref.startsWith('p:')) return mine?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
       if (!called) return mine;
-      const theirs = mine?.endsWith(` of ${called}`) ? mine.slice(0, -called.length - 4).replace(/^the /, 'your ') : mine;
-      return theirs?.replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
+      return mine?.replace(new RegExp(`^(?:the )?(.+) of ${called}(?: of (?:the )?\\p{Lu}.*)?$`, 'u'), 'your $1').replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
     },
     they: (who) => v.people.find((p) => p.who.id === who)?.who.they,
   };
@@ -67,7 +67,7 @@ export function means(w: Words, m: Sentence['means'], e: Eyes): string {
   return w.say('phrase.means', { what: all.length > 0 ? w.say('phrase.and', { all: all.join(', '), last }) : last });
 }
 export const not = (w: Words, x: Sentence['doNot'], e: Eyes): string =>
-  !x ? '' : x.about ? w.say('phrase.not', { aim: w.say(`phrase.aim.${x.aim}`), what: w.name(x.about, e) }) : w.say(`phrase.not.${x.aim}`);
+  !x ? '' : x.about && !/^don't/.test(w.aim(x.aim, x.about, e)) ? w.say('phrase.not', { do: w.task(x.aim, x.about, e) }) : w.say(`phrase.not.${x.aim}`);
 /** The strongest thing one can see. Somebody who shows nothing shows how tired they are, then how they always stand. */
 function pose(w: Words, b: Bearing, e: Eyes, lines: Lines): string {
   if (b.pose === 'hands-busy' && b.hands) { const busy = lines.of(b.hands)[0]?.line.text; if (busy) return busy; }
