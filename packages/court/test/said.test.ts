@@ -1,6 +1,8 @@
 /** What is said, asked, promised and given, and who learns of it when. */
 import { describe, expect, it } from 'vitest';
 import type { Fact, FactKind, FactOf, PersonId, VowId } from '@holds/contracts';
+import { content } from '@holds/contracts/content';
+import { whole } from '@holds/whole';
 import { answering, DAY, placeOf, PLAINLY, Reign, SEAT, stubbed, YEAR, YOU } from './play.ts';
 
 const of = <K extends FactKind>(facts: readonly Fact[], kind: K): FactOf<K>[] => facts.filter((f): f is FactOf<K> => f.kind === kind);
@@ -99,6 +101,24 @@ describe('a word', () => {
     expect(vow(r, made[0]!.data.vow)).toMatchObject({ kind: 'treaty', by: YOU, to: [head], due: from + 200 * DAY });
     expect(made[0]!.cause.map((x) => r.s.facts[x]?.kind)).toContain('asked');
     expect(r.knows(YOU, made[0]!.id)).toBeDefined();
+  });
+  it('about their own power can be taken back by whoever it binds', () => {
+    const r = new Reign(stubbed({ mind: yes }), 1), head: PersonId = 'p:head-grey-stairs', own = (): boolean => r.view.can.some((f) => f.verb === 'refuse' && f.about.includes('w:you'));
+    r.until(r.now + DAY);
+    expect(own()).toBe(false);
+    const asked = of(r.other({ by: head, verb: 'offer', to: [YOU], venue: 'letter', about: 'w:you', give: [{ that: 'stays', who: head, what: 'w:you' }], want: [{ that: 'stays', who: YOU, what: 'w:grey-stairs' }], say: { ...say(r.now + 200 * DAY), aim: 'guard' } }), 'asked');
+    const heard = asked[0] ?? of(r.until(r.now + 10 * DAY), 'asked').find((f) => f.by === head)!;
+    r.do('promise', { to: [head], about: heard.id });
+    r.until(r.now + 10 * DAY);
+    expect(own()).toBe(true);
+  });
+  it('that is only a name needs nobody who hears it, and the last words of a leader have nobody', () => {
+    const r = new Reign(whole(content, [], { watched: true }), 1);
+    r.due('court', 'body.leader', SEAT, r.now + 60);
+    r.until(r.now + 61);
+    expect(r.s.slices.chronicle.end?.stage).toBe('last-words');
+    expect(of(r.do('name', { words: 'The Long Night' }), 'named')).toMatchObject([{ by: YOU, who: [], act: { words: 'The Long Night' } }]);
+    expect(r.s.slices.chronicle.end?.stage).toBe('they-come');
   });
 });
 function say(by: number) { return { ...PLAINLY, by }; }

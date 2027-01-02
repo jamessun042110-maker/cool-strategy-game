@@ -17,7 +17,7 @@ export function say(act: Act, c: C, n: Numbers): Out {
   const a = spoken(act), s = c.s, here = placeOf(a.by, s), out = nothing(c), to = once(a.to).filter((p) => p !== a.by);
   if (a.venue !== 'letter') {
     const there = to.filter((p) => alive(p, s) && placeOf(p, s) === here);
-    if (there.length > 0) out.dues.push(sends({ what: 'word', by: a.by, to: there, at: base(a.at), hops: 0, written: {} }, now(s), a));
+    if (there.length > 0 || a.verb === 'name') out.dues.push(sends({ what: 'word', by: a.by, to: there, at: base(a.at), hops: 0, written: {} }, now(s), a));
     return out;
   }
   return writesTo(a, to, c, n);
@@ -61,7 +61,8 @@ export function wordArrives(a: Act, l: Extract<Load, { what: 'word' }>, c: C, n:
     const ear = alive(who, c.s) ? hears(a, who, l.at, c) : null;
     if (ear) found.push([who, ear]); else if (a.venue === 'letter') add(out, follows(l, who, c, n, a));
   }
-  if (found.length === 0) return out;
+  // A name needs nobody who hears it, and the last words of a leader have nobody.
+  if (found.length === 0 && !(a.verb === 'name' && l.to.length === 0)) return out;
   // Somebody else answers for what this letter does. It is there now, and that is all.
   if (!OURS.has(a.verb)) return { ...out, carried: [...(out.carried ?? []), { ...a, to: found.map(([who]) => who) }] };
   const to = found.map(([who]) => who), heardBy = found.map(([, ear]) => ear), first = to[0]!;

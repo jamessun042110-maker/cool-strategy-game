@@ -36,6 +36,8 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
   const wed = once([...weight, who].flatMap((p) => (p === who || headOf(p, s) || all.some((x) => places[x]!.holder === p) ? personOf(p, s)?.kin.filter((k) => k.as === 'child' || k.as === 'sibling' || p === who).map((k) => k.who) ?? [] : [])));
   const people = (Object.keys(c.mine.people) as PersonId[]).filter((p) => p !== who && !mind.gone(p) && (weight.has(p) || base(personOf(p, s)!.home) === base(spot) || (wed.includes(p) && isAdult(p, s))));
   const states = (Object.keys(powers) as PowerId[]).sort().filter((w) => w !== own?.id), begun = leader ? Object.values(s.slices.affairs.open).filter((a) => a.kind === 'undertaking' && a.of === who).map((a) => a.id).sort() : [];
+  /** What somebody has with another that is about their own power: a peace that was offered to them, or somebody above them. They can say that it is over. */
+  const bound: PowerId[] = own && (own.under !== null || Object.values(c.mine.vows).some((v) => v.kind === 'treaty' && v.state === 'open' && v.words.about === own.id && (v.by === who || v.to.includes(who)))) ? [own.id] : [];
   const about: Ref[] = [...all, ...spots, ...people, ...states, 's:grain', 's:silver', 's:hands', ...begun, ...facts];
   const bands = own ? Object.values(s.slices.war.bands).filter((b) => b.of === own.id && (typeof b.at !== 'string' || base(b.at) === base(spot))).sort(byId).map((b) => b.id) : [];
   const means = { stock: { grain: stock.grain, silver: stock.silver, hands: Math.min(40, stock.hands) }, bands, people: mine };
@@ -64,7 +66,7 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
     add(...said(at('offer', guests, { about: [...all, ...states, ...free], goals: { give: trade.gives(guests), want: trade.wants(guests) } }), ['by']));
     if (own && rulers.length > 0) add(form(at('offer', rulers, leagueWith(rulers))));
   }
-  add(...said(at('refuse', near, { about: once([...blames, ...states, ...all, ...free]) })));
+  add(...said(at('refuse', near, { about: once([...blames, ...bound, ...states, ...all, ...free]) })));
   if (leader) {
     add(...said(loud('swear', near, { about: facts, goals: { give: trade.gives(near), want: trade.wants(near) } }), ['by']));
     const judged = once([...mine, ...held]).filter((p) => !headOf(p, s));
@@ -136,7 +138,7 @@ export function forms(who: PersonId, c: C, n: Numbers): Form[] {
       if (own && heads.length > 0) put(form(letter('offer', heads, leagueWith(heads))));
       // A letter at night to somebody inside: what it is worth to them that a gate stands open.
       put(form(letter('offer', inside, { about: all, aims: ['open'], parts: ['about', 'by', 'why'], goals: { why, give: trade.gives(inside) } })));
-      put(...said(letter('refuse', theirs, { about: once([...facts, ...offers, ...states, ...all]) })));
+      put(...said(letter('refuse', theirs, { about: once([...facts, ...offers, ...bound, ...states, ...all]) })));
       if (offers.length > 0) put(form(letter('promise', to, { about: offers })));
       put(...said(letter('promise', to, { about: facts, goals: { give: trade.gives(to) } }), ['by']));
       put(...said(letter('threaten', theirs, { goals: { give: theirs.map((p) => goal('loses', p, base(personOf(p, s)!.home))) } }), ['by']));
