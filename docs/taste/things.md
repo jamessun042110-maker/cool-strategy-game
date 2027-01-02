@@ -1,5 +1,7 @@
 # What exists here, and what does not
 
+> **From 0.1.6 the world is the Mongolian steppe in 1190, and this page still describes the old river country.** [steppe.md](steppe.md) and [banned.json](banned.json) hold for everything new. This page is being written again.
+
 *Taste keeps this page. Every line, picture, name, affair and button obeys it. If something is missing, ask Taste, who answers within the hour and adds it here.*
 
 The country is invented and about two thousand years old: iron, oxen, oars, wool. No real person, people, place or god is in it. Two guesses are nearly always wrong. If you can picture a thing in **a village of the last few hundred years**, it is not here. If you know it from **a fantasy novel or a knight's tale**, it is not here either.
