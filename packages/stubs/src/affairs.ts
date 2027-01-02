@@ -1,4 +1,5 @@
-import type { Act, Ctx, Demand, Emits, Fact, FactId, FactKind, Form, Heard, Make, NewFact, Outcome, PersonId, PlaceId, Standing } from '@holds/contracts';
+import type { Act, Ctx, Demand, Emits, Fact, FactId, FactKind, Form, Heard, Make, NewFact, Outcome, PersonId, PlaceId, Standing, Visit } from '@holds/contracts';
+import { inside } from './camp.ts';
 import { act, base, byId, DAY, due, form, line, nothing, placeOf, present, seatOf, under, type S } from './common.ts';
 
 type C = Ctx<'affairs'>;
@@ -115,7 +116,7 @@ export const affairs: Make<'affairs'> = () => ({
       const open = c.mine.demands.filter((d) => d.state === 'open' && d.told !== null).sort((a, b) => a.closes - b.closes || byId(a, b)), talk = c.mine.meeting;
       const last = (c.s.about[me] ?? []).slice(-6).map((id) => c.s.facts[id]).filter((f) => f?.kind === 'wake' && f.at === now).at(-1), news = last?.cause.map((id) => c.s.facts[id]).find((f) => f);
       return {
-        ...(talk ? { scene: { kind: 'meeting' as const, venue: talk.venue, who: talk.who, leaving: talk.who.some((p) => talk.patience[p] === 1), said: talk.said.slice(-6).map((id) => line(c, `tell.${c.s.facts[id]?.kind ?? 'old'}`, { fact: id, who: c.s.facts[id]?.by ?? null })) } } : {}),
+        ...(talk ? { scene: { kind: 'meeting' as const, venue: talk.venue, who: talk.who, leaving: talk.who.some((p) => talk.patience[p] === 1), said: talk.said.slice(-6).map((id) => line(c, `tell.${c.s.facts[id]?.kind ?? 'old'}`, { fact: id, who: c.s.facts[id]?.by ?? null })), ...visit(talk.at, c) } } : {}),
         door: c.mine.waiting.filter((x) => placeOf(x.who, c.s) === seatOf(me, c.s)).map((x) => ({ who: c.ask.court.face(x.who, me, 'hall', c.s), since: x.since })),
         matters: open.slice(0, 5).map((d) => ({ about: d.id, at: d.at, line: line(c, d.say ?? 'demand', { who: door, fact: d.id, at: d.opens }), due: { value: d.closes, saidBy: door, asOf: d.opens, how: 'told' as const }, nearest: d.nearest })),
         strip: open.map((d) => ({ at: d.closes, label: line(c, d.say ?? 'demand', { who: door, fact: d.id }), sure: 'told' as const })),
@@ -133,6 +134,8 @@ export const affairs: Make<'affairs'> = () => ({
       if (waits.length > 0) list.push(form({ verb: 'see', at: here, venue: 'hall', to: waits, upTo: 6, about }));
       if (room.length > waits.length) list.push(form({ verb: 'see', at: here, venue: 'table', to: room.filter((p) => !waits.includes(p)), upTo: 6 }));
       list.push(form({ verb: 'see', at: here, venue: 'hall' }));
+      const { crafts, quarters } = c.s.slices.land.city ?? { crafts: {}, quarters: {} }, home = room.filter((p) => !waits.includes(p));
+      for (const x of [...Object.values(crafts), ...Object.values(quarters)].sort(byId)) if (x.at === here && home.length > 0) list.push(form({ verb: 'see', at: x.spot, venue: 'table', to: home, upTo: 3 }));
       for (const p of Object.values(c.s.slices.land.places).sort(byId)) if (p.id !== here && p.holder && p.holder !== me) list.push(form({ verb: 'see', at: p.id, venue: 'hall', to: [p.holder] }));
       return list;
     },
@@ -141,6 +144,12 @@ export const affairs: Make<'affairs'> = () => ({
 
 const plain = (s: S, where: PlaceId, by: PersonId | null, cause: (FactId | number)[], saw: (PersonId | null)[]) =>
   ({ at: s.slices.time.now, where, by, who: [] as PersonId[], act: null, charges: [], cause, seenBy: [...new Set([by, ...saw])].filter((x): x is PersonId => x !== null) });
+/** What can be seen where you sit, if it is a craft or a quarter. Each sign can be asked about. */
+function visit(at: PlaceId, c: C): { visit?: Visit } {
+  const what = inside(at, c.s.slices.land), me = c.s.slices.court.leader;
+  if (what === null) return {};
+  return { visit: { what, signs: (c.ask.land.signs?.(what, me, c.s) ?? []).map((x) => ({ what: x.what, who: x.who, line: line(c, x.key, { fact: x.fact, who: x.who }) })), matters: [] } };
+}
 const busy = (who: PersonId, c: C): boolean => c.mine.open[`a:${who.slice(2)}`] !== undefined || placeOf(who, c.s) === null || c.s.slices.court.people[who]?.dead !== null;
 
 function opens(c: C, f: Fact, who: PersonId, closes: number): Outcome<'affairs'> {

@@ -33,8 +33,8 @@ function glance(p: Plan, i: Idea, wants: readonly Wish[], k: Known, c: C): Int {
 }
 /** To do what they have given others their word on. */
 export const keeps = (p: Plan, k: Known, c: C): Int => (p.kind === 'take' && k.word.some((x) => x.at === p.at) ? 8 * c.tune('rivals.word') : 0);
-/** A point for each 30 days, 100 silver, or 100 hands away at the cut. */
-export const price = (p: Plan): Int => Math.floor((8 * (p.ready + p.days)) / 30) + Math.floor((8 * p.silver) / 100) + Math.floor((8 * p.hands) / 100);
+/** A point for each 30 days that are not spent waiting for the season, for 100 silver, or 100 hands missing at home for a month in which every hand is needed. */
+export const price = (p: Plan): Int => Math.floor((8 * (p.ready - p.idle + p.days)) / 30) + Math.floor((8 * p.silver) / 100) + Math.floor((8 * p.hands) / 100);
 
 /** Whoever has what they want, or sees no way to it, goes after what they would settle for with the same will. They still care about the other. Whom they name to follow them is settled elsewhere. */
 function first(wants: Wish[], could: readonly Plan[], k: Known, c: C): Wish[] {

@@ -1,7 +1,7 @@
 /** A call, from both ends. It goes out with riders, whoever it reaches decides in that minute, and what they answer is not always what they do. War.md, section 3. */
-import type { Act, Band, BandId, Call, Fact, FactId, FactOf, Form, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
+import type { Act, Aim, Band, BandId, Call, Fact, FactId, FactOf, Form, Goal, Heard, Int, Minute, PersonId, Place, PlaceId, PowerId, Ref } from '@holds/contracts';
 import {
-  act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, say, type S, seatOf, standsAt, under, YEAR,
+  act, also, bandsOf, base, byId, type C, DAWN, dawnAfter, DAY, due, form, handsAt, here, isFree, lately, nothing, type Out, placeAt, placeOf, powerOf, present, reach, say, type S, seatOf, standsAt, under, YEAR,
 } from './world.ts';
 
 export const SERVICE = 40 * DAY;
@@ -62,31 +62,46 @@ export function reaches(who: PersonId, h: Heard, c: C): Out {
 function decides(who: PersonId, f: FactOf<'war.called'>, x: Call, c: C, at: PlaceId, least: Int): { does: string; part: Int; asks: Act['want'][number] | null } {
   const a = f.act!, { does, because, asksFor } = c.ask.mind.decide(who, a, c.s), { holder, voice } = c.ask.land.margins(at, c.s), low = least > 0 ? voice : Math.min(holder, voice);
   const keen = does === 'as-you-would' && (because[0].kind === 'want' || because[0].kind === 'fear');
-  let part = keen ? KEEN : does === 'as-you-would' || does === 'own-way' ? FULL : does === 'usual' ? (isNear(at, a, f.at, c) ? FULL : SHORT) : does === 'says-yes-does-little' ? SHORT : 0;
+  const home = placeAt(at, c.s), none = !home || term(home, f, c) === null;
+  let part = none ? 0 : keen ? KEEN : does === 'as-you-would' || does === 'own-way' ? FULL : does === 'usual' ? (isNear(at, a, f.at, c) ? FULL : SHORT) : does === 'says-yes-does-little' ? SHORT : 0;
   if (part > 0 && low < 1) part = low === 0 ? SHORT : least;
-  if (part > 0 || does !== 'asks-for') x.answers[who] = part === SHORT ? 'short' : part > 0 ? 'full' : does === 'stalls' || does === 'leaves' ? 'silent' : 'excuse';
-  return { does, part, asks: asksFor };
+  if (part > 0 || none || does !== 'asks-for') x.answers[who] = part === SHORT ? 'short' : part > 0 ? 'full' : does === 'stalls' || does === 'leaves' ? 'silent' : 'excuse';
+  return { does, part, asks: none ? null : asksFor };
 }
 /** Three days on foot, and forty days of service. Whoever is asked for more comes with fewer. */
 const isNear = (at: PlaceId, a: Act, now: Minute, c: C): boolean =>
   (c.ask.land.travel(at, placeIn(a), 'foot', now, c.s)?.minutes ?? Infinity) <= NEAR && (typeof a.until !== 'number' || a.until - now <= SERVICE);
 
-/** The men of one place set out under somebody, with bread for ten days. */
+/** The day on which the men of a place would go home again, if anybody can come at all: they are not out for something else, and it is worth the way before the cut. */
+function term(place: Place, f: FactOf<'war.called'>, c: C): Minute | null {
+  const a = f.act!, to = placeIn(a), { now } = c.s.slices.time, back = c.ask.land.travel(to, place.id, 'foot', now, c.s)?.minutes ?? DAY;
+  const homeBy = Math.min(morning(typeof a.until === 'number' ? a.until : now + SERVICE), cutAfter(now) - back);
+  const old = c.mine.bands[levyOf(place)], goal = old && (standsAt(old) ?? c.s.slices.time.bodies[old.captain]?.doing?.act.at ?? null);
+  // Whoever is there already stays, if he is still there on that morning.
+  if (old) return goal && base(goal) === to && old.homeBy !== null && old.homeBy > dayIn(a, f.at) ? old.homeBy : null;
+  return handsAt(place, c.mine) < SHORT || homeBy < now + back + DAY ? null : homeBy;
+}
+const levyOf = (place: Place): BandId => `b:levy-${place.id.slice(2)}`;
+/** The men of one place set out under somebody, with bread for ten days. If he is not at home, its voice leads them to him, or he fetches them. */
 function brings(who: PersonId, place: Place, of: PowerId, part: Int, f: FactOf<'war.called'>, c: C): Out {
-  const out = nothing(c), a = f.act!, to = placeIn(a), id: BandId = `b:levy-${place.id.slice(2)}`, men = part === 0 ? 0 : Math.floor(handsAt(place, c.mine) / part), { now } = c.s.slices.time;
-  const back = c.ask.land.travel(to, place.id, 'foot', now, c.s)?.minutes ?? DAY, term = typeof a.until === 'number' ? a.until : now + SERVICE, homeBy = Math.min(morning(term), cutAfter(now) - back);
-  if (men < 1 || c.mine.bands[id] || homeBy < now + back + DAY) return out;
-  c.mine.bands[id] = { id, of, captain: who, from: place.id, men, mounted: false, at: place.id, homeBy, food: 10 * men, unpaid: 0 };
+  const out = nothing(c), to = placeIn(f.act!), id = levyOf(place), men = part === 0 ? 0 : Math.floor(handsAt(place, c.mine) / part), { now } = c.s.slices.time, homeBy = term(place, f, c);
+  if (men < 1 || homeBy === null || c.mine.bands[id]) return out;
+  const { voice } = place, captain = placeOf(who, c.s) !== place.id && voice !== c.s.slices.court.leader && isFree(voice, c.s) && placeOf(voice, c.s) === place.id ? voice : who;
+  c.mine.bands[id] = { id, of, captain, from: place.id, men, mounted: false, at: place.id, homeBy, food: 10 * men, unpaid: 0 };
   // It takes until the morning to get them out of their houses.
-  if (to !== place.id) out.dues.push(due('leaves', dawnAfter(now), id, act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause: [f.id], say: say({ aim: 'hold', about: to, means: { stock: {}, bands: [id], people: [] } }) })));
+  if (to !== place.id) out.dues.push(due('leaves', dawnAfter(now), id, act({ by: captain, verb: 'go', venue: 'road', at: to, about: to, cause: [f.id], say: say({ aim: 'hold', about: to, means: { stock: {}, bands: [id], people: [] } }) })));
   return out;
 }
 
+/** Who heads the other side, if the call is against somebody. */
+function foeIn(f: FactOf<'war.called'>, c: C): PersonId | null {
+  const goal = f.act!.about, foe = goal?.startsWith('w:') ? (goal as PowerId) : goal?.startsWith('l:') ? placeAt(goal as PlaceId, c.s)?.answersTo : goal?.startsWith('p:') ? powerOf(goal as PersonId, c.s)?.id : null;
+  return (foe && c.s.slices.rivals.powers[foe]?.head) || null;
+}
 /** Whoever has a door to the enemy, or had his envoy in the house, may let him know. That is a second act, whatever the first one was. */
 function warns(who: PersonId, f: FactOf<'war.called'>, c: C): Out {
-  const goal = f.act!.about, out = nothing(c), { powers } = c.s.slices.rivals;
-  const foe = goal?.startsWith('w:') ? (goal as PowerId) : goal?.startsWith('l:') ? placeAt(goal as PlaceId, c.s)?.answersTo : goal?.startsWith('p:') ? powerOf(goal as PersonId, c.s)?.id : null, head = foe ? powers[foe]?.head : null;
-  if (!foe || !head || head === f.by || head === who || foe === under(who, c.s)) return out;
+  const goal = f.act!.about, out = nothing(c), { powers } = c.s.slices.rivals, head = foeIn(f, c), foe = head && powerOf(head, c.s)?.id;
+  if (!foe || head === f.by || head === who || foe === under(who, c.s)) return out;
   const envoy = (): boolean => { for (const e of lately(c.s, who, c.s.slices.time.now - 60 * DAY, 'asked', 'said', 'shown', 'vow.made')) if (e.act?.by === head) return true; return false; };
   if (!c.ask.land.doors(who, c.s).includes(foe) && !envoy()) return out;
   const { does } = c.ask.mind.decide(who, act({ by: head, verb: 'ask', venue: 'letter', to: [who], at: powers[foe]!.seat, about: goal, want: [{ that: 'learns', who: head, what: f.id }], cause: [f.id] }), c.s);
@@ -110,7 +125,7 @@ export function settles(f: Fact, c: C): Out {
     for (const who of a.to) if (call.act!.to.includes(who) && !x.answers[who]) {
       const wish = wishOf(who, x, c), place = placeAt(powerOf(who, c.s)?.seat ?? c.s.slices.court.people[who]?.home ?? 'l:', c.s), of = under(who, c.s);
       if (!wish || !place || !of || !a.give.some((g) => g.that === wish.that && g.what === wish.what)) continue;
-      x.answers[who] = 'full';
+      x.answers[who] = term(place, call, c) === null ? 'excuse' : 'full';
       return brings(who, place, of, FULL, call, c);
     }
   }
@@ -122,17 +137,43 @@ function wishOf(who: PersonId, x: Call, c: C): Act['want'][number] | null {
   return null;
 }
 
+/** Somebody who rules has been called, by an ally or by a league. They say what they will do to whoever called, and can let the other side know. */
+function answers(who: PersonId, at: PlaceId, c: C): Form[] {
+  const me = c.s.slices.court.leader, heard = c.s.slices.court.heard[who] ?? [], list: Form[] = [], { now } = c.s.slices.time;
+  for (const x of c.mine.calls) {
+    const f = callOf(x, c), a = f?.act, own = powerOf(who, c.s);
+    if (!f || !a || !own || !a.to.includes(who) || !isFree(x.by, c.s) || now > dayIn(a, f.at) || (who === me && !heard.some((h) => h.fact === f.id))) continue;
+    const about: Ref[] = [f.id, ...(a.about ? [a.about] : [])], comes: Goal = { that: 'comes', who: (who === me ? guardian(own.id, c) : null) ?? who, what: placeIn(a) }, head = foeIn(f, c), chest = placeAt(own.seat, c.s)?.stock.silver ?? 0;
+    // The leader answers once. Of the others the letter is on its way when they have made up their mind.
+    if (who !== me || !x.answers[who]) for (const more of [
+      { verb: 'promise', aims: ['promise'], parts: ['by'], goals: { give: [comes] } }, { verb: 'offer', goals: { give: [comes] } }, { verb: 'refuse' },
+      { verb: 'ask', goals: { want: [...wishes(who, x.by, chest, c), ...(who === me ? [] : asked(who, f, c))] } },
+    ] satisfies (Pick<Form, 'verb'> & Partial<Form>)[]) list.push(...reach(who, [x.by], at, c, (to) => ({ ...more, to, about })));
+    if (head && head !== who && head !== x.by) list.push(...reach(who, [head], at, c, (to) => ({ verb: 'tell', to, about })));
+  }
+  return list;
+}
+/** What somebody could want for coming: silver, or a place of theirs. */
+const wishes = (who: PersonId, by: PersonId, n: Int, c: C): Goal[] => [
+  { that: 'gets', who, what: 's:silver', n: Math.max(1, n, placeAt(powerOf(by, c.s)?.seat ?? 'l:', c.s)?.stock.silver ?? 0) },
+  ...Object.values(c.s.slices.land.places).filter((p) => p.answersTo === powerOf(by, c.s)?.id && p.id !== powerOf(by, c.s)?.seat).sort(byId).map((p): Goal => ({ that: 'gets', who, what: p.id })),
+];
+/** What Mind would have them ask for in this minute. */
+const asked = (who: PersonId, f: FactOf<'war.called'>, c: C): Goal[] => { const { asksFor } = c.ask.mind.decide(who, f.act!, c.s); return asksFor ? [asksFor] : []; };
+
 // ------------------------------------------------------------------ calling
 
 /** The call goes out from home: against somebody, or to keep what is yours. Whoever leads a league calls its other heads, for what the league is about. */
 export function can(who: PersonId, c: C): Form[] {
   const own = powerOf(who, c.s), at = placeOf(who, c.s), { now } = c.s.slices.time;
-  if (!own || at !== own.seat || c.s.slices.affairs.meeting || c.mine.field) return [];
+  if (!own || !at || c.mine.field) return [];
+  const replies = answers(who, at, c);
+  if (at !== own.seat || c.s.slices.affairs.meeting) return replies;
   const places = Object.values(c.s.slices.land.places).sort(byId), mine = places.filter((p) => p.answersTo === own.id), to = mine.filter((p) => p.holder && p.holder !== who && isFree(p.holder, c.s)).map((p) => p.holder!);
   const make = (list: PersonId[], more: Pick<Form, 'about' | 'aims'>): Form[] => (list.length > 0 && more.about.length > 0 ? [form({ verb: 'call', at, to: list, upTo: list.length, venue: 'hall', parts: ['aim', 'about', 'by'], untils: [morning(now + SERVICE), cutAfter(now)], seenBy: present(at, c.s).filter((p) => p !== who && !list.includes(p)), ...more })] : []);
   const theirs: Ref[] = places.filter((p) => p.answersTo !== own.id).map((p) => p.id), rulers = Object.values(c.s.slices.rivals.powers).filter((w) => w.id !== own.id && w.head).sort(byId).map((w) => w.id);
   return [
-    ...make(to, { about: theirs, aims: ['take', 'raid', 'hold'] }), ...make(to, { about: rulers, aims: ['take'] }), ...make(to, { about: mine.map((p) => p.id), aims: ['hold'] }),
+    ...replies, ...make(to, { about: theirs, aims: ['take', 'raid', 'hold'] }), ...make(to, { about: rulers, aims: ['take'] }), ...make(to, { about: mine.map((p) => p.id), aims: ['hold'] }),
     ...leaguesOf(who, c).flatMap((l) => make([...new Set([...to, ...l.members])], { about: l.place ? [l.place] : places.filter((p) => p.answersTo === l.against).map((p) => p.id), aims: [l.aim] })),
   ];
 }
@@ -167,9 +208,11 @@ function callFor(of: PowerId, goal: Ref, c: C): { x: Call; f: FactOf<'war.called
 }
 /** Who called them out, on either side. Whoever turns the corner of a lost day wants to read it. */
 export const callsFor = (sides: readonly PowerId[], goal: PlaceId, c: C): FactId[] => sides.flatMap((w) => callFor(w, goal, c)?.f.id ?? []);
+/** What a host may be sent out for with those who have come to keep a place, or to raid one. To take one they go with everybody. */
+const SERVES: Partial<Record<Aim, readonly Aim[]>> = { hold: ['hold', 'guard'], raid: ['raid'] };
 /** Those who have come to a call for this under their own captains and stand here. They go along when the host goes, and nobody has to name them. */
-export function comers(of: PowerId, goal: Ref, at: PlaceId, c: C): Band[] {
-  const x = callFor(of, goal, c)?.x, came = Object.keys(x?.answers ?? {}).filter((p) => x!.answers[p as PersonId] === 'full' || x!.answers[p as PersonId] === 'short').flatMap((p) => powerOf(p as PersonId, c.s)?.id ?? []);
+export function comers(of: PowerId, goal: Ref, at: PlaceId, aim: Aim, c: C): Band[] {
+  const found = callFor(of, goal, c), x = found && (aim === 'take' || SERVES[found.f.act!.say?.aim ?? 'hold']?.includes(aim)) ? found.x : null, came = Object.keys(x?.answers ?? {}).filter((p) => x!.answers[p as PersonId] === 'full' || x!.answers[p as PersonId] === 'short').flatMap((p) => powerOf(p as PersonId, c.s)?.id ?? []);
   return bandsOf(c, (b) => b.of !== of && came.includes(b.of) && standsAt(b) === base(at));
 }
 /** What a ruler expects: a third of the hands of every place that has somebody to lead them, and less from whoever did not come the last time. */

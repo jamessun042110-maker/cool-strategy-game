@@ -1,18 +1,23 @@
 /** Leagues, and what follows a death. Rivals 2 writes this half. */
-import type { Json, PowerId } from '@holds/contracts';
+import type { Json, PlaceId, PowerId } from '@holds/contracts';
 import { headed, join, nothing, type Half } from '../half.ts';
 import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoClaims } from './claims.ts';
 import { onDue, onFact, onNews } from './course.ts';
 import { gaveIn, goes, gone, weighs } from './lesser.ts';
 import { begin, bounds, died, funeral, grown, heard, keeps, orphaned, remembered, spoken, walks, year } from './heirs.ts';
+import { lostFor } from './still.ts';
+import { agreed, hears, month, months, silence, wedded, writes, yields } from './suit.ts';
 
 export { allies, bound } from './pacts.ts';
 export { threats } from './threat.ts';
 export { convene } from './convene.ts';
+export { bows, lacks } from './bows.ts';
+export { came } from './won.ts';
+export { names, still } from './still.ts';
 
 const as = <T>(d: Json): T => d as unknown as T;
 export const league: Half = {
-  begin,
+  begin: (setup, c, cast) => join(c, [begin(setup, c, cast), months(c)]),
   due(d, c) {
     switch (d.what) {
       case 'heir.year': { const x = as<{ of: PowerId }>(d.data); return join(c, [year(x, c), weighs({ of: x.of, cause: null }, c)]); }
@@ -26,6 +31,12 @@ export const league: Half = {
       case 'claim.say': return arrives(as(d.data), c);
       case 'claim.settle': return settle(as(d.data), c);
       case 'claim.flee': return flee(as(d.data), c);
+      case 'league.letters': return month(c);
+      case 'league.writes': return writes(as<{ at: PlaceId }>(d.data).at, c);
+      case 'league.silence': return silence(as(d.data), c);
+      // Nobody has married within a year. Nobody owes anything.
+      case 'league.wedding': return nothing(c);
+      case 'league.yields': return yields(as(d.data), c);
       default: return onDue(d, c);
     }
   },
@@ -39,7 +50,8 @@ export const league: Half = {
       case 'place.left': case 'place.joined': return join(c, [first, beaten(f, c), orphaned(f, c), gone(f, c)]);
       case 'ruler.named': return join(c, [first, keeps(f, c)]);
       case 'came': return join(c, [first, atTheGate(f, c)]);
-      case 'answered': case 'vow.made': return join(c, [first, takenIn(f, c)]);
+      case 'answered': case 'vow.made': return join(c, [first, takenIn(f, c), agreed(f, c)]);
+      case 'person.married': return join(c, [first, wedded(f, c)]);
       default: return first;
     }
   },
@@ -51,6 +63,8 @@ export const league: Half = {
       case 'ruler.named': { const w = headed(c.mine.powers, who); return join(c, [learns(who, f, c), onNews(who, f, c), w?.under === f.data.of ? weighs({ of: w.id, cause: f.id }, c) : undefined]); }
       case 'league.ended': case 'answered': return onNews(who, f, c);
       case 'said': return goes(who, f, c);
+      case 'yielded': return hears(who, f, c);
+      case 'field.lost': case 'field.won': return lostFor(who, f, c);
       default: return nothing(c);
     }
   },

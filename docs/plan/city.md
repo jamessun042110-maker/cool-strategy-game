@@ -242,6 +242,8 @@ It may also stay a camp. Some of your people will say that a khan who lives behi
 
 **Other places.** Every land has its people, herds and one to three trades of its own, run in the short way. Places you hold for longer, and all walled towns, can be walked into like your own camp, with the quarters and trades that belong there: kilns and silk in the south, paper, glass and canals in the west. Whoever takes a town with its masters and clerks still in it has a town. Whoever lets it be emptied has a wall.
 
+**Old towns are the cheapest new ones.** On the Kherlen and the Tuul stand the ruins of Khitan towns with brick, clay and fields that were once dug. Whoever wants walls begins there and not on an empty meadow. The place where the great capital of history stood later is empty grass in 1190.
+
 ## 11. What must not happen
 
 - **No upkeep work.** No setting of wages, no topping up of stores, no queues of buildings.
