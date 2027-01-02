@@ -33,6 +33,8 @@ const KINDS = {
   'content/motifs': 'motifs',
   'content/heads': 'heads',
 };
+/** They turn the dealt country into the real one. */
+const REAL = ['sheets', 'lands', 'edges', 'marks', 'ways', 'realms', 'figures'];
 const DRAWN = { motifs: 'Motif[]', heads: 'Json[]' };
 
 const folders = Object.keys(KINDS).sort((a, b) => b.length - a.length);
@@ -79,13 +81,19 @@ const head = '// Written by tools/content.mjs. Do not edit it. The file named on
 const folder = path.join(root, 'packages/contracts/.cache');
 mkdirSync(folder, { recursive: true });
 
-const rules = [...new Set(Object.values(KINDS))].filter((k) => !DRAWN[k]).sort();
-const fields = rules.map((k) => `  ${k}: ${list(k, `NonNullable<Content['${k}']>`)},`);
+const fields = (kinds) => kinds.map((k) => `  ${k}: ${list(k, `NonNullable<Content['${k}']>`)},`).join('\n');
+const rules = [...new Set(Object.values(KINDS))].filter((k) => !DRAWN[k] && !REAL.includes(k)).sort();
+const dealt = fields(rules), real = fields(REAL);
 write('content.ts', `${head}import type { Content } from '@holds/contracts';
 
 ${lists.splice(0).join('\n')}
 export const content: Content = {
-${fields.join('\n')}
+${dealt}
+};
+/** The same, in the real country. On the day on which every part can play there, \`content\` becomes this one. */
+export const steppe: Content = {
+  ...content,
+${real}
 };
 `);
 const drawn = Object.entries(DRAWN).map(([k, type]) => `export const ${k}: ${type} = ${list(k, type)};`);

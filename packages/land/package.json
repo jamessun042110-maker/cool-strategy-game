@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "dependencies": {
+    "@holds/city": "*",
     "@holds/contracts": "*"
   },
   "devDependencies": {

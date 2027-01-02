@@ -43,7 +43,7 @@ export function kernel(content: Content, parts: Parts, options: Options = {}): K
     // Nobody outside gets hold of the state itself.
     view: (s, who) => copy(viewOf(r, s, who)),
     ledger: (s, who) => ledgerOf(r, s, who),
-    book: (s, before) => copy(r.sys.chronicle.book?.(before ?? null, r.ctxOf(s).chronicle) ?? { entries: [], more: false }),
+    book: (s, ask) => copy(r.sys.chronicle.book?.(ask ?? {}, r.ctxOf(s).chronicle) ?? { entries: [], more: false }),
     hash: hashOf,
   };
 }
