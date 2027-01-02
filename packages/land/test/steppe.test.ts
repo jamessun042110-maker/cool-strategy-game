@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Act, Ctx, Fact, FactId, Int, Kit, LandApi, PlaceId, State } from '@holds/contracts';
 import { steppe } from '@holds/contracts/content';
+import { SIGNS } from '@holds/city';
 import { PARTS, whole } from '@holds/whole';
 import { make } from '@holds/land';
 import { ctxOf, store } from '../lab/state.ts';
@@ -116,6 +117,18 @@ describe('the real country in Land', () => {
     s.slices.land.kept[p.id]!.push(joined);
     expect([from, was]).not.toEqual([to, null]);
     expect(seen()).toEqual(was);
+  });
+  it('has something to see in every craft and quarter of your camp, and somebody living who can tell you about it', () => {
+    for (const s of [begin(1), after(begin(4), 5 * MONTH), after(begin(6), 10 * MONTH)]) {
+      const { quarters, crafts } = s.slices.land.city!, { people } = s.slices.court, all = [...Object.values(crafts), ...Object.values(quarters).filter((q) => q.at === 'l:blue-lake/camp')];
+      expect(all.length).toBe(12);
+      for (const { id } of all) {
+        const signs = api.signs!(id, 'p:you', s);
+        expect(signs.length, id).toBeGreaterThan(0);
+        for (const x of signs) { expect(SIGNS[x.key], x.key).toBeDefined(); if (x.who) expect(people[x.who]!.dead, x.key).toBeNull(); if (x.fact) expect(s.facts[x.fact], x.key).toBeDefined(); }
+      }
+      expect(s.slices.land.city!.camps['l:blue-lake/camp']!.store).toBeUndefined();
+    }
   });
   it('lets a rider go more than twice as fast as a band, and families much slower', () => {
     const s = begin(1), way = (how: 'foot' | 'rider' | 'cart') => api.travel('l:blue-lake', 'l:black-forest', how, s.slices.time.now, s)!.minutes;

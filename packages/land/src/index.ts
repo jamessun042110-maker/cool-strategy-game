@@ -8,7 +8,7 @@ import { can as canHerds, deeds as herdsDeeds, share as shareHerds } from './her
 import { besideOf, borderDue, bordersHear } from './borders.ts';
 import { accepted, whoseNow, withHeld } from './held.ts';
 import { follow, joined, keptOf, voiceFor } from './join.ts';
-import { campsMonth, skyDues, skySteppe, stamped } from './month/camps.ts';
+import { campsMonth, signsAt, skyDues, skySteppe, stamped } from './month/camps.ts';
 import { alive } from './month/common.ts';
 import { heard, incomeStep, lookIn, monthStep, siegeStep, skyAhead, skyCame, type Leanings } from './month/index.ts';
 import { ground, numbers } from './numbers.ts';
@@ -37,7 +37,7 @@ function dates(month: Int, herds: boolean): Due[] {
 }
 
 export const make: Make<'land'> = (kit) => {
-  const beside = besideOf(kit.content), api: LandApi = { ...answers(kit), travel, ...(kit.content.edges?.length ? { beside } : {}) }, turn = wave(kit, api), gives = terms(kit, api, turn.reckon);
+  const beside = besideOf(kit.content), api: LandApi = { ...answers(kit), travel, ...(kit.content.edges?.length ? { beside } : {}), ...(kit.content.lands?.length ? { signs: (at, _who, s) => signsAt(at, s, kit) } : {}) }, turn = wave(kit, api), gives = terms(kit, api, turn.reckon);
   const n = numbers(['commonNewsDays', 'seatEmptyDays', 'doorYears'], ground(kit));
 
   /** By the keys the deal has given the places. */

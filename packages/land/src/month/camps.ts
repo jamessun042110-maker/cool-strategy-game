@@ -2,8 +2,8 @@
  * The last day of a month on the steppe. Every land with people in it has its herds and its grass, and the khan's camp has its workshops. The rules for one
  * camp stand in packages/city. Here is what lies between the camps: the sky over all of them, whose grass is free, who takes in whom, and what is told.
  */
-import { cityContent, move, month, ripe, totalOf, type City as Laden, type CityContent, type Month as CampMonth, type News } from '@holds/city';
-import type { Animal, Camp, City, Craft, Ctx, Due, FactId, Good, Herd, Int, Minute, NewFact, Outcome, PersonId, Place, PlaceId, Quarter, Stock, Why } from '@holds/contracts';
+import { cityContent, move, month, ripe, signsOf, totalOf, type City as Laden, type CityContent, type Month as CampMonth, type News } from '@holds/city';
+import type { Animal, Camp, City, Craft, CraftId, Ctx, Due, FactId, Good, Herd, Int, Kit, LandApi, Minute, NewFact, Outcome, PersonId, Place, PlaceId, Quarter, QuarterId, State, Stock, Why } from '@holds/contracts';
 import { DAY, MONTH, monthOf, YEAR, yearOf } from '../calendar.ts';
 import { numbers } from '../numbers.ts';
 import { recent } from '../ties/asking.ts';
@@ -203,6 +203,19 @@ export function campsMonth(c: C, at: Minute): Out {
   for (const x of own) delete x.store;
   for (const p of Object.values(places)) mirror(c, p);
   return { mine: c.mine, facts: facts as Out['facts'], dues: [], acts: [] };
+}
+
+/**
+ * What one sees, hears and smells at a craft or among the tents of a quarter, the plainest first and never more than five. It shows the camp as the last
+ * month has left it. A craft in the ruler's camp works out of the stock of the place.
+ */
+export function signsAt(of: CraftId | QuarterId, s: Readonly<State>, kit: Pick<Kit, 'content' | 'tune'>): ReturnType<NonNullable<LandApi['signs']>> {
+  const { city, places } = s.slices.land, x = city?.quarters[of as QuarterId] ?? city?.crafts[of as CraftId], k = cityContent(kit.content, kit.tune);
+  if (!city || !x || !k) return [];
+  const p = places[townOf(x.at)]!, camp = city.camps[x.at]!, away = Math.max(0, p.households - p.stock.hands), month = monthOf(s.slices.time.now) - 1 || 12;
+  const laden = { ...city, camps: { ...city.camps, [x.at]: { ...camp, store: camp.store ?? p.stock } } } as unknown as Laden;
+  return signsOf(x.at, of, laden, k, month, (q) => ({ riders: Math.floor((away * q.tents) / Math.max(1, p.households)), craftsmen: true, why: [] })).map((y) =>
+    ({ what: y.id.split('.').at(-1)!, who: y.tells, key: y.id, slots: Object.fromEntries(Object.entries(y.slots).map(([name, v]) => [name, String(v)])), fact: y.why[0] ?? null }));
 }
 
 /** Everybody who lived in a land goes somewhere else, and of 100 tents so many are lost. For a camp that has been burnt. */
