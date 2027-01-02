@@ -218,14 +218,14 @@ One event counts once. A request is as large as its largest asked or pressed cha
 | Result | `does` |
 |---|---|
 | 2 or more; 1 | `as-you-would`; `own-way` |
-| 0, and it is a plain question (an `ask` without a sentence and without a `want`), or it is part of their post (`PostKind.aims`), or an errand of less than a day that you give to your household or to a holder of one of your posts and that they can do alone, or a call from a ruler toward whom their own margin is at least 1 | `usual` |
+| 0, and it is a plain question (an `ask` without a sentence and without a `want`), or it is part of their post (`PostKind.aims`), or whoever they serve calls them home (`come-back`), or an errand of less than a day that you give to your household or to a holder of one of your posts and that they can do alone, or a call from a ruler toward whom their own margin is at least 1 | `usual` |
 | 0, otherwise | `asks-for` what they settle for. If the act gives that already, they ask for their `want`, and if it gives that too, the answer is `own-way`. Given, it adds one point. If you could not give it, `stalls` |
 | below 0, with an `elsewhere` or courage 3 and more | `refuses` to your face. ILE, SLE, SEE, IEE and anybody injured name a price in `asksFor` |
 | below 0, nowhere to go, courage 2 or less | `says-yes-does-little` |
 | below 0, and somebody they watch feels the same | `stalls`, and talks to that person first |
 | −3 or less, an open injury and an `elsewhere` | `leaves` |
 
-The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. The same comes of 0 and 1 when what is asked at size 2 or more lies on their eye, outside their post. They say yes gladly and mean it, and it is badly done. What you can see is a face with its eyes shut while you ask (section 17). At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
+The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. The same comes of 0 and 1 when what is asked at size 2 or more lies on their eye, outside their post, and no reason speaks against it. They say yes gladly and mean it, and it is badly done. What you can see is a face with its eyes shut while you ask (section 17). At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
 
 **What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. In the vow of whoever says yes the words are turned round: what was wanted of them stands in `give`. You say yes yourself by a `promise` whose `about` is the fact of the offer, and no by a `refuse` whose `about` it is.
 
@@ -328,7 +328,7 @@ Each post is one `PostKind` in `content/posts/`, and its `id` is `Post.job`. Pos
 | `watch_captain` | F3 L1 | command | hall | guard hold open chase escort |
 | `works` | P2 S1 L1 | build | road | build |
 | `doorkeeper` | R2 L1 T1 | read | hall | bring send-word wake-me keep-from-me |
-| `envoy` | E2 R1 I1 | speak | hall | win-over settle send-word marry bring |
+| `envoy` | E2 R1 I1 | speak | hall | win-over settle send-word marry bring find-out |
 | `priest` | T2 E1 R1 | rite | hall | settle |
 | `healer` | S3 R1 | heal | road | bring feed |
 | `factor` | P3 I1 | trade | table | collect count spend |
