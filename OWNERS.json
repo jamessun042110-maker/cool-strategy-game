@@ -60,6 +60,7 @@
     "content/city/**": "land",
     "content/heads/**": "faces",
     "content/lines/**": "voice",
+    "content/lines/book/**": "chronicle",
     "content/lines/captions/**": "chronicle",
     "content/lines/world/**": "world",
     "content/motifs/**": "cloth",
