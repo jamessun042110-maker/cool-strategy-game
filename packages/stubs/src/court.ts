@@ -1,6 +1,6 @@
 import type {
   Act, Aim, Claim, CourtApi, Ctx, Emits, Face, Fact, FactId, FactKind, Form, Goal, Heard, Make, NewFact, Outcome, Person, PersonId, PlaceId, Post, PostId, Question, Ref, Venue,
-  VowId,
+  VowId, Stock,
 } from '@holds/contracts';
 import { act, base, byId, DAY, due, form, goal, nothing, placeOf, powerOf, present, seatOf, under, YEAR, type S } from './common.ts';
 
@@ -78,7 +78,7 @@ export const court: Make<'court'> = () => {
       aim: {
         'find-out': learnt, count: learnt,
         bring(a, c) {
-          const home = seatOf(a.by, c.s), goods = a.say?.about === 's:silver' ? ('silver' as const) : a.say?.about?.startsWith('s:') ? ('grain' as const) : null, who = a.say?.about;
+          const home = seatOf(a.by, c.s), goods = a.say?.about?.startsWith('s:') ? (a.say.about.slice(2) as Stock) : null, who = a.say?.about;
           const acts = who?.startsWith('p:') && c.mine.people[who as PersonId]?.dead === null ? [act({ by: who as PersonId, verb: 'go', venue: 'road', at: placeOf(a.by, c.s) ?? home, cause: a.cause ?? [] })] : [];
           const facts: Made[] = goods ? [{ ...plain(a, c), kind: 'stock.drawn', data: { from: base(a.at), stock: goods, n: a.say?.means.stock[goods] ?? 20, to: home } }] : [];
           return { ...done(a, c), facts: [...facts, ...done(a, c).facts], acts };

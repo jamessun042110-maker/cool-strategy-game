@@ -53,13 +53,17 @@ The frame is the one that has been built: woken at ten at night, two parts of a 
 |---|---|---|---|
 | **The herder.** The chief of the proudest clan that swore to you has Olar, tied, in his own camp beside yours | He wants to hand him to Jamuka tonight, before Jamuka comes for everybody. In front of his men he will not give way | two in the morning | Alone he says that his own men bought horses from the dead man, and that he knew whose they were |
 | **The families in the snow.** Forty tents of people have come over the hill from a clan that serves Jamuka. Their old chief's riders are looking for them | They ask to be yours. Your captain of the guard keeps them outside, because he thinks there are spies among them | two in the morning | One of them was sent to look and does not want to go back |
-| **The forty riders at the ford.** Bolad, Jamuka's cousin, has put up his fires across the river | He will come over at dawn and ask for the herder | dawn, whatever you do | He doesn't want this war, and he can't say so before his men |
+| **The forty riders at the ford.** Bolad, Jamuka's cousin, has put up his fires across the river | He will come over at dawn and ask for the herder. Then he says only what Jamuka told him to say. What he thinks himself can be heard only tonight | dawn, whatever you do | He doesn't want this war, and he can't say so before his men |
+
+**No one of the three may be the obvious one to leave.** In the first version eighteen readers of eighteen went to the herder and sent help to the families, because Bolad comes at dawn anyway and the families would otherwise freeze. So the families stand outside until dawn and are not sent away, and Bolad has something to give that only this night has.
 
 They hang together, as troubles do. If the herder is handed over, the riders go home, and your poor people have seen what your word is worth. If the forty families are taken in, Jamuka has a second reason, and you have forty tents more. If you refuse everything, Bolad goes, and everybody knows what is coming with the autumn.
 
 **At dawn you can** hand him over, refuse, offer horses for the dead man, offer to have it judged before both peoples on a day you name, or ask why Jamuka does not come himself. A blood price only closes the matter if the family of the dead agrees to it, and somebody tells you so before you offer one. Who stands behind you is what the night has brought you.
 
-**Then you are asked what you came for,** before everybody, by your mother or by the chief who spoke first when you were raised. One answer each about: one khan over all Mongols, your father's death, that nobody of yours goes hungry again, that nobody rides over your border again, that the whole grassland is one people. Or: I'll say it when I know. The book keeps the words.
+**Then you are asked what you came for,** before everybody, by your mother or by the chief who spoke first when you were raised. One answer each about: one khan over all Mongols, your father's death, that nobody of yours goes hungry again, that nobody rides over your border again, that the whole grassland is one people. Or: I'll say it when I know. **Each has its price on the button,** because without one nearly everybody takes the hunger: "Your chiefs want to win herds in war, and they will ask you what they get." "Jamuka will hear it within a week." The book keeps the words.
+
+**What you promise in the night comes back within the week.** In the night Chagan asks for an office in exchange for the herder's life. Five days later the offices are given out, and the fairer man for it is somebody else. Twelve of eighteen readers remembered their word at that moment, and those who kept it did so against their own judgement. That is the model for every other consequence in the game: small, soon, and nobody has to explain it.
 
 **In later reigns** other nights are dealt: a feast at which a chief got the cup too late, and his wrestler has cut your brother's shoulder. A bride's escort that has been attacked. A herd of Togrul's on your grass, and his men with it. Fire among the felt in a dry spring. Fifteen are wanted in the end, and five for the second version.
 
@@ -95,7 +99,7 @@ World has written the people down with their wishes, fears and mistakes (`build/
 - **Olar, the herder who shot,** and his small daughter.
 - **Bolad, Jamuka's cousin,** who would rather go home.
 
-All of them are invented and get a code dealt as everybody does. Jamuka and Togrul are real, and their lives are what is known of them ([steppe.md](steppe.md)). The shot itself is told in the *Secret History*, where it starts the first war between the two, and the dead brother there is called Taichar. What happened in the night after it nobody wrote down. That is ours.
+All of them are invented and get a code dealt as everybody does. Jamuka and Togrul are real, and their lives are what is known of them ([steppe.md](steppe.md)). The shot itself is told in the *Secret History*, where it starts the first war between the two, and the dead man there is called Taichar and is a younger kinsman of Jamuka's. We say brother, because everybody understands at once what that means. What happened in the night after it nobody wrote down. That is ours.
 
 ## 5. What is tested
 
