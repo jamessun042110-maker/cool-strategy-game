@@ -1,7 +1,7 @@
 /** A ruler who is asked to answer to somebody else. What weighs because it is theirs to rule comes from Rivals, and is given here by hand. */
 import { describe, expect, it } from 'vitest';
-import type { Act, Card, Code, Decision, Goal, Kit, PersonId, Reason } from '@holds/contracts';
-import { charge } from '../src/person/charge.ts';
+import type { Act, Card, Code, Decision, Goal, Kit, PersonId, Reason, Stock } from '@holds/contracts';
+import { charge, sizeOf } from '../src/person/charge.ts';
 import { decide, gather, isTheirs } from '../src/person/decide.ts';
 import { done, isSo, nearer, outcome } from '../src/person/goals.ts';
 import { T } from '../src/shs/table.ts';
@@ -143,5 +143,22 @@ describe('a ruler who comes under another one', () => {
     expect(nearer(goal('loses', DAN, 'w:hills'), outcome(f, w.s))).toBe(true);
     powers['w:hills']!.under = 'w:you';
     expect([isSo(wish, w.s), isSo(goal('holds', 'w:hills', DAN), w.s)]).toEqual([true, false]);
+  });
+});
+
+describe('what a present is worth', () => {
+  it('counts herds and arms by what people give for them', () => {
+    const w = hills('LSI-NHDC', {}, null), { s } = w, size = (what: string, n: number): number => sizeOf(goal('gets', GIRL, what as `s:${Stock}`, n), s);
+    expect([size('s:sheep', 2), size('s:silver', 1)]).toEqual([1, 1]);
+    expect([size('s:arrows', 30), size('s:horses', 1), size('s:armour', 1)]).toEqual([1, 3, 3]);
+    for (const [what, n, fn] of [['s:sheep', 200, 'S'], ['s:horses', 30, 'F'], ['s:iron', 30, 'P']] as const) {
+      const all = charge(w.act('share', [CHIEF], { venue: 'table', give: [goal('gets', CHIEF, what, n)] }), s);
+      expect(all.filter((c) => c.good).map((c) => [what, c.fn, c.size])).toEqual([[what, fn, 3]]);
+    }
+  });
+  it('gives nobody too little who got the same worth in other goods', () => {
+    const w = hills('LSI-NHDC', {}, null), give = [goal('gets', GIRL, 's:horses', 2), goal('gets', SON, 's:sheep', 18)];
+    expect(charge(w.act('share', [GIRL, SON], { venue: 'hall', give }), w.s).some((c) => c.harm)).toBe(false);
+    expect(charge(w.act('share', [GIRL, SON], { venue: 'hall', give: [give[0]!, goal('gets', SON, 's:arrows', 18)] }), w.s).some((c) => c.harm)).toBe(true);
   });
 });

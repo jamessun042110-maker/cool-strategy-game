@@ -12,7 +12,7 @@
  *   appoint, dismiss   `about` is the post.
  *   see, go  `about` a store, a book or a work, or the aims `find-out` and `count`: a look at somebody's work.
  */
-import type { Act, Aim, Body, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence } from '@holds/contracts';
+import type { Act, Aim, Body, Charge, Fact, Fn, Goal, Int, PersonId, PlaceId, ReadyAct, Ref, Sentence, Stock } from '@holds/contracts';
 import { cardOf, codeOf, DAY, holds, isFact, isPerson, isKin, isPlace, leaderOf, placeAt, placeIn, postsOf, type S, serves, some, within } from '../who.ts';
 import { threats } from '../past.ts';
 import { isOwn, isWrong, nearerSeat, ownerOf, refused, toward } from './goals.ts';
@@ -46,12 +46,17 @@ export function subject(f: Fact | undefined): Thing {
   const loud = [...f.charges].sort((a, b) => b.size - a.size)[0];
   return loud ? [loud.fn, loud.sign] : ['F', 1];
 }
+/** Herds feed people as grain does, and what keeps them warm is a comfort. Horses and arms are strength. Everything else is work and gain. */
+const OF_GOODS: Partial<Record<Stock, Thing>> = {
+  sheep: ['S', -1], cattle: ['S', -1], cloth: ['S', 1], furs: ['S', 1], felt: ['S', 1], tents: ['S', 1],
+  hands: ['F', 1], horses: ['F', 1], bows: ['F', 1], arrows: ['F', 1], lances: ['F', 1], armour: ['F', 1],
+};
 export function thing(ref: Ref | FactRef | null, s: S): Thing {
   if (!ref) return ['R', 1];
   if (ref in SELF) return SELF[ref]!;
   if (isFact(ref)) return subject(s.facts[ref]);
   if (ref === 's:grain' || isPlace(ref) && ref.endsWith('/store')) return ['S', -1];
-  if (ref === 's:silver') return ['P', 1];
+  if (isGood(ref)) return OF_GOODS[ref.slice(2) as Stock] ?? ['P', 1];
   if (isPerson(ref) || ref.startsWith('n:')) return ['R', 1];
   if (ref.startsWith('v:')) return s.slices.court.vows[ref as `v:${string}`]?.kind === 'forecast' ? ['T', 1] : ['L', 1];
   if (ref.startsWith('a:')) return ofGoal(s.slices.affairs.open[ref as `a:${string}`]?.wish ?? null, s);
@@ -73,11 +78,17 @@ function households(who: Ref, s: S): Int {
   const heads = Object.values(s.slices.rivals.powers).some((p) => p.head === who) || Object.values(s.slices.war.bands).some((b) => b.captain === who);
   return heads || holds(who, s).length > 0 ? 10 : 1;
 }
-/** In tenths of a silver: four sacks count as one. */
-const worth = (g: Goal): Int => (g.what === 's:grain' ? Math.floor(((g.n ?? 0) * 10) / 4) : (g.n ?? 0) * 10);
-/** Grain and silver by what the receiver uses: under a month is 1, up to a season 2, above it 3. A household uses 13 tenths of a silver a month. */
+/** What one of them is worth, in thousandths of a silver. Four sacks count as one silver, and so do two sheep. The rest follows the sheep, as people trade in 1190. */
+const EACH: Record<Stock, Int> = {
+  grain: 250, silver: 1000, hands: 1000, sheep: 500, cattle: 3000, horses: 4500, wool: 1000, hides: 500, sinew: 1000, horn: 500, wood: 300, charcoal: 400, iron: 5000, salt: 2000, furs: 1000,
+  cloth: 2000, felt: 1500, tents: 15000, bows: 4500, arrows: 25, lances: 1000, armour: 35000, carts: 2500, gear: 2500,
+};
+const isGood = (ref: Ref | null | undefined): ref is `s:${Stock}` => !!ref?.startsWith('s:');
+/** In tenths of a silver. */
+const worth = (g: Goal): Int => Math.floor(((g.n ?? 0) * (isGood(g.what) ? EACH[g.what.slice(2) as Stock] : 1000)) / 100);
+/** Goods by what the receiver uses: under a month is 1, up to a season 2, above it 3. A household uses 13 tenths of a silver a month. */
 export function sizeOf(g: Goal, s: S, monthly: Int = 13): Size {
-  if (g.n === undefined || (g.what !== 's:grain' && g.what !== 's:silver')) return 2;
+  if (g.n === undefined || !isGood(g.what) || g.what === 's:hands') return 2;
   const tenths = worth(g), month = households(g.who, s) * monthly;
   return tenths < month ? 1 : tenths <= 3 * month ? 2 : 3;
 }
@@ -205,7 +216,8 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
     case 'share': {
       const parts = act.give.map((g) => ({ g, on: those(g.who, s) }));
       const asked = to.some((who) => cause(act, who, s));
-      for (const size of [3, 2, 1]) for (const what of ['s:grain', 's:silver', 's:hands']) {
+      const goods = [...new Set(['s:grain', 's:silver', 's:hands', ...act.give.map((g) => g.what).filter(isGood).sort()])];
+      for (const size of [3, 2, 1]) for (const what of goods) {
         const on = parts.filter((p) => p.g.what === what && sizeOf(p.g, s, monthly) === size).flatMap((p) => p.on);
         if (on.length > 0) put(thing(what as Ref, s), size, 'gave', on, { good: true, ...(asked || what === 's:hands' ? {} : ready('gift')) });
       }
@@ -229,7 +241,7 @@ export function charge(act: Act, s: S, monthly: Int = 13): Charge[] {
       else put(about?.kind === 'work.done' ? ['P', -1] : thing(act.about, s), 1, 'gave', to);
       break;
     case 'see': case 'go': {
-      const look = !!say && (say.aim === 'find-out' || say.aim === 'count') || act.about === 's:grain' || act.about === 's:silver' || (isPlace(act.about) && /\/(?:store|work|book)/.test(act.about));
+      const look = !!say && (say.aim === 'find-out' || say.aim === 'count') || isGood(act.about) || (isPlace(act.about) && /\/(?:store|work|book)/.test(act.about));
       if (to[0] && (act.by !== leaderOf(s) || isEvening(act, s))) put(['R', 1], 1, 'gave', [to[0]]);
       if (look) put(['L', 1], 1, 'pressed', answers(say?.about ?? act.about ?? act.at, s).filter((who) => who !== act.by), ready('inspected'));
       if (verb === 'see' && act.venue === 'table') put(['S', -1], 1, 'gave', to);
