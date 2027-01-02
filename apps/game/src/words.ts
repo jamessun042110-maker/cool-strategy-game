@@ -264,19 +264,19 @@ export const REGION = {
 };
 /** Who stands on the map, in a few words. `big` is sewn when the whole country is shown. `says` with the name of whoever rules stands on the map of your own surroundings. */
 export const RULER: Record<string, { big: string; small?: string; /** Nearer by: the name, the line under it, and where it stands as long as that land is theirs. */ name: string; line?: string; at?: readonly [number, number]; /** Called by the name of whoever rules it. */ ruler?: true }> = {
-  mongol: { big: 'You', name: 'YOU', at: [109.4, 47.62] },
-  kerait: { big: 'Togrul', small: 'khan of the Keraits', name: 'Togrul', line: 'protects you like a son', at: [105.78, 46.46], ruler: true }, jadaran: { big: 'Jamuka', small: 'Mongols too', name: 'Jamuka', line: 'your rival', at: [112.96, 48.32], ruler: true },
-  tayichiud: { big: 'Targutai', small: 'Mongols too', name: 'Targutai', line: 'khan of your cousins', at: [113.0, 51.08], ruler: true }, suldus: { big: 'Suldus', small: 'Mongols too', name: 'The Suldus', line: 'Mongols too', at: [111.18, 49.54] },
-  tatar: { big: 'Tatars', name: 'The Tatars', at: [115.5, 46.61] }, merkit: { big: 'Merkits', name: 'The Merkits', at: [106.36, 51.09] }, onggirat: { big: 'Onggirat', small: 'your mother\'s people', name: 'Your mother\'s people', at: [117.27, 49.73] },
-  naiman: { big: 'Naimans', small: 'the strongest of all', name: 'The Naimans' }, oirat: { big: 'Oirat', small: 'hunters of the forest', name: 'The Oirat' }, kyrgyz: { big: 'Kyrgyz', name: 'The Kyrgyz' }, jin: { big: 'Jin empire', small: 'northern China', name: 'The Jin empire' },
-  ongut: { big: 'Ongut', small: 'they guard the wall', name: 'The Ongut' }, xixia: { big: 'Tangut kingdom', name: 'The Tangut kingdom' }, uyghur: { big: 'Uyghurs', name: 'The Uyghurs' },
+  'w:you': { big: 'You', name: 'YOU', at: [109.4, 47.62] },
+  'w:kerait': { big: 'Togrul', small: 'khan of the Keraits', name: 'Togrul', line: 'protects you like a son', at: [105.78, 46.46], ruler: true }, 'w:jadaran': { big: 'Jamuka', small: 'Mongols too', name: 'Jamuka', line: 'your rival', at: [112.96, 48.32], ruler: true },
+  'w:tayichiud': { big: 'Targutai', small: 'Mongols too', name: 'Targutai', line: 'khan of your cousins', at: [113.0, 51.08], ruler: true },
+  'w:tatar': { big: 'Tatars', name: 'The Tatars', at: [115.5, 46.61] }, 'w:merkit': { big: 'Merkits', name: 'The Merkits', at: [106.36, 51.09] }, 'w:onggirat': { big: 'Onggirat', small: 'your mother\'s people', name: 'Your mother\'s people', at: [117.27, 49.73] },
+  'w:naiman': { big: 'Naimans', small: 'the strongest of all', name: 'The Naimans' }, 'w:oirat': { big: 'Oirat', small: 'hunters of the forest', name: 'The Oirat' }, 'w:kyrgyz': { big: 'Kyrgyz', name: 'The Kyrgyz' }, 'w:jin': { big: 'Jin empire', small: 'northern China', name: 'The Jin empire' },
+  'w:ongut': { big: 'Ongut', small: 'they guard the wall', name: 'The Ongut' }, 'w:xixia': { big: 'Tangut kingdom', name: 'The Tangut kingdom' }, 'w:uyghur': { big: 'Uyghurs', name: 'The Uyghurs' },
 };
 export const CAMP = {
   settle: (n: number) => (n === 1 ? 'One thing only you can settle' : `${cap(count(n))} things only you can settle`), have: 'What you have', map: 'Back to the map', quiet: 'Nobody here needs you now.', others: 'Who else works here',
   title: (place: string) => `Your camp at ${place}`, sub: (tents: number) => `${tents.toLocaleString('en-GB')} tents. The people here work without orders from you. Press a place to go there.`, days: (n: number) => some(n, 'day'), each: (what: string) => `${what} for each rider`,
   more: (n: number) => `${Math.abs(n).toLocaleString('en-GB')} ${n > 0 ? 'more' : 'fewer'} than last time`, by: (who: string | null, day: string) => (who ? `${cap(who)} counted this on ${day}.` : `This was counted on ${day}.`),
   /** Who lives and works where, before anybody has told you more. */
-  places: { khan: 'Your tent', felt: 'The widows\' tents', families: 'The old families', smiths: 'The smiths\' row', bows: 'The bow makers', stores: 'Your stores', newcomers: 'The newcomers', horses: 'The horse herders' },
+  places: { khan: 'Your tent', felt: 'The widows\' tents', families: 'The old families', smiths: 'The smiths\' row', bows: 'The bow makers', stores: 'Your stores', newcomers: 'The newcomers', horses: 'The horse herders', traders: 'The traders' },
 } as const;
 /** *Your people*: what stands on the map beside it, and how wide the words may run. Nobody rules the last kind. */
 export const AROUND: readonly (readonly [at: readonly [number, number], name: string, what: string, wide: number, quiet?: true])[] = [

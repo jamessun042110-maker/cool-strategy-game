@@ -1,6 +1,6 @@
 /** The page you are on most of the time: your country and its borders, what needs you, what you can count on, and time. */
 import { useState, type ReactNode } from 'react';
-import type { Matter, View } from '@holds/contracts';
+import type { Matter, PlaceId, View } from '@holds/contracts';
 import { toAct } from '../game/draft.ts';
 import { isNight } from '../game/time.ts';
 import { closeLeaf, commit, openLeaf, stopRun, usePage, useView } from '../game/store.ts';
@@ -18,7 +18,7 @@ import { lay, type Title } from './lay.ts';
 import { Land } from './Land.tsx';
 import { campOf } from './known.ts';
 import { Num } from './Num.tsx';
-import { heldIn, home, landId, landOf, rulerOf, SEAT, seatId, seatOf, YOU } from './world.ts';
+import { heldIn, home, landId, landOf, rulerOf, seatId, seatOf, YOU } from './world.ts';
 
 const SHOWN = 3;
 interface Pin { n: number; m: Matter; land: string }
@@ -32,7 +32,7 @@ function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[
     const name = (r.ruler && rulerOf(v, id)) || r.name, at = r.at ? on.map.at(r.at[0], r.at[1]) : null, same = name === r.name;
     return at ? [{ id, name, line: same ? r.line : undefined, at, w: Math.min(200, Math.max(Math.min(name.length, 15) * 12.5, (r.line?.length ?? 0) * 8)), h: (r.line ? 48 : 28) + (name.length > 15 ? 26 : 0), seat: seatOf(id), mine: (l) => held.get(l) === id }] : [];
   });
-  const at = lay(on.map, { titles, pins: pins.map((p) => p.land), names: mine, long: (id) => landOf(id)!.name.length, seat: SEAT });
+  const at = lay(on.map, { titles, pins: pins.map((p) => p.land), names: mine, long: (id) => landOf(id)!.name.length, seat: seatId(v) });
   return (
     <>
       {titles.map((t) => { const p = at.titles.get(t.id); return p && <div key={t.id} className={`around ruler${t.id === YOU ? ' you' : ''}`} style={{ left: p[0], top: p[1] - t.h / 2, width: t.w + 40 }}><b>{typeset(t.name)}</b>{t.line && <span>{t.line}</span>}</div>; })}
@@ -51,9 +51,9 @@ export function HomePage({ leaf }: { leaf: ReactNode }) {
   if (isNight(v.now) && (matters.some(inCamp) || answersOf(v, undefined).length > 0)) return <div className="two night"><CampPicture v={v} night numbers={matters.map((m, i) => ({ n: i + 1, m }))} /><div className="words">{leaf ?? <Today v={v} />}</div></div>;
   return (
     <div className="two land">
-      <Country v={v} frame={whole ? () => 'all' : home(v)} mute={!whole} pressed={land} onPress={(id) => openLeaf({ kind: 'place', id: `l:${id}` })}>
+      <Country v={v} frame={whole ? () => 'all' : home(v)} mute={!whole} pressed={land} onPress={(id) => openLeaf({ kind: 'place', id: id as PlaceId })}>
         <Over v={v} whole={whole} pins={pinned(matters)} />
-        {campOf(v) && !whole && <button type="button" className="word enter" onClick={() => openLeaf({ kind: 'place', id: `l:${seatId(v)}` })}>{HOME.camp}</button>}
+        {campOf(v) && !whole && <button type="button" className="word enter" onClick={() => openLeaf({ kind: 'place', id: seatId(v) as PlaceId })}>{HOME.camp}</button>}
         <button type="button" className="word whole" onClick={() => setWhole(!whole)}>{whole ? HOME.near : HOME.whole}</button>
       </Country>
       <div className="words">{land && open?.kind === 'place' ? <Land id={open.id} /> : leaf ?? <Today v={v} />}</div>
@@ -79,7 +79,7 @@ export function DaysPage() {
 /** The country on the left while you read something at the right, and at night your own camp in the dark. */
 export function Left({ v, days = false, children }: { v: View; /** Time runs, and day and night change too fast for two pictures. */ days?: boolean; children: ReactNode }) {
   const matters = v.matters.slice(0, SHOWN), at = typeof v.at === 'string' ? landId(v.at) : null;
-  if (!days && isNight(v.now) && (at === SEAT || !landOf(at ?? ''))) return <div className="two night"><CampPicture v={v} night numbers={[]} /><div className="words">{children}</div></div>;
+  if (!days && isNight(v.now) && (at === seatId(v) || !landOf(at ?? ''))) return <div className="two night"><CampPicture v={v} night numbers={[]} /><div className="words">{children}</div></div>;
   return <div className="two land"><Country v={v} frame={home(v)} mute><Over v={v} whole={false} pins={pinned(matters)} /></Country><div className="words">{children}</div></div>;
 }
 

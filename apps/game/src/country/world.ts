@@ -1,52 +1,54 @@
-/** Mongolia in 1190, as World has measured it: every land, every river, and whose they were. And what the map needs to know from the View. */
+/** Mongolia in 1190, as the content has it: every land, every river, and whose they were. And what the map needs to know from the View. */
 import { palette, type CountryView, type Held, type Ruler, type World } from '@holds/cloth';
 import type { PowerId, View } from '@holds/contracts';
+import { steppe } from '@holds/contracts/content';
 import { plain } from '../plainly.ts';
 import { RULER } from '../words.ts';
-// Until World's files stand in content/world/steppe, a copy of them is here.
-import lands from '../fixtures/lands-1190.json' with { type: 'json' };
-import rivers from '../fixtures/rivers-1190.json' with { type: 'json' };
 
-export const WORLD = { ...lands, rivers: rivers.rivers } as unknown as World;
-const START = new Map(lands.lands.map((l) => [l.id, l.power === 'free' || l.power === 'empty' ? null : l.power]));
-export const landOf = (id: string) => lands.lands.find((l) => l.id === id) ?? null;
-const bare = (id: PowerId | string): string => id.replace(/^\w+:/, '');
-
-/** Who holds what. Until the View says so, it is what World says of April 1190. */
-export function heldIn(v: View): Held[] {
-  const known = plain(v).lands, told = v.places?.filter((p) => p.held !== undefined) ?? [];
-  if (!known && told.length > 0) return told.flatMap((p): Held[] => { const id = landId(p.id); return p.id.includes('/') || !landOf(id) ? [] : [{ id, whose: p.whose.value && peopleOf(p.whose.value), kind: p.held?.value ?? 'own', ...(p.claimed?.[0] ? { claimedBy: peopleOf(p.claimed[0]) } : {}) }]; });
-  if (!known) return lands.lands.map((l) => ({ id: l.id, whose: START.get(l.id) ?? null, kind: SWORN.has(l.id) ? 'sworn' : 'own' }));
-  return known.map((l) => ({ id: l.id, whose: l.whose && bare(l.whose), kind: l.held, ...(l.claimed?.[0] ? { claimedBy: bare(l.claimed[0]) } : {}) }));
-}
-const SWORN = new Set(['avarga', 'long-meadow']);
-/** The land in which your own camp stands. */
-export const SEAT = 'blue-lake';
-const SEATS: Record<string, string> = { mongol: SEAT, kerait: 'black-forest', jadaran: 'khorkhonag', suldus: 'deluun', tayichiud: 'lower-onon', tatar: 'buir', merkit: 'buur', naiman: 'ulungur', onggirat: 'khalkha', oirat: 'darkhad', kyrgyz: 'kem', jin: 'linhuang', ongut: 'ongut', xixia: 'wulahai', uyghur: 'beshbalik' };
-const NEAR = new Set(['kerait', 'jadaran', 'tayichiud', 'tatar', 'merkit', 'suldus']), TOWNS = new Set(['jin', 'xixia', 'uyghur']);
-/** Whoever rules a people now, if the View says so. */
-export const rulerOf = (v: View, id: string): string | null => { const head = v.powers?.find((p) => peopleOf(p.id) === id)?.head; return plain(v).rulers?.find((r) => bare(r.id) === id)?.ruler ?? (head && v.names[head]) ?? null; };
-export const rulersIn = (v: View): Ruler[] => Object.entries(RULER).map(([id, r]) => ({
-  id, big: ((r.ruler && rulerOf(v, id)) || r.big).toUpperCase(), ...(r.small ? { small: r.small } : {}), seat: SEATS[id]!, ...(NEAR.has(id) ? { near: true } : {}), ...(TOWNS.has(id) ? { looks: 'town' as const } : {}), ...(id === 'jin' ? { wall: true } : {}),
-}));
-export const seatOf = (id: string): string | null => SEATS[id] ?? null;
-export const YOU = 'mongol';
-/** The rules call your own people by what you are to them, and the map by its name. */
-const peopleOf = (id: string): string => (id === 'w:you' ? YOU : bare(id));
-/** The land in which your camp stands now. */
+export const WORLD = steppe as World;
+const LANDS = new Map(WORLD.lands.map((l) => [l.id as string, l])), FIRST = new Map(WORLD.realms.flatMap((r) => r.lands.map((l) => [l.at as string, { whose: r.id as string, sworn: l.held === 'sworn' }] as const)));
+/** A land by its own id, or by the id of any place in it. */
+export const landOf = (id: string) => LANDS.get(landId(id)) ?? null;
+/** `w:` and `l:` may be missing where an id comes from a sentence or from a page address. */
+const peopleOf = (id: PowerId | string): string => (id.includes(':') ? id : `w:${id}`);
+/** What everybody knows of a land, in one sentence. */
+const TOLD = new Map(steppe.lines.flatMap((l) => (l.key.startsWith('land.') ? [[l.key as string, l.text] as const] : [])));
+export const toldOf = (id: string): string | null => TOLD.get(landOf(id)?.tells ?? '') ?? null;
+export const YOU = 'w:you';
+/** The land in which your own camp stands on the first day, and the one in which it stands now. */
+export const SEAT = 'l:blue-lake';
 export const seatId = (v: View): string => (v.camp ? landId(v.camp.at) : SEAT);
+export const landId = (place: string): string => place.replace(/\/.*$/, '').replace(/^(?!\w+:)/, 'l:');
+
+/** Who holds what. Until the View says so, it is what the content says of March 1190. Only in your own land it is shown who has sworn and who is yours in full: what stands so with others, the page of a land says. */
+export function heldIn(v: View): Held[] {
+  const known = plain(v).lands, told = v.places?.filter((p) => p.held !== undefined && !p.id.includes('/') && landOf(p.id)) ?? [];
+  const held = (id: string, whose: string | null, kind: Held['kind'], claimed: string | undefined): Held => ({ id: landId(id), whose: whose && peopleOf(whose), kind: whose && peopleOf(whose) !== YOU && kind === 'sworn' ? 'own' : kind ?? 'own', ...(claimed ? { claimedBy: peopleOf(claimed) } : {}) });
+  if (known) return known.map((l) => held(l.id, l.whose, l.held, l.claimed?.[0]));
+  if (told.length > 0) return told.map((p) => held(p.id, p.whose.value, p.held?.value, p.claimed?.[0]));
+  return WORLD.lands.map(({ id }) => { const r = FIRST.get(id); return held(id, r?.whose ?? null, r?.sworn ? 'sworn' : 'own', undefined); });
+}
+const SEATS = new Map(WORLD.realms.map((r) => [r.id as string, r.seat as string]));
+const NEAR = new Set(['w:kerait', 'w:jadaran', 'w:tayichiud', 'w:tatar', 'w:merkit']), TOWNS = new Set(['w:jin', 'w:xixia', 'w:uyghur']);
+/** Whoever rules a people now, if the View says so. */
+export const rulerOf = (v: View, id: string): string | null => { const head = v.powers?.find((p) => p.id === id)?.head; return plain(v).rulers?.find((r) => peopleOf(r.id) === id)?.ruler ?? (head && v.names[head]) ?? null; };
+export const rulersIn = (v: View): Ruler[] => Object.entries(RULER).flatMap(([id, r]) => { const seat = id === YOU ? seatId(v) : SEATS.get(id); return seat ? [{
+  id, big: ((r.ruler && rulerOf(v, id)) || r.big).toUpperCase(), ...(r.small ? { small: r.small } : {}), seat, ...(NEAR.has(id) ? { near: true } : {}), ...(TOWNS.has(id) ? { looks: 'town' as const } : {}), ...(id === 'w:jin' ? { wall: 0.72 } : {}),
+}] : []; });
+export const seatOf = (id: string): string | null => SEATS.get(id) ?? null;
 /** The colour of a people, as on the map. */
-const DYES: Record<string, string> = { mongol: palette.saffron, jadaran: palette.mallow, tayichiud: palette.verdigris, kerait: palette.sky, tatar: palette.rose, merkit: palette.clay, suldus: palette.shell };
-export const dyeOf = (id: string): string => DYES[bare(id)] ?? palette.bone;
+const DYES: Record<string, string> = { 'w:you': palette.saffron, 'w:jadaran': palette.mallow, 'w:tayichiud': palette.verdigris, 'w:kerait': palette.sky, 'w:tatar': palette.rose, 'w:merkit': palette.clay };
+export const dyeOf = (id: string): string => DYES[peopleOf(id)] ?? palette.bone;
 export const asView = (v: View, more: Pick<CountryView, 'size' | 'frame' | 'mute'>): CountryView => ({ ...more, ground: 'alder', you: YOU, rulers: rulersIn(v), lands: heldIn(v) });
 
 /** A frame that shows at least so many km from left to right and from top to bottom. */
 export const around = (at: readonly [number, number], wide: number, high: number) => (size: { w: number; h: number }): CountryView['frame'] => ({ at, km: Math.round(Math.max(wide, (high * size.w) / size.h)) });
+/** The sheet counts in km from its left and upper edge, and its middle is 105 degrees east and 47 north. */
+const globe = ({ x, y }: { x: number; y: number }): readonly [number, number] => { const lat = 47 + (952 - y) / 111.2; return [105 + (x - 1290) / (111.3 * Math.cos((lat * Math.PI) / 180)), lat]; };
 /** Your own land in the middle, with enough of the neighbours to see whose border it is. */
 export function home(v: View): (size: { w: number; h: number }) => CountryView['frame'] {
-  const mine = heldIn(v).filter((l) => l.whose === YOU).flatMap((l) => landOf(l.id)?.place.at ?? []), lon = mine.filter((_, i) => i % 2 === 0), lat = mine.filter((_, i) => i % 2 === 1);
-  if (lon.length === 0) return around([110.06, 48.21], 1180, 888);
-  const [w, e, s, n] = [Math.min(...lon), Math.max(...lon), Math.min(...lat), Math.max(...lat)], km = [(e - w) * 74, (n - s) * 111] as const;
-  return around([(w + e) / 2 + 0.26, (s + n) / 2 + 0.28], Math.max(1180, km[0] + 860), Math.max(888, km[1] + 640));
+  const mine = heldIn(v).filter((l) => l.whose === YOU).flatMap((l) => landOf(l.id) ?? []), xs = mine.map((l) => l.x), ys = mine.map((l) => l.y);
+  if (mine.length === 0) return around([110.06, 48.21], 1180, 888);
+  const [w, e, n, s] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], [lon, lat] = globe({ x: (w + e) / 2, y: (n + s) / 2 });
+  return around([lon + 0.26, lat + 0.28], Math.max(1180, e - w + 860), Math.max(888, s - n + 640));
 }
-export const landId = (place: string): string => place.replace(/^l:/, '').replace(/\/.*$/, '');

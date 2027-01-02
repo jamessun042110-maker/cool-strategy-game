@@ -8,7 +8,7 @@ import { HOME, MAP, MATTER, cap } from '../words.ts';
 import { Doables, Figure } from '../table/bits.tsx';
 import { ofPlace, senders } from '../table/find.ts';
 import { BackToDay } from './Home.tsx';
-import { landId, landOf } from './world.ts';
+import { landId, landOf, toldOf } from './world.ts';
 
 export function Land({ id }: { id: PlaceId }) {
   const v = useView(), land = landOf(landId(id)), p = v.places.find((x) => landId(x.id) === landId(id)), is = plain(v).isTo?.[id], known = plain(v).lands?.find((l) => l.id === landId(id));
@@ -17,7 +17,7 @@ export function Land({ id }: { id: PlaceId }) {
     <section className="land-page" aria-labelledby="land">
       <h1 id="land" tabIndex={-1}>{land?.name ?? cap(p?.name ?? nameOf(v, id))}</h1>
       {is ? <p className="sub">{is.long.text}</p> : p && <p className="sub">{whose(v, p.whose, p.name)}</p>}
-      {land?.good && <p>{cap(land.good)}.</p>}
+      {!is && toldOf(id) && <p>{typeset(toldOf(id)!)}</p>}
       {known?.tents && <Known v={v} n={known.tents.value} riders={known.riders?.value ?? null} claim={known.tents} />}
       {!known && p?.households && <Figure v={v} claim={p.households}>{MAP.houses(p.households.value)}</Figure>}
       {p?.holder && <Figure v={v} claim={p.holder}>{MAP.holder}: {nameOf(v, p.holder.value)}.</Figure>}

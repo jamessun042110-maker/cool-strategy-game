@@ -18,7 +18,7 @@ export const view = make(now, CAMP, {
   strip: [
     { at: day(9), label: line(null, 'The fires go out.', now, { fact: 'f:20/2' }) },    { at: on(23, 0, 20), label: line(null, 'He rides tonight.', now, { fact: 'f:20/1' }) }, { at: on(6, 0, 31), label: line(null, 'The bigger clan takes it.', now, { fact: 'f:18/1' }) }, { at: day(6), label: line(null, 'Togrul takes it as a no.', now, { fact: 'f:19/4' }) },
   ] as never,
-  places: [place('blue-lake', 'Blue Lake', 0, 0, 'w:mongol', 400), place('deluun', 'Deluun', 200, -110, 'w:tayichiud', 700), place('avarga', 'Avarga', 10, 100, 'w:mongol', 900)],
+  places: [place('blue-lake', 'Blue Lake', 0, 0, 'w:you', 400), place('deluun', 'Deluun', 200, -110, 'w:tayichiud', 700), place('avarga', 'Avarga', 10, 100, 'w:you', 900)],
   can: [form('wait', CAMP, 'hall', [], 1440), f('order', [P.arslan.id, P.kadan.id], 'deluun', 15, { aims: ['learn'] as never }), f('ask', [P.arslan.id], 'deluun', 15), f('go', [], 'deluun', 5760), ...['tent', 'felt', 'families', 'smiths', 'bows', 'stores', 'newcomers', 'horses'].map((s) => form('see', `${CAMP}/${s}` as PlaceId, 'hall', [], 240))],
   brief, counts: [{ n: '2,700', of: 'riders, if you call everybody now' }, { n: 'Six weeks', of: 'of food in the stores. Then there is milk' }],
   campPage: {
