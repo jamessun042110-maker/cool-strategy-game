@@ -255,3 +255,12 @@ it('they say why: the news of the new ruler, and when they gave in', () => {
   expect(no!.cause).toEqual([named, gave]);
   expect(no!.say?.why).toBe(named satisfies FactId);
 });
+
+it('every change of whom a ruler answers to is a fact that people can hear of', () => {
+  const w = gives(gives(weighing(() => 1), sarn, SARN, well), well, WELL, grey), rows = (): unknown[] => w.made('ruler.under').map((f) => f.data);
+  // Whoever answers to somebody has nobody under them, so Sarn is free on the same day.
+  expect(rows()).toEqual([{ of: SARN, from: null, to: WELL }, { of: SARN, from: WELL, to: null }, { of: WELL, from: null, to: GREY }]);
+  does(w, well, 'refuse', grey, WELL).days(6);
+  expect(rows().at(-1)).toEqual({ of: WELL, from: GREY, to: null });
+  expect(w.made('ruler.under').every((f) => f.seenBy.length > 0 && f.cause.length > 0)).toBe(true);
+});

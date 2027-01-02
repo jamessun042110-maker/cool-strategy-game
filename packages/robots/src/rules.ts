@@ -21,7 +21,7 @@ const WHEN: Record<string, (l: Look) => boolean> = {
   'after the tenth year': (l) => l.v.date.year > 10,
   'few places': (l) => l.places.length < 6,
   'many places': (l) => l.places.length >= 6,
-  'more men than they have': (l) => l.others[0] !== undefined && l.men() > l.strength(l.others[0]),
+  'more men than they have': (l) => l.others[0] !== undefined && l.men() > l.enough(l.others[0]),
   'somebody waits': (l) => l.v.matters.length > 0,
   'nobody waits': (l) => l.v.matters.length === 0,
   'an enemy is near': (l) => l.v.bands.some((b) => b.whose !== l.power && l.seat !== null && l.days(l.seat, b.at.value) <= 3),
@@ -29,7 +29,7 @@ const WHEN: Record<string, (l: Look) => boolean> = {
 const WHERE: Record<string, (l: Look) => KnownPlace[]> = {
   nearest: (l) => l.others.slice(0, 1),
   'near ones': (l) => l.others.slice(0, 4),
-  weakest: (l) => [...l.others.slice(0, 10)].sort((a, b) => l.strength(a) - l.strength(b)).slice(0, 1),
+  weakest: (l) => [...l.others.slice(0, 10)].sort((a, b) => l.enough(a) - l.enough(b)).slice(0, 1),
   'without a ruler': (l) => l.others.filter((p) => p.whose.value === null).slice(0, 2),
   'of my people': (l) => l.others.filter((p) => p.people === l.v.me.people).slice(0, 2),
   mine: (l) => l.places.filter((p) => p.id !== l.seat),

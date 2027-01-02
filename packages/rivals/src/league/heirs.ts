@@ -3,7 +3,7 @@ import type { Casting, Due, Fact, FactId, Json, Kin, Minute, NewFact, PersonId, 
 import { atTheBier, bearers } from '../../usages/at-the-bier.ts';
 import { DAYS as BOUNDS } from '../../usages/walks-bounds.ts';
 import { besideTheHeir } from '../../usages/year-of-two.ts';
-import { base, DAY, due, join, MONTH, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
+import { base, byId, DAY, due, join, MONTH, nothing, turnNow, YEAR, type C, type Out } from '../half.ts';
 import { asRealm, divided, flight, ride } from './claims.ts';
 import { anybody, could, CUSTOMS, customOf, eldest, follows, keyOf, type Custom, type Follows } from './customs.ts';
 import { age, byAge, children, chosen, GROWN, has, house, isFree, isGrown, lastNamed, partner, realm, unseen, unwalked, waits, wanders, wardOf, type Ward } from './house.ts';
@@ -138,8 +138,7 @@ export function funeral(x: Grave, c: C): Out {
     const ward = wardOf(c, w, x.after), next = lapsed(c, w) ? undefined : (ward ? [ward.child, ...children(c, ward.after)] : children(c, x.after)).find((k) => isGrown(c, k) && isFree(c, k));
     if (next) return join(c, [named(c, w, x.after, next, null, [], x.news), w.claims ? undefined : flight(c, w, x.news)]);
     delete w.claims;
-    frees(c, w.id);
-    return nothing(c);
+    return { ...nothing(c), facts: frees(c, w.id, c.s.facts[x.news]) };
   }
   const here = present(c, w.seat), bier = has(c, w, 'at-the-bier'), kept = wardOf(c, w, x.after);
   const find = (can: (who: PersonId) => boolean): Follows => (kept ? handedOn(c, w, kept, can) : follows(c, w, x.after, can));
@@ -162,13 +161,14 @@ export function named(c: C, w: Power, after: PersonId | null, heir: PersonId, ch
   w.heir = child ?? expected(c, w);
   w.council = w.council.filter((x) => x !== heir);
   // Nobody rules two powers. Whatever they stood for before, or had lost, is over with this.
-  for (const p of Object.values(c.mine.powers)) if (p !== w && p.head === heir) { p.head = null; delete p.claims; frees(c, p.id); }
+  const free: NewFact<'ruler.under'>[] = [];
+  for (const p of Object.values(c.mine.powers).sort(byId)) if (p !== w && p.head === heir) { p.head = null; delete p.claims; free.push(...frees(c, p.id, c.s.facts[cause])); }
   const fact: NewFact<'ruler.named'> = made('ruler.named', { of: w.id, after, custom: keyOf(custom) }, {
     at: now, where: at, by: null, who: [...new Set([heir, ...(child ? [child] : []), ...with_])], cause: [cause],
     because: [{ ...because('habit', 2, cause), line: `custom.follows-${custom}.told` }], seenBy: present(c, at),
   });
   // Whoever is somewhere else rules from the day on which they hear of it.
-  return { ...nothing(c), facts: [fact], dues: [...(heir === c.s.slices.court.leader || !fact.seenBy.includes(heir) ? [] : [turnNow(now + DAY, w.id)]), ...asRealm(c, w)] };
+  return { ...nothing(c), facts: [fact, ...free], dues: [...(heir === c.s.slices.court.leader || !fact.seenBy.includes(heir) ? [] : [turnNow(now + DAY, w.id)]), ...asRealm(c, w)] };
 }
 /** A place has come to somebody who rules elsewhere by now, or to nobody. It is a realm with an empty seat, and on the tenth day somebody follows whoever stood for it. */
 export function orphaned(f: Fact, c: C): Out {

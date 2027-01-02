@@ -1,0 +1,15 @@
+[
+  {"key":"book.asked.ask.want","text":"{by} wanted {want}.","when":{},"slots":["by","want"]},
+  {"key":"book.asked.ask.place","text":"{by} asked you about {about}.","when":{},"slots":["by","about"]},
+  {"key":"book.asked.ask.person","text":"{by} asked you about {about}.","when":{},"slots":["by","about"]},
+  {"key":"book.asked.ask","text":"{by} asked you a question.","when":{},"slots":["by"]},
+  {"key":"book.asked.offer.trade","text":"{by} wanted {want}. In return {byHe} offered {goal}.","when":{},"slots":["by","want","byHe","goal"]},
+  {"key":"book.asked.offer.want","text":"{by} wanted {want}.","when":{},"slots":["by","want"]},
+  {"key":"book.asked.offer.give","text":"{by} offered you {goal}.","when":{},"slots":["by","goal"]},
+  {"key":"book.asked.offer","text":"{by} made you an offer.","when":{},"slots":["by"]},
+  {"key":"book.asked.threaten","text":"{by} threatened you.","when":{},"slots":["by"]},
+  {"key":"book.asked.refuse","text":"{by} said no to you.","when":{},"slots":["by"]},
+  {"key":"book.asked.any","text":"{by} wanted an answer from you.","when":{},"slots":["by"]},
+  {"key":"book.asked.offer.marries","text":"{by} wanted to marry you.","when":{},"slots":["by"]},
+  {"key":"book.asked.go","text":"{by} came to see you.","when":{},"slots":["by"]}
+]

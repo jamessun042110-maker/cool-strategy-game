@@ -72,6 +72,26 @@ describe('Whoever is called', () => {
   });
 });
 
+describe('Whoever is not at home, or is called too late', () => {
+  it('has his men brought to him, or fetches them', () => {
+    for (const voice of [true, false]) {
+      const r = called({ [ACRE]: 'usual' }, {}, (x) => { x.s.slices.time.bodies[ACRE]!.at = HOME; if (!voice) x.s.slices.land.places['l:thin-acre']!.voice = null as never; });
+      until(r, (x) => met(x) !== null);
+      r.until(r.now + 4 * DAY);
+      expect(answer(r)).toBe('full');
+      expect(r.bands.find((b) => b.id === 'b:levy-thin-acre')).toMatchObject({ men: 70, at: HOME });
+    }
+  });
+  it('does not promise men who cannot be out before the cut', () => {
+    const r = new Reign(world({ instead: { mind: minded({ [ACRE]: 'usual' }) } }));
+    r.until(178 * DAY);
+    r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
+    until(r, (x) => answer(x) !== undefined);
+    r.until(r.now + 2 * DAY);
+    expect([answer(r), levy(r), letters(r)]).toEqual(['excuse', 0, ['refuse']]);
+  });
+});
+
 describe('The next call', () => {
   it('is heard of by whoever came the last time and is not asked now', () => {
     const r = until(called({}), (x) => met(x) !== null);
@@ -105,8 +125,40 @@ describe('A league', () => {
     expect(r.view.scene.kind).toBe('field');
     // Nobody had to name them, and they walk under their own captain.
     expect(r.made('set-out').filter((x) => x.by === HEAD).at(-1)?.act?.say).toMatchObject({ aim: 'escort', about: KITCHEN });
-    until(r, (x) => x.bands.find((b) => b.captain === HEAD)?.at === KITCHEN);
-    expect(r.bands.find((b) => b.captain === HEAD)?.at).toBe(KITCHEN);
+    until(r, (x) => x.s.slices.war.field?.standards.some((y) => y.who === HEAD) !== false);
+    expect(r.s.slices.war.field?.standards).toContainEqual({ who: HEAD, part: 'reserve' });
+    expect(r.s.slices.war.field?.parts[0].reserve.captain).toBe(HEAD);
+  });
+  it('is answered by its members in a letter, whatever they say', () => {
+    for (const [does, verb] of [['usual', 'promise'], ['refuses', 'refuse'], ['asks-for', 'ask']] as const) {
+      const says = does === 'asks-for' ? { does, asksFor: { that: 'gets', who: HEAD, what: 's:silver', n: 50 } satisfies Goal } : does, r = new Reign(world({ instead: { mind: minded({ [HEAD]: says }) } }));
+      r.until(2 * DAY);
+      allied(r, YOU);
+      r.do('call', { about: KITCHEN, to: [HEAD], say: say({ aim: 'take', about: KITCHEN }) }, (x) => x.to.includes(HEAD));
+      r.until(9 * DAY);
+      const id = r.made('war.called')[0]!.id, said = Object.values(r.s.facts).filter((f) => f!.by === HEAD && f!.act?.about === id);
+      expect(said.map((f) => [f!.kind === 'cannot', f!.act!.verb])).toEqual([[false, verb]]);
+    }
+  });
+  it('can call you, and you answer like everybody else', () => {
+    for (const [verb, answers, men] of [['promise', 'full', 140], ['offer', 'short', 70], ['refuse', 'excuse', 0]] as const) {
+      const r = new Reign();
+      r.until(2 * DAY);
+      r.do('call', { about: KITCHEN, to: [ACRE], say: say({ aim: 'take', about: KITCHEN }) });
+      const f = r.made('war.called').at(-1)!;
+      Object.assign(f, { by: HEAD, where: STAIRS, act: { ...f.act!, by: HEAD, at: STAIRS, to: [YOU] } });
+      r.s.slices.war.bands = Object.fromEntries(Object.entries(r.s.slices.war.bands).filter(([id]) => !id.startsWith('b:levy')));
+      r.s.slices.war.calls = [{ fact: f.id, by: HEAD, say: f.act!.say!, answers: {} }];
+      const own = (): string[] => [...new Set(r.view.can.filter((x) => x.about.includes(f.id) && x.to.includes(HEAD)).map((x) => x.verb))];
+      r.s.slices.court.heard[YOU] = r.s.slices.court.heard[YOU]!.filter((h) => h.fact !== f.id);
+      expect(own()).toEqual([]);
+      r.s.slices.court.heard[YOU]!.push({ fact: f.id, at: r.now, from: HEAD, how: 'told' } as never);
+      expect(own().sort()).toEqual(['ask', 'offer', 'promise', 'refuse']);
+      const form = r.form(verb, (x) => x.about.includes(f.id) && x.to.includes(HEAD));
+      r.play({ by: YOU, verb, to: [HEAD], venue: form.venue, at: form.at, before: [], about: f.id, say: verb === 'promise' ? say({ aim: 'promise' }) : null, give: verb === 'refuse' ? [] : [form.goals!.give![0]!], want: [], until: null });
+      r.until(r.now + DAY);
+      expect([r.s.slices.war.calls[0]!.answers[YOU], r.bands.find((b) => b.id === 'b:levy-two-ovens')?.men ?? 0]).toEqual([answers, men]);
+    }
   });
   it('that somebody else leads is not called by you', () => {
     const r = new Reign();
