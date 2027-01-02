@@ -2,21 +2,11 @@
  * The last five who came to a ruler: how they came, and how they have fared since. Whoever has to decide whether to open the gate compares them, as
  * far as the news has reached them. Nothing about it is stored: it is read from what happened, and after three years nobody goes by it any more.
  */
-import type { Fact, FactId, Int, Minute, PersonId, PlaceId, PowerId } from '@holds/contracts';
+import type { Fact, FactId, Int, Minute, PersonId, PlaceId, PowerId, Won } from '@holds/contracts';
 import { DAY, YEAR } from '../half.ts';
 import { bowIn, type K } from './bows.ts';
 import { asKnown, lately } from './words.ts';
 
-export interface Won {
-  who: PersonId;
-  of: PowerId;
-  at: Minute;
-  /** Before they were asked, when they were asked, when they saw the army, after they had held out, or by storm. */
-  how: 'first' | 'asked' | 'army' | 'held' | 'storm';
-  /** A season later. Null: it is too early to say. */
-  fared: 'well' | 'badly' | null;
-  facts: FactId[];
-}
 const LAST = 5, SEASON = 90 * DAY, WAR = 90 * DAY, ASKED = 180 * DAY, HELP = 45 * DAY, BACK = 3 * YEAR;
 /** How many of the newest facts about a power are looked through. A great ruler is in thousands of them. */
 const LOOKS = 4000;

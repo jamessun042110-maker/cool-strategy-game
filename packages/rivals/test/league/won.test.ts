@@ -1,7 +1,7 @@
 /** The last five who came to a ruler, how they came and how they fared, as somebody has heard it. */
 import { expect, it } from 'vitest';
-import type { Fact, FactId, PersonId, PlaceId, PowerId } from '@holds/contracts';
-import { came, early, type Won } from '../../src/league/won.ts';
+import type { Fact, FactId, PersonId, PlaceId, PowerId, Won } from '@holds/contracts';
+import { came, early } from '../../src/league/won.ts';
 import { DAY } from '../play.ts';
 import { headOf } from './country.ts';
 import { Country } from './play.ts';
