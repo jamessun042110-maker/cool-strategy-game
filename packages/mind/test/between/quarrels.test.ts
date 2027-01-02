@@ -1,8 +1,8 @@
 /** How two people fall out: people.md, section 10. */
 import { describe, expect, it } from 'vitest';
 import type { FactOf, Letter, PersonId } from '@holds/contracts';
-import { wayOf, type Way } from '../../src/between/quarrels.ts';
-import { quarrels, starts } from '../../src/between/seasons.ts';
+import { over, strife, wayOf, type Way } from '../../src/between/quarrels.ts';
+import { daily, quarrels, starts } from '../../src/between/seasons.ts';
 import { contact, relation } from '../../src/between/contact.ts';
 import { T } from '../../src/shs/table.ts';
 import { MONTH, stanceOf } from '../../src/who.ts';
@@ -127,9 +127,156 @@ describe('two in revision', () => {
       const a = w.acts.find((x) => x.by === who && x.about === other)!;
       expect(a.want).toEqual([{ that: 'loses', who, what: who === ANN ? 'j:steward@l:ferry' : 'j:tollmaster@l:ferry' }]);
       w.does('ask', [YOU], a, 'asked');
-      w.pass(300);
+      w.pass(700);
       expect(goes(w)).toHaveLength(1);
     }
   });
   it('and one time in ten they stay', () => { for (const w of at(9)) { w.pass(60); expect(goes(w)).toEqual([]); } });
+  it('and not if it was years ago, or before your first day, or while they are prisoners or can no more', () => {
+    for (const w of at(8)) { w.s.slices.mind.pairs[`${ANN}|${BO}`]!.flipsAt = 27; w.pass(60); expect(goes(w)).toEqual([]); }
+    for (const w of at(8)) { w.now = 10 * DAY; w.s.slices.mind.pairs[`${ANN}|${BO}`]!.since = -41 * MONTH; w.dues = [{ at: w.now, to: 'mind', what: 'week', data: null }]; w.pass(60); expect(goes(w)).toEqual([]); }
+    for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.war.taken[x] = { by: YOU, since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts)).toEqual([]); }
+    for (const w of at(8)) { w.pass(20); for (const x of [ANN, BO]) w.s.slices.mind.inner[x] = { load: 10, state: 'broken', since: w.now } as never; expect([ANN, BO].flatMap((x) => strife(w.kit, x, w.s).acts.filter((a) => a.verb === 'ask'))).toEqual([]); }
+  });
+  it('and nobody asks twice in one morning, also between two such neighbours', () => {
+    let asked = 0;
+    for (const a of T.types) for (const b of T.types) for (const c of T.types) {
+      if (T.relation[a][b] !== 'reviser' || T.relation[a][c] !== 'revised') continue;
+      const w = table(`${a}-${ORDER.H}`, `${b}-${ORDER.N}`);
+      w.person(CY, `${c}-${ORDER.N}`);
+      Object.assign(w.s.slices.court.seats, { 1: CY, 6: null });
+      for (const other of [BO, CY]) w.s.slices.mind.pairs[`${ANN}|${other}`] = { since: w.now - 41 * MONTH, hardship: null, flipsAt: 40, parts: 0 };
+      const n = strife(w.kit, ANN, w.s).acts.filter((x) => x.verb === 'ask').length;
+      expect(n).toBeLessThanOrEqual(1);
+      asked += n;
+    }
+    expect(asked).toBeGreaterThan(0);
+  });
+});
+
+describe('what three readers found', () => {
+  const tells = (w: Living) => w.acts.filter((a) => a.verb === 'tell' && a.by === ANN), visits = (w: Living) => w.acts.filter((a) => a.verb === 'see' && a.by === ANN);
+  /** Bo has sat apart until today, and now comes to sit beside Ann. */
+  const moves = (w: Living): void => {
+    const now = w.now;
+    for (const [at, stool] of [[now - 150 * DAY, 6], [now, 4]] as const) { w.now = at; w.fact('seat.moved', null as never, { by: YOU, who: [BO], act: w.act('seat', [BO], { about: `j:seat-${stool}` }) }); }
+  };
+  /** Five at the table who make it hot. */
+  const council = (w: Living): void => {
+    const more: PersonId[] = ['p:dee', 'p:eve'], all = [ANN, BO, CY, ...more];
+    for (const [i, id] of more.entries()) { w.person(id, 'SEI-DCNH'); w.body(id); w.s.slices.court.seats[i] = id; }
+    w.s.slices.court.people[CY]!.code = 'SEI-DCNH';
+    for (let i = 0; i < 4; i++) { w.now += DAY; w.tell(w.fact('met', null, { who: all, act: w.act('see', all), seenBy: [YOU, ...all] })); }
+  };
+  it('new neighbours have some weeks before the sign, also at a council', () => {
+    for (const way of ['loud', 'terms', 'silent', 'yields'] as const) {
+      const w = two(way);
+      moves(w);
+      council(w);
+      w.pass(40);
+      expect([signs(w, 'sign.rub.').length, falls(w).length], way).toEqual([0, 0]);
+      w.pass(90);
+      expect(falls(w).length, way).toBeGreaterThan(0);
+      expect(falls(w)[0]!.at - signs(w, 'sign.rub.')[0]!.at, way).toBeGreaterThanOrEqual(27 * DAY);
+    }
+  });
+  it('a sign that you were not there to see was no warning', () => {
+    for (const way of ['loud', 'terms', 'silent', 'yields'] as const) {
+      const w = two(way);
+      w.place('l:hill', {});
+      w.s.slices.time.bodies[YOU]!.at = 'l:hill';
+      while (signs(w, 'sign.rub.').length === 0) w.pass(1);
+      w.s.slices.time.bodies[YOU]!.at = FERRY;
+      w.pass(100);
+      const seen = signs(w, 'sign.rub.').find((f) => f.seenBy.includes(YOU))!;
+      expect(falls(w)[0]!.at - seen.at, way).toBeGreaterThanOrEqual(27 * DAY);
+    }
+  });
+  it('the same deed is told once, and not if you heard it from somebody else', () => {
+    const w = two('terms'), f = w.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
+    w.pass(57);
+    expect(tells(w)).toHaveLength(1);
+    w.does('tell', [YOU], tells(w)[0]!);
+    w.pass(300);
+    expect(falls(w).length).toBeGreaterThan(1);
+    expect(tells(w)).toHaveLength(1);
+    const other = two('terms'), g = other.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
+    other.s.slices.court.heard[YOU] = [{ fact: g.id, as: g.data, from: CY, at: other.now, how: 'told' }, ...Array.from({ length: 300 }, () => ({ fact: f.id, as: null, from: null, at: other.now, how: 'saw' as const }))];
+    other.pass(57);
+    expect(tells(other)).toEqual([]);
+  });
+  it('whoever serves somebody else tells them, and not you', () => {
+    const w = two('terms'), KING: PersonId = 'p:king';
+    w.person(KING, 'SEI-HNCD');
+    w.body(KING);
+    w.s.slices.rivals.powers['w:hills'] = { id: 'w:hills', head: KING } as never;
+    w.s.slices.court.seats.fill(null);
+    for (const p of Object.values(w.s.slices.court.posts)) Object.assign(p, { of: 'w:hills', givenBy: KING });
+    w.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
+    w.pass(57);
+    expect(tells(w).map((a) => a.to)).toEqual([[KING]]);
+  });
+  it('a council keeps the manner: a trick and one visit, and of a silent one nobody hears', () => {
+    const w = two('terms');
+    w.fact('order.bent', { aim: 'guard' } as never, { by: BO, who: [], seenBy: [ANN, BO] });
+    council(w);
+    expect([falls(w).length, tells(w).length]).toEqual([1, 1]);
+    w.pass(100);
+    expect(visits(w)).toHaveLength(1);
+    const quiet = two('silent');
+    council(quiet);
+    expect(falls(quiet).map((f) => f.seenBy)).toEqual([[ANN, BO]]);
+  });
+  it('two people begin one quarrel in one morning and not two', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const w = two('loud');
+      w.seed = seed;
+      for (const x of [ANN, BO]) w.s.slices.mind.inner[x] = { ...w.s.slices.mind.inner[x]!, load: 5 };
+      w.pass(60);
+      const days = falls(w).map((f) => f.at);
+      expect(new Set(days).size, String(seed)).toBe(days.length);
+    }
+  });
+  it('a quarrel is judged by the two who had it, and a day on the road ends nothing', () => {
+    const w = two('loud');
+    w.pass(57);
+    const [f] = falls(w), hurt = { ...stanceOf(CY, ANN, w.s), injuries: [{ fact: f!.id, repairedBy: null }] };
+    w.s.slices.mind.stances[CY] = [hurt as never];
+    expect(over(w.kit, CY, w.s)).toEqual([]);
+    w.s.slices.time.bodies[BO]!.at = { road: [FERRY, FERRY] } as never;
+    expect([...over(w.kit, BO, w.s), ...over(w.kit, CY, w.s)]).toEqual([]);
+    w.s.slices.time.bodies[BO]!.at = FERRY;
+    Object.assign(w.s.slices.court.seats, { 3: null, 5: BO });
+    expect(over(w.kit, CY, w.s)).toEqual([f!.id]);
+  });
+  it('who falls out every month goes on holding it against the other', () => {
+    let hurt = 0;
+    for (const b of T.types) {
+      const w = table('ESE-DCNH', `${b}-DCNH`);
+      if (!quarrels(w.kit, ANN, BO, w.s) || starts(ANN, BO, w.s)[0] !== ANN) continue;
+      const open = (): boolean => stanceOf(BO, ANN, w.s).injuries.some((i) => !i.repairedBy);
+      w.pass(57);
+      // Some are not hurt by words at all.
+      if (!open()) continue;
+      w.pass(120);
+      // Whoever breaks down over it is left in peace for a season.
+      if (w.made.some((f) => f.kind === 'broke-down')) continue;
+      hurt++;
+      expect(falls(w).length, b).toBeGreaterThan(4);
+      expect(open(), b).toBe(true);
+    }
+    expect(hurt).toBeGreaterThan(3);
+  });
+  it('a holder and a voice work together wherever they sleep, and not if one is a prisoner', () => {
+    const w = two('loud');
+    w.s.slices.court.seats.fill(null);
+    w.s.slices.court.posts = {};
+    w.place('l:mill', { holder: ANN, voice: BO });
+    for (const x of [ANN, BO]) w.s.slices.time.bodies[x]!.at = 'l:mill';
+    w.s.slices.court.people[BO]!.home = FERRY;
+    expect([daily(ANN, w.s), daily(BO, w.s)]).toEqual([[BO], [ANN]]);
+    expect(quarrels(w.kit, ANN, BO, w.s)).toBe(true);
+    w.s.slices.war.taken[BO] = { by: YOU, since: w.now } as never;
+    expect(quarrels(w.kit, ANN, BO, w.s)).toBe(false);
+  });
 });

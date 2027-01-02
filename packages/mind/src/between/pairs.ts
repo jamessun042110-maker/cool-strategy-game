@@ -2,14 +2,14 @@
 import type { Act, Fact, Fn, NewFact, PersonId, Sentence } from '@holds/contracts';
 import { fnAt } from '../shs/rules.ts';
 import { temptation } from '../person/fill.ts';
-import { between, codeOf, DAY, leaderOf, letterOf, MONTH, monthsOf, pairOf, placeIn, QUARTER, type S, whereIs } from '../who.ts';
+import { between, codeOf, DAY, leaderOf, MONTH, monthsOf, pairOf, placeIn, QUARTER, type S, whereIs } from '../who.ts';
 import { relation } from './contact.ts';
 
 type Sign = NewFact<'sign'>;
 const here = (who: PersonId, s: S): boolean => { const x = whereIs(who, s), y = whereIs(leaderOf(s), s); return s.slices.court.people[who]?.dead === null && !!x && !!y && placeIn(x) === placeIn(y); };
 /** Which of two on one job sees the slip of the other. The reviser does, and after three months it is the revised who finds fault. Of two whose letters clash it is the one who holds back. */
 export function catches(a: PersonId, b: PersonId, s: S): PersonId | null {
-  const r = relation(a, b, s), early = monthsOf(a, b, s) < 3, x = letterOf(a, s), y = letterOf(b, s);
+  const r = relation(a, b, s), early = monthsOf(a, b, s) < 3, i = early ? 0 : 1, x = codeOf(a, s)?.order[i], y = codeOf(b, s)?.order[i];
   if (r === 'reviser') return early ? b : a;
   if (r === 'revised') return early ? a : b;
   const clash = [x, y].sort().join('');
@@ -25,9 +25,8 @@ function caught(f: Fact, s: S): { by: PersonId; who: PersonId } | null {
   const who = f.by, say = f.act?.say;
   if (f.kind !== 'order.done' || !who || !say || !(say.doNot || Object.values(say.means.stock).some((n) => n > 0))) return null;
   for (const mate of say.means.people) {
-    const by = mate === who || mate === leaderOf(s) ? null : catches(who, mate, s);
-    // The one who watches takes a point off the temptation, so at 0 it would have been done.
-    if (by && temptation(who, open(who, say, f), { say, by: leaderOf(s), does: 'usual' }, s).sum === 0) return { by, who: by === who ? mate : who };
+    // Whoever watches takes a point off the temptation of the other, so at 0 it would have been done.
+    if (mate !== who && mate !== leaderOf(s) && catches(who, mate, s) === mate && temptation(who, open(who, say, f), { say, by: leaderOf(s), does: 'usual' }, s).sum === 0) return { by: mate, who };
   }
   return null;
 }
@@ -45,7 +44,7 @@ const said = (by: PersonId, who: PersonId, what: string, since: number, s: S): b
 /** The leader has just heard of something. Whoever has something to add about the other says it, if they stand there, and not every time. */
 export function aloud(f: Fact, s: S): Sign | null {
   const now = s.slices.time.now, slip = caught(f, s), fault = slip ? null : begun(f, s), x = slip ?? fault, c = x && codeOf(x.by, s), what = slip ? 'sign.caught.' : 'sign.fault.';
-  if (!x || !c || !here(x.by, s) || said(x.by, x.who, what, now - (slip ? QUARTER : MONTH), s) || now - f.at > 60 * DAY) return null;
+  if (!x || !c || !here(x.by, s) || s.slices.court.people[x.who]?.dead !== null || said(x.by, x.who, what, now - (slip ? QUARTER : MONTH), s) || now - f.at > 60 * DAY) return null;
   const fn: Fn = fnAt(c.type, 1);
   return { kind: 'sign', at: now, where: whereIs(x.by, s), by: x.by, who: [x.who], act: null, data: { line: `${what}${fn}` }, charges: [], cause: [f.id], seenBy: [...new Set([leaderOf(s), x.by, ...(here(x.who, s) ? [x.who] : [])])] };
 }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Act, Fact, Letter, PersonId } from '@holds/contracts';
 import { aloud, catches, finishes } from '../../src/between/pairs.ts';
 import { relation } from '../../src/between/contact.ts';
+import { watched } from '../../src/person/fill.ts';
 import { fnAt } from '../../src/shs/rules.ts';
 import { T } from '../../src/shs/table.ts';
 import { codeOf, MONTH } from '../../src/who.ts';
@@ -71,6 +72,25 @@ describe('two on one job', () => {
     expect(aloud(begins(), w.s)).toBeNull();
     w.now += 31 * DAY;
     expect(aloud(begins(), w.s)).not.toBeNull();
+  });
+});
+
+describe('what readers found', () => {
+  it('the one who was there says it of the one who was tempted, and only if they see each other\'s slips', () => {
+    let n = 0;
+    for (const months of [1, 6]) for (const a of T.types) for (const b of T.types) for (const [x, y] of [['DCNH', 'DNCH'], ['DNCH', 'HNCD'], ['CNDH', 'NHDC']] as const) {
+      const w = two(`${a}-${x}`, `${b}-${y}`, months), sign = aloud(done(w), w.s);
+      if (!sign) continue;
+      n++;
+      expect([sign.by, sign.who, watched(ANN, [BO], w.s)], `${a}-${x} ${b}-${y} ${months}`).toEqual([BO, [ANN], true]);
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+  it('nobody finds fault with the dead', () => {
+    const [a, b] = pairs('reviser').find(([x, y]) => { const w = two(`${x}-${ORDER.D}`, `${y}-${ORDER.D}`, 1); return aloud(done(w), w.s) !== null; })!, w = two(`${a}-${ORDER.D}`, `${b}-${ORDER.D}`, 1), f = done(w);
+    expect(aloud(f, w.s)).not.toBeNull();
+    w.s.slices.court.people[ANN]!.dead = w.now;
+    expect(aloud(f, w.s)).toBeNull();
   });
 });
 

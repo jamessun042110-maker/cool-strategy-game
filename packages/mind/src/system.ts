@@ -251,7 +251,7 @@ export function system(k: Kit): System<'mind'> {
       if (!lives(who, c.s) || n % every !== c.dice.int(0, every - 1, 'own', who)) continue;
       const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s);
       if (did && !holdsBack(who, did.does, Math.floor(n / every), c.s)) out.acts.push(did.does);
-      if (foe) out.facts.push(falls(who, foe, c.s, 'load'));
+      if (foe && !out.facts.some((f) => f.kind === 'quarrel' && [f.by, ...f.who].includes(who) && [f.by, ...f.who].includes(foe))) out.facts.push(falls(who, foe, c.s, 'load'));
     }
     gotThrough(c);
     customs.week(c, out, c.s.slices.time.now + WEEK);
@@ -335,7 +335,9 @@ export function system(k: Kit): System<'mind'> {
         for (const x of new Set([...beside(who, c.s), ...company(k, who, c.s)])) if (c.mine.cards[x]) meet(who, x, f.at, c);
       }
       customs.answers(k, f, c, out);
-      out.facts.push(...council(k, f, c.s));
+      const hot = council(k, f, c.s);
+      out.facts.push(...hot.facts);
+      out.acts.push(...hot.acts);
       if (f.kind === 'answered' && f.by && f.act) {
         const asker = f.act.by, x = stanceOf(f.by, asker, c.s), yes = f.data.does === 'as-you-would' || f.data.does === 'own-way' || f.data.does === 'usual';
         const paid = yes && x.owes.length > 0 ? gather(k, f.by, f.act, c.s).on.find((r) => r.kind === 'owed')?.fact : undefined;
@@ -352,7 +354,7 @@ export function system(k: Kit): System<'mind'> {
       if (!f) return out;
       if (who === leader) {
         for (const id of Object.keys(c.mine.silences) as PersonId[]) store(c, id, c.mine.silences[id]!.filter((x) => x.about !== leader || x.fact !== h.fact));
-        const adds = aloud(f, c.s);
+        const first = !(c.s.slices.court.heard[who] ?? []).some((x) => x.fact === h.fact && !(x.at === h.at && x.from === h.from && x.how === h.how)), adds = first ? aloud(f, c.s) : null;
         return adds ? { ...out, facts: [adds] } : out;
       }
       if (!lives(who, c.s)) return out;

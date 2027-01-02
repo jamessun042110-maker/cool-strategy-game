@@ -2,7 +2,7 @@
 import type { Act, Fact, FactId, FactOf, Goal, Int, Kit, NewFact, PersonId, Ref } from '@holds/contracts';
 import { reason } from '../person/reasons.ts';
 import { T } from '../shs/table.ts';
-import { between, codeOf, DAY, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, QUARTER, type S, serves, whereIs, YEAR } from '../who.ts';
+import { between, codeOf, DAY, innerOf, leaderOf, MONTH, monthsOf, pairOf, placeIn, postsOf, powerOf, QUARTER, reports, type S, serves, whereIs, YEAR } from '../who.ts';
 import { contact, relation } from './contact.ts';
 import { moods, today } from './rooms.ts';
 import { behind, beside, daily, present, quarrels, rubs, starts, WEEK } from './seasons.ts';
@@ -25,7 +25,7 @@ const last = (a: PersonId, b: PersonId, is: (f: Fact) => boolean, s: S, since: I
   return null;
 };
 const isSign = (f: Fact, what: string): f is FactOf<'sign'> => f.kind === 'sign' && f.data.line.startsWith(what);
-const near = (who: PersonId, s: S): boolean => { const x = whereIs(who, s), y = whereIs(leaderOf(s), s); return !!x && !!y && placeIn(x) === placeIn(y); };
+const near = (who: PersonId, s: S, to: PersonId = leaderOf(s)): boolean => { const x = whereIs(who, s), y = whereIs(to, s); return !!x && !!y && placeIn(x) === placeIn(y); };
 
 /** They fall out. `load`: because it is more than whoever begins can carry, and not because of the other one. That is never quiet. */
 export function falls(from: PersonId, to: PersonId, s: S, why: 'habit' | 'load' = 'habit'): NewFact<'quarrel'> {
@@ -41,12 +41,19 @@ export function falls(from: PersonId, to: PersonId, s: S, why: 'habit' | 'load' 
 const sign = (line: string, from: PersonId, to: PersonId, s: S): NewFact<'sign'> =>
   ({ kind: 'sign', at: s.slices.time.now, where: whereIs(from, s), by: null, who: [from, to], act: null, data: { line }, charges: [], cause: behind(from, to, s), seenBy: near(from, s) ? [leaderOf(s)] : [] });
 
-/** The worst thing they know of the other that the leader has not heard, not older than a year. */
-function against(who: PersonId, other: PersonId, s: S): Fact | null {
-  const heard = s.slices.court.heard[who] ?? [], you = leaderOf(s), told = new Set((s.slices.court.heard[you] ?? []).slice(-200).map((h) => h.fact));
+/** Whoever is above somebody: you, or the head of the power they serve. */
+function above(who: PersonId, s: S): PersonId | null {
+  const you = leaderOf(s), of = powerOf(who, s), head = serves(who, you, s) || reports(who, you, s) ? you : of && s.slices.rivals.powers[of]?.head;
+  return head && head !== who ? head : null;
+}
+/** The worst thing they know of the other that `lord` has not heard, from them or from anybody, not older than a year. */
+function against(who: PersonId, other: PersonId, lord: PersonId, s: S): Fact | null {
+  const heard = s.slices.court.heard[who] ?? [], ears = s.slices.court.heard[lord] ?? [], told = new Set<FactId | Ref>();
+  for (let i = ears.length - 1; i >= 0 && s.slices.time.now - ears[i]!.at < YEAR; i--) told.add(ears[i]!.fact);
+  for (const f of between(who, lord, s)) { if (s.slices.time.now - f.at > YEAR) break; if (f.by === who && f.act?.verb === 'tell' && f.act.about) told.add(f.act.about); }
   let worst: Fact | null = null, size = 0;
   for (let i = heard.length - 1; i >= 0 && s.slices.time.now - heard[i]!.at < YEAR; i--) {
-    const f = s.facts[heard[i]!.fact], n = f && f.by === other && f.kind !== 'quarrel' && !told.has(f.id) && !f.seenBy.includes(you) ? Math.max(f.kind === 'order.bent' ? 1 : 0, ...f.charges.filter((c) => c.harm).map((c) => c.size)) : 0;
+    const f = s.facts[heard[i]!.fact], n = f && f.by === other && f.kind !== 'quarrel' && !told.has(f.id) && !f.seenBy.includes(lord) ? Math.max(f.kind === 'order.bent' ? 1 : 0, ...f.charges.filter((c) => c.harm).map((c) => c.size)) : 0;
     if (n > size) { worst = f!; size = n; }
   }
   return worst;
@@ -60,7 +67,8 @@ export function strife(k: Kit, who: PersonId, s: S): Strife {
   const out: Strife = { facts: [], acts: [], ends: over(k, who, s) };
   for (const x of daily(who, s)) {
     const goes = parting(k, who, x, s);
-    if (goes) out.acts.push(goes);
+    // Nobody asks twice in one morning to be let go.
+    if (goes && !out.acts.some((a) => a.verb === 'ask')) out.acts.push(goes);
     // Two people have one quarrel. Whoever has the smaller name looks after it.
     if (who > x && s.slices.mind.cards[x]) continue;
     if (quarrels(k, who, x, s)) grows(who, x, s, out);
@@ -72,35 +80,45 @@ function grows(a: PersonId, b: PersonId, s: S, out: Strife): void {
   if (before && now - before.at < AGAIN[way]) {
     // It is only a month old, and still nothing has changed.
     if (way === 'silent' && near(from, s)) out.facts.push(sign('sign.silence', from, to, s));
-    if (way === 'terms' && now - before.at < 6 * WEEK) out.acts.push(act(from, 'see', to, s, { at: whereIs(to, s) ?? 'l:nowhere', cause: [before.id] }));
+    if (way === 'terms' && now - before.at >= 2 * WEEK && now - before.at < 6 * WEEK) out.acts.push(act(from, 'see', to, s, { at: whereIs(to, s) ?? 'l:nowhere', cause: [before.id] }));
     return;
   }
-  const loud = before !== null && way === 'loud' && now - before.at < 2 * MONTH, warned = last(a, b, (f) => isSign(f, 'sign.rub.') && now - f.at >= WARNED, s, STALE);
+  const loud = before !== null && way === 'loud' && now - before.at < 2 * MONTH, at = near(from, s), you = leaderOf(s);
+  // What nobody could see was no warning.
+  const warned = last(a, b, (f) => isSign(f, 'sign.rub.') && now - f.at >= WARNED && (!at || f.seenBy.includes(you)), s, STALE);
   if (!loud && !warned) { out.facts.push(sign(`sign.rub.${way}`, from, to, s)); return; }
-  out.facts.push(falls(from, to, s));
-  const deed = way === 'terms' ? against(from, to, s) : null;
-  if (deed) out.acts.push(act(from, 'tell', leaderOf(s), s, { venue: near(from, s) ? 'table' : 'letter', about: deed.id, cause: [deed.id] }));
+  begins(from, to, falls(from, to, s), out, s);
+}
+/** They fall out, and whoever wants terms tries a trick first: what they know of the other goes to whoever is above them. */
+function begins(from: PersonId, to: PersonId, f: NewFact<'quarrel'>, out: Strife, s: S): void {
+  out.facts.push(f);
+  const way = wayOf(from, s), lord = way === 'terms' ? above(from, s) : null, deed = lord && against(from, to, lord, s);
+  if (deed) out.acts.push(act(from, 'tell', lord, s, { venue: near(from, s, lord) ? 'table' : 'letter', about: deed.id, cause: [deed.id] }));
 }
 /** Where many sit together who take charge or try things, and few who wait, a council brings out what there is between two neighbours. */
-export function council(k: Kit, f: Fact, s: S): Made[] {
+export function council(k: Kit, f: Fact, s: S): Strife {
   const { seats } = s.slices.court, all = f.kind === 'met' ? [...new Set([...(f.by ? [f.by] : []), ...f.who])].filter((x) => seats.includes(x)) : [];
-  if (!moods(all, today(s), s).includes('heated')) return [];
-  return all.flatMap((a) => beside(a, s).filter((b) => a < b && all.includes(b) && quarrels(k, a, b, s)).flatMap((b) => {
+  const out: Strife = { facts: [], acts: [], ends: [] };
+  if (moods(all, today(s), s).includes('heated')) for (const a of all) for (const b of beside(a, s)) if (a < b && all.includes(b) && quarrels(k, a, b, s)) {
     const [from, to] = starts(a, b, s), before = last(a, b, (x) => x.kind === 'quarrel', s);
-    return before && s.slices.time.now - before.at < AGAIN[wayOf(from, s)] ? [] : [{ ...falls(from, to, s), cause: [f.id], seenBy: [...new Set([from, to, ...f.seenBy])] }];
-  }));
+    if (before && s.slices.time.now - before.at < AGAIN[wayOf(from, s)]) continue;
+    const fell = falls(from, to, s);
+    begins(from, to, { ...fell, cause: [f.id], seenBy: wayOf(from, s) === 'silent' ? fell.seenBy : [...new Set([from, to, ...f.seenBy])] }, out, s);
+  }
+  return out;
 }
-/** What was said in a quarrel is over within a month once nothing of what it needs is left. */
+/** What was said in a quarrel is over within a month once nothing of what it needs is left between the two who had it. A day on the road ends nothing. */
 export function over(k: Kit, who: PersonId, s: S): FactId[] {
   return (s.slices.mind.stances[who] ?? []).flatMap((x) => x.injuries.filter((i) => !i.repairedBy).map((i) => s.facts[i.fact]))
-    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 && rubs(k, who, f.by, s) : quarrels(k, who, f.by, s))).map((f) => f.id);
+    .filter((f): f is Fact => f?.kind === 'quarrel' && !!f.by && [f.by, ...f.who].every((x) => x === leaderOf(s) || s.slices.court.people[x]?.dead !== null || whereIs(x, s) !== null) && !(f.because?.[0].kind === 'load' ? innerOf(f.by, s).load >= 4 && rubs(k, f.who[0]!, f.by, s) : quarrels(k, f.who[0]!, f.by, s))).map((f) => f.id);
 }
-/** Of pairs in revision nine in ten part at their turn. The one on whom it weighs more asks to be let go, once. */
+/** Of pairs in revision nine in ten part at their turn. In the year it lasts the one on whom it weighs more asks to be let go, and that once. Whoever was past it on your first day has stayed. */
 function parting(k: Kit, who: PersonId, x: PersonId, s: S): Act | null {
   const pair = pairOf(who, x, s), is = relation(who, x, s), mine = contact(k, who, x, s), theirs = contact(k, x, who, s), you = leaderOf(s);
-  if (!pair || (is !== 'reviser' && is !== 'revised') || pair.parts >= 9 || monthsOf(who, x, s) < pair.flipsAt || !serves(who, leaderOf(s), s) || mine > theirs || (mine === theirs && who > x)) return null;
-  const turned = pair.since + pair.flipsAt * MONTH, post = postsOf(who, s)[0], asked = (f: Fact): boolean => f.at >= turned && f.act?.verb === 'ask' && f.act.by === who && f.act.about === x;
-  if (last(who, you, asked, s, 10 * YEAR)) return null;
+  const months = monthsOf(who, x, s), able = whereIs(who, s) !== null && !s.slices.war.taken[who] && innerOf(who, s).load < 10;
+  if (!pair || (is !== 'reviser' && is !== 'revised') || pair.parts >= 9 || months < pair.flipsAt || months >= pair.flipsAt + 12 || !able || !serves(who, you, s) || mine > theirs || (mine === theirs && who > x)) return null;
+  const turned = pair.since + pair.flipsAt * MONTH, post = postsOf(who, s)[0], asks = (a: PersonId, b: PersonId): boolean => last(a, you, (f) => f.act?.verb === 'ask' && f.act.by === a && f.act.about === b, s, 2 * YEAR) !== null;
+  if (turned < 0 || asks(who, x) || asks(x, who)) return null;
   const what: Ref = post ? post.id : 't:freedom', want: Goal = post ? { that: 'loses', who, what } : { that: 'gets', who, what };
   return act(who, 'ask', you, s, { venue: near(who, s) ? 'table' : 'letter', about: x, want: [want] });
 }
