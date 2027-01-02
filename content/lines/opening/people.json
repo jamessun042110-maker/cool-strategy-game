@@ -8,7 +8,7 @@
   {"key":"people.figure.horses","text":"horses","when":{},"slots":[]},
   {"key":"people.figure.camp","text":"tents in your own camp","when":{},"slots":[]},
   {"key":"people.decide.head","text":"Who decides what","when":{},"slots":[]},
-  {"key":"people.decide","text":"You decide about war and peace. You judge when two clans quarrel, and you share out what is won in war. Everything else each chief decides for his own clan. The chiefs have sworn to ride with you. But if you treat them badly, they can leave with all their people.","when":{},"slots":[]},
+  {"key":"people.decide","text":"You decide about war and peace. You judge when two clans quarrel, and you share out what is won in war. Everything else each chief decides for his own clan. The chiefs have sworn to ride with you. But if you treat them badly, they can leave with their people.","when":{},"slots":[]},
   {"key":"people.past.head","text":"What has happened","when":{},"slots":[]},
   {"key":"people.past","text":"When you were nine, the Tatars poisoned your father. His people left your family behind, and you grew up poor and hungry. You won back people and herds, one friend after the other. Three days ago the chiefs made you their khan.","when":{},"slots":[]},
   {"key":"people.can.head","text":"What you can do","when":{},"slots":[]},
