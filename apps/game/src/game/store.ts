@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
-import { baseOf, broughtBy, isKey, namingForm, onlyReport } from './base.ts';
+import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -90,23 +90,13 @@ async function openCanned(name: string): Promise<void> {
   save = { build: BUILD, seed: 0, setup: { first: true, lastNight: [], rivals: 0 }, acts: [], hash: '' };
   take(await player.begin(0, save.setup), 'canned');
 }
-const asksFor = (what: 'rehearsal' | 'rules') => new URLSearchParams(location.search).has(what);
-/** A world whose lines are still bare keys has nobody in it who speaks. */
-const unspoken = (v: View): boolean => Object.values(v.names).some((n = '') => isKey(n));
-async function firstPlayer(open: (p: Player) => Promise<Turn>, rehearsed = asksFor('rehearsal')): Promise<Turn> {
+const asksFor = (what: 'rules') => new URLSearchParams(location.search).has(what);
+/** What the bare address opens: the written first night, until the rules play one as good as it. `?rules` shows the rules as they are. */
+async function firstPlayer(open: (p: Player) => Promise<Turn>, rehearsed = !asksFor('rules')): Promise<Turn> {
   player?.close();
-  // Until the world can speak, the rehearsal of the first night stands in for it. `?rules` shows the rules as they are.
   if (!rehearsed) {
     player = rules();
-    try {
-      const turn = await open(player);
-      if (asksFor('rules') || !unspoken(turn.view)) return turn;
-      player.close();
-    } catch (e) {
-      // A kernel that breaks on its own is a fault like any other.
-      if (!(e instanceof Error) || !/not built yet/i.test(e.message)) throw e;
-      player.close();
-    }
+    return open(player);
   }
   player = (await import('../rehearsal/night.ts')).rehearsal();
   return open(player);
