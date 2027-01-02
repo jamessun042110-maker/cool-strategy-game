@@ -110,6 +110,13 @@ describe('The evening', () => {
     r.do('shout', { about: 'x:reserve', to: ['p:captain-you'], say: say({ aim: 'hold', about: 'x:reserve' }) }, (f) => f.aims.includes('hold'));
     expect([mine(r).men, mine(r).told!.aim, mine(r, 'reserve').men]).toEqual([170, 'take', 90]);
   });
+  it('cannot be left with your men if there is no way back, and they wait for the morning without you', () => {
+    const r = evening();
+    betweenOf(r.s.slices.war.field)!.shut = 'roads';
+    r.do('go', { at: HOME, say: say({ aim: 'hold', about: HOME, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => (f.means?.bands.length ?? 0) > 0);
+    r.until((Math.floor(r.now / DAY) + 2) * DAY);
+    expect([r.view.at, r.made('field.refused'), r.made('field.won', 'field.lost').length]).toEqual([HOME, [], 2]);
+  });
   it('shows you the other host by eye, and your own to the man', () => {
     const r = evening(), men = (id: string) => r.view.bands.find((b) => b.id === id)!.men;
     expect([men('b:guard-you').how, men('b:guard-you').value]).toEqual(['counted', 260]);

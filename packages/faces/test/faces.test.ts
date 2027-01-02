@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, glance, portrait, rider, someone, threads } from '../src/index.ts';
+import { alike, designs, gestures, glance, portrait, rider, someone, threads, working } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -223,6 +223,21 @@ describe('faces', () => {
     const coats = new Set(Array.from({ length: 12 }, (_, i) => JSON.stringify(rider(face(i, { people: 'n:tatar' }), { h: 36, gait: 'standing' }).felt.map((f) => f.colour))));
     expect(coats.size).toBeGreaterThan(8);
   });
+  it('sews somebody at every task, either way round, small or large, with their feet and their work inside the picture', () => {
+    const who = face(17, { people: 'n:mongol' });
+    for (const doing of ['charcoal', 'feather', 'forge', 'beat', 'roll', 'string', 'wheels', 'milk', 'idle'] as const) for (const way of [1, -1] as const) {
+      const w = working(who, { doing, size: 200, way }), all = [...w.felt.flatMap((f) => f.outline), ...w.stitches.flatMap((t) => [[t.x1, t.y1], [t.x2, t.y2]] as [number, number][])];
+      expect(all.flat().every(Number.isFinite), doing).toBe(true);
+      const xs = all.map(([x]) => x), ys = all.map(([, y]) => y), slack = 3;
+      expect([Math.min(...xs) > -slack, Math.max(...xs) < w.w + slack, Math.min(...ys) > -slack, Math.max(...ys) < w.h + slack], `${doing} ${way}`).toEqual([true, true, true, true]);
+      expect(w.foot[1]).toBeGreaterThan(w.h * 0.7);
+      expect(working(who, { doing, size: 200, way })).toEqual(w);
+    }
+    // One measure for all: whoever stands is as high as was asked, and a grown person of another task has the same head.
+    const tall = (size: number): number => working(who, { doing: 'idle', size }).foot[1];
+    expect(tall(400) / tall(200)).toBeCloseTo(2, 1);
+  });
+
   it('knows every word that it says it knows', () => {
     const drawn = (wears: Face['wears']): string => JSON.stringify(portrait(face(1, { people: 'n:none', wears }), { ...seat, venue: 'road' }).stitches), bare = drawn([]);
     // The same list as in packages/contracts/uses/faces.ts, which no test may import.
