@@ -1,5 +1,5 @@
 /** Everything that can be opened to read. Opening it is free. Whatever does a deed stands on it as its own words. */
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useId, useRef, useState, type ReactNode } from 'react';
 import type { Form, KnownPlace, Line, Matter, PersonId, PlaceId, Ref, View } from '@holds/contracts';
 import { draftKey, keyOf, toAct } from '../game/draft.ts';
 import { makeReport } from '../game/report.ts';
@@ -8,9 +8,11 @@ import { closeLeaf, commit, currentSave, fold, now, openCopy, ongoing, openLeaf,
 import { dayOf } from '../game/time.ts';
 import type { Leaf, NoteLine, SaidFilter, Settings } from '../game/types.ts';
 import { NOTES_TO_A_LINE, SAID_LATELY } from '../numbers.ts';
-import { face, fullName, here, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
-import { BEGUN, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
-import { Doables, Figure, Said, doIt, nearestWord } from './bits.tsx';
+import { face, fullName, here, matterAt, nameOf, names, onDay, phrase, placeOf, pose, postOf, source, untilWhen, whose } from '../say.ts';
+import { BEGUN, COMPANY, CORNER, COPY, FOOT, GUESS, KEYS, LEDGER, LISTS, MAP, MATTER, MEAN, NOTE, NOTES, PERSON, REPORT, SAID, SETTINGS, STRIP, WOKEN, and, cap, when } from '../words.ts';
+import { Doables, Figure, Folded, Replies, Said, doIt, nearestWord } from './bits.tsx';
+import { Hands } from './Hands.tsx';
+import { Lines, lastSaid } from './Talk.tsx';
 import { Portrait } from './Face.tsx';
 import { goes, ofMatter, ofPerson, ofPlace, senders } from './find.ts';
 import { LeafSheet } from './Leaf.tsx';
@@ -57,7 +59,7 @@ function Place({ id }: { id: PlaceId }) {
   const ways = v.roads.filter((r) => r.a === id || r.b === id), bands = v.bands.filter((b) => b.at.value === id);
   return (
     <LeafSheet heading={p.name} sub={placeOf(here(v)) === id ? MAP.you : undefined}>
-      <Figure v={v} claim={p.whose}>{whose(v, p.whose)}</Figure>
+      <Figure v={v} claim={p.whose}>{whose(v, p.whose, p.name)}</Figure>
       {p.holder && <Figure v={v} claim={p.holder}>{MAP.holder}: {nameOf(v, p.holder.value)}.</Figure>}
       {p.voice && <Figure v={v} claim={p.voice}>{MAP.voice} {nameOf(v, p.voice.value)}.</Figure>}
       {p.households && <Figure v={v} claim={p.households}>{MAP.houses(p.households.value)}</Figure>}
@@ -144,7 +146,7 @@ function Day({ at }: { at: number }) {
   const pegs = v.strip.filter((s) => (night ? s.at === at : dayOf(s.at) === dayOf(at)));
   return (
     <LeafSheet heading={cap(night ? phrase(v, 'until', at).replace(/^until /, '') : when(v.now, at))}>
-      {pegs.map((s) => <Said key={s.at + s.label.text} v={v} line={s.label} keep={false} />)}
+      {pegs.map((s) => { const m = matterAt(v, s); return <Fragment key={s.at + s.label.text}><Said v={v} line={s.label} keep={false} />{m && <ul className="verbs"><Row on={() => openLeaf({ kind: 'matter', id: m.about })}>{cap(nameOf(v, m.about))}</Row></ul>}</Fragment>; })}
     </LeafSheet>
   );
 }
@@ -159,21 +161,26 @@ function Person({ id }: { id: PersonId }) {
   const keeper = forms.some((x) => x.verb === 'order' && (x.aims.includes('wake-me') || x.aims.includes('keep-from-me')));
   // Whoever is before you has just spoken, and what they said is in the record even if nobody has put it on their card.
   const own = [...(k?.heard ?? []), ...ledger].filter((l) => l.who === id), said = own.filter((l, i) => own.findIndex((x) => x.text === l.text) === i).sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, SAID_LATELY), others = (k?.heard ?? []).filter((l) => l.who !== id);
+  // Whoever you are speaking to: first the talk, then what you can say next, and what you know of them after that.
+  const talk = usePage((p) => p.talk), talking = talk?.with === id ? [...ledger].filter((l) => (l.at ?? 0) >= talk.since && (l.who === id || l.who === v.me.id)).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)) : [];
   const between = v.vows.filter((w) => (w.vow.by === id && w.vow.to.includes(v.me.id)) || (w.vow.by === v.me.id && w.vow.to.includes(id)));
   const [w, h] = large ? [150, 170] : [120, 130];
+  // The thread on their cuffs is for the eye, and whom they serve stands in their post.
+  const bears = f.wears.filter((x) => !/^cuff \d+$/.test(x.what));
+  const able = forms.length === 0 ? <p>{PERSON.none}</p> : <Folded v={v} forms={forms} known={{ to: [id] }} to={[id]} />;
   return (
     <LeafSheet heading={fullName(v, id)} sub={k?.post ? cap(k.post) : undefined}>
+      {talking.length > 0 && <><div className="talking"><Lines v={v} lines={talking} alone={id} /><Hands v={v} line={lastSaid(v, talking)} /><Replies v={v} line={lastSaid(v, talking)} /></div>{able}<h3>{COMPANY.know(nameOf(v, id))}</h3></>}
       <div className="person">
         <Portrait face={f} w={w} h={h} venue="hall" />
         <div>
           <p>{cap(pose(v, id))}.</p>
           {k?.at ? <Figure v={v} claim={k.at}>{PERSON.last(nameOf(v, k.at.value))}</Figure> : <p>{PERSON.unknown}</p>}
           <p>{PERSON.age(Math.round(f.age / 5) * 5)}.</p>
-          {f.wears.length > 0 && <p>{PERSON.has(and(f.wears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
+          {bears.length > 0 && <p>{PERSON.has(and(bears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
         </div>
       </div>
-      <h3>{PERSON.verbs}</h3>
-      {forms.length === 0 ? <p>{PERSON.none}</p> : <Doables v={v} forms={forms} known={{ to: [id] }} to={[id]} />}
+      {talking.length === 0 && <><h3>{PERSON.verbs}</h3>{able}</>}
       {keeper && <><h3>{PERSON.door}</h3>{v.standing.length === 0 ? <p>{PERSON.noDoor}</p> : v.standing.map((l) => <p key={l.key + l.text}>{l.text}</p>)}</>}
       <h3>{PERSON.saidLately}</h3>
       {said.length === 0 ? <p>{PERSON.nothing}</p> : said.map((l, i) => <Said key={i + l.text} v={v} line={l} alone day />)}
@@ -224,7 +231,7 @@ function Places() {
   return (
     <LeafSheet heading={FOOT.places} sub={LISTS.nearest}>
       {list.length === 0 && <p>{LISTS.noPlaces}</p>}
-      <ul className="verbs">{list.map((p) => <Row key={p.id} name={p.name} on={() => openLeaf({ kind: 'place', id: p.id })}>{p.name}<small> {whose(v, p.whose)} {source(v, p.whose)}</small></Row>)}</ul>
+      <ul className="verbs">{list.map((p) => <Row key={p.id} name={p.name} on={() => openLeaf({ kind: 'place', id: p.id })}>{p.name}<small> {whose(v, p.whose, p.name)} {source(v, p.whose)}</small></Row>)}</ul>
     </LeafSheet>
   );
 }

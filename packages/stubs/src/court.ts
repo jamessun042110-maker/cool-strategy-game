@@ -11,6 +11,8 @@ const HOUSE: [id: PersonId, job: string][] = [['p:doorkeeper', 'doorkeeper'], ['
 const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Tibbroc', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Kolmet', 'Sunnet', 'Yessa'];
 const RIDERS = 4, KEPT = 60;
 const SPOTS = ['bridge', 'bank', 'wall', 'granary', 'gate', 'crossing', 'field', 'store', 'mill', 'shrine'] as const;
+/** Where else somebody can be found in a town, or an affair can have its place. */
+const CORNERS = ['cellar', 'yard', 'hall', 'barn', 'market', 'harbour', 'temple', 'camp', 'kitchen', 'stable', 'far-bank', 'near-bank', 'stair', 'ferry', 'ford', 'weir', 'well'] as const;
 /** What people talk about, wherever it comes from. Everything else is known to those who were there. */
 const TALK: readonly FactKind[] = [
   'place.left', 'place.joined', 'raid.done', 'field.won', 'field.lost', 'place.burned', 'war.called', 'war.over', 'person.died', 'person.married', 'vow.broken',
@@ -67,9 +69,9 @@ export const court: Make<'court'> = () => {
       act: {
         ask: say, tell: say, show: say, order: say, offer: say, promise: say, swear: say, threaten: say, refuse: say, appoint: say, dismiss: say, judge: say, name: say,
         seat(a, c) {
-          const n = Number(a.about?.slice('j:seat-'.length)) - 1, who = a.to[0] ?? null;
+          const n = Number(a.about?.slice('j:seat-'.length)) - 1, who = a.to[0] ?? null, was = who === null ? -1 : c.mine.seats.indexOf(who);
           c.mine.seats = c.mine.seats.map((x, i) => (i === n ? who : x === who ? null : x));
-          return { ...nothing(c), facts: [{ ...spoken(a, c, a.to), kind: 'seat.moved', data: null }] };
+          return { ...nothing(c), facts: [{ ...spoken(a, c, a.to), kind: 'seat.moved', data: { from: was < 0 ? null : `j:seat-${was + 1}` as PostId } }] };
         },
       },
       aim: {
@@ -102,7 +104,7 @@ export const court: Make<'court'> = () => {
 
       hear(f, c) {
         const out = tell(c, f.seenBy.filter((who) => alive(who, c.s) || who === c.mine.leader), [f.id], null, 'saw');
-        const more = (o: Outcome<'court'>): void => { out.dues.push(...o.dues); out.facts.push(...o.facts); out.told!.push(...(o.told ?? [])); };
+        const more = (o: Outcome<'court'>): void => { out.dues.push(...o.dues); out.facts.push(...o.facts); out.told!.push(...(o.told ?? [])); out.acts.push(...o.acts); };
         record(f, c);
         if (FROM_THE_DOOR.includes(f.kind)) more(tell(c, [c.mine.leader], f.cause, f.by));
         // The rider who took a letter brings back that it was read, or what was answered.
@@ -115,7 +117,7 @@ export const court: Make<'court'> = () => {
         if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by) {
           const given = f.cause.map((id) => c.s.facts[id]).find((x) => x?.kind === 'order.given');
           // Whoever was sent brings the word back, with everything they have learnt there.
-          if (given?.by && given.by !== f.by) more({ ...nothing(c), dues: back(c, placeOf(f.by, c.s), given.by, [f.id, ...justHeard(f.by, c)], f.by) });
+          if (given?.by && given.by !== f.by) more({ ...nothing(c), dues: back(c, placeOf(f.by, c.s), given.by, [f.id, ...justHeard(f.by, c)], f.by), acts: homeward(f, c) });
         }
         if (f.kind === 'starved') out.facts.push({ ...nobody(c, f.where), kind: 'person.died', who: f.who, data: { of: 'hunger' }, cause: [f.id] });
         return out;
@@ -129,7 +131,9 @@ export const court: Make<'court'> = () => {
         for (const p of Object.values(c.mine.people)) names[p.id] = p.name;
         for (const p of Object.values(c.s.slices.land.places)) names[p.id] = p.name;
         // A work is named by its spot, so somebody can want one before anything has happened there.
-        for (const p in c.s.slices.land.places) for (const x of SPOTS) names[`${p}/${x}` as PlaceId] = text(`phrase.spot-name.${x}`);
+        for (const x of SPOTS) { const said = text(`phrase.spot-name.${x}`); for (const p in c.s.slices.land.places) names[`${p}/${x}` as PlaceId] = said; }
+        for (const x of CORNERS) { const said = text(`phrase.spot-name.${x}`); for (const p of [here, own]) if (p) names[`${p}/${x}` as PlaceId] = said; }
+        for (const x in c.s.slices.affairs.spots) names[x as PlaceId] ??= text(`phrase.spot-name.${x.slice(x.indexOf('/') + 1)}`);
         for (const w of Object.values(c.s.slices.rivals.powers)) names[w.id] = w.name;
         for (const b of Object.values(c.s.slices.war.bands)) names[b.id] = c.mine.people[b.captain]?.name ?? b.id;
         for (const p of Object.values(c.mine.posts)) names[p.id] = text(`post.${p.job}`);
@@ -303,6 +307,14 @@ function spread(f: Fact, c: C): Outcome<'court'> {
     if (way) dues.push(due('court', 'arrive.news', now + way.minutes, p.id, act({ by: f.by ?? c.mine.leader, verb: 'tell', at: p.id, cause: [f.id] })));
   }
   return { ...nothing(c), dues };
+}
+const STAYS: readonly Aim[] = ['hold', 'guard', 'govern', 'settle', 'open', 'take'];
+/** Whoever has done what they were sent for goes home, with everybody who went along. A band stays where it is, and so does its captain. */
+function homeward(f: Fact, c: C): Act[] {
+  const here = placeOf(f.by!, c.s), say = f.act?.say;
+  if (!here || !say || STAYS.includes(say.aim) || say.means.bands.length > 0) return [];
+  return [f.by!, ...say.means.people].filter((p) => p !== c.mine.leader && alive(p, c.s) && placeOf(p, c.s) === here && base(c.mine.people[p]!.home) !== here)
+    .map((p) => act({ by: p, verb: 'go', venue: 'road', at: base(c.mine.people[p]!.home), cause: [f.id] }));
 }
 const justHeard = (who: PersonId, c: C): FactId[] => (c.mine.heard[who] ?? []).filter((h) => h.at === c.s.slices.time.now && h.how === 'told').map((h) => h.fact).slice(-5);
 
