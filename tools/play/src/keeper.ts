@@ -554,22 +554,22 @@ export class Table {
   }
   /** The page's own Report, pressed as a person would press it. The agreed names stand in tools/play/README.md. */
   private async ownReport(text: string): Promise<{ page: unknown; why: string | null }> {
-    const press = async (s: Survey, called: string): Promise<boolean> => {
-      const c = this.controls(s).find((x) => x.name.toLowerCase() === called);
+    const press = async (s: Survey, called: RegExp): Promise<boolean> => {
+      const c = this.controls(s).find((x) => called.test(x.name));
       if (!c) return false;
       await (await this.element(c.n, true)).click({ timeout: 4000 });
       await this.settle();
       return true;
     };
     const before = await this.survey();
-    if (!await press(before, 'report')) return { page: null, why: 'The page has no Report.' };
+    if (!await press(before, /^report(?: a problem)?$/i)) return { page: null, why: 'The page has no Report.' };
     const open = await this.survey();
     const old = new Set(this.controls(before).map((c) => c.n));
     const field = this.controls(open).find((c) => c.kind === 'field' && !old.has(c.n) && !c.is.includes('only to read'));
     if (!field) return { page: null, why: 'The report of the page has no field.' };
     await (await this.element(field.n)).fill(text);
     const waits = this.page.waitForEvent('download', { timeout: 3000 }).catch(() => null);
-    if (!await press(await this.survey(), 'make the report')) return { page: null, why: 'The report of the page has no button "Make the report".' };
+    if (!await press(await this.survey(), /^make the report$/i)) return { page: null, why: 'The report of the page has no button "Make the report".' };
     const made = this.controls(await this.survey()).find((c) => c.kind === 'field' && c.name.toLowerCase() === 'the report as text');
     let words = made ? await (await this.element(made.n)).inputValue() : null;
     const file = words === null ? await (await waits)?.path() : null;
@@ -600,7 +600,7 @@ export class Table {
     let door: Control | undefined;
     // A slow page may stand before its doors do.
     for (const until = Date.now() + 5000; !door && Date.now() < until; await new Promise((ok) => setTimeout(ok, door ? 0 : 200)))
-      door = this.controls(await this.survey()).find((c) => c.name.toLowerCase() === 'open a copy');
+      door = this.controls(await this.survey()).find((c) => /^open a (?:saved )?copy$/i.test(c.name));
     if (!door) return `This build cannot open a copy, so ${path.basename(file)} was not opened.`;
     await (await this.element(door.n)).click({ timeout: 4000 });
     await this.settle();

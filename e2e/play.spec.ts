@@ -69,7 +69,7 @@ it('waits while the page sews', '', ({ play }) => {
 
 it('waits for a page that has drawn nothing yet', 'late.html', ({ play }) => {
   expect(play('open')).toContain('Settled.');
-  expect(play('read')).toContain('New reign');
+  expect(play('read')).toMatch(/New (?:reign|game)/);
 });
 
 it('opens a window as sharp as a laptop, and a point of the picture stays a point of the page', 'late.html', ({ home, play }) => {

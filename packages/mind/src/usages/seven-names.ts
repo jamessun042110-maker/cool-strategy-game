@@ -15,7 +15,7 @@ const points = (a: Act, s: S): FactId[] => [a.about, a.say?.why, ...(a.cause ?? 
 
 export const sevenNames: Custom = {
   owed: (who, whom, debt, s) => !lapsed(who, debt, s) && !(keeps(whom, ID, s) && lapsed(whom, debt, s)),
-  breaks: (_k, who, asked, s) => points(asked, s).find((id) => { const f = s.facts[id]; return f?.by === asked.by && f.charges.some((c) => c.mode === 'gave' && c.on.includes(who)) && lapsed(who, id, s); }) ?? null,
+  breaks: (_k, who, asked, s) => points(asked, s).find((id) => { const f = s.facts[id]; return f?.by === asked.by && f.charges.some((c) => c.good && c.mode === 'gave' && c.size >= 2 && c.on.includes(who)) && lapsed(who, id, s); }) ?? null,
   dates: (s, until) => { const t = dayInWeek(0, s, until); return t === null ? [] : [dueAt(t + 6 * HOUR, { id: ID, what: 'names' })]; },
   /** It is said when it first costs the leader something. */
   due(_k, _d, s) {

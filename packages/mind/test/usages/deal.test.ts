@@ -15,7 +15,9 @@ const world = (...ids: string[]): World => {
   w.now = 20 * DAY;
   return w;
 };
-const ask = (w: World): Act => w.act('ask', [ANN], { say: say('guard', 'l:ferry') });
+/** Court hands on what was asked together with the asking. */
+const asks = (w: World, more: Partial<Act>): Act => { const act = w.act('ask', [ANN], more), f = w.fact('asked', null, { by: YOU, who: [ANN], act, seenBy: [YOU, ANN] }); return { ...act, cause: [f.id] }; };
+const ask = (w: World): Act => asks(w, { say: say('guard', 'l:ferry') });
 
 describe('the customs of a people', () => {
   it('each has a rule', () => {
@@ -33,7 +35,7 @@ describe('the customs of a people', () => {
     expect(instead(w.kit, ANN, ask(w), w.s)).toBeNull();
   });
   it('put off until the morning only what weighs something', () => {
-    const w = world('night-between'), put = (more: Partial<Act>): string | undefined => instead(w.kit, ANN, w.act('ask', [ANN], more), w.s)?.does;
+    const w = world('night-between'), put = (more: Partial<Act>): string | undefined => instead(w.kit, ANN, asks(w, more), w.s)?.does;
     expect(put({ say: say('guard', 'l:ferry') })).toBe('stalls');
     expect(put({ want: [goal('gets', YOU, 's:grain', 200)] })).toBe('stalls');
     expect(put({ want: [goal('gets', YOU, 's:grain', 1)] })).toBeUndefined();
@@ -78,8 +80,7 @@ describe('the customs that open a mouth', () => {
   });
   it('eaten here: whatever they plan, once you have had an evening with them', () => {
     const w = world(), c = settle(w, 'eaten-here');
-    secret(w, 4, 'purpose');
-    const alone: Partial<Act> = { venue: 'table', about: ANN };
+    const alone: Partial<Act> = { venue: 'table', about: secret(w, 4, 'purpose').id };
     heeds(w.kit, ANN, asked(w, alone), c, none());
     expect(rungs(w)).toEqual([4]);
     w.fact('met', { evening: true } as never, { by: YOU, who: [ANN], act: w.act('see', [ANN], { venue: 'table' }), seenBy: [YOU, ANN] });
