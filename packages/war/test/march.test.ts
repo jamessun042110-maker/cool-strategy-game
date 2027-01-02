@@ -166,8 +166,9 @@ describe('The guard', () => {
     r.until(4 * DAY);
     expect(band(r, 'b:guard-you')!.captain).toBe(next);
     delete r.s.slices.war.bands['b:guard-you'];
-    const f = r.form('order', (x) => x.about.includes('b:guard-you') && x.aims.includes('spend'));
-    r.play({ by: YOU, verb: 'order', to: [next], venue: f.venue, at: f.at, before: [], about: 'b:guard-you', say: say({ aim: 'spend', about: 'b:guard-you' }), give: [], want: [{ that: 'holds', who: 'b:guard-you', what: 's:hands', n: 80 }], until: null });
+    const f = r.form('order', (x) => x.aims.includes('spend') && x.goals?.want?.some((g) => g.what === 's:hands') === true);
+    expect([f.to, f.about, r.view.names[HOME] !== undefined]).toEqual([[next], [HOME], true]);
+    r.play({ by: YOU, verb: 'order', to: [next], venue: f.venue, at: f.at, before: [], about: HOME, say: say({ aim: 'spend', about: HOME }), give: [], want: [{ that: 'holds', who: HOME, what: 's:hands', n: 80 }], until: null });
     expect(band(r, 'b:guard-you')).toMatchObject({ captain: next, men: 30, at: HOME });
     r.s.slices.land.places[HOME]!.stock.silver += 900;
     r.until(64 * DAY);

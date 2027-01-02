@@ -1,5 +1,5 @@
 /** What the paid guard costs, how many they are, and what their captain does when nobody pays them. War.md, section 13. */
-import type { Act, Band, BandId, Fact, Form, Int, PersonId, Place, Power, PowerId, Stock } from '@holds/contracts';
+import type { Act, Band, BandId, Fact, Form, Int, PersonId, Place, PlaceId, Power, PowerId, Stock } from '@holds/contracts';
 import { watchOf } from './road.ts';
 import { act, bandsOf, type C, DAY, due, form, here, isFree, lately, leaderOf, nothing, type Out, placeAt, placeOf, powerOf, say, seatOf, standsAt, YEAR } from './world.ts';
 
@@ -59,21 +59,21 @@ function complains(b: Band, c: C): Act[] {
 
 // ------------------------------------------------------------------ how many
 
-const isSize = (f: Fact, b: Band): boolean => f.kind === 'order.given' && f.act?.say?.aim === 'spend' && (f.act.say.about ?? f.act.about) === b.id && sizeIn(f.act) !== null;
+const isSize = (f: Fact, b: Band, c: C): boolean => f.kind === 'order.given' && f.act?.say?.aim === 'spend' && [b.id, ...(b.from === null ? [seatOf(b.of, c.s)] : [])].some((x) => x === (f.act!.say!.about ?? f.act!.about)) && sizeIn(f.act) !== null;
 const sizeIn = (a: Act): Int | null => a.want.find((g) => g.that === 'holds' && g.what === 's:hands' && g.n !== undefined)?.n ?? null;
 function wanted(b: Band, c: C): Int | null {
   // Whoever leads them now has taken over the number with them.
   const head = c.s.slices.rivals.powers[b.of]?.head;
-  if (head) for (const f of lately(c.s, head, c.s.slices.time.now - 2 * YEAR, 'order.given')) if (f.by === head && isSize(f, b)) return Math.min(MOST, sizeIn(f.act!)!);
+  if (head) for (const f of lately(c.s, head, c.s.slices.time.now - 2 * YEAR, 'order.given')) if (f.by === head && isSize(f, b, c)) return Math.min(MOST, sizeIn(f.act!)!);
   return null;
 }
 /** Whoever is sent home goes at once, with the pay of the month. More of them come by thirty a month. */
 export function sized(f: Fact, c: C): Out {
   const id = f.act?.say?.about ?? f.act?.about, own = f.by ? powerOf(f.by, c.s) : null, out = nothing(c);
   // There is no guard any more. The first thirty come at once.
-  if (own && id === guardIn(own.id) && !c.mine.bands[id] && f.act?.say?.aim === 'spend') { const n0 = sizeIn(f.act), who = keeper(own, c); if (n0 && who && f.act.to.includes(who)) raises(own, who, Math.min(GROWS, n0), c); return out; }
+  if (own && id === own.seat && !c.mine.bands[guardIn(own.id)] && f.act?.say?.aim === 'spend') { const n0 = sizeIn(f.act), who = keeper(own, c); if (n0 && who && f.act.to.includes(who)) raises(own, who, Math.min(GROWS, n0), c); return out; }
   const b = id?.startsWith('b:') ? c.mine.bands[id as Band['id']] : undefined, n = f.act && sizeIn(f.act), seat = b && placeAt(seatOf(b.of, c.s) ?? 'l:', c.s);
-  if (!b || !seat || b.from !== null || !n || !isSize(f, b) || !f.by || powerOf(f.by, c.s)?.id !== b.of || n >= b.men) return out;
+  if (!b || !seat || b.from !== null || !n || !isSize(f, b, c) || !f.by || powerOf(f.by, c.s)?.id !== b.of || n >= b.men) return out;
   const pay = Math.min(b.men - n, seat.stock.silver);
   b.men = n;
   if (pay > 0) out.facts.push({ ...here(c.s, seat.id, b.captain, [f.id], { seenBy: [b.captain] }), kind: 'stock.drawn', data: { from: seat.id, stock: 'silver', n: pay, to: null } });
@@ -84,8 +84,9 @@ export function can(who: PersonId, c: C): Form[] {
   const own = powerOf(who, c.s), at = placeOf(who, c.s), talk = c.s.slices.affairs.meeting;
   if (!own || !at || c.mine.field) return [];
   const near = (p: PersonId): boolean => p !== who && isFree(p, c.s) && (talk && who === leaderOf(c.s) ? talk.who.includes(p) : placeOf(p, c.s) === at);
-  const list = bandsOf(c, (b) => b.of === own.id && b.from === null).map((b) => ({ id: b.id, captain: b.captain })), id = guardIn(own.id), first = c.mine.bands[id] ? null : keeper(own, c);
-  if (first) list.push({ id, captain: first });
+  const list = bandsOf(c, (b) => b.of === own.id && b.from === null).map((b): { id: BandId | PlaceId; captain: PersonId } => ({ id: b.id, captain: b.captain })), first = c.mine.bands[guardIn(own.id)] ? null : keeper(own, c);
+  // A guard that does not exist yet has no name. He is asked to keep one at the seat.
+  if (first && own.seat) list.push({ id: own.seat, captain: first });
   return list.filter((b) => near(b.captain))
     .map((b) => form({ verb: 'order', at: talk?.at ?? at, venue: talk?.venue ?? 'table', to: [b.captain], upTo: 1, about: [b.id], aims: ['spend'], parts: ['aim', 'about'], goals: { want: [{ that: 'holds', who: b.id, what: 's:hands', n: MOST }] }, seenBy: talk ? talk.who.filter((p) => p !== b.captain) : [] }));
 }
