@@ -95,7 +95,7 @@ async function openCanned(name: string): Promise<void> {
   take(await player.begin(0, save.setup), 'canned');
   if (name === 'khan-jobs') set({ leaf: { kind: 'jobs' } });
   if (name === 'khan-book') set({ leaf: { kind: 'book', n: 1 } });
-  if (view.gear === 'run') set({ base: 'run' });
+  if (name === 'khan-days') set({ base: 'run' });
   if (plain(view).brief && namingForm(view)) set({ leaf: { kind: 'town', first: true } });
 }
 const asksFor = (what: 'rules') => new URLSearchParams(location.search).has(what);

@@ -35,7 +35,7 @@ export interface Plain {
   /** What you can count on, for the home page. `low`: too little of it. */
   counts?: { n: string; of: string; low?: true }[];
   /** Your camp as it is today: who lives and works where, what you have, and who counted it. `says`: what the number means. */
-  camp?: { title: string; sub: string; places: CampSight[]; have: { n: string; of: string; says: string | null; low?: true }[]; counted: string | null };
+  campPage?: { title: string; sub: string; places: CampSight[]; others?: CampSight[]; have: { n: string; of: string; says: string | null; low?: true }[]; counted: string | null };
   fight?: Fight;
   /** The jobs you can give out. `title`, `sub`: what this is and when. */
   jobs?: { title: string; sub: string; note: string | null; all: Job[] };

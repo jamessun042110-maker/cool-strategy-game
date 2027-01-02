@@ -14,7 +14,8 @@ const bare = (id: PowerId | string): string => id.replace(/^\w+:/, '');
 
 /** Who holds what. Until the View says so, it is what World says of April 1190. */
 export function heldIn(v: View): Held[] {
-  const known = plain(v).lands;
+  const known = plain(v).lands, told = v.places?.filter((p) => p.held !== undefined) ?? [];
+  if (!known && told.length > 0) return told.flatMap((p): Held[] => { const id = landId(p.id); return p.id.includes('/') || !landOf(id) ? [] : [{ id, whose: p.whose.value && peopleOf(p.whose.value), kind: p.held?.value ?? 'own', ...(p.claimed?.[0] ? { claimedBy: peopleOf(p.claimed[0]) } : {}) }]; });
   if (!known) return lands.lands.map((l) => ({ id: l.id, whose: START.get(l.id) ?? null, kind: SWORN.has(l.id) ? 'sworn' : 'own' }));
   return known.map((l) => ({ id: l.id, whose: l.whose && bare(l.whose), kind: l.held, ...(l.claimed?.[0] ? { claimedBy: bare(l.claimed[0]) } : {}) }));
 }
@@ -24,12 +25,16 @@ export const SEAT = 'blue-lake';
 const SEATS: Record<string, string> = { mongol: SEAT, kerait: 'black-forest', jadaran: 'khorkhonag', suldus: 'deluun', tayichiud: 'lower-onon', tatar: 'buir', merkit: 'buur', naiman: 'ulungur', onggirat: 'khalkha', oirat: 'darkhad', kyrgyz: 'kem', jin: 'linhuang', ongut: 'ongut', xixia: 'wulahai', uyghur: 'beshbalik' };
 const NEAR = new Set(['kerait', 'jadaran', 'tayichiud', 'tatar', 'merkit', 'suldus']), TOWNS = new Set(['jin', 'xixia', 'uyghur']);
 /** Whoever rules a people now, if the View says so. */
-export const rulerOf = (v: View, id: string): string | null => plain(v).rulers?.find((r) => bare(r.id) === id)?.ruler ?? null;
+export const rulerOf = (v: View, id: string): string | null => { const head = v.powers?.find((p) => peopleOf(p.id) === id)?.head; return plain(v).rulers?.find((r) => bare(r.id) === id)?.ruler ?? (head && v.names[head]) ?? null; };
 export const rulersIn = (v: View): Ruler[] => Object.entries(RULER).map(([id, r]) => ({
   id, big: ((r.ruler && rulerOf(v, id)) || r.big).toUpperCase(), ...(r.small ? { small: r.small } : {}), seat: SEATS[id]!, ...(NEAR.has(id) ? { near: true } : {}), ...(TOWNS.has(id) ? { looks: 'town' as const } : {}), ...(id === 'jin' ? { wall: true } : {}),
 }));
 export const seatOf = (id: string): string | null => SEATS[id] ?? null;
 export const YOU = 'mongol';
+/** The rules call your own people by what you are to them, and the map by its name. */
+const peopleOf = (id: string): string => (id === 'w:you' ? YOU : bare(id));
+/** The land in which your camp stands now. */
+export const seatId = (v: View): string => (v.camp ? landId(v.camp.at) : SEAT);
 /** The colour of a people, as on the map. */
 const DYES: Record<string, string> = { mongol: palette.saffron, jadaran: palette.mallow, tayichiud: palette.verdigris, kerait: palette.sky, tatar: palette.rose, merkit: palette.clay, suldus: palette.shell };
 export const dyeOf = (id: string): string => DYES[bare(id)] ?? palette.bone;

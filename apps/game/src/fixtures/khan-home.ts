@@ -21,7 +21,7 @@ export const view = make(now, CAMP, {
   places: [place('blue-lake', 'Blue Lake', 0, 0, 'w:mongol', 400), place('deluun', 'Deluun', 200, -110, 'w:tayichiud', 700), place('avarga', 'Avarga', 10, 100, 'w:mongol', 900)],
   can: [form('wait', CAMP, 'hall', [], 1440), f('order', [P.arslan.id, P.kadan.id], 'deluun', 15, { aims: ['learn'] as never }), f('ask', [P.arslan.id], 'deluun', 15), f('go', [], 'deluun', 5760), ...['tent', 'felt', 'families', 'smiths', 'bows', 'stores', 'newcomers', 'horses'].map((s) => form('see', `${CAMP}/${s}` as PlaceId, 'hall', [], 240))],
   brief, counts: [{ n: '2,700', of: 'riders, if you call everybody now' }, { n: 'Six weeks', of: 'of food in the stores. Then there is milk' }],
-  camp: {
+  campPage: {
     title: 'Your camp at Blue Lake', sub: '400 tents. The people here work without orders from you. Press a place to go there.',
     places: [
       { id: `${CAMP}/tent`, kind: 'khan', tents: 80, busy: 2, name: 'Your tent', now: null }, { id: `${CAMP}/felt`, kind: 'felt', tents: 72, busy: 2, stock: 2, name: "The widows' tents", now: 'making felt for forty new tents' }, { id: `${CAMP}/families`, kind: 'families', tents: 100, busy: 2, stock: 2, name: 'The old families', now: 'moving to summer grass in May' },

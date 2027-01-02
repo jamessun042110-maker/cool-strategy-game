@@ -16,8 +16,9 @@ import { CampPage, CampPicture, inCamp } from './Camp.tsx';
 import { Country, useMap } from './Country.tsx';
 import { lay, type Title } from './lay.ts';
 import { Land } from './Land.tsx';
+import { campOf } from './known.ts';
 import { Num } from './Num.tsx';
-import { heldIn, home, landId, landOf, rulerOf, SEAT, seatOf, YOU } from './world.ts';
+import { heldIn, home, landId, landOf, rulerOf, SEAT, seatId, seatOf, YOU } from './world.ts';
 
 const SHOWN = 3;
 interface Pin { n: number; m: Matter; land: string }
@@ -45,14 +46,14 @@ function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[
 export function HomePage({ leaf }: { leaf: ReactNode }) {
   const v = useView(), open = usePage((p) => p.leaf), [whole, setWhole] = useState(false);
   const land = open?.kind === 'place' ? landId(open.id) : null, matters = v.matters.slice(0, SHOWN);
-  if (land === SEAT && plain(v).camp) return <CampPage />;
+  if (land === seatId(v) && campOf(v)) return <CampPage />;
   // At night nobody looks at a map of the whole country. What needs you is out there in the dark round your tent.
   if (isNight(v.now) && (matters.some(inCamp) || answersOf(v, undefined).length > 0)) return <div className="two night"><CampPicture v={v} night numbers={matters.map((m, i) => ({ n: i + 1, m }))} /><div className="words">{leaf ?? <Today v={v} />}</div></div>;
   return (
     <div className="two land">
       <Country v={v} frame={whole ? () => 'all' : home(v)} mute={!whole} pressed={land} onPress={(id) => openLeaf({ kind: 'place', id: `l:${id}` })}>
         <Over v={v} whole={whole} pins={pinned(matters)} />
-        {plain(v).camp && !whole && <button type="button" className="word enter" onClick={() => openLeaf({ kind: 'place', id: `l:${SEAT}` })}>{HOME.camp}</button>}
+        {campOf(v) && !whole && <button type="button" className="word enter" onClick={() => openLeaf({ kind: 'place', id: `l:${seatId(v)}` })}>{HOME.camp}</button>}
         <button type="button" className="word whole" onClick={() => setWhole(!whole)}>{whole ? HOME.near : HOME.whole}</button>
       </Country>
       <div className="words">{land && open?.kind === 'place' ? <Land id={open.id} /> : leaf ?? <Today v={v} />}</div>
@@ -121,7 +122,7 @@ export function Need({ v, m, n, bare = false }: { v: View; m: Matter; n: number;
   );
 }
 function Counted({ v }: { v: View }) {
-  const own = plain(v).counts, list = own ?? Object.entries(STOCK).flatMap(([s, w]) => { const c = v.stocks[s as keyof typeof STOCK]; return c ? [{ n: c.value.toLocaleString('en-GB'), of: w.name.toLowerCase() }] : []; });
+  const own = plain(v).counts ?? campOf(v)?.have.filter((h, i, all) => h.low || i < 2 || i === all.length - 1).slice(0, 4), list = own ?? Object.entries(STOCK).flatMap(([s, w]) => { const c = v.stocks[s as keyof typeof STOCK]; return c ? [{ n: c.value.toLocaleString('en-GB'), of: w.name.toLowerCase() }] : []; });
   if (list.length === 0) return null;
   return <><h2>{HOME.counts}</h2><dl className="have">{list.map((c) => <div key={c.of} className={'low' in c && c.low ? 'low' : undefined}><dt>{c.n}</dt><dd>{c.of}</dd></div>)}</dl></>;
 }

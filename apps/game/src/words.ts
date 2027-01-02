@@ -272,7 +272,9 @@ export const RULER: Record<string, { big: string; small?: string; /** Nearer by:
   ongut: { big: 'Ongut', small: 'they guard the wall', name: 'The Ongut' }, xixia: { big: 'Tangut kingdom', name: 'The Tangut kingdom' }, uyghur: { big: 'Uyghurs', name: 'The Uyghurs' },
 };
 export const CAMP = {
-  settle: (n: number) => (n === 1 ? 'One thing only you can settle' : `${cap(count(n))} things only you can settle`), have: 'What you have', map: 'Back to the map', quiet: 'Nobody here needs you now.',
+  settle: (n: number) => (n === 1 ? 'One thing only you can settle' : `${cap(count(n))} things only you can settle`), have: 'What you have', map: 'Back to the map', quiet: 'Nobody here needs you now.', others: 'Who else works here',
+  title: (place: string) => `Your camp at ${place}`, sub: (tents: number) => `${tents.toLocaleString('en-GB')} tents. The people here work without orders from you. Press a place to go there.`, days: (n: number) => some(n, 'day'), each: (what: string) => `${what} for each rider`,
+  more: (n: number) => `${Math.abs(n).toLocaleString('en-GB')} ${n > 0 ? 'more' : 'fewer'} than last time`, by: (who: string | null, day: string) => (who ? `${cap(who)} counted this on ${day}.` : `This was counted on ${day}.`),
   /** Who lives and works where, before anybody has told you more. */
   places: { khan: 'Your tent', felt: 'The widows\' tents', families: 'The old families', smiths: 'The smiths\' row', bows: 'The bow makers', stores: 'Your stores', newcomers: 'The newcomers', horses: 'The horse herders' },
 } as const;
@@ -446,6 +448,8 @@ export const BOOK = {
   },
   from: (a: Minute, b: Minute) => `From ${monthName(a)} ${yearOn(a)} to ${monthName(b)} ${yearOn(b)}`,
 };
+/** What is counted in the camp. Arrows and food are counted for each rider and in days. */
+export const COUNTED: Record<string, string> = { tents: 'tents in your camp', people: 'people', riders: 'riders, if everybody comes', food: 'of food', sheep: 'sheep of your own', cattle: 'cattle of your own', horses: 'horses of your own', felt: 'pieces of felt', bows: 'good bows', arrows: 'arrows', lances: 'lances', armour: 'coats of armour', carts: 'carts', iron: 'loads of iron', charcoal: 'loads of charcoal', wool: 'loads of wool', hides: 'hides' };
 export const JOBS = { pro: 'For', con: 'Against', old: (n: number) => `${n} years old`, else: 'Somebody else', map: 'Back to the map', open: (n: number) => (n === 1 ? 'One job is still to give' : `${cap(count(n))} jobs are still to give`), now: 'Whoever gets a job decides things there without asking you.' };
 export const FIGHT = { field: 'The field', band: (name: string, men: number) => `${name}, ${men.toLocaleString('en-GB')}`, else: 'Something else', men: 'Your men' };
 export const MUSTER = { heading: 'Your men before the battle', came: 'Who came', missing: 'Who did not come', nobodyMissing: 'Everybody you called is here.', men: (n: number) => `${n} men`, gap: (who: string) => `The men of ${who} have not come.`, noMen: 'Nobody has counted them.' };
