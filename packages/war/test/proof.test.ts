@@ -6,7 +6,8 @@ import { breath, standing } from '../src/field/breath.ts';
 import { leader, order } from '../src/field/leader.ts';
 import { hasGone, SIDES } from '../src/field/shape.ts';
 import { dealt } from '../lab/captains.ts';
-import { comesOn, dugIn, flat, matters, rank, riding, shares } from '../lab/proof.ts';
+import type { Plan } from '../lab/model.ts';
+import { against, comesOn, dugIn, equal, flat, matters, random, rank, riding, shares } from '../lab/proof.ts';
 import { meet } from '../lab/setup.ts';
 
 /** 140 men and a reserve of 60 against 130 and 70, who come on. */
@@ -53,6 +54,13 @@ describe('over many days', () => {
     near(matters(400), 60, 100);
     const { untold, told } = riding(1500);
     expect(untold - told).toBeGreaterThanOrEqual(5);
+  });
+  it('a handful behind the line is no reserve, whatever the plan', () => {
+    // Robots found it: one man of a hundred stayed behind, counted as a part, and held the field 80 to 7.
+    const thin = (front: 'hold' | 'take', middle: 'hold' | 'take', reserve: number): Plan => ({ shape: { left: 34, middle: 32, right: 34 - reserve, reserve }, aims: { left: front, middle, right: front }, noChase: true, at: 'middle', loose: null, to: 'middle' });
+    for (const plan of [thin('take', 'hold', 1), thin('take', 'hold', 5), thin('take', 'take', 1)]) expect(against(plan, random(false), 600, equal, 8).won).toBeLessThanOrEqual(65);
+    const alone = (middle: number, reserve: number): Plan => ({ shape: { middle, reserve }, aims: { middle: 'hold' }, noChase: true, at: 'middle', loose: 'wait', to: 'left' });
+    for (const plan of [alone(99, 1), alone(90, 10)]) expect(against(plan, comesOn, 600, flat, 8).won).toBeLessThanOrEqual(35);
   });
   it.each([['on flat ground', flat, 45], ['behind a bank', dugIn, 65]] as const)('no way of fighting settled on beforehand wins too often against more men, %s', (_, deal, most) => {
     expect(Math.max(...rank(comesOn, deal, 60, 500).map((x) => x.score.won))).toBeLessThanOrEqual(most);
