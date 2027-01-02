@@ -26,7 +26,6 @@
     "packages/mind/src/usages/**": "mind-2",
     "packages/mind/test/usages/**": "mind-2",
     "packages/land/**": "land",
-    "packages/city/**": "land",
     "packages/affairs/**": "tempo",
     "packages/court/**": "court",
     "packages/rivals/**": "rivals",
@@ -83,8 +82,7 @@
     "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "affairs", "court", "rivals", "war", "chronicle", "voice"],
 
     "packages/mind": ["contracts"],
-    "packages/land": ["contracts", "city"],
-    "packages/city": ["contracts"],
+    "packages/land": ["contracts"],
     "packages/affairs": ["contracts"],
     "packages/court": ["contracts"],
     "packages/rivals": ["contracts"],
