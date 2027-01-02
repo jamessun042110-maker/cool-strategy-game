@@ -20,6 +20,14 @@ const KINDS = {
   'content/world/stones': 'stones',
   'content/world/omens': 'omens',
   'content/world/nuisances': 'nuisances',
+  // The real country, one file for each map.
+  'content/world/sheets': 'sheets',
+  'content/world/lands': 'lands',
+  'content/world/edges': 'edges',
+  'content/world/marks': 'marks',
+  'content/world/ways': 'ways',
+  'content/world/realms': 'realms',
+  'content/world/figures': 'figures',
   tuning: 'knobs',
   // Not part of the rules. Cloth and Faces import these.
   'content/motifs': 'motifs',

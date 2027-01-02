@@ -34,6 +34,11 @@ export type RoadId = `r:${string}`;
 /** A place that answers to nobody is a door of its own: "w:own:<place>". */
 export type PowerId = `w:${string}`;
 export type PeopleId = `n:${string}`;
+/** A stretch of border between two lands, for example "e:tuul-ford". It is drawn once, and both lands share it. */
+export type EdgeId = `e:${string}`;
+/** A rank that can be offered, given and refused, and so has to be named in a goal: `{ that: 'gets', who: 'p:you', what: 'h:great-khan' }`. */
+export type Title = 'chief' | 'khan' | 'king' | 'great-khan' | 'emperor';
+export type TitleId = `h:${Title}`;
 export type BandId = `b:${string}`;
 export type FactId = `f:${string}`;
 export type VowId = `v:${string}`;
@@ -46,7 +51,7 @@ export type PartId = `x:${Part}`;
 export type SelfId = 't:rest' | 't:freedom' | 't:health' | 't:seat';
 export type Stock = 'grain' | 'silver' | 'hands';
 export type Ref =
-  | PersonId | PlaceId | RoadId | PowerId | PeopleId | BandId
+  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId
   | FactId | VowId | AffairId | PostId | PartId | SelfId | `s:${Stock}`;
 
 /** Key of a line, or of a family of lines, in content/. Rules never contain a sentence. */
@@ -146,7 +151,11 @@ export interface Card {
 export interface Goal {
   that:
     | 'holds' | 'gets' | 'loses' | 'dies' | 'returns' | 'learns' | 'marries' | 'stays' | 'pays'
-    | 'is-shamed' | 'is-asked' | 'is-away' | 'comes' | 'moves' | 'breaks';
+    | 'is-shamed' | 'is-asked' | 'is-away' | 'comes' | 'moves' | 'breaks'
+    /** In the field: they ride after somebody who rides off. They are shaken, and still there. */
+    | 'follows' | 'wavers'
+    /** `who` goes over a border under arms: a power, a band or a person. `what` is the stretch of border, or the land they come into. */
+    | 'crosses';
   who: Ref;
   what: Ref | null;
   not?: true;
@@ -240,6 +249,10 @@ export type Verb =
 
 export type Aim =
   | 'hold' | 'take' | 'open' | 'bring' | 'find-out' | 'win-over' | 'guard' | 'feed' | 'build' | 'count'
+  /** What a part of the line can be told besides `hold` and `take`, which is the charge: ride up, shoot and ride off; ride off as if beaten; stay out of sight. */
+  | 'shoot' | 'draw' | 'wait'
+  /** What a leader says about the spoils before the fight, as an `order` to the captains. */
+  | 'each-keeps' | 'one-heap'
   | 'chase' | 'escort' | 'collect' | 'settle' | 'govern' | 'marry' | 'raid' | 'burn' | 'cross' | 'leave' | 'spend' | 'promise'
   | 'come-back' | 'send-word' | 'decide-yourself'
   | 'wake-me' | 'keep-from-me';                                           // the standing words given to a doorkeeper
@@ -323,6 +336,8 @@ export interface Form {
   arrives?: Partial<Record<PersonId, Claim<Minute>>>;
   /** What else is certain, for example what you promised about this before. */
   also?: Line[];
+  /** What happens if somebody goes there under arms, for each place where that would be an act of war. The kernel writes it, and only the places stand here that lie behind a border at peace. */
+  warns?: { at: PlaceId; line: Line }[];
   /** Why it cannot be done now, and who says so. */
   blocked?: Line;
   /** This would be the week's evening, and it belongs to the first in `to`. The kernel writes it. */
@@ -352,19 +367,21 @@ export interface Emits {
     | 'said' | 'asked' | 'answered' | 'shown' | 'judged' | 'named' | 'omen' | 'sign'
     | 'order.given' | 'order.done' | 'order.bent' | 'stock.drawn'
     | 'post.given' | 'post.taken' | 'post.empty' | 'seat.moved' | 'hired' | 'left-service'
+    | 'title.offered' | 'title.refused' | 'place.claimed'
     | 'vow.made' | 'vow.kept' | 'vow.broken' | 'vow.released'
     | 'person.born' | 'person.died' | 'person.married' | 'person.fostered' | `body.${string}`;
   /** `person.changed`: once a year, what the years did to somebody's letters. Nobody sees it, and Court stores the new code. */
   mind: 'quarrel' | 'broke-down' | 'sign' | 'person.changed';
   land:
-    | 'place.left' | 'place.joined' | 'place.split' | 'tie.ending' | 'moved-house' | 'starved' | 'fire' | 'office' | 'sign'
+    | 'place.left' | 'place.joined' | 'place.held' | 'place.split' | 'border.sworn' | 'border.ended' | 'tie.ending' | 'moved-house' | 'starved' | 'fire' | 'office' | 'sign'
     | 'shared' | 'tenth.paid' | 'store.short' | 'stock.drawn' | 'work.done' | 'work.stopped'
     | 'order.done' | 'order.bent' | `sky.${string}`;
-  rivals: 'ruler.named' | 'claim.made' | 'league.made' | 'league.ended' | 'office' | 'sign';
+  rivals: 'ruler.named' | 'ruler.under' | 'claim.made' | 'place.claimed' | 'people.accepted' | 'title.raised' | 'league.made' | 'league.ended' | 'office' | 'sign';
   war:
-    | 'war.called' | 'war.over' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
+    | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
     | 'raid.done' | 'siege.set' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
+    | 'spoils.rule' | 'spoils.shared' | 'men.divided'
     | 'order.done' | 'order.bent' | `after.${string}`;
   affairs:
     /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
@@ -380,7 +397,9 @@ export type FactKind = Emits[SliceName];
 /** Why a part of a battle line lost nerve. */
 export type NerveWhy =
   | 'standard-went' | 'even-fight' | 'outweighed' | 'charged' | 'struck-from-the-side'
-  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone';
+  | 'neighbour-went' | 'nobody-came' | 'charge-failed' | 'captain-gone'
+  /** In a battle of riders. */
+  | 'outshot' | 'even-arrows' | 'rode-through-arrows' | 'caught-strung-out' | 'caught-on-tired-horses' | 'caught-changing-horses' | 'ridden-down-while-shaken' | 'thought-they-ran';
 
 /**
  * What somebody says a person can do, themselves or another, and how they knew them. `n` is what is said, 0 to 5, not what is so. `as` is what they saw of
@@ -427,6 +446,25 @@ export interface FactData {
   'told-late': { news: FactId; heldFor: Minute };
   'place.left': { from: PowerId | null; to: PowerId | null };
   'place.joined': { from: PowerId | null; to: PowerId | null };
+  /**
+   * A land is held otherwise than before, and the seam is sewn again. Somebody has accepted (`force` becomes `sworn`), or the ruler has named who runs it
+   * (`sworn` becomes `own`). `by` is whoever did it. A land that changes its ruler makes `place.joined` first, and this fact names how it came.
+   */
+  'place.held': { to: PowerId; how: Holding; was: Holding | null };
+  /** `on` false: the claim has been given up, by word or by treaty. `where` is the land. */
+  'place.claimed': { by: PowerId; on: boolean };
+  /** Two rulers have agreed on a border before witnesses. `vow` is the treaty. */
+  'border.sworn': { between: [PowerId, PowerId]; along: EdgeId[]; vow: VowId; until: Minute | null };
+  'border.ended': { between: [PowerId, PowerId]; sworn: FactId; how: 'date' | 'crossed' | 'war' | 'given-up' };
+  /** Riders under arms have gone over a border that was at peace. `of` is whose border it is, and `where` the land they came into. */
+  'border.crossed': { of: PowerId; by: PowerId; over: EdgeId | null; men: Int };
+  /** A whole people has accepted the head of a power. `from` is whom it followed until then. */
+  'people.accepted': { people: PeopleId; to: PowerId; from: PowerId | null };
+  /** `of` bears the title from now on. `who` are those who raised them. The assembly makes this fact, a ruler who names another does, and whoever takes it for themselves. */
+  'title.raised': { title: Title; of: PowerId; was: Title | null };
+  /** `of` is whom it is offered to, `by` the power that offers it, or null for an assembly. */
+  'title.offered': { title: Title; of: PowerId; by: PowerId | null };
+  'title.refused': { title: Title; of: PowerId; offer: FactId | null };
   /** Nothing is gained by it. `households` is how many lived there. */
   'place.burned': { households: Int };
   /** `who` names two adults who died. Court makes `person.died` for them. */
@@ -453,6 +491,8 @@ export interface FactData {
   'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
   /** `who` names whoever carried the dead one, where a custom asks for it. */
   'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
+  /** The ruler of `of` has come under somebody, or is free again. Null: nobody stands above them. */
+  'ruler.under': { of: PowerId; from: PowerId | null; to: PowerId | null };
   /** `places`: where custom divides a realm, the places nearest to this child. */
   'claim.made': { of: PowerId; as: PowerId; places?: PlaceId[] };
   'war.over': { how: 'aim-met' | 'treaty' | 'gone-home' | 'head-gone' | 'nobody-marched' };
@@ -461,6 +501,12 @@ export interface FactData {
   'field.won': { of: PowerId; over: PowerId | null; men: [Int, Int]; lost: Int };
   'field.lost': { of: PowerId; to: PowerId | null; men: [Int, Int]; lost: Int };
   'nerve.lost': { side: 0 | 1; part: Part; by: Int; why: NerveWhy };
+  /** What holds for the spoils, said before the fight. `by` is whoever said it, `where` the muster or the field. It stands until the host goes home or somebody says otherwise. */
+  'spoils.rule': { of: PowerId; rule: SpoilsRule };
+  /** What was taken, and who got how many tenths of it. `broken`: it was done otherwise than it had been said before. Herds are counted in sheep. */
+  'spoils.shared': { of: PowerId; from: PowerId | null; rule: SpoilsRule; horses: Int; herds: Int; bows: Int; lances: Int; armour: Int; to: { who: PersonId; tenths: Int }[]; broken: boolean };
+  /** The riders of a beaten people ride in the bands of others from now on. `who` are the captains who took them in. */
+  'men.divided': { people: PeopleId; of: PowerId; men: Int; into: BandId[] };
 }
 
 export interface FactBase {
@@ -536,7 +582,15 @@ export interface Hold {
   because: Because;
 }
 
-export type Gift = 'horses' | 'iron' | 'timber' | 'salt' | 'crossing' | 'shrine';
+/** What a land is good for. */
+export type Gift =
+  | 'horses' | 'iron' | 'timber' | 'salt' | 'crossing' | 'shrine'
+  | 'summer-grass' | 'winter-grass' | 'furs' | 'fish' | 'silver' | 'fields' | 'market' | 'pass';
+/**
+ * How the ruler to whom a land answers holds it. `own`: the ruler runs it, or has named who does. `sworn`: it has its own chief, who has accepted the ruler.
+ * `force`: it was taken, and nobody there has accepted yet. It is theirs only while their people stand there.
+ */
+export type Holding = 'own' | 'sworn' | 'force';
 export interface Work {
   what: 'granary' | 'bank' | 'bridge' | 'stone-wall' | 'canal' | 'road';
   since: Minute;
@@ -550,7 +604,11 @@ export interface Place {
   people: PeopleId;
   x: Int;
   y: Int;
-  kind: 'town' | 'fort' | 'shrine' | 'harbour' | 'camp';
+  /** `shrine` and `harbour` belong to the dealt country and go with it. A `holy` place may be a mountain or a spring where nobody lives all year. */
+  kind:
+    | 'town' | 'fort' | 'shrine' | 'harbour' | 'camp'
+    | 'pasture' | 'ford' | 'market' | 'holy' | 'mine' | 'lake' | 'ruin' | 'forest';
+  /** Called tents wherever people live in tents. */
   households: Int;
   larder: Int;
   stock: Record<Stock, Int>;
@@ -560,7 +618,22 @@ export interface Place {
   holder: PersonId | null;
   voice: PersonId | null;
   answersTo: PowerId | null;
+  /** How `answersTo` holds it. Missing: the country was dealt without borders. Null: it answers to nobody. */
+  held?: Holding | null;
+  /** Everybody else who says that this land is theirs, and what the claim rests on. */
+  claimed?: { by: PowerId; rests: FactId | null }[];
   works: Work[];
+}
+/** A border that two rulers have agreed on. Where there is none, custom holds: riders under arms on the other side are an attack all the same. */
+export interface Border {
+  between: [PowerId, PowerId];
+  along: EdgeId[];
+  /** The `border.sworn`, and the treaty that carries the words. */
+  sworn: FactId;
+  vow: VowId;
+  until: Minute | null;
+  /** What was left out. Each of the two remembers it in their own favour. */
+  open: { of: PowerId; line: LineKey }[];
 }
 export interface Road {
   id: RoadId;
@@ -569,6 +642,8 @@ export interface Road {
   kind: 'road' | 'track' | 'river' | 'coast' | 'pass';
   /** Days on foot. Null: shut. */
   days: { summer: Int; winter: Int | null };
+  /** The stretch of border it goes over. Missing: the country was dealt without borders. */
+  over?: EdgeId;
 }
 /** One link at a time, so somebody on a journey is seen at every place they pass. */
 export type Whereabouts = PlaceId | { road: [PlaceId, PlaceId]; left: Minute; due: Minute };
@@ -602,6 +677,10 @@ export interface Power {
   claims?: PowerId;
   /** Dealt once: which ruler's thread (0 is the player's) and which house mark. `see` hands it to `KnownPower`. */
   sewn?: { thread: Int; mark: Int };
+  /** The peoples who have accepted its head, the first one first. Rivals adds to it with each `people.accepted`. */
+  peoples?: PeopleId[];
+  /** What its head is called, and the fact it rests on. Null: from before the game. */
+  title?: { is: Title; rests: FactId | null };
 }
 /** What a ruler believes about a place. Never the truth, and always with a source. */
 export interface Belief {
@@ -626,6 +705,32 @@ export interface Mood {
   begun: { kind: string; carrier: PersonId; agreed: Minute; on: Minute | null; rests: FactId[] } | null;
 }
 
+/** Each keeps what he grabs, or nobody takes until all is won and then it is shared. */
+export type SpoilsRule = 'each-keeps' | 'one-heap';
+/** Riders of one people in a band. `proven`: they have won a field or made a hard march together with the others, and the old name no longer calls them. */
+export interface Lot { people: PeopleId; men: Int; since: Minute; proven: boolean }
+/**
+ * What a band of riders is made of. Everything is counted and nothing is a level, so that anybody can say it aloud: 400 riders, 320 of them with a good bow.
+ * War fills it at the call from what their tents have (`LandApi.brings`) and from the stock of the camp (`stock.drawn`).
+ */
+export interface Outfit {
+  /** Their `men` together are the `men` of the band. */
+  lots: Lot[];
+  /** Men with a good bow. Single arrows, all of the band together. Pieces. All horses, ridden and spare. */
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  horses: Int;
+  /** How the horses are fed: failing, thin, fit, fat. It changes in weeks. */
+  flesh: 0 | 1 | 2 | 3;
+  /** Days of rest the horses need. */
+  worn: Int;
+  /** Months they have trained together, a mean over the men. */
+  drilled: Int;
+  /** Since when this captain leads them. */
+  under: Minute;
+}
 export interface Band {
   id: BandId;
   of: PowerId;
@@ -633,7 +738,10 @@ export interface Band {
   /** Null for the paid guard and for hired men. */
   from: PlaceId | null;
   men: Int;
-  mounted: boolean;
+  /** Only where some fight on foot. Where there is a `kit`, everybody rides. */
+  mounted?: boolean;
+  /** Missing: a band of the dealt country, where nobody counts bows. */
+  kit?: Outfit;
   at: Whereabouts;
   homeBy: Minute | null;
   /** In man-days, thirty to a sack. */
@@ -641,8 +749,32 @@ export interface Band {
   /** Months in which more than a tenth of the pay was missing. */
   unpaid: Int;
 }
-/** What a part of the line does in one breath. */
-export type Move = 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run';
+/** What a part of the line does in one breath, which every text calls an hour. The second row belongs to a battle of riders. */
+export type Move =
+  | 'hold' | 'press' | 'charge' | 'turn' | 'give' | 'chase' | 'run'
+  | 'shoot' | 'draw' | 'wait' | 'strike' | 'round' | 'follow' | 'change' | 'plunder';
+/** What a part of the line has left in a battle of riders. */
+export interface Riding {
+  bows: Int;
+  arrows: Int;
+  lances: Int;
+  armour: Int;
+  drilled: Int;
+  /** Hard rides left in the horses they sit on, how many a fresh one of theirs has, and how often they can change to fresh ones. */
+  wind: Int;
+  best: Int;
+  fresh: Int;
+  /** For how many more hours they are strung out because they rode after somebody. */
+  strung: Int;
+  /** Hours in which they rode off as if beaten. */
+  drew: Int;
+  /** Hours in which they met somebody. */
+  met: Int;
+  /** Their nerve in the morning. */
+  from: Int;
+  /** They were broken once today and have come together again. */
+  rallied: boolean;
+}
 export interface FieldPart {
   bands: BandId[];
   captain: PersonId | null;
@@ -652,6 +784,8 @@ export interface FieldPart {
   ground: Int;
   men: Int;
   state: 'line' | 'broken' | 'off' | 'away' | 'spent';
+  /** Missing: a battle in which some fight on foot. */
+  riding?: Riding;
   /** What only the battle needs to remember. */
   memo: {
     /** What it did in each breath, the first breath first. */
@@ -670,6 +804,7 @@ export interface FieldPart {
     backBy: Int | null;
   };
 }
+export type Weather = 'dry' | 'rain' | 'storm';
 /** Three places and a reserve, or one front and a reserve. Breath 0 is the eve, 1 to 10 the day, 11 to 13 the hour after. */
 export interface Field {
   at: PlaceId;
@@ -682,6 +817,10 @@ export interface Field {
   fronts: { wet: boolean; width: Int | null; met: Int }[];
   riders: [Int, Int];
   standards: { who: PersonId; part: Part | null }[];
+  /** Known on the evening before. Rain halves every bow, and in a storm nobody shoots. */
+  weather?: Weather;
+  /** What each side has said about the spoils. Null: nothing, and then each keeps what he grabs. */
+  spoils?: [SpoilsRule | null, SpoilsRule | null];
 }
 /** `offer` is tried every five days on the holder, the voice and whoever keeps the gate. */
 export interface Siege { at: PlaceId; by: PowerId; since: Minute; halfRations: boolean; offer: Act | null }
@@ -779,6 +918,36 @@ export interface Queued {
 }
 /** A line somebody has said. Chosen once by Voice and recorded, so nothing is said twice in a reign. */
 export interface Said { at: Minute; who: PersonId | null; key: LineKey; slots: Record<string, string>; fact: FactId | null; because: Reason | null }
+/** A line of the book: who said it or did it, and when. A key and its slots, never a finished sentence. People, places and things stand in the slots as ids. */
+export interface Note { at: Minute; who: PersonId | null; key: LineKey; slots: Record<string, string> }
+/** What came of a decision. */
+export interface Came extends Note {
+  /** When the leader learned of it. Null: never, and then it is shown only after the reign. */
+  heard: Minute | null;
+  /** The same person did the same again for the same reason: how often, and when last. */
+  times?: Int;
+  last?: Minute;
+}
+/** One decision of the leader, as the book of the reign keeps it. Chronicle writes it in the minute of the decision, and it goes on growing. */
+export interface Entry {
+  /** The number of the entry. A picture, a promise and a line of talk can carry the same number. */
+  n: Int;
+  at: Minute;
+  where: PlaceId | null;
+  /** `left`: somebody wanted an answer and got none. */
+  how: 'did' | 'left';
+  /** What was said, without the parts that are empty. The gaps stand in `say.left`. */
+  act: Partial<Act>;
+  /** What was asked of the leader, and by whom. */
+  asked: Note | null;
+  /** What the leader had been told about it. Three at most. */
+  knew: Note[];
+  /** Who carried it out, and how they filled what was left open, as far as the leader was told. */
+  by: Note | null;
+  came: Came[];
+}
+/** Thirty entries at most, the newest first. `more`: there are older ones. */
+export interface BookPage { entries: Entry[]; more: boolean }
 export type EndStage = 'last-words' | 'they-come' | 'years-after' | 'the-back';
 
 /**
@@ -794,6 +963,8 @@ export interface Slices {
   time: {
     now: Minute;
     seq: Int;
+    /** The minute in which the reign opened. */
+    opened?: Minute;
     gear: 'breath' | 'watch' | 'run';
     nightsAwake: Int;
     /** Until then the one evening in seven days is spent, in every gear and in every place. */
@@ -839,6 +1010,8 @@ export interface Slices {
   land: {
     places: Record<PlaceId, Place>;
     roads: Road[];
+    /** The borders that have been agreed and still hold. */
+    borders?: Border[];
     usages: { people: PeopleId | null; id: string }[];
     /** Where each people that moves stands in spring, summer, harvest and winter. */
     rounds: Partial<Record<PeopleId, [PlaceId, PlaceId, PlaceId, PlaceId]>>;
@@ -887,6 +1060,8 @@ export interface Slices {
     /** `told`: how many had heard the deed when the name was given. It gives way only to one told half as much again. */
     byNames: { who: PersonId; people: PeopleId; line: LineKey; from: FactId; slots?: Record<string, string>; told?: Int }[];
     talk?: Talk[];
+    /** Every decision of the reign, the oldest first. */
+    book?: Entry[];
     /** What the child sews in the margin for somebody of the house: a spoon, a boot. Dealt once by dice, and kept, or nobody could ever learn whose spoon it is. */
     objects?: Record<PersonId, string>;
     /** The old woman, and the child who later takes over. */
@@ -926,6 +1101,8 @@ export interface Setup {
   lastNight: string[];
   /** 0 is the first reign's. Higher means better councils and faster news for rivals, and nothing else. */
   rivals: 0 | 1 | 2;
+  /** The name the player chose, and whether people say he or she. Missing: dealt. */
+  you?: { name: string; they: 'he' | 'she' };
 }
 
 // ------------------------------------------------------------------ 8. The questions teams answer for each other
@@ -997,12 +1174,20 @@ export interface LandApi {
   burdens(who: PersonId, to: PowerId, s: Readonly<State>): FactId[];
   doors(who: PersonId, s: Readonly<State>): PowerId[];
   margins(at: PlaceId, s: Readonly<State>): { holder: Int; voice: Int };
+  /** The lands that touch this one, each with the stretches of border between the two. Empty if the country was dealt without borders. */
+  beside?(at: PlaceId, s: Readonly<State>): { at: PlaceId; over: EdgeId[] }[];
+  /** What a hundred riders of this land bring from their own tents: good bows, single arrows, lances, armour and horses, all hundred together. */
+  brings?(at: PlaceId, s: Readonly<State>): Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses', Int>;
+  /** For how many days that many horses of strangers can stand there in that month (1 is March) before they get thin. */
+  grazes?(at: PlaceId, horses: Int, month: Int, s: Readonly<State>): Int;
 }
 export interface WarApi {
   wouldCome(power: PowerId, say: Sentence, s: Readonly<State>): { who: PersonId; men: Int }[];
   strength(at: PlaceId, s: Readonly<State>): Int;
   /** Whether somebody cannot leave the place where they are, because others lie round it. The kernel asks before anybody sets out. */
   shut?(who: PersonId, s: Readonly<State>): boolean;
+  /** The fact with which the war between two powers began, either way round. Null: they are at peace. Riders who cross a border in a war break nothing. */
+  atWar?(a: PowerId, b: PowerId, s: Readonly<State>): FactId | null;
 }
 export interface CourtApi {
   knows(who: PersonId, fact: FactId, s: Readonly<State>): Heard | null;
@@ -1062,7 +1247,7 @@ export interface AnswersAim {
   mind: never;
   land: 'feed' | 'spend' | 'collect' | 'build';
   rivals: never;
-  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn';
+  war: 'take' | 'raid' | 'chase' | 'escort' | 'cross' | 'burn' | 'shoot' | 'draw' | 'wait' | 'each-keeps' | 'one-heap';
   affairs: 'open' | 'hold' | 'guard' | 'wake-me' | 'keep-from-me';
   chronicle: never;
   voice: never;
@@ -1072,11 +1257,11 @@ export interface Shows {
   time: 'now' | 'at' | 'date' | 'gear' | 'evening' | 'look' | 'pause';
   court: 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders' | 'asked';
   mind: never;
-  land: 'places' | 'roads' | 'stocks';
+  land: 'places' | 'roads' | 'stocks' | 'borders';
   rivals: 'powers';
   war: 'scene' | 'bands' | 'captive';
-  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken';
-  chronicle: 'scene' | 'hem' | 'myByNames';
+  affairs: 'scene' | 'door' | 'strip' | 'matters' | 'begun' | 'standing' | 'woken' | 'plainly' | 'answers';
+  chronicle: 'scene' | 'hem' | 'myByNames' | 'book';
   voice: 'meanwhile';
 }
 /** An error on one of these lines names a verb, an aim or a field that no system answers for. */
@@ -1126,6 +1311,8 @@ export interface Casting {
   under?: PowerId;
   /** For a council: the `id` of the PostKind they hold there. Court makes the post. */
   job?: string;
+  /** Somebody who lived. `id` is the id of a `Figure` in content: Court takes name, age and kin from there, Mind the wishes. Only the code is dealt. */
+  figure?: true;
 }
 
 export interface Ctx<K extends SliceName> {
@@ -1160,6 +1347,8 @@ export interface System<K extends SliceName> {
    * Mind reads it, Land reckons, Tempo opens the demand, Rivals wake.
    */
   news?(who: PersonId, h: Heard, c: Ctx<K>): Outcome<K>;
+  /** Chronicle alone: a page of the book, with nothing in it that the leader has not learned, unless the reign is over. */
+  book?(before: Int | null, c: Ctx<K>): BookPage;
   /** The fields of the View this system answers for, as that person knows them. The kernel lays the pieces together. */
   see?(who: PersonId, c: Ctx<K>): Partial<Pick<View, Shows[K]>>;
   /**
@@ -1202,6 +1391,8 @@ export interface Kernel {
   view(s: State, who: PersonId): View;
   /** What was said and promised, as far as this person knows. */
   ledger(s: State, who: PersonId): Line[];
+  /** The page of the leader's book that comes before the entry with this number. Left out: the newest. */
+  book(s: State, before?: Int): BookPage;
   hash(s: State): string;
 }
 export interface Save {
@@ -1232,7 +1423,7 @@ export interface Line {
   because?: Line;
   /** Who might know, if the speaker does not. */
   couldSay?: PersonId[];
-  /** Which of your acts it answers, counted from the first. */
+  /** Which of your acts it answers. The first of the reign is 1. */
   act?: Int;
   /**
    * On a line in which somebody reports on an order: when and what was said to them, and what they say they did (null: nothing). `silent`: the parts they have
@@ -1266,6 +1457,8 @@ export interface Picture {
   margin: string | null;
   /** What the child says if somebody touches that object: whose it is. */
   whose?: Line;
+  /** The number of its entry in the book. */
+  entry?: Int;
   behind: FactId[];
   finished: boolean;
   caption: Line;
@@ -1276,7 +1469,8 @@ export type Scene =
   | { kind: 'map' }
   | MeetingScene
   | FieldScene
-  | { kind: 'muster'; came: { standard: PersonId; men: Claim<Int> }[]; missing: PersonId[] }
+  /** `for`: what they were called for. An assembly comes without weapons, and who is missing is the true count of a realm. Missing: war. */
+  | { kind: 'muster'; came: { standard: PersonId; men: Claim<Int> }[]; missing: PersonId[]; for?: 'war' | 'assembly' }
   | EndScene;
 export interface MeetingScene {
   kind: 'meeting';
@@ -1298,12 +1492,16 @@ export interface FieldScene {
     part: Part;
     side: 'ours' | 'theirs';
     stance: 'straight' | 'leaning' | 'bunching' | 'leaking' | 'running' | 'gone';
+    /** What they did in the last hour, and whether they are strung out over the grass. */
+    does?: Move;
+    strung?: true;
     how: 'saw' | 'told';
     asOf: Minute;
   }[];
   told: { part: Part; captain: PersonId | null; say: Sentence | null }[];
   heard: Line | null;
   ridersLeft: Int;
+  weather?: Weather;
 }
 export interface EndScene {
   kind: 'end';
@@ -1336,10 +1534,55 @@ export interface KnownPlace {
   voice: Claim<PersonId> | null;
   /** Why it answers to whom it does, as far as you know: the firmest tie you have heard of, and the fact it rests on. Null where you know of none. */
   stays?: Line | null;
+  /** How `whose` holds it, as far as you know. Null: nobody has told you. The edge, the features and what the land is good for stand in `Content.lands` under the same id. */
+  held?: Claim<Holding> | null;
+  /** How many could ride for it, as somebody has told you. */
+  riders?: Claim<Int> | null;
+  /** Who else calls it theirs. */
+  claimed?: PowerId[];
+}
+/**
+ * The border between your lands and those of another power, as you know it. There is one of these for every power whose lands touch yours, agreed or not.
+ * Borders between two others are seen on the map from `KnownPlace.whose`: two lands that touch and belong to different powers.
+ */
+export interface KnownBorder {
+  with: PowerId;
+  along: EdgeId[];
+  is: 'custom' | 'sworn' | 'war';
+  /** What happens to whoever crosses it under arms, in one sentence. */
+  line: Line;
+  /** For a sworn one: until when, and what was left out as you remember it. */
+  until: Minute | null;
+  open: Line | null;
+  /** Whom you have put in charge of it, and what they may decide without asking. */
+  keeper: PersonId | null;
 }
 export interface KnownPerson { who: Face; at: Claim<PlaceId> | null; post: string | null; heard: Line[] }
-export interface KnownPower { id: PowerId; name: string; head: PersonId | null; thread: Int; mark: string }
-export interface KnownBand { id: BandId; whose: PowerId; men: Claim<Int>; at: Claim<PlaceId> }
+export interface KnownPower {
+  id: PowerId;
+  name: string;
+  head: PersonId | null;
+  thread: Int;
+  mark: string;
+  /** What its head is called, and the peoples who have accepted that head, as far as you know. */
+  title?: Title;
+  peoples?: PeopleId[];
+  /** The power it answers to. */
+  under?: Claim<PowerId> | null;
+  /** You are at war with it. */
+  war?: boolean;
+}
+export interface KnownBand {
+  id: BandId;
+  whose: PowerId;
+  men: Claim<Int>;
+  at: Claim<PlaceId>;
+  captain?: PersonId;
+  /** What they have with them. Of your own bands everything is counted. Of others only what somebody has seen stands here. */
+  has?: Partial<Record<'bows' | 'arrows' | 'lances' | 'armour' | 'horses' | 'flesh' | 'worn' | 'drilled', Claim<Int>>>;
+  /** Of which peoples they are. Only for your own bands. */
+  lots?: Lot[];
+}
 /** A demand you know of. `about` is its `Demand.id`. */
 export interface Matter { about: FactId; at: PlaceId | null; line: Line; due: Claim<Minute> | null; nearest: PersonId | null }
 
@@ -1356,8 +1599,11 @@ export interface Begun { about: AffairId; wish: Goal; said: Line; before: Person
 export interface View {
   now: Minute;
   at: Whereabouts;
-  /** Month 1 to 12, day 1 to 30. The lines `month.1` to `month.12` name the months of this world. */
-  date: { year: Int; season: Season; month: Int; day: Int };
+  /**
+   * Month 1 to 12, day 1 to 30, counted from the first day of spring. The lines `month.1` to `month.12` name the months of this world.
+   * `real`: the same day as it is written on the page, where January is month 1 and the year changes with it: 12 April 1190. Only in a country that exists.
+   */
+  date: { year: Int; season: Season; month: Int; day: Int; real?: { year: Int; month: Int; day: Int } };
   gear: 'breath' | 'watch' | 'run';
   /** When the next evening of your own begins. At or before `now` one is free. */
   evening?: Minute;
@@ -1373,16 +1619,26 @@ export interface View {
   matters: Matter[];
   /** What somebody wants to hear yes or no to, the oldest first. */
   asked?: Question[];
+  /**
+   * In the page's own plain words, so that nobody has to guess what is going on: who is here and why, what is at stake, and what came of your last act.
+   * `who` of each line is null. Tempo fills it with the matter whose scene it is, and Voice has the words.
+   */
+  plainly?: { who: Line | null; means: Line | null; came: Line | null };
+  /** Two to four whole answers that would settle the open matter. Each act is covered by a form in `can`. `follows`: what it will lead to, as far as anybody can know. */
+  answers?: { act: Act; says: Line; follows: Line | null }[];
   /** What the leader began and has not ended. Three at most. */
   begun: Begun[];
   places: KnownPlace[];
   roads: Road[];
+  borders?: KnownBorder[];
   powers: KnownPower[];
   bands: KnownBand[];
   stocks: Record<Stock, Claim<Int> | null>;
   /** How many riders are at home, and when the others are expected. */
   riders: { free: Int; back: Minute[] };
   hem: Picture[];
+  /** The newest page of the book. `Kernel.book` turns to the older ones. */
+  book?: BookPage;
   /** `state` is what this person believes. The true one never enters a View. */
   vows: { vow: Omit<Vow, 'state'> & { /** Never filled. It goes with the next change. */ state?: Vow['state'] }; state: Claim<Vow['state']>; text: string }[];
   names: Partial<Record<Ref, string>>;
@@ -1410,6 +1666,104 @@ export interface Content {
   knobs: Knob[];
   omens?: Omen[];
   nuisances?: Nuisance[];
+  /** The real country, the same in every reign. If there are lands, Land begins from them and deals no country. */
+  sheets?: Sheet[];
+  lands?: Land[];
+  edges?: Edge[];
+  marks?: Mark[];
+  ways?: Road[];
+  realms?: Realm[];
+  figures?: Figure[];
+}
+
+// The real country. Screens and Cloth read all of it from here. A State holds only what can change.
+
+/** One map. All maps share one grid, so a new one is sewn on to the old one where it lies. */
+export interface Sheet {
+  id: 'steppe' | 'south' | 'west';
+  /** The corner of the grid in which it begins, and how wide and high it is. */
+  x: Int; y: Int; width: Int; height: Int;
+  /** How many steps of the grid are a hundred kilometres. */
+  scale: Int;
+  /** Midnight of the first of this month is minute 0. Month 3 is March. `opens`: the minute in which the player first sees something. Only the first map has this. */
+  begins?: { year: Int; month: Int; opens: Minute };
+}
+/** One land. `id` is the id of its `Place`. */
+export interface Land {
+  id: PlaceId;
+  sheet: Sheet['id'];
+  /** The name of the land, and of its main place if that has another one: "The Tuul", "the Black Grove". */
+  name: string;
+  seat?: string;
+  kind: Place['kind'];
+  /** Where its main place lies. */
+  x: Int; y: Int;
+  /** Who lives there in the first spring. Null: nobody does, and nobody can hold it. It is bare cloth, and Land makes no `Place` of it. */
+  people: PeopleId | null;
+  /** About how many tents and riders in the first spring. Land deals a little more or less. */
+  tents: Int;
+  riders: Int;
+  wall: Place['wall'];
+  good: Gift[];
+  /** What it is to somebody on the Kherlen, in one sentence. */
+  tells: LineKey;
+}
+/**
+ * A stretch of border between two lands, or between a land and the rim of the sheet. All edges of a land, laid end to end, are the line round it. So two lands
+ * never overlap and never leave a hole, and the border of a ruler is every edge with that ruler on one side only.
+ */
+export interface Edge {
+  id: EdgeId;
+  sides: [PlaceId, PlaceId | null];
+  path: [Int, Int][];
+  along: 'river' | 'shore' | 'ridge' | 'wall' | 'sand' | 'trees' | 'open';
+  /** How people call it: "the Tuul". Null: it has no name, and one says where it lies. */
+  name: string | null;
+}
+/** What is drawn on the cloth and is nobody's border by itself. */
+export interface Mark {
+  id: string;
+  sheet: Sheet['id'];
+  kind: 'river' | 'lake' | 'ridge' | 'peak' | 'sand' | 'trees' | 'wall';
+  name: string | null;
+  /** One point for a peak, a line for a river, a ridge and a wall, and a closed ring for the rest. */
+  path: [Int, Int][];
+  /** From 1, a brook, to 5. */
+  size: Int;
+}
+/** A power as it stands in the first spring. */
+export interface Realm {
+  id: PowerId;
+  name: string;
+  /** Null for the leader's own. */
+  head: PersonId | null;
+  heir: PersonId | null;
+  title: Title;
+  peoples: PeopleId[];
+  seat: PlaceId;
+  under: PowerId | null;
+  lands: { at: PlaceId; held: Holding }[];
+  claims: PlaceId[];
+  thread: Int;
+  mark: string;
+}
+/** Somebody who lived. Life, kin and wishes are history. The code is dealt in every reign, and nothing that happened after the first spring stands here. */
+export interface Figure {
+  id: PersonId;
+  name: string;
+  sex: Person['sex'];
+  people: PeopleId;
+  /** The year, as far as it is known. */
+  born: Int;
+  home: PlaceId;
+  of: PowerId;
+  as: Casting['as'];
+  kin: Person['kin'];
+  skill: Person['skill'];
+  /** What history says of their wishes. Mind fills the rest. */
+  card: Partial<Pick<Card, 'want' | 'settlesFor' | 'fear' | 'line' | 'protects' | 'believesWrongly'>>;
+  /** Old stories between them and others, told when somebody asks: who owes whom, and why. */
+  tells: LineKey[];
 }
 
 export type Season = 'spring' | 'summer' | 'harvest' | 'winter';
