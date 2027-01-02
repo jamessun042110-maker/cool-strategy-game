@@ -1,7 +1,7 @@
 [
   {"key":"post.bodyguard","text":"your bodyguard","when":{},"slots":[]},
   {"key":"post.doorkeeper","text":"the door","when":{},"slots":[]},
-  {"key":"post.engineer","text":"the siege engines","when":{},"slots":[]},
+  {"key":"post.engineer","text":"the stone throwers","when":{},"slots":[]},
   {"key":"post.envoy","text":"the talks with other rulers","when":{},"slots":[]},
   {"key":"post.factor","text":"the trade","when":{},"slots":[]},
   {"key":"post.governor","text":"the town","when":{},"slots":[]},
