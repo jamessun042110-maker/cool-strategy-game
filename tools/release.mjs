@@ -57,8 +57,15 @@ run('node', ['tools/play/freeze.ts', `--out=${frozen}`, `--build=${number}`], { 
 cpSync(path.join(frozen, 'game'), page, { recursive: true });
 const about = 'A single-player strategy game that runs in the browser. You are the warden of a small river town in an invented country about two thousand years ago. You give people one sentence and they fill the gaps, and a place stays yours only while somebody there has a reason to stay. This is a working copy of a game that is still being built.';
 const index = readFileSync(path.join(page, 'index.html'), 'utf8');
-// The address of a private page takes no question mark, only a name behind a #, so #rules and #plain open what ?rules and ?plain open.
-const doors = "const door = location.hash.slice(1); if (/^(?:rules|plain)$/.test(door)) history.replaceState(null, '', `?${door}&${location.search.slice(1)}#${door}`); addEventListener('hashchange', () => location.reload());";
+// The address of a private page takes no question mark, only a name behind a #, so #rules opens what ?rules opens. Without a name the written first
+// night opens, because the night on the real rules is not as good yet. When it is, Direction says so and FIRST becomes null.
+const FIRST = 'rehearsal';
+const doors = `(() => {
+      const names = ['rules', 'rehearsal', 'plain'], door = names.find((n) => location.hash === '#' + n) ?? ${JSON.stringify(FIRST)};
+      const rest = location.search.slice(1).split('&').filter((x) => x && !names.includes(x.split('=')[0]));
+      if (door) history.replaceState(null, '', '?' + [door, ...rest].join('&') + location.hash);
+      addEventListener('hashchange', () => location.reload());
+    })();`;
 writeFileSync(path.join(page, 'index.html'), index.replace('</title>', `</title>\n    <meta name="claude:search" content="${about}" />\n    <script>${doors}</script>`));
 // The Lab has a private page of its own.
 run('npx', ['vite', 'build', 'apps/lab', '--bypass-lock', '--emptyOutDir', '--logLevel=error', `--outDir=${lab}`]);
