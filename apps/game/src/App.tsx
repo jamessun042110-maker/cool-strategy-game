@@ -16,6 +16,7 @@ import { LeafOf } from './table/leaves.tsx';
 import { Foot } from './table/regions.tsx';
 import { DaysPage } from './country/Home.tsx';
 import { BookBase } from './book/Book.tsx';
+import { JobsPage } from './country/Jobs.tsx';
 import { PeoplePage } from './country/People.tsx';
 import { useFineness } from './style/grow.ts';
 import { BROKEN, FOOT, STRIP, TITLE } from './words.ts';
@@ -67,12 +68,12 @@ export function App() {
   useFocus(base, view, doing !== null);
   if (phase === 'opening') return null;
   // Whoever is met before others stands in a room as well, only a fuller one.
-  const town = leaf?.kind === 'town' || leaf?.kind === 'book', bare = ROOMS.has(base) || town, whole = !town && wholeTable(base) && !(base === 'woken' && view?.scene.kind === 'meeting');
+  const town = leaf?.kind === 'town' || leaf?.kind === 'book' || leaf?.kind === 'jobs', bare = ROOMS.has(base) || town, whole = !town && wholeTable(base) && !(base === 'woken' && view?.scene.kind === 'meeting');
   return (
     <>
       <main key={fine} className={`page ${whole ? 'whole' : bare ? 'plain-room' : 'close-room'} at-${town ? 'town' : base}`} data-light={view ? lightOf(view) : undefined}>
         {/* A leaf that breaks does not take the table with it, and a table that breaks does not take the report with it. */}
-        <Safe key={town ? leaf.kind : base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{leaf?.kind === 'town' ? <PeoplePage first={!!leaf.first} /> : leaf?.kind === 'book' ? <BookBase n={leaf.n} about={leaf.about} /> : draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
+        <Safe key={town ? leaf.kind : base} leaf={leaf?.kind === 'report' ? <LeafOf leaf={leaf} /> : null}>{leaf?.kind === 'town' ? <PeoplePage first={!!leaf.first} /> : leaf?.kind === 'book' ? <BookBase n={leaf.n} about={leaf.about} /> : leaf?.kind === 'jobs' ? <JobsPage id={leaf.id} /> : draw(base, leaf && !onlyReport(base) || leaf?.kind === 'report' ? <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf!} /></Safe> : null)}</Safe>
         {bare && !town && base !== 'title' && base !== 'the-back' && leaf && <Safe key={JSON.stringify(leaf)}><LeafOf leaf={leaf} /></Safe>}
       </main>
       <Foot only={onlyReport(base)} title={base === 'title'} />
@@ -146,7 +147,7 @@ function Notices() {
   if (broken !== null) return <div className="notice" role="alert"><p>{BROKEN.rules}</p>{report}</div>;
   if (elsewhere) return <div className="notice" role="alert"><p>{TITLE.elsewhere}</p><button type="button" className="verb" onClick={bringBack}>{TITLE.bring}</button></div>;
   if (slow) return <div className="notice" role="alert"><p>{BROKEN.long}</p><button type="button" className="verb" onClick={keepWaiting}>{BROKEN.wait}</button>{report}</div>;
-  return kind === 'rehearsal' && playing && leaf !== 'town' && leaf !== 'book' ? <p className="rehearsal">{TITLE.rehearsal}</p> : null;
+  return kind === 'rehearsal' && playing && leaf !== 'town' && leaf !== 'book' && leaf !== 'jobs' ? <p className="rehearsal">{TITLE.rehearsal}</p> : null;
 }
 /** For those who listen: what has just been said or come. */
 function News() {

@@ -6,7 +6,7 @@ import { isNight } from '../game/time.ts';
 import { closeLeaf, commit, openLeaf, stopRun, usePage, useView } from '../game/store.ts';
 import { plain } from '../plainly.ts';
 import { face, goesOn, nameOf, typeset, untilWhen } from '../say.ts';
-import { HOME, RULER, RUN, STOCK, TALK, cap, theDay, yearOn } from '../words.ts';
+import { HOME, JOBS, RULER, RUN, STOCK, TALK, cap, theDay, yearOn } from '../words.ts';
 import { Portrait } from '../table/Face.tsx';
 import { Rows } from '../table/bits.tsx';
 import { answersOf, type Answer } from '../table/preview.ts';
@@ -84,7 +84,7 @@ export function Left({ v, days = false, children }: { v: View; /** Time runs, an
 
 /** What you read before you decide what to do next: the day, what needs you, and what you have. */
 function Today({ v }: { v: View }) {
-  const { plainly } = plain(v), rest = answersFor(v, null), matters = v.matters.slice(0, SHOWN), more = v.matters.length - matters.length;
+  const { plainly } = plain(v), rest = answersFor(v, null), matters = v.matters.slice(0, SHOWN), more = v.matters.length - matters.length, jobs = plain(v).jobs?.all.filter((j) => j.given === null).length ?? 0;
   return (
     <section className="day-page" aria-labelledby="day">
       <h1 id="day" tabIndex={-1}><Num text={HOME.title(v)} /></h1>
@@ -94,6 +94,7 @@ function Today({ v }: { v: View }) {
       {matters.length + rest.length === 0 && <p>{HOME.quiet}</p>}
       <ol className="needs">{matters.map((m, i) => <Need key={m.about} v={v} m={m} n={i + 1} />)}</ol>
       {more > 0 && <button type="button" className="word" onClick={() => openLeaf({ kind: 'day', at: v.now })}>{HOME.more(more)}</button>}
+      {jobs > 0 && <ul className="needs"><li><button type="button" className="need bare plain" onClick={() => openLeaf({ kind: 'jobs' })}><span><b>{JOBS.open(jobs)}</b><small>{JOBS.now}</small></span></button></li></ul>}
       <Meanwhile />
       {rest.length === 0 ? <><Counted v={v} /><Pass v={v} /></> : <Choices v={v} answers={rest} />}
     </section>

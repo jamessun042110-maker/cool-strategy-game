@@ -425,6 +425,7 @@ export const BOOK = {
   },
   from: (a: Minute, b: Minute) => `From ${monthName(a)} ${yearOn(a)} to ${monthName(b)} ${yearOn(b)}`,
 };
+export const JOBS = { pro: 'For', con: 'Against', old: (n: number) => `${n} years old`, else: 'Somebody else', map: 'Back to the map', open: (n: number) => (n === 1 ? 'One job is still to give' : `${cap(count(n))} jobs are still to give`), now: 'Whoever gets a job decides things there without asking you.' };
 export const FIGHT = { field: 'The field', band: (name: string, men: number) => `${name}, ${men.toLocaleString('en-GB')}`, else: 'Something else', men: 'Your men' };
 export const MUSTER = { heading: 'Your men before the battle', came: 'Who came', missing: 'Who did not come', nobodyMissing: 'Everybody you called is here.', men: (n: number) => `${n} men`, gap: (who: string) => `The men of ${who} have not come.`, noMen: 'Nobody has counted them.' };
 export const PARTS_OF_FIELD = { left: 'the left', middle: 'the middle', right: 'the right', reserve: 'the reserve' } as const;

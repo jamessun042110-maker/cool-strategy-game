@@ -17,6 +17,9 @@ export interface FightBand { part: Part; mine: boolean; name: string; men: numbe
 /** One hour of a battle, as you know it. `else`: what happens if you say nothing. */
 export interface Fight { title: string; sub: string; says: string; knows: string | null; ask: string | null; else: string | null; them: PowerId; slope?: Part; hill?: true; bands: FightBand[]; men: { name: string; has: string; how: string; low?: true }[] }
 
+/** A job somebody can have under you. `line`: who wants it or has it. `who`: everybody you could give it to, with the best that is said for and against them. */
+export interface Job { id: string; name: string; line: string; ask: string; means: string; given: string | null; who: { id: PersonId; is: string; pro: string; con: string }[]; answers: NonNullable<Plain['answers']> }
+
 export interface Plain {
   /** Where you are and when, who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
   plainly?: { where?: Line | null; who: Line | null; means: Line | null; came: Line | null };
@@ -34,6 +37,8 @@ export interface Plain {
   /** Your camp as it is today: who lives and works where, what you have, and who counted it. `says`: what the number means. */
   camp?: { title: string; sub: string; places: CampSight[]; have: { n: string; of: string; says: string | null; low?: true }[]; counted: string | null };
   fight?: Fight;
+  /** The jobs you can give out. `title`, `sub`: what this is and when. */
+  jobs?: { title: string; sub: string; note: string | null; all: Job[] };
   /** What a place shows when you walk into it. */
   signs?: Sign[];
 }
