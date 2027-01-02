@@ -166,7 +166,7 @@ const others = (p: Plan, k: Known): PersonId[] => k.power.council.filter((x) => 
 
 /** Agreed. Whoever sits at the table has seen it, and it cannot be prepared without anybody noticing. */
 function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
-  const { now } = c.s.slices.time, on = now + p.ready * DAY, table = k.power.council.filter((x) => k.here.includes(x)), shown = table.length > 0 ? legal(k.v, showOf(p, k, table)) : null;
+  const { now } = c.s.slices.time, on = now + p.ready * DAY, present = k.power.council.filter((x) => k.here.includes(x)), shown = present.length > 0 ? legal(k.v, showOf(p, k, present)) : null;
   m.begun = { kind: p.kind, carrier: p.carrier, agreed: now, on, rests: p.rests };
   decide(w, { ...p.say, by: on, why: p.rests[0] ?? null }, c);
   const way = c.ask.land.travel(w.seat, p.at, 'foot', now, c.s)?.via ?? [], abroad = way.findIndex((x) => x !== w.seat && k.of(x)?.whose !== w.id), where = { seat: w.seat, own: way[(abroad < 0 ? way.length : abroad) - 1] ?? w.seat, way: way[abroad] ?? w.seat, there: p.at };
