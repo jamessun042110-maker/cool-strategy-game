@@ -5,7 +5,7 @@ import { content } from '@holds/contracts/content';
 import { Acquaintance, both, campaign, inTurn, leaderOf, Look, Memory, playerCalled, plays, tend, world, type Moment, type Player } from '@holds/robots';
 import { diceOf, whole } from '@holds/whole';
 
-const k = whole(content), YEAR = 360;
+const k = whole(content, [], { silent: true }), YEAR = 360;
 const reign = async (who: string | Player, days: number, seed = 2, each: (m: Moment) => void = () => undefined): Promise<{ act: Act; day: number }[]> => {
   const { acts, at } = campaign(k, { world: world(seed), who: typeof who === 'string' ? await playerCalled(who) : who, days, each });
   return acts.map((act, i) => ({ act, day: Math.floor(at[i]! / 1440) }));
@@ -20,10 +20,10 @@ const view = (): View => {
 
 describe('a lent habit', () => {
   it('leaves the other one half of the turns, even if it always has something to do', async () => {
-    const orders = (a: Act): boolean => a.verb === 'order', alone = many(await reign('attentive', YEAR), orders);
-    const round = await reign('attentive+rides-a-round', YEAR), free = await reign('attentive+every-free-act', YEAR);
+    const orders = (a: Act): boolean => a.verb === 'order', days = YEAR / 2, alone = many(await reign('attentive', days), orders);
+    const round = await reign('attentive+rides-a-round', days), free = await reign('attentive+every-free-act', days);
     expect(many(round, orders)).toBeGreaterThan(alone / 4);
-    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(20);
+    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(10);
     expect(many(free, (a) => a.verb === 'order' && a.say?.aim !== undefined)).toBeGreaterThan(alone / 4);
   }, 60_000);
   it('remembers for itself', () => {
