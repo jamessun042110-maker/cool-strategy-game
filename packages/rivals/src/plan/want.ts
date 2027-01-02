@@ -28,7 +28,8 @@ export function so(g: Goal, d: Dream, k: Known, c: C): boolean {
     // Whoever heads a power has what answers to it. Anybody else has a place only as its holder.
     const side = g.who.startsWith('w:') ? (g.who as PowerId) : g.who === k.head ? k.power.id : [...k.heads].find(([, p]) => p === g.who)?.[0] ?? null;
     says = (side !== null ? d.whose(at) === side : k.of(at)?.holder === g.who) === HAS.has(g.that);
-  } else if (HAS.has(g.that) && g.who.startsWith('w:') && g.what === k.head) says = d.whose(k.seats.get(g.who as PowerId) ?? 'l:') === k.power.id;
+    // Another ruler is theirs if that one's seat answers to them, or if they have come under them.
+  } else if (HAS.has(g.that) && g.who.startsWith('w:') && g.what === k.head) says = c.mine.powers[g.who as PowerId]?.under === k.power.id || d.whose(k.seats.get(g.who as PowerId) ?? 'l:') === k.power.id;
   else if (HAS.has(g.that) && g.who.startsWith('l:') && g.what === null) says = d.whose(base(g.who as PlaceId)) === k.power.id && d.peace;
   else if (HAS.has(g.that) && g.what === k.power.id) says = k.power.heir === g.who; else if (g.that === 'pays' && g.who.startsWith('l:')) says = d.whose(base(g.who as PlaceId)) === k.power.id;
   return says !== null && says !== (g.not === true);

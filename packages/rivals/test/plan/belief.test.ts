@@ -42,7 +42,7 @@ describe('a ruler goes by what they have heard', () => {
     w.until(45 * DAY);
     // They think the town is starving, so what goes there is grain.
     expect(belief(w, at).burdens).toBe(1);
-    expect(w.made('order.given').find((f) => f.by === HEAD)!.act!.say).toMatchObject({ aim: 'feed', about: at, means: { stock: { grain: 210 } } });
+    expect(w.made('order.given').find((f) => f.by === HEAD && f.act!.say!.aim !== 'find-out')!.act!.say).toMatchObject({ aim: 'feed', about: at, means: { stock: { grain: 210 } } });
   });
   it('and not on what somebody only guesses, until another house says the same', () => {
     const alone = wanting(), both = wanting();
