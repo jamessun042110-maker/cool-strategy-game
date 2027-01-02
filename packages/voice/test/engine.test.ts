@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { content } from '@holds/contracts/content';
 import { make } from '@holds/voice';
-import type { Fact, Said, VoiceLine } from '@holds/contracts';
+import type { Fact, FactKind, Said, VoiceLine } from '@holds/contracts';
 import { relations, wider } from '../src/lines.ts';
 import { DAY, NOW, act, ctx, fact, heard, kit, line, people, reason, world } from './cast.ts';
 
@@ -71,6 +71,26 @@ describe('from a fact to a line', () => {
     expect(when([fact('f:bent', 'order.bent', 'p:hesk', { data: { aim: 'bring' }, because: why })], lines).why).toEqual(['I do that part as I always do.']);
     expect(wider('why.bent.want.I2')).toEqual(['why.bent.want.I2', 'why.bent.want.I', 'why.bent.want', 'because.want.I2', 'because.want.I', 'because.want', 'why.bent']);
   });
+  it('says which part of an order came otherwise, and what was filled in', () => {
+    const none = { stock: {}, bands: [], people: [] }, base = { aim: 'bring', about: 's:grain', at: null, by: null, means: none, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
+    const told = (told: object, did: object, kind: 'order.done' | 'order.bent' = 'order.bent', at = NOW) => {
+      const go = (say: object, by: 'p:you' | 'p:hesk') => act(by, by === 'p:you' ? 'order' : 'go', { to: by === 'p:you' ? ['p:hesk'] : [], say: { ...base, ...say } as never });
+      return when([fact('f:order', 'order.given', 'p:you', { at: NOW - 5 * DAY, act: go(told, 'p:you') }), fact('f:back', kind, 'p:hesk', { at, act: go(did, 'p:hesk'), data: { aim: 'bring' }, cause: ['f:order'] })], [
+        line('bent.any', 'Not as you said.'), line('done.any', 'Done.'), line('bent.part.means', 'You said {was}. I took {is}.'), line('done.gap.who', "You didn't say who. {is}."), line('done.gap.means', '{is} went.'),
+        line('bent.part.where', '{is}. Not {was}.'), line('bent.part.day', 'By {was}, you said. It is {is}.'), line('bent.part.aim', 'You said, {was}. I had to {is}.'), line('bent.part.do-not', "You said, don't {is}. I did."),
+      ]).text[0];
+    };
+    const sacks = (n: number) => ({ means: { ...none, stock: { grain: n } } });
+    expect([
+      told(sacks(60), sacks(40)), told({}, sacks(40), 'order.done'), told({ aim: 'feed', about: null, left: ['about'] }, { aim: 'feed', about: 'p:harl' }, 'order.done'),
+      told({ at: 'l:eel-weir' }, { at: 'l:cold-kitchen' }), told({ by: NOW - 2 * DAY }, {}), told({ aim: 'hold', about: 'l:eel-weir' }, { aim: 'open', about: 'l:eel-weir' }),
+      told({ aim: 'hold', about: 'l:eel-weir', doNot: { aim: 'cross', about: null } }, { aim: 'cross', about: 'l:cold-kitchen' }), told({}, {}), told({}, {}, 'order.done'),
+    ]).toEqual([
+      'You said sixty sacks. I took forty sacks.', 'Forty sacks went.', "You didn't say who. Harl.",
+      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate at Eel Weir.',
+      "You said, don't cross Cold Kitchen. I did.", 'Not as you said.', 'Done.',
+    ]);
+  });
   it('says once that it has been said, and does not say it again', () => {
     const asked = (id: `f:${string}`, does: string, about: string) =>
       fact(id, 'answered', 'p:teske', { act: act('p:you', 'ask', { to: ['p:teske'], about: about as never }), data: { does, asksFor: null } });
@@ -121,9 +141,12 @@ describe('from a fact to a line', () => {
   });
   it('lets only those who were not there say that they heard it', () => {
     const lines = [line('tell.judged', 'I hear that {deed}.', { did: 'told' }), line('tell.judged', '{deed}.')];
-    const judged = fact('f:judged', 'judged', 'p:you', { who: ['p:teske'], act: act('p:you', 'judge', { to: ['p:teske'] }) });
-    expect(when([judged], lines, { from: 'p:hesk' }).text).toEqual(['I hear that you judged Teske.']);
-    expect(when([judged], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
+    const judged = (by: `p:${string}`) => fact('f:judged', 'judged', by, { who: ['p:teske'], act: act(by, 'judge', { to: ['p:teske'] }) });
+    expect(when([judged('p:harl')], lines, { from: 'p:hesk' }).text).toEqual(['I hear that Harl judged Teske.']);
+    expect(when([judged('p:harl')], lines, { from: 'p:teske' }).text).toEqual(['Harl judged me.']);
+    expect(when([judged('p:you')], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
+    // What the leader did is no news to them.
+    expect(when([judged('p:you')], lines, { from: 'p:hesk' }).text).toEqual([]);
   });
   it('puts you on the other side of a quarrel', () => {
     const left = fact('f:left', 'quarrel', 'p:you', { who: ['p:you', 'p:hesk'] });
@@ -212,5 +235,29 @@ describe('where a line is looked for when nobody has written one for this', () =
   it('ends at a line for any news, because news has to be told', () => {
     expect(wider('tell.vow.broken')).toEqual(['tell.vow.broken', 'tell.vow', 'tell.any']);
     expect(wider('tell.any')).toEqual(['tell.any']);
+  });
+});
+
+describe('what every kind of fact has', () => {
+  /** Whoever adds a kind adds a word here, and the test says what is still to be written. */
+  const NEVER: readonly string[] = ['person.changed', 'field.breath', 'sign'];
+  const KINDS: Record<Exclude<FactKind, `${'body' | 'sky' | 'after' | 'stone'}.${string}`>, true> = {
+    'set-out': true, came: true, cannot: true, 'order.done': true, 'order.bent': true, said: true, asked: true, answered: true, shown: true, judged: true, named: true, omen: true,
+    sign: true, 'order.given': true, 'stock.drawn': true, 'post.given': true, 'post.taken': true, 'post.empty': true, 'seat.moved': true, hired: true, 'left-service': true,
+    'vow.made': true, 'vow.kept': true, 'vow.broken': true, 'vow.released': true, 'person.born': true, 'person.died': true, 'person.married': true, 'person.fostered': true,
+    quarrel: true, 'broke-down': true, 'person.changed': true, 'place.left': true, 'place.joined': true, 'place.split': true, 'tie.ending': true, 'moved-house': true, starved: true,
+    fire: true, office: true, shared: true, 'tenth.paid': true, 'store.short': true, 'work.done': true, 'work.stopped': true, 'ruler.named': true, 'claim.made': true,
+    'league.made': true, 'league.ended': true, 'war.called': true, 'war.over': true, 'call.not-asked': true, mustered: true, 'band.arrived': true, 'band.left': true,
+    'enemy-in-sight': true, 'raid.done': true, 'siege.set': true, yielded: true, 'gate.opened': true, 'place.burned': true, 'person.taken': true, 'field.refused': true,
+    'field.none': true, 'field.breath': true, 'field.won': true, 'field.lost': true, 'nerve.lost': true, wake: true, unattended: true, held: true, 'told-late': true, told: true,
+    met: true, waited: true,
+  };
+  const bare = (key: string) => content.lines.some((l) => l.key === key && l.slots.length === 0 && Object.keys(l.when).length === 0);
+  it('has a name that needs nothing, and words when somebody tells it who knows nothing more', () => {
+    const kinds = Object.keys(KINDS).filter((k) => !NEVER.includes(k)), s = world(), api = make(kit([...content.lines])).api;
+    expect(kinds.filter((k) => !bare('thing.' + k))).toEqual([]);
+    const empty = (kind: string) => ({ ...fact('f:x', kind as FactKind, null, { where: null }), who: [] }) as Fact;
+    const says = (kind: string) => { s.facts['f:x'] = empty(kind); return api.text({ at: NOW, who: 'p:hesk', key: 'tell.' + kind, slots: {}, fact: 'f:x', because: null }, s); };
+    expect(kinds.filter((k) => /[({]/.test(says(k)))).toEqual([]);
   });
 });

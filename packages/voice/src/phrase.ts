@@ -50,7 +50,7 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
   return {
     now: v.now, i: me?.id ?? null, you, here: typeof at === 'string' ? at as PlaceId : null,
     name: (ref) => {
-      const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me') : own;
+      const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me').replace(/^(?:the )?(\w+) of me$/, 'my $1') : own;
       if (ref.startsWith('p:')) return mine?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
       if (!called) return mine;
       const theirs = mine?.endsWith(` of ${called}`) ? mine.slice(0, -called.length - 4).replace(/^the /, 'your ') : mine;
