@@ -16,16 +16,16 @@ export function lookOf(v: View, face: FaceData | null, seat: number, speaker: Pe
   const at = face.bearing.at ?? (speaker !== face.id ? speaker : null);
   if (!at || at === v.me.id) return face.bearing.at === v.me.id ? 0 : null;
   const other = v.table.findIndex((f) => f?.id === at);
-  return other < 0 || seat < 0 ? null : Math.max(-1, Math.min(1, (other - seat) / 3));
+  return other < 0 || seat < 0 ? null : Math.max(-1, Math.min(1, (other - seat) / 6));
 }
 /** Each portrait keeps the page unsettled until its picture is there. */
 let portraits = 0;
-/** `quiet`: nobody blinks or nods. While words are open only the one who speaks does. */
-export function Portrait({ face, w, h, venue, look = null, unknown = false, quiet = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean | 'eyes'; quiet?: boolean }) {
+/** `quiet`: nobody blinks or nods. While words are open only the one who speaks does. `over`: so far hands and sleeves lie on the wood below the picture. `loose`: no table stands before them, and they end in loose threads. */
+export function Portrait({ face, w, h, venue, look = null, unknown = false, quiet = false, over = 0, loose = false }: { face: FaceData | null; w: number; h: number; venue: Venue; look?: number | null; unknown?: boolean | 'eyes'; quiet?: boolean; over?: number; loose?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), open = useRef<FaceCanvas | null>(null);
   const [broken, setBroken] = useState(false), [me] = useState(() => `face ${++portraits}`);
   const { plain, motion } = useDesk().settings;
-  const real = face !== null && !plain && !broken;
+  const real = !plain && !broken;
   useEffect(() => {
     if (!real || !canvas.current) return undefined;
     try { open.current = drawn.openFace(canvas.current); } catch (e) { noteError(e, true); setBroken(true); }
@@ -34,10 +34,10 @@ export function Portrait({ face, w, h, venue, look = null, unknown = false, quie
   useEffect(() => {
     if (!open.current) return;
     hold(me);
-    try { open.current.show(face, { w, h, venue, look, still: still(), done: () => letGo(me), ...(unknown ? { unknown } : {}), ...(quiet ? { quiet } : {}) }); } catch (e) { letGo(me); noteError(e, true); setBroken(true); }
-  }, [face, w, h, venue, look, unknown, quiet, real, motion]);
+    try { open.current.show(face, { w, h, venue, look, still: still(), done: () => letGo(me), failed: (e) => { letGo(me); noteError(e, true); setBroken(true); }, over, loose, ...(unknown ? { unknown } : {}), ...(quiet ? { quiet } : {}) }); } catch (e) { letGo(me); noteError(e, true); setBroken(true); }
+  }, [face, w, h, venue, look, unknown, quiet, over, loose, real, motion]);
   // Somebody who comes in is heard first.
   const wait = useMemo(() => unseen(face?.id), [face]);
   if (plain) return null;
-  return real ? <canvas ref={canvas} className={`portrait${wait > 0 ? ' comes' : ''}`} style={{ width: w, height: h, animationDelay: `${wait}ms` }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown !== false} />;
+  return real ? <canvas ref={canvas} className={`portrait${wait > 0 ? ' comes' : ''}`} style={{ width: w, height: h + over, ...(over > 0 && { marginBottom: -over }), animationDelay: `${wait}ms` }} aria-hidden="true" /> : <GreyFace face={face} w={w} h={h} look={look} unknown={unknown !== false} />;
 }

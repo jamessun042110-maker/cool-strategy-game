@@ -76,3 +76,27 @@ describe('a talk', () => {
     expect(r.s.slices.affairs.meeting).toBeNull();
   });
 });
+
+describe('whoever was sent', () => {
+  it('comes home when it is done', () => {
+    const r = new Reign(stubbed());
+    r.do('order', { to: [STEWARD], venue: 'table', about: THIN, say: say({ aim: 'count', about: THIN }) });
+    r.until(12 * DAY);
+    expect(r.made('order.done').some((f) => f.by === STEWARD)).toBe(true);
+    expect(r.made('came').filter((f) => f.by === STEWARD).map((f) => f.where)).toEqual([THIN, HOME]);
+    expect(r.s.slices.time.bodies[STEWARD]).toMatchObject({ at: HOME, doing: null });
+  });
+});
+
+describe('whoever sits with the leader', () => {
+  it('says what they want in the minute in which they come in', () => {
+    const wish = act(PRIEST, { verb: 'ask', to: [YOU], venue: 'table', want: [{ that: 'gets', who: PRIEST, what: 's:grain', n: 5 }] });
+    const r = new Reign(stubbed({ instead: { affairs: (kit) => {
+      const { system } = stubs.affairs(kit);
+      return { system: { ...system, act: { ...system.act, see: (a, c) => { const o = system.act!.see!(a, c); return { ...o, acts: [...o.acts, wish] }; } } } };
+    } } }));
+    r.until(8 * DAY + 480);
+    const asked = r.do('see', { to: [PRIEST], venue: 'table' }).find((f) => f.kind === 'asked');
+    expect(asked).toMatchObject({ by: PRIEST, at: 8 * DAY + 480 });
+  });
+});

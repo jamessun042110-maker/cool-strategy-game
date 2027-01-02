@@ -6,7 +6,7 @@ import { noteError } from '../game/clicks.ts';
 import { openLeaf, useDesk, usePage, useView } from '../game/store.ts';
 import { DAY, MEANWHILE, PICTURES, STRIP_DAYS, STRIP_DAYS_RUN, YEAR } from '../numbers.ts';
 import { dayOf, isNight, partOfDay } from '../game/time.ts';
-import { fullName, nameOf, pose, source } from '../say.ts';
+import { fullName, matterAt, nameOf, pose, source } from '../say.ts';
 import { CORNER, DOOR, FOOT, HAND, MEAN, REGION, STOCK, STRIP, TABLE, YEAR as yearWord, cap, dayNumber, goesHere, lamp, moment, season, theDay, when } from '../words.ts';
 import { Candle, Doorway, dressOf } from './Drawn.tsx';
 import { Portrait, lookOf } from './Face.tsx';
@@ -27,6 +27,8 @@ export function useLarge(): boolean {
 const standing = (v: View): (PersonId | null)[] => (v.scene.kind === 'meeting' && v.scene.venue === 'hall' ? [...v.scene.who, ...(v.scene.behind ?? []).map((b) => b.who)] : []);
 /** How far shoulders and elbows reach over into the next seat, on each side. */
 export const ELBOW = 28;
+/** How far hands and sleeves reach down over the wood. */
+export const REACH = 20;
 export function Table() {
   const v = useView(), large = useLarge(), { entered } = useDesk();
   /** Pointing at somebody also shows whom they look at: that name turns bright. */
@@ -45,10 +47,10 @@ export function Table() {
             <li key={i} style={{ width: w }}>
               {f ? (
                 <button type="button" className={`seat${seen === f.id ? ' seen' : ''}${speaker === f.id ? ' speaks' : ''}`} onPointerEnter={() => setPointed(f.id)} onPointerLeave={() => setPointed(null)} onFocus={() => setPointed(f.id)} onBlur={() => setPointed(null)} data-seat={i + 1} aria-label={`${fullName(v, f.id)}, ${pose(v, f.id)}`} onClick={() => openLeaf({ kind: 'person', id: f.id })}>
-                  <Portrait face={f} w={w + 2 * ELBOW} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} />
+                  <Portrait face={f} w={w + 2 * ELBOW} h={h} venue={v.scene.kind === 'meeting' ? v.scene.venue : 'hall'} look={lookOf(v, f, i, speaker)} quiet={talking} {...(v.scene.kind === 'muster' || v.scene.kind === 'field' ? { loose: true } : { over: 14 })} />
                   <b>{f.name}</b><span className="tag" aria-hidden="true">{cap(pose(v, f.id))}.</span>
                 </button>
-              ) : <div className="seat empty"><Portrait face={null} w={w} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
+              ) : <div className="seat empty"><Portrait face={null} w={w + 2 * ELBOW} h={h} venue="hall" /><span className="unseen">{TABLE.empty}</span></div>}
             </li>
           );
         })}
@@ -206,7 +208,7 @@ export function Strip({ heading }: { heading: boolean }) {
           const here = x(when0), beside = said[i]!, one = pegs.length === 1 ? pegs[0]!.label : null, day = night ? moment(v.now, when0) : when(v.now, when0);
           const label = one ? STRIP.one(one.text, day) + (one.who ? ` ${nameOf(v, one.who)}.` : '') : (night || pegs.every((p) => dayOf(p.at) === dayOf(when0)) ? STRIP.things : STRIP.from)(pegs.length, day);
           return (
-            <button key={when0} type="button" className={`peg${beside.left ? ' late' : ''}`} style={beside.left ? { right: `${100 - here}%` } : { left: `${here}%` }} aria-label={label} onClick={() => openLeaf({ kind: 'day', at: when0 })}>
+            <button key={when0} type="button" className={`peg${beside.left ? ' late' : ''}`} style={beside.left ? { right: `${100 - here}%` } : { left: `${here}%` }} aria-label={label} onClick={() => { const m = one && matterAt(v, pegs[0]!); openLeaf(m ? { kind: 'matter', id: m.about } : { kind: 'day', at: when0 }); }}>
               <span>{beside.text}</span>
               <span className="tag" aria-hidden="true">{one ? label : pegs.map((p) => p.label.text).join(' ')}</span>
             </button>

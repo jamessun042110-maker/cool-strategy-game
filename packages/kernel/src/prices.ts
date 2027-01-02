@@ -4,7 +4,7 @@
  */
 import type { Act, Aim, Form, Goal, Int, Minute, PersonId, PlaceId, Services, Skill, Underway, Venue, Verb, Whereabouts } from '@holds/contracts';
 import { BREATH, DAWN, FIELD_BREATH, isNight, morning, watchEnd, WATCH, WEEK } from './calendar.ts';
-import { base, FIELD_VERBS, homeOf, inField, isBriefing, isQuestion, leaderOf, LOOKS, meetingOf, presses, pressing, type Pressing, type S } from './look.ts';
+import { base, FIELD_VERBS, homeOf, inBattle, inField, isBriefing, isQuestion, leaderOf, LOOKS, meetingOf, presses, pressing, type Pressing, type S } from './look.ts';
 
 export type Pace = 'foot' | 'rider' | 'cart';
 export interface Asked {
@@ -94,8 +94,8 @@ export function priceHere(q: Asked, now: Minute, ask: Services, s: S, press = pr
   };
   if (FIELD_VERBS.includes(q.verb) || (q.verb === 'yield' && inField(q.who, s))) {
     if (!inField(q.who, s)) return null;
-    // On the evening before, no breath is on the calendar yet, and the council is free. To stand is to sit at the fires of that part until the watch is over.
-    const evening = s.slices.war.field?.breath === 0 && !s.slices.time.queue.some((x) => 'due' in x.what && x.what.due.what === 'field.breath');
+    // On the evening before, the council is free. To stand is to sit at the fires of that part until the watch is over.
+    const evening = s.slices.war.field?.breath === 0 && !inBattle(q.who, s);
     if (evening && COUNCIL.includes(q.verb)) return free;
     return evening && q.verb === 'stand' ? { minutes: watchEnd(now) - now, takesWatch: true } : { minutes: FIELD_BREATH, takesWatch: false };
   }
@@ -113,7 +113,9 @@ export function priceHere(q: Asked, now: Minute, ask: Services, s: S, press = pr
       return leader && q.aims.every((x) => LOOKS.includes(x)) ? aWatch() : { minutes: work(q, now, ask, s), takesWatch: false };
     case 'wait': case 'seat': return free;
     case 'see': return meeting ? (q.to.length > 0 ? breath : null) : aWatch();
-    case 'ask': case 'name': case 'show': return breath;
+    // Whoever sits with the leader says what they want in the minute in which they say anything. Only the answer takes time.
+    case 'ask': return !leader && s.slices.affairs.meeting?.who.includes(q.who) && q.to.includes(leaderOf(s)) ? free : breath;
+    case 'name': case 'show': return breath;
     case 'order':
       if (q.briefing) return meeting?.opened && q.many <= 1 ? breath : aWatch();
       return meeting ? breath : free;
@@ -141,7 +143,7 @@ export function byWork(aims: readonly Aim[]): Aim[][] {
 export function work(q: Asked, now: Minute, ask: Services, s: S, beside: PersonId | null = null): Minute {
   const row = q.aims[0] === undefined ? undefined : WORK[q.aims[0]];
   if (!row) return 0;
-  const [usual, skill] = row, can = s.slices.court.people[q.who]?.skill[skill] ?? 2;
+  const [usual, skill] = row, can = ask.mind.skill?.(q.who, skill, s) ?? s.slices.court.people[q.who]?.skill[skill] ?? 2;
   let minutes = can <= 1 ? usual * 2 : can >= 4 ? Math.floor(usual / 2) : usual;
   if (beside) minutes = Math.floor((minutes * ask.mind.pace(q.who, beside, s)) / 100);
   // What somebody is sent to do inside the town in the first watch of the first night is over by 02:00, whatever their skill.
