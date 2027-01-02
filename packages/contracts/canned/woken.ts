@@ -12,16 +12,16 @@ export const view = {
   scene: {
     kind: 'meeting', venue: 'hall', who: ['p:nessit'], leaving: false,
     said: [
-      line('p:marroc', 'Send me the number of grown hands at the weir, and the name of whoever counted them. I have not heard that the warden there is mine.', 'letter.chief-counts', {
+      line('p:marroc', 'Write to me how many grown people live in Eel Weir, and who counted them. I hear that you call yourself warden there. I have not agreed to that.', 'letter.chief-counts', {
         fact: 'f:letter', at: on(5, 12),
       }),
     ],
   },
   woken: {
     by: 'p:nessit', came: CAME,
-    news: line('p:nessit', 'It came on the 7th. You were asleep for once. Should I have?', 'late.H.letter', {
+    news: line('p:nessit', "This letter came from Marroc of Oxwait ten days ago. You were asleep, and I didn't want to wake you. Should I have woken you?", 'late.H.letter', {
       fact: 'f:letter', act: 9,
-      because: line('p:nessit', 'The boy who brought it was grey in the face, and you had been up two nights. It said nothing of today.', 'because.presence.S', { fact: 'f:letter' }),
+      because: line('p:nessit', "You hadn't slept for two nights. And the letter didn't say that it was urgent.", 'because.presence.S', { fact: 'f:letter' }),
     }),
   },
   door: [{ who: guilty, since: NOW }],
@@ -34,12 +34,12 @@ export const view = {
     known(drusk, told('p:ferryman', 'l:nearly-there', on(9, 9)), 'leads the riders'),
   ],
   strip: [
-    { at: on(20, 18), label: line('p:marroc', 'I want the number by the twentieth.', 'letter.chief-counts.by', { fact: 'f:letter', at: on(5, 12) }), sure: 'told' },
-    { at: on(24, 6), label: line('p:ulpet', 'Then the ground is soft enough to sow.', 'strip.sowing', { at: on(12, 10) }), sure: 'guessed' },
+    { at: on(20, 18), label: line('p:marroc', 'Marroc of Oxwait wants your answer: how many grown people live in Eel Weir?', 'letter.chief-counts.by', { fact: 'f:letter', at: on(5, 12) }), sure: 'told' },
+    { at: on(24, 6), label: line('p:ulpet', 'The ground is soft enough to sow the fields.', 'strip.sowing', { at: on(12, 10) }), sure: 'guessed' },
   ],
   matters: [
     {
-      about: 'f:letter', at: null, line: line('p:nessit', 'Marroc upriver wants our hands counted.', 'chief-counts.say', { fact: 'f:letter' }),
+      about: 'f:letter', at: null, line: line('p:nessit', 'Marroc rules Oxwait, the big town up the river. He wants to know how many grown people we have.', 'chief-counts.say', { fact: 'f:letter' }),
       due: told('p:marroc', on(20, 18), on(5, 12)), nearest: 'p:oddoc',
     },
   ],
@@ -49,12 +49,12 @@ export const view = {
   stocks: { grain: counted('p:oddoc', 1370, on(14, 10)), silver: null, hands: null },
   riders: { free: 3, back: [on(19, 12)] },
   vows: [],
-  names: { ...names, 'p:marroc': 'Marroc of Long Table', 'f:letter': 'the letter from Long Table', 'f:bowl': 'the second bowl', 'f:mud': 'mud on the stair', 'j:doorkeeper@l:eel-weir': 'the door' },
+  names: { ...names, 'p:marroc': 'Marroc of Oxwait', 'f:letter': 'the letter from Oxwait', 'f:bowl': "the second bowl in Nessit's room", 'f:mud': 'the mud on the back stairs', 'j:doorkeeper@l:eel-weir': 'her job as doorkeeper' },
   // Two signs of what was held back, and one that means nothing. Nobody speaks them, and all three look alike.
   meanwhile: [
-    line(null, "A second bowl stands in the porter's room.", 'sign.second-bowl', { fact: 'f:bowl', at: on(8, 8) }),
-    line(null, 'There is dried mud on the back stair, from boots nobody here wears.', 'sign.mud-on-stair', { fact: 'f:mud', at: on(9, 7) }),
-    line(null, 'The dog sleeps in the yard, and not at the door.', 'sign.dog-in-yard', { at: on(12, 21) }),
+    line(null, "There are two used bowls in Nessit's room, and she lives alone.", 'sign.second-bowl', { fact: 'f:bowl', at: on(8, 8) }),
+    line(null, 'There is dried mud on the back stairs, and nobody in this house has boots that size.', 'sign.mud-on-stair', { fact: 'f:mud', at: on(9, 7) }),
+    line(null, 'The dog has started to sleep out in the yard instead of at your door.', 'sign.dog-in-yard', { at: on(12, 21) }),
   ],
   can: [
     form('ask', 'l:eel-weir', 'hall', ['p:nessit'], 5, { about: ['f:letter', 'p:marroc', 'f:bowl', 'f:mud'], parts: ['about'] }),
@@ -68,7 +68,7 @@ export const view = {
     }),
     form('tell', 'l:eel-weir', 'letter', ['p:marroc'], 0, {
       about: ['f:letter'], goals: { claim: [{ that: 'holds', who: 'l:eel-weir', what: 's:hands', n: 420 }, { that: 'holds', who: 'l:eel-weir', what: 's:hands', n: 300 }] },
-      arrives: { 'p:marroc': told('p:nessit', NOW + 960) }, also: [line(null, 'One rider, back on the 18th. Two would be left.', 'also.rider', { at: NOW + 1920 })],
+      arrives: { 'p:marroc': told('p:nessit', NOW + 960) }, also: [line(null, 'This takes one of your three messengers. He is back on the 18th.', 'also.rider', { at: NOW + 1920 })],
     }),
     form('refuse', 'l:eel-weir', 'letter', ['p:marroc'], 0, { about: ['f:letter'], parts: ['why'], full: 0, goals: { why: ['f:drowned'] } }),
     // "Let me sleep." In quiet weeks it runs on until somebody needs you.

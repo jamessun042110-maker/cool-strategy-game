@@ -13,21 +13,21 @@ export const view = {
   people: [
     known(as(nessit, pose('leaning-in', { tired: 1 })), saw('l:eel-weir'), 'keeps the door'),
     known(dorrem, nessitSays('l:eel-weir/gate', TWO), 'keeps the gate'),
-    known(oddoc, saw('l:eel-weir/cellar', cellar.now), 'speaks for the ferrymen'),
+    known(oddoc, saw('l:eel-weir/cellar', cellar.now), 'leads the ferrymen'),
     known(caught, saw('l:eel-weir/cellar', cellar.now), null),
     known(ulpet, nessitSays('l:eel-weir', TWO), null),
     known(drusk, nessitSays('l:eel-weir/far-bank'), null),
   ],
   strip: [
-    { at: DAWN, label: line('p:nessit', 'He brings them over at first light.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
-    { at: HEARING, label: line('p:oddoc', 'He is heard before everybody.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
+    { at: DAWN, label: line('p:nessit', 'Drusk and his riders cross the river to our side.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
+    { at: HEARING, label: line('p:oddoc', 'The prisoner gets his hearing, in front of the whole town.', 'strip.vow', { fact: 'f:hearing' }), sure: 'told' },
   ],
   matters: [dawnMark],
   places,
   roads,
   powers,
   bands: [{ id: 'b:drusk', whose: 'w:own:nearly-there', men: nessitSays(40), at: nessitSays('l:eel-weir/far-bank') }],
-  names: { ...names, ...cellar.names, 'v:barn': 'what Nessit promised Ulpet', 'f:gate-open': 'the open gate' },
+  names: { ...names, ...cellar.names, 'v:barn': 'what Nessit promised Ulpet', 'f:gate-open': 'the farmers who were let in' },
   vows: [
     ...cellar.vows,
     {
@@ -39,25 +39,25 @@ export const view = {
         },
       },
       state: told('p:nessit', 'open'),
-      text: "You make good what the farm people eat and spoil in Ulpet's barn. Nessit said it in your name.",
+      text: 'You pay Ulpet back for what the farmers eat and break in her barn. Nessit promised it in your name.',
     },
   ],
   meanwhile: [
-    line('p:nessit', "They're in. Ulpet's barn, and her beans. I said you would make it good. Was that right?", 'done.open', {
+    line('p:nessit', "The sixty farmers are inside now. I put them in Ulpet's barn, and they're eating her beans. I promised Ulpet that you'd pay her back. Was that right?", 'done.open', {
       fact: 'f:gate-open',
-      because: line('p:nessit', 'I asked at her door and her son had the key. You had not said what I could use.', 'because.order.S3', { fact: 'f:gate-open' }),
+      because: line('p:nessit', "You hadn't told me where they should sleep. Ulpet's barn was dry, and her son had the key.", 'because.order.S3', { fact: 'f:gate-open' }),
     }),
   ],
   can: [
     form('see', 'l:eel-weir', 'hall', ['p:ferryman'], NIGHT, {
-      about: ['f:far-bank'], also: [line('p:nessit', 'He trades with them. He knows what they came for.', 'night.offer.knows')],
+      about: ['f:far-bank'], also: [line('p:nessit', 'The ferryman trades with the riders. He can tell you what they want from us.', 'night.offer.knows')],
     }),
     form('see', 'l:eel-weir/barn', 'hall', ['p:ulpet'], NIGHT, {
-      about: ['f:far-bank', 'v:barn'], also: [line('p:nessit', "She isn't asleep. Not tonight.", 'night.offer.family')],
+      about: ['f:far-bank', 'v:barn'], also: [line('p:nessit', 'Ulpet is still awake. She has a big family, and they could stand behind you when the riders come.', 'night.offer.family')],
     }),
     form('see', 'l:eel-weir', 'hall', ['p:harket'], NIGHT, { about: ['f:far-bank'] }),
     form('wait', 'l:eel-weir', 'table', [], 0, {
-      untils: [DAWN], also: [line('p:nessit', 'Sleep, then. I wake you when they come.', 'night.offer.sleep')],
+      untils: [DAWN], also: [line('p:nessit', "Then get some sleep. I'll wake you when the riders come.", 'night.offer.sleep')],
     }),
     form('ask', 'l:eel-weir', 'table', ['p:nessit'], 5, { about: ['f:gate-open', 'p:ulpet', 'p:harket', 'p:drusk', 'p:dorrem'], parts: ['about'] }),
     form('order', 'l:eel-weir', 'table', ['p:nessit'], 0, {
