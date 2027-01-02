@@ -209,7 +209,7 @@
   {"key":"sign.wrong-holder.1","text":"The holder's barn is being thatched, and only the holder's own people are up there.","when":{},"slots":[]},
   {"key":"sign.wrong-holder.2","text":"At {who}'s there is a different neighbour every evening, with the shutters closed.","when":{},"slots":["who"]},
   {"key":"sign.wrong-holder.2","text":"People stop talking when somebody from the holder's house comes for water.","when":{},"slots":[]},
-  {"key":"sign.wrong-holder.3","text":"{who} asked a carter how one ought to stand in front of a warden.","when":{},"slots":["who"]},
+  {"key":"sign.wrong-holder.3","text":"{who} asked a carter how you have to stand in front of a ruler.","when":{},"slots":["who"]},
   {"key":"sign.wrong-holder.3","text":"At the well they have put together bread and beer for somebody's journey.","when":{},"slots":[]},
   {"key":"sign.your-doing.1","text":"{who} has laid out on a blanket what is left.","when":{},"slots":["who"]},
   {"key":"sign.your-doing.1","text":"A cart has stood outside the gate since morning with very little on it.","when":{},"slots":[]},
