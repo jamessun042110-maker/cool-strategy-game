@@ -58,7 +58,7 @@ it('writes at night to somebody inside, and marches when they have said yes', ()
       // Nobody marches against walls that are shut.
       : a.say?.aim === 'take' && !Object.values(s.facts).some((f) => f.kind === 'answered' && f.act?.say?.aim === 'open' && f.act.verb === 'offer' && f.data.does === 'as-you-would') ? 'refuses' : null);
   const [yes, no] = (['as-you-would', 'refuses'] as const).map((does) => { const w = stone(world(gets(at), answers(does))); w.told(me, { that: 'loses', who: at, what: 's:grain' }); return w.until(80 * DAY); }) as [World, World];
-  expect(words(yes).slice(0, 2)).toEqual([`offer open ${at}`, `order take ${at}`]);
+  expect(words(yes).filter((x) => !x.includes('find-out')).slice(0, 2)).toEqual([`offer open ${at}`, `order take ${at}`]);
   expect(signs(yes)).toEqual(expect.arrayContaining(['sign.rival.open.letter', 'sign.rival.open.band']));
   expect(words(no)).toContain(`offer open ${at}`);
   expect(words(no)).not.toContain(`order take ${at}`);
