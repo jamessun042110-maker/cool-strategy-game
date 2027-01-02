@@ -22,7 +22,8 @@ const SHOWS: Record<string, (acts: readonly Act[]) => boolean> = {
   'attacks-the-weakest': (x) => some(x, (a) => a.say?.aim === 'take'),
   'one-kindness-early': (x) => new Set(x.filter((a) => a.verb === 'share').flatMap((a) => a.to)).size >= 3,
   'keeps-every-promise': (x) => verbs(x).has('promise') && verbs(x).has('share'),
-  'one-costly-promise': (x) => x.filter((a) => a.verb === 'swear' || a.verb === 'promise').length === 1 && verbs(x).has('order'),
+  // Whoever is interrupted says it again, and it is the same promise.
+  'one-costly-promise': (x) => new Set(x.filter((a) => a.verb === 'swear' || a.verb === 'promise').map((a) => JSON.stringify(a))).size === 1 && verbs(x).has('order'),
   'burns-one-town': (x) => some(x, (a) => a.say?.aim === 'burn' || a.say?.aim === 'raid') && verbs(x).has('threaten'),
   'holds-by-garrison': (x) => some(x, (a) => (a.verb === 'order' || a.verb === 'call') && a.say?.aim === 'hold'),
   'spreads-its-ties': (x) => new Set(x.filter((a) => a.verb !== 'see' && a.verb !== 'ask' && a.verb !== 'wait').map((a) => `${a.verb} ${a.say?.aim ?? ''}`)).size >= 3,
@@ -56,7 +57,8 @@ const listed = (acts: readonly Act[]): string => acts.map((a) => `${a.verb} ${a.
 describe('the players with one habit', () => {
   it('are all looked at here', () => { expect([...FIXED].sort()).toEqual(Object.keys(SHOWS).sort()); });
   it.each(all.map((p) => [p.id, p] as const))('%s plays by the rules, and it shows', (id, who) => {
-    const { acts, wrong, again } = reign(who, 200);
+    // It does twenty things a day, so that a season of it is as much as the others do in their time.
+    const { acts, wrong, again } = reign(who, id === 'every-free-act' ? 90 : 200);
     expect(wrong).toEqual([]);
     expect(again).toBe(true);
     expect(SHOWS[id]?.(acts), listed(acts)).toBe(true);

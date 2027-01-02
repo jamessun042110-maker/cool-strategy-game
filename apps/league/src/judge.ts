@@ -16,7 +16,8 @@ export interface Stand { places: Int; households: Int; again: Int }
 /** `then`: on the day the judged reign stands at. `after`: thirty years after the leader. */
 export interface Judged { who: string; day: Int; then: Stand; after: Stand }
 /** `who` is null for the reign that is judged. */
-export interface Judge { save: Save; who: string | null; day: Int }
+/** `years`: how long the world goes on without the leader, usually the thirty of the game's own end. */
+export interface Judge { save: Save; who: string | null; day: Int; years?: Int }
 
 export function saveIn(text: string): Save {
   const it = JSON.parse(text) as { page?: { save?: Save | null } | null; save?: Save | null } & Partial<Save>, save = it.page?.save ?? it.save ?? (it as Save);
@@ -30,7 +31,7 @@ export function standsAt(save: Save): { day: Int; same: boolean; over: boolean }
 }
 const stubs = stubsIn(process.argv);
 
-export async function judged({ save, who, day }: Judge): Promise<Judged> {
+export async function judged({ save, who, day, years = 30 }: Judge): Promise<Judged> {
   const k = kernelFor(stubs), world = { seed: save.seed, setup: save.setup }, own = ownPower(k.begin(save.seed, save.setup));
   const stand = (s: State): Stand => { const { places, households } = held(s, own); return { places, households, again: wouldComeAgain(s) }; };
   const idle = await playerCalled('idle'), them = who === null ? idle : await playerCalled(who);
@@ -40,7 +41,7 @@ export async function judged({ save, who, day }: Judge): Promise<Judged> {
     then = stand(state);
     from = { s: state, acts: [...save.acts], at: [] };
   }
-  const { s } = campaign(k, { world, who: them, after: 30, ...(from ? { from } : {}), each(m) { if (!then && (m.s.slices.time.now >= day * 1440 || isOver(m.s))) then = stand(m.s); } });
+  const { s } = campaign(k, { world, who: them, after: years, ...(from ? { from } : {}), each(m) { if (!then && (m.s.slices.time.now >= day * 1440 || isOver(m.s))) then = stand(m.s); } });
   return { who: who ?? 'this reign', day, then: then!, after: stand(s) };
 }
 serve(judged);

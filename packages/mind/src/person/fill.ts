@@ -54,7 +54,7 @@ const BAN: Partial<Record<Aim, Aim>> = {
 const AIM_OF: Record<Fn, Aim> = { F: 'guard', S: 'feed', E: 'win-over', R: 'settle', I: 'open', T: 'come-back', P: 'collect', L: 'count' };
 /** So long somebody may wait for what they have lent. */
 const LENT: Int = 30 * DAY;
-const ARMS = new Set<Aim>(['hold', 'guard', 'take', 'raid', 'chase', 'escort', 'cross', 'burn']);
+const ARMS = new Set<Aim>(['hold', 'guard', 'take', 'raid', 'chase', 'escort', 'cross', 'burn', 'train']);
 
 /** What was said or done earlier, and where it stands. */
 interface Earlier { say: Sentence; fact: FactId }

@@ -17,9 +17,8 @@ export const DUTIES = {
     const matter = l.v.matters.map((m) => m.about).find((x) => l.form('ask', (f) => f.about.includes(x)));
     return l.do('ask', { to: who, ...(matter ? { about: matter } : {}) }) ?? l.wait();
   },
-  field: (l: Look): Act | null => (l.v.scene.kind === 'field' ? l.do('stand') ?? l.wait() : null),
-  /** On the road it goes on, whoever has called out to it. */
-  onward: (l: Look): Act | null => (l.here === null ? l.again() : null),
+  /** Stands from breath to breath, and goes through the evening before in steps of an hour. A wait without an end would sleep through the battle. */
+  field: (l: Look): Act | null => (l.v.scene.kind !== 'field' ? null : l.do('stand') ?? l.wait(l.now + (l.fights ? 30 : 60))),
   door: (l: Look): Act | null => (l.door[0] ? l.do('see', { to: l.door[0] }) : null),
   posts: (l: Look): Act | null => l.every(30, 'post', () => l.do('appoint')),
   bread: (l: Look): Act | null => (l.v.date.month === 6 && l.stock('grain') > 2 * l.month ? l.every(25, 'bread', () => l.do('share', { give: { what: 's:grain', n: l.month } })) : null),
@@ -29,19 +28,19 @@ export type Duty = keyof typeof DUTIES;
 /** A new sitting begins whenever somebody has been seen, so the number of visits is part of the key. */
 const asked = (l: Look, who: PersonId): string => `asked ${who} ${l.times('see')}`;
 
-/** `without`: duties that would undo the habit. `never`: acts that would, also for whoever takes the habit on beside others of their own. */
-export function plays(id: string, says: string, habit: Habit, { without = [], never = [], alone }: { without?: readonly Duty[]; never?: readonly Never[]; alone?: Habit } = {}): Player {
+/** `without`: duties that would undo the habit. `never`: acts that would, also for whoever takes the habit on beside others of their own. `field`: what it does in a battle. Everything else has to wait until that is over. */
+export function plays(id: string, says: string, habit: Habit, { without = [], never = [], alone, field }: { without?: readonly Duty[]; never?: readonly Never[]; alone?: Habit; field?: Habit } = {}): Player {
   const duties = (Object.keys(DUTIES) as Duty[]).filter((d) => !without.includes(d));
   return {
-    id, says, habit, without, never, ...(alone ? { alone } : {}),
+    id, says, habit, without, never, ...(alone ? { alone } : {}), ...(field ? { field } : {}),
     make(): Robot {
       const mem = new Memory();
       return {
         name: id,
-        did: (act) => mem.did(act),
         choose(v, dice) {
           const l = new Look(v, dice, mem, never);
-          let act = habit(l) ?? alone?.(l) ?? null;
+          // Somebody came in between. What was begun is finished first, or a call to arms would be heard by nobody.
+          let act = l.fights ? field?.(l) ?? null : (l.talk ? null : l.again()) ?? alone?.(l) ?? habit(l);
           for (const d of duties) act ??= DUTIES[d](l);
           act ??= l.wait(l.until);
           if (act.verb === 'see') l.did('see');
@@ -79,7 +78,6 @@ export function both(own: Habit, lent: Habit): Habit {
   return (l) => {
     let head = heads.get(l.mem);
     if (!head) heads.set(l.mem, (head = { mem: new Memory(), first: 'lent' }));
-    head.mem.begun = l.mem.begun;
     head.mem.times.set('see', l.times('see'));
     const theirs = l.as(head.mem), say = { own: () => own(l), lent: () => { const act = lent(theirs); return act?.verb === 'wait' && !l.talk ? null : act; } };
     for (const who of head.first === 'lent' ? (['lent', 'own'] as const) : (['own', 'lent'] as const)) {
@@ -95,8 +93,9 @@ export function call(l: Look, about: Ref, aim: Aim, days = 60): Act | null {
   const f = l.form('call', (x) => x.about.includes(about) && x.aims.includes(aim));
   return f ? l.every(days, 'call', () => l.do('call', { to: f.to.slice(0, f.upTo ?? 1), about, aim })) : null;
 }
-/** Marches there with everybody who is here, once they are enough. */
+/** Marches there with everybody who is here, once they are enough. Nobody says when those who were called have all come, so it looks every day for ten days. */
 export function march(l: Look, to: Ref & `l:${string}`, aim: Aim, enough: number): Act | null {
-  if (!l.here || l.men(l.here) <= enough) return null;
+  const ready = l.form('go', (f) => f.at === to && f.aims.includes(aim))?.means?.bands ?? [], men = l.v.bands.reduce((n, b) => n + (ready.includes(b.id) ? b.men.value : 0), 0);
+  if (men <= enough) { if (l.here && !l.isDue(10, 'call')) l.until = l.now + 1440; return null; }
   return l.every(20, `march ${to}`, () => l.do('go', { at: to, about: to, aim, bands: 'all' }));
 }
