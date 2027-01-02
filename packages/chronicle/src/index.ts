@@ -8,7 +8,7 @@ import { behind } from './behind.ts';
 import { byNames } from './bynames.ts';
 import { captions } from './caption.ts';
 import { ending } from './end.ts';
-import { sameEvent, scrapsOf, type Deed } from './deeds.ts';
+import { scrapsOf, type Deed } from './deeds.ts';
 import { alive, DAY, homeOf, leaderOf, MIDWINTER, nothing, stanceOf, sure, toneOf, YEAR, yearOf, type C, type S, type Sewn } from './look.ts';
 import { gossip, whose } from './margin.ts';
 import { forget, heard, listen, waiting } from './talk.ts';
@@ -16,6 +16,8 @@ import { theirCloth, theirsOf } from './theirs.ts';
 import { became, keepWords, unsewn, WHAT_FOR } from './whatfor.ts';
 
 const OLD = 45 * YEAR, YOUNG = 14 * YEAR;
+/** So much may a deed have lost by having been sewn before. */
+const AGAIN = 8;
 
 export const make: Make<'chronicle'> = (kit: Kit) => {
   const words = captions(kit.content.lines), names = byNames(kit.content.lines, words), theirs = theirCloth(words, names), { tune } = kit;
@@ -44,8 +46,6 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
       places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
       margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said,
     });
-    // One event, one picture: whatever else came of it in the same minute is not sewn again.
-    mine.talk = (mine.talk ?? []).filter((t) => { const x = s.facts[t.fact]; return x && x.id !== f.id && !sameEvent(x, f); });
   }
   /** What the leader came for is sewn as soon as she takes up the needle, or at the latest when the leader is gone, with whatever has become of it by then. */
   function answer(c: C): void {
@@ -63,8 +63,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     const inYear = (at: Int): boolean => yearOf(at - (rest ? 1 : 0)) === year, sewn = others.filter((p) => inYear(rest ? p.at : p.said?.at ?? p.at)).length;
     if (!rest && (sewn >= tune('chronicle.sew.year') || (last !== undefined && now - last < tune('chronicle.sew.days') * DAY))) return;
     if (rest && sewn > 0) return;
-    // What she has just sewn has to be talked of even more to be sewn again.
-    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next.find((w) => w.rather >= 0 && inYear(w.f.at)) : next.find((w) => w.points >= enough && w.rather >= enough);
+    // What is talked of enough is sewn, the freshest first. Only the same thing of the same person is left out when it happens for the fourth time in a year.
+    const next = waiting(c, tune), enough = tune('chronicle.sew.points'), best = rest ? next.find((w) => w.rather >= 0 && inYear(w.f.at)) : next.find((w) => w.points >= enough && w.rather >= enough - AGAIN);
     if (best) sew(best.f, best.d, best.known, c);
     else if (rest) quiet(c);
   }

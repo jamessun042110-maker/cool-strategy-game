@@ -46,6 +46,17 @@ describe('who comes, and what they do to the cloth', () => {
       expect(visitors(b.c)).not.toContain(come[0]);
     }
   });
+  it('is never fewer than six, if need be people who have nothing for or against the leader, and no children', () => {
+    for (const seed of [1, 2, 3]) {
+      const b = bench(seed);
+      b.s.slices.mind.stances = {};
+      b.s.slices.court.seats = [];
+      for (const p of b.strangers(4)) b.s.slices.court.people[p]!.born = b.s.slices.time.now - 9 * YEAR;
+      const come = visitors(b.c);
+      expect(come.length).toBeGreaterThanOrEqual(6);
+      expect(come.filter((p) => b.strangers(4).includes(p))).toEqual([]);
+    }
+  });
   it('sews the last words in capitals, as far as there is room', () => {
     expect(sewable('It held, while somebody was there!')).toBe('IT HELD, WHILE SOMEBODY WAS THERE');
     expect(sewable('  “Büro” ')).toBe('B RO');
@@ -105,6 +116,7 @@ describe('the end of a played reign', () => {
     expect(r.view.hem.length - many, 'pictures by the apprentice').toBeGreaterThan(0);
     expect(r.view.hem.length - many).toBeLessThanOrEqual(8);
     expect(scene(r).stage).toBe('the-back');
+    expect(r.view.can.map((f) => f.verb), 'a page on which nothing can be done takes itself for broken').toEqual(['wait']);
     expect(Math.floor((r.now - death) / YEAR)).toBe(30);
     expect(scene(r).did.map((d) => d.who)).toEqual(came);
     expect(Object.keys(scene(r).codes)).toEqual(expect.arrayContaining(came));
