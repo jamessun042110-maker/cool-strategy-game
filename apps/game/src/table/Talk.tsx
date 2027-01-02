@@ -8,7 +8,7 @@ import { COMPANY, DAYTIME, HANDS, SHORT, TALK, WHOM, WOKEN, and, cap } from '../
 import { Examples, Rows, Said, Ways, doIt } from './bits.tsx';
 import { Portrait } from './Face.tsx';
 import { Hands, keptBack } from './Hands.tsx';
-import { answersOf, questionsOf } from './preview.ts';
+import { answersOf, isQuestion, questionsOf } from './preview.ts';
 import { repliesTo } from './reply.ts';
 import { usePage } from '../game/store.ts';
 import { plain } from '../plainly.ts';
@@ -74,7 +74,7 @@ export function TalkVerbs({ v, who, line, heading = true }: { v: View; who: read
   const [open, setOpen] = useState<'ask' | 'else' | null>(null), doing = usePage((p) => p.doing !== null);
   useEffect(() => setOpen(null), [v]);
   const given = answersOf(v, line, (a) => a.venue !== 'letter' || who.length === 0), kept = keptBack(v, line), forms = v.can.filter((f) => f !== kept?.form), written = (plain(v).answers ?? []).length > 0;
-  const leaves = given.filter((a) => a.act.verb === 'wait'), asked = given.filter((a) => a.act.verb === 'ask' && a.says !== null), answers = given.filter((a) => !leaves.includes(a) && !asked.includes(a));
+  const leaves = given.filter((a) => a.act.verb === 'wait'), asked = given.filter(isQuestion), answers = given.filter((a) => !leaves.includes(a) && !asked.includes(a));
   const said = repliesTo(v, line);
   const here = (f: Form) => (f.to.length === 0 && (v.scene.kind === 'meeting' || f.verb === 'wait')) || f.to.some((p) => who.includes(p));
   const main = forms.filter(here), rest = v.scene.kind === 'meeting' ? forms.filter((f) => !here(f)) : [];
@@ -83,7 +83,7 @@ export function TalkVerbs({ v, who, line, heading = true }: { v: View; who: read
   const asks = main.filter((f) => f.verb === 'ask' && !f.blocked), questions = asked.length > 0 ? [] : asks.flatMap((f) => questionsOf(v, f, who)).slice(0, 7), whom0 = who.length === 1 ? nameOf(v, who[0]!) : WHOM.them;
   const other = main.filter((f) => !WAY_OUT.has(f.verb) && f.verb !== 'ask' && !spent(f));
   // Where you go from here is no answer, so it stands below them. What is an answer already stands there once.
-  const out = main.filter((f) => WAY_OUT.has(f.verb) && !(f.verb === 'wait' && leaves.length > 0) && !given.some((a) => a.form === f || (a.act.verb === f.verb && a.act.venue === f.venue && a.act.at === f.at && a.act.to.every((p) => f.to.includes(p))))).sort((a, b) => order(a) - order(b));
+  const out = main.filter((f) => WAY_OUT.has(f.verb) && !(f.verb === 'wait' && (leaves.length > 0 || written)) && !given.some((a) => a.form === f || (a.act.verb === f.verb && a.act.venue === f.venue && a.act.at === f.at && a.act.to.every((p) => f.to.includes(p))))).sort((a, b) => order(a) - order(b));
   const others = rest.filter((f) => f.to.length !== 1 || !present(v).includes(f.to[0]!)), them = present(v).filter((p) => rest.some((f) => f.to.length === 1 && f.to[0] === p));
   const settled = answers.length > 0, known = who.length === 1 ? { to: [...who] } : undefined, all = open === 'else' || (!settled && !written);
   const row = (name: string, on: () => void): ReactNode => <li><button type="button" className="row" disabled={doing} onClick={on}><b>{name}</b></button></li>;
@@ -92,7 +92,7 @@ export function TalkVerbs({ v, who, line, heading = true }: { v: View; who: read
       {heading && settled && open === null && <h2>{asking(v, line) ? TALK.say : TALK.do}</h2>}
       {kept && open === null && <ul className="rows">{row(HANDS.ask(kept.what), () => doIt(v, kept.form, { to: [line!.who!], about: line!.fact! }))}</ul>}
       {open === null && <Rows v={v} answers={answers} />}
-      {open === null && asked.length > 0 && <div className="questions" role="group" aria-label={TALK.ask}><h3>{TALK.ask}</h3><Rows v={v} answers={asked} /></div>}
+      {open === null && asked.length > 0 && <div className="questions" role="group" aria-label={TALK.ask}>{settled ? <h3>{TALK.ask}</h3> : <h2>{asking(v, line) ? TALK.say : TALK.do}</h2>}<Rows v={v} answers={asked} /></div>}
       {open === 'ask' && <><h2>{TALK.first(whom0)}</h2><Rows v={v} answers={questions} /></>}
       {open !== 'ask' && questions.length > 0 && !settled && <ul className="rows">{row(SHORT.ask(whom0), () => setOpen('ask'))}</ul>}
       {all && open !== 'ask' && other.length > 0 && <Examples v={v} forms={other} known={known} to={who} />}

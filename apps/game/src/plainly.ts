@@ -1,4 +1,5 @@
 /** What the page itself says. Keel's next version of the contracts holds these in `View`, in the same shape, and then this file goes. */
+import type { CampKind } from '@holds/cloth';
 import type { Act, Claim, Line, PersonId, PlaceId, PowerId, View } from '@holds/contracts';
 
 /** How a land is held. `own`: its chief is yours to name. `sworn`: it has its own chief, who accepted the ruler. `force`: nobody there has accepted anybody yet. */
@@ -7,6 +8,9 @@ export type Held = 'own' | 'sworn' | 'force';
 export interface KnownLand { id: string; whose: PowerId | null; held: Held; runs: string | null; tents: Claim<number> | null; riders: Claim<number> | null; claimed?: PowerId[] }
 /** Something that can be seen where you stand. `mark` says which thing in the picture it belongs to. */
 export interface Sign { mark: string; says: Line }
+
+/** A quarter or a row of workshops in your camp. `id` is where you go if you press it, `now` what goes on there at this moment. */
+export interface CampSight { id: PlaceId; kind: CampKind; tents: number; busy?: 0 | 1 | 2 | 3; stock?: 0 | 1 | 2 | 3; name: string; now: string | null }
 
 export interface Plain {
   /** Where you are and when, who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
@@ -22,6 +26,8 @@ export interface Plain {
   rulers?: { id: PowerId; name: string; head: PersonId | null; ruler: string; title: string; is: Line | null; true?: Line | null }[];
   /** What you can count on, for the home page. `low`: too little of it. */
   counts?: { n: string; of: string; low?: true }[];
+  /** Your camp as it is today: who lives and works where, what you have, and who counted it. `says`: what the number means. */
+  camp?: { title: string; sub: string; places: CampSight[]; have: { n: string; of: string; says: string | null; low?: true }[]; counted: string | null };
   /** What a place shows when you walk into it. */
   signs?: Sign[];
 }

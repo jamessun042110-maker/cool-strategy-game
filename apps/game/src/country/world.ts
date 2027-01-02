@@ -18,18 +18,17 @@ export function heldIn(v: View): Held[] {
   if (!known) return lands.lands.map((l) => ({ id: l.id, whose: START.get(l.id) ?? null, kind: SWORN.has(l.id) ? 'sworn' : 'own' }));
   return known.map((l) => ({ id: l.id, whose: l.whose && bare(l.whose), kind: l.held, ...(l.claimed?.[0] ? { claimedBy: bare(l.claimed[0]) } : {}) }));
 }
-const SWORN = new Set(['avarga']);
+const SWORN = new Set(['avarga', 'long-meadow']);
 /** The land in which your own camp stands. */
 export const SEAT = 'blue-lake';
-const SEATS: Record<string, string> = { mongol: SEAT, kerait: 'black-forest', jadaran: 'khorkhonag', tayichiud: 'lower-onon', tatar: 'buir', merkit: 'buur', naiman: 'ulungur', onggirat: 'khalkha', oirat: 'darkhad', kyrgyz: 'kem', jin: 'linhuang', ongut: 'ongut', xixia: 'wulahai', uyghur: 'beshbalik' };
-const NEAR = new Set(['kerait', 'jadaran', 'tayichiud', 'tatar', 'merkit']), TOWNS = new Set(['jin', 'xixia', 'uyghur']);
-export function rulersIn(v: View): Ruler[] {
-  const now = new Map((plain(v).rulers ?? []).map((r) => [bare(r.id), r]));
-  return Object.entries(RULER).map(([id, name]) => {
-    const r = now.get(id), small = (r?.ruler ? name.of(r.ruler) : name.small) || undefined;
-    return { id, big: (name.ruler && r?.ruler ? r.ruler : name.big).toUpperCase(), ...(small ? { small } : {}), seat: SEATS[id]!, ...(NEAR.has(id) ? { near: true } : {}), ...(TOWNS.has(id) ? { looks: 'town' as const } : {}), ...(id === 'jin' ? { wall: true } : {}) };
-  });
-}
+const SEATS: Record<string, string> = { mongol: SEAT, kerait: 'black-forest', jadaran: 'khorkhonag', suldus: 'deluun', tayichiud: 'lower-onon', tatar: 'buir', merkit: 'buur', naiman: 'ulungur', onggirat: 'khalkha', oirat: 'darkhad', kyrgyz: 'kem', jin: 'linhuang', ongut: 'ongut', xixia: 'wulahai', uyghur: 'beshbalik' };
+const NEAR = new Set(['kerait', 'jadaran', 'tayichiud', 'tatar', 'merkit', 'suldus']), TOWNS = new Set(['jin', 'xixia', 'uyghur']);
+/** Whoever rules a people now, if the View says so. */
+export const rulerOf = (v: View, id: string): string | null => plain(v).rulers?.find((r) => bare(r.id) === id)?.ruler ?? null;
+export const rulersIn = (v: View): Ruler[] => Object.entries(RULER).map(([id, r]) => ({
+  id, big: ((r.ruler && rulerOf(v, id)) || r.big).toUpperCase(), ...(r.small ? { small: r.small } : {}), seat: SEATS[id]!, ...(NEAR.has(id) ? { near: true } : {}), ...(TOWNS.has(id) ? { looks: 'town' as const } : {}), ...(id === 'jin' ? { wall: true } : {}),
+}));
+export const seatOf = (id: string): string | null => SEATS[id] ?? null;
 export const YOU = 'mongol';
 export const asView = (v: View, more: Pick<CountryView, 'size' | 'frame' | 'mute'>): CountryView => ({ ...more, ground: 'alder', you: YOU, rulers: rulersIn(v), lands: heldIn(v) });
 
@@ -40,6 +39,6 @@ export function home(v: View): (size: { w: number; h: number }) => CountryView['
   const mine = heldIn(v).filter((l) => l.whose === YOU).flatMap((l) => landOf(l.id)?.place.at ?? []), lon = mine.filter((_, i) => i % 2 === 0), lat = mine.filter((_, i) => i % 2 === 1);
   if (lon.length === 0) return around([110.06, 48.21], 1180, 888);
   const [w, e, s, n] = [Math.min(...lon), Math.max(...lon), Math.min(...lat), Math.max(...lat)], km = [(e - w) * 74, (n - s) * 111] as const;
-  return around([(w + e) / 2 + 0.25, (s + n) / 2 + 0.35], Math.max(1120, km[0] + 820), Math.max(840, km[1] + 620));
+  return around([(w + e) / 2 + 0.26, (s + n) / 2 + 0.28], Math.max(1180, km[0] + 860), Math.max(888, km[1] + 640));
 }
 export const landId = (place: string): string => place.replace(/^l:/, '').replace(/\/.*$/, '');

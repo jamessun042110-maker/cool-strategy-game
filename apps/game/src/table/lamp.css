@@ -43,3 +43,5 @@ html[data-motion='less'] .lamp .burns .tongue { animation: none; transform: skew
 .scene .edge, .country .edge { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 78% 78% at 50% 46%, transparent 55%, color-mix(in oklab, var(--soot) 50%, transparent)), linear-gradient(90deg, transparent 90%, var(--soot)); }
 .country .edge { background: linear-gradient(90deg, transparent 92%, var(--soot)); }
 .page[data-light='dark'] .scene .edge { background: radial-gradient(ellipse 66% 62% at 50% 50%, color-mix(in oklab, var(--soot) 12%, transparent), color-mix(in oklab, var(--soot) 66%, transparent)), linear-gradient(90deg, transparent 90%, var(--soot)); }
+/* The camp at night: dark all over, with the light of your own tent in the middle. */
+.by-night .dark { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle 15rem at 51% 62%, color-mix(in oklab, var(--saffron) 14%, transparent), color-mix(in oklab, var(--soot) 62%, transparent) 70%, color-mix(in oklab, var(--deep-woad) 30%, color-mix(in oklab, var(--soot) 74%, transparent))); }

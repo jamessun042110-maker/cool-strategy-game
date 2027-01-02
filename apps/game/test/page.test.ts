@@ -9,7 +9,7 @@ import { doables, labelOf } from '../src/say.ts';
 import { ofMatter, ofPerson, ofPlace, senders } from '../src/table/find.ts';
 import { layOut, type Box } from '../src/table/layout.ts';
 import { stitched, wrap } from '../src/ends/caption.ts';
-import { COMMITS, OPENS, SHORT, count, when } from '../src/words.ts';
+import { COMMITS, OPENS, SHORT, count, hour, when, yearOn } from '../src/words.ts';
 import { canned, view } from './canned.ts';
 
 test('the View decides the base', () => {
@@ -85,6 +85,10 @@ test('the clock has six watches, and the night belongs to the evening before', (
 test('days and numbers are said as people say them', () => {
   const now = 1440 * 16 + 360;
   expect(when(now, now + 1440)).toBe('tomorrow');
-  expect(when(now, now + 1440 * 3)).toBe('the 20th');
+  expect(when(now, now + 1440 * 3)).toBe('20 March');
+  // The game begins in April 1190, and its first month is March.
+  const april = 1440 * 41 + 1320;
+  expect([when(april, april + 1440 * 20), when(april, april + 1440 * 320), yearOn(april)]).toEqual(['2 May', '2 March 1191', 1190]);
+  expect([1320, 1560, 1800, 2160, 2280].map((at) => hour(at))).toEqual(['ten at night', 'two at night', 'dawn', 'noon', 'two in the afternoon']);
   expect([1, 12, 21, 420].map((n) => count(n))).toEqual(['one', 'twelve', '21', '420']);
 });

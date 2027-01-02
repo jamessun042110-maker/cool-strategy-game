@@ -45,14 +45,18 @@ export function when(now: Minute, at: Minute): string {
   if (days === -1) return now - at < 600 && now % 1440 < 360 ? 'earlier tonight' : 'yesterday';
   return yearOn(at) === yearOn(now) || Math.abs(days) < 90 ? theDay(at) : `${theDay(at)} ${yearOn(at)}`;
 }
+/** The hour as people say it: "two at night", "dawn", "ten in the morning". */
+export function hour(at: Minute): string {
+  const h = Math.round((((at % DAY) + DAY) % DAY) / 30) / 2, twelve = Math.floor(h) % 12 || 12, half = h % 1 ? 'half past ' : '';
+  if (h === 6) return 'dawn';
+  if (h === 12) return 'noon';
+  if (h === 0 || h === 24) return 'midnight';
+  return `${half}${count(twelve)} ${h < 6 || h >= 21 ? 'at night' : h < 12 ? 'in the morning' : h < 18 ? 'in the afternoon' : 'in the evening'}`;
+}
 /** A point in the nearest days, in the words people have for it. */
 export function moment(now: Minute, at: Minute): string {
-  const part = partOfDay(at), fresh = watchFresh(at);
-  const time = part === 'morning' && fresh ? 'first light' : part === 'midday' ? (fresh ? 'mid-morning' : 'noon') : part === 'afternoon' ? 'the afternoon'
-    : part === 'evening' ? 'dusk' : part === 'night' ? 'nightfall' : 'the middle of the night';
-  const sameNight = isNight(now) && at - now < 600;
-  if (sameNight || dayOf(at) === dayOf(now)) return time;
-  return dayOf(at) - dayOf(now) === 1 ? `${time} tomorrow` : when(now, at);
+  const same = (isNight(now) && at - now < 600 && at >= now) || dayOf(at) === dayOf(now);
+  return same ? hour(at) : dayOf(at) - dayOf(now) === 1 ? `${hour(at)} tomorrow` : when(now, at);
 }
 export const ago = (now: Minute, at: Minute): string => {
   const days = dayOf(now) - dayOf(at);
@@ -258,31 +262,33 @@ export const WHOM = { he: 'him', she: 'her', them: 'them', one: 'one of them', a
 export const REGION = {
   table: 'Table', lamp: 'Lamp', tallies: 'Tallies', map: 'Map', meanwhile: 'Meanwhile', door: 'Door', strip: 'Days ahead', hem: 'Hem', foot: 'More', talk: 'Talk', leaf: 'Leaf',
 };
-/** Who stands on the map, in a few words. `ruler`: this people is called by the name of whoever rules it. */
-export const RULER: Record<string, { big: string; small?: string; ruler?: true; of: (ruler: string) => string }> = {
-  mongol: { big: 'You', of: () => '' },
-  kerait: { big: 'Togrul', small: 'khan of the Keraits', ruler: true, of: () => 'khan of the Keraits' },
-  jadaran: { big: 'Jamuka', small: 'Mongols too', ruler: true, of: () => 'Mongols too' },
-  tayichiud: { big: 'Targutai', small: 'Mongols too', ruler: true, of: () => 'Mongols too' },
-  tatar: { big: 'Tatars', of: (r) => `under ${r}` }, merkit: { big: 'Merkits', of: (r) => `under ${r}` },
-  naiman: { big: 'Naimans', small: 'the strongest of all', of: (r) => `under ${r}` }, onggirat: { big: 'Onggirat', small: 'your mother\'s people', of: () => 'your mother\'s people' },
-  oirat: { big: 'Oirat', small: 'hunters of the forest', of: (r) => `under ${r}` }, kyrgyz: { big: 'Kyrgyz', of: (r) => `under ${r}` },
-  jin: { big: 'Jin empire', small: 'northern China', of: () => 'northern China' }, ongut: { big: 'Ongut', small: 'they guard the wall', of: () => 'they guard the wall' },
-  xixia: { big: 'Tangut kingdom', of: (r) => `under ${r}` }, uyghur: { big: 'Uyghurs', of: (r) => `under ${r}` },
+/** Who stands on the map, in a few words. `big` is sewn when the whole country is shown. `says` with the name of whoever rules stands on the map of your own surroundings. */
+export const RULER: Record<string, { big: string; small?: string; /** Nearer by: the name, the line under it, and where it stands as long as that land is theirs. */ name: string; line?: string; at?: readonly [number, number]; /** Called by the name of whoever rules it. */ ruler?: true }> = {
+  mongol: { big: 'You', name: 'YOU', at: [109.4, 47.62] },
+  kerait: { big: 'Togrul', small: 'khan of the Keraits', name: 'Togrul', line: 'protects you like a son', at: [105.78, 46.46], ruler: true }, jadaran: { big: 'Jamuka', small: 'Mongols too', name: 'Jamuka', line: 'your rival', at: [112.96, 48.32], ruler: true },
+  tayichiud: { big: 'Targutai', small: 'Mongols too', name: 'Targutai', line: 'khan of your cousins', at: [113.0, 51.08], ruler: true }, suldus: { big: 'Suldus', small: 'Mongols too', name: 'The Suldus', line: 'Mongols too', at: [111.18, 49.54] },
+  tatar: { big: 'Tatars', name: 'The Tatars', at: [115.5, 46.61] }, merkit: { big: 'Merkits', name: 'The Merkits', at: [106.36, 51.09] }, onggirat: { big: 'Onggirat', small: 'your mother\'s people', name: 'Your mother\'s people', at: [117.27, 49.73] },
+  naiman: { big: 'Naimans', small: 'the strongest of all', name: 'The Naimans' }, oirat: { big: 'Oirat', small: 'hunters of the forest', name: 'The Oirat' }, kyrgyz: { big: 'Kyrgyz', name: 'The Kyrgyz' }, jin: { big: 'Jin empire', small: 'northern China', name: 'The Jin empire' },
+  ongut: { big: 'Ongut', small: 'they guard the wall', name: 'The Ongut' }, xixia: { big: 'Tangut kingdom', name: 'The Tangut kingdom' }, uyghur: { big: 'Uyghurs', name: 'The Uyghurs' },
 };
+export const CAMP = {
+  settle: (n: number) => (n === 1 ? 'One thing only you can settle' : `${cap(count(n))} things only you can settle`), have: 'What you have', map: 'Back to the map', quiet: 'Nobody here needs you now.',
+  /** Who lives and works where, before anybody has told you more. */
+  places: { khan: 'Your tent', felt: 'The widows\' tents', families: 'The old families', smiths: 'The smiths\' row', bows: 'The bow makers', stores: 'Your stores', newcomers: 'The newcomers', horses: 'The horse herders' },
+} as const;
 /** *Your people*: what stands on the map beside it, and how wide the words may run. Nobody rules the last kind. */
 export const AROUND: readonly (readonly [at: readonly [number, number], name: string, what: string, wide: number, quiet?: true])[] = [
   [[110.0, 47.97], 'YOU', '', 135],
-  [[105.79, 47.18], 'Togrul', 'khan of the Keraits. He helps you as long as you call him father', 198],
-  [[112.76, 49.0], 'Jamuka', 'half of the Mongols follow him', 88],
-  [[115.48, 46.52], 'The Tatars', 'They killed your father', 191],
-  [[106.94, 51.4], 'The Merkits', 'They once attacked your family', 142],
+  [[105.79, 47.27], 'Togrul', '8,000 riders. He protects you like a son, and you come when he calls', 198],
+  [[113.02, 48.86], 'Jamuka', '3,000 riders. Your rival', 95],
+  [[115.48, 46.52], 'The Tatars', '6,500 riders. They killed your father', 191],
+  [[107.01, 51.41], 'The Merkits', '3,500 riders. They once attacked your family', 169],
   [[107.01, 44.28], 'The desert', 'Nobody lives here', 146, true],
   [[116.86, 43.3], 'The Jin empire', 'pays one people to fight the next', 144],
-  [[113.5, 51.48], 'Your cousins', 'Mongols too, with a khan of their own', 146],
+  [[113.65, 51.47], 'Targutai', '2,700 riders. Khan of your cousins', 135],
   [[118.82, 50.0], 'Your mother\'s people', '', 101],
 ];
-export const PEOPLE = { field: 'What should they call you?', plain: 'Arslan', begin: 'Begin the first night', back: 'Back to the map', foot: 'Your people' } as const;
+export const PEOPLE = { field: 'What should they call you?', plain: 'Khan', begin: 'Begin the first night', back: 'Back to the map', foot: 'Your people' } as const;
 /** What the country looks like in each month, from March on. */
 const GRASS = [
   'The snow is melting, and the animals are thin.', 'The first grass is out. The horses are still thin from the winter.', 'The grass is green, and the mares are giving milk.', 'It is warm, and there is milk for everybody.',
@@ -290,10 +296,10 @@ const GRASS = [
   'The rivers are freezing over. Riders can cross them anywhere.', 'Snow lies on the grass, and the animals dig for it.', 'It is the coldest month. Nobody travels who can stay at home.', 'The stores are nearly empty, and the animals are weak.',
 ] as const;
 export const HOME = {
-  title: (v: View): string => `${cap(PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
+  title: (v: View): string => `${cap(isNight(v.now) ? hour(v.now - (v.now % 30)) : PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
   need: (n: number) => (n === 1 ? 'One thing needs you' : `${cap(count(n))} things need you`), nothing: 'Nothing needs you now', quiet: 'Let time pass, or press a land to see what you can do there.',
-  more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => `Until ${day}.`, else: 'If you do nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
-  counts: 'What you can count on', pass: 'Let time pass', called: 'You are called as soon as somebody needs you', day: 'Only until a day that you choose', whole: 'Show the whole country', near: 'Back to your own land',
+  more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => `Until ${day}.`, else: 'If you say nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
+  counts: 'What you can count on', pass: 'Let time pass', called: 'You are called as soon as somebody needs you', day: 'Only until a day that you choose', without: 'What happens without you', anyway: 'Let it happen, and let time pass', stay: 'Back', whole: 'Show the whole country', camp: 'Go through your camp', near: 'Back to your own land',
   back: (n: number) => (n === 0 ? 'Back' : n === 1 ? 'Back to the one thing that needs you' : `Back to the ${count(n)} things that need you`), do: 'What do you want to do?', none: 'Nothing that you could do here now.',
 };
 /** *Your town*, and what stands beside the things on its picture. */

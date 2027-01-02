@@ -13,12 +13,13 @@ export const P = {
   chagan: who('chagan', 'Chagan', 'he', 6608, 52), nogai: who('nogai', 'Nogai', 'he', 8801, 38, { bearing: pose('looking-down', { tired: 2 }) }), tegus: who('tegus', 'Tegus', 'he', 914, 41), esen: who('esen', 'Esen', 'she', 5120, 66), mother: who('mother', 'your mother', 'she', 4127, 55), altani: who('altani', 'Altani', 'she', 5134, 60),
 };
 export const line = (id: PersonId | null, text: string, at: number, more: Partial<Line> = {}): Line => moment(at).line(id, text, 'fixture', more);
+const IS: Record<string, string> = { 'p:kadan': 'your brother', 'p:chagan': 'your uncle', 'p:esen': 'the envoy', 'p:arslan': 'your captain' };
 type Choice = readonly [says: string, follows: string | null, act: Partial<Act> & Pick<Act, 'verb'>];
 export function view(now: number, at: View['at'], more: Partial<View> & Plain & { choices?: readonly Choice[] }): View & Plain {
   const { choices = [], ...rest } = more, here = typeof at === 'string' ? at : CAMP, base = empty(now, you, at);
   const answers = choices.map(([says, follows, a]) => ({ act: acts({ by: 'p:you', to: [], at: here, ...a }), says: line(null, says, now), follows: follows === null ? null : line(null, follows, now) }));
   return {
-    ...base, people: Object.values(P).map((f) => ({ who: f, at: null, post: null, heard: [] })), table: [P.saran, P.kadan, P.bolod, null, null, null, null], look: { ground: 'alder', scale: 1, root: 110 },
+    ...base, people: Object.values(P).map((f) => ({ who: f, at: null, post: IS[f.id] ?? null, heard: [] })), table: [P.saran, P.kadan, P.bolod, null, null, null, null], look: { ground: 'alder', scale: 1, root: 110 },
     names: { ...Object.fromEntries(Object.values(P).map((f) => [f.id, f.name])), 'p:you': 'Aldar', [CAMP]: 'your great camp', [TENT]: 'your tent', 'l:blue-lake/chief': "Chagan's camp", 'l:blue-lake/outside': 'the hill above your camp', 'l:blue-lake/ford': 'the ford', 'l:blue-lake/smiths': "the smiths' row" },
     can: [form('wait', here, 'hall', [], 5)], answers, ...rest,
   };

@@ -11,6 +11,8 @@ export interface Answer { form: Form | null; act: Act; says: string | null; whol
 
 /** The form an act was made from. */
 const formOf = (v: View, a: Act): Form | undefined => v.can.find((f) => f.verb === a.verb && f.venue === a.venue && f.at === a.at && !f.blocked && a.to.every((p) => f.to.includes(p)) && (a.about === null || f.about.length === 0 || f.about.includes(a.about)));
+/** Somebody is asked something and nothing else. Whoever asks for something to be done has given an answer. */
+export const isQuestion = (a: Answer): boolean => a.act.verb === 'ask' && a.act.want.length === 0 && a.says !== null;
 /** The answers the rules offer, or else the plain yes and no to what was asked last. */
 export function answersOf(v: View, line: Line | undefined, such: (a: Act) => boolean = () => true): Answer[] {
   const given = (plain(v).answers ?? []).filter((a) => such(a.act)).map((a): Answer => ({ form: formOf(v, a.act) ?? null, act: a.act, says: a.says.text || null, whole: a.says.text ? '' : spoken(v, a.act) ?? '', follows: a.follows?.text ?? null }));

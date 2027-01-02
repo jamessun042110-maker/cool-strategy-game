@@ -11,7 +11,7 @@ import { HIGH, WIDE, brush } from './paint.ts';
 import { sceneryOf, type Scenery } from './pictures.ts';
 
 /** How much room it has. */
-function useRoom(): [ref: (el: HTMLElement | null) => void, size: { w: number; h: number } | null] {
+export function useRoom(): [ref: (el: HTMLElement | null) => void, size: { w: number; h: number } | null] {
   const [el, ref] = useState<HTMLElement | null>(null), [size, set] = useState<{ w: number; h: number } | null>(null);
   useLayoutEffect(() => {
     if (!el) return undefined;

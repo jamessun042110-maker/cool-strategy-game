@@ -4,14 +4,14 @@ import { content } from '@holds/contracts/content';
 import { phraser } from '@holds/voice';
 import { dayOf, isNight } from './game/time.ts';
 import { WATCH } from './numbers.ts';
-import { APART, CLAIM, DARK, MAP, OPENS, RULER, SHORT, TALK, WHOM, WOKEN, and, some, theDay, when } from './words.ts';
+import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, moment, some, theDay, when } from './words.ts';
 
 /** `to`: whoever hears it. They are "you" in it. */
 const said: (v: View, part: PhrasePart, value: Phrased, to?: readonly PersonId[]) => string = phraser(content.lines);
-/** A day farther off than tomorrow is named as it is written: "until 12 May". */
-export const phrase: typeof said = (v, part, value, to) => (part === 'until' && typeof value === 'number' && dayOf(value) > dayOf(v.now) + 1 ? `until ${when(v.now, value)}` : said(v, part, value, to));
-/** A sentence that goes on after other words. A name keeps its capital. */
-export const goesOn = (v: View, text: string): string => { const first = /^[\w\u2019']+/.exec(text)?.[0] ?? '', named = [...Object.values(v.names), ...Object.values(RULER).map((r) => r.big)].some((n = '') => n.startsWith(first) && /^[A-Z]/.test(n)); return first === 'I' || /^I['\u2019]/.test(first) || named ? text : text.charAt(0).toLowerCase() + text.slice(1); };
+/** Hours and days as they are said now: "until two at night", "until 12 May". */
+export const phrase: typeof said = (v, part, value, to) => (part === 'until' && typeof value === 'number' ? `until ${moment(v.now, value)}` : said(v, part, value, to));
+/** A sentence that goes on after other words. Only what is never a name loses its capital. */
+export const goesOn = (text: string): string => (/^(?:He|She|It|They|We|You|The|This|That|These|Those|There|A|An|Your|His|Her|Their|Its|Our|My|Nobody|Somebody|Everybody|Nothing|One|Two|Three|Four|Five|Six|Ten|Twenty|Thirty|Forty|All|Some|Many|Most|In|At|By|On|From|After|Then)\b/.test(text) ? text.charAt(0).toLowerCase() + text.slice(1) : text);
 
 /** Lines are written with straight signs, and read with curved ones. */
 export const typeset = (s: string): string => s.replace(/(^|[\s(])'/g, '$1\u2018').replace(/'/g, '\u2019').replace(/(^|[\s(])"/g, '$1\u201C').replace(/"/g, '\u201D');

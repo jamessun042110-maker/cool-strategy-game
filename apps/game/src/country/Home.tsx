@@ -2,31 +2,41 @@
 import { useState, type ReactNode } from 'react';
 import type { Matter, View } from '@holds/contracts';
 import { toAct } from '../game/draft.ts';
+import { isNight } from '../game/time.ts';
 import { closeLeaf, commit, openLeaf, usePage, useView } from '../game/store.ts';
 import { plain } from '../plainly.ts';
 import { face, goesOn, nameOf, typeset, untilWhen } from '../say.ts';
-import { HOME, STOCK, cap } from '../words.ts';
+import { HOME, RULER, STOCK, TALK, cap } from '../words.ts';
 import { Portrait } from '../table/Face.tsx';
+import { Rows } from '../table/bits.tsx';
+import { answersOf, type Answer } from '../table/preview.ts';
 import { Meanwhile } from '../table/regions.tsx';
 import { Stands } from '../table/Talk.tsx';
+import { CampPage, CampPicture, inCamp } from './Camp.tsx';
 import { Country, useMap } from './Country.tsx';
-import { lay } from './lay.ts';
+import { lay, type Title } from './lay.ts';
 import { Land } from './Land.tsx';
 import { Num } from './Num.tsx';
-import { heldIn, home, landId, landOf, SEAT, YOU } from './world.ts';
+import { heldIn, home, landId, landOf, rulerOf, SEAT, seatOf, YOU } from './world.ts';
 
 const SHOWN = 3;
 interface Pin { n: number; m: Matter; land: string }
 const pinned = (all: readonly Matter[]): Pin[] => all.flatMap((m, i) => { const land = m.at ? landId(m.at) : ''; return landOf(land) ? [{ n: i + 1, m, land }] : []; });
-/** The names of your own lands, and the number of each matter in the land where it happens. Nothing lies on anything else. */
-function Over({ names, pins }: { names: readonly string[]; pins: readonly Pin[] }) {
+/** The names of the rulers and of your own lands, and the number of each matter in the land where it happens. Nothing lies on anything else. */
+function Over({ v, whole, pins }: { v: View; whole: boolean; pins: readonly Pin[] }) {
   const on = useMap();
   if (!on) return null;
-  const { spots, words } = lay(on.map, names, pins.map((p) => p.land), (id) => landOf(id)!.name.length, SEAT);
+  const held = new Map(heldIn(v).map((l) => [l.id, l.whose])), mine = whole ? [] : [...held].filter(([, w]) => w === YOU).map(([id]) => id);
+  const titles = whole ? [] : Object.entries(RULER).flatMap(([id, r]): (Title & { name: string; line: string | undefined })[] => {
+    const name = (r.ruler && rulerOf(v, id)) || r.name, at = r.at ? on.map.at(r.at[0], r.at[1]) : null, same = name === r.name;
+    return at ? [{ id, name, line: same ? r.line : undefined, at, w: Math.min(200, Math.max(Math.min(name.length, 15) * 12.5, (r.line?.length ?? 0) * 8)), h: (r.line ? 48 : 28) + (name.length > 15 ? 26 : 0), seat: seatOf(id), mine: (l) => held.get(l) === id }] : [];
+  });
+  const at = lay(on.map, { titles, pins: pins.map((p) => p.land), names: mine, long: (id) => landOf(id)!.name.length, seat: SEAT });
   return (
     <>
-      {words.map(({ id, at }) => <span key={id} className="land-name" style={{ left: at[0], top: at[1] }}>{landOf(id)!.name}</span>)}
-      {pins.map(({ n, m }, i) => <span key={m.about} className="stands-at over" style={{ left: spots[i]![0], top: spots[i]![1] }}><button type="button" className="pin" aria-label={`${n}. ${m.line.text}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>{n}</button></span>)}
+      {titles.map((t) => { const p = at.titles.get(t.id); return p && <div key={t.id} className={`around ruler${t.id === YOU ? ' you' : ''}`} style={{ left: p[0], top: p[1] - t.h / 2, width: t.w + 40 }}><b>{typeset(t.name)}</b>{t.line && <span>{t.line}</span>}</div>; })}
+      {[...at.words].map(([id, p]) => <span key={id} className="land-name" style={{ left: p[0], top: p[1] }}>{landOf(id)!.name}</span>)}
+      {pins.map(({ n, m }, i) => <span key={m.about} className="stands-at over" style={{ left: at.spots[i]![0], top: at.spots[i]![1] }}><button type="button" className="pin" aria-label={`${n}. ${m.line.text}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>{n}</button></span>)}
     </>
   );
 }
@@ -34,11 +44,15 @@ function Over({ names, pins }: { names: readonly string[]; pins: readonly Pin[] 
 /** The country at the left, words at the right. What stands at the right changes, and the map stays where it is. */
 export function HomePage({ leaf, children }: { leaf: ReactNode; children?: ReactNode }) {
   const v = useView(), open = usePage((p) => p.leaf), [whole, setWhole] = useState(false);
-  const land = open?.kind === 'place' ? landId(open.id) : null, matters = v.matters.slice(0, SHOWN), mine = heldIn(v).filter((l) => l.whose === YOU);
+  const land = open?.kind === 'place' ? landId(open.id) : null, matters = v.matters.slice(0, SHOWN);
+  if (land === SEAT && !children && plain(v).camp) return <CampPage />;
+  // At night nobody looks at a map of the whole country. What needs you is out there in the dark round your tent.
+  if (isNight(v.now) && (matters.some(inCamp) || answersOf(v, undefined).length > 0) && !children) return <div className="two night"><CampPicture v={v} night numbers={matters.map((m, i) => ({ n: i + 1, m }))} /><div className="words">{leaf ?? <Today v={v} />}</div></div>;
   return (
     <div className="two land">
-      <Country v={v} frame={whole ? () => 'all' : home(v)} pressed={land} onPress={(id) => openLeaf({ kind: 'place', id: `l:${id}` })}>
-        <Over names={whole ? [] : mine.map((l) => l.id)} pins={pinned(matters)} />
+      <Country v={v} frame={whole ? () => 'all' : home(v)} mute={!whole} pressed={land} onPress={(id) => openLeaf({ kind: 'place', id: `l:${id}` })}>
+        <Over v={v} whole={whole} pins={pinned(matters)} />
+        {plain(v).camp && !whole && <button type="button" className="word enter" onClick={() => openLeaf({ kind: 'place', id: `l:${SEAT}` })}>{HOME.camp}</button>}
         <button type="button" className="word whole" onClick={() => setWhole(!whole)}>{whole ? HOME.near : HOME.whole}</button>
       </Country>
       <div className="words">{children ?? (land && open?.kind === 'place' ? <Land id={open.id} /> : leaf ?? <Today v={v} />)}</div>
@@ -48,30 +62,36 @@ export function HomePage({ leaf, children }: { leaf: ReactNode; children?: React
 
 /** What you read before you decide what to do next: the day, what needs you, and what you have. */
 function Today({ v }: { v: View }) {
-  const { plainly } = plain(v), matters = v.matters.slice(0, SHOWN), more = v.matters.length - matters.length;
+  const { plainly } = plain(v), rest = answersFor(v, null), matters = v.matters.slice(0, SHOWN), more = v.matters.length - matters.length;
   return (
     <section className="day-page" aria-labelledby="day">
       <h1 id="day" tabIndex={-1}><Num text={HOME.title(v)} /></h1>
-      <p className="sub">{HOME.grass(v.now)}</p>
+      {!(isNight(v.now) && plainly?.means) && <p className="sub">{HOME.grass(v.now)}</p>}
       {plainly && (plainly.means || plainly.came) && <div className="today"><Stands v={v} /></div>}
-      <h2>{matters.length > 0 ? HOME.need(v.matters.length) : HOME.nothing}</h2>
-      {matters.length === 0 && <p>{HOME.quiet}</p>}
+      {(matters.length > 0 || rest.length === 0) && <h2>{matters.length > 0 ? HOME.need(v.matters.length) : HOME.nothing}</h2>}
+      {matters.length + rest.length === 0 && <p>{HOME.quiet}</p>}
       <ol className="needs">{matters.map((m, i) => <Need key={m.about} v={v} m={m} n={i + 1} />)}</ol>
       {more > 0 && <button type="button" className="word" onClick={() => openLeaf({ kind: 'day', at: v.now })}>{HOME.more(more)}</button>}
       <Meanwhile />
-      <Counted v={v} />
-      <Pass v={v} />
+      {rest.length === 0 ? <><Counted v={v} /><Pass v={v} /></> : <Choices v={v} answers={rest} />}
     </section>
   );
 }
-function Need({ v, m, n }: { v: View; m: Matter; n: number }) {
-  const who = m.line.who ?? m.nearest, then = v.strip.find((p) => p.label.fact === m.about && p.at >= v.now && p.label.text !== m.line.text);
-  const else0 = then ? (/\b(unless|if you)\b/i.test(then.label.text) ? then.label.text : `${HOME.else} ${goesOn(v, then.label.text)}`) : m.nearest ? HOME.nearest(nameOf(v, m.nearest)) : '';
+/** A matter in one sentence. If somebody needs several to tell it, its name stands here, and they tell it once you open it. */
+const headOf = (v: View, m: Matter): string => (m.line.text.length > 110 && v.names[m.about] ? cap(nameOf(v, m.about)) : m.line.text);
+/** What becomes of it if you say nothing: what is known to come, or whoever decides instead of you. */
+export function without(v: View, m: Matter): string {
+  const then = v.strip.find((p) => p.label.fact === m.about && p.at >= v.now && p.label.text !== m.line.text)?.label.text;
+  return then ? (/\b(unless|if you)\b/i.test(then) ? then : `${HOME.else} ${goesOn(then)}`) : m.nearest ? HOME.nearest(nameOf(v, m.nearest)) : '';
+}
+export function Need({ v, m, n, bare = false }: { v: View; m: Matter; n: number; /** Without a face. */ bare?: boolean }) {
+  // If one person tells you everything, their face says nothing. Then you see whom it is about.
+  const told = v.matters.filter((x) => x.line.who === m.line.who).length, who = (told > 1 && m.nearest) || (m.line.who ?? m.nearest), is = v.people.find((p) => p.who.id === who)?.post ?? null, due = m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '';
   return (
     <li>
-      <button type="button" className="need" onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
-        <Portrait face={who ? face(v, who) : null} w={76} h={92} venue="hall" loose />
-        <span><b>{typeset(m.line.text)}</b><small>{[m.due ? HOME.until(untilWhen(v, m.due.value).replace(/^until /, '')) : '', else0].filter(Boolean).join(' ')}</small></span>
+      <button type="button" className={`need${bare ? ' bare' : ''}`} onClick={() => openLeaf({ kind: 'matter', id: m.about })}>
+        {!bare && <span className="who"><Portrait face={who ? face(v, who) : null} w={84} h={84} venue="hall" loose />{is && <small>{cap(is)}</small>}</span>}
+        <span><b>{typeset(headOf(v, m))}</b><small>{[due, without(v, m)].filter(Boolean).join(' ')}</small></span>
         <em className="pin" aria-hidden="true">{n}</em>
       </button>
     </li>
@@ -82,10 +102,21 @@ function Counted({ v }: { v: View }) {
   if (list.length === 0) return null;
   return <><h2>{HOME.counts}</h2><dl className="have">{list.map((c) => <div key={c.of} className={'low' in c && c.low ? 'low' : undefined}><dt>{c.n}</dt><dd>{c.of}</dd></div>)}</dl></>;
 }
+/** What the page offers you to do that belongs to one of the matters, or to none of them. */
+export function answersFor(v: View, m: Matter | null): Answer[] {
+  const of = (a: Answer): Matter | undefined => v.matters.find((x) => a.act.about === x.about || (x.at !== null && a.act.at === x.at) || a.act.say?.about === x.about);
+  return answersOf(v, undefined).filter((a) => (m ? of(a)?.about === m.about : !of(a)));
+}
+/** What can be done now if no matter is taken up. The last way, if it is the only one, stands where time is let go at other hours. */
+function Choices({ v, answers }: { v: View; answers: readonly Answer[] }) {
+  const doing = usePage((p) => p.doing !== null), [only] = answers;
+  if (answers.length > 1 || !only) return <div className="choose"><h2>{TALK.do}</h2><Rows v={v} answers={answers} /></div>;
+  return <div className="pass"><button type="button" className="commit" disabled={doing} onClick={() => void commit(only.act)}>{only.says ?? only.whole}</button>{only.follows && <p>{cap(only.follows)}</p>}</div>;
+}
 /** One press lets time run until somebody needs you. */
 function Pass({ v }: { v: View }) {
   const doing = usePage((p) => p.doing !== null), form = v.can.find((f) => f.verb === 'wait' && !f.blocked), blocked = v.can.find((f) => f.verb === 'wait' && f.blocked)?.blocked;
-  const go = () => { if (!form) return; const last = form.untils?.filter((u) => typeof u !== 'number')[0] ?? form.untils?.at(-1); void commit(toAct(v, form, { parts: {}, ...(last === undefined || last === null ? {} : { until: last }) })); };
+  const go = () => { if (!form) return; if (v.matters.length > 0) { openLeaf({ kind: 'wait' }); return; } const last = form.untils?.filter((u) => typeof u !== 'number')[0] ?? form.untils?.at(-1); void commit(toAct(v, form, { parts: {}, ...(last === undefined || last === null ? {} : { until: last }) })); };
   return (
     <div className="pass">
       <button type="button" className="commit" disabled={doing || !form} onClick={go}>{HOME.pass}</button>
