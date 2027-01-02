@@ -51,6 +51,8 @@ export const NUMBERS = {
   lettersDays: 4, letters: 2,
   /** So long he waits for an answer before he writes to the next one, and so long for a good morning once somebody has said yes. */
   silenceDays: 20, morningDays: 90,
+  /** Nobody keeps still for less silver than this. */
+  leastPaid: 10,
   /** Whoever has said yes to answering to somebody tries so long to do it. */
   yieldsDays: 60,
 } as const;

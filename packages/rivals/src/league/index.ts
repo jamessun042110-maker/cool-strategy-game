@@ -5,6 +5,7 @@ import { arrives, atTheGate, beaten, flee, learns, said, settle, takenIn, whoCla
 import { onDue, onFact, onNews } from './course.ts';
 import { gaveIn, goes, gone, weighs } from './lesser.ts';
 import { begin, bounds, died, funeral, grown, heard, keeps, orphaned, remembered, spoken, walks, year } from './heirs.ts';
+import { lostFor } from './still.ts';
 import { agreed, hears, month, months, silence, wedded, yields } from './suit.ts';
 
 export { allies, bound } from './pacts.ts';
@@ -12,6 +13,7 @@ export { threats } from './threat.ts';
 export { convene } from './convene.ts';
 export { bows, lacks } from './bows.ts';
 export { came } from './won.ts';
+export { names, still } from './still.ts';
 
 const as = <T>(d: Json): T => d as unknown as T;
 export const league: Half = {
@@ -59,6 +61,7 @@ export const league: Half = {
       case 'league.ended': case 'answered': return onNews(who, f, c);
       case 'said': return goes(who, f, c);
       case 'yielded': return hears(who, f, c);
+      case 'field.lost': case 'field.won': return lostFor(who, f, c);
       default: return nothing(c);
     }
   },

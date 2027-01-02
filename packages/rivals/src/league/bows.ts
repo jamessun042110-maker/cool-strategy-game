@@ -31,15 +31,16 @@ export function bowIn(c: S, a: Act | null | undefined, other: PersonId): Bow | n
   return { who: low.head!, of: low.id, to: high.id, wed: wedding(a), seat: !under(low, high) };
 }
 
-const reason = (kind: ReasonKind, line: string, weight: Int, fact: Reason['fact'] = null): Reason => ({ kind, weight, fact, fn: null, line: `because.${line}` });
+export const reason = (kind: ReasonKind, line: string, weight: Int, fact: Reason['fact'] = null): Reason => ({ kind, weight, fact, fn: null, line: `because.${line}` });
 /** One man of so many households, of every place that answers to one of these and from which he could be there in so many days. */
-function riders(c: K, of: ReadonlySet<PowerId>, at: PlaceId, inDays: Int): Int {
+export function riders(c: K, of: ReadonlySet<PowerId>, at: PlaceId, inDays: Int): Int {
   let n = 0;
   for (const p of Object.values(c.s.slices.land.places)) if (p.answersTo && of.has(p.answersTo) && far(c, p.id, at) <= inDays) n += Math.floor(p.households / NUMBERS.levy);
   return n;
 }
 const far = (c: K, from: PlaceId, to: PlaceId): Int => (from === to ? 0 : Math.floor((c.ask.land.travel(from, to, 'foot', c.s.slices.time.now, c.s)?.minutes ?? YEAR) / DAY));
-const withTheirs = (c: S, of: PowerId): Set<PowerId> => new Set([of, ...Object.values(c.s.slices.rivals.powers).filter((w) => w.under === of).map((w) => w.id)]);
+/** A power and everybody who answers to it. */
+export const withTheirs = (c: S, of: PowerId): Set<PowerId> => new Set([of, ...Object.values(c.s.slices.rivals.powers).filter((w) => w.under === of).map((w) => w.id)]);
 /** The reasons of a ruler who is asked to answer to another one, or for the place where they live. Empty if the act asks for neither: then silver counts as it always does. */
 export function bows(c: K, who: PersonId, asked: Act): Reason[] {
   const x = bowIn(c, asked, asked.by === who ? asked.to[0] ?? who : who), { powers } = c.s.slices.rivals, me = x ? powers[x.of] : undefined;
