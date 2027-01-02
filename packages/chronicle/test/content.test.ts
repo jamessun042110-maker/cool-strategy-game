@@ -6,6 +6,7 @@ import { OBJECTS } from '../src/margin.ts';
 import { content } from './bench.ts';
 
 const ids = new Set(motifs.map((m) => m.id)), captions = content.lines.filter((l) => /^caption\.[^.]+\./.test(l.key));
+/** As long as the gate fills them (tools/checks/banned.mjs). */
 const LONG: Record<string, string> = { a: 'X'.repeat(10), b: 'X'.repeat(10), c: 'X'.repeat(10), place: 'XXXXXXXX XXXXXXX', n: 'TWENTY-EIGHT', m: 'TWENTY-EIGHT', month: 'X'.repeat(10) };
 
 describe('what the pictures and their words are made of', () => {

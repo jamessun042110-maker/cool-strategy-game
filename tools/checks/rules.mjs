@@ -3,7 +3,7 @@ import { engine } from './private.mjs';
 import { CODE, SyntaxKind as K, walk } from './syntax.mjs';
 
 /** The usage files of the teams that draw and sound are not rules. */
-const RULES = /^packages\/(?:(?:kernel|stubs|whole|mind|land|affairs|court|rivals|war|chronicle|voice)\/(?:src|usages)\/|contracts\/(?:src\/|uses\/(?:keel|mind|land|tempo|court|war|rivals|chronicle|voice|robots)(?:-\d+)?\.))/;
+const RULES = /^packages\/(?:(?:kernel|stubs|whole|mind|land|city|affairs|court|rivals|war|chronicle|voice)\/(?:src|usages)\/|contracts\/(?:src\/|uses\/(?:keel|mind|land|tempo|court|war|rivals|chronicle|voice|robots)(?:-\d+)?\.))/;
 export const isRules = (file) => RULES.test(file);
 /** Everything that has to come out the same from the same seed, tests and robots included. */
 const REPEATS = /^(?:packages\/(?!sound\/)|accept\/|apps\/league\/)/;

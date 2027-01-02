@@ -28,9 +28,9 @@ export function isOut(f: Fact, s: S, ask: Asks): boolean {
 export function back(p: Sewn, s: S, ask: Asks, over: boolean): Line[] {
   const facts = p.behind.flatMap((id) => s.facts[id] ?? []).filter((f) => over || isOut(f, s, ask)), leader = leaderOf(s);
   const lines = facts.flatMap((f, i): (Line & { near: Int })[] => {
-    const line = saying(f, f.by !== leader ? f.because?.[0] ?? null : null, s, ask);
+    const deed = f.id === p.behind[0], line = deed || !proposes(f) ? saying(f, f.by !== leader ? f.because?.[0] ?? null : null, s, ask) : null;
     // The picture shows the deed already, so its own line is worth something only if it brings a reason.
-    return line && (line.key !== 'back.deed' || (i > 0 && !proposes(f))) ? [{ ...line, near: i + (line.key === 'back.deed' ? ALL : 0) }] : [];
+    return line && (line.key !== 'back.deed' || !deed) ? [{ ...line, near: i + (line.key === 'back.deed' ? ALL : 0) }] : [];
   });
   return lines.sort((a, b) => a.near - b.near).slice(0, over ? ALL : FEW).sort((a, b) => a.at! - b.at! || (a.fact! < b.fact! ? -1 : 1)).map(({ near: _, ...line }) => line);
 }
@@ -39,7 +39,9 @@ const proposes = (f: Fact): boolean => { const all = [...(f.act?.give ?? []), ..
 /** The reason in the words of whoever had it. Without one, or without words for it, what they did. */
 function saying(f: Fact, reason: Reason | null, s: S, ask: Asks): Line | null {
   const say = (said: Pick<Said, 'who' | 'key' | 'fact' | 'because'>): string => { const text = ask.voice.text({ at: f.at, slots: {}, ...said }, s); return /^\(|\{/.test(text) ? '' : text; };
-  const own = reason && f.by ? say({ who: f.by, key: reason.line, fact: reason.fact, because: reason }) : '';
+  // On the back "you" is the leader. How somebody else spoke to them is no reason that can be told in these words.
+  const other = reason?.kind === 'manner' && (f.act?.by ?? s.facts[reason.fact!]?.by) !== leaderOf(s);
+  const own = reason && !other ? say({ who: f.by, key: reason.line, fact: reason.fact, because: reason }) : '';
   if (reason && own) return { who: f.by, text: own, key: reason.line, fact: f.id, at: f.at };
   const deed = say({ who: null, key: 'back.deed', fact: f.id, because: null });
   return deed ? { who: f.by, text: deed, key: 'back.deed', fact: f.id, at: f.at } : null;
