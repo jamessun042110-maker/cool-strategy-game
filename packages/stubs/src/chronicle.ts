@@ -1,5 +1,5 @@
 import type { Make, PersonId } from '@holds/contracts';
-import { nothing } from './common.ts';
+import { due, nothing, YEAR } from './common.ts';
 
 /** No deed is sewn, and nobody gets a by-name. When the leader is dead, the reign is over. */
 export const chronicle: Make<'chronicle'> = () => ({
@@ -11,10 +11,14 @@ export const chronicle: Make<'chronicle'> = () => ({
       c.mine.child = home[1] ?? c.mine.child;
       return nothing(c);
     },
-    due: (_d, c) => nothing(c),
-    hear(f, c) {
-      if (f.kind === 'person.died' && f.who.includes(c.s.slices.court.leader)) c.mine.end = { stage: 'the-back', visitors: [], gone: 0 };
+    due(_d, c) {
+      if (c.mine.end) c.mine.end.stage = 'the-back';
       return nothing(c);
+    },
+    hear(f, c) {
+      if (f.kind !== 'person.died' || !f.who.includes(c.s.slices.court.leader)) return nothing(c);
+      c.mine.end = { stage: 'years-after', visitors: [], gone: 0 };
+      return { ...nothing(c), dues: [due('chronicle', 'the-back', c.s.slices.time.now + 30 * YEAR)] };
     },
     see(who, c) {
       if (!c.mine.end || who !== c.s.slices.court.leader) return {};

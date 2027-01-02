@@ -1,5 +1,5 @@
 import type {
-  Act, Aim, Claim, CourtApi, Ctx, Emits, Face, Fact, FactId, FactKind, Form, Goal, Heard, Make, NewFact, Outcome, Person, PersonId, PlaceId, Post, PostId, Ref, Venue,
+  Act, Aim, Claim, CourtApi, Ctx, Emits, Face, Fact, FactId, FactKind, Form, Goal, Heard, Make, NewFact, Outcome, Person, PersonId, PlaceId, Post, PostId, Question, Ref, Venue,
   VowId,
 } from '@holds/contracts';
 import { act, base, byId, DAY, due, form, goal, nothing, placeOf, powerOf, present, seatOf, under, YEAR, type S } from './common.ts';
@@ -10,6 +10,7 @@ type Made = NewFact<Emits['court']>;
 const HOUSE: [id: PersonId, job: string][] = [['p:doorkeeper', 'doorkeeper'], ['p:steward', 'steward'], ['p:boatmaster', 'factor'], ['p:priest', 'priest']];
 const NAMES = ['Ossa', 'Teske', 'Oddoc', 'Bannet', 'Tibbroc', 'Hesk', 'Vennick', 'Luzeme', 'Marroc', 'Ilvane', 'Daro', 'Kolmet', 'Sunnet', 'Yessa'];
 const RIDERS = 4, KEPT = 60;
+const SPOTS = ['bridge', 'bank', 'wall', 'granary', 'gate', 'crossing', 'field', 'store', 'mill', 'shrine'] as const;
 /** What people talk about, wherever it comes from. Everything else is known to those who were there. */
 const TALK: readonly FactKind[] = [
   'place.left', 'place.joined', 'raid.done', 'field.won', 'field.lost', 'place.burned', 'war.called', 'war.over', 'person.died', 'person.married', 'vow.broken',
@@ -40,14 +41,7 @@ export const court: Make<'court'> = () => {
         const me = cast.find((x) => x.as === 'head' && x.of === 'w:you')?.id ?? 'p:you', seat = cast.find((x) => x.id === me)?.at ?? 'l:two-ovens';
         const people = cast.find((x) => x.id === me)?.people ?? 'n:river';
         c.mine.leader = me;
-        const make = (id: PersonId, at: PlaceId, of: Person['people'], kin: Person['kin'] = []): void => {
-          const known = c.content.peoples.find((x) => x.id === of)?.names ?? [], taken = Object.values(c.mine.people).map((p) => p.name);
-          const free = (known.length > 0 ? known : NAMES).filter((x) => !taken.includes(x)), name = free.length === 0 ? id : known.length > 0 ? c.dice.pick(free, 'name', id) : free[0]!;
-          c.mine.people[id] ??= {
-            id, name, sex: c.dice.chance(500, 'sex', id) ? 'f' : 'm', people: of, born: -c.dice.int(22 * 360, 55 * 360, 'born', id) * DAY, dead: null,
-            home: at, kin, code: id === me ? null : c.ask.mind.drawCode(id, 'town', c.dice), skill: {}, honesty: 3, courage: 3,
-          };
-        };
+        const make = maker(c);
         make(me, seat, people);
         for (const [id] of HOUSE) make(id, seat, people);
         for (const x of [...cast].sort((a, b) => Number(b.at === seat) - Number(a.at === seat))) if (x.id !== me) make(x.id, x.at, x.people, x.kinOf ? [{ who: x.kinOf.who, as: OTHER_SIDE[x.kinOf.as] }] : []);
@@ -63,6 +57,11 @@ export const court: Make<'court'> = () => {
         c.mine.doorkeeper = 'p:doorkeeper';
         const last = c.dice.int(12 * 360, 24 * 360, 'end') * DAY + 180;
         return { ...nothing(c), dues: [due('court', 'body.leader', last)] };
+      },
+      cast(list, c) {
+        for (const x of list) maker(c)(x.id, x.at, x.people, x.kinOf ? [{ who: x.kinOf.who, as: OTHER_SIDE[x.kinOf.as] }] : []);
+        for (const x of list) if (x.kinOf) c.mine.people[x.kinOf.who]?.kin.push({ who: x.id, as: x.kinOf.as });
+        return nothing(c);
       },
 
       act: {
@@ -123,13 +122,14 @@ export const court: Make<'court'> = () => {
       },
 
       see(who, c) {
-        const here = placeOf(who, c.s), { now } = c.s.slices.time, me = who === c.mine.leader;
-        const seats = me ? c.mine.seats : [], known = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (p.home === seatOf(who, c.s) || holds(p.id, c.s) || placeOf(p.id, c.s) === here));
+        const here = placeOf(who, c.s), { now } = c.s.slices.time, me = who === c.mine.leader, own = seatOf(who, c.s), heads = holders(c.s);
+        const seats = me ? c.mine.seats : [], known = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (p.home === own || heads.has(p.id) || placeOf(p.id, c.s) === here));
         const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
         const names: Partial<Record<Ref, string>> = {};
         for (const p of Object.values(c.mine.people)) names[p.id] = p.name;
         for (const p of Object.values(c.s.slices.land.places)) names[p.id] = p.name;
-        for (const spot of Object.keys(c.s.slices.affairs.spots) as PlaceId[]) names[spot] = text(`phrase.spot-name.${spot.slice(spot.indexOf('/') + 1)}`);
+        // A work is named by its spot, so somebody can want one before anything has happened there.
+        for (const p in c.s.slices.land.places) for (const x of SPOTS) names[`${p}/${x}` as PlaceId] = text(`phrase.spot-name.${x}`);
         for (const w of Object.values(c.s.slices.rivals.powers)) names[w.id] = w.name;
         for (const b of Object.values(c.s.slices.war.bands)) names[b.id] = c.mine.people[b.captain]?.name ?? b.id;
         for (const p of Object.values(c.mine.posts)) names[p.id] = text(`post.${p.job}`);
@@ -152,6 +152,7 @@ export const court: Make<'court'> = () => {
           })),
           names,
           riders: { free: Math.max(0, RIDERS - out.length), back: out },
+          ...(me ? { asked: questions(c) } : {}),
         };
       },
       can,
@@ -159,10 +160,33 @@ export const court: Make<'court'> = () => {
   };
 };
 
+/** Makes somebody, if there is nobody with that id. */
+const maker = (c: C) => (id: PersonId, at: PlaceId, of: Person['people'], kin: Person['kin'] = []): void => {
+  const known = c.content.peoples.find((x) => x.id === of)?.names ?? [], taken = Object.values(c.mine.people).map((p) => p.name);
+  const free = (known.length > 0 ? known : NAMES).filter((x) => !taken.includes(x)), name = free.length === 0 ? id : known.length > 0 ? c.dice.pick(free, 'name', id) : free[0]!;
+  c.mine.people[id] ??= {
+    id, name, sex: c.dice.chance(500, 'sex', id) ? 'f' : 'm', people: of, born: c.s.slices.time.now - c.dice.int(22 * 360, 55 * 360, 'born', id) * DAY, dead: null,
+    home: at, kin, code: id === c.mine.leader ? null : c.ask.mind.drawCode(id, 'town', c.dice), skill: {}, honesty: 3, courage: 3,
+  };
+};
+
+/** What somebody asked of the leader within the last three days and has not been answered. */
+function questions(c: C): Question[] {
+  const { now } = c.s.slices.time, me = c.mine.leader, done = new Set((c.s.about[me] ?? []).slice(-200).map((id) => c.s.facts[id]).filter((f) => f?.by === me).map((f) => f!.act?.about));
+  return (c.mine.heard[me] ?? []).slice(-60).flatMap((h) => {
+    const f = c.s.facts[h.fact], a = f?.act;
+    if (f?.kind !== 'asked' || !a || !f.by || a.want.length === 0 || !a.to.includes(me) || h.at <= now - 3 * DAY || done.has(f.id) || !alive(f.by, c.s)) return [];
+    const near = placeOf(f.by, c.s) === placeOf(me, c.s), common = { at: placeOf(me, c.s) ?? HERE, venue: near ? 'table' as const : 'letter' as const, to: [f.by], about: [f.id] };
+    return [{ fact: f.id, by: f.by, since: h.at, want: a.want, give: a.give, yes: form({ verb: 'promise', ...common, goals: { give: a.want } }), no: form({ verb: 'refuse', ...common }) }];
+  });
+}
+const HERE: PlaceId = 'l:nowhere';
+
 // ------------------------------------------------------------------ saying and hearing
 
 const alive = (who: PersonId, s: S): boolean => s.slices.court.people[who]?.dead === null;
-const holds = (who: PersonId, s: S): boolean => Object.values(s.slices.land.places).some((p) => p.holder === who) || powerOf(who, s) !== null;
+/** Everybody who holds a place or heads a power. */
+const holders = (s: S): Set<PersonId | null> => new Set([...Object.values(s.slices.land.places).map((p) => p.holder), ...Object.values(s.slices.rivals.powers).map((w) => w.head)]);
 const nobody = (c: C, where: PlaceId | null) => ({ at: c.s.slices.time.now, where, by: null as PersonId | null, who: [] as PersonId[], act: null as Act | null, charges: [], cause: [] as (FactId | number)[], seenBy: where ? present(where, c.s) : [] });
 const plain = (a: Act, c: C) => ({ ...nobody(c, placeOf(a.by, c.s) ?? base(a.at)), by: a.by, act: a, cause: a.cause ?? [], seenBy: [a.by] });
 const madeBy = (id: VowId, s: S): FactId[] => { const v = s.slices.court.vows[id]; return (s.about[v?.by ?? 'p:'] ?? []).filter((x) => { const f = s.facts[x]; return f?.kind === 'vow.made' && f.data.vow === id; }); };
@@ -206,7 +230,7 @@ function word(a: Act, to: PersonId[], c: C): Outcome<'court'> {
       const asking = (c.s.about[one ?? a.by] ?? []).slice(-80).filter((x) => { const f = c.s.facts[x]; return f?.kind === 'asked' && f.by === one && f.who.includes(a.by) && f.at > now - 90 * DAY; }).at(-1);
       while (c.mine.vows[`v:${now}-${n}`]) n++;
       const id: VowId = `v:${now}-${n}`, until = a.say?.by ?? (typeof a.until === 'number' ? a.until : null);
-      c.mine.vows[id] = { id, kind: a.verb === 'swear' ? 'oath' : a.verb === 'threaten' ? 'threat' : 'promise', by: a.by, to, words: a, heard: a.before, due: until, state: 'open', ...(asking ? { asked: asking } : {}) };
+      c.mine.vows[id] = { id, kind: a.verb === 'swear' ? 'oath' : a.verb === 'threaten' ? 'threat' : 'promise', by: a.by, to, words: a, heard: [...a.before], due: until, state: 'open', ...(asking ? { asked: asking } : {}) };
       if (until !== null) out.dues.push(due('court', 'vow.due', until, id));
       add({ ...common, kind: 'vow.made', data: { vow: id }, cause: [...new Set([...(asking ? [asking] : []), ...common.cause])] });
       break;
@@ -322,10 +346,18 @@ function kept(g: Goal, id: VowId, s: S): boolean {
   return true;
 }
 
+/** How many people were made before this one. Nobody is ever taken out of the list, so it has to be counted again only for somebody new. */
+const lines = new WeakMap<object, Map<string, number>>();
+function placeInLine(who: PersonId, s: S): number {
+  const { people } = s.slices.court;
+  let line = lines.get(people);
+  if (!line?.has(who)) lines.set(people, (line = new Map(Object.keys(people).map((id, i) => [id, i]))));
+  return line.get(who)!;
+}
 function face(who: PersonId, by: PersonId, venue: Venue, s: S): Face {
   const p = s.slices.court.people[who];
   if (!p) return { id: who, name: who, they: 'she', seed: 0, age: 30, people: 'n:river', bearing: { pose: 'still', at: null, tired: 0, hands: null }, wears: [] };
-  const i = Object.keys(s.slices.court.people).indexOf(who), end = p.dead ?? s.slices.time.now;
+  const i = placeInLine(who, s), end = p.dead ?? s.slices.time.now;
   // Fourteen heads: people who were made one after the other never look alike.
   return {
     id: who, name: p.name, they: p.sex === 'f' ? 'she' : 'he', seed: 14 * (3 * i + 100) + (i % 14),
@@ -339,12 +371,13 @@ function can(who: PersonId, c: C): Form[] {
   const s = c.s, { now } = s.slices.time, here = placeOf(who, s), me = who === c.mine.leader, own = powerOf(who, s);
   if (s.slices.chronicle.end && me) return [];
   if (here === null || (!me && !own)) return [];
+  const answers = me ? questions(c).flatMap((q) => [q.yes, q.no]) : [];
   const talk = me ? s.slices.affairs.meeting : null, spot = talk?.at ?? here, room = present(here, s).filter((p) => p !== who);
   const near = talk ? talk.who : room, mine = near.filter((p) => under(p, s) === own?.id), strangers = near.filter((p) => !mine.includes(p));
   const venue: Venue = talk?.venue ?? 'table', others = (to: PersonId[]): PersonId[] => (talk ? talk.who.filter((p) => !to.includes(p)) : []);
   const places = Object.values(s.slices.land.places).sort(byId), facts = (c.mine.heard[who] ?? []).slice(-8).map((h) => h.fact);
   const about: Ref[] = [...places.map((p) => p.id), ...(Object.keys(s.slices.affairs.spots) as PlaceId[]).filter((x) => x.includes('/') && base(x) === here).sort()];
-  const people = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (holds(p.id, s) || p.home === here)).map((p) => p.id);
+  const heads = holders(s), people = Object.values(c.mine.people).filter((p) => p.dead === null && p.id !== who && (heads.has(p.id) || p.home === here)).map((p) => p.id);
   const stock = (own && s.slices.land.places[own.seat]?.stock) ?? { grain: 0, silver: 0, hands: 0 };
   const bands = Object.values(s.slices.war.bands).filter((b) => b.of === own?.id && (typeof b.at !== 'string' || base(b.at) === here)).sort(byId).map((b) => b.id);
   const means = { stock: { grain: stock.grain, silver: stock.silver, hands: Math.min(40, stock.hands) }, bands, people: mine };
@@ -364,12 +397,12 @@ function can(who: PersonId, c: C): Form[] {
   if (!me) return [...list, ...letters()];
   add(form({ verb: 'swear', at: spot, venue: talk ? venue : 'hall', to: near, seenBy: talk ? [] : room, aims: ['promise'], parts: ['by'], goals: { give: gives(near) } }));
   add(form({ verb: 'judge', at: spot, venue: talk ? venue : 'hall', to: mine, seenBy: talk ? [] : room, about: facts }));
-  if (talk) return list;
+  if (talk) return [...list, ...answers];
   const posts = Object.values(c.mine.posts).filter((p) => p.of === own?.id).sort(byId), free = posts.filter((p) => p.who === null).map((p) => p.id);
   if (free.length > 0) add(form({ verb: 'appoint', at: here, venue, to: mine.filter((p) => !posts.some((x) => x.who === p)), about: free }));
   for (const p of posts) if (p.who && mine.includes(p.who)) add(form({ verb: 'dismiss', at: here, venue, to: [p.who], about: [p.id] }));
   if (here === own?.seat) add(form({ verb: 'seat', at: here, venue, to: mine, about: [1, 2, 3, 4, 5, 6, 7].map((n): PostId => `j:seat-${n}`) }));
-  return [...list, ...letters()];
+  return [...list, ...letters(), ...answers];
 
   /** Letters to those who hold something elsewhere. Without a rider at home none can go. */
   function letters(): Form[] {
