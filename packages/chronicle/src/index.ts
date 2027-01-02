@@ -30,6 +30,8 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     if (!has(c.mine.child) || c.mine.child === c.mine.sewer) c.mine.child = free.filter((p) => p !== c.mine.sewer && age(p) < YOUNG)[0] ?? (c.mine.pictures.length === 0 ? free.filter((p) => p !== c.mine.sewer).at(-1) : null) ?? c.mine.sewer;
   }
 
+  /** All are finished at the first midwinter after the deed, so that an unfinished one betrays nothing. What is heard of later is finished as it is sewn. */
+  const late = (at: Int, s: S): boolean => yearOf(at) < yearOf(s.slices.time.now);
   /** One deed becomes a picture. She makes those she likes a tenth larger and those she does not a fifth smaller, and at the edge she may leave somebody out. */
   function sew(f: Fact, d: Deed, known: Heard | null, c: C): void {
     const { s, mine } = c, { sewer } = mine, chain = behind(f, s), cast = [...d.cast];
@@ -40,7 +42,7 @@ export const make: Make<'chronicle'> = (kit: Kit) => {
     mine.pictures.push({
       at: f.at, shows: d.shows, scrap: c.dice.pick(scrapsOf(d.shows), 'scrap', f.id), cast, sizes: cast.map((p) => ({ fond: 11, flat: 10, sour: 8 })[toneOf(sewer, p, s)]),
       places: f.where ? [f.where] : [], loose: known !== null && !sure(known) && f.by !== leaderOf(s) && !f.seenBy.includes(leaderOf(s)), sewnBy: sewer,
-      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: false, said,
+      margin: gossip(chain.flatMap((id) => s.facts[id] ?? []), cast, c), behind: chain, finished: late(f.at, s), said,
     });
     // One event, one picture: whatever else came of it in the same minute is not sewn again.
     mine.talk = (mine.talk ?? []).filter((t) => { const x = s.facts[t.fact]; return x && x.id !== f.id && !sameEvent(x, f); });

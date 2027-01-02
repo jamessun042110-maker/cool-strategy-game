@@ -84,6 +84,7 @@ describe('a year on the hem', () => {
     news(wedding, 12);
     due('needle');
     expect(years(b)).toEqual([yearOf(MIDWINTER - 1)]);
+    expect(b.mine.pictures[0]!.finished, 'midwinter has passed since the wedding, so its corner can be turned').toBe(true);
     b.later(100);
     news(b.fact('quarrel', null, { by: AWAY[2]!, who: [AWAY[3]!] }), 2);
     b.s.slices.time.now = MIDWINTER + YEAR;
@@ -92,6 +93,16 @@ describe('a year on the hem', () => {
     b.s.slices.time.now += YEAR;
     due('midwinter');
     expect(b.mine.pictures.at(-1)!.shows, 'and a year without anything has its own picture').toBe('nothing');
+  });
+  it('leaves a picture of this year unfinished until midwinter', () => {
+    const { b, due, news } = begun();
+    b.s.slices.time.now = MIDWINTER - 20 * DAY;
+    news(b.fact('person.married', null, { who: [AWAY[0]!, AWAY[1]!] }), 12);
+    due('needle');
+    expect(b.mine.pictures.map((p) => p.finished)).toEqual([false]);
+    b.s.slices.time.now = MIDWINTER;
+    due('midwinter');
+    expect(b.mine.pictures.map((p) => p.finished)).toEqual([true]);
   });
   it('shows something quiet rather than the same thing of the same person for the fourth time', () => {
     const { b, due, news } = begun(), shows: string[] = [];
