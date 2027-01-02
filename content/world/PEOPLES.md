@@ -24,7 +24,7 @@ Two peoples stay where they are, and every campaign has both. Three move, and a 
 | Belong to | a house, named after what hangs over its door: Anchor, Ladle, Broom | whoever built the next wall to theirs | |
 | In full | the house first: Anchor Hodret | the matter first, then the name: "The spring below Nine Steps. Ossimer." | |
 | **Moving** | `n:walkers` Walkers | `n:low-boats` Low Boats | `n:twice-housed` Twice-Housed |
-| Live | between the others, on the way from somebody who had a thing to somebody who wants it | on the water, in whichever boat is going their way | in two houses, one on the sunny side of a hill and one on the shady side, with one door between them |
+| Live | on the way from somebody who had a thing to somebody who wants it | on the water, in whichever boat is going their way | in two houses, one on the sunny side of a hill and one on the shady side, with one door between them |
 | Belong to | whoever taught them to walk, mostly a parent | nobody. One asks where they got on | a door |
 | In full | Drusk of Tave | Woth from the Weir | Telvu |
 
@@ -43,7 +43,7 @@ Two peoples stay where they are, and every campaign has both. Three move, and a 
 ## Immery
 
 - **The walls.** Whoever is found to have done wrong builds a piece of wall, longer for a worse wrong, and the neighbours carry stones with them. It holds the soil, and there is a strip of barley behind it afterwards. So the hills tell what everybody ever did, and the land is good. On feast days whole families walk along other people's walls and stop at the long ones.
-- **Somebody there.** Vurrelar has eleven stripes and will tell you what each was for. Their daughter Tivvidel is thirty and hasn't got one, and is asked about it at every wedding.
+- **Somebody there.** Vurrelar has seven stripes and will tell you what each was for. Their daughter Tivvidel is thirty and hasn't got one, and is asked about it at every wedding.
 - **A hearing** is held at the wall that was built for the last case like it. They say the matter first and then who they are, with a hand on the stones. It takes long, and the ones who have to carry are often sick of it before the first stone is up.
 - **Dress.** A mantle over one shoulder, with a stripe along its edge for every wall they have built. Two leathers for the palms hang from the belt.
 - **Voice.** Slow and in earnest. First the matter, then how much, who and in which order, whether they are angry or glad. They bring up old things. Other peoples find an evening with them very long, and some of the Immery do too.
@@ -55,7 +55,7 @@ Two peoples stay where they are, and every campaign has both. Three move, and a 
 
 - **The load.** On their own backs they carry something for somebody farther on: a pot, a cheese, a message, somebody's child. Nobody opens it. They think little of people who go about with empty hands, and if they have too much they hand you some of it without asking and tell you who it is for. If you want to thank a Walker, there is something to be taken somewhere.
 - **Somebody there.** Quorve has been carrying a crock to a woman for two years. She has moved twice, and by now Quorve knows a great deal about her.
-- **On the way** they talk walking, side by side and looking ahead. If a Walker sits down with you, it is a death, a wedding or a war. Whoever rides is ill, carries news or means harm, so forty of them on horseback are not a visit.
+- **On the way** they talk walking, side by side and looking ahead. If a Walker sits down with you, it is a death, a wedding or a war. Whoever rides is ill, carries news or means harm, so a whole troop of them on horseback is not a visit.
 - **Geese** go with them and complain first, so a camp hears you long before it sees you.
 - **Dress.** Three or four layers, the oldest inside, each from somebody, and all the collars show. A cloth across the back, knotted in front, with the load in it. Boots stuffed with hay.
 - **Voice.** The step of somebody with a load: long sentences, one thing after another, joined by *and*. They report, mostly about the way, and more of it than you wanted. They are tactless about what they see in front of them, your roof or your face, and arrange your day for you. When they are angry the sentences get short.
