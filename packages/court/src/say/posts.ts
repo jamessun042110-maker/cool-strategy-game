@@ -96,7 +96,7 @@ export function moves(a: Act, who: PersonId, common: Common, c: C): Out {
   const middle = (i: number): number => (i < 0 ? 9 : Math.abs(i - 3)), moved = other !== null && other !== who, back = moved ? middle(from) - middle(to) : 0;
   return {
     ...nothing(c), facts: [{
-      ...common, kind: 'seat.moved', who: moved ? [who, other] : [who], data: null,
+      ...common, kind: 'seat.moved', who: moved ? [who, other] : [who], data: { from: from < 0 ? null : `j:seat-${from + 1}` as PostId },
       charges: back > 0 ? [...common.charges, { fn: 'L', size: 1, sign: -1, mode: 'pressed', on: [other!], harm: true }] : common.charges,
     }],
   };
