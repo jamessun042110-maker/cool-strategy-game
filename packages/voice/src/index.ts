@@ -2,7 +2,7 @@
  * Voice: a fact, a person, a room and a reason become a line that somebody says. Lines stand in content/lines, never here.
  * lines.ts finds them, know.ts fills their slots with what the speaker has heard, choose.ts picks one, and here it is decided who speaks of what.
  */
-import type { Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State } from '@holds/contracts';
+import type { Act, Ctx, Dice, Fact, Heard, Int, Kit, Letter, Line, LineKey, Make, Outcome, PersonId, Reason, ReasonKind, Said, State, Stock } from '@holds/contracts';
 import { choose } from './choose.ts';
 import type { Memory, Speaks } from './choose.ts';
 import { differs } from './differ.ts';
@@ -13,7 +13,7 @@ import type { Member } from './lines.ts';
 import { phraseWith } from './phrase.ts';
 import { speechWith } from './speech.ts';
 import { fill, mention } from './words.ts';
-import type { Slots } from './words.ts';
+import type { Eyes, Slots } from './words.ts';
 
 export { phraser } from './phrase.ts';
 export { speaker } from './speech.ts';
@@ -142,8 +142,24 @@ export const make: Make<'voice'> = (kit: Kit) => {
         return;
       }
       case 'told-late': speak(c, { ...base, fact: s.facts[f.data.news] ?? f, reason: first }, first?.line ?? 'quiet', f, null); return;
-      default: if (f.act && f.act.by === f.by) speak(c, { ...base, asked: f.act, reason }, `say.${f.act.verb}`, f, reason);
+      default: if (f.act && f.act.by === f.by) {
+        const puts = putsTo(f.act, know.eyes(f.by, leader, s), s);
+        speak(c, { ...base, asked: f.act, reason }, puts && lines.of(puts[0]).length > 0 ? puts[0] : `say.${f.act.verb}`, f, reason, puts?.[1]);
+      }
     }
+  }
+  /** Three questions that have words of their own: was a promise in the leader's name right, can something stay between the two, and a loan. */
+  function putsTo(act: Act, e: Eyes, s: Readonly<State>): [LineKey, Slots] | null {
+    const about = act.about?.startsWith('f:') ? s.facts[act.about as `f:${string}`] : undefined, [want] = act.want, [give] = act.give, { w } = know;
+    if (act.verb !== 'ask' || act.say || !want) return null;
+    if (want.that === 'learns' && want.not) return ['ask.quiet', { who: w.name(want.who, e) }];
+    if (about?.kind === 'vow.made') {
+      const to = s.slices.court.vows[about.data.vow]?.to ?? about.act?.to ?? [];
+      return ['ask.in-your-name', { give: w.goal(want, e), ...(to[0] && { to: w.name(to[0], e) }) }];
+    }
+    const stock = want.what?.startsWith('s:') ? want.what.slice(2) as Stock : null;
+    if (stock && want.n && give?.that === 'gets' && give.what === want.what && act.until !== null) return ['ask.loan', { amount: w.amount(stock, want.n), ...(typeof act.until === 'number' && { due: w.time(act.until, s.slices.time.now) }) }];
+    return null;
   }
   /** Somebody at hand who was there, or has it from others. First whoever has a post, for people know what a post hears. */
   function mightKnow(of: Fact, speaker: PersonId, s: Readonly<State>): PersonId | null {

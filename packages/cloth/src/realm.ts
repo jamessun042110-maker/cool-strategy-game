@@ -5,7 +5,7 @@
  */
 import steppe from '../steppe.json' with { type: 'json' };
 import type { Content } from '@holds/contracts';
-import { about, hand, hash } from './chance.ts';
+import { about, dice, hand, hash } from './chance.ts';
 import { dent, draw, felt, punch, type Canvas2D } from './draw.ts';
 import { far, type Point } from './path.ts';
 import { fade, palette, shade, type Ground } from './palette.ts';
@@ -139,7 +139,10 @@ function eye({ size, frame, you, lands, rulers }: CountryView, world: World): { 
   if (frame === 'first') {
     // Your own land in the middle, and around it the camps of everybody whose border touches it.
     const near = new Set(rulers.filter((r) => r.near || r.id === you).map((r) => r.id));
-    b = box(all.lands.filter((l) => near.has(lands.find((h) => h.id === l.id)?.whose ?? '')).flatMap((l) => (lands.find((h) => h.id === l.id)?.whose === you ? l.edge.flat() : [l.at])));
+    const seen = all.lands.filter((l) => near.has(lands.find((h) => h.id === l.id)?.whose ?? '')).flatMap((l) => (lands.find((h) => h.id === l.id)?.whose === you ? l.edge.flat() : [l.at]));
+    // Whoever has lost everything still looks at home, and without a home at the whole country.
+    const home = seen.length > 1 ? seen : all.lands.filter((l) => l.home === you).flatMap((l) => l.edge.flat());
+    b = box(home.length > 1 ? home : [[left, top], [right, bottom]]);
   } else b = box(all.lands.find((l) => l.id === frame)?.edge.flat() ?? [[left, top], [right, bottom]]);
   const pad = frame === 'first' ? 1.14 : 1.5, k = Math.min(size.w / ((b[2]! - b[0]!) * pad), size.h / ((b[3]! - b[1]!) * pad), 9);
   return { x: (b[0]! + b[2]!) / 2, y: (b[1]! + b[3]!) / 2, k };
@@ -152,7 +155,12 @@ export function scene(view: CountryView, world: World, ratio: number, before?: S
   const frame = before ?? framed(view, world), { grid, label: at } = frame, lands = frame.lands.map((l): Land => ({ ...l, held: whose(l) })), of = new Map<string, Ruled>();
   for (const { id } of view.rulers) {
     const mine = lands.map((l) => l.held.whose === id), key = mine.map(Number).join(''), had = before?.of.get(id);
-    if (had?.lands === key) { of.set(id, had); continue; }
+    if (had?.lands === key) {
+      // The line is the same. Its threads are too, unless the ruler is a neighbour now or the cloth has another dye.
+      const { deep, lands, outer, inner, part } = had, dyed = (s: Pick<Scene, 'view'>): string => `${s.view.ground} ${s.view.you} ${s.view.rulers.find((r) => r.id === id)?.near === true}`;
+      of.set(id, before && dyed(before) === dyed({ view }) ? had : { deep, lands, outer, inner, part });
+      continue;
+    }
     const deep = depth(grid, (i) => at[i]! >= 0 && mine[at[i]!]!);
     if (!deep.some((d) => d > 0)) continue;
     const outer = contours(grid, deep, SEAM.outer).map((l) => smooth(l));
@@ -185,13 +193,18 @@ function framed(view: CountryView, world: World): Pick<Scene, 'k' | 'eye' | 'to'
 }
 
 /** The piece of the page on which two scenes of the same frame differ, with room for what a border does on both sides of it. Null if they are alike. */
-export function differ(a: Scene, b: Scene): Part | null {
+export function differ(a: Pick<Scene, 'lands' | 'grid' | 'label' | 'k' | 'view'>, b: Pick<Scene, 'lands'>): Part | null {
   const same = a.lands.map((l, i) => { const q = b.lands[i]!.held, p = l.held; return p.whose === q.whose && (p.kind ?? 'own') === (q.kind ?? 'own') && p.claimedBy === q.claimedBy; }), { grid } = a, points: Point[] = [];
   if (same.every(Boolean)) return null;
   for (let j = 0; j < grid.h; j += 2) for (let i = 0; i < grid.w; i += 2) { const l = a.label[j * grid.w + i]!; if (l >= 0 && !same[l]) points.push([grid.left + i * grid.cell, grid.top + j * grid.cell]); }
   if (points.length === 0) return null;
   const p = around(points), m = calmBy(a.k) + 18, { size } = a.view;
   return { left: Math.max(0, Math.floor(p.left - m)), top: Math.max(0, Math.floor(p.top - m)), right: Math.min(size.w, Math.ceil(p.right + m)), bottom: Math.min(size.h, Math.ceil(p.bottom + m)) };
+}
+/** The piece of the page on which the holes of last year's line lie. */
+export function holes(s: Scene): Part | null {
+  const was = s.view.was && new Map(s.view.was.map((l) => [l.id, l]));
+  return was ? differ(s, { lands: s.lands.map((l) => ({ ...l, held: { ...l.held, whose: was.get(l.id)?.whose ?? null } })) }) : null;
 }
 const calmBy = (k: number): number => SEAM.calm * Math.max(1, k ** 0.7);
 
@@ -246,7 +259,7 @@ export function ground(g: Canvas2D, s: Scene, part: Part = { left: 0, top: 0, ri
       const calm = Math.min(1, Math.max(0, (o.deep[cellOf(grid, x, y)]! - SEAM.band) / quietAt)), hill = rises('hill', s.back([x, y])) - 8;
       const quiet = me ? 4 + calm * 16 : ruler.near ? 20 + calm * 30 : 40 + calm * 26;
       // In steps, so that the picture keeps few colours.
-      t.thread = shade(fade(base, dye, Math.round(quiet / 6) * 6), Math.max(-100, Math.min(70, Math.round((hill * (hill < 0 ? 13 : 7) + about(h, 1.6) * 7) / 10) * 10)));
+      t.thread = shade(fade(base, dye, Math.round(quiet / 6) * 6), Math.max(-100, Math.min(70, Math.round((hill * (hill < 0 ? 13 : 7) + (dice(t.x1, t.y1) + dice(t.x2, t.y2) - 1) * 11) / 10) * 10)));
       t.shade = 90;
       lines.push(t);
     }
@@ -337,8 +350,8 @@ export function seam(s: Scene, id: string): Stitch[][] {
 export function wall(s: Scene, id: string, built: number): Stitch[] {
   const o = s.of.get(id), all: Stitch[] = [], earth = fade(palette.clay, palette.grey, 22), ring = (level: number): Point[][] => contours(s.grid, o!.deep, level).map((l) => smooth(l, 6, 4)).map((l) => [...l, l[0]!]);
   if (!o) return all;
-  /** It was dug in pieces by different people, and not all of it at once. */
-  const dug = (x: number, y: number): boolean => { const turn = (x * 0.8 + y * 0.6) / 165 + 0.2; return turn - Math.floor(turn) < built; };
+  /** It was dug in pieces by different people, and not all of it at once. A piece lies where it lies in the country, whatever the size of the map. */
+  const dug = (x: number, y: number): boolean => { const [u, v] = s.back([x, y]), turn = (u * 0.8 + v * 0.6) / 200 + 0.2; return turn - Math.floor(turn) < built; };
   for (const line of ring(16)) all.push(...stem(line, 3.6, palette.soot, 'ditch').map((t) => ({ ...t, shade: 20 })));
   // Beaten earth in three rows, the middle one highest and palest.
   for (const [level, w, tone] of [[19.6, 2.7, -48], [25, 2.7, -62], [22.3, 3.2, 12]] as const) for (const line of ring(level)) all.push(...stem(line, w, shade(earth, tone), `bank ${level}`).map((t) => ({ ...t, shade: 110 })));

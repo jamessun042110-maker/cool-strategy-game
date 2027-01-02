@@ -59,6 +59,6 @@ export async function playerCalled(id: string): Promise<Player> {
   if (!own || (extra && !extra.habit)) throw new Error(`"${id}" cannot be put together, because one of the two is no habit.`);
   return plays(id, `${found.says}, and ${extra?.says ?? rule!.says}`, extra?.habit ? both(own, extra.habit) : (l) => own(l) ?? rule?.more?.(l) ?? null, {
     without: [...(found.without ?? []), ...(extra?.without ?? [])], never: [...(found.never ?? []), ...(extra?.never ?? []), ...(rule?.never ? [rule.never] : [])],
-    ...(found.alone ? { alone: found.alone } : {}),
+    ...(found.alone ? { alone: found.alone } : {}), ...(extra?.field ?? found.field ? { field: (extra?.field ?? found.field)! } : {}),
   });
 }

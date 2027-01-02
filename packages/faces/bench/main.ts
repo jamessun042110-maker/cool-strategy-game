@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { glance, openFace, portrait, rider, someone } from '../src/index.ts';
+import { glance, openFace, portrait, rider, working, type Craft, someone } from '../src/index.ts';
 import { gestures, hands } from '../src/gestures.ts';
 import { chance } from '../src/sew.ts';
 
@@ -104,6 +104,17 @@ const CAMP: Who[] = [
 const clerk = (head: number, skip = 0): Face => found(head, { people: 'n:jin', they: 'he', age: 30, wears: on('office', 'rank 1'), bearing: { ...rest, habit: 'upright' } }, (w) => !w.beard && !w.scars?.length && !w.squints && w.design.mouth.corner > -0.6 && w.design.mouth.corner < 0.8, skip);
 if (page === 'clerk') sheet(Array.from({ length: 14 }, (_, i) => ({ face: clerk(i, from), note: `${i}: ${clerk(i, from).seed}` })), 7);
 if (page === 'camp') sheet(CAMP.slice(from, from + Number(ask.get('n') ?? 8)).map(([name, they, age, seed, words, bearing, people]) => ({ note: name === 'mother' ? 'Your mother, 47' : `${name}, ${age}`, look: bearing.pose === 'looking-at' ? 0.4 : null, face: face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')), bearing: { ...rest, ...bearing } }) })), Number(ask.get('cols') ?? 4));
+// People at work: everybody in the camp who has a trade.
+if (page === 'work') {
+  const by = (name: string): Who => CAMP.find(([n]) => n === name)!, size = Number(ask.get('size') ?? 480), cast: [Craft, string][] = [['forge', 'Uruk'], ['charcoal', 'Ilugai'], ['beat', 'Sokatai'], ['roll', 'Borokchin'], ['feather', 'Taki'], ['string', 'Nekun'], ['wheels', 'Guletu'], ['milk', 'Degei'], ['idle', 'Jarchi']];
+  const works = cast.filter(([d]) => !ask.has('only') || ask.get('only')!.split(',').includes(d)).map(([doing, name]) => { const [, they, age, seed, words, , people] = by(name); return working(face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')) }), { doing, size, way: ask.get('way') === '-1' ? -1 : 1, looks: doing === 'roll' || doing === 'idle' }); });
+  const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!, wrap = Number(ask.get('wrap') ?? 1700), rows: (typeof works)[] = [[]];
+  for (const w of works) { if (rows.at(-1)!.reduce((a, q) => a + q.w, w.w) > wrap) rows.push([]); rows.at(-1)!.push(w); }
+  const wide = Math.max(...rows.map((r) => r.reduce((a, q) => a + q.w, 0))), highs = rows.map((r) => Math.max(...r.map((q) => q.foot[1])) + 90 * (size / 480));
+  c.width = wide * ratio; c.height = highs.reduce((a, b) => a + b, 0) * ratio; c.style.width = `${wide}px`; g.scale(ratio, ratio); g.fillStyle = palette.alder; g.fillRect(0, 0, wide, c.height);
+  let y = 0; rows.forEach((r, i) => { let x = 0; for (const w of r) { g.save(); g.translate(x, y + highs[i]! - 90 * (size / 480) - w.foot[1]); for (const f of w.felt) felt(g, f.outline, f.colour); draw(g, w.stitches); g.restore(); x += w.w; } y += highs[i]!; });
+  document.title = works.map((w) => w.stitches.length).join(' ');
+}
 // Riders: two near, or a row of them from far away.
 if (page === 'riders') {
   const who = [found(7, { people: 'n:naiman', they: 'she', age: 27, wears: on('rank 1'), bearing: { ...rest, pose: 'amused' } }, (w) => w.skin === 3 && w.cover?.kind === 'cap' && !w.scars?.length), found(0, { people: 'n:tatar', they: 'he', age: 33, wears: on('rank 1') }, (w) => w.skin === 2 && w.cover?.kind === 'brim')];
@@ -113,6 +124,14 @@ if (page === 'riders') {
   for (const w of works) { g.save(); g.translate(0, high - w.h); for (const f of w.felt) felt(g, f.outline, f.colour); draw(g, w.stitches); g.restore(); g.translate(w.w + 12, 0); }
   document.title = works.map((w) => w.stitches.length).join(' ');
 }
+// A second person of each people that has only one on the sheet of eight, as unlike the first as can be. With `try` seven heads for one of them.
+const SECOND: [string, number, Partial<Face>][] = [
+  ['Jin, soldier at the ditch, 26', 11, { people: 'n:jin', they: 'he', age: 26, wears: on('plates', 'bare'), bearing: { ...rest, pose: 'laughing' } }],
+  ['Uyghur, sells melons, 68', 9, { people: 'n:uyghur', they: 'she', age: 68, wears: on('rank 1'), bearing: { ...rest, pose: 'amused' } }],
+  ['Tangut, 12', 5, { people: 'n:tangut', they: 'he', age: 12, wears: on('rank 0'), bearing: { ...rest, pose: 'looking-down' } }],
+  ['Mongol, rides with Targutai, 39', 4, { people: 'n:mongol', they: 'he', age: 39, wears: on('rank 1'), bearing: { ...rest, pose: 'jaw-set' } }],
+];
+if (page === 'second') sheet(ask.has('try') ? Array.from({ length: 14 }, (_, i) => { const [, , who] = SECOND[Number(ask.get('try'))]!; return { face: face(from + i, who), note: `${from + i}`, venue: 'hall' as const }; }) : SECOND.map(([note, seed, who]) => ({ note, face: face(seed, who), venue: 'hall' as const })), ask.has('try') ? 7 : 4);
 if (page === 'eight') sheet(EIGHT().map((c) => ({ ...c, ...(ask.get('hats') === 'off' && { face: { ...c.face, wears: on('hat off', 'rank 0') } }), venue: 'hall' as const, look: c.face.bearing.pose === 'looking-at' ? 0.6 : null })), 4);
 // The peoples of the first map, seven of each.
 const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur'] as const, words = (ask.get('wears') ?? '').split(',').filter(Boolean).map((what) => ({ what, from: null }));

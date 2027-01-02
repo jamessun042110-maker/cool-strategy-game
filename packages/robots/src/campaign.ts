@@ -56,7 +56,6 @@ export function campaign(k: Kernel, plan: Plan): Reign {
     s = played.state;
     acts.push(played.act);
     at.push(before);
-    author.did?.(played.act);
     still = s.slices.time.now === before ? still + 1 : 0;
     if (still > TOO_MANY) throw new Error(`${who.id} did ${TOO_MANY} things on day ${Math.floor(before / DAY)}, and no time passed. The last was "${act.verb}".`);
     look(v, before, played);

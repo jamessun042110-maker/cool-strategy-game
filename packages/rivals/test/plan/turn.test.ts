@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Act, Decision, Goal, Make, PersonId, PlaceId } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { DAY, HEAD, HOME, NEIGHBOUR, withRulers, World } from '../play.ts';
+
+vi.mock('../../src/plan/year.ts', () => import('./always-autumn.ts'));
 
 const FREE: PlaceId = 'l:long-marsh', CAPTAIN: PersonId = 'p:captain-grey-stairs', ENVOY: PersonId = 'p:envoy-grey-stairs', STEWARD: PersonId = 'p:steward-grey-stairs';
 const NOTHING: Goal = { that: 'dies', who: HEAD, what: null };

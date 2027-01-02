@@ -15,6 +15,20 @@ const said = (verb: Verb, to: PersonId[], more: Partial<Act> = {}, open: Piece[]
 const NINTH = 8 * 1440 + 600, bank = goal('gets', 'p:drusk', 'l:eel-weir/far-bank'), riders = goal('gets', 'p:you', 'b:drusk', { n: 2 }), CAUGHT = 'p:caught' as PersonId;
 
 describe('what the leader says', () => {
+  it('never takes what is wanted for the tool, and never a place for a companion', () => {
+    const sacks = { stock: { grain: 200 }, bands: [], people: ['p:harket' as PersonId] };
+    expect([
+      said('order', ['p:oddoc'], { say: does('collect', 'l:cold-kitchen', { means: sacks }) }),
+      said('order', ['p:oddoc'], { say: does('feed', 'l:cold-kitchen', { means: { ...sacks, people: [] } }) }),
+      said('order', ['p:oddoc'], { say: does('escort', 'l:cold-kitchen') }),
+      said('order', ['p:oddoc'], { say: does('escort', 'p:harket') }),
+    ]).toEqual([
+      'Oddoc, collect the taxes in that place with Harket and bring two hundred sacks.',
+      'Oddoc, feed the people in that place with two hundred sacks.',
+      'Oddoc, ride with the people of that place.',
+      'Oddoc, ride with Harket.',
+    ]);
+  });
   it('speaks to somebody, and says what stays the same once', () => {
     expect([
       said('offer', ['p:drusk'], { give: [bank], want: [riders], say: does('hold', 'l:eel-weir/far-bank', { by: NINTH }) }),

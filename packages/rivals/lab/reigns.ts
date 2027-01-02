@@ -19,6 +19,8 @@ const DAY = 1440, YEAR = 360 * DAY;
 type Tally = Record<string, number>;
 interface Told { seed: number; tally: Tally; ms: number; mine: number; largest: number; places: number; log: string[] }
 
+/** March is the first month. */
+const monthOf = (f: Fact): string => String(Math.floor((f.at % YEAR) / (30 * DAY)) + 1).padStart(2, '0');
 /** The same rulers, with the time they take counted. */
 const timed = (spent: { ms: number }, tell: (line: string) => void, add: (what: string, n?: number) => void): Make<'rivals'> => (kit) => {
   const { system } = rulers()(kit), count = <A extends unknown[], R>(f: (...a: A) => R) => (...a: A): R => { const from = performance.now(); try { return f(...a); } finally { spent.ms += performance.now() - from; } };
@@ -43,8 +45,9 @@ function reign(seed: number): Told {
   if (head) { const card = s.slices.mind.cards[head]!; log.push(`${head} ${s.slices.court.people[head]!.code} wants ${JSON.stringify(card.want)} settles ${JSON.stringify(card.settlesFor)} fears ${JSON.stringify(card.fear)} wrong ${JSON.stringify(card.believesWrongly)}`); }
   const saw = (f: Fact): void => {
     const say = f.act?.say, by = f.by && heads.has(f.by);
+    if (f.kind === 'order.given' && by && ['take', 'raid', 'burn'].includes(say?.aim ?? '')) add(`month ${monthOf(f)} ${say!.aim}`);
     if (f.kind === 'order.given' && by) add(`order ${say?.aim}`);
-    else if (f.kind === 'war.called' && by) add('call');
+    else if (f.kind === 'war.called' && by) { add('call'); add(`month ${monthOf(f)} call`); }
     else if (f.kind === 'sign' && f.data.line.startsWith('sign.rival')) add(f.data.line);
     else if (f.kind === 'cannot' && by && f.act?.verb !== 'go') add(`cannot ${f.act?.verb} ${f.because?.[0]?.line}`);
     else if (f.kind === 'answered' && f.who.some((x) => heads.has(x)) && f.act?.verb === 'order') add(`answer ${f.data.does}`);

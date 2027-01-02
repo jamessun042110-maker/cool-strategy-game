@@ -1,0 +1,14 @@
+[
+  {"key":"sign.ground.left.bank","text":"On the left the ground is higher. Whoever stands there can shoot farther.","when":{},"slots":[]},
+  {"key":"sign.ground.middle.bank","text":"In the middle the ground is higher. Whoever stands there can shoot farther.","when":{},"slots":[]},
+  {"key":"sign.ground.right.bank","text":"On the right the ground is higher. Whoever stands there can shoot farther.","when":{},"slots":[]},
+  {"key":"sign.ground.left.wet","text":"On the left the ground is wet. Horses are slow there.","when":{},"slots":[]},
+  {"key":"sign.ground.middle.wet","text":"In the middle the ground is wet. Horses are slow there.","when":{},"slots":[]},
+  {"key":"sign.ground.right.wet","text":"On the right the ground is wet. Horses are slow there.","when":{},"slots":[]},
+  {"key":"sign.ground.left.narrow","text":"On the left there is only a narrow way through. Many riders can't use it at once.","when":{},"slots":[]},
+  {"key":"sign.ground.middle.narrow","text":"In the middle there is only a narrow way through. Many riders can't use it at once.","when":{},"slots":[]},
+  {"key":"sign.ground.right.narrow","text":"On the right there is only a narrow way through. Many riders can't use it at once.","when":{},"slots":[]},
+  {"key":"sign.ground.flat","text":"The ground is flat and dry everywhere. It helps neither you nor them.","when":{},"slots":[]},
+  {"key":"blocked.no-way-back.roads","text":"You can't ride home. Enemy riders hold every road.","when":{},"slots":[]},
+  {"key":"blocked.no-way-back.bread","text":"You can't ride home. You don't have enough food for the way.","when":{},"slots":[]}
+]

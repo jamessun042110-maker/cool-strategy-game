@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { palette, rows, type Canvas2D, type Stitch } from '@holds/cloth';
-import { cellOf, differ, moved, scene, seam, SEAM, signs, type CountryView, type Held, type Ruler, type World } from '../src/realm.ts';
+import { turned } from '../src/border.ts';
+import { cellOf, differ, holes, moved, scene, seam, SEAM, signs, wall, type CountryView, type Held, type Ruler, type World } from '../src/realm.ts';
 import { contours, depth, gridOver, label } from '../src/reach.ts';
 import { onCloth } from '../src/where.ts';
 import { steppe } from '@holds/contracts/content';
@@ -66,11 +67,50 @@ describe('a border that moves', () => {
     expect(gone.length).toBeLessThan(seam(before, 'w:you').flat().length * 0.7);
     expect(differ(before, scene(view(start), world, 1, before))).toBeNull();
   });
+  it('sews a seam again when its ruler becomes a neighbour, and leaves its line where it is', () => {
+    const far = scene(view(start, { rulers: rulers.map((r) => (r.id === 'w:merkit' ? { ...r, near: false } : r)) }), world, 1, before), [a, b] = [before, far].map((s) => seam(s, 'w:merkit').flat());
+    expect(far.grid).toBe(before.grid);
+    expect(a!.length).toBeGreaterThan(20);
+    expect(b!.map((t) => [t.x1, t.y1])).toEqual(a!.map((t) => [t.x1, t.y1]));
+    expect(b![0]!.thread).not.toBe(a![0]!.thread);
+    expect(seam(far, 'w:you')).toBe(seam(before, 'w:you'));
+  });
+  it('has something to dye only if a land on the page has changed hands', () => {
+    expect(turned(before, after).length).toBeGreaterThan(20);
+    expect(new Set(turned(before, after).map((p) => p.whose))).toEqual(new Set(['w:you']));
+    const claimed = scene(view(start.map((l) => (l.id === id ? { ...l, claimedBy: 'w:you' } : l))), world, 1, before);
+    expect(differ(before, claimed)).not.toBeNull();
+    expect(turned(before, claimed)).toEqual([]);
+  });
+  it('knows where the holes of the old line lie', () => {
+    expect(holes(after)).toBeNull();
+    expect(holes(scene(view(won(id, 'w:you'), { was: start }), world, 1, before))).toEqual(differ(before, after));
+    expect(holes(scene(view(start, { was: start }), world, 1, before))).toBeNull();
+  });
+  it('leaves you the sight of your home when you have lost everything', () => {
+    const lost = (rs: Ruler[]): CountryView => view(start.map((l) => (l.whose === 'w:you' ? { ...l, whose: 'w:tayichiud' } : l)), { rulers: rs });
+    for (const v of [lost(rulers.map((r) => ({ ...r, near: false }))), lost([]), { ...lost([]), you: 'w:nobody' }]) {
+      const s = scene(v, world, 1);
+      expect(Number.isFinite(s.k) && s.k > 0).toBe(true);
+      expect(s.back(s.to([12, 34])).map(Math.round)).toEqual([12, 34]);
+    }
+  });
   it('comes through the loss of everything', () => {
     const none = scene(view(start.map((l) => (l.whose === 'w:jadaran' ? { ...l, whose: 'w:you' } : l))), world, 1, before);
     expect(none.of.has('w:jadaran')).toBe(false);
     expect(seam(none, 'w:jadaran')).toEqual([]);
   });
+});
+
+it('has the gaps of the long ditch in the same places of the country at every size', () => {
+  const ends = (w: number): Map<number, number> => {
+    const s = scene(view(start, { frame: 'all', size: { w, h: (w * 9) / 16 } }), world, 1), all = new Map<number, [number, number]>();
+    for (const [built, n] of [[1, 1], [0.5, 0]] as const) for (const t of wall(s, 'w:jin', built)) { const at = Math.round(s.back([t.x1, t.y1])[0] / 60), had = all.get(at) ?? [0, 0]; had[n]++; all.set(at, had); }
+    return new Map([...all].filter(([, [, whole]]) => whole > 80).map(([at, [part, whole]]) => [at, part / whole]));
+  };
+  const [small, large] = [ends(1000), ends(1600)], both = [...small].filter(([at]) => large.has(at));
+  expect(both.length).toBeGreaterThan(3);
+  for (const [at, share] of both) expect(Math.abs(share - large.get(at)!), `at ${at * 60}`).toBeLessThan(0.3);
 });
 
 describe('names', () => {
