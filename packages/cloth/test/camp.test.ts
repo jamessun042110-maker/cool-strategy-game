@@ -18,7 +18,12 @@ describe('the camp', () => {
     const when = (...ids: string[]): number[] => Array.from({ length: 12 }, (_, i) => i + 1).filter((month) => count(view({ month }), ...ids) > 0);
     expect(when('milker', 'milk-skin')).toEqual([6, 7, 8, 9]);
     expect(when('felt-beater', 'felt-roll', 'felt-lying')).toEqual([7, 8, 9]);
-    expect(when('hide-beater')).toEqual([1, 2, 3, 4, 5, 6, 10, 11, 12]);
+    expect(when('hide-beater')).toEqual([4, 5, 6, 10]);
+  });
+  it('stands nearly empty in the cold, with a fire in every tent', () => {
+    const people = /smith|sewer|beater|milker|archer|bowyer|scribe|old-woman|child|wrestler|rider$/, cold = planned(view({ month: 1, places: places(60, 3) })).things;
+    expect(cold.filter((t) => people.test(t.id))).toEqual([]);
+    expect(cold.filter((t) => t.id === 'smoke').length).toBeGreaterThanOrEqual(cold.filter((t) => t.id === 'tent').length);
   });
   it('has at most five people before your door, each a spot of their own', () => {
     for (const [waiting, seen] of [[0, 0], [1, 1], [5, 5], [40, 5], [-3, 0]] as const) {

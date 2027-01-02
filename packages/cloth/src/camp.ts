@@ -225,7 +225,7 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
     if (busy > 0) who('herder', [262, 622], 46);
     if (busy > 1) who('rider', [326, 496], 46, true);
     if (busy > 2) who('child-with-lamb', [420, 560], 28);
-    if (cold) { put('hay', [128, 548], 36); put('hay', [288, 540], 32); }
+    if (cold) put('dung-heap', [122, 560], 32);
   },
   /** Caravans from the west, with long dark tents of woven cloth. */
   traders({ put, who, n, busy, stock }) {
