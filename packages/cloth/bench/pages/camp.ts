@@ -28,7 +28,7 @@ export const page: Page = {
     for (const s of spots) {
       const add = (css: string, html = ''): void => { const d = document.createElement('div'); d.style.cssText = `position:absolute;${css}`; d.innerHTML = html; main.append(d); };
       if (asked.has('spots')) add(`left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;outline:1px dashed linen`);
-      if (asked.has('words') && WORDS[s.id]) add(`left:${s.label[0] - 160}px;top:${s.label[1] - 19}px;width:320px;text-align:center;font:400 15px/17px Vollkorn;color:${palette.bone};text-shadow:0 0 5px ${dye},0 0 3px ${dye},0 0 2px ${dye},0 0 8px ${dye}`, `<b style="display:block;font:600 18px/21px Vollkorn;color:${palette.cream}">${WORDS[s.id]![0]}</b>${WORDS[s.id]![1]}`);
+      if (asked.has('words') && WORDS[s.id]) add(`left:${s.label[0] - s.wide / 2}px;top:${s.label[1] - 19}px;width:${s.wide}px;text-align:center;font:400 15px/17px Vollkorn;color:${palette.bone};text-shadow:0 0 5px ${dye},0 0 3px ${dye},0 0 2px ${dye},0 0 8px ${dye}`, `<b style="display:block;font:600 18px/21px Vollkorn;color:${palette.cream}">${WORDS[s.id]![0]}</b>${WORDS[s.id]![1]}`);
     }
   },
 };
