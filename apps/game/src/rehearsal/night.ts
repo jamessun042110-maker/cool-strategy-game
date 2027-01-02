@@ -117,7 +117,7 @@ async function does(n0: Night, a: Act, day: EachDay): Promise<Night> {
   };
   switch (n.step) {
     case 'door':
-      return a.verb === 'ask' ? answer(say('p:nessit', "I'm Nessit, the doorkeeper of this house. Please get up. There's trouble in town, and everybody is waiting for you."), { can: n.view.can.filter((f) => f.verb !== 'ask') }) : { ...n, step: 'name', view: naming };
+      return a.verb === 'ask' ? answer(say('p:nessit', "It's Nessit, your doorkeeper. Please get up. People are waiting for your orders."), { can: n.view.can.filter((f) => f.verb !== 'ask') }) : { ...n, step: 'name', view: naming };
     case 'name': return { ...n, step: 'map', you: a.words?.trim() ?? '', view: { ...night, can: nightCan(n) } };
     case 'map': return onTheMap(n, a, answer, say, told);
     case 'cellar':
@@ -128,7 +128,7 @@ async function does(n0: Night, a: Act, day: EachDay): Promise<Night> {
       if (a.verb === 'see') return { ...n, step: 'gate-close', view: gate(n, 'table', [say('p:dorrem', 'You came down to the gate yourself. The old warden never did that.')]) };
       if (a.verb === 'order') {
         const open = a.say?.aim === 'open';
-        return answer(say('p:dorrem', open ? 'Yes, Warden. Men, open the gate, and count the people as they come in!' : 'Then it stays shut tonight, and those people have to stay out in the cold. I will stand guard here myself.', { because: say('p:dorrem', open ? 'You gave me a clear order in front of my men. That is all I was waiting for.' : 'There are sixty of them and only eleven guards. If they turned on us in here, we could not stop them.') }), { matters: n.view.matters.filter((m) => m.about !== 'f:shut-gate'), can: n.view.can.filter((f) => f.verb !== 'order') });
+        return answer(say('p:dorrem', open ? 'Yes, Warden. Men, open the gate, and count the people as they come in!' : 'Then it stays shut tonight, and those people have to stay out in the cold. I will stand guard here myself.', { because: say('p:dorrem', open ? 'You gave me a clear order in front of my men. That is all I was waiting for.' : 'There are sixty of them, and only eleven guards are on duty tonight. If they attacked us in here, we could not stop them.') }), { matters: n.view.matters.filter((m) => m.about !== 'f:shut-gate'), can: n.view.can.filter((f) => f.verb !== 'order') });
       }
       return a.verb === 'wait' ? atTwo(n) : told(a.venue);
     case 'report':

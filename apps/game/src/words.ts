@@ -320,7 +320,7 @@ export const TALK = {
   say: 'What do you say?', first: (whom: string) => `Ask ${whom} something first`, answers: 'Back to the answers',
 };
 /** What you say to somebody who has asked you something. */
-export const REPLY = { yes: (who: string) => `${cap(who)}, yes. You have my word.`, saysYes: 'Say yes', saysNo: 'Say no', free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
+export const REPLY = { yes: (who: string) => `Yes, ${cap(who)}. I promise.`, saysYes: 'Say yes', saysNo: 'Say no', free: (who: string | null) => (who ? `${cap(who)} goes free` : 'You go free'), heading: 'What you answer', why: 'Say why.', whyNot: 'No, and say why', word: (gets: string) => `${gets}, and has my word for it.` };
 /** An order that comes back. `kept` is what they have said nothing about, and it is there to make you ask. */
 export const HANDS = {
   heading: (they: 'he' | 'she') => `What you said, and what ${they} did with it`, said: (day: string) => `Said ${day}`, theirs: (they: 'he' | 'she') => `${they === 'he' ? 'His' : 'Her'} part:`,

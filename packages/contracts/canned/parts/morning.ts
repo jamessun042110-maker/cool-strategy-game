@@ -30,7 +30,7 @@ export function morning(now: Minute, where: View['at']): View {
     powers,
     bands: [{ id: 'b:drusk', whose: 'w:own:nearly-there', men: saw(40), at: saw(YARD) }],
     names: {
-      ...names, ...two.names, 'v:beans': 'what you promised Ulpet', 'f:what-for': 'what you want as warden', 'f:ford': "the riders' crossing",
+      ...names, ...two.names, 'v:beans': 'what you promised Ulpet', 'f:what-for': 'what you want to do as warden', 'f:ford': "the riders' crossing",
     },
     vows: [
       ...two.vows,
