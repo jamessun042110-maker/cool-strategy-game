@@ -23,6 +23,7 @@ export interface Part {
 }
 export interface Rules {
   sys: Systems;
+  content: Content;
   ask: Services;
   /** In the order in which they hear: time, court, mind, land, war, rivals, affairs, chronicle, voice. */
   each: Part[];
@@ -66,7 +67,7 @@ export function rulesOf(content: Content, parts: Parts, watched: boolean, silent
     known.set(s, all);
     return all;
   };
-  const rules: Rules = { sys, ask, each, ctxOf };
+  const rules: Rules = { sys, content, ask, each, ctxOf };
   return rules;
 }
 

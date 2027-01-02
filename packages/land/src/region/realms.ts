@@ -33,7 +33,8 @@ function shuffled<T>(from: readonly T[], roll: Roll, key: string): T[] {
   for (let i = got.length - 1; i > 0; i--) { const j = roll(0, i, 'shuffle', key, i); [got[i], got[j]] = [got[j]!, got[i]!]; }
   return got;
 }
-const HOUSEHOLDS: Record<Place['kind'], [Int, Int]> = { camp: [60, 120], fort: [80, 200], shrine: [80, 200], town: [250, 880], harbour: [400, 1400] };
+/** Only the kinds that a dealt country has. */
+const HOUSEHOLDS: Partial<Record<Place['kind'], [Int, Int]>> = { camp: [60, 120], fort: [80, 200], shrine: [80, 200], town: [250, 880], harbour: [400, 1400] };
 const GIFTS: [Gift, Int, (s: Spot, kind: Place['kind']) => boolean][] = [
   ['shrine', 2, (_s, kind) => kind === 'shrine'],
   ['crossing', 3, (s) => s.where === 'river'],
@@ -87,7 +88,7 @@ export function realms(g: Ground, roll: Roll, content: Pick<Content, 'placeNames
   });
   const ids = named.map((n): PlaceId => `l:${n.replace(/^place\./, '')}`);
   const roads = g.links.map((l) => road(l, ids, kinds, roll));
-  const households = all.map((i) => roll(...HOUSEHOLDS[kinds[i]!], 'households', i));
+  const households = all.map((i) => roll(...(HOUSEHOLDS[kinds[i]!] ?? [60, 120]), 'households', i));
 
   const places: Record<PlaceId, Place> = {};
   all.forEach((i) => {

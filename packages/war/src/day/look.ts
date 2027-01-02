@@ -1,8 +1,9 @@
 /** What somebody sees who stands in a field, and what they can say there. War.md, section 10. */
 import type { FactId, Field, FieldPart, FieldScene, Form, Goal, Line, Minute, Part, PersonId, PlaceId, Sentence } from '@holds/contracts';
-import { FACES, facing, goesRound, inLine, isFront, isSmall, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
-import { type C, form, lately, leaderOf, seatOf, powerOf } from '../world.ts';
+import { FACES, facing, goesRound, inLine, isFront, isSmall, LAST_BREATH, other, PARTS, type Side, sideOf, standardOf } from '../field/shape.ts';
+import { type C, form, lately, leaderOf, placeOf, seatOf, powerOf } from '../world.ts';
 import { can as canAfter, scene as afterwards } from './after.ts';
+import { can as canEvening } from './eve.ts';
 import { betweenOf, type Between } from './kept.ts';
 
 type Seen = FieldScene['see'][number];
@@ -14,10 +15,10 @@ const look = (p: FieldPart, breath: number): Seen['stance'] => (inLine(p) ? stan
 const was = (p: FieldPart): boolean => p.state !== 'spent';
 
 interface Stand { field: Field; b: Between; side: Side; part: Part | null }
-/** Whether somebody stands in the field of this minute, and where. */
+/** Whether somebody stands in the field of this minute, and where. Whoever saw his part run is still among them for a breath. */
 export function standsIn(who: PersonId, c: C): Stand | null {
   const field = c.mine.field, b = betweenOf(field), standard = field && standardOf(field, who), side = field && b ? sideOf(field, b.leads, who) : null;
-  return field && b && standard && side !== null ? { field, b, side, part: standard.part } : null;
+  return field && b && standard && side !== null && placeOf(who, c.s) === field.at ? { field, b, side, part: b.caught?.part ?? standard.part } : null;
 }
 
 export function scene(who: PersonId, c: C): FieldScene | null {
@@ -36,7 +37,7 @@ export function scene(who: PersonId, c: C): FieldScene | null {
   } else if (part) for (const p of PARTS) if (was(mine[p])) saw(p, side, p === 'reserve' || inLine(mine[p]) ? 'straight' : look(mine[p], field.breath));
   if (!eve && side !== null && who === leaderOf(c.s)) for (const w of b.words) if (!see.some((x) => x.side === 'ours' && x.part === w.part)) see.push({ part: w.part, side: 'ours', stance: w.gone ? 'gone' : stanceOf(w), how: 'told', asOf: w.at });
   const told = PARTS.filter((p) => was(mine[p])).map((p) => ({ part: p, captain: mine[p].captain, say: mine[p].told }));
-  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : field.breath + 1, see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side] };
+  return { kind: 'field', phase: b.phase, mine: part, breath: eve ? 0 : Math.min(LAST_BREATH, field.breath + 1), see, told, heard: eve ? null : rider(at, c), ridersLeft: field.riders[side] };
 }
 /** Whoever comes from there says how it stood when he left. */
 function rider({ field, b, side }: Stand, c: C): Line | null {
@@ -58,18 +59,33 @@ const words = (field: Field, side: Side, who: PersonId, own: Part | null, evenin
   return { aims: evening ? ['hold', 'take'] : AIMS, parts: ['aim', 'about', 'doNot', 'ifThen'], nots: [{ aim: 'chase', about: null }], goals: { sign: [...(own ? moves : []), ...breaks] } };
 };
 
+const shut = (why: NonNullable<Between['shut']>, c: C): Line => { const at = c.s.slices.time.now, key = `blocked.no-way-back.${why}`; return { who: null, key, fact: null, at, text: c.ask.voice.text({ at, who: null, key, slots: {}, fact: null, because: null }, c.s) }; };
 /** The part you stood in is gone. You can ride, or stay with whoever stays, or give yourself up. */
 function caught({ field, b, side }: Stand): Form[] {
   const make = (verb: Form['verb'], about: Form['about'] = []): Form => form({ verb, at: field.at, venue: 'hall', about });
   const left = PARTS.filter((p) => inLine(field.parts[side][p]));
   return [make('ride', (left.length > 0 ? left : ['reserve' as const]).map(ref)), make('stand', [ref(b.caught!.part)]), make('yield')];
 }
+/** In somebody else's line you have your own men, and what you tell them. In the reserve you can go in without being asked. */
+function beside({ field, side, part, b }: Stand, who: PersonId, c: C): Form[] {
+  if (!part || field.parts[side][part].captain !== who || b.phase === 'eve') return [];
+  const { aims, parts } = words(field, side, who, part, false), make = (more: Pick<Form, 'verb'> & Partial<Form>): Form => form({ at: field.at, venue: 'hall', about: [ref(part)], ...more });
+  const mine = field.parts[side], home = powerOf(who, c.s)?.seat, list = [make({ verb: 'stand' })], others = PARTS.filter((p) => p !== part && inLine(mine[p]) && mine[p].captain && mine[p].captain !== who);
+  if (isFront(part)) list.push(make({ verb: 'shout', aims, parts: parts.filter((p) => p === 'aim' || p === 'about') }));
+  else if (inLine(mine.reserve)) list.push(make({ verb: 'loose', about: loosed(field, side).map(ref) }));
+  if (field.riders[side] > 0 && others.length > 0) list.push(make({ verb: 'send-rider', venue: 'letter', to: [...new Set(others.map((p) => mine[p].captain!))], about: others.map(ref), full: 0, ...words(field, side, who, part, false) }));
+  if (home && home !== field.at && inLine(mine[part])) list.push(make({ verb: 'break-off', about: [home] }));
+  return list;
+}
+/** Where a reserve can be sent: to the middle, and round a side if there is room. On one front it can also take the place of a side that is gone. */
+const loosed = (field: Field, side: Side): Part[] => (['left', 'middle', 'right'] as const).filter((p) => p === 'middle' || (goesRound(field) && (!isSmall(field) || !inLine(field.parts[side][p]))));
 /** A leader has one act in a breath. On the evening the same words make the plan. */
 export function can(who: PersonId, c: C): Form[] {
   const at = standsIn(who, c);
-  if (!at || at.b.leads[at.side] !== who) return [];
+  if (!at) return [];
   if (at.b.after) return canAfter(at.field, at.b, who, c);
   if (at.b.caught) return caught(at);
+  if (at.b.leads[at.side] !== who) return beside(at, who, c);
   const { field, b, side, part } = at, mine = field.parts[side], here = field.at, eve = b.phase === 'eve', near = part ? mine[part].captain : null, seenBy = near && near !== who ? [near] : [];
   const make = (verb: Form['verb'], more: Partial<Form>): Form => form({ verb, at: here, venue: 'hall', seenBy, ...more });
   const captains = (fits: (p: Part) => boolean): PersonId[] => [...new Set(PARTS.filter((p) => fits(p)).flatMap((p) => mine[p].captain ?? []))].filter((x) => x !== who);
@@ -79,8 +95,8 @@ export function can(who: PersonId, c: C): Form[] {
     const to = captains((p) => inLine(mine[p]));
     if (to.length > 0) list.push(make('shout', { to, about: standing.map(ref), full: 0, seenBy: [], ...words(field, side, who, part, true) }));
     if (others.length > 0) list.push(make('ride', { about: others.map(ref) }));
-    if (away.length > 0) list.push(make('break-off', { about: away }));
-    return list;
+    if (away.length > 0) list.push(make('break-off', { about: away, ...(b.shut ? { blocked: shut(b.shut, c) } : {}) }));
+    return [...list, ...canEvening(field, b, side, who, c)];
   }
   if (part) list.push(make('stand', { about: [ref(part)] }));
   const goals = part === 'reserve' ? others : [...others.filter((p) => p !== 'reserve'), 'reserve' as const];
@@ -91,8 +107,7 @@ export function can(who: PersonId, c: C): Form[] {
     list.push(make('send-rider', { venue: 'letter', to: far, about: others.map(ref), full: 0, ...say, goals: { ...say.goals, give } }));
   }
   if (fresh) {
-    const fronts = (['left', 'middle', 'right'] as const).filter((p) => p === 'middle' || (goesRound(field) && (!isSmall(field) || !inLine(mine[p]))));
-    list.push(make('loose', { to: mine.reserve.captain && mine.reserve.captain !== who ? [mine.reserve.captain] : [], about: fronts.map(ref) }));
+    list.push(make('loose', { to: mine.reserve.captain && mine.reserve.captain !== who ? [mine.reserve.captain] : [], about: loosed(field, side).map(ref) }));
   }
   if (part && near && near !== who) {
     const say = words(field, side, who, part, false);

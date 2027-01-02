@@ -44,7 +44,6 @@
     "packages/robots/**": "robots",
 
     "apps/game/**": "screens",
-    "apps/game/src/plain/**": "keel",
     "apps/lab/**": "proving",
     "apps/league/**": "robots",
 
@@ -54,7 +53,7 @@
     "accept/rules/mind/**": "proving",
     "accept/seen/**": "proving",
     "e2e/**": "proving",
-    "e2e/skeleton.spec.ts": "keel",
+    "e2e/skeleton.spec.ts": "screens",
     "tools/play/**": "proving",
 
     "content/affairs/**": "tempo",

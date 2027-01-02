@@ -1,5 +1,6 @@
 /** Small questions about the state that the clock, the prices and the forms ask. Nothing in here decides or changes anything. */
 import type { Act, Aim, Body, Demand, FactId, Goal, Meeting, Minute, PersonId, PlaceId, Power, Ref, State } from '@holds/contracts';
+import { OPENS } from './calendar.ts';
 
 export type S = Readonly<State>;
 /** "l:two-ovens/gate" lies in "l:two-ovens". */
@@ -7,6 +8,8 @@ export const base = (at: PlaceId): PlaceId => {
   const cut = at.indexOf('/');
   return cut < 0 ? at : (at.slice(0, cut) as PlaceId);
 };
+/** The minute in which the reign opened. */
+export const openedAt = (s: S): Minute => s.slices.time.opened ?? OPENS;
 export const leaderOf = (s: S): PersonId => s.slices.court.leader;
 export const alive = (who: PersonId, s: S): boolean => s.slices.court.people[who]?.dead === null;
 export const headOf = (who: PersonId, s: S): Power | null => {

@@ -13,7 +13,7 @@ export const PLACES = {
 export type Where = keyof typeof PLACES;
 export type Did = Partial<Record<Where, Aim>>;
 /** What stands in `Between` while it lasts. `near`: whoever is nearest to each place. */
-export interface After { holds: Side; mine: Side; near: Partial<Record<Where, PersonId | null>>; did: Did; since: Int; ended: Int; over: boolean }
+export interface After { holds: Side | null; mine: Side; near: Partial<Record<Where, PersonId | null>>; did: Did; since: Int; ended: Int; over: boolean }
 const isWhere = (x: string): x is Where => x in PLACES;
 
 const standing = (field: Field, side: Side): Part[] => PARTS.filter((p) => inLine(field.parts[side][p]) || field.parts[side][p].state === 'away');
@@ -24,8 +24,8 @@ function nearest(field: Field, side: Side, parts: readonly Part[], but: readonly
   return all.find((x) => !but.includes(x)) ?? all[0] ?? null;
 }
 
-/** The field is decided. Which places there are follows from what happened on it. */
-export function starts(field: Fought, b: Between, holds: Side, mine: Side, cause: Made['cause'], c: C): Made[] {
+/** The day is over. Which places there are follows from what happened on it. If nobody holds the field, both have lost it. */
+export function starts(field: Fought, b: Between, holds: Side | null, mine: Side, cause: Made['cause'], c: C): Made[] {
   const me = leaderOf(c.s), won = holds === mine, foe = other(mine), lead = b.leads[foe], near: After['near'] = {}, held = standing(field, mine);
   const put = (x: Where, parts: readonly Part[] = held): void => { near[x] = nearest(field, mine, parts, Object.values(near), me); };
   const place = placeAt(b.at, c.s);
@@ -39,7 +39,7 @@ export function starts(field: Fought, b: Between, holds: Side, mine: Side, cause
     put('road');
     if (c.s.slices.land.roads.some((r) => r.kind === 'river' && (r.a === b.at || r.b === b.at))) put('crossing');
     if (held.length > 0) put('stand');
-    if (b.bands[mine].length > 0) put('carts', ['reserve']);
+    if (holds !== null && b.bands[mine].length > 0) put('carts', ['reserve']);
   }
   if (Object.values(b.fell[mine]).some((n) => (n ?? 0) >= 100)) put(won ? 'wounded' : 'lame', broken(field, mine));
   b.phase = 'after';
