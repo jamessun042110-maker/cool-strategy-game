@@ -1,8 +1,9 @@
 /** How a land comes to another ruler by letter, and a ruler by marriage. */
 import { expect, it } from 'vitest';
-import type { Act, Casting, Goal, Hold, Make, MindApi, PersonId, PlaceId, PowerId, Reason } from '@holds/contracts';
+import type { Act, Casting, Goal, Hold, Kit, Make, MindApi, PersonId, PlaceId, PowerId, Reason } from '@holds/contracts';
 import { sentence } from '../../src/half.ts';
 import { bowIn, bows, couple, lacks } from '../../src/league/bows.ts';
+import { service } from '../../src/league/index.ts';
 import { YES } from '../../src/league/words.ts';
 import { DAY, YOU } from '../play.ts';
 import { country, headOf, turns } from './country.ts';
@@ -225,4 +226,14 @@ it('a marriage that there is already counts like one that is offered, and nobody
   weds(w);
   expect(ask()).toContain('marriage');
   expect(w.inside((c) => lacks({ ask: c.ask, s: c.s }, well, act))).toBeNull();
+});
+it('others can ask for the reasons, for what is missing, and for who came over', () => {
+  const w = courted(() => [], () => 'refuses').days(10), act = offer(YOU, well, [], [stays(well, ME)]);
+  w.inside((c) => {
+    const k = { ask: c.ask, s: c.s }, rivals = service({ ask: c.ask } as Kit);
+    expect(rivals.bows(well, act, c.s)).toEqual(bows(k, well, act));
+    expect(rivals.bows(well, act, c.s).length).toBeGreaterThan(0);
+    expect(rivals.lacks(well, act, c.s)).toEqual(lacks(k, well, act));
+    expect(rivals.came(ME, well, c.s)).toEqual([]);
+  });
 });
