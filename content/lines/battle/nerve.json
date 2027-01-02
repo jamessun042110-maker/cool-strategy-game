@@ -1,0 +1,19 @@
+[
+  {"key":"because.nerve.standard-went","text":"They saw you ride away, and nobody had told them why.","when":{},"slots":[]},
+  {"key":"because.nerve.even-fight","text":"They fought for hours, and it made no difference. That makes people tired.","when":{},"slots":[]},
+  {"key":"because.nerve.outweighed","text":"There were too many against them.","when":{},"slots":[]},
+  {"key":"because.nerve.charged","text":"The others rode straight into them.","when":{},"slots":[]},
+  {"key":"because.nerve.struck-from-the-side","text":"They were looking ahead, and somebody came at them from the side.","when":{},"slots":[]},
+  {"key":"because.nerve.neighbour-went","text":"The people next to them ran. Then they were alone.","when":{},"slots":[]},
+  {"key":"because.nerve.nobody-came","text":"You promised them help, and nobody came.","when":{},"slots":[]},
+  {"key":"because.nerve.charge-failed","text":"They charged, and the others didn't give way. After that nobody wanted to try again.","when":{},"slots":[]},
+  {"key":"because.nerve.captain-gone","text":"Their captain was gone, and nobody told them what to do.","when":{},"slots":[]},
+  {"key":"because.nerve.outshot","text":"The others had more arrows. My people couldn't do anything but duck.","when":{},"slots":[]},
+  {"key":"because.nerve.even-arrows","text":"They had shot at each other for hours, and it made no difference.","when":{},"slots":[]},
+  {"key":"because.nerve.rode-through-arrows","text":"They had to ride through arrows for a long way. Many didn't get there.","when":{},"slots":[]},
+  {"key":"because.nerve.caught-strung-out","text":"They rode after somebody, and then they were far apart. Somebody was waiting for them.","when":{},"slots":[]},
+  {"key":"because.nerve.caught-on-tired-horses","text":"Their horses were tired, and the others had fresh ones.","when":{},"slots":[]},
+  {"key":"because.nerve.caught-changing-horses","text":"They were changing horses when the others came.","when":{},"slots":[]},
+  {"key":"because.nerve.ridden-down-while-shaken","text":"They were frightened already. Then the others charged.","when":{},"slots":[]},
+  {"key":"because.nerve.thought-they-ran","text":"They saw {who} ride away and thought that it was real. Nobody had told them that it was a trick.","when":{},"slots":["who"]}
+]

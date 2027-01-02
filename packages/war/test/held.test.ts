@@ -2,6 +2,7 @@
 import type { Act, Fact, Goal, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
+import { peace } from '../src/held.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
 const HOME: PlaceId = 'l:two-ovens', ACRE: PlaceId = 'l:thin-acre', STAIRS: PlaceId = 'l:grey-stairs', OURS: PowerId = 'w:you', THEIRS: PowerId = 'w:grey-stairs';
@@ -46,6 +47,15 @@ describe('You in their tent', () => {
   });
 });
 
+describe('Somebody you hold', () => {
+  it('goes home when you let them go for nothing, whatever anybody says to it', () => {
+    const r = taken(THEM, OURS);
+    send(r, 'offer', HEAD, THEM, [{ that: 'returns', who: THEM, what: STAIRS }], []);
+    r.until(r.now + 5 * DAY);
+    expect(r.s.slices.war.taken[THEM]).toBeUndefined();
+  });
+});
+
 describe('What is no answer, and who is not held any more', () => {
   const asks = (r: Reign): Fact => { r.until(r.now + 34 * DAY); return offers(r, HEAD).find((f) => f.act!.about === GUARD)!; };
   it('takes a smaller sum for what it is, a promise of its own', () => {
@@ -75,6 +85,14 @@ describe('What is no answer, and who is not held any more', () => {
     r.s.slices.war.taken[HEAD]!.since = r.now - 359 * DAY;
     r.until(r.now + 8 * DAY);
     expect([r.s.slices.war.taken, r.s.slices.time.bodies[HEAD]!.at]).toEqual([{}, STAIRS]);
+  });
+  it('lets everybody go with a treaty', () => {
+    const r = taken(GUARD, THEIRS);
+    r.s.slices.war.captives.push({ from: STAIRS, men: 9, at: HOME, heldBy: OURS, since: r.now });
+    const words: Act = { by: YOU, verb: 'swear', to: [HEAD], venue: 'hall', at: HOME, before: [], about: null, say: null, give: [], want: [], until: null };
+    r.s.slices.court.vows['v:peace'] = { id: 'v:peace', kind: 'treaty', by: YOU, to: [HEAD], words, heard: [], due: null, state: 'open' };
+    const out = peace({ id: 'f:word', at: r.now, where: HOME, by: YOU, who: [HEAD], act: words, charges: [], cause: [], seenBy: [], kind: 'vow.made', data: { vow: 'v:peace' } }, { s: r.s, mine: r.s.slices.war } as Parameters<typeof peace>[1]);
+    expect([r.s.slices.war.taken, r.s.slices.war.captives, out.facts.map((f) => f.kind).sort()]).toEqual([{}, [], ['after.free', 'after.men-home']]);
   });
   it('says nothing of men who were taken far away before word of it has come', () => {
     const r = new Reign();

@@ -17,7 +17,7 @@
   {"key":"phrase.bare.open","text":"open the gate","when":{},"slots":[]},
   {"key":"phrase.bare.promise","text":"promise what you must","when":{},"slots":[]},
   {"key":"phrase.bare.raid","text":"raid them","when":{},"slots":[]},
-  {"key":"phrase.bare.send-word","text":"send a message","when":{},"slots":[]},
+  {"key":"phrase.bare.send-word","text":"send word","when":{},"slots":[]},
   {"key":"phrase.bare.settle","text":"settle it","when":{},"slots":[]},
   {"key":"phrase.bare.spend","text":"spend what you need","when":{},"slots":[]},
   {"key":"phrase.bare.take","text":"take what you can hold","when":{},"slots":[]},

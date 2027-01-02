@@ -57,9 +57,9 @@ export function begins(id: PowerId, c: C): Out {
 }
 /** The first turns fall on different days of the first season. */
 export function firstTurns(c: C): Due[] {
-  const leader = c.s.slices.court.leader;
+  const leader = c.s.slices.court.leader, today = Math.floor(c.s.slices.time.now / DAY);
   return Object.values(c.mine.powers).filter((w) => w.head && w.id !== 'w:you' && w.head !== leader)
-    .map((w) => due('turn', c.dice.int(5, 85, 'turn', w.id) * DAY + 600, w.id));
+    .map((w) => due('turn', (today + c.dice.int(5, 85, 'turn', w.id)) * DAY + 600, w.id));
 }
 const far = (w: Power, c: C): boolean => {
   const you = headed(c.mine.powers, c.s.slices.court.leader);

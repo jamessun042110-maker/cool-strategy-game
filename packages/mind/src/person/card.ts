@@ -3,7 +3,7 @@
  * the table for their type only makes some of it likelier. The keys of the dice name the person and the type, never the whole code, and nothing here
  * looks at what has happened since the deal, so a card made late is like one made early.
  */
-import type { Card, Dice, Fact, Fn, Goal, Int, Person, PersonId, Place, PlaceId, PostId, Ref, Skill } from '@holds/contracts';
+import type { Card, Dice, Fact, Figure, Fn, Goal, Int, Person, PersonId, Place, PlaceId, PostId, PowerId, Ref, Skill } from '@holds/contracts';
 import { T } from '../shs/table.ts';
 import { bandsOf, DAY, holds, isPerson, leaderOf, placeAt, placeIn, postsOf, read, type S, some, YEAR } from '../who.ts';
 import { couldGive, isSo, isVain, toward } from './goals.ts';
@@ -75,6 +75,16 @@ const robbed = (home: PlaceId, mine: PersonId, s: S): boolean =>
   (s.about[home] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return !!f && WAR.has(f.kind) && f.where !== null && placeIn(f.where) === home && f.by !== mine && s.slices.time.now - f.at < YEAR; });
 /** Twenty weights are a wish for a life, and not for a power. But it has to be a sum that another ruler could pay out of one store. */
 const purse = (l: Life): Int => (l.heads === null ? 20 : Math.max(60, Math.floor((l.here?.households ?? 0) / 8)));
+/** In the real country most people follow their herds. They build no walls and have no fields, and horses are what they never have enough of. */
+const SETTLED = new Set<Place['kind']>(['town', 'fort', 'market']);
+const follows = (p: Place | null): boolean => !!p && p.held !== undefined && !SETTLED.has(p.kind);
+/** Whoever else rules, has a land beside one of theirs, and has no more houses than they have. Nobody dreams of ruling people they have never met. */
+function lesser(mine: PowerId, s: S): PowerId[] {
+  const { places, roads } = s.slices.land, { powers } = s.slices.rivals, houses: Record<string, Int> = {}, beside = new Set<string>();
+  for (const p of Object.values(places)) if (p.answersTo) houses[p.answersTo] = (houses[p.answersTo] ?? 0) + p.households;
+  for (const { a, b } of roads) for (const [x, y] of [[a, b], [b, a]] as const) if (places[x]?.answersTo === mine && places[y]?.answersTo) beside.add(places[y]!.answersTo!);
+  return Object.values(powers).filter((w) => w.id !== mine && w.under === null && w.head !== powers[mine]?.head && beside.has(w.id) && (houses[w.id] ?? 0) <= (houses[mine] ?? 0)).map((w) => w.id);
+}
 function wishes(l: Life, roll: Roll): Wish[] {
   const { me, home, here, held, seat, ruler, s } = l, out: Wish[] = [], add = (...x: Parameters<typeof wish>): void => { out.push(wish(...x)); };
   const skill = best(me), able = skill ? me.skill[skill]! : 0, lead = held.length > 0 || l.heads !== null;
@@ -101,17 +111,18 @@ function wishes(l: Life, roll: Roll): Wish[] {
     // Peace is a wish only for whoever has lately been without it. A ruler in quiet years would have nothing left to wish for.
     if (l.heads === null || (l.today && robbed(home, me.id, s))) add(3, 'town', 'peace', 'holds', home, null);
     if (ruler) { add(5, 'town', 'silver', 'pays', home, 's:grain', { not: true }); add(3, 'self', 'right', 'is-asked', me.id, here?.answersTo ?? null); }
-    if (here && here.wall < 2) add(3, 'town', 'work', 'gets', me.id, `${home}/wall`);
+    if (follows(here)) add(3, 'town', 'store', 'gets', home, 's:horses', { n: Math.max(50, Math.floor(here!.households / 20)) });
+    else if (here && here.wall < 2) add(3, 'town', 'work', 'gets', me.id, `${home}/wall`);
     if (l.heads) {
-      const lesser = Object.values(s.slices.rivals.powers).filter((w) => w.id !== l.heads && w.under === null && w.head !== me.id);
-      if (lesser.length > 0) add(4, 'self', 'rule', 'holds', roll.of(lesser.map((w) => w.id), 'lesser'), me.id);
+      const others = lesser(l.heads as PowerId, s);
+      if (others.length > 0) add(4, 'self', 'rule', 'holds', roll.of(others, 'lesser'), me.id);
     }
   } else {
     const next = job(skill ? JOB[skill] : 'governor', seat), larger = l.around.concat(home).find((x) => x !== seat && s.slices.land.places[x]!.answersTo === here?.answersTo);
     add(able >= 4 ? 5 : 4, 'self', 'post', 'gets', me.id, l.posts.includes(next) ? job('governor', larger ?? seat) : next);
     if (here?.voice === me.id && here.holder !== me.id) { add(5, 'self', 'rule', 'gets', me.id, home); add(4, 'town', 'silver', 'pays', home, 's:grain', { not: true }); }
     if (seat === home || l.leads) add(3, 'self', 'seat', 'gets', me.id, 't:seat');
-    add(3, 'self', 'house', 'gets', me.id, `${home}/field`);
+    if (follows(here)) add(3, 'self', 'house', 'gets', me.id, 's:horses', { n: 10 }); else add(3, 'self', 'house', 'gets', me.id, `${home}/field`);
     const abroad = l.around.map((x) => s.slices.land.places[x]!).find((x) => x.answersTo !== here?.answersTo);
     if (abroad && skill) add(3, 'self', 'trade', 'gets', me.id, job(JOB[skill], abroad.id));
     if (olderThan(me, 45)) add(4, 'self', 'rest', 'gets', me.id, 't:rest');
@@ -197,7 +208,7 @@ export function renew(card: Card, me: Person, s: S, dice: Dice, n: Int): Card {
   const old: Card = dated || dead(card.protects) ? { ...card, ownDate: date, protects: dead(card.protects) ? null : card.protects } : card;
   const so = isSo(card.want, s), other = so || isVain(card.want, s), smaller = other || isSo(card.settlesFor, s) || isVain(card.settlesFor, s), past = isOver(card.fear, s);
   if (!smaller && !past) return old;
-  const fresh = makeCard(me, s, dice, String(n)), { that, who, what } = card.want, held = so && what !== null && (that === 'gets' || that === 'holds') && !what.startsWith('s:');
+  const fresh = makeCard(me, s, dice, String(n), { line: card.line }), { that, who, what } = card.want, held = so && what !== null && (that === 'gets' || that === 'holds') && !what.startsWith('s:');
   const fear: Goal = held ? { that: 'loses', who, what } : past && !isOver(fresh.fear, s) ? fresh.fear : card.fear;
   const want = other ? fresh.want : card.want, clash = toward(want, fresh.settlesFor) !== 0 || isSo(want, s);
   return clash || !smaller ? { ...old, fear: toward(old.want, fear) > 0 ? old.fear : fear } : { ...old, want, settlesFor: fresh.settlesFor, fear };
@@ -207,24 +218,32 @@ function isOver(g: Goal, s: S): boolean {
   if (isVain(g, s) || (g.that === 'dies' && isPerson(g.who) && s.slices.court.people[g.who]?.dead !== null)) return true;
   return g.that === 'loses' ? !!g.what && /^(?:[jb]:|l:[^/]*$)/.test(g.what) && !isSo({ that: 'gets', who: g.who, what: g.what }, s) : g.that === 'gets' && !!g.what && /^[jbl]:/.test(g.what) && isSo(g, s);
 }
-/** `again` names another deal: then somebody looks at the world as it is today. The first card sees only what the deal had fixed, whenever it is made. */
-export function makeCard(me: Person, s: S, dice: Dice, again?: string): Card {
+/** What is known of the wishes of somebody who really lived. */
+export type Known = Figure['card'];
+/**
+ * `again` names another deal: then somebody looks at the world as it is today. The first card sees only what the deal had fixed, whenever it is made.
+ * What is `known` of them stands as it is, and the rest is dealt so that it does not speak against it.
+ */
+export function makeCard(me: Person, s: S, dice: Dice, again?: string, known: Known = {}): Card {
   const code = read(me.code!), rows = T.goals[code.type], key = ['card', me.id, code.type, ...(again ? [again] : [])];
   const roll: Roll = { int: (low, high, what) => dice.int(low, high, ...key, what), of: (from, what) => dice.pick(from, ...key, what) };
   const l = lifeOf(me, s, again !== undefined), all = wishes(l, roll), giver = l.ruler ?? leaderOf(s);
-  const want = draw(all, rows.wants, roll, 'want')!;
-  const less = all.filter((w) => w !== want && toward(w.goal, want.goal) === 0 && couldGive(giver, w.goal, s, l.today));
-  const settles = draw(less, rows.settles, roll, 'settles') ?? wish(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: purse(l) });
+  const sure = (goal: Goal | undefined): Wish | null => (goal ? { goal, weight: 0, who: '', what: '' } : null);
+  // Nobody wishes for what they are known to dread, to refuse, or to be content with.
+  const fits = (w: Wish): boolean => [known.fear, known.line].every((g) => !g || (toward(g, w.goal) < 1 && toward(w.goal, g) < 1)) && (!known.settlesFor || toward(w.goal, known.settlesFor) === 0);
+  const open = all.filter(fits), want = sure(known.want) ?? draw(open.length > 0 ? open : all, rows.wants, roll, 'want')!;
+  const less = open.filter((w) => w !== want && toward(w.goal, want.goal) === 0 && couldGive(giver, w.goal, s, l.today));
+  const settles = sure(known.settlesFor) ?? draw(less, rows.settles, roll, 'settles') ?? (want.goal.what === 's:silver' ? wish(3, 'town', 'store', 'gets', l.home, 's:grain', { n: 200 }) : wish(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: purse(l) }));
   // Nobody fears or refuses what they want.
   const apart = (list: Wish[]): Wish[] => list.filter((w) => toward(want.goal, w.goal) <= 0 && toward(settles.goal, w.goal) <= 0);
-  const fear = draw(apart(fears(l)), rows.fears, roll, 'fear')!, line = draw(apart(refusals(l)).filter((w) => toward(fear.goal, w.goal) === 0), rows.lines, roll, 'line');
+  const fear = sure(known.fear) ?? draw(apart(fears(l)), rows.fears, roll, 'fear')!, line = sure(known.line) ?? draw(apart(refusals(l)).filter((w) => toward(fear.goal, w.goal) === 0), rows.lines, roll, 'line');
   const kinOf = (...as: string[]): PersonId[] => l.kin.filter((x) => as.includes(x.as)).map((x) => x.p.id);
   const close = kinOf('spouse', 'child', 'foster'), far = kinOf('parent', 'sibling'), others = l.mates.filter((x) => !me.kin.some((y) => y.who === x));
   const caresFor = some2(close, [...far, ...others], roll.int(1, 3, 'cares'), roll, 'care');
   const trusts = some2([...kinOf('spouse', 'sibling'), ...others.slice(0, 3)], [...l.peers, ...l.mates], roll.int(1, 2, 'trusts'), roll, 'trust');
   return {
     want: want.goal, settlesFor: settles.goal, fear: fear.goal, line: (line ?? wish(3, 'self', 'honour', 'is-shamed', me.id)).goal,
-    protects: guarded(l, caresFor, rows.protects, roll), believesWrongly: mistake(l, roll), elsewhere: doors(l, roll),
+    protects: known.protects !== undefined ? known.protects : guarded(l, caresFor, rows.protects, roll), believesWrongly: known.believesWrongly !== undefined ? known.believesWrongly : mistake(l, roll), elsewhere: doors(l, roll),
     ownDate: roll.int(0, 9, 'dated') < 4 ? { at: roll.int(20, 340, 'date') * DAY, what: roll.of([...close, ...far, home(l)], 'what') } : null,
     talksTo: some2([...others, ...close], [...far, ...l.peers], roll.int(2, 3, 'talks'), roll, 'talk'), trusts, caresFor,
     watches: some2(l.peers.filter((x) => !close.includes(x)), others, roll.int(2, 3, 'watches'), roll, 'watch'),
