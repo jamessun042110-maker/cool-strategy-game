@@ -96,6 +96,18 @@ describe('Nobody is left standing somewhere', () => {
       expect(band(r, 'b:levy-thin-acre')).toBeUndefined();
     }
   });
+  it('that you lead yourself comes home with you, also if you pass a place on the way back', () => {
+    const r = new Reign(), far: PlaceId = 'l:grey-stairs', own = (): unknown => band(r, 'b:guard-you')!.at;
+    r.until(2 * DAY);
+    r.s.slices.war.bands['b:guard-you']!.captain = YOU;
+    r.do('go', { at: far, say: say({ aim: 'hold', about: far, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => f.aims.includes('hold'));
+    const turned = r.view.at;
+    while (r.view.at !== far && typeof r.s.slices.time.bodies[YOU]!.at !== 'string' && r.now < 5 * DAY) r.do('wait', { until: r.now + 240 });
+    void turned;
+    r.do('go', { at: HOME, say: say({ aim: 'come-back', about: HOME }) }, (f) => f.at === HOME);
+    while (r.s.slices.time.bodies[YOU]!.at !== HOME && r.now < 20 * DAY) r.do('wait', { until: r.now + 240 });
+    expect(own()).toBe(r.s.slices.time.bodies[YOU]!.at);
+  });
   it('if they are on a road and nobody leads them, they come out of it', () => {
     const r = new Reign();
     r.until(2 * DAY);
@@ -114,6 +126,18 @@ describe('Nobody is left standing somewhere', () => {
       r.until(12 * DAY);
       expect(band(r, 'b:levy-thin-acre')).toBeUndefined();
     }
+  });
+  it('is not led home by somebody who has men of his own to lead there', () => {
+    const r = new Reign();
+    r.until(4 * DAY);
+    const { war, time } = r.s.slices, levy = (id: string, captain: PersonId, homeBy: number | null) => ({ ...war.bands['b:guard-you']!, id: `b:${id}` as const, captain, from: HOME, at: MARSH, homeBy, food: 900 });
+    Object.assign(war.bands['b:guard-you']!, { at: MARSH, food: 900 });
+    for (const who of [GUARD, ACRE]) time.bodies[who]!.at = MARSH;
+    war.bands['b:levy-two-ovens'] = levy('levy-two-ovens', GUARD, 5 * DAY);
+    war.bands['b:levy-thin-acre'] = levy('levy-thin-acre', ACRE, null);
+    r.until(7 * DAY);
+    expect([band(r, 'b:guard-you')!.at, band(r, 'b:levy-thin-acre')!.at, band(r, 'b:levy-two-ovens')]).toEqual([MARSH, MARSH, undefined]);
+    expect([time.bodies[GUARD], ACRE].map(() => [GUARD, ACRE].map((p) => r.s.slices.time.bodies[p]!.at))[0]).toEqual([MARSH, MARSH]);
   });
   it('if only some of a captain\'s men may go, he stays with the others', () => {
     const r = new Reign();

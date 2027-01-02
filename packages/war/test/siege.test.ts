@@ -2,7 +2,7 @@
 import type { Act, Decision, Make, PersonId, PlaceId, PowerId, State } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
 import { describe, expect, it } from 'vitest';
-import { begins } from '../src/siege.ts';
+import { begins, shut } from '../src/siege.ts';
 import { make } from '../src/system.ts';
 import { DAY, Reign, say, world, YOU } from '../lab/reign.ts';
 
@@ -41,6 +41,26 @@ describe('A siege', () => {
     expect(r.made('siege.set').map((f) => [f.where, f.by, f.who])).toEqual([[FORD, GUARD, [KEEPER]]]);
     expect(r.made('field.won', 'field.lost', 'gate.opened')).toEqual([]);
   });
+  it('goes on when the war of the besieged is over for them, and ends with a treaty', () => {
+    for (const how of ['gone-home', 'treaty'] as const) {
+      const r = lies({});
+      r.until(8 * DAY);
+      const id = `f:over-${how}` as const;
+      r.s.facts[id] = { ...r.made('siege.set')[0]!, id, at: r.now, kind: 'war.over', by: 'p:head-grey-stairs', who: [YOU], where: 'l:grey-stairs', cause: [], data: { how } } as never;
+      for (const at of ['p:head-grey-stairs', YOU, 'l:grey-stairs'] as const) (r.s.about[at] ??= []).push(id);
+      r.until(11 * DAY);
+      expect([how, r.s.slices.war.sieges.length]).toEqual([how, how === 'treaty' ? 0 : 1]);
+    }
+  });
+  it('lets somebody through who was set free before the wall', () => {
+    const r = lies({});
+    r.until(8 * DAY);
+    r.s.slices.time.bodies[THEIRS]!.at = FORD;
+    expect(shut(THEIRS, r.s)).toBe(true);
+    r.s.facts['f:free'] = { ...r.made('siege.set')[0]!, id: 'f:free', at: r.now, kind: 'after.free', who: [THEIRS], where: FORD, data: null } as never;
+    (r.s.about[THEIRS] ??= []).push('f:free');
+    expect(shut(THEIRS, r.s)).toBe(false);
+  });
   it('waits for the last of them, if they are on the last of the road, and goes home if there are none', () => {
     for (const late of [true, false]) {
       const r = new Reign(world({ instead: { mind: minded({}) } }));
@@ -50,7 +70,7 @@ describe('A siege', () => {
       Object.assign(war.bands['b:guard-grey-stairs']!, { men: 100, at: FORD });
       time.bodies[GUARD]!.at = FORD;
       war.bands['b:levy-thin-acre'] = { ...guard, id: 'b:levy-thin-acre', captain: 'p:holder-thin-acre', from: 'l:thin-acre', men: late ? 200 : 5, homeBy: 60 * DAY, at: { road: [HOME, FORD], left: r.now - 600, due: r.now + 60 } };
-      const out = begins(act, 'w:you', [], { s: r.s, mine: war, ask: { land: stubs.land({} as never).api } } as unknown as Parameters<typeof begins>[3]);
+      const out = begins(act, 'w:you', [], { s: r.s, mine: war, ask: { land: stubs.land({ content: {} } as never).api } } as unknown as Parameters<typeof begins>[3]);
       expect([out.dues.map((d) => [d.what, d.at]), out.facts.map((f) => f.kind), war.sieges]).toEqual(late ? [[['siege.set', r.now + 90]], [], []] : [[], ['order.bent'], []]);
     }
   });

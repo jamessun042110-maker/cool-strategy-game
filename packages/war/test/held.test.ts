@@ -47,6 +47,15 @@ describe('You in their tent', () => {
   });
 });
 
+describe('Somebody you hold', () => {
+  it('goes home when you let them go for nothing, whatever anybody says to it', () => {
+    const r = taken(THEM, OURS);
+    send(r, 'offer', HEAD, THEM, [{ that: 'returns', who: THEM, what: STAIRS }], []);
+    r.until(r.now + 5 * DAY);
+    expect(r.s.slices.war.taken[THEM]).toBeUndefined();
+  });
+});
+
 describe('What is no answer, and who is not held any more', () => {
   const asks = (r: Reign): Fact => { r.until(r.now + 34 * DAY); return offers(r, HEAD).find((f) => f.act!.about === GUARD)!; };
   it('takes a smaller sum for what it is, a promise of its own', () => {
