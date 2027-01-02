@@ -15,7 +15,8 @@ export class Reign {
   get view(): View { return this.k.view(this.s, YOU); }
   get bands(): Band[] { return Object.values(this.s.slices.war.bands); }
   form(verb: Verb, fits: (f: Form) => boolean = () => true): Form {
-    const f = this.view.can.find((x) => x.verb === verb && fits(x));
+    // What was interrupted stands there as it was, and nobody here wants to go on with it.
+    const f = this.view.can.find((x) => x.verb === verb && !x.again && fits(x));
     if (!f) throw new Error(`No form for "${verb}".`);
     return f;
   }
