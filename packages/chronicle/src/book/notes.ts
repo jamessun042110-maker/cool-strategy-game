@@ -7,12 +7,12 @@ import type { Act, Fact, Goal, Int, LineKey, Note, PersonId, PlaceId, Ref, Sente
 import { base, caused, homeOf, leaderOf, powerOf, type S } from '../look.ts';
 
 export type Words = ReadonlyMap<LineKey, VoiceLine>;
-export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (l.key.startsWith('book.') || l.key.startsWith('month.') ? [[l.key, l] as const] : [])));
+export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (/^(?:book|month|people)\./.test(l.key) ? [[l.key, l] as const] : [])));
 
 const num = (n: Int | null | undefined): string | null => (n ? `#${n}` : null);
 const goods = (stock: Partial<Record<Stock, Int>> | undefined): string | null => { const all = Object.entries(stock ?? {}).filter(([, n]) => n > 0); return all.length > 0 ? all.map(([what, n]) => `s:${what} ${n}`).join('+') : null; };
 const place = (at: Ref | null | undefined): string | null => (at?.startsWith('l:') ? base(at as PlaceId) : null);
-const sorted = (ref: Ref | null | undefined): string => (!ref ? 'nothing' : ({ p: 'person', l: 'place', w: 'power', b: 'band', j: 'job', r: 'road', s: 'goods', f: 'news', n: 'people' } as Record<string, string>)[ref[0]!] ?? 'else');
+const sorted = (ref: Ref | null | undefined): string => (!ref ? 'nothing' : ({ p: 'person', l: 'place', w: 'power', b: 'band', j: 'job', r: 'road', s: 'goods', f: 'news', n: 'people', h: 'title' } as Record<string, string>)[ref[0]!] ?? 'else');
 
 /** How a goal is meant: something promised, wanted, said to be so, or ruled. */
 type Mood = 'promise' | 'want' | 'that' | 'ruling';
@@ -21,7 +21,7 @@ function goalSign(words: Words, mood: Mood, g: Goal | null | undefined, a: Parti
   if (!g || g.what?.startsWith('f:') || g.who.startsWith('f:')) return null;
   const you = leaderOf(s), side = g.who === a.by ? 'self' : a.to?.includes(g.who as PersonId) && mood !== 'want' ? 'them' : g.who === you || g.who === powerOf(you, s) ? 'you' : 'other';
   const what = g.what?.startsWith('j:seat') || g.what === 't:seat' ? 'seat' : g.what?.startsWith('t:') ? g.what.slice(2) : g.what === powerOf(you, s) && g.what ? 'yours' : sorted(g.what);
-  const key = [side, 'any'].map((x) => `book.goal.${mood}.${g.that}.${what}.${x}${g.not ? '.not' : ''}`).find((k) => words.has(k));
+  const key = [what, 'any'].flatMap((w) => [side, 'any'].map((x) => `book.goal.${mood}.${g.that}.${w}.${x}${g.not ? '.not' : ''}`)).find((k) => words.has(k));
   return key ? `g:${key} ${g.who} ${g.what ?? '-'} ${g.n ?? '-'}` : null;
 }
 
@@ -61,7 +61,7 @@ function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean, apart: boolean)
       return side === 'you' || a?.by === you ? [`answered.${a?.verb}.${does}`, ...(a?.verb === 'ask' ? [] : [`answered.${does}`])] : [`answered.others.${does}`];
     }
     // What somebody was not sent to do has no sentence yet.
-    case 'order.done': case 'order.bent': return caused(f, s, 'order.given')?.by !== you ? [] : [`${f.kind}.${f.data.aim}`, ...(f.because?.[0].kind === 'cannot' ? [`${f.kind}.cannot`] : []), f.kind];
+    case 'order.done': case 'order.bent': return caused(f, s, 'order.given')?.by !== you ? [] : [`${f.kind}.${f.data.aim}.with`, `${f.kind}.${f.data.aim}`, ...(f.because?.[0].kind === 'cannot' ? [`${f.kind}.cannot`] : []), f.kind];
     case 'vow.made': case 'vow.kept': case 'vow.broken': case 'vow.released': return a?.verb === 'tell' ? [`${f.kind}.claim`] : [`${f.kind}.${side}.some`, `${f.kind}.${side}`];
     case 'asked': case 'said': return a ? actKeys(a).flatMap((k) => (a.verb === 'ask' ? [] : [`${f.kind}.${side}.${k}`])) : [];
     case 'place.left': case 'place.joined': return [d['from'] === mine ? `${f.kind}.lost` : d['to'] === mine ? `${f.kind}.won` : `${f.kind}.others`];
@@ -70,6 +70,16 @@ function keysOf(f: Fact, as: Fact['data'], s: S, known: boolean, apart: boolean)
     case 'raid.done': case 'siege.set': return [`${f.kind}.${of(d['of'])}.of`, `${f.kind}.${of(d['of'])}`];
     case 'person.died': return [`person.died.${f.data.of}`, 'person.died'];
     case 'war.over': return [...(f.by && f.by !== you ? [`war.over.${f.data.how}.others`] : []), `war.over.${f.data.how}`];
+    case 'mustered': return f.by && powerOf(f.by, s) === mine ? [f.kind] : [];
+    case 'war.called': return [`war.called.${toYou ? 'you' : a?.about?.startsWith('l:') && s.slices.land.places[base(a.about as PlaceId)]?.answersTo === mine ? 'yours' : 'others'}`];
+    case 'place.held': return [f.data.to === mine ? `place.held.yours.${f.data.how}` : 'place.held.others'];
+    case 'place.claimed': return [`place.claimed.${f.data.by === mine ? (f.data.on ? 'yours' : 'yours.dropped') : f.data.on ? 'others' : 'dropped'}`];
+    case 'border.sworn': return [`border.sworn.${f.data.between.includes(mine!) ? 'yours' : 'others'}`];
+    case 'border.ended': return f.data.between.includes(mine!) ? [`border.ended.${f.data.how}`] : [];
+    case 'border.crossed': return [`border.crossed.${f.data.by === mine ? 'yours' : f.data.of === mine ? 'you' : 'others'}`];
+    case 'people.accepted': return [`people.accepted.${of(f.data.to)}`];
+    case 'title.raised': case 'title.offered': case 'title.refused': return [...(f.data.of === mine && d['by'] ? [`${f.kind}.yours.by`] : []), `${f.kind}.${of(f.data.of)}`];
+    case 'ruler.under': return f.data.of === mine ? [`ruler.under.${f.data.to ? 'you' : 'free'}`] : f.data.to === mine ? ['ruler.under.yours'] : f.data.from === mine ? ['ruler.under.lost'] : f.data.to ? ['ruler.under.others'] : [];
     case 'post.given': case 'post.taken': case 'post.empty': case 'hired': case 'left-service': return [`${f.kind}.${side === 'others' && f.by !== you && f.kind === 'post.given' ? 'others' : 'yours'}`, f.kind];
     default: return [f.kind];
   }
@@ -93,6 +103,12 @@ function slotOf(words: Words, slot: string, f: Fact, as: Fact['data'], s: S): st
     case 'n': return num(d['n'] ?? d['got']);
     case 'of': case 'from': case 'over': return power(d[slot]);
     case 'power': return power(d['to']) ?? power(d['of']) ?? power(d['by']);
+    // The other side of a border, and whoever claims something or offers it.
+    case 'theirs': return power((d['between'] as readonly string[] | undefined)?.find((w) => w !== powerOf(leaderOf(s), s)) ?? d['by']);
+    case 'people': return d['people'] && words.has(`people.${(d['people'] as string).slice(2)}`) ? `k:people.${(d['people'] as string).slice(2)}` : null;
+    case 'title': return d['title'] ? `k:book.title.${d['title']}` : null;
+    // What somebody took for it, if the order did not say.
+    case 'with': return untold.includes('means') || !caused(f, s, 'order.given')?.act?.say?.left.includes('means') ? null : act['goods'] ?? null;
     case 'job': return d['post'] ?? act['job'] ?? null;
     case 'work': return d['what'] ? `k:book.work.${d['what']}` : null;
     case 'took': return goods(d['took']);

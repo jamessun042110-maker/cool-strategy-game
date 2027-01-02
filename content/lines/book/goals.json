@@ -133,5 +133,17 @@
   {"key":"book.goal.ruling.holds.job.any","text":"{who} stayed {job}","when":{},"slots":["who","job"]},
   {"key":"book.goal.ruling.stays.place.any","text":"{who} had to stay at {at}","when":{},"slots":["who","at"]},
   {"key":"book.goal.ruling.comes.place.any","text":"{who} had to come to {at}","when":{},"slots":["who","at"]},
-  {"key":"book.goal.ruling.is-shamed.nothing.any","text":"{who} was shamed before everybody","when":{},"slots":["who"]}
+  {"key":"book.goal.ruling.is-shamed.nothing.any","text":"{who} was shamed before everybody","when":{},"slots":["who"]},
+  {"key":"book.goal.promise.gets.title.them","text":"the title of {title}","when":{},"slots":["title"]},
+  {"key":"book.goal.promise.holds.title.them","text":"the title of {title}","when":{},"slots":["title"]},
+  {"key":"book.goal.want.gets.title.self","text":"the title of {title}","when":{},"slots":["title"]},
+  {"key":"book.goal.want.holds.title.self","text":"the title of {title}","when":{},"slots":["title"]},
+  {"key":"book.goal.want.gets.title.you","text":"you to have the title of {title}","when":{},"slots":["title"]},
+  {"key":"book.goal.want.gets.title.other","text":"{who} to have the title of {title}","when":{},"slots":["who","title"]},
+  {"key":"book.goal.promise.gets.title.any","text":"that {who} would have the title of {title}","when":{},"slots":["who","title"]},
+  {"key":"book.goal.promise.crosses.place.self.not","text":"not to send riders into {at}","when":{},"slots":["at"]},
+  {"key":"book.goal.promise.crosses.any.self.not","text":"to stay on your side of the border","when":{},"slots":[]},
+  {"key":"book.goal.want.crosses.place.you.not","text":"you to send no riders into {at}","when":{},"slots":["at"]},
+  {"key":"book.goal.want.crosses.any.you.not","text":"you to stay on your side of the border","when":{},"slots":[]},
+  {"key":"book.goal.want.crosses.any.other.not","text":"{who} to stay behind the border","when":{},"slots":["who"]}
 ]

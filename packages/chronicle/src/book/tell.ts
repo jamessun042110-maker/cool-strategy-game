@@ -12,9 +12,13 @@ const tidy = (text: string): string => upper(text.replace(/,(?=\s*[,.:;?!])/g, '
 /** Up to twelve in words, and above that in figures, because nobody reads "one thousand six hundred and eighty" quickly. */
 const count = (n: Int): string => (n <= 12 ? spelled(n) : null) ?? String(n);
 
+const HEAVY = /^book\.came\.(?:war\.called|siege\.set|raid\.done|place\.|yielded|person\.(?:died|taken)|league\.made|people\.accepted|ruler\.under|border\.|title\.|moved-house|starved|claim\.made|call\.)/;
+/** The beginning of a sentence, when it stands in the middle of another. */
+const small = (x: string): string => x.replace(/^(?:The|An?|You|Your|Riders|Several|People|There|Nobody|Somebody|It|One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve)\b/, (w) => w.toLowerCase());
 const WAR: readonly (string | undefined)[] = ['take', 'raid', 'burn', 'chase', 'cross', 'escort', 'guard'], CAMP: readonly (string | undefined)[] = ['build', 'collect', 'feed', 'count', 'open', 'spend', 'hold'];
 function sortsOf(e: Entry): Sort[] {
   const { verb, say } = e.act, all: Sort[] = e.how === 'left' ? ['left'] : [];
+  if (e.how === 'came') return [/^book\.came\.person\./.test(e.is.key) ? 'people' : 'war'];
   if (verb === 'call' || verb === 'yield' || verb === 'go' || (verb === 'order' && WAR.includes(say?.aim))) all.push('war');
   if (verb === 'share' || (verb === 'order' && CAMP.includes(say?.aim))) all.push('camp');
   if (verb === 'promise' || verb === 'swear' || verb === 'threaten') all.push('promise');
@@ -29,7 +33,9 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
     const text = words.get(`book.${key}`)?.text.replace(/\{(\w+)\}/g, (gap, slot: string) => slots[slot] ?? gap);
     return text && !text.includes('{') ? text : null;
   };
-  const named = (ref: string): string | null => (ref.startsWith('p:') ? court.people[ref as PersonId]?.name : ref.startsWith('l:') ? land.places[ref as never]?.name : (rivals.powers[ref as never] as { name: string } | undefined)?.name) ?? null;
+  /** In a country that exists, powers are called after their people: the Merkits. */
+  const ours = (w: { name: string } | undefined): string | undefined => (w && begins ? line('of-power', { name: w.name }) ?? w.name : w?.name);
+  const named = (ref: string): string | null => (ref.startsWith('p:') ? court.people[ref as PersonId]?.name : ref.startsWith('l:') ? land.places[ref as never]?.name : ours(rivals.powers[ref as never] as { name: string } | undefined)) ?? null;
   const all = (list: readonly string[]): string => (list.length < 2 ? list[0] ?? '' : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
   const job = (post: string): string | null => line(`job.${post.slice(2).split('@')[0]}`);
   const goods = (sign: string): string | null => {
@@ -55,12 +61,13 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
   }
   function goal(sign: string): string | null {
     const [key, who, what, n] = sign.slice(2).split(' ') as [string, string, string, string];
-    return line(key.slice(5), { who: who.startsWith('p:') ? person(who as PersonId, true) : named(who), at: named(what.split('/')[0]!), other: what.startsWith('p:') ? person(what as PersonId, true) : named(what), goods: what.startsWith('s:') ? goods(n === '-' ? `${what} 0` : `${what} ${n}`) : null, job: what.startsWith('j:') ? job(what) : null });
+    return line(key.slice(5), { who: who.startsWith('p:') ? person(who as PersonId, true) : named(who), at: named(what.split('/')[0]!), other: what.startsWith('p:') ? person(what as PersonId, true) : named(what), goods: what.startsWith('s:') ? goods(n === '-' ? `${what} 0` : `${what} ${n}`) : null, job: what.startsWith('j:') ? job(what) : null, title: what.startsWith('h:') ? line(`title.${what.slice(2)}`) : null });
   }
   function value(slot: string, slots: Record<string, string>, after: string): string | null {
     const [, root, form] = /^(.*?)(He|Him|His|Was|Name)?$/.exec(slot)!, v = slots[root!];
     if (v === undefined) return null;
     if (form && v.startsWith('p:')) {
+      if (v.includes('+')) return form === 'Name' ? null : { He: 'they', Him: 'them', His: 'their', Was: 'were' }[form as 'He']!;
       const she = court.people[v as PersonId]?.sex === 'f', mine = v === you;
       return form === 'Name' ? person(v as PersonId, true) : { He: mine ? 'you' : she ? 'she' : 'he', Him: mine ? 'you' : she ? 'her' : 'him', His: mine ? 'your' : she ? 'her' : 'his', Was: mine ? 'were' : 'was' }[form as 'He']!;
     }
@@ -85,26 +92,30 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
   function came(x: Came | null, done = false): Told[] {
     if (!x || ((x.heard === null || x.why === 'silent') && !over)) return [];
     const from = x.from && x.from !== x.who ? x.from : null, base = { from, heard: x.heard, ...((x.heard === null || x.why === 'silent') && { late: true as const }), ...(x.last && { until: x.last }) };
-    const why = x.why && x.who ? (x.why === 'aloud' ? line('why.aloud', { he: value('byHe', { by: x.who }, '') }) : over ? line('why.silent', { he: value('byHe', { by: x.who }, ''), him: value('byHim', { by: x.who }, '') }) : null) : null;
+    const he = { he: value('byHe', { by: x.who ?? '' }, ''), him: value('byHim', { by: x.who ?? '' }, '') }, why = x.why && x.who ? [line(`why.${x.reason}`, he), x.why === 'silent' ? line('why.unsaid', he) : null] : [];
     const as = x.told && x.heard !== null ? { ...x, ...x.told } : x, many = x.times && words.has(`${as.key}.many`) ? { key: `${as.key}.many`, slots: { ...as.slots, times: `#${x.times}`, first: `@${x.at}`, last: `@${x.last ?? x.at}` } } : {};
-    const often = x.times && !('key' in many) ? line('times', { n: count(x.times), last: day(x.last ?? x.at) }) : null, tail = [often, why].flatMap((t) => (t ? [upper(t)] : []));
+    const often = x.times && !('key' in many) ? line(x.times === 2 ? 'times.two' : 'times', { n: count(x.times), last: day(x.last ?? x.at) }) : null, tail = [often, ...why].flatMap((t) => (t ? [upper(t)] : []));
     const main = done && as.key === 'book.came.answered.yes' ? null : told({ ...as, ...many }, base), truth = over && x.told && x.heard !== null ? told(x, { ...base, late: true }) : null;
     return [...(main ? [{ ...main, text: [main.text, ...tail].join(' ') }] : []), ...(truth ? [truth] : [])];
   }
 
   const a = e.act, asked = e.asked ? told(e.asked) : null, head = text(e.is);
-  /** What was left open, the most important first, and no more than three. */
+  const word = (['promise', 'swear', 'threaten'] as (string | undefined)[]).includes(a.verb);
+  /** What was left open stands there only if something came of it: nobody knew what was promised, or the order was not carried out. The most important first, and no more than three. */
   function open(): string | null {
-    const left = (['about', 'at', 'means', 'by', 'why'] as Gap[]).filter((g) => a.say?.left?.includes(g) && !(g === 'at' && (a.about ?? a.say?.about)?.startsWith('l:'))).flatMap((g) => line(`gap.${a.verb === 'order' ? g : `${g}.${a.verb}`}`) ?? []).slice(0, 3);
-    if (word && !a.give?.length && !a.want?.length) left.unshift(line('gap.give')!);
+    const bent = e.by && (e.by.heard !== null || over) && e.by.key.startsWith('book.came.order.bent');
+    const left = word && !a.give?.length && !a.want?.length ? [line('gap.give')!] : !bent ? [] : (['about', 'at', 'means', 'by', 'why'] as Gap[]).filter((g) => a.say?.left?.includes(g) && !(g === 'at' && (a.about ?? a.say?.about)?.startsWith('l:'))).flatMap((g) => line(`gap.${g}`) ?? []).slice(0, 3);
     return left.length > 0 ? line('open', { gaps: left.length < 2 ? left[0]! : `${left.slice(0, -1).join(', ')} or ${left.at(-1)}` }) : null;
   }
-  const word = (['promise', 'swear', 'threaten'] as (string | undefined)[]).includes(a.verb);
-  const knew = e.knew.flatMap((x) => came(x)), opened = open(), by = came(e.by), rows = e.came.flatMap((x) => came(x, by.length > 0)).sort((p, q) => p.at - q.at);
+  const knew = e.knew.flatMap((x) => came(x)), opened = open(), by = came(e.by), lines = e.came.map((x) => ({ x, all: came(x, by.length > 0) })).filter((r) => r.all.length > 0).sort((p, q) => p.x.at - q.x.at);
+  // The first heavy thing that others did says what it came of. Below a list of news nobody sees the cause.
+  const heavy = lines.find(({ x }) => !x.why && HEAVY.test(x.key) && x.who !== you && !(a.to ?? []).includes(x.who!))?.all[0];
+  if (heavy && head) heavy.text = tidy(line('because', { deed: small(text(e.is)!.split(/\.(?: |$)/)[0]!), text: small(heavy.text) })!);
+  const rows = lines.flatMap((r) => r.all);
   const fate = e.came.find((x) => (x.heard !== null || over) && /^book\.came\.vow\.(?:kept|broken|released)/.test(x.key));
   const seen = [...[e.by, ...e.came].filter((x): x is Came => !!x && (x.heard !== null || over)), ...(e.asked ? [e.asked] : [])].flatMap((x) => [x.who, ...Object.values(x.slots)]);
   return {
-    n: e.n, at: e.at, where: e.where, how: e.how, sorts: sortsOf(e), text: head ?? '', words: a.words ?? null, open: opened && tidy(opened), asked, knew, by: by[0] ?? null, came: [...by.slice(1), ...rows],
+    n: e.n, at: e.at, where: e.where, how: e.how as Written['how'], sorts: sortsOf(e), text: head ?? '', words: a.words ?? null, open: opened && tidy(opened), asked, knew, by: by[0] ?? null, came: [...by.slice(1), ...rows],
     about: uniq([...(a.to ?? []), a.about, a.say?.about, e.where, ...[...(a.give ?? []), ...(a.want ?? [])].flatMap((g) => [g.who, g.what]), ...seen].filter((x): x is Ref => !!x && /^[plwbnj]:/.test(x) && x !== you)),
     vow: word && (fate || a.give?.length) ? { state: (fate?.key.split('.')[3] ?? 'open') as Vow['state'], due: a.say?.by ?? null } : null,
   };
