@@ -19,7 +19,7 @@ export interface Job {
 }
 export interface Change {
   jobs: Job[];
-  /** The places that leave a ruler, first to last. */
+  /** The places that leave a ruler or burn, first to last. */
   leaving: PlaceId[];
   /** Everything that must be painted anew, also what changes without a needle. */
   touched: string[];
@@ -27,8 +27,10 @@ export interface Change {
   waits: Map<string, number>;
 }
 
+/** Thread that somebody pulls out: another ruler has the place, or nobody has it any more because it burned. */
+const leaves = (old: Item, item: Item): boolean => old.held !== undefined && item.held !== undefined && old.held.whose !== null && old.held.as !== 'burned' && (old.held.whose !== item.held.whose || item.held.as === 'burned');
 /** Things that belong to a place and vanish or come with its ruler. */
-const placeOf = (id: string): string => id.slice(id.indexOf(' ') + 1);
+export const placeOf = (id: string): string => id.slice(id.indexOf(' ') + 1);
 
 export function change(before: ReadonlyMap<string, Item>, after: ReadonlyMap<string, Item>): Change {
   const touched: string[] = [], fresh: Item[] = [], gone: Item[] = [];
@@ -36,7 +38,7 @@ export function change(before: ReadonlyMap<string, Item>, after: ReadonlyMap<str
     const old = before.get(id);
     if (old?.sig === item.sig) continue;
     touched.push(id);
-    if (old?.held && item.held && old.held.whose !== null && old.held.whose !== item.held.whose) gone.push(item);
+    if (old && leaves(old, item)) gone.push(item);
     else if (!old || (old.held && item.held && old.held.as !== item.held.as)) fresh.push(item);
   }
   for (const id of before.keys()) if (!after.has(id)) touched.push(id);
@@ -51,7 +53,7 @@ export function change(before: ReadonlyMap<string, Item>, after: ReadonlyMap<str
     // The new thread follows the old one out. The last one has to hurry.
     const sew = from + PULL.town * 0.55;
     begins.set(placeOf(item.id), sew);
-    if (item.held!.whose !== null || item.held!.as === 'free') jobs.push({ id: item.id, does: 'sew', from: sew, lasts: Math.min(PULL.town, Math.max(0.3, PULL.wave - sew)) });
+    if (item.held!.as !== 'burned' && (item.held!.whose !== null || item.held!.as === 'free')) jobs.push({ id: item.id, does: 'sew', from: sew, lasts: Math.min(PULL.town, Math.max(0.3, PULL.wave - sew)) });
   });
   fresh.forEach((item) => {
     // A mark or a standard comes with the new ruler. Everything else that is new is sewn at once, side by side.

@@ -30,6 +30,8 @@ export type Leaf =
   | { kind: 'copy' }
   | { kind: 'keep' }
   | { kind: 'keys' }
+  /** `first`: before the first night. */
+  | { kind: 'town'; first?: true }
   | { kind: 'report' };
 export type LeafKind = Leaf['kind'];
 export type SaidFilter = 'all' | 'promised' | 'threatened' | 'dated' | 'meanwhile' | 'left-alone';

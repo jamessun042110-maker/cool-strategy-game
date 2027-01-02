@@ -39,11 +39,11 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
   const { now } = c.s.slices.time, theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), card = c.s.slices.mind.cards[me.head!];
   const wished = [say.at, card?.want.what, card?.settlesFor.what].find((x) => theirs.includes(x as PlaceId)) as PlaceId | undefined;
   const threat = rated(c, me, v).find((t) => t.of === foe), men = (w: Power): Int => menOf(c, w.id, v, () => true);
-  // Whoever brings far more men than the convener will not march under them. To be offered the command is also a reason to come.
+  // Whoever brings far more men than the convener will not march under them, unless the prize lies too far from their gate. To be offered the command is also a reason to come.
   const strongest = asked.map((w) => ({ id: w.id, w, men: men(w) })).sort((a, b) => b.men - a.men || byId(a, b))[0];
   return {
     aim: wished ? 'take' : 'guard', place: wished ?? null, by: say.by ?? now + NUMBERS.lastsDays * DAY, shares: new Map(),
-    leads: strongest && 2 * strongest.men > 3 * men(me) ? strongest.w.head! : me.head!,
+    leads: strongest && 2 * strongest.men > 3 * men(me) && (!wished || days(c, strongest.w.seat, wished) <= NUMBERS.reachDays) ? strongest.w.head! : me.head!,
     why: say.why, cause: threat?.rests.slice(0, 3) ?? [],
   };
 }
@@ -51,6 +51,7 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
 /** Whoever has the same enemy: near to them, hurt by them, not bound to them, and nobody I am at war with myself or have given others my word against. The likeliest first. */
 export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   const { powers } = c.s.slices.rivals, who = me.head!, head = powers[foe]?.head ?? null, since = c.s.slices.time.now - 3 * YEAR;
+  if (discouraged(c, me, foe, v)) return [];
   const theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), rows: { w: Power; id: PowerId; sum: Int }[] = [];
   const fear = new Map(rated(c, me, v).map((t) => [t.of, t.size])), worst = fear.get(foe) ?? 0, enemies = against(c, who);
   for (const w of Object.values(powers).sort(byId)) {
@@ -69,6 +70,15 @@ export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   return rows.sort((a, b) => b.sum - a.sum || byId(a, b)).map((x) => x.w);
 }
 
+/** Whoever has called others together against somebody, and nothing came of it, does not call again until they are struck themselves. In three years it is forgotten. */
+function discouraged(c: C, me: Power, foe: PowerId, v: View): boolean {
+  const who = me.head!, { now } = c.s.slices.time;
+  for (const f of lately(c, who, now - 3 * YEAR)) {
+    const over = row(f, 'league.ended'), from = over && c.s.facts[over.league];
+    if (over && from?.by === who && row(from, 'league.made')?.against === foe && knows(c, who, f)) return over.how !== 'aim-met' && struck(c, who, foe, me.id, v, f.at) === 0;
+  }
+  return false;
+}
 /** Whoever said no is left alone for a year, and whoever has not made up their mind gets some weeks. Nobody follows somebody again whose last league came to nothing. */
 function tired(c: C, who: PersonId, to: PersonId, foe: PowerId): boolean {
   const { now } = c.s.slices.time;
