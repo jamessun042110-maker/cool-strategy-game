@@ -93,5 +93,6 @@ function hears(c: C, field: Field, b: Between, side: Side): void {
 /** What a won or a lost field means to those who were in it. */
 export const triumph = (on: PersonId[]) => [charge('E', 2, 1, 'gave', on), charge('F', 2, 1, 'gave', on)];
 export const defeat = (on: PersonId[]) => [charge('E', 2, -1, 'pressed', on), charge('F', 2, -1, 'pressed', on)];
-export const captainsOf = (field: Field, side: Side): PersonId[] => PARTS.flatMap((p) => field.parts[side][p].captain ?? []);
+/** Everybody who leads a part of this side, and everybody whose part has run before others took its place. */
+export const captainsOf = (field: Fought, side: Side): PersonId[] => [...PARTS.flatMap((p) => field.parts[side][p].captain ?? []), ...(field.between?.ran ?? []).flatMap((x) => (x.side === side ? x.captain ?? [] : []))];
 export const wentHow = (field: Field, side: Side): Part[] => PARTS.filter((p) => hasGone(field.parts[side][p]));

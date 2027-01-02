@@ -272,6 +272,8 @@ export function kept(what: string, at: (y: number) => Level, roll: () => number)
     }
     worn.parts.push({ form: tube([{ p: onShell(at, -8, 163, 20), r: 7 }, { p: onShell(at, 0, 165, 22), r: 9 }, { p: onShell(at, 8, 164, 20), r: 7 }], { cols: 16, rows: 12, stuff: STUFF.cloak, layer: 16, ends: [true, true] }), cloth: woven([shade(dye, 25)], { long: 7 }) });
   }
+  // Two strips of silver on a cord.
+  if (/^cross$/.test(what)) { const silver = shade(palette.birch, -18); cord(158, shade(palette.clay, -40)); for (const o of [-1.4, 1.4]) { line(5, (t) => on(o, 158 + 23 * t, 19), 2.2, shade(silver, o * 12)); line(4, (t) => on(-8 + 16 * t, 166 + o, 19.5), 2.2, shade(silver, o * 12)); } }
   if (/reed/.test(what)) { cord(160, palette.clay); line(10, (t) => on(1 - 3 * t, 160 + 27 * t, 19), 4.4, shade(palette.birch, -20)); for (const y of [170, 176]) line(2, (t) => on(-1.5 + 2 * t, y, 21), 1.4, shade(palette.clay, -90)); }
   if (/peg/.test(what)) { cord(140, palette.clay); line(8, (t) => on(0, 139 + 19 * t, 19), (t) => 6 - 2.4 * t, shade(palette.clay, -20)); }
   if (/bridle|strap/.test(what)) {

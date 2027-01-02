@@ -1,7 +1,7 @@
 /** The kernel's own system: where bodies are, going and waiting. The clock itself stands in run.ts. */
 import type { Act, Aim, Body, Ctx, Form, NewFact, Outcome, PersonId, PlaceId, Slices, System, View } from '@holds/contracts';
 import { clockOf, DAY, dateOf, isMidwinter, isWatchStart, morning, nextWatch, YEAR } from './calendar.ts';
-import { alive, base, headOf, isOver, leaderOf, LOOKS, meetingOf, openDemands, placeOf } from './look.ts';
+import { alive, base, headOf, isOver, leaderOf, LOOKS, meetingOf, openDemands, openedAt, placeOf } from './look.ts';
 import { byWork } from './prices.ts';
 
 type C = Ctx<'time'>;
@@ -51,7 +51,7 @@ export const time = (): System<'time'> => ({
   see(who, c): Partial<View> {
     const { now, gear, bodies } = c.mine;
     return {
-      now, gear, ...(who === leaderOf(c.s) ? { evening: c.mine.evening } : {}), at: bodies[who]?.at ?? c.s.slices.court.people[who]?.home ?? 'l:nowhere', date: dateOf(now),
+      now, gear, opened: openedAt(c.s), ...(who === leaderOf(c.s) ? { evening: c.mine.evening } : {}), at: bodies[who]?.at ?? c.s.slices.court.people[who]?.home ?? 'l:nowhere', date: dateOf(now, c.content.sheets?.find((x) => x.begins)?.begins),
       look: { ground: c.dice.pick(GROUNDS, 'look'), scale: c.dice.int(0, 2, 'look-scale'), root: c.dice.int(0, 359, 'look-root') },
       pause: isMidwinter(now) ? 'midwinter' : null,
     };
