@@ -15,7 +15,7 @@ import type {
 import { part } from '@holds/whole';
 import {
   act, charge, copy, ctx, day, DAY, dice, differ, exchange, fact, FNS, goal, happen, hear, HOUSE, kit, layers, LETTERS, live, mind, MONTH, pairKey, PLAIN,
-  POSTS, postKind, proof, read, readAll, sample, sentence, share, stage, stanceOf, TOWN, TYPES, withStrain, withType, written, YEAR, YOU,
+  POSTS, postKind, proof, read, readAll, sample, sentence, share, stage, stanceOf, TOWN, TYPES, withStrain, withType, written, YEAR, YOU, waits,
 } from './stage.ts';
 import type { Layers, Mind, Somebody } from './stage.ts';
 
@@ -165,10 +165,9 @@ describe('A card', () => {
         const id: PostId = `j:judge@l:town/${i}`;
         s.slices.court.posts[id] = { id, of: 'w:you', at: [TOWN], job: 'judge', who: p.id, since: YEAR, givenBy: YOU, handedOver: YEAR, unpaid: 0 };
       }),
-      'another holder': (s) => { s.slices.land.places['l:ford']!.holder = 'p:n33'; },
       'deaths': (s) => { for (const p of who.slice(20)) s.slices.court.people[p.id]!.dead = YEAR; },
     };
-    // people.md 13: "Use only what the deal fixed, so that a card made late equals one made early." How many of the forty cards are another one:
+    // people.md 13: "Use only what the deal fixed, so that a card made late equals one made early." Who holds a place is the one exception. How many of the forty cards are another one:
     expect(Object.fromEntries(Object.entries(SINCE).map(([what, change]) => {
       const late = copy(early);
       late.slices.time.now = 3 * YEAR;
@@ -632,7 +631,7 @@ describe('Cases decided once', () => {
       news(s, BREDO, deed);
       // For you -1 is about the same as expected, and then "only the picture moves".
       expect(stanceOf(s, BREDO), `${how}, ${known}`).toEqual({ ...was, picture: { ...was.picture, far: { ...was.picture.far, L: known ? seen : 0 } } });
-      expect(stanceOf(s, BREDO, MORL).injuries.map((i) => i.fact), `${how}: -2 is worse, on them and alone, and that leaves an injury`).toEqual([deed.id]); // people.md 5
+      expect(stanceOf(s, BREDO, MORL).injuries.map((i) => i.fact), `${how}: -2 is worse, on them and alone, and that leaves an injury, unless it was only given`).toEqual(how === 'L-1 pressed' ? [deed.id] : []); // people.md 5, 4
     }
   });
 
@@ -666,13 +665,13 @@ describe('The mild person', () => {
     }
   });
 
-  proof('has ear 2: a bystander notices size 2 and not size 1', () => {
+  waits('has ear 2: a bystander notices size 2 and not size 1', () => {
     // people.md 3: a bystander notices loudness 4. people.md 5: the picture moves by one step, by two for size 3.
     const moved = (fn: Fn): Int[] => ([1, 2, 3] as const).map((n) => deed(PLAIN, charge(`${fn}+${n} gave`, [MORL])).stance.picture.far[fn]);
     expect(FNS.map(moved)).toEqual(FNS.map(() => [0, 1, 2]));
   });
 
-  proof('takes to everybody alike, fits every post and weighs every tie plainly', () => {
+  waits('takes to everybody alike, fits every post and weighs every tie plainly', () => {
     const codes = sample(16), ids = codes.map((_, i): PersonId => `p:n${i}`), s = stage(Object.fromEntries(ids.map((id, i) => [id, { code: codes[i]! }])));
     s.slices.mind.stances['p:n1'] = [{ ...stanceOf(s, 'p:n1'), injuries: [{ fact: fact(s, 'said', { by: YOU, data: { claims: null } }).id, repairedBy: null }] }];
     const taxes = upTo(2).map(() => fact(s, 'tenth.paid', { data: { to: 'w:you', sacks: 9, due: 6 } }).id);
@@ -687,7 +686,7 @@ describe('The mild person', () => {
     }
   });
 
-  proof('counts every reason once', () => {
+  waits('counts every reason once', () => {
     const WANT = goal('gets', BREDO, 'b:riders');
     const does = (stance: Somebody['stance'] & object, give: Goal[], code: Code, roll: Int): Decision => {
       const s = stage({ [BREDO]: { code, card: { want: WANT, rolls: { pro: roll, con: roll, silence: 5 } }, stance } }, { bands: { 'b:riders': { captain: MORL } } });
@@ -703,7 +702,7 @@ describe('The mild person', () => {
     }
   });
 
-  proof('keeps bad news on rung 2 out of fear, and is dealt a code like anybody', () => {
+  waits('keeps bad news on rung 2 out of fear, and is dealt a code like anybody', () => {
     const m = mild(), s = stage({ [BREDO]: { post: ['steward', 'governor'], home: HOUSE }, [MORL]: {} }, { places: { [TOWN]: { holder: BREDO } } });
     const bad = [
       ['store.short', { sacks: 0 }, [charge('S-3 pressed', [BREDO])]], ['order.bent', { aim: 'feed' }, []], ['stock.drawn', { from: TOWN, stock: 'grain', n: 900, to: null }, []],

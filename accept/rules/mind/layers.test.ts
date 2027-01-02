@@ -374,17 +374,21 @@ describe('What they make of it', () => {
   const threat = (s: State): void => { happen(s, act('threaten', { by: WHO, to: YOU, want: [WANT] }), { id: 'f:threat', at: day(399), charges: [] }); };
   const theft = (s: State): void => { fact(s, 'stock.drawn', { id: 'f:theft', at: day(399), by: WHO, data: { from: 'l:town', stock: 'grain', n: 9, to: null } }); };
   const beside = { to: OTHER, before: [WHO, ...CROWD] }, spears = { silences: [{ fact: 'f:spears' as const }] }, question = act('ask', { to: WHO, about: 'f:spears', ...alone });
+  // A gift mends and is owed with six types only (5, "A gift is the mirror of harm"). ESE is one of them, and grain lands on the tool there as well.
+  const host = { code: 'ESE-NHDC' } as const;
   const fears = { post: 'judge', card: { fear: goal('loses', WHO, JOB) } }, sacked = act('dismiss', { to: WHO, about: JOB, ...alone });
   const spares = act('judge', { to: WHO, about: 'f:theft', ...alone });
   /** `owes`: how much for this act. `hurt`: an injury. `saw`: done to others. `says`: their sentence changes, null if it may. */
   interface Leaves { owes?: Int; hurt?: true; saw?: true; says?: 'good' | 'bad' | null }
   const cases: [string, Reading['as'], Somebody, Act, Charge[], Leaves, before?: (s: State) => void][] = [
-    ['What they want, at your own cost and with nothing wanted for it, is a kindness and is owed', 'kindness', {}, give(), costly(2), { owes: 2 }],
-    ['A greater one is owed as such', 'kindness', {}, give(), costly(3), { owes: 3 }],
-    ['A small one leaves no debt', 'kindness', {}, give(), costly(1), {}],
-    ['If you want something for it, it is a price, and nothing is owed', 'price', {}, give({ want: [STAY] }), costly(2), {}],
-    ['So it is if you wanted something ten days ago', 'price', {}, give(), costly(2), {}, asked(390)],
-    ['Forty days ago does not count', 'kindness', {}, give(), costly(2), { owes: 2 }, asked(360)],
+    ['What they want, at your own cost and with nothing wanted for it, is a kindness and is owed', 'kindness', host, give(), costly(2), { owes: 2 }],
+    ['A greater one is owed as such', 'kindness', host, give(), costly(3), { owes: 3 }],
+    ['A small one leaves no debt', 'kindness', host, give(), costly(1), {}],
+    ['Somebody on whom gifts do nothing waits for what you will want', 'price', {}, give(), costly(2), {}],
+    ['ESI wants to be rid of it', 'debt', { code: 'ESI-NHDC' }, give(), costly(2), { owes: 2, says: null }],
+    ['If you want something for it, it is a price, and nothing is owed', 'price', host, give({ want: [STAY] }), costly(2), {}],
+    ['So it is if you wanted something ten days ago', 'price', host, give(), costly(2), {}, asked(390)],
+    ['Forty days ago does not count', 'kindness', host, give(), costly(2), { owes: 2 }, asked(360)],
     // UNCLEAR: nobody says who "cannot return it"; here it is somebody without a place, a post or men.
     ['The greatest gift before others is a debt to whoever fears shame', 'debt', { card: { fear: goal('is-shamed', WHO) } }, give({ before: CROWD }), costly(3), { owes: 3 }],
     ['If no cost of yours shows, it is no kindness and so a debt to anybody', 'debt', {}, give({ before: CROWD }), grain(3), { owes: 3 }],
@@ -392,7 +396,7 @@ describe('What they make of it', () => {
     // UNCLEAR: an act does not say what it gives way to; here it gives what they threatened you for a day ago and names the threat as its cause.
     ['Giving way to a threat is weakness, if they could go elsewhere', 'weakness', { card: { elsewhere: ['w:hill'] } }, give({ cause: ['f:threat'] }), grain(2), { says: null }, threat],
     ['If they have nowhere to go it is not', 'nothing', {}, give({ cause: ['f:threat'] }), grain(2), {}, threat],
-    ['What they would settle for counts 1 and is no surprise', 'nothing', {}, give({ give: [SETTLES] }), costly(2), {}],
+    ['What they would settle for counts 1 and is no surprise', 'nothing', {}, give({ give: [SETTLES] }), grain(2), {}],
     ['What moves nothing in them is nothing', 'nothing', {}, act('tell', { to: WHO }), [charge('L+2 gave', [WHO])], {}],
     ['A harm before others is an insult', 'insult', {}, move({ before: CROWD }), harm(2), { hurt: true, says: 'bad' }],
     ['Alone it is a wrong, and their sentence about you stays', 'wrong', {}, move(alone), harm(2), { hurt: true }],
@@ -412,8 +416,10 @@ describe('What they make of it', () => {
     ['A right upheld for somebody else is a sign of you', 'sign-of-you', {}, act('judge', { ...beside, to: 'p:thief', want: [goal('pays', 'p:thief', 's:silver')] }),
       [charge('L+2 gave', [OTHER])], { says: 'good' }],
     // UNCLEAR: an act does not say that it asks to reveal something; here it is an `ask` about the fact they keep from you.
-    ['Whoever has no picture of you yet takes a question for a trap', 'trap', spears, question, [charge('L+1 asked', [WHO])], {}],
-    ['Whoever has one does not', 'nothing', { ...spears, stance: { far: { L: 1 } } }, question, [charge('L+1 asked', [WHO])], {}],
+    // L is the lead of LSI and the brake of SEE.
+    ['Whoever has no picture of you yet takes a question that weighs on them for a trap', 'trap', { ...spears, code: 'SEE-NHDC' }, question, [charge('L+1 asked', [WHO])], { says: null }],
+    ['If it does not weigh on them, they like to be asked', 'sign-of-you', spears, question, [charge('L+1 asked', [WHO])], { says: null }],
+    ['Whoever has a picture of you takes it for neither', 'nothing', { ...spears, stance: { far: { L: 1 } } }, question, [charge('L+1 asked', [WHO])], {}],
     // You pass over a fault: a judgement about their theft that takes nothing is a sparing one (4).
     ['Whoever has no picture of you yet and is spared takes it for leave', 'permission', {}, spares, [charge('R+3 gave', [WHO])], { says: null }, theft],
     ['Whoever has one and is spared does not', 'nothing', { stance: { far: { L: 1 } } }, spares, [charge('R+3 gave', [WHO])], {}, theft],

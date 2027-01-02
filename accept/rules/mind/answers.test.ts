@@ -42,6 +42,9 @@ function scene(...pieces: Piece[]): { s: State; a: Act } {
   for (const p of pieces) p.first?.(s, a);
   return { s, a };
 }
+/** To build lies on the eye of these two (TT 5, eighth place). Asked for it they say yes gladly and do it badly (6), so the scene cannot weigh anything with them. */
+const GLAD: readonly SociType[] = ['LII', 'LSI'];
+const weighs = (n: Int): Code[] => sample(4 * n).filter((code) => !GLAD.includes(layers(code).type)).slice(0, n);
 type Step = -1 | 0 | 1;
 /** She has heard it, and it landed with this step. What else a reading does to her is measured in layers.test.ts, and left out here. */
 const land = (s: State, a: Act, step: Step = 0, m: Mind = mind()): void => { s.slices.mind.landed[RADDA] = { fact: happen(s, a, {}, m).id, step }; };
@@ -164,7 +167,7 @@ describe('the reasons', () => {
   });
 
   proof('A reason counts one point, and with every roll one for and one against count two', () => { // (6)
-    for (const code of sample(16)) for (const side of [PRO, CON]) for (const roll of upTo(100)) {
+    for (const code of weighs(16)) for (const side of [PRO, CON]) for (const roll of upTo(100)) {
       const its = side.map((kind) => Math.abs(weights(code)[kind][roll]!));
       expect([...its].sort().join(''), `${code}, roll ${roll}: ${side.map((k, i) => `${k} ${its[i]}`).join()}`).toBe('111112');
     }
@@ -178,7 +181,7 @@ describe('the reasons', () => {
     }
   }, 60_000);
   proof('How it was asked adds its step, and says so with the loudest function if it tips the answer', () => { // (6)
-    for (const type of TYPES) {
+    for (const type of TYPES.filter((x) => !GLAD.includes(x))) {
       // To build is P+2 and L+1, and the reason S-1 (4). Under a strained P the first is louder than anything else: 2 times 4 at least, against 4 at most (3).
       const [good, none, bad] = ([1, 0, -1] as const).map((step) => asked([coded(`${type}-NDHC-P`)], step)) as [Decision, Decision, Decision];
       expect([good.does, weight(none, 'manner'), bad.does], type).toEqual(['own-way', 0, 'refuses']); // The sum is 1 or -1, and courage 3.
@@ -251,7 +254,7 @@ describe('the reasons', () => {
       ['both', [...all, ...both], 0, 'asks-for'], ['fear, asked well', [...much, HOLDS.fear], 1, 'own-way'], ['both, asked well', [...all, ...both], 1, 'asks-for'],
       ['fear, and yours are more', [facing(40, 20), ...much, HOLDS.fear], 0, 'own-way'], ['both, and yours are more', [facing(40, 20), ...all, ...both], 0, 'asks-for'],
     ];
-    for (const [what, pieces, step, does] of rows) for (const code of sample(16)) expect(asked([coded(code), ...pieces], step).does, `${what}, ${code}`).toBe(does);
+    for (const [what, pieces, step, does] of rows) for (const code of weighs(16)) expect(asked([coded(code), ...pieces], step).does, `${what}, ${code}`).toBe(does);
   });
   proof('That ceiling holds before a ruler or the hands on her side take their point, and once more after it', () => {
     // (6): "applied once more after `presence` and `tie` have been added". With three reasons for it and fear, 2 or more is held to 1, and then one point is taken: 0.
@@ -310,7 +313,7 @@ describe('the answers', () => {
     ['not injured (-3)', ['fear', 'broken-word', 'sentence-bad'], [DOOR], 'refuses'],
   ];
   for (const [what, kinds, pieces, does, step] of rows) proof(`${does}: ${what}`, () => {
-    const met = sample(16).filter((code) => {
+    const met = weighs(16).filter((code) => {
       const rolls = plain(code, pieces.some((p) => p.give) ? [...kinds, 'want'] : kinds);
       if (!rolls) return false;
       const d = asked([...holds(...kinds), rolls, ...pieces], step);
@@ -361,6 +364,14 @@ describe('the answers', () => {
     }
   });
 
+  proof('What lies on their eye they promise gladly and do badly, unless it is their post or hardly anything', () => { // (6)
+    const does = (type: SociType, ...pieces: Piece[]) => asked([coded(`${type}-DCNH`), ...pieces]).does;
+    for (const type of TYPES) expect(does(type) === 'says-yes-does-little', type).toBe(GLAD.includes(type));
+    for (const type of GLAD) {
+      expect(does(type, { who: { post: 'works' } }), type).not.toBe('says-yes-does-little');
+      expect(asked([coded(`${type}-DCNH`)]).because[0].kind, type).not.toBe('load');
+    }
+  });
   proof('From load 7 whatever is asked of the brake becomes a yes that does little, and nothing else does', () => { // (6)
     for (const type of TYPES) {
       const { brake } = strong(type), other = FNS.find((fn) => fn !== brake && AIM_OF[fn][1] !== brake)!;
@@ -408,10 +419,9 @@ describe('an injury', () => {
     }
     for (const code of sample(16)) expect(open(code, 'gift', { size: 1 }), code).toBe(1); // (4): only size 2 or more mends.
   });
-  proof('What costs you nothing that they can see mends nobody', () => {
-    // (6): "takes an act at a visible cost". (4): "at your own visible cost | P-1 shown, by which `read` knows the cost, and what is given is good".
-    const mends = Object.keys(WAYS).map((way) => [way, codes().slice(0, 64).filter((code) => open(code, way, { cost: false }) === 0).length] as const);
-    expect(mends.filter(([, n]) => n > 0), `mended, of 64: ${mends.map((x) => x.join(' ')).join(', ')}`).toEqual([]);
+  proof('A gift that costs you nothing they can see mends nobody', () => {
+    // (6): "takes an act at a visible cost". A meal is an evening, a deed is the harm undone and an admission is said aloud, so these three show it by themselves.
+    expect(codes().slice(0, 64).filter((code) => open(code, 'gift', { cost: false }) === 0)).toEqual([]);
   });
   proof('With half of the types it passes by itself, with some of them only if a reason came with it, and a new one from you begins the weeks again', () => { // (6)
     /** The week of a year in which it passes, 0 if it does not. `again`: the week in which you hurt her once more. */
@@ -544,17 +554,19 @@ describe('filling what was left open', () => {
   proof('With what: D takes more than H, who borrows oftener, and takes nothing by force', () => { // (7)
     const { all, often } = sacks(), [much, little] = (['D', 'H'] as const).map((l) => total(all.filter((x) => x.first === l).map((x) => x.got.takes))) as [Int, Int];
     expect(much).toBeGreaterThan(little);
-    expect(often('H', (x) => of(x.rest, 'promise').length > 0)).toBeGreaterThan(often('D', (x) => of(x.rest, 'promise').length > 0));
+    expect(often('H', (x) => of(x.rest, 'ask').length > 0)).toBeGreaterThan(often('D', (x) => of(x.rest, 'ask').length > 0));
     expect(all.filter((x) => x.got.rest.some((a) => ['take', 'raid', 'collect', 'burn'].includes(a.say?.aim ?? '')))).toEqual([]);
   });
-  proof('Whoever takes the least borrows the rest: it is asked of its owner, and promised to him', () => { // (7): "an `ask` to its owner and a `promise` in your name"
-    const to = (rest: Act[]): string => (['ask', 'promise'] as const).map((verb) => `${verb} ${of(rest, verb).map((a) => (a.give.length + a.want.length > 0 ? a.to.join() : 'for nothing'))}`).join(', ');
-    const how = (aim: Aim): string => {
-      const { all } = sacks(aim), least = Math.min(...all.map((x) => x.got.takes));
-      return [...new Set(all.filter((x) => x.got.takes === least).map((x) => to(x.got.rest)))].join(' | ');
+  proof('Whoever takes the least borrows the rest in one breath: who lends, how much, and the day it comes back', () => { // (7). Nothing is promised beside it: the word is given with their yes.
+    const loans = (aim: Aim): string[] => {
+      const { all } = sacks(aim), least = Math.min(...all.map((x) => x.got.takes)), those = all.filter((x) => x.got.takes === least);
+      expect(those.length).toBeGreaterThan(0);
+      expect(those.flatMap((x) => of(x.got.rest, 'promise')), 'a promise beside the loan').toEqual([]);
+      const half = (g: Goal | undefined): string => (g?.that === 'gets' ? `${g.who === CORROW ? 'the owner' : 'the borrower'} gets ${(g.n ?? 0) > 0 ? 'some' : 'none'} of ${g.what}` : 'nothing');
+      return [...new Set(those.map((x) => of(x.got.rest, 'ask').map((a) => `${a.to.join()}: ${half(a.want[0])}, ${half(a.give[0])}, ${a.want[0]?.n === a.give[0]?.n ? 'as much' : 'not as much'}, ${a.until ? 'by a day' : 'some day'}`).join(' + ')))];
     };
-    const got = [how('feed'), how('build')], both = `ask ${CORROW}, promise ${CORROW}`;
-    expect(got, `sacks: ${got[0]}. Hands: ${got[1]}`).toEqual([both, both]);
+    expect(loans('feed')).toEqual([`${CORROW}: the borrower gets some of s:grain, the owner gets some of s:grain, as much, by a day`]);
+    expect(loans('build'), 'hands go home by themselves, so nobody is asked for them').toEqual(['']);
   });
   proof('Whoever says yes and does little takes the least that can be shown', () => { // (7), sources
     const s = afar(), open = sentence('build', { ...AFAR, left: ['means'] });
@@ -647,11 +659,14 @@ describe('in a battle', () => {
     expect(chasers('', CROSS).length).toBe(chasers('', CHASE).length);
   });
 
-  proof('A full briefing changes the deed for a third of D and C at least, and for under a tenth of N', () => { // (21), step 3
-    // Against a line, as TT 3 has it: "An `order` is a briefing once `why`, `doNot` or `ifThen` is filled. Without them it is a line." So a ban alone is no line.
+  proof('Against the ban alone a full briefing changes the deed for a third of D and C at least, and for under a tenth of N', () => { // (21), step 3
+    // Among people as they are dealt: eighty from each setting.
+    const SETTINGS = ['town', 'farm', 'workshop', 'market', 'court', 'camp', 'temple', 'exiles'] as const;
+    const dealt = SETTINGS.flatMap((where) => upTo(80).map((i) => mind().api.drawCode(`p:${where}-${i}`, where, dice(3))));
+    const ban = sentence('hold', { about: FORD, left: GAPS.filter((gap) => gap !== 'doNot'), doNot: CHASE });
     const full = sentence('hold', { about: FORD, at: FORD, by: day(430), means: { bands: ['b:hers'] }, doNot: CHASE, tellMe: 'when-changed', ...REASON, ...MOMENT });
-    const changed = (letters: string): Int => share(codes().filter((code) => letters.includes(layers(code).letters[0])), (code) => {
-      const [short, long] = [sentence('hold', { about: FORD, left: GAPS }), full].map((told) => goes(battle(code, told, 4, true), told, 'own-way'));
+    const changed = (letters: string): Int => share(dealt.filter((code) => letters.includes(layers(code).letters[0])), (code) => {
+      const [short, long] = [ban, full].map((told) => goes(battle(code, told, 4, true), told, 'own-way'));
       return short !== long;
     });
     const [bold, exact] = [changed('DC'), changed('N')];
@@ -660,18 +675,33 @@ describe('in a battle', () => {
 });
 
 describe('away from a battle', () => {
-  proof('A store tempts by honesty, and an open camp by the code', () => { // (7)
-    // UNCLEAR: nothing says how Mind learns that something lies open, or what taking from a store looks like. So she works in the store, or sees the camp open
-    // from the ford, and it is enough that something else comes out. With honesty 0 the sum for a store is 1 at least, and with 5 it is -2 at most.
-    const say = sentence('feed', { about: 'l:town/granary', at: 'l:town/granary', left: ['means'] }), camp = sentence('hold', { about: FORD, at: FORD });
-    const store = (code: Code, honesty: Int): string => JSON.stringify(filled(stage({ [RADDA]: { code, honesty, post: 'quartermaster' } }), say, 'usual'));
-    const open = (code: Code): boolean => { // (18): "on the ninth day the far camp stands open", and Drusk and his men are away.
-      const s = battle(code, camp, 4, true), { time, war } = s.slices;
+  const STORE: PlaceId = 'l:town/granary', YARD: PlaceId = 'l:town/yard';
+  /** What Court puts before whoever has a store in their hands (7, "Who asks"): sacks of size 2 for their own household. Null: they leave it. */
+  const helps = (s: State): Act | null =>
+    mind().api.own(RADDA, s, [act('go', { by: RADDA, at: STORE, about: STORE, say: sentence('spend', { about: STORE, at: STORE }), want: [goal('gets', RADDA, 's:grain', { n: 12 })] })])?.does ?? null;
+  const keeper = (code: Code, honesty: Int, more: Somebody = {}): State => stage({ [RADDA]: { code, honesty, at: STORE, post: 'quartermaster', ...more } });
+  // The code only tips the scales: -1 to 1, and 2 less their honesty. So at 0 it is 1 at least, and at 4 it is -1 at most.
+  proof('On a job at a store the dishonest help themselves and the honest never do, whatever their code', () => { // (7)
+    const takes = (honesty: Int): Int => sample(64).filter((code) => {
+      const s = keeper(code, honesty);
+      happen(s, act('order', { to: RADDA, at: YARD, say: sentence('feed', { about: TOWN, at: STORE, left: ['means'] }) }), { charges: [] });
+      return helps(s) !== null;
+    }).length;
+    expect([0, 4, 5].map(takes)).toEqual([64, 0, 0]);
+  });
+  proof('So it is once a season for whoever keeps a store and has no job in hand', () => { // (7): "once a season for whoever has a post with `spend`, `collect` or `guard` among its aims"
+    const takes = (honesty: Int): Int => sample(64).filter((code) => helps(keeper(code, honesty, { post: 'steward' })) !== null).length;
+    expect([0, 4, 5].map(takes)).toEqual([64, 0, 0]);
+  });
+  proof('An open camp tempts by the code, and a ban holds some of them', () => { // (18): "on the ninth day the far camp stands open", and Drusk and his men are away.
+    const cross = (told: Partial<Sentence>): Code[] => sample(64).filter((code) => {
+      const s = battle(code, sentence('hold', { about: FORD, at: FORD, ...told }), 4, true), { time, war } = s.slices;
       [war.field, war.bands['b:his']!.at, time.bodies[DRUSK]!.at] = [null, HILL, HILL];
-      return goes(s, camp, 'usual');
-    };
-    const [take, cross] = [sample(64).filter((code) => store(code, 0) !== store(code, 5)), sample(64).filter(open)];
-    expect(`${take.length} of 64 are tempted by a store, ${cross.length > 0 ? 'some' : 'none'} by a camp`).toBe('64 of 64 are tempted by a store, some by a camp');
+      happen(s, act('order', { to: RADDA, say: sentence('hold', { about: FORD, at: FORD, ...told }) }), { charges: [] });
+      return mind().api.own(RADDA, s, [act('go', { by: RADDA, at: CAMP, about: CAMP, say: sentence('take', { about: CAMP, at: CAMP }) })]) !== null;
+    });
+    const [bare, banned] = [cross({}), cross({ doNot: { aim: 'take', about: CAMP } })];
+    expect([bare.length > 0, bare.length < 64, banned.length < bare.length], `${bare.length} of 64 take it, and ${banned.length} against a ban`).toEqual([true, true, true]);
   });
 });
 

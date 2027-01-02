@@ -4,7 +4,7 @@
  */
 import { describe, expect } from 'vitest';
 import type {
-  Act, Code, Decision, Fact, FactId, Fn, Hold, Int, Letter, Outcome, Person, PersonId, Reason, Silence, SociType, Standing, State, Tie, TieKind, Venue,
+  Act, Code, Decision, Fact, FactId, Fn, Hold, Int, Letter, Outcome, Person, PersonId, PlaceId, Reason, Silence, SociType, Standing, State, Tie, TieKind, Venue,
 } from '@holds/contracts';
 import {
   act, charge, codes, content, ctx, DAY, day, dice, exchange, fact, FNS, goal, happen, hear, HOUSE, layers, LETTERS, live, mind, MONTH, ORDERS, POSTS,
@@ -396,9 +396,10 @@ describe('seats and rooms', () => {
 });
 
 describe('years at one table', () => {
-  /** Seven people with seven posts at your table. */
+  /** Seven people with seven posts at your table, who work in three yards. */
+  const yard = (i: Int): PlaceId => `l:town/yard-${i % 3}`;
   const table = (seed: Int): State => stage(Object.fromEntries(deal(seed, 7).map((code, i): [PersonId, Somebody] =>
-    [`p:seat-${i + 1}`, { code, seat: (i + 1) as NonNullable<Somebody['seat']>, post: POSTS[(5 * seed + 7 * i) % 18]!.id }])), { now: 0, seed });
+    [`p:seat-${i + 1}`, { code, seat: (i + 1) as NonNullable<Somebody['seat']>, post: { job: POSTS[(5 * seed + 7 * i) % 18]!.id, at: [yard(i)] } }])), { now: 0, seed });
   const told = (facts: Fact[]): string[] =>
     facts.filter((f) => f.kind === 'broke-down' || f.kind === 'quarrel').map((f) => `${f.kind} ${f.by} ${f.who.join()} ${Math.trunc(f.at / SEASON)}`);
 
@@ -423,8 +424,8 @@ describe('years at one table', () => {
         for (const p of Object.values(s.slices.mind.inner)) expect(Number.isInteger(p.load) && p.load >= 0 && p.load <= 10).toBe(true); // §2
         for (const f of facts) {
           const [a, b] = [...new Set([...(f.by ? [f.by] : []), ...f.who])] as [PersonId, PersonId], [one, other] = [seats.indexOf(a), seats.indexOf(b)];
-          // §10: the same work, and neighbours at the table. Whoever has no seat there (-1) can only be close by the work.
-          const close = one < 0 || other < 0 || Math.abs(one - other) === 1;
+          // §10: the same work, and "neighbours at the table, or work side by side every day". Whoever has lost their stool (-1) can only be close by the work.
+          const close = (one >= 0 && other >= 0 && Math.abs(one - other) === 1) || Object.values(posts).some((x) => x.who === a && Object.values(posts).some((y) => y.who === b && x.at.some((at) => y.at.includes(at))));
           if (f.kind === 'quarrel') expect([aims(a).some((x) => aims(b).includes(x)), close], `${a} and ${b}`).toEqual([true, true]);
           if (f.kind === 'person.changed') expect([f.seenBy, layers(f.data.code).type]).toEqual([[], layers(people[a]!.code!).type]); // §10
         }

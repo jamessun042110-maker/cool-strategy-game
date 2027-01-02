@@ -132,7 +132,7 @@ export const POSTS: readonly PostKind[] = [
   post('watch_captain', { F: 3, L: 1 }, 'command', 'hall', 'guard', 'hold', 'open', 'chase', 'escort'),
   post('works', { P: 2, S: 1, L: 1 }, 'build', 'road', 'build'),
   post('doorkeeper', { R: 2, L: 1, T: 1 }, 'read', 'hall', 'bring', 'send-word', 'wake-me', 'keep-from-me'),
-  post('envoy', { E: 2, R: 1, I: 1 }, 'speak', 'hall', 'win-over', 'settle', 'send-word'),
+  post('envoy', { E: 2, R: 1, I: 1 }, 'speak', 'hall', 'win-over', 'settle', 'send-word', 'marry', 'bring'),
   post('priest', { T: 2, E: 1, R: 1 }, 'rite', 'hall', 'settle'),
   post('healer', { S: 3, R: 1 }, 'heal', 'road', 'bring', 'feed'),
   post('factor', { P: 3, I: 1 }, 'trade', 'table', 'collect', 'count', 'spend'),

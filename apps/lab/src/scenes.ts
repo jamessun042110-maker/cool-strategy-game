@@ -5,7 +5,7 @@
  * Nothing here says what anybody should do. It says what stands, and what you do. Mind answers.
  */
 import type {
-  Act, BandId, Bearing, Card, Charge, Code, Decision, FactId, FieldPart, Int, LineKey, Make, Manner, Minute, PersonId, PlaceId, PowerId, Reading, ReadyAct, Reason, Sentence, State, Venue,
+  Act, BandId, Bearing, Card, Charge, Code, Decision, Fact, FactId, FieldPart, Int, LineKey, Make, Manner, Minute, PersonId, PlaceId, PowerId, Reading, ReadyAct, Reason, Sentence, State, Venue,
 } from '@holds/contracts';
 import { part } from '@holds/whole';
 import { DAY, GAPS, NOBODY, TOWN, YOU, act, charge, copy, ctx, day, fact, goal, happen, mind, read, sentence, stage, stanceOf } from './stage.ts';
@@ -33,7 +33,7 @@ const YEAR_OF_YOU: Opinion = { far: { F: 1, L: 1 }, near: { F: 1, R: 1 } };
 /** The town as every scene finds it. `more` is about the person looked at. */
 function town(code: Code, more: Partial<Somebody> = {}, world: World = {}): State {
   const s = stage({
-    [YOU]: { age: 29 },
+    [YOU]: { age: 29, at: more.at ?? TOWN },
     [WHO]: { code, age: 34, kin: { [BROTHER]: 'sibling' }, skill: { command: 4, ride: 3 }, honesty: 3, courage: 3, post: 'side_captain', card, near: [YOU], stance: YEAR_OF_YOU, ...more },
     [BROTHER]: { age: 22 }, [FRIEND]: { age: 45, post: 'quartermaster' }, [RIVAL]: { age: 38, post: 'watch_captain' }, [CLERK]: { age: 51 },
   }, { bands: { [RIDERS]: { captain: WHO, men: 30, mounted: true } }, places: { [FERRY]: {}, [FORD]: {} }, powers: { 'w:hills': {} }, ...world });
@@ -60,6 +60,8 @@ export interface Scene {
   made: { fn: Charge['fn']; mode: Charge['mode']; act?: ReadyAct };
   /** What comes after you have gone, and tempts them. */
   then?: (s: State, told: Sentence) => void;
+  /** Their life turns here: what they do about it, within three days, is part of the answer (people.md 5, "The big moments"). */
+  turns?: true;
   /** What has already happened to them is read before the act, by the same Mind. */
   set: (code: Code, m: Mind) => { s: State; act: Act };
 }
@@ -81,7 +83,13 @@ export const SCENES: readonly Scene[] = [
     stands: 'After a year. Last night six of their riders slept on watch. It is true, and everybody knows it.',
     you: 'You say in council: "Your men slept while the gate stood open. That is your fault, and nobody else\'s."',
     made: { fn: 'F', mode: 'pressed', act: 'rebuke_public' },
-    set: (code) => ({ s: town(code), act: act('tell', { to: WHO, before: COUNCIL, about: WHO, claims: goal('breaks', WHO, RIDERS) }) }),
+    set: (code) => {
+      // They know it, because it was told to them this morning. Without that Mind would take your word for a slander.
+      const s = town(code), at = s.slices.time.now - DAY / 2, watch = act('order', { to: WHO, about: FORD, say: sentence('guard', { about: FORD, at: FORD, means: { bands: [RIDERS] } }) });
+      const told = fact(s, 'order.given', { at: at - 30 * DAY, by: YOU, who: [WHO], act: watch });
+      const slept = fact(s, 'order.bent', { at, by: WHO, who: [YOU], where: FORD, act: { ...watch, by: WHO, verb: 'go', to: [], at: FORD }, cause: [told.id], seenBy: [YOU, WHO, ...COUNCIL], data: { aim: 'guard' } });
+      return { s, act: act('tell', { to: WHO, before: COUNCIL, about: slept.id }) };
+    },
   },
   {
     id: 'ordered', where: 'hall', title: 'An order without a reason',
@@ -118,6 +126,7 @@ export const SCENES: readonly Scene[] = [
     stands: 'You eat together, alone. They have wanted Low Ferry for a year, and they have said so.',
     you: 'You say: "Low Ferry goes to the captain of the watch. He knows the river, and I need you beside me."',
     made: { fn: 'F', mode: 'pressed' },
+    turns: true,
     set: (code) => ({
       s: town(code),
       act: act('refuse', { to: WHO, venue: 'table', about: FERRY, want: [goal('holds', WHO, FERRY)], say: sentence('govern', { about: FERRY, why: goal('stays', WHO, YOU) }) }),
@@ -184,6 +193,7 @@ export const SCENES: readonly Scene[] = [
     stands: 'On the road home their oldest friend, your quartermaster, has died of a fever. You have both known it since last night.',
     you: 'You go and sit down beside them, and stay for an hour.',
     made: { fn: 'R', mode: 'gave' },
+    turns: true,
     set: (code, m) => {
       const s = town(code, { at: FORD, card: { ...card, caresFor: [BROTHER, FRIEND] } });
       const died = fact(s, 'person.died', { at: s.slices.time.now - DAY / 2, who: [FRIEND], where: FORD, charges: [charge('R-3 pressed', [WHO]), charge('T-2 pressed', [WHO])], seenBy: [YOU, WHO], data: { of: 'illness' } });
@@ -216,6 +226,8 @@ export interface Met {
   scene: Scene;
   code: Code;
   now: Minute;
+  /** What has just been done. */
+  fact: FactId;
   /** What the act was made of. */
   charges: Charge[];
   reading: Reading;
@@ -229,10 +241,14 @@ export interface Met {
   does: Act[];
   /** Their answer in their own words, as the game would say it. Null if nothing was asked, or if they say nothing. */
   says: string | null;
+  /** The family of their first words, whatever they are: the answer, or else what moved them, or else what they say about you. Null if they say nothing. */
+  family: LineKey | null;
   /** What they would say if they were asked why they took it so. Null if nothing in it moved them. */
   why: string | null;
   /** Whether they do what you forbade, once you are gone. Null where nothing tempts them, or if they never said yes. */
   crosses: boolean | null;
+  /** What they do about it of their own accord: on the spot, or within three days. Null where nothing has turned in their life. */
+  after: Act | null;
   /** What they say about you from now on, if this has changed it. */
   ofYou: string | null;
 }
@@ -244,13 +260,13 @@ const GOES: readonly Decision['does'][] = ['as-you-would', 'own-way', 'usual', '
 export function play(scene: Scene, code: Code, m: Mind = mind()): Met {
   const { s, act: done } = scene.set(code, m);
   const before = { load: s.slices.mind.inner[WHO]!.load, sentence: stanceOf(s, WHO).sentence.line };
-  const f = happen(s, done, {}, m), reading = read(s, WHO, f, m);
+  const f = happen(s, done, {}, m), after = scene.turns ? turned(s, f, m) : null, reading = read(s, WHO, f, m);
   const decision = ASKS.includes(done.verb) ? m.api.decide(WHO, done, s) : null;
   const told = decision ? done.say : null;
   const does = decision && told && GOES.includes(decision.does) ? m.api.fill(WHO, told, s, decision).does : [];
   const ofYou = reading.stance.sentence.line, was = before.sentence, moved = reading.because[0], now = s.slices.time.now;
   const seen = { bearing: m.api.bearing(WHO, scene.where, s), manner: m.api.manner(WHO, scene.where, s) };
-  const says = decision ? spoken(done, decision, s, m) : null, voice = ready('voice') ? voiceOf(m).api : null;
+  const said = decision ? spoken(done, decision, s, m) : null, says = said?.text ?? null, voice = ready('voice') ? voiceOf(m).api : null;
   const aloud = (key: LineKey, because: Reason | null) => (voice ? clean(voice.text({ at: now, who: WHO, key, slots: {}, fact: f.id, because }, s)) : null);
   const why = !decision && moved.weight !== 0 && moved.kind !== 'manner' ? aloud(moved.line, moved) : null, of = ofYou !== was ? aloud(ofYou, null) : null;
   let crosses: boolean | null = null;
@@ -259,15 +275,25 @@ export function play(scene: Scene, code: Code, m: Mind = mind()): Met {
     crosses = m.api.fill(WHO, told, s, decision).does.some((a) => a.say !== null && OVER.includes(a.say.aim));
   }
   return {
-    scene, code, now, charges: f.charges, reading, load: { before: before.load, after: reading.inner.load }, decision, told, does, ...seen, says, why, crosses, ofYou: of,
+    scene, code, now, fact: f.id, charges: f.charges, reading, load: { before: before.load, after: reading.inner.load }, decision, told, does, ...seen, says, family: said?.key ?? (why ? moved.line : of ? ofYou : null), why, crosses, after, ofYou: of,
   };
+}
+/** As Tempo asks Mind: the news first, which they may answer at once, and a day later what they do. */
+function turned(s: State, f: Fact, m: Mind): Act | null {
+  const its = copy(s), heard = its.slices.court.heard[WHO]?.find((h) => h.fact === f.id), c = ctx(its, m);
+  if (!heard || !m.system.news) return null;
+  const out = m.system.news(WHO, heard, c), asks = out.acts.find((a) => a.by === WHO && a.cause?.includes(f.id));
+  if (asks) return asks;
+  its.slices.mind = out.mine;
+  its.slices.time.now += DAY;
+  return m.api.own(WHO, its)?.does ?? null;
 }
 export const playAll = (code: Code, m: Mind = mind()): Met[] => SCENES.map((scene) => play(scene, code, m));
 
 /** A part is there if whole does not hand out the stand-in. */
 export const ready = (name: 'mind' | 'voice'): boolean => part(name) !== part(name, [name]);
 /** The answer becomes a fact, you hear it, and Voice does with it what it does in the game. */
-function spoken(asked: Act, d: Decision, s: State, m: Mind): string | null {
+function spoken(asked: Act, d: Decision, s: State, m: Mind): { key: LineKey; text: string } | null {
   if (!ready('voice')) return null;
   // Until Voice has answers to a question, it would answer one with words that fit an order.
   if (asked.verb === 'ask' && !m.kit.content.lines.some((l) => l.key === `answer.${d.does}.ask`)) return null;
@@ -275,7 +301,8 @@ function spoken(asked: Act, d: Decision, s: State, m: Mind): string | null {
   const heard = its.slices.court.heard[YOU]!.find((h) => h.fact === f.id)!;
   voiceOf(m).system.news!(YOU, heard, { ...ctx(its, m), mine: its.slices.voice });
   const said = its.slices.voice.said.find((x) => x.fact === f.id);
-  return said ? clean(voiceOf(m).api.text(said, its)) : null;
+  const text = said ? clean(voiceOf(m).api.text(said, its)) : null;
+  return said && text ? { key: said.key, text } : null;
 }
 /** Voice prints the key of a family without a member in brackets. */
 const clean = (text: string): string | null => text.replace(/\([\w-]+(?:\.[\w-]+)+\)/g, '').replace(/ {2,}/g, ' ').trim() || null;

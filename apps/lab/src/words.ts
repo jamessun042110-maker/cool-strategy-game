@@ -69,6 +69,31 @@ export function taken({ reading: { as }, decision }: Pick<Met, 'reading' | 'deci
   if (as !== 'price') return READS[as];
   return decision?.about.verb === 'offer' ? 'Takes it as a bargain.' : decision ? READS.price : 'Takes it as the first half of a bargain, and waits for what you want.';
 }
+const SELF: PersonId = 'p:who';
+/** What they do about it once it has turned their life, as somebody would see it who is there. */
+export function afterwards(met: Met): string | null {
+  const a = met.after, death = met.scene.id === 'mourning', whom = a?.to.map((p) => WHOM[p] ?? 'somebody').join(' and ') ?? '';
+  if (!a) return null;
+  const loud = a.before.length > 0 || a.venue === 'hall' ? ' before everybody' : '', want = a.want[0];
+  const said = ((): string => {
+    if (a.verb === 'go') {
+      const where = a.say?.about?.startsWith('l:town/') ? 'their own house' : thing(a.say?.about ?? a.at);
+      return a.say?.aim === 'build' ? `goes to work at ${where} and does not stop` : a.say?.aim === 'come-back' ? 'goes home' : `goes and ${({ guard: 'stands guard over', count: 'counts what there is at' } as Partial<Record<string, string>>)[a.say?.aim ?? ''] ?? aim(a.say?.aim ?? 'hold')} ${where}`;
+    }
+    if (a.verb === 'see') return a.about === 's:grain' ? `cooks, and sees that ${whom} ${whom === 'you' ? 'eat' : 'eats'}` : `goes to ${whom} and stays there`;
+    if (a.verb === 'show') return `stands before ${whom} with ${thing(a.about)}, armed, and says nothing`;
+    if (a.verb === 'offer') return 'writes to the hills and offers to come over to them';
+    if (a.verb === 'tell') return whom === 'you' && death ? `tells you${loud} what will come next, and who` : `says it out loud${loud}, and everybody has to hear it`;
+    if (a.say?.aim === 'count') return `asks you${loud} who sees to the burial, and what is still owed`;
+    if (want?.that === 'is-away') return `asks you${loud} to let them be gone for a while`;
+    if (want?.that === 'learns') return `asks you${loud} by what rule you decided it`;
+    if (want?.that === 'breaks') return `asks you${loud} for your word that you will not go back on them`;
+    if (want?.that === 'holds') return `asks you${loud} when, if not now, they get ${thing(want.what)}`;
+    const n = want?.n, what = want?.what ?? a.about;
+    return `asks you${loud} for ${n && what === 's:silver' ? `${n} weights of silver` : n && what === 's:hands' ? `${n} more people` : n && what === 's:grain' ? `${n} sacks` : thing(what)} instead`;
+  })();
+  return `${a.cause?.includes(met.fact) && a.verb === 'ask' && !death ? 'On the spot' : 'Within a day'} ${a.by === SELF ? '' : 'somebody '}${said}.`;
+}
 /** What will still stand tomorrow. */
 export function stays(met: Met): string[] {
   const { stance } = met.reading, more = met.load.after - met.load.before;
@@ -164,10 +189,11 @@ export const reason = (r: Reason): string => {
 };
 /** Everything that can be seen and heard, for the page, for a judge and for the answers somebody sends back. */
 export interface Shown { holds: string | null; says: string | null; does: string; gaps: { gap: string; with: string }[]; after: string; ofYou: string | null }
-export const shown = (met: Met): Shown => ({
+/** `talk`: with how they talk, which only the Lab says. In the game it has to be heard in the words. */
+export const shown = (met: Met, talk: boolean = true): Shown => ({
   holds: posture(met), says: met.says && `"${met.says}"`,
   does: [taken(met), met.decision && answer(met.decision, met.manner)].filter(Boolean).join(' '), gaps: filled(met),
-  after: [...besides(met), ...stays(met), speech(met.manner, met.scene.where)].join(' '),
+  after: [afterwards(met), ...besides(met), ...stays(met), talk ? speech(met.manner, met.scene.where) : ''].filter(Boolean).join(' '),
   ofYou: met.ofYou && `What they say of you from now on: "${met.ofYou}"`,
 });
 /** Why they took it so and why they answered so, each reason once. */
