@@ -1,11 +1,13 @@
 /** A small world of stand-ins with the real War in it, and short words for playing it. */
 import type { Act, Aim, Band, BandId, Fact, FactKind, FactOf, Form, Kernel, Make, PersonId, PlaceId, Sentence, State, Verb, View } from '@holds/contracts';
-import { content } from '@holds/contracts/content';
+import { content, steppe } from '@holds/contracts/content';
 import { whole, type More } from '@holds/whole';
 import { make } from '../src/system.ts';
 
 export const YOU: PersonId = 'p:you', DAY = 1440;
 export const world = (more: More = {}): Kernel => whole(content, ['court', 'land', 'rivals', 'affairs', 'chronicle', 'voice'], { instead: { war: make }, watched: true, ...more });
+/** The real country from April 1190. */
+export const grass = (more: More = {}): Kernel => whole(steppe, ['court', 'land', 'rivals', 'affairs', 'chronicle', 'voice'], { instead: { war: make }, watched: true, ...more });
 
 export class Reign {
   s: State;

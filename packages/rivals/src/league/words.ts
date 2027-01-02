@@ -43,6 +43,18 @@ export const NUMBERS = {
   sharesDays: 60,
   /** After so long everybody has heard what the whole country talks about. */
   commonDays: 120,
+  /** To be one's own master weighs so much against answering to somebody, always. */
+  ownRule: 2,
+  /** Whoever a ruler answers to counts as help if his men are there within so many days on foot. */
+  helpDays: 3,
+  /** A headman writes to rulers whose seat a rider reaches within so many days, and to so many in a year. */
+  lettersDays: 4, letters: 2,
+  /** So long he waits for an answer before he writes to the next one, and so long for a good morning once somebody has said yes. */
+  silenceDays: 20, morningDays: 90,
+  /** Nobody keeps still for less silver than this. */
+  leastPaid: 10,
+  /** Whoever has said yes to answering to somebody tries so long to do it. */
+  yieldsDays: 60,
 } as const;
 
 /** The answers that are a yes. */
@@ -62,7 +74,7 @@ const COMMON: readonly FactKind[] = ['place.left', 'place.joined', 'place.burned
 /** Between two people who may be days apart. The other one learns of these when a rider comes, like everybody else. */
 const RIDES: readonly FactKind[] = ['vow.made', 'vow.broken', 'vow.kept', 'vow.released', 'answered', 'league.made', 'league.ended'];
 /** The fact as somebody knows it. What they were told may differ from what was done. Null if they have heard nothing. */
-export function asKnown(c: C, who: PersonId, f: Fact): Fact | null {
+export function asKnown(c: Pick<C, 's' | 'ask'>, who: PersonId, f: Fact): Fact | null {
   if (f.seenBy.includes(who) || (RIDES.includes(f.kind) ? f.by === who && f.kind !== 'vow.made' : f.by === who || f.who.includes(who))) return f;
   const heard = c.ask.court.knows(who, f.id, c.s);
   if (heard !== null && heard.how !== 'guessed') return heard.as === null ? f : ({ ...f, data: heard.as } as Fact);
@@ -70,7 +82,7 @@ export function asKnown(c: C, who: PersonId, f: Fact): Fact | null {
 }
 /** A place has another ruler. Land says `place.left` if somebody lost it, and then `place.joined`, which counts only where nobody did. */
 export const turned = (f: Fact | null | undefined): { from: PowerId | null; to: PowerId | null } | null => (f?.kind === 'place.left' || (f?.kind === 'place.joined' && f.data.from === null) ? f.data : null);
-export const knows = (c: C, who: PersonId, f: Fact): boolean => asKnown(c, who, f) !== null;
+export const knows = (c: Pick<C, 's' | 'ask'>, who: PersonId, f: Fact): boolean => asKnown(c, who, f) !== null;
 
 export const powerOf = (c: Pick<C, 's'>, who: PersonId): Power | null => headed(c.s.slices.rivals.powers, who);
 export const alive = (c: Pick<C, 's'>, who: PersonId | null): boolean => who !== null && c.s.slices.court.people[who]?.dead === null && c.s.slices.war.taken[who] === undefined;
