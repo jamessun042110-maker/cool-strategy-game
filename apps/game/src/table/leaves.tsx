@@ -165,6 +165,8 @@ function Person({ id }: { id: PersonId }) {
   const talk = usePage((p) => p.talk), talking = talk?.with === id ? [...ledger].filter((l) => (l.at ?? 0) >= talk.since && (l.who === id || l.who === v.me.id)).sort((a, b) => (a.at ?? 0) - (b.at ?? 0)) : [];
   const between = v.vows.filter((w) => (w.vow.by === id && w.vow.to.includes(v.me.id)) || (w.vow.by === v.me.id && w.vow.to.includes(id)));
   const [w, h] = large ? [150, 170] : [120, 130];
+  // The thread on their cuffs is for the eye, and whom they serve stands in their post.
+  const bears = f.wears.filter((x) => !/^cuff \d+$/.test(x.what));
   const able = forms.length === 0 ? <p>{PERSON.none}</p> : <Folded v={v} forms={forms} known={{ to: [id] }} to={[id]} />;
   return (
     <LeafSheet heading={fullName(v, id)} sub={k?.post ? cap(k.post) : undefined}>
@@ -175,7 +177,7 @@ function Person({ id }: { id: PersonId }) {
           <p>{cap(pose(v, id))}.</p>
           {k?.at ? <Figure v={v} claim={k.at}>{PERSON.last(nameOf(v, k.at.value))}</Figure> : <p>{PERSON.unknown}</p>}
           <p>{PERSON.age(Math.round(f.age / 5) * 5)}.</p>
-          {f.wears.length > 0 && <p>{PERSON.has(and(f.wears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
+          {bears.length > 0 && <p>{PERSON.has(and(bears.map((x) => (x.what.endsWith('s') ? x.what : `${/^[aeiou]/.test(x.what) ? 'an' : 'a'} ${x.what}`))), f.they === 'he' ? 'him' : 'her')}</p>}
         </div>
       </div>
       {talking.length === 0 && <><h3>{PERSON.verbs}</h3>{able}</>}
