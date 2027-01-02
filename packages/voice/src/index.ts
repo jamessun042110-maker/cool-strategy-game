@@ -42,7 +42,7 @@ const heard = (r: Reason | null, under: typeof ASKED): Reason | null => {
   return family ? { ...r, line: [family, ...(/[FSERITPL][1-8]$/.exec(r.line) ?? [])].join('.') } : r;
 };
 /** Somebody who has heard this has to be told something: a line that was used already is better than none. */
-const NEEDED = /^(?:answer|done\.(?!gap)|bent\.(?!part)|tell|sign|door|unknown|again)(?:\.|$|\b)/;
+const NEEDED = /^(?:answer|done\.(?!gap)|bent\.(?!part)|tell|sign|door|night|unknown|again)(?:\.|$|\b)/;
 /** What makes two questions the same question. */
 const question = (f: Fact | undefined): string | null => (f?.kind === 'answered' && f.act && f.act.by !== f.by
   ? JSON.stringify([f.data.does, f.act.verb, f.act.to, f.act.about, f.act.say, f.act.claims, f.act.want, f.act.give]) : null);
@@ -101,7 +101,12 @@ export const make: Make<'voice'> = (kit: Kit) => {
     if (!f) return;
     const base: Telling = { who: h.from ?? f.by, to: leader, venue: f.act?.venue ?? 'hall', fact: f, asked: null, asksFor: null, reason: null };
     const first = f.because?.[0] ?? null, told = h.from !== null && h.from !== f.by;
-    if (f.kind === 'sign') { speak(c, { ...base, who: null }, f.data.line, f, null); return; }
+    if (f.kind === 'sign') {
+      // Nobody says a sign. Only the first night is told by whoever keeps the door, and the sentence after it is the one that makes it hard.
+      const teller = /^night\.(?:door|frame|chosen|name)\b/.test(f.data.line) ? f.by : f.data.line.startsWith('night.') ? h.from : null;
+      speak(c, { ...base, who: teller }, f.data.line, f, teller && first ? { ...first, fact: first.fact ?? f.id } : null);
+      return;
+    }
     // The day has passed and nobody came: the leader works that out alone. Whoever broke their word is not there to say so.
     if (h.how === 'counted' && f.by !== leader) { speak(c, { ...base, who: null }, `tell.${f.kind}`, f, null); return; }
     if (f.kind === 'cannot') { if (first && f.by === leader) speak(c, { ...base, who: null, reason: first }, first.line, f, null); return; }
@@ -159,8 +164,13 @@ export const make: Make<'voice'> = (kit: Kit) => {
       if (c.mine.said.some((x) => x.fact === of.id && x.who === f.by && s.slices.time.now - x.at < DAY / 2)) return;
       const t = { ...base, fact: of }, did = of.by === f.by && of.act?.by === f.by ? know.slots(t, s).deed : undefined;
       speak(c, t, did ? 'say.tell.done' : `tell.${of.kind}`, of, why, did ? { did } : {});
-    } else speak(c, { ...base, asked: act, reason }, act.verb === 'tell' && act.say?.doNot?.about ? 'say.tell.ban' : `say.${act.verb}`, f, why);
+    } else speak(c, { ...base, asked: act, reason }, act.verb === 'tell' && act.say?.doNot?.about ? 'say.tell.ban' : act.verb === 'go' && homeward(act, f.by, s) ? 'say.go.home' : `say.${act.verb}`, f, why);
   }
+  /** On the way back to where they live. */
+  const homeward = (act: Act, who: PersonId | null, s: Readonly<State>): boolean => {
+    const town = (at: string | null | undefined): string | undefined => at?.split('/')[0], to = act.say?.at ?? act.say?.about ?? act.about ?? act.at;
+    return act.say?.aim === 'come-back' || (!act.say && !!who && town(to) === town(s.slices.court.people[who]?.home));
+  };
   /** Somebody at hand who was there, or has it from others. First whoever has a post, for people know what a post hears. */
   function mightKnow(of: Fact, speaker: PersonId, s: Readonly<State>): PersonId | null {
     const { court } = s.slices, held = new Set(Object.values(court.posts).map((p) => p.who));

@@ -167,7 +167,8 @@ export function knows(lines: Lines, ask: () => Services): Knows {
         const as = heard(t.who, f, s), told = about(f, as, e, s);
         const doer = f.by ?? f.who[0], form = doer ? w.subject(doer, e).form : 0;
         // First what this kind of fact says best, then the act behind it, then as much as is known.
-        const says = [`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : []), `deed.short.${f.kind}`].map((key) => w.say(key, told, form));
+        const { why } = (f.data ?? {}) as { why?: unknown };
+        const says = [...(typeof why === 'string' ? [`deed.${f.kind}.${why}`] : []), `deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : []), `deed.short.${f.kind}`].map((key) => w.say(key, told, form));
         const deed = says.find((x) => x !== '' && !x.includes('{')) ?? '';
         // Who did it and to whom, as they stand in a sentence about the past: "{doer} said", whoever it was. Nobody says so of themselves.
         if (doer && doer !== t.who) { told.doer = w.subject(doer, e).slots.who as string; if (told.to) told.other = told.to; }

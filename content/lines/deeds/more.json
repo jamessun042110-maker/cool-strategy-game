@@ -77,6 +77,7 @@
   {"key":"deed.nerve.lost.standard-went","text":"{who} lost sight of the standard","when":{},"slots":["who"]},
   {"key":"deed.nerve.lost.nobody-came","text":"{who} waited for help that did not come","when":{},"slots":["who"]},
   {"key":"deed.nerve.lost.struck-from-the-side","text":"{who} [was|were|was] hit from the side","when":{},"slots":["who"]},
+  {"key":"deed.nerve.lost.captain-gone","text":"the men {at} had no captain any more","when":{},"slots":["at"]},
   {"key":"deed.nerve.lost","text":"{who}'s men ran","when":{},"slots":["who"]},
   {"key":"deed.short.nerve.lost","text":"the men {at} lost heart","when":{},"slots":["at"]}
 ]
