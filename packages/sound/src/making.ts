@@ -32,4 +32,4 @@ export function make(m: Making): Samples {
 }
 
 /** How loud a thing is mixed, in dB. Set by ear-weighed loudness: in the room an arrival stands 4 to 8 above the music, and a stitch hardly at all. */
-export const LOUD = { arrival: -5.5, stitch: -4, unpick: -2, cut: 2, hammering: -12.5 } as const;
+export const LOUD = { arrival: -1.8, stitch: -4, unpick: -1, cut: 3.5, hammering: -6.5 } as const;

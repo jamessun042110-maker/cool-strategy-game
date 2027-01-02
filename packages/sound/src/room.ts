@@ -3,7 +3,7 @@
  * through it, music too, because sounds from different rooms never belong together. The early part is counted wall by wall.
  */
 import { hand } from './chance.ts';
-import { RATE, db, dull, silence, type Samples } from './tone.ts';
+import { RATE, db, dull, lift, silence, type Samples } from './tone.ts';
 
 const SIZE = [8.2, 4.8, 2.7] as const, EAR = [3.7, 2.1, 1.25] as const, MOUTH = [4.9, 3.3, 1.15] as const;
 /** What each wall gives back: the ends, the long sides, floor and thatch. */
@@ -38,13 +38,19 @@ function side(ear: number, name: string): Samples {
   const start = 0.02 * RATE, full = 0.07 * RATE;
   for (let k = 0; k < n; k++) { const g = Math.min(1, Math.max(0, (k - start) / (full - start))); out[k]! += (low[k]! + high[k]!) * 0.055 * g; }
   for (let k = 0; k < 2000; k++) out[n - 1 - k]! *= k / 2000;
-  // One wall of sound for one of dry sound would be 0 dB.
-  let power = 0;
-  for (const x of out) power += x * x;
-  const by = 1 / Math.sqrt(power);
+  // Between bare walls a low note is swallowed or trebled, depending on where one sits. Under a thatch and among people it is not so bad.
+  lift(lift(out, 170), 170);
+  // At 0 dB the room is as loud as the dry sound there where the music lies, and not over the whole range: it is dull, and would drown the low notes.
+  const by = Math.sqrt(inTheMiddle(Float32Array.of(1, ...silence(LASTS))) / inTheMiddle(Float32Array.from(out)));
   for (let k = 0; k < n; k++) out[k]! *= by;
   return out;
 }
+/** The power between about 100 and 1,000 Hz. */
+function inTheMiddle(s: Samples): number {
+  let power = 0;
+  for (const x of dull(dull(lift(lift(s, 100), 100), 1000), 1000)) power += x * x;
+  return power;
+}
 /** How much of the room is mixed to the dry sound: at the table, and at the door farther away. */
-export const WET = { table: db(-11), door: db(-6), cloth: db(-15) } as const;
+export const WET = { table: db(-9), door: db(-4.5), cloth: db(-13) } as const;
 export type Where = keyof typeof WET;

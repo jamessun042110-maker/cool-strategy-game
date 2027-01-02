@@ -24,31 +24,31 @@ export interface Part {
 }
 export const PARTS: readonly Part[] = [
   {
-    plays: { does: 'pluck', on: 'low' }, every: 8, up: 0, rests: 18, gain: -19, pan: -0.5,
+    plays: { does: 'pluck', on: 'low' }, every: 8, up: 0, rests: 18, gain: -14.5, pan: -0.5,
     forms: [{ of: HEAD, at: [0, 1.5, 3] }, { of: TAIL, at: [0, 2, 3.5] }, { of: LAST, at: [0, 1, 2.5, 4] }],
   },
   {
-    plays: { does: 'drum' }, every: 7, up: 0, rests: 30, gain: -8, pan: -0.34,
+    plays: { does: 'drum' }, every: 7, up: 0, rests: 30, gain: -4, pan: -0.34,
     forms: [{ of: HEAD, at: [0, 1.5, 2] }, { of: TAIL, at: [0, 0.5, 2.5] }, { of: LAST, at: [0, 1, 1.5, 3] }],
   },
   {
-    plays: { does: 'blow', on: 'low' }, every: 17, up: 5, rests: 22, gain: -21.5, pan: -0.17,
+    plays: { does: 'blow', on: 'low' }, every: 17, up: 5, rests: 22, gain: -16.5, pan: -0.17,
     forms: [{ of: ALL, at: [0, 2, 3, 4.5, 5.5], held: 2.5 }, { of: TAIL, at: [0, 3, 4.5], held: 3 }, { of: HEAD, at: [0, 1.5, 3], held: 3.5 }, { of: BACK, at: [0, 1, 3, 4, 5.5], held: 2.5 }],
   },
   {
-    plays: { does: 'pluck', on: 'middle' }, every: 13, up: 5, rests: 22, gain: -18.5, pan: 0,
+    plays: { does: 'pluck', on: 'middle' }, every: 13, up: 5, rests: 22, gain: -15, pan: 0,
     forms: [{ of: ALL, at: [0, 1, 1.5, 3, 4.5] }, { of: TAIL, at: [0, 0.5, 2] }, { of: LAST, at: [0, 1.5, 2.5, 5] }, { of: BACK, at: [0, 1, 2, 3.5, 5] }],
   },
   {
-    plays: { does: 'blow', on: 'high' }, every: 23, up: 8, rests: 25, gain: -21.5, pan: 0.17,
+    plays: { does: 'blow', on: 'high' }, every: 23, up: 8, rests: 25, gain: -17, pan: 0.17,
     forms: [{ of: ALL, at: [0, 3, 4, 5.5, 7], held: 3.5 }, { of: TAIL, at: [0, 2, 4], held: 4.5 }, { of: HEAD, at: [0, 3.5, 4.5], held: 4 }, { of: LAST, at: [0, 1.5, 4.5, 6], held: 3.5 }, { of: BACK, at: [0, 1.5, 3, 5, 6.5], held: 4 }],
   },
   {
-    plays: { does: 'rim' }, every: 5, up: 0, rests: 45, gain: -7.5, pan: 0.34,
+    plays: { does: 'rim' }, every: 5, up: 0, rests: 45, gain: -3, pan: 0.34,
     forms: [{ of: HEAD, at: [0.5, 1.5, 2] }, { of: TAIL, at: [0.5, 1, 2.5] }, { of: HEAD, at: [1.5, 2, 3] }],
   },
   {
-    plays: { does: 'pluck', on: 'high' }, every: 45, up: 10, rests: 8, gain: -18.5, pan: 0.5,
+    plays: { does: 'pluck', on: 'high' }, every: 45, up: 10, rests: 8, gain: -15, pan: 0.5,
     forms: [{ of: ALL, at: [0, 1.5, 2, 3.5, 5] }, { of: BACK, at: [0, 0.5, 2, 3, 4.5] }, { of: LAST, at: [0, 2, 2.5, 4] }],
   },
 ];

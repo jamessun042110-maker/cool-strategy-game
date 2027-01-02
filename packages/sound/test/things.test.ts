@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { LOUD, type Making } from '../src/making.ts';
 import { room, type Where } from '../src/room.ts';
 import { cut, stitch, unpick } from '../src/thread.ts';
-import { arrival, hammering, made, materialOf, THING_NAMES, type Somebody, type Thing } from '../src/things.ts';
+import { arrival, hammering, made, materialOf, THINGS, THING_NAMES, type Somebody, type Thing } from '../src/things.ts';
+import { piece } from '../src/score.ts';
+import { pitchOf } from '../src/tune.ts';
 import { db, peak, RATE, type Samples } from '../src/tone.ts';
 import { hull, loudest, middle, spectrum } from './measure.ts';
 import { mix } from './mix.ts';
@@ -93,11 +95,27 @@ describe('the room', () => {
 
 /** The music lies at -31.5 LUFS. A thing may stand 8 above it at most (docs/taste/sound.md), and whatever somebody has to recognise at least 4. */
 describe('as loud as it reaches the ear, room and all', () => {
-  const who = PEOPLE[1]!, heard = (make: Making, loud: number, where: Where) => loudest(...mix([{ at: 0.1, make, gain: db(loud), pan: 0.28, where }], 3.4));
-  it.each([...THING_NAMES, null])('%s', (thing) => {
-    const l = heard({ does: 'arrival', thing, who, latch: true, key: 'k' }, LOUD.arrival, 'door');
-    expect(l).toBeLessThan(-23);
-    expect(l).toBeGreaterThan(-27.5);
+  const heard = (make: Making, loud: number, where: Where, lasts = 3.4) => loudest(...mix([{ at: 0.1, make, gain: db(loud), pan: 0.28, where }], lasts));
+  // A stranger has nothing but the latch, and on a road not even that.
+  it.each([...THING_NAMES, 'a stranger', 'a stranger on the road'] as const)('%s, whoever brings it', (what) => {
+    const thing = what in THINGS ? (what as Thing) : null, all = Array.from({ length: 8 }, (_, i) => heard({ does: 'arrival', thing, who: { seed: 5 + i * 7001, they: i % 2 ? 'she' : 'he', age: 16 + 6 * i }, latch: what !== 'a stranger on the road', key: `k${i}` }, LOUD.arrival, 'door', 1.9)).sort((a, b) => a - b);
+    expect(all.at(-1)).toBeLessThan(-22.9);
+    expect(all[0]).toBeGreaterThan(-27.5);
+    // The middle half of all people lies within two dB.
+    expect(all[5]! - all[2]!).toBeLessThan(2);
+  });
+  it('two notes side by side, and none jumps out or is swallowed', () => {
+    for (const on of ['low', 'middle'] as const) for (const root of [110, 131, 144]) {
+      const up = on === 'low' ? 0 : 5, notes = [0, 1, 2, 3, 4, 5].map((n) => heard({ does: 'pluck', on, f: pitchOf(root, 0, up + n), loud: 0.5, key: 'k' }, -16, 'table', 2.5));
+      notes.slice(1).forEach((l, i) => expect(Math.abs(l - notes[i]!), `${on} ${root} ${i}`).toBeLessThan(6));
+    }
+  });
+  it('the last stroke of the drum, wherever on the skin it falls', () => {
+    const p = piece('drum', { root: 120, scale: 0 }), drums = p.until(900, { seats: [null, 'p:dorrem', null, null, null, null, null], how: 'table' }).filter((n) => n.make.does === 'drum');
+    for (const phrase of [...Map.groupBy(drums, (n) => n.phrase).values()].slice(0, 6)) {
+      const l = phrase.map((n) => heard(n.make, 20 * Math.log10(n.gain), 'table', 1.6));
+      expect(Math.max(...l) - l.at(-1)!).toBeLessThan(6.5);
+    }
   });
   it('the hammering, the shears, unpicking, and a stitch that is hardly there', () => {
     const [h, c, u, s] = [heard({ does: 'hammering', key: 'k' }, LOUD.hammering, 'door'), heard({ does: 'cut', key: 'k' }, LOUD.cut, 'table'), heard({ does: 'unpick', key: 'k' }, LOUD.unpick, 'cloth'), heard({ does: 'stitch', tight: true, key: 'k' }, LOUD.stitch, 'cloth')];

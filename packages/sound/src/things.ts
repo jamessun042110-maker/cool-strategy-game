@@ -6,6 +6,7 @@
  * `now` belongs to this one arrival, so that nobody ever comes in twice in the same way.
  */
 import { about, between, hand, pick, wander, type Hand } from './chance.ts';
+import { loudest } from './loud.ts';
 import { RATE, db, dull, hill, lift, peak, rush, scale, silence, softEnds, strike, type Mode, type Samples } from './tone.ts';
 
 export interface Somebody { seed: number; they: 'he' | 'she'; age: number }
@@ -137,7 +138,7 @@ function whistle(c: Coming): void {
     const x = n / many, x2 = Math.max(0, Math.min(1, (x - turn) / 0.09)), g = f + (to - f) * x2 * x2 * (3 - 2 * x2);
     const size = Math.min(1, n / (0.05 * RATE)) * Math.min(1, (many - n) / (0.018 * RATE)) * (0.85 + 0.15 * line(x + 7)) * (1 - 0.35 * Math.exp(-(((x - turn - 0.04) / 0.04) ** 2)));
     c.out[n]! += (Math.sin(phase) + 0.035 * Math.sin(2 * phase + 1)) * 0.2 * size;
-    phase += (2 * Math.PI * g * (1 + 0.006 * line(x))) / RATE;
+    phase += (2 * Math.PI * g * (1 + 0.014 * line(x))) / RATE;
   }
   rush(c.out, 0, lasts, () => f * 1.25, 2.5, (x) => 0.09 * hill(0.1, 0)(x) * (x < 0.97 ? 1 : (1 - x) * 33), `${c.key}/breath`);
 }
@@ -166,25 +167,34 @@ function latch(out: Samples, at: number, now: Hand): void {
   strike(out, at, [...bar(between(now, 1080, 1160), 0.06, 0.8), { f: 420, t60: 0.05, loud: 0.5 }], 0.2, 0.0009);
   strike(out, at + between(now, 0.055, 0.075), [{ f: 128, t60: 0.1, loud: 1 }, { f: 233, t60: 0.08, loud: 0.7 }, { f: 418, t60: 0.05, loud: 0.35 }, { f: 1120, t60: 0.03, loud: 0.12 }], 0.34, 0.003);
 }
-/** In dB. Set so that every thing is equally loud to an ear (-25 LUFS in its loudest four tenths of a second), whatever its peaks are. */
-const LEVEL: Record<Thing, number> = { keys: 6, toggles: 8, staff: 1.3, knock: -1.7, boots: 7, claws: 9.5, cloak: -6, creak: 8, feet: 5, cough: 0.2, whistle: -7, stamp: 5 };
+/**
+ * LUFS in the loudest four tenths of a second. Every arrival is brought to it, or small keys would be lost and a high whistle would
+ * startle: what somebody brings is theirs for life, and nobody shall be louder than others. A peak stays below the limit all the same.
+ */
+const LEVEL = -25, PEAK = 0.9;
+/** What the room makes of a thing, in dB: it carries one long tone farther than a thud. */
+const ROOM: Partial<Record<Thing, number>> = { whistle: -0.4, creak: -1, stamp: 0.8 };
+const even = (s: Samples, thing: Thing | null): Samples => scale(s, Math.min(db(LEVEL + ((thing && ROOM[thing]) ?? 0) - loudest(s)), PEAK / peak(s)));
 
 /** The thing alone, without the latch. */
 export function made(thing: Thing, who: Somebody, key: string, now: Hand = hand(`${key}/now`)): Samples {
   const out = silence(1.18);
   THINGS[thing][1]({ out, own: hand(`${who.seed}/${thing}`), now, who, key });
-  return scale(lift(dull(out, 6500), 70), db(LEVEL[thing]));
+  return even(lift(dull(out, 6500), 70), thing);
 }
-/** Somebody comes in. `thing` is null for a stranger: then only the latch is heard, and a step. On a road there is no latch. */
+/** Somebody comes in. `thing` is null for a stranger: then only the latch is heard, and a step. On a road there is no latch, and two steps in gravel say it. */
 export function arrival(thing: Thing | null, who: Somebody, key: string, latched = true): Samples {
   const now = hand(`${key}/now`), body = thing ? made(thing, who, key, now) : silence(1.18), door = silence(1.18);
   const end = thing ? Math.min(0.95, lastOf(body) + between(now, 0.02, 0.06)) : 0.02;
   if (latched) latch(door, end, now);
-  if (!thing) step({ out: door, own: now, now, who, key }, end + 0.24, 0.5, 0.3);
+  if (!thing) for (const at of latched ? [end + 0.24] : [0.02, 0.02 + between(now, 0.36, 0.44)]) {
+    step({ out: door, own: now, now, who, key }, at, 0.5, 0.3);
+    if (!latched) rush(door, at, 0.15, (x) => 1500 - 600 * x, 0.7, (x) => 0.5 * hill(0.15, 1.2)(x), `${key}/gravel${at}`);
+  }
   // Whoever has a sound of their own does not need the door to be loud as well.
   scale(dull(door, 5000), thing ? 0.6 : 1.5);
   for (let i = 0; i < body.length; i++) body[i]! += door[i]!;
-  return softEnds(body, 0.02);
+  return softEnds(even(body, thing), 0.02);
 }
 function lastOf(s: Samples): number {
   const least = peak(s) * db(-26);

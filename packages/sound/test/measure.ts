@@ -1,6 +1,14 @@
 /** What a test can say about a sound without ears: how loud it is, how bright, how long it rings, how fast it begins, where its pitch goes. */
+import { weighed } from '../src/loud.ts';
 import { RATE, type Samples } from '../src/tone.ts';
+export { loudest } from '../src/loud.ts';
 
+const known = new Map<number, [Float64Array, Float64Array]>();
+function turns(n: number): [Float64Array, Float64Array] {
+  let t = known.get(n);
+  if (!t) known.set(n, t = [new Float64Array(n / 2).map((_, k) => Math.cos((2 * Math.PI * k) / n)), new Float64Array(n / 2).map((_, k) => -Math.sin((2 * Math.PI * k) / n))]);
+  return t;
+}
 export function fft(re: Float64Array, im: Float64Array): void {
   const n = re.length;
   for (let i = 1, j = 0; i < n; i++) {
@@ -9,12 +17,12 @@ export function fft(re: Float64Array, im: Float64Array): void {
     j ^= bit;
     if (i < j) { [re[i], re[j]] = [re[j]!, re[i]!]; [im[i], im[j]] = [im[j]!, im[i]!]; }
   }
+  const [cos, sin] = turns(n);
   for (let len = 2; len <= n; len <<= 1) {
-    const a = (-2 * Math.PI) / len;
-    for (let k = 0; k < len / 2; k++) {
-      const c = Math.cos(a * k), s = Math.sin(a * k);
-      for (let i = k; i < n; i += len) {
-        const j = i + len / 2, x = re[j]! * c - im[j]! * s, y = re[j]! * s + im[j]! * c;
+    const half = len / 2, hop = n / len;
+    for (let from = 0; from < n; from += len) {
+      for (let k = 0; k < half; k++) {
+        const c = cos[k * hop]!, s = sin[k * hop]!, i = from + k, j = i + half, x = re[j]! * c - im[j]! * s, y = re[j]! * s + im[j]! * c;
         re[j] = re[i]! - x; im[j] = im[i]! - y; re[i]! += x; im[i]! += y;
       }
     }
@@ -95,26 +103,6 @@ export function lufs(...channels: Samples[]): number {
   const loud = (p: number) => -0.691 + 10 * Math.log10(p + 1e-15), mean = (x: number[]) => x.reduce((a, b) => a + b, 0) / Math.max(1, x.length);
   const heard = [...power].filter((p) => loud(p) > -70), gate = loud(mean(heard)) - 10;
   return loud(mean(heard.filter((p) => loud(p) > gate)));
-}
-function weighed(s: Samples): Float64Array {
-  const y = Float64Array.from(s);
-  // The two filters of the standard, worked out for this rate.
-  { const f = 1681.974450955533, g = 10 ** (3.999843853973347 / 20), q = 0.7071752369554196, k = Math.tan((Math.PI * f) / RATE), v = g ** 0.4996667741545416, a = 1 + k / q + k * k;
-    biquad(y, (g + (v * k) / q + k * k) / a, (2 * (k * k - g)) / a, (g - (v * k) / q + k * k) / a, (2 * (k * k - 1)) / a, (1 - k / q + k * k) / a); }
-  { const f = 38.13547087602444, q = 0.5003270373238773, k = Math.tan((Math.PI * f) / RATE), a = 1 + k / q + k * k;
-    biquad(y, 1, -2, 1, (2 * (k * k - 1)) / a, (1 - k / q + k * k) / a); }
-  return y;
-}
-function biquad(y: Float64Array, b0: number, b1: number, b2: number, a1: number, a2: number): void {
-  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-  for (let i = 0; i < y.length; i++) { const x = y[i]!, o = b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = o; y[i] = o; }
-}
-/** The loudest four tenths of a second, by the same measure. It is what counts for a short sound. */
-export function loudest(...channels: Samples[]): number {
-  const block = Math.round(0.4 * RATE), hop = Math.round(0.05 * RATE), long = channels.map((s) => { const l = new Float32Array(s.length + 2 * block); l.set(s, block); return weighed(l); });
-  let most = 0;
-  for (let at = 0; at + block <= long[0]!.length; at += hop) { let p = 0; for (const k of long) for (let i = at; i < at + block; i++) p += k[i]! ** 2; most = Math.max(most, p / block); }
-  return -0.691 + 10 * Math.log10(most + 1e-15);
 }
 /** Air of a blown note against its tone, 1 to 5 kHz, in dB: what lies halfway between the partials against all that is there. */
 export function air(s: Samples, f: number, from: number, to: number): number {

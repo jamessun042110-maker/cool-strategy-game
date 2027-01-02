@@ -42,9 +42,11 @@ export const SHAPE: { drone: number; enter: number; plays: [number, number]; awa
 const RETURN = { at: 5, room: 14 } as const;
 const DRONE = { lasts: [17, 27], over: 0.38 } as const;
 /** In dB: what belongs to nobody. */
-const GAIN = { drone: -22.5, stroke: -10, run: -6 } as const;
+const GAIN = { drone: -17, stroke: -6.5, run: -6 } as const;
 /** Beats: the hand on the drum in a talk. It strikes where the drum of the second seat has its rest, or one would cover the other. */
 const STROKE = { every: 7, after: 5 } as const;
+/** The highest note of the drum is struck so far from the middle of the skin. Nearer the edge it hardly answers, and a phrase that ends there would have no end. */
+const RIM = 0.65;
 /** No more than this many notes begin in one second, whoever plays. The second is a little short, because hands are not exact. */
 const MOST = 3, SECOND = 1 / BEAT - 0.05;
 /** Seconds by which a hand can be off at most. Mostly it is a third of that. */
@@ -185,7 +187,7 @@ export function piece(key: string, look: Look): Piece {
       put(out, { ...plays, notes: blow, loud: mind, key: `${key}/${i}/${at[0]!}` }, at[0]!, i, notes[0]!, gain, part.pan);
     } else for (const k of kept) {
       const n = notes[k]!, loud = Math.max(0.15, Math.min(0.95, mind + (k === 0 ? 0.06 : 0) - 0.05 * k + about(h, 0.06))), id = `${key}/${i}/${at[k]!}`;
-      put(out, plays.does === 'pluck' ? { ...plays, f: pitchOf(look.root, look.scale, n), loud, key: id } : { does: plays.does, at: Math.max(0, Math.min(1, n / 5)), loud, key: id }, at[k]!, i, n, gain, part.pan);
+      put(out, plays.does === 'pluck' ? { ...plays, f: pitchOf(look.root, look.scale, n), loud, key: id } : { does: plays.does, at: Math.max(0, Math.min(1, n / 5)) * (plays.does === 'drum' ? RIM : 1), loud, key: id }, at[k]!, i, n, gain, part.pan);
     }
     if (started.length > 240) started.splice(0, 80);
   }
