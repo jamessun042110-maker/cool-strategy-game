@@ -166,7 +166,7 @@ const others = (p: Plan, k: Known): PersonId[] => k.power.council.filter((x) => 
 
 /** Agreed. Whoever sits at the table has seen it, and it cannot be prepared without anybody noticing. */
 function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
-  const { now } = c.s.slices.time, on = now + p.ready * DAY, table = k.power.council.filter((x) => k.here.includes(x)), shown = table.length > 0 ? legal(k.v, showOf(p, k, table)) : null;
+  const { now } = c.s.slices.time, on = now + p.ready * DAY, present = k.power.council.filter((x) => k.here.includes(x)), shown = present.length > 0 ? legal(k.v, showOf(p, k, present)) : null;
   m.begun = { kind: p.kind, carrier: p.carrier, agreed: now, on, rests: p.rests };
   decide(w, { ...p.say, by: on, why: p.rests[0] ?? null }, c);
   const way = c.ask.land.travel(w.seat, p.at, 'foot', now, c.s)?.via ?? [], abroad = way.findIndex((x) => x !== w.seat && k.of(x)?.whose !== w.id), where = { seat: w.seat, own: way[(abroad < 0 ? way.length : abroad) - 1] ?? w.seat, way: way[abroad] ?? w.seat, there: p.at };
@@ -220,7 +220,8 @@ function blow(w: Power, m: Mood, c: C): Out {
   // Whoever has agreed to do it does it, if they are still there.
   const p = now_.say.means.bands.length === 0 && !LETTER[kind] && k.here.includes(b.carrier) ? { ...now_, carrier: b.carrier } : now_;
   if (p.call) {
-    const call = legal(k.v, callOf(p, k, c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who)));
+    // Whoever commands a league calls its members too, and gives all of them the same day.
+    const own = c.ask.war.wouldCome(w.id, p.say, c.s).map((x) => x.who), led = k.leads(p.at), all = led.length > 0 ? legal(k.v, callOf({ ...p, say: { ...p.say, by: now + LATE * DAY } }, k, [...own, ...led])) : null, call = all ?? legal(k.v, callOf(p, k, own));
     if (!call) return wait();
     b.kind += CALLED;
     return { ...later(LATE), acts: [call] };

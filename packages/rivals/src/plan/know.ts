@@ -5,7 +5,7 @@
 import type { Aim, BandId, Belief, Card, Fact, FactData, FactId, Goal, Heard, Int, Minute, PersonId, PlaceId, Power, PowerId, Ref, Tie, View } from '@holds/contracts';
 import { base, byId, DAY, headed, sentence, YEAR, type C } from '../half.ts';
 import { whom } from '../league/convene.ts';
-import { allies, heardOf, isPeace, madeBy, pacts, type Pact } from '../league/pacts.ts';
+import { allies, heardOf, isPeace, madeBy, pacts, under, type Pact } from '../league/pacts.ts';
 import { threats } from '../league/threat.ts';
 import { knows, lately, NUMBERS, row } from '../league/words.ts';
 
@@ -77,6 +77,8 @@ export interface Known {
   leagued: boolean;
   /** What they have given others their word to take, until when, and how many men they count on from those others: half of what each could bring. */
   word: { at: PlaceId; by: Minute; men: Int }[];
+  /** Whom they lead against a place, as the commander of a league. */
+  leads(at: PlaceId): PersonId[];
   /** Places that somebody has lost who is alive and rules nowhere now. */
   lost: Map<PlaceId, { who: PersonId; home: PlaceId; fact: FactId }>;
   /** Whose seat a place is. */
@@ -313,7 +315,7 @@ export function look(c: C, power: Power): Known | null {
     power, head, now, v, places, home: typeof stands === 'string' && base(stands) === power.seat, of: (id) => ideas.get(base(id)), troops: [...troops.values()], heads, seats, near, here: v.can.filter((f) => f.verb === 'order' && f.venue !== 'letter').flatMap((f) => f.to),
     says: (verb, aim) => v.can.some((f) => f.verb === verb && (f.venue === 'letter') === (verb === 'offer') && f.aims.includes(aim)),
     card, tried, often, dead: isDead, wished, levy, called: false, refused, wrongs, lost, fears: new Map(threats(c, power, v).map((t) => [t.of, t.rests])), friends: new Set(allies(c, power)), leagued: joined, word,
-    at: (id) => whoseSeat.get(id) ?? null, through: passing(c, places, near, power.id, now),
+    at: (id) => whoseSeat.get(id) ?? null, leads: (at) => under(c, head, at), through: passing(c, places, near, power.id, now),
     others(foe) { const of = whom(c, power, foe, v).slice(0, 4).map((w) => w.id); return { of, men: of.reduce((n, w) => n + might(w, places, c), 0) }; },
   };
 }
