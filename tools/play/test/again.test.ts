@@ -70,8 +70,8 @@ it('takes a report of play, a report of the page and a bare reign', () => {
 
 it('puts a moment into words for a maker', () => {
   const text = moment(night);
-  expect(text).toContain('Eel Weir, day 1 of month 1, year 1, 22:05');
+  expect(text).toContain('Eelford, day 1 of month 1, year 1, 22:05');
   expect(text).toContain('see Oddoc');
   expect(text).toContain('go (blocked)');
-  expect(text).toContain('the cellar: "The ferrymen caught a man.');
+  expect(text).toContain('the cellar: "The ferrymen have caught a stranger');
 });

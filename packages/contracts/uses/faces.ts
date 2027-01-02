@@ -16,3 +16,20 @@ export function look(v: View, seat: Int): number | null {
 
 /** The first four are held before others, the last four near somebody. A missing one is a posture given up. */
 export const HALL: readonly Bearing['habit'][] = ['square', 'sideways', 'upright', 'set-back'];
+
+/**
+ * The words of `Face.wears` that a portrait shows. Any other word is not seen on the person, and does no harm.
+ * `from` says who gave it. Only a cloak shows it: from you it has the hem in your thread.
+ */
+export const WEARS = [
+  'cloak', 'headcloth', 'knotted-cloth', 'back-cloth',
+  'keys', 'shrine key', 'lamp', 'tally cord', 'mourning thread', 'scar',
+  // Taken off at a table and under a roof.
+  'scale coat', 'horse bridle',
+  // Their people's own, for whoever has nothing else round the neck. A gift to somebody of another people says more.
+  'door-peg', 'reed-whistle',
+] as const;
+/** Whoever holds a post from the hand of this lord. Their thread is at the wrists and the neck: 0 is yours, the others follow the order of the rivals. */
+export const cuff = (lord: Int): string => `cuff ${lord}`;
+/** A rope from shoulder to hip, with a knot for every voyage. */
+export const voyages = (n: Int): string => `voyages ${n}`;
