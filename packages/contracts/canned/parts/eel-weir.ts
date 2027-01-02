@@ -22,7 +22,7 @@ export const oddoc: Face = { id: 'p:oddoc', name: 'Oddoc', they: 'he', seed: 209
 export const ulpet: Face = { id: 'p:ulpet', name: 'Ulpet', they: 'she', seed: 5120, age: 57, people: river, bearing: pose('eyes-shut'), wears: [] };
 export const harket: Face = { id: 'p:harket', name: 'Harket', they: 'he', seed: 7743, age: 63, people: river, bearing: pose('still'), wears: [] };
 export const drusk: Face = { id: 'p:drusk', name: 'Drusk', they: 'he', seed: 6608, age: 38, people: walkers, bearing: pose('still'), wears: [] };
-export const caught: Face = { id: 'p:caught', name: 'the man they caught', they: 'he', seed: 8801, age: 24, people: river, bearing: pose('looking-down'), wears: [] };
+export const caught: Face = { id: 'p:caught', name: 'the prisoner', they: 'he', seed: 8801, age: 24, people: river, bearing: pose('looking-down'), wears: [] };
 
 export const names: View['names'] = {
   'p:you': 'the Warden',
@@ -32,9 +32,9 @@ export const names: View['names'] = {
   'p:ulpet': 'Ulpet',
   'p:harket': 'Harket',
   'p:drusk': 'Drusk of Tave',
-  'p:caught': 'the man they caught',
+  'p:caught': 'the prisoner',
   'p:cook': 'the cook',
-  'p:second': "Dorrem's second",
+  'p:second': "one of Dorrem's guards",
   'p:ferryman': 'the ferryman on watch',
   'p:ferrymen': "Oddoc's five men",
   'p:old-warden': 'the old warden',
@@ -44,16 +44,16 @@ export const names: View['names'] = {
   'l:eel-weir/yard': 'the yard',
   'l:eel-weir/barn': "Ulpet's barn",
   'l:eel-weir/far-bank': 'the far bank',
-  'l:nearly-there': 'Nearly There',
-  'l:long-table': 'Long Table',
-  'f:cellar': 'the man in the cellar',
+  'l:nearly-there': "the riders' camp",
+  'l:long-table': 'Oxwait',
+  'f:cellar': 'the prisoner in the cellar',
   'f:shut-gate': 'the people at the gate',
-  'f:far-bank': 'the horses on the far bank',
+  'f:far-bank': 'the riders across the river',
   'f:drowned': 'how the old warden drowned',
-  'f:old-word': "the old warden's word",
+  'f:old-word': "the old warden's promise of a hearing",
   'w:you': 'Eel Weir',
-  'w:own:nearly-there': 'Nearly There',
-  'w:long-table': 'Long Table',
+  'w:own:nearly-there': "the riders' camp",
+  'w:long-table': 'Oxwait',
   [river]: 'the river people',
   [walkers]: 'the Walkers',
   's:grain': 'grain',
@@ -76,8 +76,8 @@ export const roads: Road[] = [
 ];
 export const powers: KnownPower[] = [
   { id: 'w:you', name: 'Eel Weir', head: 'p:you', thread: 0, mark: 'ring' },
-  { id: 'w:own:nearly-there', name: 'Nearly There', head: 'p:drusk', thread: 1, mark: 'fork' },
-  { id: 'w:long-table', name: 'Long Table', head: null, thread: 2, mark: 'ladder' },
+  { id: 'w:own:nearly-there', name: "the riders' camp", head: 'p:drusk', thread: 1, mark: 'fork' },
+  { id: 'w:long-table', name: 'Oxwait', head: null, thread: 2, mark: 'ladder' },
 ];
 
 /** What Nessit has told by the time the first five minutes are over. The map is drawn only as far as she has described it. */
@@ -90,18 +90,18 @@ export function night(now: Minute) {
       households: null, wall: m.saw(1), works: null, holder: m.saw('p:you'), voice: null,
     },
     {
-      id: 'l:nearly-there', name: 'Nearly There', kind: 'camp', people: walkers, x: 540, y: 455, whose: nessitSays('w:own:nearly-there'), proven: false,
+      id: 'l:nearly-there', name: "the riders' camp", kind: 'camp', people: walkers, x: 540, y: 455, whose: nessitSays('w:own:nearly-there'), proven: false,
       garrisoned: nessitSays(false), households: null, wall: null, works: null, holder: nessitSays('p:drusk'), voice: null,
     },
     {
-      id: 'l:long-table', name: 'Long Table', kind: 'town', people: river, x: 300, y: 330, whose: nessitSays('w:long-table'), proven: false,
+      id: 'l:long-table', name: 'Oxwait', kind: 'town', people: river, x: 300, y: 330, whose: nessitSays('w:long-table'), proven: false,
       garrisoned: nessitSays(true), households: null, wall: nessitSays(1), works: null, holder: null, voice: null,
     },
   ];
   const dawnMark: View['matters'][number] = {
     about: 'f:far-bank',
     at: 'l:eel-weir/far-bank',
-    line: m.line('p:nessit', "Forty horses across the river. Why aren't they drinking?", 'night.far-bank.say', { fact: 'f:far-bank', couldSay: ['p:ulpet'] }),
+    line: m.line('p:nessit', "Forty riders are camped across the river. Their leader, Drusk, wants to bring them over to our side at dawn. I don't know yet what they want here.", 'night.far-bank.say', { fact: 'f:far-bank', couldSay: ['p:ulpet'] }),
     due: nessitSays(DAWN),
     nearest: 'p:ferryman',
   };

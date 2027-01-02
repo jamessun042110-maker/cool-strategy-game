@@ -22,12 +22,12 @@ export const view = {
       { of: 'p:you', who: 'p:ulpet', men: saw(30) },
       { of: 'p:you', who: 'p:nessit', men: null },
     ],
-    said: [line('p:drusk', "The grass is finished on that side. They're coming over now, and I came first to say so.", 'night.far-bank.drusk', { fact: 'f:far-bank' })],
+    said: [line('p:drusk', "Our horses have eaten all the grass on our side of the river, and now they're starving. I want to bring them over to your side this morning, with my forty riders. I came ahead to ask you. Will you let us cross?", 'night.far-bank.drusk', { fact: 'f:far-bank' })],
   },
   matters: [
-    { about: 'f:far-bank', at: YARD, line: line('p:nessit', 'He is in the yard.', 'night.far-bank.here', { fact: 'f:far-bank' }), due: null, nearest: null },
+    { about: 'f:far-bank', at: YARD, line: line('p:nessit', 'Drusk, the leader of the riders, is standing in our yard. He wants to talk to you.', 'night.far-bank.here', { fact: 'f:far-bank' }), due: null, nearest: null },
   ],
-  names: { ...base.names, 'b:drusk': 'the riders of Drusk' },
+  names: { ...base.names, 'b:drusk': "Drusk's riders" },
   can: [
     say('offer', {
       about: ['f:ford'], aims: ['settle'], parts: ['by', 'doNot', 'why'], full: 5, nots: [{ aim: 'cross', about: 'l:eel-weir' }],
