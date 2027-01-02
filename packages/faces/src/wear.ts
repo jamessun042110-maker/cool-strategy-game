@@ -190,7 +190,7 @@ export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolea
   worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 14 * k }, { p: wrist, r: 13 * k }], { cols: 22, rows: 10, stuff: STUFF.hand, layer: o.layer, flat: 0.9 }), cloth: o.skin });
   const cuff = mixed(elbow, wrist, 0.9), [a, b, way] = across(elbow, wrist);
   worn.parts.push({ form: tube([...upper, { p: elbow, r: 24 * k }, { p: mixed(elbow, wrist, 0.45), r: 20.5 * k }, { p: cuff, r: 17 * k }], { cols: 26, rows: 32, stuff: STUFF.cloth, layer: o.layer + 1, fold, ends: [true, false] }), cloth: o.cloth });
-  if (o.turned) worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 20.5 * k }, { p: mixed(elbow, wrist, 0.76), r: 20.5 * k }, { p: cuff, r: 18.5 * k }], { cols: 26, rows: 10, stuff: STUFF.cloth, layer: o.layer + 4, along: [1, 0.1] }), cloth: woven([o.turned]) });
+  if (o.turned) worn.parts.push({ form: tube([{ p: mixed(elbow, cuff, 0.67), r: 20.5 * k }, { p: mixed(elbow, cuff, 0.84), r: 20.5 * k }, { p: cuff, r: 18.5 * k }], { cols: 26, rows: 10, stuff: STUFF.cloth, layer: o.layer + 4, along: [1, 0.1] }), cloth: woven([o.turned]) });
   // The hem of the sleeve, seen where it is not hidden.
   // Whoever looks into the sleeve sees the dark.
   const ring = (d: number, r: number, w: number): P3 => [0, 1, 2].map((n) => cuff[n]! - way[n]! * d * k + r * k * (a[n]! * Math.cos(w) + b[n]! * Math.sin(w))) as P3;
@@ -272,6 +272,8 @@ export function kept(what: string, at: (y: number) => Level, roll: () => number)
     }
     worn.parts.push({ form: tube([{ p: onShell(at, -8, 163, 20), r: 7 }, { p: onShell(at, 0, 165, 22), r: 9 }, { p: onShell(at, 8, 164, 20), r: 7 }], { cols: 16, rows: 12, stuff: STUFF.cloak, layer: 16, ends: [true, true] }), cloth: woven([shade(dye, 25)], { long: 7 }) });
   }
+  // Two strips of silver on a cord.
+  if (/^cross$/.test(what)) { const silver = shade(palette.birch, -18); cord(158, shade(palette.clay, -40)); for (const o of [-1.4, 1.4]) { line(5, (t) => on(o, 158 + 23 * t, 19), 2.2, shade(silver, o * 12)); line(4, (t) => on(-8 + 16 * t, 166 + o, 19.5), 2.2, shade(silver, o * 12)); } }
   if (/reed/.test(what)) { cord(160, palette.clay); line(10, (t) => on(1 - 3 * t, 160 + 27 * t, 19), 4.4, shade(palette.birch, -20)); for (const y of [170, 176]) line(2, (t) => on(-1.5 + 2 * t, y, 21), 1.4, shade(palette.clay, -90)); }
   if (/peg/.test(what)) { cord(140, palette.clay); line(8, (t) => on(0, 139 + 19 * t, 19), (t) => 6 - 2.4 * t, shade(palette.clay, -20)); }
   if (/bridle|strap/.test(what)) {

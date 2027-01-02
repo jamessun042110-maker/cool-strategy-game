@@ -18,6 +18,7 @@ const kernel = (turn: number): Kernel => {
     run: () => { throw new Error('not here'); },
     view: (s) => ({ ...night, now: n(s) }) as View,
     ledger: () => [],
+    book: () => ({ entries: [], more: false }),
     hash: (s) => `h${n(s)}`,
   };
 };

@@ -1,6 +1,6 @@
 # The bar, now that the place is real
 
-*Taste keeps this page. From 0.1.6 the game is the Mongolian steppe in 1190, and you are khan. Where an older page of this folder speaks of an invented country, a river town or a warden, this page wins until that page is rewritten. The plain words of [words.md](words.md) hold without any change.*
+*Taste keeps this page. From 0.1.6 the game is the Mongolian steppe in 1190, and you are khan. What existed then and what did not stands in [things.md](things.md), and the plain words of [words.md](words.md) hold without any change. Where the facts on this page come from, and how sure they are: [notes/steppe-taste.md](notes/steppe-taste.md).*
 
 ## What has become harder, and what has become easier
 
@@ -19,7 +19,7 @@
 
 ## The map
 
-**The land comes first and is right.** Laid over a real map of the same piece, rivers, lakes and ranges lie where they belong. Thread may simplify a river, and never move it. Six things let people recognise the country, and they are drawn a little stronger than the rest: Lake Baikal as a long crescent in the north, the three rivers that rise at one mountain (Onon, Kherlen, Tuul), the Altai slanting in the west, the Khingan standing in the east, the empty Gobi, and the wall of the Jin with Zhongdu, *today's Beijing*, beyond it.
+**The land comes first and is right.** Laid over a real map of the same piece, rivers, lakes and ranges lie where they belong. Thread may simplify a river, and never move it. Six things let people recognise the country, and they are drawn a little stronger than the rest: Lake Baikal as a long crescent in the north, the three rivers that rise at one mountain (Onon, Kherlen, Tuul), the Altai slanting in the west, the Khingan standing in the east, the empty Gobi, and the border of the Jin with Zhongdu, *today's Beijing*, beyond it. That border is a low bank of earth with a ditch and small forts. Towers and teeth of stone are the Great Wall of the photographs, and it is four hundred years younger.
 
 **Then the border, before everything else that is sewn.**
 
@@ -28,6 +28,7 @@
 - **The seam is the widest thread on the map** and keeps its width on the page when you zoom. The pattern of the three kinds (filled, striped, open stitches) also keeps its size on the page. A pattern that shrinks with the map is mud at the smallest size.
 - Your colour belongs to nobody else, and nobody has one that looks like it, also in grey and to somebody who cannot tell red from green. Two neighbours never have colours that could be taken for each other. Ten rulers with ten strong colours are a fairground: you are strong, the three who matter now are clear, the rest are quiet.
 - Land under the colour stays visible as land: mountains, forest and river keep their own stitch, in the ruler's dye a shade darker. Colour that is poured over the land like paint makes a school atlas.
+- **The colours are ours.** Nobody on the steppe wore a colour to say which people they were, so clothes never follow the map. A people is known by its standard, its herds and what it wants.
 - **The wind has no border.** Bare cloth is land that nobody rules, it has no seam, and it is still the most beautiful thing on the map.
 
 **When a border moves, that is the greatest moment the map has.** One sentence, the old seam is pulled out, the holes stay for a while, the new seam runs, and the people who live there get their new kind. Four seconds at most, one press ends it, and nothing else moves. Afterwards one can still see where the line ran last year.
@@ -47,8 +48,8 @@
 
 ## Words
 
-- **One foreign word: khan.** Seven readers in ten know it ([a study with 221,268 speakers](https://link.springer.com/10.3758/s13428-018-1077-9)), so the first page says *king*, and the first talks say it again. Everything else has an English word that everybody knows: *tent* and not ger or yurt, *the great assembly* and not kurultai, *sworn brother* and not anda, *mare's milk* and not airag, *captain* and not noyan. Names of people, peoples and places are foreign enough. A new word is allowed where somebody shows you the thing and you will need the word again, at most one on a page.
-- **A name says what it is, each time it could be unclear.** "Togrul's border is the river Tuul" and not "The Tuul is Togrul's border". Toghrul, Tuul, Tatar, Tayang, Tangut and Toqto'a look the same to somebody who is new, and Kerait, Kherlen, Khulun, Khitan, Khangai and Khingan are worse. We take the plainest spelling in use (*Togrul, Jamuka, Hulun, Hangai*). Two names on one page differ in at least two of these three: first letter, length, ending. Where history forces a pair on us, each comes with what it is: *the Tatars, your enemies in the east*. A person keeps the addition until you have met them often, because after two meetings six readers in ten have forgotten a new word ([study](https://publications.aston.ac.uk/id/eprint/39642/1/Hulme_et_al_2019_Language_Learning.pdf)).
+- **One foreign word: khan.** Seven readers in ten know it ([a study with 221,268 speakers](https://link.springer.com/10.3758/s13428-018-1077-9)), so the first page says *king*, and the first talks say it again. Everything else has an English word that everybody knows: *tent* and not ger or yurt, *the great assembly* and not kurultai, *sworn brother* and not anda, *mare's milk* and not airag, *captain* and not noyan. Names of people, peoples and places are foreign enough. (And people who speak Mongolian play games too. One of them asked another studio to take out the swearing and a line that sounded wrong.) A new word is allowed where somebody shows you the thing and you will need the word again, at most one on a page.
+- **A name says what it is, each time it could be unclear.** "Togrul's border is the river Tuul" and not "The Tuul is Togrul's border". Toghrul, Tuul, Tatar, Tayang, Tangut and Toqto'a look the same to somebody who is new, and Kerait, Kherlen, Khulun, Khitan, Khangai and Khingan are worse. We take the plainest spelling in use (*Togrul, Jamuka, Hulun, Hangai*). Two names on one page differ in at least two of these three: first letter, length, ending. Where history forces a pair on us, each comes with what it is: *the Tatars, your enemies in the east*. A person keeps the addition until you have met them often, and **every ruler carries the same label on every page:** *Targutai, khan of your cousins*. On the map he stood once as "Your cousins" and once as "Targutai", and three readers of six didn't know that it was one man.
 - **A real ruler is said to be real.** One line says what history knows, and one that the rest was dealt new: "Togrul ruled the Keraits in 1190, and his son was known to be jealous. How he treats you is different in every game." People who like history will read every one of these. They open when asked for and never stand in the way.
 - **People do not talk like the steppe.** No wolves, eagles, wind, grass or blue sky as a saying. Nobody begins with "My people say". Somebody swears by the sky when swearing an oath, and not when asking for salt. Old wise men with sayings are the costume of this setting, as the winking innkeeper was of the last.
 - **Words we do not use in our own voice:** *horde, barbarian, savage, Tartar, nomad* as a name for somebody, *tribe*. We say people, families, camp, riders, and the name. A Jin official may say *barbarian*. That tells you something about the official, and somebody in the room notices.
@@ -66,12 +67,14 @@ The old rule was that nobody in this world is owned. In 1190 people were, and a 
 ## Details that somebody who knows the steppe looks for first
 
 - **A tent** is round and of felt, its door looks south, and on a map that is down. As one looks in, the khan sits at the back and faces us, men and weapons are on the left, women, milk and pots on the right, the fire in the middle. Nobody stands on the sill ([Rubruck, who was there in the 1250s](https://depts.washington.edu/silkroad/texts/rubruck.html)).
-- **A coat** closes with the wearer's left side on top, tied under the right arm. So seen from the front it closes towards our left. A figure may never simply be mirrored.
-- **Men** shave a part of the head, leave a tuft over the brow and loop their plaits behind the ears. The tall hat of noble wives belongs to a feast. Both are certain only for the time after 1206.
-- **Armour** is rows of small plates, laced. A coat full of round studs is four hundred years later, and [players saw it at once](https://admin-forum.paradoxplaza.com/forum/developer-diary/dev-diary-169-echoes-of-the-steppe.1735434/page-3) in another game.
-- **Guests** sit, get a bowl, and are asked afterwards what they want. A threat is calm here.
-- **No eagles and no throat singing** as a sign for the steppe. Today's famous eagle hunters in Mongolia are Kazakhs, and nobody can date the singing.
-- **Temüjin is named once, with respect,** and never mocked or killed. His name and face are not on a title, a button or a picture that sells the game. He is the father of a nation.
+- **A coat** closes with the wearer's left side on top, tied under the right arm. So seen from the front it closes towards our left. A figure may never simply be mirrored. Coats of the Jurchen, who rule the Jin empire, close the other way, and that is how somebody who looks closely knows them.
+- **Men** shave a part of the head, leave a tuft over the brow and loop their plaits by the ears. **Married women** may wear a tall hat of bark, plain for most and with silk for a rich one. Girls never do. The oldest book of the Mongols lets the young khan's own mother tie hers on tightly and run along the river for berries.
+- **Before a khan, and before the sky, hats come off.** People kneel on both knees. Whoever hangs the belt round their neck gives themselves up.
+- **Armour** is rows of small plates, laced, and most riders have only thick hide. A coat full of round studs is four hundred years later, and [players saw it at once](https://admin-forum.paradoxplaza.com/forum/developer-diary/dev-diary-169-echoes-of-the-steppe.1735434/page-3) in another game.
+- **Guests** in a family's tent sit, get a bowl, and are asked afterwards what they want. Before a khan it is the other way round: first they stand and speak, and the seat and the bowl are an honour. A threat is calm in both.
+- **Hawks are everyday,** small ones, on the hand of somebody who is hunting.
+- **No eagles and no throat singing** as a sign for the steppe. What was heard is known better: a plucked lute, clapping, and a loud *Ha!* when the master drinks. Today's famous eagle hunters in Mongolia are Kazakhs, and nobody can date the singing.
+- **Temüjin is named once, with respect,** and never mocked or killed. His name and face are not on a title, a button or a picture that sells the game. He is the father of a nation, and what Mongolians are said to mind most in foreign films is a story that departs from their oldest book. We depart from it in the first sentence. So the first page says it plainly: in history the clans chose Temüjin, and in this game they chose you.
 
 ## The camp, if it is to be alive
 
