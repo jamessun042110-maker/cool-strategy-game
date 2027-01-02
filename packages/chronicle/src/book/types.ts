@@ -15,3 +15,5 @@ export interface Entry extends Omit<Bare, 'how' | 'knew' | 'by' | 'came'> { how:
 export interface Kept { book?: Entry[]; traces?: Traces; asks?: Record<string, Minute> }
 /** The number of a fact, without the `f:`, or the kernel would keep that fact for ever. */
 export const bare = (id: FactId): string => id.slice(2);
+/** The same line once more, on another day. */
+export const twins = (x: Came, y: Came): boolean => x.key === y.key && x.who === y.who && x.why === y.why && JSON.stringify([x.slots, x.told ?? null]) === JSON.stringify([y.slots, y.told ?? null]);
