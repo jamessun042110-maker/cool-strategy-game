@@ -1,8 +1,8 @@
 /** Who is at war with whom, and when that is over. */
 import type { Fact, FactId, FactKind, PersonId, PlaceId, PowerId, State } from '@holds/contracts';
 import { describe, expect, it } from 'vitest';
-import { atWar } from '../src/near.ts';
-import { DAY, Reign, say, YOU } from '../lab/reign.ts';
+import { atWar, warOf } from '../src/near.ts';
+import { DAY, errands, grass, Reign, say, YOU } from '../lab/reign.ts';
 
 const OURS: PowerId = 'w:you', THEM: PowerId = 'w:grey-stairs', HEAD: PersonId = 'p:head-grey-stairs', HOME: PlaceId = 'l:two-ovens', STAIRS: PlaceId = 'l:grey-stairs';
 /** Writes something into the book of the world, as the kernel would. */
@@ -34,5 +34,24 @@ describe('A war', () => {
     r.s.slices.court.vows['v:peace'] = { id: 'v:peace', kind: 'treaty', by: HEAD, to: [YOU], words: { by: HEAD, verb: 'promise', to: [YOU], venue: 'hall', at: HOME, before: [], about: null, say: null, give: [], want: [], until: null }, heard: [], due: null, state: 'open' };
     tell(r.s, 'vow.made', r.now - DAY, HOME, HEAD, [YOU], { vow: 'v:peace' });
     expect(wars(r.s)).toEqual([false, false]);
+  });
+});
+
+describe('A border at peace', () => {
+  const CAMP: PlaceId = 'l:khorkhonag', JAMUKA: PowerId = 'w:jadaran';
+  const rides = (calls: boolean): Reign => {
+    const r = new Reign(grass({ instead: { war: errands({ by: 'p:captain-you', at: CAMP, aim: 'hold', bands: ['b:guard-you'], day: 41 }) } }));
+    if (calls) r.do('call', { about: CAMP, to: r.form('call', (f) => f.about.includes(CAMP)).to, say: say({ aim: 'take', about: CAMP }) });
+    r.until(60 * DAY);
+    return r;
+  };
+  it('is crossed once, by whoever comes over it under arms, and not in a war that has been called', () => {
+    const r = rides(false), [crossed] = r.made('border.crossed').filter((f) => f.data.by === 'w:you');
+    expect(crossed).toMatchObject({ where: CAMP, by: 'p:captain-you', data: { of: JAMUKA, by: 'w:you' } });
+    expect(crossed!.data.over).not.toBeNull();
+    expect(r.made('border.crossed').filter((f) => f.data.by === 'w:you').length).toBe(1);
+    const war = rides(true);
+    expect(war.made('border.crossed').filter((f) => f.data.by === 'w:you')).toEqual([]);
+    expect(war.s.facts[warOf('w:you', JAMUKA, { s: war.s, mine: war.s.slices.war } as never)!]!.kind).toBe('war.called');
   });
 });

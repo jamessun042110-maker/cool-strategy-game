@@ -9,7 +9,7 @@ import {
   act, also, bandsOf, base, BREATH, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, type S, say, standsAt, strongest, under, why,
 } from './world.ts';
 
-const FIVE = 5 * DAY, PROMISED = 180 * DAY, FILTH = 30 * DAY;
+const FIVE = 5 * DAY, NIGHT = Math.floor(DAY / 2), PROMISED = 180 * DAY, FILTH = 30 * DAY;
 /** Defenders on a wall, and men outside for each hundred of them: an open place, a bank, stone. */
 const STORM = [210, 250, 333] as const;
 
@@ -21,7 +21,7 @@ const ring = (x: Pick<Siege, 'at' | 'by'>, c: C): Band[] => { const sides = frie
 export function shut(who: PersonId, s: S): boolean {
   const c = { s, mine: s.slices.war } as C, x = siegeAt(placeOf(who, s), c);
   if (!x || inBattle(x.at, c)) return false;
-  const sides: (PowerId | null | undefined)[] = friendsOf(x.by, c), [fought] = lately(s, x.at, s.slices.time.now - DAY / 2, 'field.won', 'field.lost');
+  const sides: (PowerId | null | undefined)[] = friendsOf(x.by, c), [fought] = lately(s, x.at, s.slices.time.now - NIGHT, 'field.won', 'field.lost');
   // Whoever has been set free there is let through.
   for (const f of lately(s, who, s.slices.time.now - DAY, 'after.free' as FactKind)) if (f.where === x.at && f.who.includes(who)) return false;
   return !fought && !sides.includes(under(who, s)) && !sides.includes(s.slices.war.taken[who]?.by);
@@ -46,7 +46,7 @@ export function begins(a: Act, of: PowerId, cause: FactId[], c: C): Out {
   if (menIn(ring(x, c)) < inside(place, c)) {
     c.mine.sieges.pop();
     // Whoever is on the last stretch to them will be here today.
-    const sides = friendsOf(of, c), coming = bandsOf(c, (b) => typeof b.at !== 'string' && base(b.at.road[1]) === place.id && b.at.due <= now + DAY / 2 && sides.includes(b.of)), last = Math.max(...coming.map((b) => (typeof b.at === 'string' ? now : b.at.due)));
+    const sides = friendsOf(of, c), coming = bandsOf(c, (b) => typeof b.at !== 'string' && base(b.at.road[1]) === place.id && b.at.due <= now + NIGHT && sides.includes(b.of)), last = Math.max(...coming.map((b) => (typeof b.at === 'string' ? now : b.at.due)));
     return menIn(ring(x, c)) + menIn(coming) >= inside(place, c) ? { ...nothing(c), dues: [due('siege.set', last + BREATH, { of, cause }, a)] } : few(a, c, cause);
   }
   return { ...nothing(c), facts: [{ ...here(c.s, place.id, a.by, cause, { act: a, who: [place.holder, place.voice].filter((p, i, all): p is PersonId => p !== null && all.indexOf(p) === i) }), kind: 'siege.set', data: { of } }], dues: [due('siege', now + FIVE, { at: place.id, since: now }), ...(typeof a.say?.by === 'number' ? [due('siege.date', a.say.by, { at: place.id, since: now, act: a } as unknown as Json)] : [])] };

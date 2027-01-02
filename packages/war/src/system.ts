@@ -3,7 +3,7 @@ import type { Act, BandId, Casting, FactId, KnownBand, Make, PersonId, PlaceId, 
 import { call, called, callsFor, can as canCall, chooses, notAsked, reaches, settles, wouldCome } from './call.ts';
 import { can as canAsk, carts, day, first, takesAlong } from './food.ts';
 import { bandsFor } from './known.ts';
-import { crosses, strangers } from './near.ts';
+import { crosses, strangers, trespass, warOf } from './near.ts';
 import { boards, can as canFree, deal, gives, month, overWith, peace, rescues } from './held.ts';
 import { gathers, mustered, scene as musterScene } from './muster.ts';
 import { bent, burns, giver, unwilling } from './day/end.ts';
@@ -53,7 +53,7 @@ const coming = (a: Act, c: C): FactId[] => { const [last] = lately(c.s, a.by, c.
 const done = (a: Act, c: C): Out => ({ ...nothing(c), facts: [order(a, c, a.say?.aim ?? 'hold', coming(a, c))] });
 
 export const make: Make<'war'> = () => ({
-  api: { strength, shut, wouldCome: (power: PowerId, _say, s) => wouldCome(power, s) },
+  api: { strength, shut, atWar: (a, b, s) => warOf(a, b, { s, mine: s.slices.war } as C), wouldCome: (power: PowerId, _say, s) => wouldCome(power, s) },
   system: {
     owns: 'war',
     begin: (_setup, c) => begin(c),
@@ -79,7 +79,7 @@ export const make: Make<'war'> = () => ({
     hear(f, c) {
       switch (f.kind) {
         case 'set-out': return also(takesAlong(f, c), setOut(f, c), turnsBack(f, c), sighted(f, c), strangers(f, c));
-        case 'came': return also(came(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
+        case 'came': return also(came(f, c), trespass(f, c), crosses(f, c), gathers(f.where ?? 'l:', c));
         case 'war.called': return called(f, c);
         case 'person.died': heirs(f.who, c); for (const who of f.who) delete c.mine.taken[who]; return nothing(c);
         case 'yielded': return f.data.place ? rescues(f.data.place, f.data.to, c.s.slices.rivals.powers[f.data.to]?.head ?? null, [f.id], c) : nothing(c);
