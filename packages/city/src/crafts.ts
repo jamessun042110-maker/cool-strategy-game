@@ -10,8 +10,8 @@ import type { Camp, City, Craft, CraftKind, Good, Month, Narrow, Quarter, Step, 
 const YEAR = 518400;
 export const craftsOf = (at: string, s: City): Craft[] => sorted(s.crafts).filter((t) => t.at === at);
 export const tentsOf = (at: string, s: City): Int => Object.values(s.quarters).reduce((n, q) => n + (q.at === at ? q.tents : 0), 0);
-/** Seven riders for six tents: everybody from fifteen to sixty. */
-export const ridersOf = (at: string, s: City): Int => div(tentsOf(at, s) * 7, 6);
+/** One tent, one family, one rider. */
+export const ridersOf = (at: string, s: City): Int => tentsOf(at, s);
 
 /** How many of its goods a camp would like to have and has not. Felt is counted from the tents themselves. */
 function wants(kind: CraftKind, camp: Camp, s: City, m: Month): Int {
@@ -25,7 +25,7 @@ export const rivals = (good: Good, t: Craft, s: City, m: Month): Craft[] => craf
 interface Done { n: Int; what: Narrow }
 function work(t: Craft, i: Int, p: Step, share: Int, want: Int, camp: Camp, s: City, m: Month): Done {
   const kind = m.content.crafts[t.kind]!, home = Object.values(s.quarters).find((q) => q.at === t.at && q.kind === kind.home), away = home ? m.away(home) : { riders: 0, craftsmen: false, why: [] };
-  const all = home ? Math.max(1, div(home.tents * 7, 6)) : 1, gone = away.craftsmen ? between(div(away.riders * kind.ride, all), 0, 100) : 0, stay = (x: Int): Int => x - div(x * gone + 50, 100);
+  const all = home ? Math.max(1, home.tents) : 1, gone = away.craftsmen ? between(div(away.riders * kind.ride, all), 0, 100) : 0, stay = (x: Int): Int => x - div(x * gone + 50, 100);
   const hands = stay(up(t.hands[i]! * share, 100)), before = i > 0 && !kind.steps[i - 1]!.makes, of = p.of ?? 10, much = p.much ?? 0;
   const limits: [Narrow, Int][] = [];
   if (p.all) limits.push(['hands', div(Math.max(0, ridersOf(t.at, s) - m.riders(t.at)) * much, 10)]);

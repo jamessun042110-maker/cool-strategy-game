@@ -43,7 +43,7 @@ export function move(from: Quarter, to: Quarter, part: Herd): Herd { const went 
 
 /** Young ones, wool, milk and the cooking pot, for one quarter. */
 function live(camp: Camp, q: Quarter, over: Int, m: Month): void {
-  const c = m.content, away = m.away(q), men = 100 - between(div(away.riders * 50, Math.max(1, div(q.tents * 7, 6))), 0, 50), work = done(q, m);
+  const c = m.content, away = m.away(q), men = 100 - between(div(away.riders * 50, Math.max(1, q.tents)), 0, 50), work = done(q, m);
   if (m.month === 1) q.killed = { sheep: 0, cattle: 0, horses: 0 };
   for (const k of ANIMALS) {
     const b = c.herds[k];
