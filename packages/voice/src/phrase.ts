@@ -54,7 +54,7 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
       const own = known(ref), mine = me ? own?.replace(/\byour\b/g, 'my').replace(/(^|\b(?:what|how|why|where|when|that|whom?|which|if) )you\b/g, '$1I').replace(/\byou\b/g, 'me').replace(/^(?:the )?(\w+) of me$/, 'my $1') : own;
       if (ref.startsWith('p:')) return mine?.replace(/^(\p{Lu}[\p{L}'-]*) of (?:the )?\p{Lu}.*$/u, '$1');
       if (!called) return mine;
-      return mine?.replace(new RegExp(`^(?:the )?(.+) of ${called}(?: of (?:the )?\\p{Lu}.*)?$`, 'u'), 'your $1').replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
+      return mine?.replace(new RegExp(`^(?:the\\s)?(.+)\\sof\\s${called}(?:\\sof\\s(?:the\\s)?\\p{Lu}.*)?$`, 'u'), 'your $1').replace(new RegExp(`\\b${called}'s\\b`), 'your').replace(new RegExp(`\\b${called}\\b`), 'you');
     },
     they: (who) => v.people.find((p) => p.who.id === who)?.who.they,
   };
