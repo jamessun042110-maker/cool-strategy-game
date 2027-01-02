@@ -13,6 +13,7 @@ import { Portrait, lookOf } from './Face.tsx';
 import { Hands } from './Hands.tsx';
 import { Replies, Said } from './bits.tsx';
 import { grown } from '../style/grow.ts';
+import { plain } from '../plainly.ts';
 import { besidePegs } from './layout.ts';
 
 /** Seats and the visitor have two sizes, one for each size of window. */
@@ -293,9 +294,9 @@ export function Scrap({ p, px, plain = false }: { p: Picture; px: number; plain?
 export function Foot({ only, title }: { only: boolean; title: boolean }) {
   const desk = useDesk(), leaf = usePage((p) => p.leaf?.kind);
   // Before a reign is open there is nothing to look up.
-  const entered = title ? [] : desk.entered;
+  const entered = title ? [] : desk.entered, v0 = usePage((p) => p.view);
   const items = [
-    ['places', FOOT.places, !title && entered.includes('map')], ['people', FOOT.people, entered.includes('people')], ['said', FOOT.said, entered.includes('said')], ['begun', FOOT.begun, entered.includes('begun')],
+    ['town', FOOT.town, !title && !!plain(v0).brief], ['places', FOOT.places, !title && entered.includes('map')], ['people', FOOT.people, entered.includes('people')], ['said', FOOT.said, entered.includes('said')], ['begun', FOOT.begun, entered.includes('begun')],
     ['notebook', FOOT.notebook, entered.includes('notebook')], ['settings', FOOT.settings, true], ['keys', FOOT.keys, true], ['report', FOOT.report, true],
   ] as const;
   return (

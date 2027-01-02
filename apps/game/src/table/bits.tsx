@@ -6,9 +6,9 @@ import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
 import type { Leaf, NoteLine } from '../game/types.ts';
 import { NOTES_TO_A_LINE, VERBS_AT_REST } from '../numbers.ts';
 import { goes } from './find.ts';
-import { repliesTo } from './reply.ts';
+import { answersOf, draftOf, exampleOf, type Answer } from './preview.ts';
 import { doables, nameOf, names, onDay, postOf, shortOf, source, typeset } from '../say.ts';
-import { COMPANY, EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
+import { COMPANY, EACH, FOLLOWS, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -51,24 +51,61 @@ function Keep({ v, line, who }: { v: View; line: Line; who: PersonId }) {
   );
 }
 
-/** What you can answer to what was just said, each as the whole sentence. One press says it. */
-export function Replies({ v, line }: { v: View; line: Line | undefined }) {
-  const doing = usePage((p) => p.doing !== null), list = repliesTo(v, line), id = useId();
+/** What you can answer to what was just said, where there is no talk round it: under a letter, or under a line on the map. */
+export function Replies({ v, line, letter = false }: { v: View; line: Line | undefined; letter?: boolean }) {
+  const list = letter ? answersOf(v, line, (a) => a.venue === 'letter') : answersOf(v, line, () => false);
   if (list.length === 0) return null;
-  const f = list[0]!.form, hearers = f.seenBy.filter((p) => !list[0]!.act.to.includes(p)), letter = f.venue === 'letter';
-  const notes = [...(letter ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [])];
+  const f = list[0]!.form, hearers = f.seenBy.filter((p) => !list[0]!.act.to.includes(p));
+  const notes = f.venue === 'letter' ? (f.also ?? []).filter((l) => !l.who).map((l) => l.text) : hearers.length > 0 ? [PRICE.also(names(v, hearers), hearers.length)] : [];
+  return <div className="replies" role="group" aria-label={REPLY.heading}><Rows v={v} answers={list} />{notes.length > 0 && <p className="note">{notes.join(' ')}</p>}</div>;
+}
+/**
+ * Answers and questions as rows. Where the page says what you do, a press lays the whole sentence there, to be said as it is or changed.
+ * Where the sentence itself stands there, one press says it.
+ */
+export function Rows({ v, answers }: { v: View; answers: readonly Answer[] }) {
+  const doing = usePage((p) => p.doing !== null), id = useId();
+  if (answers.length === 0) return null;
   return (
-    <div className={`replies${list.length > 3 ? ' many' : ''}`} role="group" aria-label={REPLY.heading}>
-      <ul>{list.map((r) => (
-        <li key={r.says + r.act.verb}>
-          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.act))}><q>{typeset(r.says)}</q></button>
-          {/* A no is heard better with a reason, and the reasons open at once. */}
-          {r.act.verb === 'refuse' && r.form.parts.includes('why') && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, r.form, { about: r.act.about!, to: r.act.to })}>{REPLY.why}</button>}
-        </li>
-      ))}</ul>
-      {notes.length > 0 && <p className="note" id={id}>{notes.join(' ')}</p>}
-    </div>
+    <ul className="rows">
+      {answers.map((a, i) => {
+        const beside = a.follows ?? (a.says ? small(priceOf(v, a.form)) : ''), reason = a.says === null && a.act.verb === 'refuse' && a.form.parts.includes('why');
+        return (
+          <li key={`${a.says}${a.whole}${i}`}>
+            <button type="button" className="row" disabled={doing} aria-describedby={beside ? `${id}${i}` : undefined} onClick={() => (a.says ? take(v, a) : void commit(a.act, undefined, after(v, a.act)))}>{a.says ? <b>{typeset(a.says)}</b> : <q>{typeset(a.whole)}</q>}{beside && <small id={`${id}${i}`}>{typeset(beside)}</small>}</button>
+            {reason && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, a.form, draftOf(a.act))}>{REPLY.why}</button>}
+          </li>
+        );
+      })}
+    </ul>
   );
+}
+/** A question, a walk and whatever leaves nothing to choose is done at once. Everything else lies there first. */
+function take(v: View, a: Answer): void {
+  if (a.act.verb === 'ask' || a.act.verb === 'see' || a.act.verb === 'wait' || isBare(a.form)) void commit(a.act, undefined, after(v, a.act));
+  else openLeaf({ kind: 'sentence', form: keyOf(a.form), draft: `answer|${a.says}`, with: draftOf(a.act) });
+}
+/** Everything else you could say, each thing under its plain name, with one example in real words beside it. */
+export function Examples({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {
+  const doing = usePage((p) => p.doing !== null), list = doables(v, forms), short = to ? list.map((d) => shortOf(v, d.form, to)) : [];
+  if (list.length === 0) return null;
+  return (
+    <ul className="rows">
+      {list.map((d, i) => {
+        const brief = short[i] !== undefined && short.indexOf(short[i]) === short.lastIndexOf(short[i]) ? short[i] : d.label, example = exampleOf(v, d.form, to ?? []), beside = [FOLLOWS[d.form.verb] ?? null, priceOf(v, d.form)].filter(Boolean).map((s) => small(s)).join(', ');
+        if (d.form.blocked) return <li key={keyOf(d.form) + d.label} className="blocked"><b>{brief}</b> <span>{d.form.blocked.text}{d.form.blocked.who ? ` ${sayer(v, d.form.blocked.who)}` : ''}</span></li>;
+        return <li key={keyOf(d.form) + d.label}><button type="button" className="row" disabled={doing} onClick={() => doIt(v, d.form, known)}><b>{brief}</b>{example ? <small> <q>{typeset(example)}</q></small> : beside && <small>{beside}</small>}</button></li>;
+      })}
+    </ul>
+  );
+}
+/** Where you go from here, and how it ends. */
+export function Ways({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1] | undefined; to: readonly PersonId[] }) {
+  const doing = usePage((p) => p.doing !== null);
+  return <>{doables(v, forms).map(({ form, label }) => {
+    const name = form.to.length === 1 && to.includes(form.to[0]!) ? shortOf(v, form, to) : label, beside = small(priceOf(v, form));
+    return form.blocked ? <span key={keyOf(form) + label} className="blocked"><b>{name}</b> {form.blocked.text}</span> : <span key={keyOf(form) + label} className="way"><button type="button" className="verb" disabled={doing} onClick={() => doIt(v, form, known)}>{name}</button>{beside && <small>{beside}</small>}</span>;
+  })}</>;
 }
 
 /** A figure is never without its source. */
@@ -77,6 +114,8 @@ export function Figure<T>({ v, claim, children }: { v: View; claim: Claim<T>; ch
 }
 export const stockWords = (s: Stock, c: Claim<number>): string => STOCK[s].of(c.value);
 
+/** A price beside a few words, without its capital and its stop. */
+export const small = (s: string | null): string => (s ? s.charAt(0).toLowerCase() + s.slice(1).replace(/\.$/, '') : '');
 /** What an act takes, if that is worth saying: a moment in a talk is not. */
 export const priceOf = (v: View, f: Form): string | null =>
   isBreath(f.costs) || (f.costs <= 0 && f.verb !== 'order') || f.verb === 'wait' ? null : price(v, f.costs, { explained: false, visit: f.verb === 'see', field: v.scene.kind === 'field', whose: f.to.length === 1 ? nameOf(v, f.to[0]) : undefined });
