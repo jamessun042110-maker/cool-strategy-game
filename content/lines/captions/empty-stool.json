@@ -5,7 +5,7 @@
   {"key":"caption.empty-stool.flat","text":"THE BREAD WAS CUT FOR ONE TOO MANY.","when":{},"slots":[]},
   {"key":"caption.empty-stool.flat","text":"SOMEBODY SAT DOWN THERE AND GOT UP AGAIN.","when":{},"slots":[]},
   {"key":"caption.empty-stool.flat","text":"{a} TOOK THE GOOD KNIFE AND LEFT THE BLANKET.","when":{"did":"left-service"},"slots":["a"]},
-  {"key":"caption.empty-stool.flat","text":"{a} SAT DOWN ON THE CELLAR STEPS AND STAYED.","when":{"did":"broke-down"},"slots":["a"]},
+  {"key":"caption.empty-stool.flat","text":"{a} SAT DOWN AND DID NOT GET UP UNTIL DARK.","when":{"did":"broke-down"},"slots":["a"]},
   {"key":"caption.empty-stool.flat","text":"SOMEBODY ASKED FOR {a} AND WAS TOLD TO WAIT.","when":{"did":"post.empty"},"slots":["a"]},
   {"key":"caption.empty-stool.fond","text":"{a}'S TOOLS WERE CLEAN WHEN THEY LOOKED.","when":{},"slots":["a"]},
   {"key":"caption.empty-stool.fond","text":"{a} GAVE BACK WHAT WAS BORROWED.","when":{"did":"left-service"},"slots":["a"]},
