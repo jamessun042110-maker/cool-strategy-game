@@ -96,17 +96,17 @@ describe('Nobody is left standing somewhere', () => {
       expect(band(r, 'b:levy-thin-acre')).toBeUndefined();
     }
   });
-  it('that you lead yourself comes home with you, also if you pass a place on the way back', () => {
-    const r = new Reign(), far: PlaceId = 'l:grey-stairs', own = (): unknown => band(r, 'b:guard-you')!.at;
+  it('comes home with you if you turn round after you have passed a place, and so does whoever rode beside you', () => {
+    // Somebody stops you on the second stretch.
+    const stops: Make<'war'> = (kit) => { const real = make(kit); return { ...real, system: { ...real.system, due: (d, c) => { const out = real.system.due(d, c), { now } = c.s.slices.time; return d.what === 'day' && Math.floor(now / DAY) === 4 ? { ...out, facts: [...out.facts, { kind: 'wake', at: now, where: null, by: null, who: [YOU], act: null, data: null, charges: [], cause: [], seenBy: [YOU] } as never] } : out; } } }; };
+    const r = new Reign(world({ instead: { war: stops } }));
     r.until(2 * DAY);
-    r.s.slices.war.bands['b:guard-you']!.captain = YOU;
-    r.do('go', { at: far, say: say({ aim: 'hold', about: far, means: { stock: {}, bands: ['b:guard-you'], people: [] } }) }, (f) => f.aims.includes('hold'));
-    const turned = r.view.at;
-    while (r.view.at !== far && typeof r.s.slices.time.bodies[YOU]!.at !== 'string' && r.now < 5 * DAY) r.do('wait', { until: r.now + 240 });
-    void turned;
-    r.do('go', { at: HOME, say: say({ aim: 'come-back', about: HOME }) }, (f) => f.at === HOME);
-    while (r.s.slices.time.bodies[YOU]!.at !== HOME && r.now < 20 * DAY) r.do('wait', { until: r.now + 240 });
-    expect(own()).toBe(r.s.slices.time.bodies[YOU]!.at);
+    r.s.slices.war.bands['b:levy-thin-acre'] = { ...r.s.slices.war.bands['b:guard-you']!, id: 'b:levy-thin-acre', captain: YOU, from: 'l:thin-acre', homeBy: 40 * DAY, food: 700 };
+    r.do('go', { at: 'l:grey-stairs', say: say({ aim: 'hold', about: 'l:grey-stairs', means: { stock: {}, bands: ['b:guard-you', 'b:levy-thin-acre'], people: [] } }) }, (f) => f.aims.includes('hold') && f.means !== null);
+    expect(r.s.slices.time.bodies[YOU]!.at).toMatchObject({ road: ['l:red-ford', 'l:grey-stairs'] });
+    r.do('go', { at: HOME });
+    r.until(12 * DAY);
+    expect(['b:guard-you', 'b:levy-thin-acre'].map((id) => band(r, id)!.at)).toEqual([HOME, HOME]);
   });
   it('if they are on a road and nobody leads them, they come out of it', () => {
     const r = new Reign();
