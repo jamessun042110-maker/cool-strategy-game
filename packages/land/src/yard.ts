@@ -11,8 +11,8 @@ import { homeOf, townOf, travel } from './travel.ts';
 type C = Ctx<'land'>;
 type Out = Outcome<'land'>;
 type Thinks = (who: PersonId, p: Place, news: FactId | null) => Hold | null;
-/** What stands on the calendar for a voice that has had enough. `since`: the day on which it had. */
-interface Turned { who: PersonId; at: PlaceId; of: PowerId; news: FactId | null; since: Minute }
+/** What stands on the calendar for a voice that has had enough. `since`: the day on which it had. `yes`: the first morning on which another ruler's word was there. */
+interface Turned { who: PersonId; at: PlaceId; of: PowerId; news: FactId | null; since: Minute; yes?: Minute }
 export const WATCH = 240;
 const DAWN = 360, SEASON = 90 * DAY;
 const GIVES: ReadonlySet<Verb> = new Set<Verb>(['offer', 'promise', 'swear']);
@@ -76,10 +76,14 @@ const causeOf = (d: Due, c: C, hold: Hold): FactId[] => { const { news } = d.dat
 
 /** One more morning. They stand up if they would win with those who are there now. Otherwise they wait for the next one, and nobody hears of it. */
 export function morning(d: Due, c: C, kit: Kit, thinks: Thinks): Out {
-  const { who, since } = d.data as unknown as Turned, x = look(d, c, kit, thinks), out = nothing(c), next = d.at + DAY;
+  const turned = d.data as unknown as Turned, { who, since } = turned, x = look(d, c, kit, thinks), out = nothing(c), next = d.at + DAY;
   // Where somebody has stood in the yard, nobody does it again for a season.
   if (!x || recent(c.s, x.p.id, d.at - SEASON, 'office').length > 0) return out;
-  if (!x.wins) return next > since + kit.tune('land.yardPatience') * DAY ? out : { ...out, dues: [{ ...d, at: next }] };
+  if (!x.wins) {
+    // Their patience runs from the first yes, if there is one. Otherwise a slow letter would eat up their time.
+    const yes = turned.yes ?? (sworn(c.s, who, x.power.id).length > 0 ? d.at : undefined), data = (yes === undefined ? turned : { ...turned, yes }) as unknown as Due['data'];
+    return next >= (yes ?? since) + kit.tune('land.yardPatience') * DAY ? out : { ...out, dues: [{ ...d, data, at: next }] };
+  }
   const office = { kind: 'office', at: d.at, where: x.p.id, by: who, who: [x.p.holder!], act: null, data: null, charges: [], cause: causeOf(d, c, x.hold), because: x.hold.because, seenBy: [x.p.holder!, who] } satisfies NewFact<'office'>;
   return { ...out, facts: [office], dues: [{ ...d, at: d.at + WATCH, what: 'yard' }] };
 }

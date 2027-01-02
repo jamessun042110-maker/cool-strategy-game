@@ -4,7 +4,7 @@
  */
 import type { Act, Ctx, Due, Emits, Fact, FactId, FactKind, Heard, Hold, Int, Kit, LandApi, Minute, NewFact, Outcome, PersonId, Place, PlaceId, PowerId, Reason, State } from '@holds/contracts';
 import { DAY, YEAR } from './calendar.ts';
-import { numbers } from './numbers.ts';
+import { ground, numbers } from './numbers.ts';
 import { recent, tieNumbers, type TieNumbers } from './ties/asking.ts';
 import { claims, givenTo } from './ties/doors.ts';
 import { watches } from './ties/index.ts';
@@ -37,7 +37,7 @@ export interface Wave {
 
 export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>): Wave {
   const t: TieNumbers = tieNumbers(kit);
-  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'goneHeld', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'joinedDays', 'freedom', 'newsReachDays', 'patientMinutes'], kit.tune);
+  const n = numbers(['goneDays', 'goneOne', 'goneMore', 'goneHeld', 'presenceRuler', 'presenceOther', 'presenceDays', 'holderGoesDays', 'seatEmptyDays', 'joinedDays', 'freedom', 'newsReachDays', 'patientMinutes'], ground(kit));
   const { ask } = kit;
 
   const headOf = (s: Readonly<State>, w: PowerId): PersonId | null => s.slices.rivals.powers[w]?.head ?? null;

@@ -146,6 +146,27 @@ describe('a voice that can count', () => {
     w.run(200 * DAY);
     expect([w.told, w.acts, w.seat().answersTo]).toEqual([[], [], YOU]);
   });
+  it('counts the ninety days from the first yes, if there is one in time', () => {
+    const until = (yes: number): number => {
+      const w = country();
+      w.band('guard', YOU, 40);
+      w.turns();
+      w.run(yes * DAY);
+      w.word('p:other');
+      let day = yes;
+      while (w.pending().length > 0 && day < 400) w.run(++day * DAY);
+      return day - yes;
+    };
+    expect([until(0), until(50), until(80)]).toEqual([90, 90, 90]);
+    // A second yes does not begin them again, and a yes that comes after they have given up finds nobody waiting.
+    const w = country();
+    w.band('guard', YOU, 40);
+    w.turns();
+    w.run(20 * DAY); w.word('p:other'); w.run(60 * DAY); w.word('p:near'); w.run(six(109) - 1);
+    expect(w.pending()).toHaveLength(1);
+    w.run(six(109));
+    expect([w.pending(), w.told, until(120)]).toEqual([[], [], 0]);
+  });
   it('waits once, however often it hears bad news', () => {
     const w = country();
     w.band('guard', YOU, 40);
