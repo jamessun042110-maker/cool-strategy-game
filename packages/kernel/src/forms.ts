@@ -1,7 +1,7 @@
 /** What somebody could do now, with its price. An act is legal if a form covers it. */
 import type { Act, Body, Form, Goal, Line, LineKey, Minute, PersonId, Ref, State } from '@holds/contracts';
 import { askedBy, askedIn, hasCarts, needsWalk, onArrival, price, spentUntil, type Price } from './prices.ts';
-import { bodyOf, isBriefing, isOver, leaderOf, mayWhenTaken, meetingOf, presses, pressing, type Pressing } from './look.ts';
+import { bodyOf, FIELD_VERBS, inBattle, isBriefing, isOver, leaderOf, mayWhenTaken, meetingOf, presses, pressing, type Pressing } from './look.ts';
 import { same } from './plain.ts';
 import type { Rules } from './rules.ts';
 
@@ -16,11 +16,13 @@ export function forms(r: Rules, s: State, who: PersonId, only: Act | null = null
   const now = s.slices.time.now, leader = who === leaderOf(s), over = isOver(s), found: Form[] = [], press = pressing(s);
   const add = (form: Form, line: Price, brief: Price | null, names?: Names): void => { known.set(form, { line, brief, ...(names ? { names } : {}) }); found.push(form); };
   // While somebody sits with you, what they interrupted is not on offer. A visit goes on by itself once they have gone.
-  const paused = leader && !over && !only && !meetingOf(who, s) ? bodyOf(who, s)?.paused : null;
+  const paused = leader && !over && !only && !meetingOf(who, s) && !inBattle(who, s) ? bodyOf(who, s)?.paused : null;
   if (paused) found.push(again(paused.act, stillTo(r, s, who, paused)));
-  const taken = s.slices.war.taken[who] !== undefined;
+  const taken = s.slices.war.taken[who] !== undefined, battle = leader && !over && inBattle(who, s);
   for (const system of r.each) for (const f of system.can(who, r.ctxOf(s))) {
     if (only && (f.verb !== only.verb || f.at !== only.at || f.venue !== only.venue)) continue;
+    // Between two breaths of a battle there is the battle, and nothing else.
+    if (battle && f.verb !== 'wait' && f.verb !== 'yield' && !FIELD_VERBS.includes(f.verb)) continue;
     if (over ? !(f.verb === 'wait' || f.verb === 'name') : taken && !mayWhenTaken(f.verb)) continue;
     if (over) { add({ ...f, costs: 0, full: null }, { minutes: 0, takesWatch: false }, null); continue; }
     // One form has one price and is an evening for everybody in it or for nobody.

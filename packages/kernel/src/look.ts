@@ -40,6 +40,8 @@ export const mayWhenTaken = (verb: Act['verb']): boolean => WORDS.includes(verb)
 export const LOOKS: readonly Aim[] = ['find-out', 'count'];
 export const FIELD_VERBS: readonly Act['verb'][] = ['stand', 'ride', 'send-rider', 'loose', 'shout', 'break-off'];
 export const inField = (who: PersonId, s: S): boolean => s.slices.war.field?.standards.some((x) => x.who === who) ?? false;
+/** Their standard is in a field, and the next breath of the day is on the calendar. On the evening before there is none yet. */
+export const inBattle = (who: PersonId, s: S): boolean => inField(who, s) && s.slices.time.queue.some((x) => 'due' in x.what && x.what.due.what === 'field.breath');
 
 /** Somebody asked this of them and wants something. Yes and no to it cost nothing. */
 export const isQuestion = (x: Ref, who: PersonId, s: S): boolean => {

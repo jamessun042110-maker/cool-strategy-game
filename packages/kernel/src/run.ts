@@ -12,7 +12,7 @@ import { diceOf } from './dice.ts';
 import { asSaid, find } from './forms.ts';
 import { forget } from './forget.ts';
 import { isSo } from './goals.ts';
-import { alive, base, headOf, homeOf, isOver, leaderOf, mayWhenTaken, meetingOf, openDemands, thereIn } from './look.ts';
+import { alive, base, headOf, homeOf, inBattle, inField, isOver, leaderOf, mayWhenTaken, meetingOf, openDemands, thereIn } from './look.ts';
 import { copy, same } from './plain.ts';
 import { arrival, askedBy, needsWalk, onArrival, paceOf, price, work, type Price } from './prices.ts';
 import type { Rules } from './rules.ts';
@@ -458,12 +458,13 @@ export function machine(r: Rules, s: State) {
     /** Whoever has worked the night lies down in the morning. Not in the minute in which they said something, and not over the accounts of midwinter. */
     const liesDown = (): boolean => {
       const owes = t.night?.owes ?? 0;
-      if (owes === 0 || t.now === from || !isBedtime(t.now) || isMidwinter(t.now) || meetingOf(who, s) || woke || isOver(s) || !alive(who, s)) return false;
+      if (owes === 0 || t.now === from || inField(who, s) || !isBedtime(t.now) || isMidwinter(t.now) || meetingOf(who, s) || woke || isOver(s) || !alive(who, s)) return false;
       const until = Math.min(t.now + owes, t.now - clockOf(t.now) + 1080);
       body.doing = { act: { ...rest(who), until }, began: t.now, ends: until };
       return (asleep = true);
     };
 
+    const breathOf = (): string | null => (inField(who, s) ? `${s.slices.war.field!.breath} ${inBattle(who, s)}` : null);
     for (;;) {
       const doing = body.doing, end = doing && (doing.act.verb === 'wait' || doing.act.verb === 'see') ? doing.ends : null;
       const first = t.queue[0]?.at ?? t.now + DAY, next = end === null ? first : Math.min(first, end);
@@ -473,7 +474,10 @@ export function machine(r: Rules, s: State) {
       }
       t.gear = gearNow(s, dates);
       const quiet = t.queue.every((q, n) => q.at > t.now || (n === 0 && 'due' in q.what && q.what.due.what === 'sky.watch'));
+      const before = breathOf();
       thisVeryMinute();
+      // In a field one breath passes at a time: whoever waits is asked again after each, and before the first.
+      if (body.doing?.act.verb === 'wait' && breathOf() !== before && breathOf() !== null) finish(who, body);
       if (!quiet) dates = datesOf(s);
       t.gear = gearNow(s, dates);
 
