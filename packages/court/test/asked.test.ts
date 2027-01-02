@@ -44,6 +44,17 @@ describe('what somebody asks of the leader', () => {
   });
 });
 
+it('has a name for the last thing of every kind that the leader heard of, and for the corners people live in', () => {
+  const r = new Reign(stubbed(), 2);
+  r.until(200 * DAY);
+  const { heard, people } = r.s.slices.court, last = new Map(heard[YOU]!.map((h) => [r.s.facts[h.fact]?.kind, h.fact])), { names } = r.view;
+  expect(heard[YOU]!.length).toBeGreaterThan(60);
+  for (const [kind, id] of last) if (kind) expect([kind, names[id] ?? '']).toEqual([kind, expect.stringMatching(/.../)]);
+  const corners = Object.values(people).map((p) => p.home).filter((x) => x.includes('/'));
+  expect(corners.length).toBeGreaterThan(0);
+  for (const x of corners) expect(names[x]).toMatch(/^[^(]/);
+});
+
 it('makes somebody whom another system needs in the middle of a reign, with their family on both sides', () => {
   const at: PlaceId = 'l:thin-acre', list: Casting[] = [{ id: 'p:new-voice', as: 'voice', of: 'w:you', at, people: 'n:river', kinOf: { who: PRIEST, as: 'child' } }];
   const war: Make<'war'> = (kit) => { const { api, system } = stubs.war(kit); return { api, system: { ...system, due: (d, c) => (d.what === 'test.cast' ? { mine: c.mine, facts: [], dues: [], acts: [], cast: list } : system.due!(d, c)) } }; };

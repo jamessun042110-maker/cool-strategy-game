@@ -59,9 +59,15 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   for (const id in places) names[id as PlaceId] = places[id as PlaceId]!.name;
   for (const id in powers) names[id as `w:${string}`] = powers[id as `w:${string}`]!.name;
   for (const id in bands) names[id as `b:${string}`] = people[bands[id as `b:${string}`]!.captain]?.name ?? id;
-  const spot = (at: PlaceId): void => { names[at] = words(`phrase.spot-name.${at.slice(at.indexOf('/') + 1)}`); };
+  /** A corner that Voice has no words for yet goes by the place it is in. */
+  const spot = (at: PlaceId): void => { const x = words(`phrase.spot-name.${at.slice(at.indexOf('/') + 1)}`); names[at] = x.startsWith('(') ? names[base(at)] ?? x : x; };
   if (me) for (const id in places) for (const x of SPOTS) spot(`${id as PlaceId}/${x}`);
   for (const id in s.slices.affairs.spots) if (id.includes('/')) spot(id as PlaceId);
+  // People live in corners of a place too, and a wish can be about one where nobody can be met.
+  if (me) {
+    for (const id in people) { const { home } = people[id as PersonId]!; if (home.includes('/')) spot(home); }
+    for (const a of Object.values(s.slices.affairs.open)) for (const x of [a.wish.who, a.wish.what, ...Object.values(a.roles ?? {})]) if (x?.startsWith('l:') && x.includes('/')) spot(x as PlaceId);
+  }
   for (const id in posts) names[id as PostId] = words(`post.${posts[id as PostId]!.job}`).replace(/^The /, 'the ');
   // These two stand nowhere until somebody has them: whoever governs a place, and whoever comes after the leader.
   if (own) { names[postAt('warden', own.seat)] = words('post.warden'); for (const id in places) if (places[id as PlaceId]!.answersTo === own.id) names[postAt('governor', id as PlaceId)] = words('post.governor').replace(/^The /, 'the '); }
@@ -85,7 +91,10 @@ export function see(who: PersonId, c: C, n: Numbers, had: Named): Partial<Pick<V
   if (me) {
     const spot = talk?.at ?? here, mind = mindOf(who, spot === null ? [] : present(base(spot), s), c, n), { asked } = mind, spoken = spot === null ? [] : speaksOf(who, mind, s);
     const put = (id: FactId): void => { const f = s.facts[id]; if (f && names[id] === undefined) names[id] = f.kind.startsWith('band.') ? called(f) : once(f, () => called(f)); };
-    for (const id of [...spoken, ...s.slices.affairs.demands.map((d) => d.id), ...(c.mine.heard[who] ?? []).slice(-RECENT).map((h) => h.fact)]) if (lastHeard(who, id, s)) put(id);
+    // What a demand is about can be long ago, and so can the last thing of its kind that somebody heard of.
+    const list = c.mine.heard[who] ?? [], kinds = new Set<Fact['kind']>();
+    for (const id of [...spoken, ...s.slices.affairs.demands.flatMap((d) => (isFact(d.about) ? [d.id, d.about] : [d.id]))]) if (lastHeard(who, id, s)) put(id);
+    for (let i = list.length - 1; i >= 0; i--) { const { fact } = list[i]!, f = s.facts[fact]; if (f && (list.length - i <= RECENT || !kinds.has(f.kind))) { kinds.add(f.kind); put(fact); } }
     // Somebody asks that a thing stays between them, and that is the first time the leader hears that there is such a thing.
     for (const f of asked) for (const g of [...f.act!.want, ...f.act!.give]) for (const x of [g.who, g.what]) if (isFact(x)) put(x);
   }
