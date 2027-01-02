@@ -102,5 +102,18 @@
   {"id": "land.termsPlaces", "value": 4, "min": 1, "max": 8, "unit": "places", "why": "A ruler of so many places at most gives them up by terms, to the only one who could take them anyway."},
   {"id": "land.termsGuards", "value": 3, "min": 2, "max": 6, "unit": "times", "why": "So many times their own paid guard has to stand against them before anybody gives up by terms."},
   {"id": "land.customs", "value": 10, "min": 0, "max": 16, "unit": "customs", "why": "So many customs of the forty in one country. More are not noticed, and fewer make two countries alike."},
-  {"id": "land.yardHands", "value": 30, "min": 10, "max": 60, "unit": "hands", "why": "What one family brings into the yard when the voice of the seat moves against its ruler. A guard of sixty outweighs two of them."}
+  {"id": "land.yardHands", "value": 30, "min": 10, "max": 60, "unit": "hands", "why": "What one family brings into the yard when the voice of the seat moves against its ruler. A guard of sixty outweighs two of them."},
+  {"id": "land.grassDays", "value": 9, "min": 4, "max": 16, "unit": "days", "why": "So far, in days of a band, families with their herds go for somebody else's grass. Twice as far in carts would take them three weeks."},
+  {"id": "land.yardPatience", "value": 90, "min": 20, "max": 360, "unit": "days", "why": "So long the voice of a seat that has had enough looks every morning for one on which it has more people than the ruler. Then it gives up."},
+  {"id": "land.steppe.forceFirmDays", "value": 3, "min": 1, "max": 8, "unit": "days", "why": "In the real country. A band firmly holds the land it stands in, and the next one only if it is as near as this. In days of a band, as everything here."},
+  {"id": "land.steppe.forceThinDays", "value": 9, "min": 3, "max": 16, "unit": "days", "why": "In the real country. Within so many days riders can still be feared."},
+  {"id": "land.steppe.raidersDays", "value": 14, "min": 6, "max": 24, "unit": "days", "why": "In the real country. Raiders who live within so many days are near enough to be afraid of."},
+  {"id": "land.steppe.cameWithinDays", "value": 30, "min": 10, "max": 60, "unit": "days", "why": "In the real country. Whoever comes to help within so many days after a raid has come in time."},
+  {"id": "land.steppe.doorDays", "value": 14, "min": 7, "max": 24, "unit": "days", "why": "In the real country. So far somebody looks round for another ruler. Five to eight other lands lie within it."},
+  {"id": "land.steppe.newsReachDays", "value": 20, "min": 8, "max": 40, "unit": "days", "why": "In the real country. News of a neighbour who left reaches the lands within so many days at once."},
+  {"id": "land.steppe.housesPerSilver", "value": 10, "min": 4, "max": 30, "unit": "tents", "why": "In the real country. A sheep for so many tents is the least that counts as a present to a whole land."},
+  {"id": "land.steppe.deedSilver", "value": 100, "min": 30, "max": 300, "unit": "sheep", "why": "In the real country. A feast or a gift for a whole people counts as a deed from so many sheep."},
+  {"id": "land.herdLoss", "value": 2, "min": 1, "max": 6, "unit": "days", "why": "One animal in a hundred is lost in so many days on the road."},
+  {"id": "land.herdCustom", "value": 1, "min": 1, "max": 4, "unit": "per cent", "why": "What a land owes its ruler in a year, of all its animals."},
+  {"id": "land.tradersDays", "value": 60, "min": 20, "max": 90, "unit": "days", "why": "So long traders stay after they have come."}
 ]

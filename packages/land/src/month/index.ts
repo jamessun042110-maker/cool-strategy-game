@@ -6,6 +6,8 @@ import { mender } from '../../usages/tie.ts';
 import { cutOf, duesOf, fetcher, inTheField, payDues, payTenth, seatOf, tenthOf, tenthTo, tolls } from './fields.ts';
 import { growth } from './growth.ts';
 import { goesShort, hunger, type Hungry } from './hunger.ts';
+import { fromTraders } from '../herdsdeeds.ts';
+import { drawn } from './camps.ts';
 import { breadUntil, eat } from './siege.ts';
 import { finished, works } from './works.ts';
 
@@ -95,6 +97,13 @@ export function lookIn(c: Ctx<'land'>, at: Minute): Act[] {
 export function heard(f: Fact, c: Ctx<'land'>): void {
   if (f.kind !== 'stock.drawn') return;
   const { from, to, stock, n } = f.data, source = c.mine.places[from], goal = to === null ? undefined : c.mine.places[to];
+  if (c.mine.city && stock !== 'grain' && stock !== 'silver' && stock !== 'hands') {
+    // A present to a whole land goes to those who have least, and what is due comes from everybody's herd. All else is the house's of whoever runs the place.
+    const gift = f.act?.say?.aim === 'feed' || (f.act?.verb === 'share' && f.act.give.some((g) => g.who === to)), due = f.act?.say?.aim === 'collect' || f.act?.verb === 'call';
+    if (!fromTraders(from)) drawn(c, from, stock, -n, due ? 'all' : 'house');
+    if (to !== null) drawn(c, to, stock, n, gift ? 'poorest' : 'house');
+    return;
+  }
   if (source) source.stock[stock] = Math.max(0, (source.stock[stock] ?? 0) - n);
   if (goal) goal.stock[stock] = (goal.stock[stock] ?? 0) + n;
 }

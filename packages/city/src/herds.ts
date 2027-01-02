@@ -18,6 +18,8 @@ const THIN = [18, 14, 10, 7];
 export const HERDING = [0, 68, 80, 80, 77, 81, 80, 74, 62, 61, 54, 48, 50];
 /** Of 100 pieces of herd work, how many get done. Who is with the army is missing in summer, and hardly in winter. */
 const done = (q: Quarter, m: Month): Int => { const all = Math.max(1, q.tents * 2), here = all - Math.min(all, m.away(q).riders); return between(div(here * 10_000, all * HERDING[m.month]!), 30, 100); };
+/** So many animals, counted in sheep, one family can herd well. The khan's herds are kept by others. */
+const MANY = 380;
 /** Torn felt lets the cold in. Without carts nobody reaches the far grass. Of 100. */
 const reached = (camp: Camp, tents: Int): Int => between(50 + div((camp.store.carts ?? 0) * 50, Math.max(1, tents)), 50, 100);
 
@@ -45,7 +47,8 @@ export function move(from: Quarter, to: Quarter, part: Herd): Herd { const went 
 
 /** Young ones, wool, milk and the cooking pot, for one quarter. */
 function live(camp: Camp, q: Quarter, over: Int, m: Month): void {
-  const c = m.content, away = m.away(q), men = 100 - between(div(away.riders * 50, Math.max(1, q.tents)), 0, 50), work = done(q, m);
+  // A family can look after so many animals. Whoever has more loses lambs, and leaves mares unmilked.
+  const c = m.content, away = m.away(q), men = 100 - between(div(away.riders * 50, Math.max(1, q.tents)), 0, 50), load = div(worth(q.herd, c), Math.max(1, q.tents)), work = div(done(q, m) * MANY, Math.max(MANY, q.kind === 'house' ? 0 : load));
   if (m.month === 1) q.killed = { sheep: 0, cattle: 0, horses: 0 };
   for (const k of ANIMALS) {
     const b = c.herds[k];

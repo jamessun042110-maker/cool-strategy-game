@@ -1,6 +1,8 @@
-import type { FactId, Fact, Int, Place, PlaceId, PowerId, State, Tie } from '@holds/contracts';
+import type { FactId, Fact, Goal, Int, Place, PlaceId, PowerId, State, Stock, Tie } from '@holds/contracts';
 import { mender } from '../../usages/tie.ts';
+import { inSheep } from '../numbers.ts';
 import { DAY, monthOf, YEAR } from '../calendar.ts';
+import { homeOf } from '../travel.ts';
 import { daysBetween, FAR, fromOne, ways } from '../ways.ts';
 import { forAll, leastSilver, months, recent, type Asking } from './asking.ts';
 
@@ -48,8 +50,9 @@ function safety(x: Asking): Found | null {
 
 /** The way to market without this power's places. */
 function passage(x: Asking): Found | null {
-  const { places } = x.s.slices.land, w = ways(x.s.slices.land), start = w.at[x.at.id];
-  if (start === undefined || isMarket(x.at, x.n.marketHouseholds)) return null;
+  const { places, city } = x.s.slices.land, w = ways(x.s.slices.land), start = w.at[x.at.id];
+  // On the grassland there are many ways round everybody.
+  if (city || start === undefined || isMarket(x.at, x.n.marketHouseholds)) return null;
   const theirs = w.ids.map((id) => id !== x.at.id && (mender(x.s, places[id]!) ?? places[id]!.answersTo) === x.to);
   const markets = w.ids.map((id) => isMarket(places[id]!, x.n.marketHouseholds));
   const nearest = (days: Int[], open: (i: Int) => boolean): Int => days.reduce((least, d, i) => (markets[i] && open(i) && d < least ? d : least), FAR);
@@ -70,11 +73,14 @@ export const source = (f: Fact): PlaceId | null => {
 };
 const given = (f: Fact, what: 's:grain' | 's:silver', at: PlaceId): Int =>
   (f.act?.give ?? []).reduce((sum, g) => sum + (g.what === what && (g.who === at || g.who.startsWith('p:')) ? g.n ?? 0 : 0), 0) + (what === 's:grain' ? f.act?.say?.means.stock.grain ?? 0 : 0);
+/** What went out with an order, such as "feed them with forty sheep". */
+const sent = (f: Fact): Goal[] => Object.entries(f.act?.say?.means.stock ?? {}).map(([stock, n]) => ({ that: 'gets', who: f.where ?? 'l:road', what: `s:${stock as Stock}`, n }));
 /** What this power gave out here, from a store that is not the place's own. */
 function gifts(x: Asking, since: Int): { f: Fact; silver: Int }[] {
   return recent(x.s, x.at.id, since, 'shared').flatMap((f) => {
     const from = source(f) ?? x.power?.seat;
     if (!from || from === x.at.id || forAll(f) || x.s.slices.land.places[from]?.answersTo !== x.to || !x.knows(f)) return [];
+    if (x.s.slices.land.city) return [{ f, silver: inSheep(f.act?.give ?? [], (who) => who === x.at.id || who.startsWith('p:')) + inSheep(sent(f)) }];
     return [{ f, silver: given(f, 's:silver', x.at.id) + Math.floor(given(f, 's:grain', x.at.id) / x.n.sacksPerSilver) }];
   });
 }
@@ -114,10 +120,18 @@ function spoils(x: Asking): Found | null {
   return null;
 }
 
+/** They took these people's herds onto their own grass, or some of their families live there, and in October they will have to ask again. */
+function grass(x: Asking): Found | null {
+  const last = recent(x.s, x.at.id, months(x, 18), 'camp.grass-given', 'camp.grass-found').find((f) => x.knows(f) && f.data.about !== f.data.word);
+  const host = last && (last.data.word?.startsWith('l:') ? x.s.slices.land.places[last.data.word as PlaceId] : x.s.slices.land.places[last.who[0] ? homeOf(x.s, last.who[0]) ?? 'l:road' : 'l:road']);
+  if (!last || !host || host.id === x.at.id || host.answersTo !== x.to) return null;
+  return { firm: last.at >= months(x, 10) ? 2 : 1, carrier: host.holder ?? host.id, rests: [last.id], ending: null };
+}
+
 /** Something they live on would stop without this power. The firmest reason stands for all of them. */
 export function need(x: Asking): Tie | null {
   let best: Found | null = null;
-  for (const one of [safety, passage, bread, pay, spoils]) {
+  for (const one of x.s.slices.land.city ? [grass, safety, bread, spoils] : [safety, passage, bread, pay, spoils]) {
     const found = one(x);
     if (found && found.firm > (best?.firm ?? 0)) best = found;
     if (best?.firm === 2) break;

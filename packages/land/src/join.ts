@@ -2,6 +2,7 @@
 import type { BandId, Ctx, Fact, FactId, Int, Outcome, PersonId, Place, PowerId } from '@holds/contracts';
 import { DAY, YEAR } from './calendar.ts';
 import { alive, both, monthOn, move, plain, settle } from './month/common.ts';
+import { scattered } from './month/camps.ts';
 import { refuge } from './month/index.ts';
 import { homeOf, townOf } from './travel.ts';
 import { nothing } from './wave.ts';
@@ -46,6 +47,7 @@ function burned(f: Fact, p: Place, c: C): Out {
   settle(p, -Math.ceil(p.households / 10));
   const to = refuge(c, p, p.households, f.at, m.n, band?.of ?? by ?? null);
   if (to && p.households > 0) move(m, p, to, p.households, [f.id]);
+  scattered(c, p, to, 10);
   settle(p, -p.households);
   return { ...nothing(c), facts: m.facts };
 }

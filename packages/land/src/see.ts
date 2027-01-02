@@ -3,8 +3,9 @@
  * their knowing never shows, not even as a gap.
  */
 import type {
-  BandId, Claim, Ctx, Decision, Fact, FactData, FactId, FactKind, Heard, Int, KnownPlace, Minute, PersonId, Place, PlaceId, PowerId, State, View,
+  BandId, Claim, Ctx, Decision, Fact, FactData, FactId, FactKind, Heard, Int, KnownPlace, LandApi, Minute, PersonId, Place, PlaceId, PowerId, State, Stock, View,
 } from '@holds/contracts';
+import { knownBorders } from './borders.ts';
 import { DAY, YEAR, yearOf } from './calendar.ts';
 import { numbers } from './numbers.ts';
 import { homeOf, townOf } from './travel.ts';
@@ -236,7 +237,15 @@ function placeAs(x: Eyes, p: Place): KnownPlace {
     works: here ? claim(p.works.filter((w) => w.left <= 0).map((w) => w.what), here) : done ? claim(works.map(what), wordOf(done)) : empty && claim([], empty),
     holder: person(k.holder, here !== null || (x.own !== null && k.whose === x.own)),
     voice: person(k.voice, p.id === x.home),
+    ...(p.held === undefined ? {} : heldAs(x, p, k, word, here)),
   };
+}
+/** Everybody on the grassland knows how large a people is, about. How many come to a call is another matter, and so is who has accepted whom. */
+function heldAs(x: Eyes, p: Place, k: Known, word: Word, here: Word | null): Pick<KnownPlace, 'held' | 'riders' | 'claimed' | 'households'> {
+  const heard = last(newsOf(x, p.id), 'place.held'), now = k.whose === p.answersTo ? p.held ?? null : null;
+  const held = heard && heard.f.at >= word.asOf ? claim((heard.h.as as FactData['place.held']).how, wordOf(heard)) : now ? claim(now, word) : null;
+  const about = (n: Int): Int => nearest(n, n >= 200 ? 50 : 10), counted = here ?? (k.whose === x.own ? told(Math.max(0, yearOf(x.now) * YEAR)) : told(0)), many = here || k.whose === x.own ? p.households : about(p.households);
+  return { held, households: claim(many, counted), riders: claim(here ? p.stock.hands : many, counted), claimed: (p.claimed ?? []).map((one) => one.by) };
 }
 
 /** Whoever heads a power is told in round numbers what the seat holds, and exactly for a while after somebody has counted. */
@@ -250,12 +259,15 @@ function stocksOf(x: Eyes): View['stocks'] {
   const by = counted ? counted.f.by : steward?.who ?? null;
   const word: Word = { saidBy: by === x.who ? null : by, asOf: counted ? counted.f.at : asOf, how: counted ? 'counted' : 'told' };
   const say = (n: Int, step: Int): Claim<Int> => claim(Math.max(0, counted ? n : nearest(n, step)), word);
-  return { grain: say(stock.grain, x.n.toldGrain), silver: say(stock.silver, x.n.toldSilver), hands: say(stock.hands, x.n.toldHands) };
+  // Herds and goods, where there are any, in round numbers too.
+  const more = (Object.keys(stock) as Stock[]).filter((g) => g !== 'grain' && g !== 'silver' && g !== 'hands').sort().map((g) => [g, say(stock[g] ?? 0, 10)] as const);
+  return { grain: say(stock.grain, x.n.toldGrain), silver: say(stock.silver, x.n.toldSilver), hands: say(stock.hands, x.n.toldHands), ...Object.fromEntries(more) };
 }
 
 /** The map and the tallies of one person. Everybody knows the country some way round, and of what lies further off what they have heard of. */
-export function see(who: PersonId, c: Ctx<'land'>): Partial<Pick<View, 'places' | 'roads' | 'stocks'>> {
+export function see(who: PersonId, c: Ctx<'land'>, api: Pick<LandApi, 'beside'> = {}): Partial<Pick<View, 'places' | 'roads' | 'stocks' | 'borders'>> {
   const x = eyesOf(who, c), { places, roads } = c.s.slices.land, w = ways(c.s.slices.land), middle = x.heads ? x.seat : x.home;
-  const ids = w.ids.filter((id) => x.named.has(id) || (middle !== null && daysBetween(w, middle, id) <= x.n.knownDays)), shown = new Set(ids);
-  return { places: ids.map((id) => placeAs(x, places[id]!)), roads: roads.filter((r) => shown.has(r.a) && shown.has(r.b)), stocks: stocksOf(x) };
+  // The real country is the same in every reign, and everybody in it has heard of every land.
+  const real = (c.content.lands?.length ?? 0) > 0, ids = w.ids.filter((id) => real || x.named.has(id) || (middle !== null && daysBetween(w, middle, id) <= x.n.knownDays)), shown = new Set(ids);
+  return { places: ids.map((id) => placeAs(x, places[id]!)), roads: roads.filter((r) => shown.has(r.a) && shown.has(r.b)), stocks: stocksOf(x), ...(c.content.edges?.length ? { borders: knownBorders(who, c, api, (at) => knownOf(x, at).whose) } : {}) };
 }

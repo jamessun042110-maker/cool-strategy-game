@@ -1,4 +1,4 @@
-import type { FactId, Int } from '@holds/contracts';
+import type { Fact, FactId, FactOf, Int } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
 import { askedWater, countSmokes, fortyDays, ironOutside, notice, openGate } from '../../usages/burden.ts';
 import { keeps } from '../../usages/common.ts';
@@ -6,6 +6,34 @@ import { winteredMen } from '../../usages/tie.ts';
 import { recent, years, type Asking } from './asking.ts';
 import { watches } from './doors.ts';
 import { source } from './need.ts';
+
+/** A wrong is not remembered for longer than this. */
+const WRONG_YEARS = 5;
+/**
+ * What this ruler did to them before the game began. Mind reads only what happens from the first minute on, so these weigh here, until the ruler has made them
+ * good. `counted`: another rule has weighed this fact already.
+ */
+function wrongs(x: Asking, counted: (f: Fact) => boolean): FactId[] {
+  const { s, head, who } = x, since = years(x, WRONG_YEARS), old = new Map<FactId, Fact>();
+  if (!head) return [];
+  const doers = (f: Fact): (string | null | undefined)[] => [f.by, ...f.cause.map((c) => s.facts[c]?.by)];
+  for (const ref of [x.at.id, who]) for (const id of s.about[ref] ?? []) {
+    const f = s.facts[id];
+    if (f && f.at >= 0) break;
+    if (f && f.at >= since && doers(f).includes(head) && f.charges.some((c) => c.harm && c.on.includes(who)) && x.knows(f)) old.set(id, f);
+  }
+  if (old.size === 0) return [];
+  // What the ruler has judged, given or kept since, for this wrong or about whoever did it.
+  const good = [x.at.id, who].flatMap((ref) => recent(s, ref, 0, 'judged', 'shared', 'vow.kept')).filter((f) => f.by === head && x.knows(f));
+  const mended = (f: Fact): boolean => {
+    const did = [...doers(f), ...(f.kind === 'judged' ? [...f.who, f.act?.about] : [])].filter((p) => p && p !== head && p !== who);
+    return good.some((m) => m.cause.includes(f.id) || m.act?.about === f.id || (m.kind === 'judged' && [...m.who, m.act?.about].some((p) => did.includes(p))));
+  };
+  // One wrong counts once, however many facts tell of it, and it is made good for all of them.
+  const first = (f: Fact): FactId => { const before = f.cause.map((c) => old.get(c)).find((c) => c !== undefined); return before ? first(before) : f.id; };
+  const over = new Set([...old.values()].filter((f) => counted(f) || mended(f)).map(first));
+  return [...new Set([...old.values()].map(first))].filter((id) => !over.has(id));
+}
 
 /** What they hold against this power, one fact each. The same fact twice when it weighs twice. */
 export function burdens(x: Asking): FactId[] {
@@ -20,9 +48,10 @@ export function burdens(x: Asking): FactId[] {
   const drawn = { grain: { n: 0, due: 0, last: null as FactId | null }, silver: { n: 0, due: 0, last: null as FactId | null } };
   let eaten: FactId | null = null;
   const armed = new Set(Object.values(s.slices.war.bands).filter((b) => b.of === x.to).map((b) => b.captain));
+  const ware = (f: FactOf<'tenth.paid'>): (typeof drawn)['grain'] => drawn[f.act?.say?.about === 's:silver' ? 'silver' : 'grain'];
   for (const f of here) {
     if (f.kind === 'tenth.paid' && f.data.to === x.to) {
-      const of = drawn[f.act?.say?.about === 's:silver' ? 'silver' : 'grain'];
+      const of = ware(f);
       of.n += f.data.sacks;
       of.due = Math.max(of.due, f.data.due);
       of.last ??= f.id;
@@ -75,5 +104,8 @@ export function burdens(x: Asking): FactId[] {
     if (keeps(s, ours, 'asked-water')) got.push(...askedWater(s, ours, x.to, x.knows));
     if (keeps(s, at.people, 'iron-outside')) got.push(...ironOutside(s, at, x.to, head));
   }
+  // What Mind holds as an injury weighs or heals there, and every payment of a year in which too much was drawn is a part of that.
+  const felt = new Set((s.slices.mind.stances[x.who] ?? []).flatMap((o) => o.injuries.map((i) => i.fact)));
+  got.push(...wrongs(x, (f) => felt.has(f.id) || got.includes(f.id) || (f.kind === 'tenth.paid' && f.at >= year && f.data.to === x.to && ware(f).n > ware(f).due)));
   return [...wounds, ...got.filter((f) => !wounds.includes(f))];
 }

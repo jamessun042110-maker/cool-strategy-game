@@ -1,7 +1,7 @@
 /** One question: what ties `who` to a power, as `knower` has heard it. Everything here looks facts up by the place, person or power they name. */
 import type { Fact, FactId, FactKind, FactOf, Int, Kit, Minute, Person, PersonId, Place, Power, PowerId, Ref, State } from '@holds/contracts';
 import { DAY, YEAR } from '../calendar.ts';
-import { numbers } from '../numbers.ts';
+import { ground, numbers } from '../numbers.ts';
 import { homeOf } from '../travel.ts';
 
 const NAMES = [
@@ -11,7 +11,7 @@ const NAMES = [
   'neighboursGone', 'neighboursHouseholds', 'commonNewsDays', 'injuriesMost', 'quarteredDays', 'joinedDays',
 ] as const;
 export type TieNumbers = Readonly<Record<(typeof NAMES)[number], Int>>;
-export const tieNumbers = (kit: Kit): TieNumbers => numbers(NAMES, kit.tune);
+export const tieNumbers = (kit: Kit): TieNumbers => numbers(NAMES, ground(kit));
 
 export interface Asking {
   s: Readonly<State>;
@@ -75,7 +75,7 @@ export const years = (x: Asking, n: Int): Minute => x.now - n * YEAR;
 export const months = (x: Asking, n: Int): Minute => x.now - n * 30 * DAY;
 /** The gate was opened to armed men. Whoever has a place from that has won nobody over. */
 export const stormed = (s: Readonly<State>, f: Fact): boolean => f.cause.some((c) => s.facts[c]?.kind === 'gate.opened');
-/** Worth in silver: what one silver for every eight households buys is the least that counts. */
+/** Worth in silver: what one silver for every eight households buys is the least that counts. On the grassland it is a sheep for every ten tents. */
 export const leastSilver = (x: Asking): Int => Math.ceil(x.at.households / x.n.housesPerSilver);
 /** Given for their people or their shrine, and not into their hands. It is talked about, and nobody lives on it. */
 export const forAll = (f: { act: { about: Ref | null } | null }): boolean => !!f.act?.about && (f.act.about.startsWith('n:') || f.act.about.includes('/'));

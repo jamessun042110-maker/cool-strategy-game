@@ -2,7 +2,7 @@
  * How each ruler came to what they have, and what holds every one of their places to them. Every ruler has gone one of the nine ways, a great one two of them.
  * Nobody who answers to a ruler begins with nothing: whoever the ruler's way has given no firm tie has a post, a marriage or an oath with something still owed.
  */
-import type { Act, Casting, Ctx, Goal, Int, PersonId, Place, PlaceId, Post, PowerId } from '@holds/contracts';
+import type { Act, Animal, Casting, Ctx, Goal, Int, PersonId, Place, PlaceId, Post, PowerId } from '@holds/contracts';
 import { DAY } from '../calendar.ts';
 import type { Country, Realm } from '../region/realms.ts';
 import type { TieNumbers } from '../ties/asking.ts';
@@ -26,7 +26,11 @@ export interface Table {
   /** How many days ago each place came to the ruler it has now. */
   since: Partial<Record<PlaceId, Int>>;
   ways: Partial<Record<PowerId, Way[]>>;
+  /** The real country, where people give animals and not grain or silver, and where the next land is twice as far. */
+  herds?: true;
 }
+/** A present to a whole place. On the steppe one animal in so many tents, in sheep or in what else is worth as much. */
+const SHEEP: Record<Animal, Int> = { sheep: 1, cattle: 6, horses: 7 };
 
 const Y = 360;
 /** Posts older than this bind firmly for as long as they are paid. */
@@ -87,16 +91,28 @@ export class Ruler {
   owedOath(p: Place, who: PersonId, days: Int, ...after: Old[]): Old {
     const by = this.roll(Math.max(150, 330 - days), 2 * Y - days - 10, 'owed', who), grain = this.roll(0, 1, 'owed-what', who) === 0;
     this.held.add(who);
-    return this.oath(p, who, days, goal('gets', p.id, grain ? 's:grain' : 's:silver', Math.ceil(p.households / (grain ? 4 : 16))), by * DAY, ...after);
+    return this.oath(p, who, days, this.t.herds ? this.animals(p, 5, who) : goal('gets', p.id, grain ? 's:grain' : 's:silver', Math.ceil(p.households / (grain ? 4 : 16))), by * DAY, ...after);
+  }
+  /** What is worth a sheep for every so many tents of a place: sheep or horses, and a round number of them. */
+  private animals(p: Place, tents: Int, ...key: string[]): Goal {
+    const a: Animal = this.roll(0, 1, 'animals', p.id, ...key) === 0 ? 'sheep' : 'horses', n = Math.max(1, Math.round(p.households / (tents * SHEEP[a])));
+    return goal('gets', p.id, `s:${a}`, n > 20 ? Math.round(n / 10) * 10 : n);
   }
 
   // ---------------------------------------------------------------- the nine ways
 
   /** Where they fought: before a place that answers to nobody, or before their own gate. */
   private abroad(nth: Int): Place {
+    const there = this.t.herds && this.neighbours(12)[nth % 2];
+    if (there) return this.t.c.mine.places[there.seat]!;
     const w = ways(this.t.c.mine), far = (p: Place): Int => daysBetween(w, this.seat.id, p.id);
     const free = Object.values(this.t.c.mine.places).filter((p) => p.answersTo === null && far(p) <= 8).sort((a, b) => far(a) - far(b) || (a.id < b.id ? -1 : 1));
     return free[nth % Math.max(1, free.length)] ?? this.seat;
+  }
+  /** Rulers within so many days who have nothing to do with this one, the nearest first. */
+  neighbours(days: Int): Realm[] {
+    const w = ways(this.t.c.mine), { r } = this, far = (o: Realm): Int => Math.min(...o.places.flatMap((q) => r.places.map((p) => daysBetween(w, q, p))));
+    return this.t.country.realms.filter((o) => o.id !== r.id && o.size !== 'you' && o.under !== r.id && r.under !== o.id && far(o) <= days).sort((a, b) => far(a) - far(b) || (a.id < b.id ? -1 : 1));
   }
   /** Two fields in three years, with men from these places in the line. */
   conqueror(places: Place[]): void {
@@ -118,8 +134,8 @@ export class Ruler {
     for (const p of places) {
       if (!open.has(p)) continue;
       const near = nextTo(t.c.s, p.id), helped = places.filter((q) => near.includes(q.id)), days = this.roll(150, 300, 'raid', p.id), men = this.roll(40, 90, 'came', p.id);
-      const of = raiders[this.roll(0, raiders.length, 'raiders', p.id)] ?? null, band = { band: `b:old-${p.id.slice(2)}`, of: r.id, men } as const, who = this.folk(helped);
-      const raid = t.past.add(ago(days, 4), 'raid.done', { where: p.id, who: two(p), data: { of, took: { grain: this.roll(40, 120, 'took', p.id) } }, seenBy: this.folk([p]) });
+      const of = (this.t.herds ? this.neighbours(16)[0]?.id : raiders[this.roll(0, raiders.length, 'raiders', p.id)]) ?? null, band = { band: `b:old-${p.id.slice(2)}`, of: r.id, men } as const, who = this.folk(helped);
+      const raid = t.past.add(ago(days, 4), 'raid.done', { where: p.id, who: two(p), data: { of, took: { [this.t.herds ? 'horses' : 'grain']: this.roll(40, 120, 'took', p.id) } }, seenBy: this.folk([p]) });
       const came = t.past.add(ago(days - this.roll(2, 8, 'help', p.id), 17), 'band.arrived', { where: p.id, by: head, who, data: band, seenBy: [head, ...who] }, raid);
       t.past.add(ago(days - this.roll(16, 28, 'home', p.id), 7), 'band.left', { where: p.id, by: head, who, data: band, seenBy: [head, ...who] }, came);
       helped.forEach((q) => open.delete(q));
@@ -131,9 +147,10 @@ export class Ruler {
     const { t, head, r } = this, w = ways(t.c.mine), days = this.roll(150, 320, 'share'), near = (p: Place): Int => Math.min(...r.places.map((id) => daysBetween(w, id, p.id)));
     const mine = (p: Place): boolean => p.answersTo === r.id || p.id === t.country.start || p.id === t.country.near[1] || (p.answersTo !== null && (p.answersTo === r.under || t.country.realms.some((o) => o.id === p.answersTo && o.under === r.id)));
     const robbed = Object.values(t.c.mine.places).filter((p) => !mine(p)).sort((a, b) => near(a) - near(b) || (a.id < b.id ? -1 : 1))[0]!;
-    const gave = new Map(places.map((p) => [p, Math.ceil(p.households / 8) + this.roll(2, 12, 'share', p.id)])), silver = 2 * [...gave.values()].reduce((sum, x) => sum + x, 0);
-    const raid = t.past.add(ago(days + 12, 5), 'raid.done', { where: robbed.id, by: head, who: two(robbed), data: { of: r.id, took: { silver } }, seenBy: once([head], this.folk([robbed])) });
-    for (const [p, much] of gave) this.gives(p, days - this.roll(0, 8, 'cart', p.id), goal('gets', p.id, 's:silver', much), raid);
+    const { herds } = t, what = herds ? 's:horses' as const : 's:silver' as const;
+    const gave = new Map(places.map((p) => [p, Math.ceil(p.households / (herds ? 50 : 8)) + this.roll(2, 12, 'share', p.id)])), silver = 2 * [...gave.values()].reduce((sum, x) => sum + x, 0);
+    const raid = t.past.add(ago(days + 12, 5), 'raid.done', { where: robbed.id, by: head, who: two(robbed), data: { of: r.id, took: { [herds ? 'horses' : 'silver']: silver } }, seenBy: once([head], this.folk([robbed])) });
+    for (const [p, much] of gave) this.gives(p, days - this.roll(0, 8, 'cart', p.id), goal('gets', p.id, what, much), raid);
     this.hold(places);
   }
   private gives(p: Place, days: Int, give: Goal, after: Old, about: Act['about'] = null, seenBy: PersonId[] = this.folk([p])): Old {
@@ -148,7 +165,7 @@ export class Ruler {
     const say = { aim: 'take' as const, about: people, at: at.id, by: null, means: { stock: {}, bands: [], people: [] }, doNot: null, ifThen: null, tellMe: null, why: null, left: [] };
     const call = t.past.add(ago(days + 20), 'war.called', { where: this.seat.id, by: head, who: [], act: act({ by: head, verb: 'call', at: this.seat.id, about: people, say }), seenBy: [head, ...who] });
     const won = t.past.add(ago(days, 14), 'field.won', { where: at.id, by: head, who, data: { of: r.id, over: null, men: [men, foe], lost: Math.floor(men / 10) }, seenBy: [head, ...who] }, call);
-    this.gives(theirs[theirs.length - 1]!, this.roll(130, 500, 'feast'), goal('gets', theirs[theirs.length - 1]!.id, 's:silver', this.roll(85, 120, 'feast-cost')), won, people, who);
+    this.gives(theirs[theirs.length - 1]!, this.roll(130, 500, 'feast'), goal('gets', theirs[theirs.length - 1]!.id, t.herds ? 's:sheep' : 's:silver', this.roll(85, 120, 'feast-cost')), won, people, who);
     this.settled(theirs, 950);
     this.hold(theirs);
   }
@@ -157,7 +174,7 @@ export class Ruler {
     for (const p of places) {
       const days = this.roll(50, 110, 'short', p.id), sacks = Math.floor(p.households / 2);
       const short = this.t.past.add(ago(days, 20), 'store.short', { where: p.id, data: { sacks }, seenBy: this.folk([p]) });
-      this.gives(p, days - this.roll(3, 12, 'carts', p.id), goal('gets', p.id, 's:grain', sacks + this.roll(4, 20, 'more', p.id)), short);
+      this.gives(p, days - this.roll(3, 12, 'carts', p.id), this.t.herds ? goal('gets', p.id, 's:sheep', Math.ceil(p.households / 8) + this.roll(4, 20, 'more', p.id)) : goal('gets', p.id, 's:grain', sacks + this.roll(4, 20, 'more', p.id)), short);
     }
     this.hold(places);
   }
@@ -209,14 +226,14 @@ export class Ruler {
     const { t, r } = this, w = ways(t.c.mine);
     for (const p of this.places) {
       const days = (t.since[p.id] ??= this.roll(500, 12 * Y, 'since', p.id)), at = ago(days, 10);
-      const lords = t.country.realms.filter((o) => o.id !== r.id && o.size !== 'you' && o.under !== r.id && r.under !== o.id && o.places.some((q) => daysBetween(w, q, p.id) <= 4));
+      const lords = t.country.realms.filter((o) => o.id !== r.id && o.size !== 'you' && o.under !== r.id && r.under !== o.id && o.places.some((q) => daysBetween(w, q, p.id) <= (t.herds ? 8 : 4)));
       const lord = days < 10 * Y - 30 && lords.length > 0 && this.roll(1, 10, 'lord', p.id) <= 4 ? lords[this.roll(0, lords.length - 1, 'which-lord', p.id)]! : null;
       const fact = { where: p.id, by: p.holder, who: two(p), data: { from: lord?.id ?? null, to: r.id }, seenBy: once([this.head], this.folk([p])) };
       const came = lord ? t.past.add(at, 'place.left', fact) : t.past.add(at, 'place.joined', fact);
       for (const who of this.others(p)) if (this.roll(1, 10, 'swore', who) <= 2) this.oath(p, who, days, goal('holds', who, p.id), null, came);
       // More than custom was taken here last autumn.
       if (this.roll(1, 9, 'more', p.id) === 1) {
-        const due = Math.floor((p.households * 66) / 20);
+        const due = t.herds ? Math.floor((p.households * 29) / 10) : Math.floor((p.households * 66) / 20);
         t.past.add(ago(121, 18), 'tenth.paid', { where: p.id, by: p.holder, who: two(p), data: { to: r.id, sacks: Math.floor((due * 3) / 2), due }, seenBy: once([this.head], this.folk([p])) }, came);
       }
     }

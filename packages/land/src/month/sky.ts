@@ -17,6 +17,8 @@ export const harvestAt = (land: { sky: Sky[] }, at: Minute): Int => land.sky.fin
 /** `index` counts seasons from the first spring. */
 function season(c: C, index: Int): { sky: Sky; dues: Due[] } {
   const n = numbers(NAMES, c.tune), year = Math.floor(index / 4), s = index - 4 * year, key = [String(year), String(s)], first = index * SEASON;
+  // On the grassland it is the rain of a year and the cold of its winter that count, and both stand in camps.ts.
+  if (c.mine.city) return { sky: { until: first + SEASON - 1, harvest: 100, rain: c.dice.int(4, 24, 'sky', 'rain', ...key), frost: false, flood: false }, dues: [] };
   const luck = c.dice.int(0, 3, 'sky', 'harvest', String(year));
   const harvest = luck === 0 ? (year === 0 ? n.harvestFirst : n.harvestBad) : luck === 3 ? n.harvestGood : 100;
   const flood = c.dice.chance(s === 0 ? n.floodSpring : n.floodElse, 'sky', 'flood', ...key);

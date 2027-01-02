@@ -1,4 +1,5 @@
 import type { Card, FactId, Goal, Int, PersonId, Tie, Vow } from '@holds/contracts';
+import { inSheep } from '../numbers.ts';
 import { DAY, YEAR } from '../calendar.ts';
 import { keeps } from '../../usages/common.ts';
 import { homeOf } from '../travel.ts';
@@ -129,7 +130,7 @@ export function deeds(x: Asking, by: PersonId): FactId[] {
       if (f.who.some(home) || (cause && (cause === ours || cause === x.at.id)) || (foreign(f.data.over) && strangers())) got.push(f.id);
     } else if (f.where && f.where !== x.power?.seat && places[f.where]?.people === ours && (f.where === x.at.id || f.seenBy.includes(x.who))) {
       // Whoever gives to their people, stranger or not, but only if they saw it.
-      const silver = (f.act?.give ?? []).reduce((sum, g) => sum + (g.what === 's:silver' ? g.n ?? 0 : g.what === 's:grain' ? Math.floor((g.n ?? 0) / x.n.sacksPerSilver) : 0), 0);
+      const silver = x.s.slices.land.city ? inSheep(f.act?.give ?? []) : (f.act?.give ?? []).reduce((sum, g) => sum + (g.what === 's:silver' ? g.n ?? 0 : g.what === 's:grain' ? Math.floor((g.n ?? 0) / x.n.sacksPerSilver) : 0), 0);
       if (f.kind === 'work.done' || (forAll(f) && silver >= x.n.deedSilver)) got.push(f.id);
     }
   }

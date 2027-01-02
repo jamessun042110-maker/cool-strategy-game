@@ -10,12 +10,20 @@ type OnRoad = Exclude<Parameters<LandApi['travel']>[0], string>;
 /** `travel` is asked with the State alone, so these numbers cannot be knobs. */
 const THIRD = Math.floor(DAY / 3), FLOOD_DAYS = 10, NEVER = 99 * YEAR;
 /** Minutes for one foot day of a link, first the way from `a` to `b`, which is downstream. A kind that is missing is no way for them. */
+type Takes = Partial<Record<Road['kind'], [Minute, Minute]>>;
 const TAKES: Record<Mode, Partial<Record<Road['kind'], [Minute, Minute]>>> = {
   foot: { road: [DAY, DAY], track: [DAY, DAY], river: [DAY, DAY], coast: [DAY, DAY], pass: [DAY, DAY] },
   rider: { road: [THIRD, THIRD], track: [THIRD, THIRD], river: [THIRD, THIRD], coast: [THIRD, THIRD], pass: [THIRD, THIRD] },
   cart: { road: [2 * DAY, 2 * DAY], river: [2 * DAY, 2 * DAY], track: [4 * DAY, 4 * DAY] },
   boat: { river: [THIRD, DAY], coast: [THIRD, THIRD] },
 };
+
+/**
+ * In the real country a day of a way is what a band of riders makes in a day, and nobody goes on foot. One rider with a second horse makes more than twice
+ * that, and families with carts and herds less than half. Carts go wherever riders go.
+ */
+const both = (day: Minute): [Minute, Minute] => [day, day], over = (day: Minute): Takes => ({ track: both(day), pass: both(day), road: both(day) });
+const STEPPE: Record<Mode, Takes> = { foot: over(DAY), rider: over(Math.floor((DAY * 9) / 20)), cart: over(Math.floor((DAY * 5) / 2)), boat: {} };
 
 /** A spot inside a place extends its id, and walking between spots costs nothing. */
 export const townOf = (id: PlaceId): PlaceId => id.split('/')[0] as PlaceId;
@@ -42,10 +50,12 @@ function netOf(roads: readonly Road[], how: Mode, winter: boolean): Net {
 }
 function lay(roads: readonly Road[], how: Mode, winter: boolean): Net {
   const ids = [...new Set(roads.flatMap((r) => [r.a, r.b]))].sort((a, b) => (a < b ? -1 : 1));
+  // Only the real country has ways that go over borders.
+  const all = roads.some((r) => r.over !== undefined) ? STEPPE : TAKES;
   const net: Net = { ids, at: {}, wet: new Set(), out: ids.map(() => []), into: ids.map(() => []), rest: [] };
   ids.forEach((id, i) => { net.at[id] = i; });
   for (const r of roads) {
-    const a = net.at[r.a]!, b = net.at[r.b]!, days = winter ? r.days.winter : r.days.summer, takes = TAKES[how][r.kind];
+    const a = net.at[r.a]!, b = net.at[r.b]!, days = winter ? r.days.winter : r.days.summer, takes = all[how][r.kind];
     if (r.kind === 'river') net.wet.add(r.a).add(r.b);
     if (days === null || !takes) continue;
     for (const [from, to, day] of [[a, b, takes[0]], [b, a, takes[1]]] as const) {

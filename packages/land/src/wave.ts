@@ -12,7 +12,7 @@ import { MOURNING, withIron } from '../usages/burden.ts';
 import { keeps } from '../usages/common.ts';
 import { homeOf, townOf } from './travel.ts';
 import { daysBetween, ways } from './ways.ts';
-import { yardAt } from './yard.ts';
+import { bestDoor, morning, rides, WATCH, yardAt } from './yard.ts';
 
 type C = Ctx<'land'>;
 export const nothing = (c: C): Outcome<'land'> => ({ mine: c.mine, facts: [], dues: [], acts: [] });
@@ -121,9 +121,11 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     // Whoever has just turned waits to see what the new ruler does for them.
     if (recent(s, p.id, s.slices.time.now - n.joinedDays * DAY, 'place.left', 'place.joined').length > 0) return nothing(c);
     // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves.
-    if (second === head && head !== null) {
-      if (recent(s, p.id, s.slices.time.now - 90 * DAY, 'office').length > 0) return nothing(c);
-      return and(c, [{ ...fact(c, 'office', p, who, null, hold, news), who: [head] }], [{ at: yardAt(s.slices.time.now), to: 'land', what: 'yard', data: { who, at: p.id, of: from, news } }]);
+    // They wait for a morning on which they would win, and whoever waits already goes on waiting.
+    if (second === head) {
+      const { now, queue } = s.slices.time, waits = (d: Due): boolean => { const x = d.data as { who: PersonId; at: PlaceId; of: PowerId }; return x.who === who && x.at === p.id && x.of === from; };
+      if (queue.some((q) => 'due' in q.what && q.what.due.to === 'land' && q.what.due.what === 'morning' && waits(q.what.due))) return nothing(c);
+      return and(c, [], [{ at: yardAt(now) - WATCH, to: 'land', what: 'morning', data: { who, at: p.id, of: from, news, since: now } }]);
     }
     const theirs = second && second !== who ? reckon(c, second, p, news) : hold;
     if (theirs && theirs.margin >= 1) {
@@ -134,13 +136,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     // Men enough inside keep it, whatever it wants.
     const inside = Object.values(s.slices.war.bands).reduce((sum, b) => sum + (b.of === from && typeof b.at === 'string' && townOf(b.at) === p.id ? b.men : 0), 0);
     if (inside * t.housesPerMan >= p.households) return nothing(c);
-    const doors = api.doors(p.holder ?? who, s);
-    if (doors.length === 0) return nothing(c);
-    let door = doors[0]!, best = -99;
-    if (doors.length > 1 && p.holder) for (const d of doors) {
-      const margin = d.startsWith('w:own:') ? 0 : ask.mind.hold(p.holder, d, api.ties(p.holder, d, s), [], [], [], s).margin;
-      if (margin > best) { best = margin; door = d; }
-    }
+    const door = bestDoor(kit, api, p.holder, api.doors(p.holder ?? who, s), s);
+    if (!door) return nothing(c);
     const to = door.startsWith('w:own:') ? null : door;
     const left = fact(c, 'place.left', p, who, { from, to }, hold, news);
     p.answersTo = to;
@@ -240,6 +237,7 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
         p.holder = p.voice ?? old?.who ?? null;
         return nothing(c);
       }
+      if (d.what === 'morning') return morning(d, c, kit, (x, q, heard) => reckon(c, x, q, heard));
       if (p.holder !== who && p.voice !== who) return nothing(c);
       const hold = reckon(c, who, p, news && c.s.facts[news] ? news : null);
       if (!hold || hold.margin >= 0) return nothing(c);
@@ -248,14 +246,18 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
       if (!second || second.margin < 1) return act(c, who, p, hold, null);
       const door = api.doors(who, c.s)[0], to = door && c.s.slices.rivals.powers[door]?.seat;
       p.holder = null;
-      const away: Act[] = to ? [{ by: who, verb: 'go', to: [], venue: 'road', at: to, before: [], about: null, say: null, give: [], want: [], until: null, cause: hold.because[0].fact ? [hold.because[0].fact] : [] }] : [];
-      return and(c, [], [{ at: c.s.slices.time.now + n.seatEmptyDays * DAY, to: 'land', what: 'seat', data: { who: null, at: p.id, of: p.answersTo } }], away);
+      return and(c, [], [{ at: c.s.slices.time.now + n.seatEmptyDays * DAY, to: 'land', what: 'seat', data: { who: null, at: p.id, of: p.answersTo } }], to ? [rides(who, to, hold)] : []);
     },
     hear(f, c) {
       if ((f.kind === 'place.left' || f.kind === 'place.joined') && f.where) {
         const kept = (c.mine.kept[f.where] ??= []), old = c.s.slices.time.now - t.doorYears * YEAR;
         kept.push(f.id);
         c.mine.kept[f.where] = kept.filter((id) => (c.s.facts[id]?.at ?? old) >= old);
+      }
+      // Whoever has stood in the yard and lost speaks for the place no longer, and the map goes back over that as over every change of voice.
+      if (f.kind === 'place.split' && f.where && f.by) {
+        const p = c.mine.places[f.where];
+        if (p && p.holder !== f.by && p.voice !== f.by) (c.mine.kept[f.where] ??= []).push(f.id);
       }
       // An oath for this place has been taken by somebody who runs it or speaks for it.
       if (f.kind === 'answered' && f.act?.verb === 'swear' && (f.data.does === 'as-you-would' || f.data.does === 'own-way')) {
@@ -264,9 +266,10 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
           const p = g.that === 'gets' && !g.not && c.mine.places[g.what as PlaceId];
           const hold = p && to && (p.holder === f.by || p.voice === f.by) ? comes(c, p, to) : null;
           if (!p || !hold) continue;
-          const joined = fact(c, 'place.joined', p, f.by!, { from: p.answersTo, to: to! }, hold, f.id);
+          const from = p.answersTo, data = { from, to: to! }, joined = fact(c, 'place.joined', p, f.by!, data, hold, f.id);
           p.answersTo = to!;
-          return and(c, [joined]);
+          // Whoever had it until now has lost it, and everybody who watches them hears of that too.
+          return and(c, from ? [fact(c, 'place.left', p, f.by!, data, hold, f.id), { ...joined, cause: [0, ...joined.cause] }] : [joined]);
         }
       }
       if (f.kind === 'person.died') for (const who of f.who) for (const p of placesOf(c, who)) {

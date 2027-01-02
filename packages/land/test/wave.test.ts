@@ -1,9 +1,9 @@
 /** One loss followed through: docs/plan/land-and-rivals.md, section 8, day by day. */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Fact, NewFact, PersonId, Place, PlaceId, PowerId, Road, State, TieKind } from '@holds/contracts';
+import type { Act, Band, Charge, Fact, FactId, MindApi, NewFact, PersonId, Place, PlaceId, PowerId, Road, State, TieKind } from '@holds/contracts';
 import { holdWith, type Weights } from '../lab/mind.ts';
 import { fresh, simOf, type Sim } from '../lab/sim.ts';
-import { emptyState, kitWith, personOf, store, tuneWith } from '../lab/state.ts';
+import { emptyState, kitWith, personOf, store, tell, tuneWith } from '../lab/state.ts';
 import { answers } from '../src/ties/index.ts';
 
 const DAY = 1440, YEAR = 518400;
@@ -146,3 +146,120 @@ it('holds a voice by the child that grows up in the ruler’s house, under a roo
   expect([word('l:home'), word('l:home/upper-house'), word('l:oxwait')]).toEqual([['p:little'], ['p:little'], []]);
 });
 it('uses the numbers of tuning/', () => expect(tuneWith()('land.presenceDays')).toBe(10));
+
+it.each<[PowerId | null, string[]]>([['w:you', ['place.left', 'place.joined']], [null, ['place.joined']]])('comes in by an oath, and whoever had it before (%s) has lost it first', (from, kinds) => {
+  const at: PlaceId = 'l:nine-kilns', saw: Fact[] = [], hold = ((who: PersonId, to: PowerId): unknown => ({ who, to, margin: to === 'w:ruvane' ? 2 : 0, after: 0, because: [{ kind: 'tie', weight: 1, fact: null, fn: null, line: 'x' }] })) as MindApi['hold'];
+  const calm = simOf(fresh(s), hold, { saw: (f) => void saw.push(f) }), act: Act = { by: 'p:ruvane', verb: 'swear', to: ['p:sivra'], venue: 'letter', at, before: [], about: null, say: null, give: [], want: [{ that: 'gets', who: 'w:ruvane', what: at }], until: null };
+  s.slices.land.places[at]!.answersTo = from;
+  // An envoy brought the oath, and it is the voice who says yes to it.
+  const said = calm.emit(fact({ kind: 'answered', where: at, by: 'p:sivra', who: ['p:envoy'], act, data: { does: 'as-you-would', asksFor: null }, seenBy: ['p:sivra'] }));
+  const came = saw.slice(1), left = came.find((f) => f.kind === 'place.left');
+  expect(came.map((f) => [f.kind, f.where, f.by, f.data])).toEqual(kinds.map((kind) => [kind, at, 'p:sivra', { from, to: 'w:ruvane' }]));
+  expect(s.slices.land.places[at]!.answersTo).toBe('w:ruvane');
+  // The kernel turns the number into an id. The lab keeps only the ids, so the cause is asked of Land itself.
+  s.slices.land.places[at]!.answersTo = from;
+  expect(calm.land.hear(s.facts[said]!, { s, mine: s.slices.land } as never).facts.map((f) => f.cause)).toEqual(left ? [[said], [0, said]] : [[said]]);
+});
+
+describe('a wrong from before the game', () => {
+  const CHIEF: PersonId = 'p:barkak', VOICE: PersonId = 'p:alak', SMALL: PowerId = 'w:small', LORD: PowerId = 'w:lord', PINES: PlaceId = 'l:pines', FAR: PlaceId = 'l:far';
+  /** A chief with one land, the one his people listen to, his nephew and a herder, and a ruler above him. */
+  function camp() {
+    const t: State = emptyState(3), person = (id: PersonId, at: PlaceId): void => { t.slices.court.people[id] = personOf({ id, as: 'household', at, people: 'n:river' }, 3); };
+    for (const id of [CHIEF, VOICE, 'p:nephew', 'p:herder'] as const) person(id, PINES);
+    for (const id of ['p:lord', 'p:foe'] as const) person(id, FAR);
+    t.slices.land.places = { [PINES]: place(PINES, CHIEF, VOICE, SMALL, 250), [FAR]: place(FAR, 'p:lord', 'p:foe', LORD, 800) };
+    // The ruler above has nothing himself, so nobody blames him for the hunger.
+    t.slices.land.places[FAR]!.stock.grain = 0;
+    t.slices.land.roads = [road(PINES, FAR, 9)];
+    const power = (id: PowerId, head: PersonId, seat: PlaceId, under: PowerId | null): void => { t.slices.rivals.powers[id] = { id, name: id, head, seat, council: [], heir: null, under, custom: 'custom.eldest' }; };
+    power(SMALL, CHIEF, PINES, LORD); power(LORD, 'p:lord', FAR, null);
+    const hurt = (on: PersonId = VOICE): Charge[] => [{ fn: 'S', size: 2, sign: -1, mode: 'pressed', on: [on], harm: true }];
+    const add = (at: number, kind: Fact['kind'], f: Partial<NewFact> = {}): FactId => store(t, fact({ kind, at, where: PINES, by: CHIEF, seenBy: [VOICE], ...f } as Partial<NewFact> & { kind: string }));
+    const against = (who: PersonId = VOICE, to: PowerId = SMALL): FactId[] => answers(kitWith()).burdens(who, to, t);
+    return { t, add, hurt, against, now: (at: number): void => { t.slices.time.now = at; } };
+  }
+  type Camp = ReturnType<typeof camp>;
+  const words = (verb: Act['verb'], to: PersonId, about: Act['about'] = null): Act => ({ by: CHIEF, verb, to: [to], venue: 'hall', at: PINES, before: [], about, say: null, give: [], want: [], until: null });
+  /** What each of the six leaves behind as facts, and the one it is counted by. */
+  const SIX: Record<string, (w: Camp) => FactId> = {
+    'he gave half the lambs to the ruler above, and forty tents went hungry': ({ add, hurt }) => {
+      const lambs = add(-280 * DAY, 'stock.drawn', { charges: hurt(), data: { from: PINES, stock: 'sheep', n: 1500, to: FAR } } as Partial<NewFact>);
+      add(-60 * DAY, 'store.short', { by: null, charges: hurt(), data: { sacks: 40 }, cause: [lambs] } as Partial<NewFact>);
+      return lambs;
+    },
+    'three families lost their sons on a raid, and he kept the spoils': ({ add, hurt }) => add(-200 * DAY, 'raid.done', { where: FAR, who: [VOICE], charges: hurt(), data: { of: SMALL, took: { horses: 60 } } } as Partial<NewFact>),
+    'his nephew killed a herder and was let go without a price': ({ add, hurt }) => {
+      const death = add(-150 * DAY, 'person.died', { by: 'p:nephew', who: ['p:herder'], data: { of: 'violence' } } as Partial<NewFact>);
+      return add(-148 * DAY, 'judged', { who: ['p:nephew'], act: words('judge', 'p:nephew', death), charges: hurt(), cause: [death] });
+    },
+    'he took the best winter grass for himself': ({ add, hurt }) => add(-140 * DAY, 'camp.grass-given', { charges: hurt(), data: { about: PINES, n: 40, word: 'own' } } as Partial<NewFact>),
+    'he broke a promise': ({ add, hurt }) => {
+      const made = add(-400 * DAY, 'vow.made', { who: [VOICE], act: words('promise', VOICE), data: { vow: 'v:horses' } } as Partial<NewFact>);
+      return add(-200 * DAY, 'vow.broken', { who: [VOICE], act: words('promise', VOICE), charges: hurt(), data: { vow: 'v:horses' }, cause: [made] } as Partial<NewFact>);
+    },
+    'he rode away from a fight and left the wounded': ({ add, hurt }) => add(-500 * DAY, 'field.lost', { where: FAR, who: [VOICE], charges: hurt(), data: { of: SMALL, to: LORD, men: [80, 160], lost: 20 } } as Partial<NewFact>),
+  };
+  it.each(Object.keys(SIX))('weighs once: %s', (what) => {
+    const w = camp(), wrong = SIX[what]!(w);
+    expect(w.against()).toEqual([wrong]);
+    w.now(200 * DAY);
+    expect(w.against()).toEqual([wrong]);
+    // It is nobody else's, and nobody else is to blame.
+    expect([w.against('p:herder'), w.against(VOICE, LORD)]).toEqual([[], []]);
+  });
+  it('weighs beside the others, and all six make six', () => {
+    const w = camp(), all = Object.values(SIX).map((make) => make(w));
+    for (const ids of Object.values(w.t.about)) ids!.sort((a, b) => w.t.facts[a]!.at - w.t.facts[b]!.at);
+    expect([...w.against()].sort()).toEqual([...all].sort());
+  });
+  it('is forgotten after five years, and weighs only for somebody who knows of it', () => {
+    const w = camp(), { hurt } = w;
+    w.add(-5 * YEAR - 1, 'camp.grass-given', { charges: hurt() });
+    const old = w.add(-5 * YEAR, 'camp.grass-given', { charges: hurt() });
+    const secret = w.add(-DAY, 'camp.grass-given', { charges: hurt(), seenBy: [CHIEF] });
+    w.add(-DAY, 'camp.grass-given', { charges: hurt('p:herder') });
+    w.add(-DAY, 'camp.grass-given', { charges: hurt(), by: 'p:nephew' });
+    w.add(-DAY, 'camp.grass-given', { charges: [{ ...hurt()[0]!, harm: undefined } as unknown as Charge] });
+    expect(w.against()).toEqual([old]);
+    tell(w.t, VOICE, secret);
+    w.now(DAY);
+    expect(w.against()).toEqual([secret]);
+    // What happens from the first minute on is for Mind to read.
+    w.add(DAY, 'camp.grass-given', { charges: hurt() });
+    expect(w.against()).toEqual([secret]);
+  });
+  it('is made good by what the same ruler judges, gives or keeps for it', () => {
+    const NEPHEW = 'his nephew killed a herder and was let go without a price', GRASS = 'he took the best winter grass for himself';
+    const after = (what: string, f: (wrong: FactId, w: Camp) => void): number => { const w = camp(), wrong = SIX[what]!(w); w.now(20 * DAY); f(wrong, w); return w.against().length; };
+    expect([
+      after(GRASS, (wrong, w) => w.add(10 * DAY, 'shared', { cause: [wrong] })), after(GRASS, (wrong, w) => w.add(10 * DAY, 'shared', { who: [VOICE], act: words('share', VOICE, wrong) })),
+      after('he broke a promise', (wrong, w) => w.add(10 * DAY, 'vow.kept', { who: [VOICE], cause: [wrong], data: { vow: 'v:again' } } as Partial<NewFact>)), after(NEPHEW, (_, w) => w.add(10 * DAY, 'judged', { who: ['p:nephew'] })),
+      // Whoever gives back the lambs has also made good the hunger that came of it.
+      after('he gave half the lambs to the ruler above, and forty tents went hungry', (wrong, w) => w.add(10 * DAY, 'shared', { cause: [wrong] })),
+    ]).toEqual([0, 0, 0, 0, 0]);
+    expect([
+      after(GRASS, (_, w) => w.add(10 * DAY, 'shared')), after(GRASS, (_, w) => w.add(10 * DAY, 'judged', { who: ['p:nephew'] })), after(GRASS, (wrong, w) => w.add(10 * DAY, 'shared', { by: 'p:nephew', cause: [wrong] })),
+      after(GRASS, (wrong, w) => w.add(10 * DAY, 'camp.grass-given', { cause: [wrong] })), after(NEPHEW, (_, w) => w.add(10 * DAY, 'judged', { who: ['p:herder'] })), after(NEPHEW, (_, w) => w.add(10 * DAY, 'shared', { who: ['p:nephew'] })),
+      after(GRASS, (wrong, w) => w.add(10 * DAY, 'shared', { cause: [wrong], where: PINES, seenBy: [CHIEF] })),
+    ]).toEqual([1, 1, 1, 1, 1, 1, 1]);
+  });
+  it('does not weigh twice if another rule or Mind has counted it already', () => {
+    const felt = camp(), { hurt } = felt, grass = felt.add(-DAY, 'camp.grass-given', { charges: hurt() });
+    const injury = { fact: grass, repairedBy: null as FactId | null };
+    felt.t.slices.mind.stances[VOICE] = [{ about: CHIEF, injuries: [injury] } as never];
+    expect(felt.against()).toEqual([grass]);
+    injury.repairedBy = grass;
+    expect(felt.against()).toEqual([]);
+    // Now the same under a ruler who lives elsewhere: a tenth above custom, a host that ate there, and hunger while the ruler's store was full.
+    const w = camp(), paid = (at: number, sacks: number): FactId => w.add(at, 'tenth.paid', { charges: hurt(), data: { to: LORD, sacks, due: 100 }, by: 'p:lord' } as Partial<NewFact>);
+    Object.assign(w.t.slices.land.places[PINES]!, { holder: 'p:nephew', answersTo: LORD });
+    const first = paid(-90 * DAY, 120), second = paid(-80 * DAY, 30);
+    expect([w.against(VOICE, LORD), first]).toEqual([[second], first]);
+    w.t.slices.war.bands['b:lord'] = { id: 'b:lord', of: LORD, captain: 'p:lord', from: null, men: 200, mounted: true, at: FAR, homeBy: null, food: 0, unpaid: 0 } satisfies Band;
+    const ate = w.add(-70 * DAY, 'stock.drawn', { by: 'p:lord', charges: hurt(), data: { from: PINES, stock: 'grain', n: 90, to: null } } as Partial<NewFact>);
+    w.t.slices.land.places[FAR]!.stock.grain = 500;
+    const short = w.add(-DAY, 'store.short', { by: 'p:lord', charges: hurt(), data: { sacks: 20 } } as Partial<NewFact>);
+    expect([...w.against(VOICE, LORD)].sort()).toEqual([second, ate, short].sort());
+  });
+});
