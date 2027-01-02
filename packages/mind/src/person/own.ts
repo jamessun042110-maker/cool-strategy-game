@@ -167,7 +167,9 @@ function proposals(k: Kit, who: PersonId, c: Psyche, stir: Stir, s: S): Act[] {
   else if (aims.includes('build') && place) deed('build', at);
   else if (homeOf(who, s) && samePlace(who, placeIn(homeOf(who, s)!), s)) deed('build', homeOf(who, s)!);
   const matter = stir.kind === 'want' ? card.want.what : stir.about, whom = mine && near[0] ? near[0] : boss ?? leader;
-  if ((alive(hall) || close) && matter !== whom) put({ verb: 'ask', to: [whom], about: !matter || isPlace(matter) || isPerson(matter) || matter.startsWith('t:') ? `${matter && isPlace(matter) ? placeIn(matter) : at}/store` : matter, venue: 'table' });
+  const store = !matter || isPlace(matter) || isPerson(matter) || matter.startsWith('t:') ? `${matter && isPlace(matter) ? placeIn(matter) : at}/store` as const : null;
+  // Nobody asks the leader a question that a yes or a no does not answer. How the store stands they go and count themselves, if it is one of ours.
+  if (whom === leader && store) { if (placeAt(placeIn(store), s)?.answersTo === (place?.answersTo ?? null)) deed('count', store); } else if ((alive(hall) || close) && matter !== whom) put({ verb: 'ask', to: [whom], about: store ?? matter!, venue: 'table', ...(whom === leader && stir.kind === 'want' ? { want: [card.want] } : {}) });
   if (stir.kind === 'customer' && stir.fact) {
     const begun = s.facts[stir.fact]!.act!.say!;
     out.length = 0;
@@ -242,7 +244,7 @@ export function own(k: Kit, who: PersonId, s: S, could?: Act[], days?: Int): { d
     return gives(who, open, job, s) ?? choose(who, c, could.filter((a) => !open.includes(a)), s);
   }
   const m = moment(who, s), then = m && after(k, who, c, m, s);
-  if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : 'want', m.is === 'granted' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
+  if (m && then) return { does: then.does, because: [reason(who, m.is === 'death' ? 'hurts-loved' : m.is === 'given' ? 'owed' : 'want', m.is === 'granted' || m.is === 'given' ? 3 : -3, m.fact.id, s), reason(who, 'habit', 1, m.fact.id, s)] };
   // Whoever heads a power plans with Rivals, and somebody on the road or at work has other things to do.
   if (Object.values(s.slices.rivals.powers).some((w) => w.head === who) || s.slices.time.bodies[who]?.doing) return null;
   const stir = stirred(who, s, days), back = stir?.kind === 'customer' ? null : homeward(k, who, c, s);

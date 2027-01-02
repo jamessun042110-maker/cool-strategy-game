@@ -8,7 +8,7 @@ import {
 } from '../who.ts';
 import { beside } from '../between/seasons.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
-import { couldGive, effects, flip, likes, nearer, outcome, serves as goalServes } from './goals.ts';
+import { couldGive, effects, flip, gains, likes, nearer, outcome, serves as goalServes } from './goals.ts';
 import { because, reason } from './reasons.ts';
 import { impact } from './read.ts';
 import * as customs from '../usages/index.ts';
@@ -139,7 +139,7 @@ const sameDeed = (deed: Fact, asked: Act): boolean => {
 export function asksOf(who: PersonId, asked: Act, s: S): Goal[] {
   const card = cardOf(who, s), wound = openInjury(stanceOf(who, asked.by, s)), hurt = wound ? s.facts[wound] : undefined, circle = [who, ...card.caresFor];
   const taken = hurt ? outcome(hurt, s).filter((g) => (g.that === 'loses' || g.that === 'is-away') && circle.some((x) => x === g.who)) : [];
-  const given = (g: Goal): boolean => nearer(g, asked.give), rest = taken.map(back).filter((g) => !given(g));
+  const given = (g: Goal): boolean => nearer(g, gains(asked)), rest = taken.map(back).filter((g) => !given(g));
   return given(card.settlesFor) ? [...rest, ...(given(card.want) ? [] : [card.want])] : [...rest, card.settlesFor];
 }
 const back = (g: Goal): Goal => (g.that === 'loses' ? { ...g, that: 'gets' } : g.that === 'is-away' ? { ...g, that: 'returns' } : flip(g));

@@ -5,7 +5,8 @@ import {
   bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, marks, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, SITTING, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
 import { behind, beside, company, fades, lately, present, quarrels, seasonOf, spent, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
-import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
+import { backBy, keepIt, repays, wasItRight } from './between/asks-you.ts';
+import { begins, closes, down, known, opens, says, told, weekly, without } from './between/silence.ts';
 import { makeCard, renew } from './person/card.ts';
 import { decide, gather } from './person/decide.ts';
 import { instead, moment, turns } from './person/moments.ts';
@@ -238,6 +239,7 @@ export function system(k: Kit): System<'mind'> {
       if (near) for (const x of company(k, who, c.s)) if (who < x || !first.includes(x)) if (quarrels(k, who, x, c.s) && !lately(who, x, c.s)) out.facts.push(falling(who, x, c));
       const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s, (x) => !!lately(who, x, c.s) || out.facts.some((f) => f.kind === 'quarrel' && [f.by, ...f.who].includes(who) && [f.by, ...f.who].includes(x)));
       if (did) out.acts.push(did.does);
+      if (near) asks(who, c, out);
       if (foe) out.facts.push(falling(who, foe, c, who));
     }
     customs.week(c, out, c.s.slices.time.now + WEEK);
@@ -279,6 +281,9 @@ export function system(k: Kit): System<'mind'> {
   };
   /** Something has turned in their life, and now they do something about it. */
   const soon = (who: PersonId, c: C): Out => { const did = lives(who, c.s) && moment(who, c.s) ? own(k, who, c.s) : null; return { ...nothing(c), acts: did ? [did.does] : [] }; };
+  /** A word given in the leader's name, and whether that was right. */
+  const asks = (who: PersonId, c: C, out: Out): void => { const act = lives(who, c.s) ? wasItRight(who, leaderOf(c.s), c.s) : null; if (act) out.acts.push(act); };
+  const repay = (id: FactId, c: C): Out => { const f = c.s.facts[id], act = f && repays(f, c.s); return { ...nothing(c), acts: act ? [act] : [] }; };
   const usage = (d: Due, c: C): Out => { const out = nothing(c); customs.day(k, d, c, out); return out; };
   const next = (what: string, at: Int): Out['dues'][number] => ({ at, to: 'mind', what, data: null });
 
@@ -303,7 +308,7 @@ export function system(k: Kit): System<'mind'> {
       }
       return { ...nothing(c), dues: [next('week', day + WEEK), next('season', day + QUARTER), next('year', day + MIDWINTER * DAY)] };
     },
-    due: (d, c) => (d.what === 'moment' ? soon(d.data as PersonId, c) : d.what === 'left-alone' ? alone(d.data as { who: PersonId; fact: FactId }, c) : d.what === 'week' ? week(c) : d.what === 'season' ? quarter(c) : d.what === 'year' ? year(c) : d.what === 'sign' ? seen(d.data as Trace, c) : d.what === 'usage' ? usage(d, c) : nothing(c)),
+    due: (d, c) => (d.what === 'moment' ? soon(d.data as PersonId, c) : d.what === 'left-alone' ? alone(d.data as { who: PersonId; fact: FactId }, c) : d.what === 'week' ? week(c) : d.what === 'season' ? quarter(c) : d.what === 'year' ? year(c) : d.what === 'sign' ? seen(d.data as Trace, c) : d.what === 'usage' ? usage(d, c) : d.what === 'repay' ? repay(d.data as FactId, c) : nothing(c)),
     hear(f, c) {
       const out = nothing(c);
       if (f.kind === 'person.died') for (const who of f.who) {
@@ -321,6 +326,10 @@ export function system(k: Kit): System<'mind'> {
         for (const x of new Set([...beside(who, c.s), ...company(k, who, c.s)])) if (c.mine.cards[x]) meet(who, x, f.at, c);
       }
       customs.answers(k, f, c, out);
+      const day = backBy(f, c.s);
+      if (day !== null) out.dues.push({ at: Math.max(f.at, day - 2 * DAY), to: 'mind', what: 'repay', data: f.id });
+      // Whoever comes home to the leader brings up what they have promised meanwhile.
+      if (f.kind === 'came' && f.by) asks(f.by, c, out);
       if (f.kind === 'answered' && f.by && f.act) {
         const asker = f.act.by, x = stanceOf(f.by, asker, c.s), yes = f.data.does === 'as-you-would' || f.data.does === 'own-way' || f.data.does === 'usual';
         const paid = yes && x.owes.length > 0 ? gather(k, f.by, f.act, c.s).on.find((r) => r.kind === 'owed')?.fact : undefined;
@@ -336,7 +345,10 @@ export function system(k: Kit): System<'mind'> {
       const out = nothing(c), f = c.s.facts[h.fact], leader = leaderOf(c.s);
       if (!f) return out;
       if (who === leader) {
-        for (const id of Object.keys(c.mine.silences) as PersonId[]) store(c, id, c.mine.silences[id]!.filter((x) => x.about !== leader || x.fact !== h.fact));
+        const kept = h.from ? c.mine.silences[h.from]?.find((x) => x.about === leader && x.fact === h.fact && !without(h, x.part)) : undefined, quiet = kept && keepIt(h.from!, kept, leader, c.s);
+        if (quiet) out.acts.push(quiet);
+        for (const id of Object.keys(c.mine.silences) as PersonId[]) store(c, id, c.mine.silences[id]!.filter((x) => x.about !== leader || x.fact !== h.fact || without(h, x.part)));
+        if ((f.kind === 'order.done' || f.kind === 'order.bent') && f.by) asks(f.by, c, out);
         return out;
       }
       if (!lives(who, c.s)) return out;

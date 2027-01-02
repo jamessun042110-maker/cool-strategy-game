@@ -9,6 +9,7 @@ import { inHand, jobOf } from '../src/person/fill.ts';
 import { couldGive } from '../src/person/goals.ts';
 import { own, picks, unasked } from '../src/person/own.ts';
 import { bearing } from '../src/person/show.ts';
+import { skillOf } from '../src/person/skill.ts';
 import { carriesOn } from '../src/past.ts';
 import { fnAt } from '../src/shs/rules.ts';
 import { T } from '../src/shs/table.ts';
@@ -178,5 +179,31 @@ describe('a ruler', () => {
     expect(wishes()).toBe(0);
     expect(wishes((w) => { w.does('judge', [BEN], { at: 'l:hill', before: ['p:head'], want: [goal('loses', BEN, 's:silver')] }, 'judged'); })).toBe(0);
     expect(wishes((w) => { w.fact('raid.done', { of: 'w:you', took: { grain: 40 } }, { where: 'l:hill', by: BEN }); })).toBeGreaterThan(0);
+  });
+});
+
+describe('what nobody has dealt', () => {
+  it('they can do as well as anybody', () => {
+    const w = land();
+    expect(skillOf(ANN, 'build', w.s)).toBe(2);
+    w.s.slices.court.people[ANN]!.skill.build = 0;
+    expect(skillOf(ANN, 'build', w.s)).toBe(0);
+  });
+});
+
+describe('how a store stands', () => {
+  it('they do not go and count in the land of somebody else', () => {
+    let counts = 0;
+    for (const type of TYPES) for (const at of ['l:far', 'l:mill'] as const) {
+      const w = land(`${type}-NHDC` as Code, { fear: goal('dies', BEN) });
+      for (const who of [ANN, YOU]) standsAt(w, who, 'l:mill');
+      w.fact('person.died', { of: 'illness' }, { by: null, who: ['p:other'], where: at, seenBy: [ANN] });
+      w.s.slices.mind.cards[ANN]!.fear = goal('dies', 'p:other');
+      const did = own(w.kit, ANN, w.s)?.does;
+      if (did?.say?.aim !== 'count') continue;
+      counts++;
+      expect([type, did.about]).toEqual([type, 'l:mill/store']);
+    }
+    expect(counts).toBeGreaterThan(0);
   });
 });

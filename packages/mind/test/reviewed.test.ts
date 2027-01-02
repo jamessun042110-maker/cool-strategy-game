@@ -12,6 +12,7 @@ import { own } from '../src/person/own.ts';
 import { fnAt } from '../src/shs/rules.ts';
 import { T } from '../src/shs/table.ts';
 import { bearing } from '../src/person/show.ts';
+import { skillOf } from '../src/person/skill.ts';
 import { take } from '../src/person/take.ts';
 import { ageOf, eveningOf, read as codeFrom, voiceOf } from '../src/who.ts';
 import { DAY, dice, goal, on, say, World, YOU } from './world.ts';
@@ -209,5 +210,18 @@ describe('a cause', () => {
     const did = own(w.kit, ANN, w.s);
     expect(did).not.toBeNull();
     expect(did!.does.cause ?? []).toEqual([]);
+  });
+});
+
+describe('skill', () => {
+  it('counts one higher for a month after something weighed on them', () => {
+    const w = town(), f = w.fact('said', { claims: null }, { who: [ANN] }), now = (load: number, days: number, n = 2): number => {
+      w.s.slices.court.people[ANN]!.skill = { build: n };
+      w.s.slices.mind.inner[ANN] = { load, started: 0, fuel: 0, sore: 0, eased: 0, mood: null };
+      w.s.slices.mind.landed[ANN] = { fact: f.id, step: -1, load: 2 };
+      w.now = f.at + days * DAY;
+      return skillOf(ANN, 'build', w.s);
+    };
+    expect([now(3, 1), now(4, 1), now(6, 30), now(6, 31), now(7, 1), now(5, 1, 0), now(5, 1, 5)]).toEqual([2, 3, 3, 2, 2, 0, 5]);
   });
 });
