@@ -17,7 +17,7 @@ export interface Won {
   fared: 'well' | 'badly' | null;
   facts: FactId[];
 }
-const LAST = 5, SEASON = 90 * DAY, WAR = 90 * DAY, ASKED = 180 * DAY, BACK = 3 * YEAR;
+const LAST = 5, SEASON = 90 * DAY, WAR = 90 * DAY, ASKED = 180 * DAY, HELP = 45 * DAY, BACK = 3 * YEAR;
 /** How many of the newest facts about a power are looked through. A great ruler is in thousands of them. */
 const LOOKS = 4000;
 
@@ -60,18 +60,26 @@ function cameHow(c: K, f: Fact, who: PersonId, of: PowerId, to: PowerId, seat: P
 }
 const RANK: Record<Won['how'], Int> = { first: 0, asked: 1, army: 2, held: 3, storm: 4 };
 
-/** Whether they live and are free, still lead somebody, and whether their people were left in peace, as far as somebody has heard. */
+/** Whether they live and are free, still lead somebody, and whether their people were left in peace or helped when somebody came for them, as far as somebody has heard. */
 function fared(c: K, who: PersonId, seat: PlaceId | null, to: PowerId, since: Minute, knower: PersonId): { fared: 'well' | 'badly'; facts: FactId[] } {
   const { powers } = c.s.slices.rivals, { places } = c.s.slices.land, { people } = c.s.slices.court, bad: FactId[] = [];
   const harm = (f: Fact): boolean =>
     (f.who.includes(who) && ((f.kind === 'person.died' && f.data.of === 'violence') || (f.kind === 'person.taken' && f.data.by === to)))
     || (f.where === seat && ((f.kind === 'place.burned' && by(c, f) === to) || (f.kind === 'raid.done' && f.data.of === to)));
-  for (const r of [who, seat]) for (const f of r ? lately(c, r, since) : []) if (f.at - since <= 2 * YEAR && harm(f) && asKnown(c, knower, f)) bad.push(f.id);
+  for (const r of [who, seat]) for (const f of r ? lately(c, r, since) : []) if (f.at - since <= 2 * YEAR && (harm(f) || alone(c, f, who, seat, to, knower)) && asKnown(c, knower, f)) bad.push(f.id);
   // Somebody who died in their bed has fared well. Somebody who leads nobody any more has not, if one has heard how it came.
   const leads = people[who]?.dead !== null || Object.values(powers).some((w) => w.head === who && Object.values(places).some((p) => p.answersTo === w.id)) || Object.values(places).some((p) => p.holder === who || p.voice === who)
     || Object.values(c.s.slices.court.posts).some((p) => p.who === who) || Object.values(c.s.slices.war.bands).some((b) => b.captain === who);
   if (!leads && bad.length === 0) for (const r of [who, seat]) for (const f of r ? lately(c, r, since + 1) : []) if (DOWN.has(f.kind) && asKnown(c, knower, f)) bad.push(f.id);
   return { fared: bad.length > 0 ? 'badly' : 'well', facts: bad.slice(0, 1) };
+}
+/** Somebody else came for them, and whoever they had come over to did nothing about it that anybody has heard of. */
+function alone(c: K, f: Fact, who: PersonId, seat: PlaceId | null, to: PowerId, knower: PersonId): boolean {
+  const foe = f.kind === 'raid.done' || f.kind === 'siege.set' ? (f.where === seat ? f.data?.of : null) : f.kind === 'place.burned' ? (f.where === seat ? by(c, f) : null) : f.kind === 'person.taken' && f.who.includes(who) ? f.data.by : null;
+  if (!foe || foe === to || c.s.slices.time.now - f.at < HELP) return false;
+  for (const x of lately(c, to, f.at)) if (x.at - f.at <= HELP && asKnown(c, knower, x) && ((x.kind === 'band.arrived' && x.data.of === to && x.where === seat) || (x.kind === 'raid.done' && x.data.of === to && c.s.slices.land.places[x.where!]?.answersTo === foe)
+    || ((x.kind === 'field.won' || x.kind === 'field.lost') && [x.data.of, x.kind === 'field.won' ? x.data.over : x.data.to].every((w) => w === to || w === foe)))) return false;
+  return true;
 }
 const DOWN: ReadonlySet<Fact['kind']> = new Set(['judged', 'post.taken', 'post.given', 'ruler.named', 'place.held', 'person.taken']);
 const by = (c: K, f: Fact): PowerId | null => Object.values(c.s.slices.rivals.powers).find((w) => w.head !== null && w.head === f.by)?.id ?? null;

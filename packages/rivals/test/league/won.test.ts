@@ -88,3 +88,13 @@ it('whoever dies of illness years later has not fared badly', () => {
   w.was(20, { kind: 'person.died', who: [chief], data: { of: 'illness' } } as never);
   expect(how(w)).toEqual(['white-well first well']);
 });
+it('whoever came over and was left alone when somebody raided them has fared badly, and whoever was helped has not', () => {
+  const raid = (at: PlaceId): object => ({ kind: 'raid.done', where: at, data: { of: 'w:sarn-ford', took: {} } }), fight = { kind: 'field.lost', where: 'l:sarn-ford', by: grey, data: { of: GREY, to: 'w:sarn-ford', men: [100, 300], lost: 20 } };
+  const w = start().bows(200, 'white-well').bows(195, 'cold-kitchen');
+  w.was(150, raid('l:white-well') as never).was(140, raid('l:cold-kitchen') as never);
+  expect(how(w)).toEqual(['cold-kitchen first badly', 'white-well first badly']);
+  // He rode, and that he lost does not count against him. Whoever has not heard of it still thinks that he stayed at home.
+  expect(how(start().bows(200, 'white-well').was(150, raid('l:white-well') as never).was(130, fight as never))).toEqual(['white-well first well']);
+  expect(how(start().bows(200, 'white-well').was(150, raid('l:white-well') as never).was(130, { kind: 'band.arrived', where: 'l:white-well', data: { of: GREY, men: 90 } } as never, [grey]))).toEqual(['white-well first badly']);
+  expect(how(start().bows(200, 'white-well').was(20, raid('l:white-well') as never))).toEqual(['white-well first well']);
+});
