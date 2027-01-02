@@ -61,18 +61,23 @@ export const homeOf = (who: PersonId, s: S): PlaceId | null => headOf(who, s)?.s
  * What waits for the leader, and what the leader gave a dated word for because somebody asked. An act about one of these never costs a week and is
  * never blocked. `heard`: demands whose people the leader has met, and which can still be answered. `owed`: what was promised in such a word.
  */
-export interface Pressing { about: Set<Ref>; people: Set<PersonId>; spots: Set<PlaceId>; heard: Set<Ref>; kept: Set<Ref>; toWhom: Set<PersonId>; owed: Goal[] }
+export interface Pressing { about: Set<Ref>; people: Set<PersonId>; spots: Set<PlaceId>; looks: Set<PlaceId>; heard: Set<Ref>; kept: Set<Ref>; toWhom: Set<PersonId>; owed: Goal[] }
+/** Whoever says one of these has done nothing yet that could be looked at. */
+const UNDONE: readonly Act['verb'][] = ['ask', 'offer', 'tell', 'show', 'promise', 'swear', 'threaten', 'see', 'name', 'wait'];
 /** Worked out once for a whole View, and only if somebody asks. */
 export function pressing(s: S): () => Pressing {
   let found: Pressing | null = null;
   return () => {
     if (found) return found;
-    found = { about: new Set(), people: new Set(), spots: new Set(), heard: new Set(), kept: new Set(), toWhom: new Set(), owed: [] };
+    found = { about: new Set(), people: new Set(), spots: new Set(), looks: new Set(), heard: new Set(), kept: new Set(), toWhom: new Set(), owed: [] };
     const { now } = s.slices.time, { vows } = s.slices.court, me = leaderOf(s);
     for (const d of openDemands(s)) {
       found.about.add(d.id).add(d.about);
       if (d.who !== null) found.people.add(d.who);
       if (d.at !== null && d.at.includes('/')) found.spots.add(d.at);
+      // Whoever has come to ask wants an answer. Anything else can be looked into, in the very place.
+      const act = s.facts[d.id]?.act;
+      if (d.at !== null && (!act || !UNDONE.includes(act.verb))) found.looks.add(base(d.at));
     }
     for (const d of s.slices.affairs.demands) if (d.state === 'went' && d.closes > now) { found.heard.add(d.id).add(d.about); if (d.who !== null) found.heard.add(d.who); }
     for (const id in vows) {
@@ -90,6 +95,7 @@ export function pressing(s: S): () => Pressing {
 /** Whether it answers something that waits, or keeps a word that has a date and was asked for. */
 export function presses(to: readonly PersonId[], about: readonly Ref[], at: PlaceId, verb: Act['verb'], now: Pressing, give: readonly Goal[] = []): boolean {
   if (now.spots.has(at) || about.some((x) => now.about.has(x) || now.kept.has(x)) || to.some((x) => now.people.has(x))) return true;
+  if (verb === 'go' && now.looks.has(base(at))) return true;
   // To see somebody again whom you have met is a visit. What you then do for them is the answer.
   if (verb === 'see') return to.some((x) => now.toWhom.has(x));
   if (about.some((x) => now.heard.has(x)) || to.some((x) => now.heard.has(x))) return true;

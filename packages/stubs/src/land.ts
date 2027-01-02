@@ -1,6 +1,6 @@
-import type { Act, Aim, Casting, Claim, Ctx, Holding, Int, KnownBorder, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Stock, Tie, Whereabouts, Work } from '@holds/contracts';
+import type { Act, Aim, Casting, Claim, Ctx, Holding, Int, KnownBorder, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, QuarterId, RightId, Road, Stock, Tie, Whereabouts, Work } from '@holds/contracts';
 import { base, byId, DAY, due, line, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
-import { campOf, pitch, signs } from './camp.ts';
+import { campOf, pitch, signs, wanting } from './camp.ts';
 import { besides, steppeOf } from './steppe.ts';
 
 /** A country: its places, its roads by the numbers of the places, who heads a power from where, and who lives there besides the holders. */
@@ -98,6 +98,14 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
           const at = c.mine.places[base(f.data.to)];
           if (at) for (const [x, n] of Object.entries(f.data.got) as [Stock, Int][]) at.stock[x] = (at.stock[x] ?? 0) + n;
         }
+        if (f.kind === 'right.given') {
+          const q = c.mine.city?.quarters[f.data.to], { what, at, until, left } = f.data;
+          if (q) q.rights = [...(q.rights ?? []).filter((x) => x.what !== what), { what, at, by: f.by!, before: f.seenBy.filter((p) => p !== f.by), given: f.id, until, ...(left ? { left } : {}) }];
+        }
+        if (f.kind === 'right.taken') {
+          const q = c.mine.city?.quarters[f.data.from];
+          if (q) q.rights = (q.rights ?? []).filter((x) => x.given !== f.data.given);
+        }
         if (f.kind === 'person.died') for (const p of Object.values(c.mine.places)) {
           if (p.voice !== null && f.who.includes(p.voice)) p.voice = f.who.includes(p.holder ?? 'p:') ? null : p.holder;
           if (p.holder !== null && f.who.includes(p.holder)) p.holder = p.voice;
@@ -119,8 +127,9 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
       },
       act: {
         share(a, c) {
-          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn'>[] = [], left: Partial<Record<Stock, Int>> = { ...c.mine.places[from]?.stock };
+          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn' | 'right.given'>[] = [], left: Partial<Record<Stock, Int>> = { ...c.mine.places[from]?.stock };
           for (const g of a.give) {
+            if (g.what?.startsWith('g:')) { facts.push(given(a, c.s, g.who as QuarterId, g.what as RightId, a.about, typeof a.until === 'number' ? a.until : null)); continue; }
             const stock = (g.what?.startsWith('s:') ? g.what.slice(2) : 'grain') as Stock, to = g.who.startsWith('l:') ? base(g.who as PlaceId) : (c.s.slices.court.people[g.who as PersonId]?.home ?? null);
             const has = left[stock] ?? 0, n = Math.min(g.n ?? 0, has);
             left[stock] = has - n;
@@ -132,8 +141,9 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
       },
       aim: {
         feed: (a, c) => moved(a, c, 'grain', seatOf(a.by, c.s), base(a.at), 'feed'),
-        collect: (a, c) => moved(a, c, 'grain', base(a.at), seatOf(a.by, c.s), 'collect'),
-        make: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'make')] }), teach: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'teach')] }), grant: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'grant')] }),
+        collect: (a, c) => (a.say?.means.rights ? { ...nothing(c), facts: [...taken(a, c), done(a, c.s, 'collect')] } : moved(a, c, 'grain', base(a.at), seatOf(a.by, c.s), 'collect')),
+        make: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'make')] }), teach: (a, c) => ({ ...nothing(c), facts: [done(a, c.s, 'teach')] }), 
+        grant: (a, c) => ({ ...nothing(c), facts: [...(a.say?.means.rights ?? []).map((x) => given(a, c.s, a.say!.about as QuarterId, x, null, null)), done(a, c.s, 'grant')] }),
         spend: (a, c) => moved(a, c, 'silver', seatOf(a.by, c.s), null, 'spend'),
         build(a, c) {
           const at = base(a.at), p = c.mine.places[at], what = 'granary';
@@ -160,7 +170,12 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
           verb: 'share' as const, at: seat, venue, to, about: [], aims: [], parts: [], costs: 0, full: null, seenBy: venue === 'hall' ? home : [],
           goals: { give: to.flatMap((p) => (['grain', 'silver'] as const).filter((x) => store[x] > 0).map((x) => ({ that: 'gets' as const, who: p, what: `s:${x}` as const, n: store[x] }))) },
         });
-        return [...(home.length > 0 ? [share('hall', home)] : []), ...(away.length > 0 ? [share('letter', away)] : [])];
+        // A right is given before everybody who is there. Winter grass and water need a place, and the act says which.
+        const lands = c.mine.city ? Object.values(c.mine.places).filter((p) => p.answersTo === under(who, c.s)).map((p) => p.id).sort() : [], now = c.s.slices.time.now;
+        const rights = wanting(seat, c.mine).filter((x) => x.rights.length > 0).map(({ of, rights: open }) => ({
+          ...share('hall', []), about: lands, untils: [Math.floor(now / YEAR) * YEAR + YEAR, Math.floor(now / YEAR) * YEAR + 3 * YEAR], seenBy: home, goals: { give: open.map((what) => ({ that: 'gets' as const, who: of.id, what })) },
+        }));
+        return [...(home.length > 0 ? [share('hall', home), ...rights] : []), ...(away.length > 0 ? [share('letter', away)] : [])];
       },
     },
   };
@@ -168,6 +183,12 @@ export const landOf = ({ places, roads, heads, others = [], more = {}, figures =
 
 const plain = (s: S, where: PlaceId, by: PersonId | null, cause: NewFact['cause']) =>
   ({ at: s.slices.time.now, where, by, who: [], act: null, charges: [], cause, seenBy: present(where, s) });
+const given = (a: Act, s: S, to: QuarterId, what: RightId, at: Act['about'], until: number | null): NewFact<'right.given'> =>
+  ({ ...plain(s, base(a.at), a.by, a.cause ?? []), kind: 'right.given', who: a.to, act: a, data: { to, what, at: at?.startsWith('l:') ? (at as PlaceId) : null, until } });
+function taken(a: Act, c: Ctx<'land'>): NewFact<'right.taken'>[] {
+  const q = c.mine.city?.quarters[a.say!.about as QuarterId], back = a.say!.means.rights ?? [];
+  return (q?.rights ?? []).filter((x) => back.includes(x.what)).map((x) => ({ ...plain(c.s, base(a.at), a.by, a.cause ?? []), kind: 'right.taken', act: a, data: { from: q!.id, what: x.what, given: x.given } }));
+}
 const done = (a: Act, s: S, aim: Aim): NewFact<'order.done'> =>
   ({ ...plain(s, base(a.at), a.by, a.cause ?? []), kind: 'order.done', act: a, data: { aim }, seenBy: [a.by] });
 function moved(a: Act, c: Ctx<'land'>, stock: 'grain' | 'silver', from: PlaceId, to: PlaceId | null, aim: 'feed' | 'collect' | 'spend') {

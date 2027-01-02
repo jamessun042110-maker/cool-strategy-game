@@ -63,8 +63,16 @@ export type CraftId = `c:${string}`;
 export type DisputeId = `i:${string}`;
 /** Something that not everybody can make or do, for example "k:scale-armour". */
 export type KnowHowId = `k:${string}`;
+/**
+ * What a ruler can give to a people for good or for a time. It is something one gets and loses, like a land: `{ that: 'gets', who: 'q:smiths@blue-lake', what: 'g:water' }`.
+ * Winter grass, water and ground to bury or to pray need a place. `no-call`: they need not ride when they are called, once or never. `speaks`: whoever speaks for them
+ * comes in unannounced. `safe`: nobody may touch their goods and their travellers. `booty`: all they take is theirs. `name`: they are called by your people's name.
+ * Whoever gives one in person says a `share` with that goal, `about` the place and `until` a day. Whoever sends somebody gives an `order` with the aim `grant`, and then it is for good.
+ */
+export type Right = 'grass' | 'water' | 'market' | 'ground' | 'judge' | 'no-call' | 'speaks' | 'safe' | 'booty' | 'name';
+export type RightId = `g:${Right}`;
 export type Ref =
-  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId | QuarterId | CraftId | DisputeId | KnowHowId
+  | PersonId | PlaceId | RoadId | EdgeId | PowerId | PeopleId | BandId | TitleId | QuarterId | CraftId | DisputeId | KnowHowId | RightId
   | FactId | VowId | AffairId | PostId | PartId | SelfId | `s:${Stock}`;
 
 /** Key of a line, or of a family of lines, in content/. Rules never contain a sentence. */
@@ -283,7 +291,13 @@ export interface Sentence {
   about: Ref | null;
   at: PlaceId | null;
   by: Minute | null;
-  means: { stock: Partial<Record<Stock, Int>>; bands: BandId[]; people: PersonId[] };
+  means: {
+    stock: Partial<Record<Stock, Int>>; bands: BandId[]; people: PersonId[];
+    /** In a `call`: who stays at home and goes on working. Everybody else who can ride comes along, and a craft then stands still. */
+    stay?: (QuarterId | CraftId)[];
+    /** What a `grant` gives to the quarter in `about`, and what a `collect` takes back from it. Whoever is sent gives it for good, and Land picks the place: `at` and `by` only say where and by when the errand is done. */
+    rights?: RightId[];
+  };
   /** One, never two. */
   doNot: { aim: Aim; about: Ref | null } | null;
   /** One, never two. */
@@ -312,7 +326,7 @@ export interface Act {
   /** For an offer, a promise, an oath, a threat, a share. */
   give: Goal[];
   want: Goal[];
-  /** For waiting and letting it run. Null on a `wait`: until somebody needs me. */
+  /** For waiting and letting it run. Null on a `wait`: until somebody needs me. On a `share` of a right: the day on which it ends, and null is for good. */
   until: Goal | Minute | null;
   /** What moved somebody to it. Missing only for the leader's own choices. */
   cause?: FactId[];
@@ -392,11 +406,11 @@ export interface Emits {
   land:
     | 'place.left' | 'place.joined' | 'place.held' | 'place.split' | 'border.sworn' | 'border.ended' | 'tie.ending' | 'moved-house' | 'starved' | 'fire' | 'office' | 'sign'
     | 'shared' | 'tenth.paid' | 'store.short' | 'stock.drawn' | 'work.done' | 'work.stopped'
-    | 'order.done' | 'order.bent' | `sky.${string}` | CampFact | 'know-how.changed';
+    | 'order.done' | 'order.bent' | `sky.${string}` | CampFact | 'know-how.changed' | 'right.given' | 'right.taken';
   rivals: 'ruler.named' | 'ruler.under' | 'claim.made' | 'place.claimed' | 'people.accepted' | 'title.raised' | 'league.made' | 'league.ended' | 'office' | 'sign';
   war:
     | 'war.called' | 'war.over' | 'border.crossed' | 'call.not-asked' | 'mustered' | 'band.arrived' | 'band.left' | 'stock.drawn' | 'enemy-in-sight'
-    | 'raid.done' | 'siege.set' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
+    | 'raid.done' | 'siege.set' | 'siege.lifted' | 'yielded' | 'gate.opened' | 'place.burned' | 'person.taken' | 'person.died' | 'sign'
     | 'field.refused' | 'field.none' | 'field.breath' | 'field.won' | 'field.lost' | 'nerve.lost'
     | 'spoils.rule' | 'spoils.shared' | 'men.divided' | 'stock.brought'
     | 'order.done' | 'order.bent' | `after.${string}`;
@@ -511,12 +525,17 @@ export interface FactData extends Record<CampFact, { about: PlaceId | QuarterId 
   'raid.done': { of: PowerId | null; took: Partial<Record<Stock, Int>> };
   /** `of`: who lies before the gate. */
   'siege.set': { of: PowerId | null } | null;
+  /** Nobody lies before the gate any more, and it was never opened. `gone`: nobody knows why. The `siege.set` stands among the causes. */
+  'siege.lifted': { of: PowerId | null; why: 'relief' | 'hunger' | 'peace' | 'order' | 'gone' };
   /** Null: the whole power, or a field. A place named here answers to the other side from now on. */
   'yielded': { to: PowerId; place: PlaceId | null };
   'league.made': { against: PowerId; vows: VowId[]; leads: PersonId; until: Minute };
   'league.ended': { league: FactId; how: 'aim-met' | 'date' | 'leader-gone' | 'idle' | 'split' };
   /** `who` names whoever carried the dead one, where a custom asks for it. */
   'ruler.named': { of: PowerId; after: PersonId | null; custom: LineKey };
+  /** Land makes both, and keeps what stands now in the quarter. The act is a `share` of whoever gave it in person, or the `grant` or `collect` of somebody they sent. */
+  'right.given': { to: QuarterId; what: RightId; at: PlaceId | null; until: Minute | null; left?: Int };
+  'right.taken': { from: QuarterId; what: RightId; given: FactId };
   'know-how.changed': { of: PowerId; what: KnowHowId; was: KnownHow; now: KnownHow };
   /** The ruler of `of` has come under somebody, or is free again. Null: nobody stands above them. */
   'ruler.under': { of: PowerId; from: PowerId | null; to: PowerId | null };
@@ -722,6 +741,8 @@ export interface Quarter {
   /** Tents, a circle, a quarter, a body with rights of its own. */
   stage: 0 | 1 | 2 | 3;
   raisedBy: FactId[];
+  /** The oldest first. Taking one back is an injury, and everybody in `before` remembers what was said. */
+  rights?: { what: RightId; at: PlaceId | null; by: PersonId; before: PersonId[]; given: FactId; until: Minute | null; /** Of `no-call`: how many calls are left. Missing: no call at all. */ left?: Int }[];
 }
 /** One trade: steps in a row, and at any time one thing that holds the whole trade back. */
 export interface Craft {
@@ -1060,8 +1081,9 @@ export interface Spot { is: 'open' | 'shut' | 'watched'; by: PersonId; since: Mi
 /**
  * What was settled when an act began and stays so. `back`: where somebody who is to bring something goes with it. `turned`: they are on that way now.
  * `week`: it takes the week. `evening`: the `see` that is this week's evening, and `met` says the same.
+ * `pace`: they go along with somebody who is slower than a rider alone.
  */
-export interface Underway { back?: PlaceId; turned?: true; week?: true; evening?: true }
+export interface Underway { back?: PlaceId; turned?: true; week?: true; evening?: true; pace?: 'foot' | 'cart' }
 export interface Body {
   at: Whereabouts;
   doing: ({ act: Act; began: Minute; ends: Minute } & Underway) | null;
@@ -1421,6 +1443,10 @@ export interface RivalsApi {
   lacks(who: PersonId, asked: Act, s: Readonly<State>): Goal | null;
   /** The newest first, five at most. */
   came(to: PowerId, knower: PersonId, s: Readonly<State>): Won[];
+  /** What speaks for and against keeping the peace for a season, for a ruler who is offered one. Empty: the act is no such offer, or nothing changes. */
+  still?(who: PersonId, asked: Act, s: Readonly<State>): Reason[];
+  /** What they name as their price, if the act has nothing of it. Null: nothing. */
+  names?(who: PersonId, asked: Act, s: Readonly<State>): Goal | null;
 }
 
 export interface WarApi {

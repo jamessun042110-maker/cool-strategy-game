@@ -132,7 +132,8 @@ export const war: Make<'war'> = () => ({
       const to = Object.values(c.s.slices.land.places).filter((p) => p.answersTo === own.id && p.holder && p.holder !== who).sort(byId).map((p) => p.holder!);
       const goals = Object.values(c.s.slices.land.places).filter((p) => p.answersTo !== own.id).sort(byId).map((p) => p.id);
       if (to.length === 0 || goals.length === 0) return [];
-      return [form({ verb: 'call', at: here, venue: 'hall', to, upTo: to.length, about: goals, aims: ['take', 'raid', 'hold'], parts: ['aim', 'about'], seenBy: present(here, c.s).filter((p) => p !== who && !to.includes(p)) })];
+      const { quarters = {}, crafts = {} } = c.s.slices.land.city ?? {}, stay = [...Object.values(crafts), ...Object.values(quarters)].filter((x) => x.at === here).map((x) => x.id).sort();
+      return [form({ verb: 'call', at: here, venue: 'hall', to, upTo: to.length, about: goals, aims: ['take', 'raid', 'hold'], parts: ['aim', 'about', ...(stay.length > 0 ? ['means' as const] : [])], ...(stay.length > 0 ? { means: { stock: {}, bands: [], people: [], stay } } : {}), seenBy: present(here, c.s).filter((p) => p !== who && !to.includes(p)) })];
     },
   },
 });

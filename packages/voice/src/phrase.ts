@@ -64,7 +64,7 @@ export function means(w: Words, m: Sentence['means'], e: Eyes, aim: Aim | null =
   const and = (all: string[]): string => { const last = all.pop() ?? ''; return all.length > 0 ? w.say('phrase.and', { all: all.join(', '), last }) : last; };
   const stock = (of: Stock[]): string[] => of.flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
   const own = `phrase.means.${aim}`, goods = stock([...new Set<Stock>(['grain', 'silver', ...(Object.keys(m.stock) as Stock[]).sort()])].filter((x) => x !== 'hands')), wanted = aim && goods.length > 0 && w.has(own) ? w.say(own, { what: and([...goods]) }) : '';
-  const all = [...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock(['hands']), ...(wanted ? [] : goods)];
+  const all = [...(m.rights ?? []).map((g) => w.name(g, e)), ...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock(['hands']), ...(wanted ? [] : goods)];
   if (all.length === 0) return wanted || w.say('phrase.means.none');
   return [w.say('phrase.means', { what: and(all) }), wanted].filter(Boolean).join(' ');
 }
