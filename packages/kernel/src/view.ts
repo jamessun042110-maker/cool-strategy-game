@@ -5,7 +5,7 @@ import type { Rules } from './rules.ts';
 
 /** Who fills which field. A battle, a meeting and the end of a reign each bring a scene, and the forms are the kernel's. */
 const OWNER: { [F in Exclude<keyof View, 'can' | 'scene'>]-?: { [K in SliceName]: F extends Shows[K] ? K : never }[SliceName] } = {
-  now: 'time', at: 'time', date: 'time', gear: 'time', evening: 'time', look: 'time', pause: 'time',
+  now: 'time', opened: 'time', at: 'time', date: 'time', gear: 'time', evening: 'time', look: 'time', pause: 'time',
   me: 'court', table: 'court', people: 'court', vows: 'court', names: 'court', riders: 'court', asked: 'court',
   places: 'land', roads: 'land', borders: 'land', stocks: 'land', powers: 'rivals', bands: 'war', captive: 'war',
   door: 'affairs', strip: 'affairs', matters: 'affairs', begun: 'affairs', standing: 'affairs', woken: 'affairs', plainly: 'affairs', answers: 'affairs',

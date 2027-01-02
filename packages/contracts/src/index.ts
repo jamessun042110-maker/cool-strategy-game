@@ -1211,7 +1211,7 @@ export interface AnswersAim {
 }
 /** Which system fills which field of the View. For `scene`: Chronicle first (the end), then War, then Tempo (a meeting), otherwise the map. */
 export interface Shows {
-  time: 'now' | 'at' | 'date' | 'gear' | 'evening' | 'look' | 'pause';
+  time: 'now' | 'opened' | 'at' | 'date' | 'gear' | 'evening' | 'look' | 'pause';
   court: 'me' | 'table' | 'people' | 'vows' | 'names' | 'riders' | 'asked';
   mind: never;
   land: 'places' | 'roads' | 'stocks' | 'borders';
@@ -1550,6 +1550,8 @@ export interface View {
   gear: 'breath' | 'watch' | 'run';
   /** When the next evening of your own begins. At or before `now` one is free. */
   evening?: Minute;
+  /** The minute in which the reign opened. The first night lasts until the next six in the morning. Minute 0 is the first day of spring, and a real country opens later. */
+  opened?: Minute;
   scene: Scene;
   me: Face;
   myByNames: Line[];
@@ -1640,6 +1642,8 @@ export interface Land {
   /** The name of the land, and of its main place if that has another one: "The Tuul", "the Black Grove". */
   name: string;
   seat?: string;
+  /** The name in the sources, shown to whoever presses the land, if the map says another one. */
+  old?: string | null;
   /** What its main place is. */
   kind: Place['kind'];
   /** Where its main place lies. */

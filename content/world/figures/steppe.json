@@ -1,10 +1,10 @@
 [
-  {"id":"p:jamukha","name":"Jamukha","sex":"m","people":"n:mongol","born":1162,"home":"l:khorkhonag","of":"w:jadaran","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
+  {"id":"p:jamuka","name":"Jamuka","sex":"m","people":"n:mongol","born":1162,"home":"l:khorkhonag","of":"w:jadaran","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
   {"id":"p:targutai","name":"Targutai","sex":"m","people":"n:mongol","born":1145,"home":"l:lower-onon","of":"w:tayichiud","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
-  {"id":"p:toghrul","name":"Toghrul","sex":"m","people":"n:kerait","born":1130,"home":"l:black-forest","of":"w:kerait","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
-  {"id":"p:tokhtoa","name":"Tokhtoa","sex":"m","people":"n:merkit","born":1145,"home":"l:buur","of":"w:merkit","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
+  {"id":"p:togrul","name":"Togrul","sex":"m","people":"n:kerait","born":1130,"home":"l:black-forest","of":"w:kerait","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
+  {"id":"p:toktoa","name":"Toktoa","sex":"m","people":"n:merkit","born":1145,"home":"l:buur","of":"w:merkit","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
   {"id":"p:megujin","name":"Megujin","sex":"m","people":"n:tatar","born":1145,"home":"l:buir","of":"w:tatar","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
-  {"id":"p:inancha","name":"Inancha","sex":"m","people":"n:naiman","born":1120,"home":"l:zavkhan","of":"w:naiman","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
+  {"id":"p:inanch","name":"Inanch","sex":"m","people":"n:naiman","born":1120,"home":"l:zavkhan","of":"w:naiman","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
   {"id":"p:dei","name":"Dei","sex":"m","people":"n:onggirat","born":1140,"home":"l:khalkha","of":"w:onggirat","as":"head","kin":[],"skill":{},"card":{},"tells":[]},
   {"id":"p:khutukha","name":"Khutukha","sex":"m","people":"n:oirat","born":1150,"home":"l:darkhad","of":"w:oirat","as":"head","kin":[],"skill":{},"card":{},"tells":[]}
 ]

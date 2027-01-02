@@ -22,8 +22,8 @@
   {"key":"tell.title.refused","text":"A ruler has refused a title.","when":{},"slots":[]},
   {"key":"thing.ruler.under","text":"whom a ruler answers to","when":{},"slots":[]},
   {"key":"tell.ruler.under","text":"A ruler who stood alone or under somebody else now answers to another one, or to nobody.","when":{},"slots":[]},
-  {"key":"warn.border","text":"{land} belongs to {power}. If your riders go there with weapons, that is an attack.","when":{},"slots":["land","power"]},
-  {"key":"warn.border","text":"{land} belongs to {power}. If your riders go there with weapons, {head} will take it as an attack.","when":{},"slots":["land","power","head"]},
-  {"key":"warn.border.named","text":"{border} is the border of {power}. If your riders cross it with weapons, that is an attack.","when":{},"slots":["border","power"]},
-  {"key":"warn.border.named","text":"{border} is the border of {power}. If your riders cross it with weapons, {head} will take it as an attack.","when":{},"slots":["border","power","head"]}
+  {"key":"warn.border","text":"{land} belongs to the {power}. If your riders go there with weapons, that is an attack.","when":{},"slots":["land","power"]},
+  {"key":"warn.border","text":"{land} belongs to the {power}. If your riders go there with weapons, {head} will take it as an attack.","when":{},"slots":["land","power","head"]},
+  {"key":"warn.border.named","text":"{border} is the border of the {power}. If your riders cross it with weapons, that is an attack.","when":{},"slots":["border","power"]},
+  {"key":"warn.border.named","text":"{border} is the border of the {power}. If your riders cross it with weapons, {head} will take it as an attack.","when":{},"slots":["border","power","head"]}
 ]

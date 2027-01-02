@@ -1,9 +1,9 @@
 [
-  {"key":"land.avarga","text":"Your great camp. The forges stand here, and the river never dries up.","when":{},"slots":[]},
-  {"key":"land.blue-lake","text":"Cool summer grass and water close to the forest.","when":{},"slots":[]},
+  {"key":"land.avarga","text":"The best winter ground on the Kherlen, with springs, and hills that keep off the wind.","when":{},"slots":[]},
+  {"key":"land.blue-lake","text":"Your great camp with all its workshops. Cool in summer and hard in winter.","when":{},"slots":[]},
   {"key":"land.burkhan","text":"Timber, game, and a place to hide where no army finds you.","when":{},"slots":[]},
   {"key":"land.khurkh","text":"Good autumn grass, two days from Jamukha.","when":{},"slots":[]},
-  {"key":"land.seven-hills","text":"The best horses of your people, under a proud chief who swore to you.","when":{},"slots":[]},
+  {"key":"land.long-meadow","text":"Wide hay meadows on the Kherlen.","when":{},"slots":[]},
   {"key":"land.khorkhonag","text":"Rich meadows on the Onon, where whole peoples can meet.","when":{},"slots":[]},
   {"key":"land.ulz-heads","text":"Open grass for very large herds of horses.","when":{},"slots":[]},
   {"key":"land.bars","text":"The fords of the Kherlen and the road to the east.","when":{},"slots":[]},
@@ -60,5 +60,15 @@
   {"key":"land.etsin","text":"A walled town in the desert, and the western road into Xi Xia.","when":{},"slots":[]},
   {"key":"land.wulahai","text":"The fort that closes the road to the Yellow River.","when":{},"slots":[]},
   {"key":"land.beshbalik","text":"Walled towns, fruit, cotton, and clerks who can write.","when":{},"slots":[]},
-  {"key":"land.barkol","text":"The traders' road between east and west.","when":{},"slots":[]}
+  {"key":"land.barkol","text":"The traders' road between east and west.","when":{},"slots":[]},
+  {"key":"land.abakan","text":"Fields that are watered by ditches, iron, and white falcons.","when":{},"slots":[]},
+  {"key":"land.biya","text":"Furs and smiths who live in the forest.","when":{},"slots":[]},
+  {"key":"land.sayan","text":"Nobody lives here for long. Hunters come in winter.","when":{},"slots":[]},
+  {"key":"land.angara","text":"Fish, furs and small herds.","when":{},"slots":[]},
+  {"key":"land.lena","text":"Nobody from the steppe has been here.","when":{},"slots":[]},
+  {"key":"land.vitim","text":"Nobody from the steppe has been here.","when":{},"slots":[]},
+  {"key":"land.zhongdu","text":"The emperor's capital, with hundreds of thousands of people.","when":{},"slots":[]},
+  {"key":"land.datong","text":"The second town of the Jin in the north, with temples, coal and a large garrison.","when":{},"slots":[]},
+  {"key":"land.ordos","text":"Horses and camels for the Tangut army.","when":{},"slots":[]},
+  {"key":"land.shazhou","text":"The last town before the desert, where traders from the west arrive.","when":{},"slots":[]}
 ]
