@@ -33,7 +33,7 @@ export function bench(dice: Dice | number = first) {
   const fact = <K extends FactKind>(kind: K, data: K extends keyof FactData ? FactData[K] : null, more: Partial<Omit<Fact, 'kind' | 'data'>> = {}): Fact => {
     const f = { id: `f:t${++made}` as FactId, at: s.slices.time.now, where: HOME, by: null, who: [], act: null, cause: [], charges: [], seenBy: [], ...more, kind, data } as unknown as Fact;
     s.facts[f.id] = f;
-    for (const p of new Set([...(f.by ? [f.by] : []), ...f.who])) (s.about[p] ??= []).push(f.id);
+    for (const p of new Set([...(f.by ? [f.by] : []), ...f.who, ...(f.where ? [f.where] : [])])) (s.about[p] ??= []).push(f.id);
     return f;
   };
   /** Puts it into their list, as Court does, and says what they have heard. */
