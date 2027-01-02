@@ -35,10 +35,11 @@ test('the first ten minutes: look, sit down, ask, order, promise, go, be refused
   await expect(list(page, 'What waits')).toHaveCount(1);
   const table = await people(page);
   expect(table).toHaveLength(5);
+  const [, steward, boatmaster] = table as [string, string, string];
+
   // Somebody stands at the door and will not wait until the day is over.
   await commit(page, /^see at Two Ovens, .*About/);
-  await expect(page.getByRole('heading', { name: /^Before you/ })).toBeVisible();
-  const before = (await page.getByRole('heading', { name: /^Before you/ }).textContent())!, boatmaster = table.find((x) => !before.includes(x))!;
+  await expect(page.getByRole('heading', { name: /^Before you/ })).toContainText(steward);
   const from = await now(page);
   await commit(page, /^ask/, { About: 'Thin Acre' });
   expect(await now(page)).toBe(from + 5);
@@ -60,13 +61,10 @@ test('the first ten minutes: look, sit down, ask, order, promise, go, be refused
   for (let i = 0; i < 6 && !(await answer.count()); i++) await wait(page);
   await expect(answer.first()).toBeVisible();
 
-  // Four riders carry four letters to four places. For the fifth there is none, and the page says so.
-  for (const at of ['Cold Kitchen', 'Long Marsh', 'Red Ford', 'Grey Stairs']) {
-    const who = (await list(page, 'People').filter({ hasText: `${at}, ` }).first().textContent())!.split(',')[0]!;
-    await commit(page, /^ask at Two Ovens.* 0 minutes/, { About: 'Cold Kitchen' }, [who]);
-  }
-  // What is written now to one of those four still goes with the rider who is about to leave.
-  await expect(form(page, /^ask at Two Ovens.* 0 minutes.*Not now\./).getByRole('button')).toBeDisabled();
+  // Four riders carry four letters. For the fifth there is none, and the page says so.
+  for (let i = 0; i < 4; i++) await commit(page, /^ask at Two Ovens.* 0 minutes/, { About: 'Cold Kitchen' }, [stranger]);
+  await expect(form(page, /^ask at Two Ovens.* 0 minutes/)).toContainText('Not now.');
+  await expect(form(page, /^ask at Two Ovens.* 0 minutes/).getByRole('button')).toBeDisabled();
 
   // Going there oneself.
   await commit(page, /^go at Thin Acre/);

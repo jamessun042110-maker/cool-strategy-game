@@ -67,7 +67,7 @@ export function heart(t: Troop, host: Host, standard: boolean, c: C): Int {
 const strange = (who: PersonId, since: number, c: C): boolean => { for (const f of lately(c.s, who, since, 'post.given')) if (f.who.includes(who) && f.at > 0) return true; return false; };
 const fought = (who: PersonId, c: C): boolean => { for (const _ of lately(c.s, who, c.s.slices.time.now - 10 * YEAR, 'field.won', 'field.lost', 'raid.done')) return true; return false; };
 /** A promise kept within two years and none broken steadies them. One that is broken weighs more. */
-export function word(head: PersonId, to: (PersonId | null)[], c: C): Int {
+function word(head: PersonId, to: (PersonId | null)[], c: C): Int {
   let kept = 0;
   for (const who of new Set(to)) if (alive(who, c.s)) for (const f of lately(c.s, who, c.s.slices.time.now - 2 * YEAR, 'vow.kept', 'vow.broken')) {
     if (f.by !== head || !f.who.includes(who)) continue;
@@ -107,7 +107,7 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => (h.leader ? [{ who: h.leader, part: 'middle' as Part }] : [])),
     between: {
       ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
-      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false,
+      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {},
     },
   };
 }

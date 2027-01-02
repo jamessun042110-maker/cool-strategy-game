@@ -1,7 +1,7 @@
-import type { Act, Casting, Content, FactId, Int, Kernel, NewFact, Parts, PersonId, PlaceId, Played, Setup, SliceName, State, View } from '@holds/contracts';
+import type { Act, Casting, Content, FactId, Int, Kernel, NewFact, Parts, Played, Setup, SliceName, State, View } from '@holds/contracts';
 import { OPENS } from './calendar.ts';
-import { onlyWhole, own } from './guard.ts';
-import { copy, hashOf } from './plain.ts';
+import { onlyWhole } from './guard.ts';
+import { hashOf } from './plain.ts';
 import { DEALS, rulesOf, type Rules } from './rules.ts';
 import { gearNow, machine } from './run.ts';
 import { ledgerOf, viewOf } from './view.ts';
@@ -13,19 +13,16 @@ export { open, saveOf, type Opened } from './save.ts';
 export interface Options {
   /** For tests. A system that writes into somebody else's slice is stopped with its name, and so is a state that holds anything but plain JSON and whole numbers. */
   watched?: boolean;
-  /** For players who read nothing, such as robots by the hundred. Every text is empty, and the same acts make the same reign. */
-  silent?: boolean;
 }
 /**
  * Puts the parts to work: clock, queue, keyed dice, view, save and replay. The slice `time` is the kernel's own.
  * It gives every part one `Kit`, whose `ask` finds the other parts when it is called, not when it is handed in.
  */
 export function kernel(content: Content, parts: Parts, options: Options = {}): Kernel {
-  const { watched = false, silent = false } = options, r = rulesOf(content, parts, watched, silent);
+  const { watched = false } = options, r = rulesOf(content, parts, watched);
   /** The slices, and every fact since that minute. The older ones have been looked at. */
   const checked = (s: State, since = -Infinity): State => {
     if (!watched) return s;
-    own(s.slices);
     onlyWhole(s.slices, 's.slices');
     for (const id in s.facts) { const f = s.facts[id as FactId]!; if (f.at >= since) onlyWhole(f, `s.facts.${id}`); }
     return s;
@@ -40,8 +37,7 @@ export function kernel(content: Content, parts: Parts, options: Options = {}): K
       return day.value;
     },
     run: (s, act) => machine(r, s).turn(act, true) as Generator<View, Played, boolean>,
-    // Nobody outside gets hold of the state itself.
-    view: (s, who) => copy(viewOf(r, s, who)),
+    view: (s, who) => viewOf(r, s, who),
     ledger: (s, who) => ledgerOf(r, s, who),
     hash: hashOf,
   };
@@ -76,10 +72,8 @@ function deal(r: Rules, seed: Int, setup: Setup): State {
       o.acts.forEach((a) => m.own(OPENS, 'act.begin', a));
     }
   };
-  const here: Partial<Record<PersonId, PlaceId>> = {};
   const one = <K extends SliceName>(name: K): void => {
     const o = r.sys[name].begin(setup, c[name], cast);
-    Object.assign(here, o.here);
     s.slices[name] = o.mine;
     cast.push(...(o.cast ?? []));
     m.add((o.past ?? []) as NewFact[]);
@@ -90,7 +84,6 @@ function deal(r: Rules, seed: Int, setup: Setup): State {
     if (court) tell();
   };
   DEALS.forEach((name) => one(name));
-  for (const who in here) { const body = s.slices.time.bodies[who as PersonId]; if (body) body.at = here[who as PersonId]!; }
   m.mark();
   // What belongs to the first minute has happened before anybody looks.
   m.thisVeryMinute();

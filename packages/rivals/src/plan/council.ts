@@ -25,25 +25,19 @@ export function liking(p: Plan, k: Known, c: C): { points: Int; because: Because
   return { points: 8 * LIKES[says.does], because: says.because };
 }
 
-/** What somebody can be given on the spot: less than two points, and a point is 100 silver. Whoever asks for more has as good as said no. */
-const CHEAP = new Set(['is-asked', 'learns']), MOST = 200;
-const grants = (d: Decision): boolean => d.asksFor !== null && (CHEAP.has(d.asksFor.that) || ['t:rest', 't:freedom'].includes(d.asksFor.what ?? '') || (d.asksFor.that === 'gets' && ['s:silver', 's:grain'].includes(d.asksFor.what ?? '') && (d.asksFor.n ?? 0) <= MOST));
-/** They will see to it, or say that they will. */
-export const GOES: ReadonlySet<string> = new Set<Decision['does']>(['as-you-would', 'own-way', 'usual', 'says-yes-does-little']);
-/** What the carrier says to the order. If they ask for something small and there are words to give it, the order with that in it, as long as it changes their mind. */
-export function asked(p: Plan, k: Known, c: C): { says: Decision; with: Act | null } {
-  const order = orderOf(p, k), says = c.ask.mind.decide(p.carrier, order, c.s), more = says.does === 'asks-for' && grants(says) ? legal(k.v, { ...order, give: [says.asksFor!] }) : null;
-  return { says, with: more && GOES.has(c.ask.mind.decide(p.carrier, more, c.s).does) ? more : null };
-}
+/** What somebody can be given on the spot. Whoever asks for more has as good as said no. */
+const CHEAP = new Set(['is-asked', 'learns']);
+const grants = (d: Decision): boolean => d.asksFor !== null && (CHEAP.has(d.asksFor.that) || d.asksFor.what === 't:rest' || d.asksFor.what === 't:freedom');
 /**
- * Whoever would have to carry it can stop it alone. Of the others who are there it takes half who say no aloud. Somebody who says yes and means no is not found out here,
+ * Whoever would have to carry it can stop it alone. Of the others it takes half who say no aloud. Somebody who says yes and means no is not found out here,
  * and whoever only asks for time or for something else has not said no.
  */
 export function consent(p: Plan, k: Known, c: C): { carrier: Decision; carries: boolean; no: Decision[]; yes: boolean } {
   // A letter is written by whoever rules. Then nobody has to carry it, and all of them only have a voice.
-  const there = k.power.council.filter((x) => (LETTER[p.kind] || x !== p.carrier) && k.here.includes(x)), { says: carrier, with: given } = asked(p, k, c), no = there.map((x) => c.ask.mind.decide(x, showOf(p, k, [x]), c.s)).filter((d) => d.does === 'refuses' || d.does === 'leaves');
-  const carries = !!LETTER[p.kind] || GOES.has(carrier.does) || given !== null;
-  return { carrier, carries, no, yes: carries && (there.length === 0 || 2 * no.length < there.length) };
+  const alive = k.power.council.filter((x) => (LETTER[p.kind] || x !== p.carrier) && c.s.slices.court.people[x]?.dead === null);
+  const carrier = c.ask.mind.decide(p.carrier, orderOf(p, k), c.s), no = alive.map((x) => c.ask.mind.decide(x, showOf(p, k, [x]), c.s)).filter((d) => d.does === 'refuses' || d.does === 'leaves');
+  const carries = !!LETTER[p.kind] || (carrier.does !== 'refuses' && carrier.does !== 'leaves' && carrier.does !== 'stalls' && (carrier.does !== 'asks-for' || grants(carrier)));
+  return { carrier, carries, no, yes: carries && (alive.length === 0 || 2 * no.length < alive.length) };
 }
 
 /** The act as a form allows it now, with the parts it has no room for left out. Null: it cannot be said today. */

@@ -19,8 +19,7 @@
 .telling h1 { font: 700 1.125rem/1.2 var(--plain); color: var(--quiet); } .telling .said p { font: 400 1.75rem/1.36 var(--said); } .telling .said { margin: 0.4rem 0 1.6rem; } .telling .because .said p { font-size: 1.25rem; } .telling .verb { font-size: 1.1875rem; padding: 0.4rem 1.6rem 0.4rem 0; }
 /* Several at one table. You sit on this side of it. */
 .close-room .room.board { display: grid; grid-template: auto 5.6rem minmax(0, 1fr) / minmax(0, 1fr); gap: 0; align-items: stretch; padding: 1rem var(--lamp) 0; position: relative; }
-/* Their hands lie on the wood, so they are drawn after it. */
-.sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 2; } .near > .portrait { position: relative; z-index: 1; } .sitting li { flex: none; }
+.sitting { grid-area: 1 / 1; display: flex; justify-content: center; align-items: end; z-index: 1; } .sitting li { flex: none; }
 .sitting .seat { height: auto; } .sitting .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 50px); } .sitting .seat .tag { left: 50%; top: calc(100% + 50px + 1.5rem); transform: translateX(-50%); }
 /* The laid table. People sit behind it, and their names stand on its front edge. */
 .laid { grid-area: 2 / 1; margin: -38px calc(-1 * var(--lamp)) 0; height: 90px; z-index: 1; position: relative; pointer-events: none; }

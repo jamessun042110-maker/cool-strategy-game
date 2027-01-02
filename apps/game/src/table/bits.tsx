@@ -4,11 +4,11 @@ import type { Act, Claim, Form, Line, PersonId, Stock, View } from '@holds/contr
 import { begin, draftKey, isBare, isBreath, isOpen, keyOf, lacks, toAct } from '../game/draft.ts';
 import { addNote, commit, openLeaf, useDesk, usePage } from '../game/store.ts';
 import type { Leaf, NoteLine } from '../game/types.ts';
-import { NOTES_TO_A_LINE, VERBS_AT_REST } from '../numbers.ts';
+import { NOTES_TO_A_LINE } from '../numbers.ts';
 import { goes } from './find.ts';
 import { repliesTo } from './reply.ts';
 import { doables, nameOf, names, onDay, postOf, shortOf, source, typeset } from '../say.ts';
-import { COMPANY, EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
+import { EACH, GUESS, MATTER, NOTE, NOTES, PRICE, REPLY, STOCK, TALK, WHY, WHY_NAMES, cap, price } from '../words.ts';
 
 const brief = (text: string) => (text.length > 44 ? `${text.slice(0, 42).replace(/\s+\S*$/, '')} ...` : text);
 
@@ -61,7 +61,7 @@ export function Replies({ v, line }: { v: View; line: Line | undefined }) {
     <div className={`replies${list.length > 3 ? ' many' : ''}`} role="group" aria-label={REPLY.heading}>
       <ul>{list.map((r) => (
         <li key={r.says + r.act.verb}>
-          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.act))}><q>{typeset(r.says)}</q></button>
+          <button type="button" className="reply" disabled={doing} aria-describedby={notes.length ? id : undefined} onClick={() => void commit(r.act, undefined, after(v, r.form))}><q>{typeset(r.says)}</q></button>
           {/* A no is heard better with a reason, and the reasons open at once. */}
           {r.act.verb === 'refuse' && r.form.parts.includes('why') && <button type="button" className="why" disabled={doing} aria-label={REPLY.whyNot} onClick={() => doIt(v, r.form, { about: r.act.about!, to: r.act.to })}>{REPLY.why}</button>}
         </li>
@@ -85,16 +85,14 @@ export const priceOf = (v: View, f: Form): string | null =>
 export function doIt(v: View, f: Form, known: Parameters<typeof begin>[1] = {}): void {
   if (f.verb === 'wait' && (f.untils?.length ?? 0) > 1) { openLeaf({ kind: 'wait' }); return; }
   // Whoever comes from a matter goes there about that matter, and has nothing left to say first.
-  const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && (f.about.length === 0 || !isOpen(d, 'about')));
-  if (settled) { const act = toAct(v, f, d); void commit(act, undefined, after(v, act)); return; }
+  const d = begin(f, known), settled = isBare(f) || (goes(f) && lacks(f, d) === null && !isOpen(d, 'about'));
+  if (settled) { void commit(toAct(v, f, d), undefined, after(v, f)); return; }
   const who = known.to?.[0];
   openLeaf({ kind: 'sentence', form: keyOf(f), draft: draftKey(f, who, known.about), with: known });
 }
-/** On the map, whoever you speak to stays before you, because the talk goes on there. */
-export const after = (v: View, a: Act): Leaf | undefined =>
-  v.scene.kind === 'map' && !SILENT.has(a.verb) && a.venue !== 'letter' && a.to.length === 1 ? { kind: 'person', id: a.to[0]! } : undefined;
-/** An order ends the talk: whoever got it goes and does it. */
-const SILENT = new Set<Act['verb']>(['go', 'see', 'wait', 'call', 'order']);
+/** On the map, whoever was asked something stays open, because the answer stands there. */
+export const after = (v: View, f: Form): Leaf | undefined =>
+  v.scene.kind === 'map' && (f.verb === 'ask' || f.verb === 'tell') && f.venue !== 'letter' && f.to.length === 1 ? { kind: 'person', id: f.to[0]! } : undefined;
 
 /** What can be done, as a list. With `to` it stands in a talk with these people, and the words are shorter. */
 export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form[]; known?: Parameters<typeof begin>[1]; to?: readonly PersonId[] }) {
@@ -115,16 +113,6 @@ export function Doables({ v, forms, known, to }: { v: View; forms: readonly Form
     </>
   );
 }
-/** The same, but a long list is a list again: what is left out is one press away. `out` is how it ends, and always stands there. */
-export function Folded({ v, forms, out = [], known, to }: { v: View; forms: readonly Form[]; out?: readonly Form[]; known?: Parameters<typeof begin>[1]; to: readonly PersonId[] }) {
-  const [more, setMore] = useState(false), many = forms.length + out.length > VERBS_AT_REST + 2, fold = many && !more;
-  return (
-    <>
-      <Doables v={v} forms={fold ? [...forms.slice(0, VERBS_AT_REST - out.length), ...out] : [...forms, ...out]} known={known} to={to} />
-      {many && <button type="button" className="word" aria-expanded={!fold} onClick={() => setMore(!more)}>{more ? COMPANY.less : COMPANY.more}</button>}
-    </>
-  );
-}
 function Verb({ v, form, name, full, known, quiet }: { quiet: boolean; v: View; form: Form; name: string; full: string | undefined; known: Parameters<typeof begin>[1] | undefined }) {
   const id = useId(), doing = usePage((p) => p.doing !== null);
   const takes = quiet ? null : priceOf(v, form);
@@ -139,8 +127,6 @@ function Verb({ v, form, name, full, known, quiet }: { quiet: boolean; v: View; 
     </li>
   );
 }
-/** Two that read alike are one to whoever reads them. The first stays. */
-export const unlike = <T,>(of: readonly T[], says: (x: T) => string): T[] => { const seen = new Set<string>(); return of.filter((x) => { const s = says(x); return !seen.has(s) && !!seen.add(s); }); };
 export const sayer = (v: View, who: PersonId): string => `So says ${nameOf(v, who)}.`;
 
 /** The act itself, as a deed on a thing that can be pressed. */

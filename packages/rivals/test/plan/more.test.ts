@@ -95,8 +95,8 @@ it('offers peace to somebody who has hurt them, if peace is what they want', () 
   w.until(60 * DAY);
   expect(said(w).find((a) => a.verb === 'offer')).toMatchObject({ to: [grey], about: GREY, give: [{ that: 'stays', who: me, what: GREY }], want: [{ that: 'stays', who: grey, what: WELL }] });
   expect(Object.values(w.s.slices.court.vows).filter((v) => v.kind === 'treaty' && v.state === 'open')).toHaveLength(1);
-  // From then on nobody marches against them. To look is allowed.
-  expect(words(w.until(360 * DAY)).filter((x) => x.startsWith('order') && !x.includes('find-out') && (x.includes('grey-stairs') || x.includes('red-ford')))).toEqual([]);
+  // From then on nobody marches against them.
+  expect(words(w.until(360 * DAY)).filter((x) => x.startsWith('order') && (x.includes('grey-stairs') || x.includes('red-ford')))).toEqual([]);
 });
 it('builds the wall they have set their heart on', () => {
   const w = world(gets(`${SEAT}/wall`), not('take')).until(60 * DAY);

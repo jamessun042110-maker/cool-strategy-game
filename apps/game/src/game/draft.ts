@@ -1,7 +1,6 @@
 /** One form becomes one act. No verb has code of its own. Words stand elsewhere. */
-import type { Act, Aim, Form, Gap, Goal, Line, Minute, PersonId, Ref, Sentence, Stock, View } from '@holds/contracts';
+import type { Act, Form, Gap, Goal, Line, Minute, PersonId, Ref, Sentence, Stock, View } from '@holds/contracts';
 import { BREATH, DAY, GOALS_AT_MOST } from '../numbers.ts';
-import { LEFT } from '../words.ts';
 import type { Draft } from './types.ts';
 
 /** Every piece a sentence can have, in the order in which it is read. */
@@ -104,48 +103,6 @@ export function lacks(f: Form, d: Draft): Piece | null {
   if (f.verb === 'judge' && goals.includes('want')) return d.want === undefined ? 'want' : null;
   if (goals.length > 0 && goals.every((p) => isOpen(d, p))) return goals.includes('want') && f.verb === 'order' ? 'want' : goals[0]!;
   return null;
-}
-/** What each aim can be about, by the first letter of a name: people, places, stocks, powers, bands. A matter fits everywhere, and an aim that is not here takes anything. */
-const SUITS: Partial<Record<Aim, string>> = {
-  hold: 'l', take: 'lb', open: 'ls', bring: 'psb', 'win-over': 'pwlb', guard: 'plsb', feed: 'lpb', build: 'l', count: 'slb', chase: 'pbw', escort: 'pbs', collect: 's', govern: 'l', marry: 'pw',
-  raid: 'lw', burn: 'l', cross: 'l', leave: 'l', spend: 's', 'come-back': 'l', 'send-word': 'pwl',
-};
-export const suits = (a: Aim, r: Ref): boolean => r.startsWith('f:') || (SUITS[a]?.includes(r[0]!) ?? true);
-/** What makes sense beside what is chosen already. Nobody takes or raids what is theirs (`mine`). If nothing would be left, everything stays. */
-export function aimsFor(f: Form, d: Draft, mine: (r: Ref) => boolean = () => false): Aim[] {
-  const fit = d.about ? f.aims.filter((a) => a === d.aim || (suits(a, d.about!) && !(GRABS.has(a) && mine(d.about!)))) : f.aims;
-  return fit.length > 0 ? fit : f.aims;
-}
-export function mattersFor(f: Form, d: Draft, mine: (r: Ref) => boolean = () => false): Ref[] {
-  const fit = d.aim ? f.about.filter((r) => r === d.about || (suits(d.aim!, r) && !(GRABS.has(d.aim!) && mine(r)))) : f.about;
-  return fit.length > 0 ? fit : f.about;
-}
-const GRABS = new Set<Aim>(['take', 'raid']);
-
-/** Who is told to do something, and so decides whatever was not said. */
-export const isTold = (f: Form): boolean => f.verb === 'order' || f.verb === 'send-rider';
-/** A gate lets people in, and a store lets something out. */
-export const isGate = (r: Ref | null | undefined): boolean => !!r && /gate|^f:/.test(r);
-const gapsOf = (aim: Aim | undefined, about: Ref | null | undefined): readonly [Gap, string][] => (aim ? LEFT[aim === 'open' && about && !isGate(about) ? 'store' : aim] ?? [] : []);
-/** The decisions that are left to whoever is told: what nobody has said yet, of the three that weigh most for this aim. */
-export const leftTo = (s: { aim?: Aim; about?: Ref | null }, open: (p: Gap) => boolean): [Gap, string][] => gapsOf(s.aim, s.about).filter(([p]) => open(p));
-/** The piece that has to be said before the sentence is a whole one. "Take" alone is none, even where the form would let it pass. */
-export function needs(f: Form, d: Draft): Piece | null {
-  const must = lacks(f, d);
-  if (must || !isTold(f) || !d.aim || !offers(f, 'about') || !isOpen(d, 'about')) return must;
-  return d.aim === 'decide-yourself' || d.aim === 'come-back' || d.aim === 'send-word' || d.aim === 'leave' || gapsOf(d.aim, null).some(([p]) => p === 'about') ? null : 'about';
-}
-/** The gap that opens after a choice: the next one in the list, so that one sees where the words come from. */
-export function nextGap(f: Form, d: Draft, after: Piece | null): Gap | null {
-  if (!isTold(f) || needs(f, d)) return null;
-  const list = gapsOf(d.aim, d.about).map(([p]) => p), from = after ? list.indexOf(after as Gap) : -1, open = unsaid(f, d).left.map(([p]) => p);
-  return after && from < 0 && after !== 'aim' && after !== 'about' ? null : list.slice(from + 1).find((p) => open.includes(p)) ?? null;
-}
-/** What could be said and has not been: what is left to them, whether something can be forbidden, and the rest. */
-export function unsaid(f: Form, d: Draft): { left: [Gap, string][]; forbid: boolean; more: Piece[] } {
-  const all = PIECES.filter((p) => offers(f, p) && isOpen(d, p) && (p !== 'at' || !f.ats || (d.aim !== undefined && !!f.ats[d.aim])) && mayStayOpen(f, p) && p !== 'about' && !(p === 'doNot' && notsFor(f, d).length === 0));
-  const left = isTold(f) ? leftTo(d, (p) => (p === 'about' ? offers(f, 'about') && isOpen(d, 'about') : (all as string[]).includes(p))) : [];
-  return { left, forbid: isTold(f) && all.includes('doNot'), more: all.filter((p) => !left.some(([q]) => q === p) && !(isTold(f) && p === 'doNot')) };
 }
 /** What can be forbidden along with this aim. "Open the gate. Do not open the gate." is no order. */
 export const notsFor = (f: Form, d: Draft): NonNullable<Form['nots']> => (f.nots ?? []).filter((n) => !(n.aim === d.aim && (n.about === null || n.about === (d.about ?? null))));

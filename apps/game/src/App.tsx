@@ -57,8 +57,7 @@ export function App() {
     d.text = String(text);
     if (plain) d.plain = 'true'; else delete d.plain;
   }, [phase, base, leaf, at, text, plain]);
-  // Before any face or map asks whether it may move.
-  useLayoutEffect(() => applyMotion(motion), [motion]);
+  useEffect(() => applyMotion(motion), [motion]);
   const fine = useFineness();
   useKeys();
   useFocus(base, view, doing !== null);

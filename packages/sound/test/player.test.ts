@@ -22,29 +22,22 @@ it('where there is no sound at all, everything goes on and nobody waits', () => 
 
 describe('in a browser', () => {
   /** Just enough of one: nodes that remember what was started, a clock that goes by hand, and a page that can be touched and hidden. */
-  const started: { at: number; seconds: number; first: number; stopped: boolean }[] = [], heard = new Map<string, () => void>();
-  let contexts = 0, clock = 0, broken = false, open: { state: string } | null = null;
+  const started: { at: number; seconds: number }[] = [], heard = new Map<string, () => void>();
+  let contexts = 0, clock = 0, broken = false;
   const page = { hidden: false, addEventListener: (w: string, f: () => void) => heard.set(w, f), removeEventListener: (w: string) => heard.delete(w) };
   const param = () => ({ value: 0, cancelScheduledValues() {}, setTargetAtTime() {} });
-  const node = () => ({ gain: param(), connect: (to: unknown) => to, curve: null, normalize: true, buffer: null as Buffer | null, channelCount: 2, channelCountMode: '', onended: null });
-  interface Buffer { duration: number; sampleRate: number; sum: number }
+  const node = () => ({ gain: param(), connect: (to: unknown) => to, curve: null, normalize: true, buffer: null as { duration: number } | null, channelCount: 2, channelCountMode: '', onended: null });
   class Context {
     state = 'suspended';
     destination = node();
-    /** The loudspeaker runs at 48,000, as most do, unless the page asks for a rate of its own. */
-    sampleRate: number;
-    constructor(o: { sampleRate?: number } = {}) { if (broken) throw new Error('no device'); contexts += 1; this.sampleRate = o.sampleRate ?? 48000; open = this; }
+    constructor() { if (broken) throw new Error('no device'); contexts += 1; }
     get currentTime() { return clock; }
     resume() { this.state = 'running'; return Promise.resolve(); }
     suspend() { this.state = 'suspended'; return Promise.resolve(); }
     close() { this.state = 'closed'; return Promise.resolve(); }
-    createConvolver = () => {
-      const n = node(), rate = this.sampleRate;
-      return Object.defineProperty(n, 'buffer', { set(b: Buffer) { if (b.sampleRate !== rate) throw new Error('NotSupportedError'); } });
-    };
-    createGain = node; createWaveShaper = node; createChannelMerger = node;
-    createBuffer = (_: number, n: number, rate: number) => ({ duration: n / rate, sampleRate: rate, sum: 0, copyToChannel(x: Float32Array) { this.sum = x.reduce((a, b) => a + Math.abs(b), 0); } });
-    createBufferSource = () => { const n = node(); let s: (typeof started)[number]; return { ...n, start(at: number) { const { duration, sum } = (this as unknown as { buffer: Buffer }).buffer; started.push(s = { at, seconds: duration, first: sum, stopped: false }); }, stop() { s.stopped = true; } }; };
+    createGain = node; createConvolver = node; createWaveShaper = node; createChannelMerger = node;
+    createBuffer = (_: number, n: number, rate: number) => ({ duration: n / rate, copyToChannel() {} });
+    createBufferSource = () => { const n = node(); return { ...n, start(at: number) { started.push({ at, seconds: (this as unknown as { buffer: { duration: number } }).buffer.duration }); } }; };
   }
   beforeEach(() => {
     started.length = 0; heard.clear(); contexts = clock = 0; broken = page.hidden = false;
@@ -110,58 +103,6 @@ describe('in a browser', () => {
     heard.get('visibilitychange')!();
     await pass(10);
     expect(started.length - many).toBeLessThan(4);
-    s.close();
-  });
-  it('sounds on a loudspeaker of any rate', () => {
-    const fails = vi.fn(), s = openSound(fails);
-    s.hear(nightDoor);
-    touch();
-    expect(fails).not.toHaveBeenCalled();
-    expect(s.hear(nightName)).toEqual({ 'p:nessit': 1000 });
-    s.close();
-  });
-  it('whoever comes in is on their way to the loudspeaker before the page draws', () => {
-    const s = openSound();
-    s.hear(nightDoor);
-    touch();
-    s.hear(nightName);
-    expect(started).toHaveLength(1);
-    s.close();
-  });
-  it('nobody waits for a sound while the browser holds the sound back', async () => {
-    const s = openSound();
-    s.hear(nightDoor);
-    touch();
-    for (const state of ['interrupted', 'suspended']) {
-      open!.state = state;
-      await pass(2);
-      expect(s.hear(nightName)).toEqual({});
-      s.hear(nightDoor);
-    }
-    expect(started).toHaveLength(0);
-    s.close();
-  });
-  it('no two evenings begin with the same music', async () => {
-    const evening = async (now: number) => { started.length = 0; clock = 0; const s = openSound(); touch(); s.hear({ ...supper, now, scene: { kind: 'map' }, door: [] }); await pass(60); s.close(); return started.map((x) => x.first); };
-    const one = await evening(supper.now), two = await evening(supper.now), other = await evening(supper.now + 1440);
-    expect(one.length).toBeGreaterThan(20);
-    expect(two).toEqual(one);
-    expect(other.filter((x) => one.includes(x))).toEqual([]);
-  });
-  it('the needle stops when somebody is called in', async () => {
-    const s = openSound(), v: View = { ...wave, scene: { kind: 'map' }, woken: null, door: [] };
-    s.levels(0, 2);
-    s.hear(v);
-    touch();
-    s.hear({ ...v, places: v.places.map((p) => ({ ...p, whose: { ...p.whose, value: 'w:other' as const, asOf: v.now } })) });
-    await pass(1);
-    const later = started.filter((x) => x.at > clock);
-    expect(later.length).toBeGreaterThan(2);
-    s.hear({ ...v, scene: { kind: 'meeting', venue: 'hall', who: [], leaving: false, said: [] } });
-    expect(later.every((x) => x.stopped)).toBe(true);
-    const many = started.length;
-    await pass(5);
-    expect(started).toHaveLength(many);
     s.close();
   });
   it('a machine without a loudspeaker breaks nothing', async () => {

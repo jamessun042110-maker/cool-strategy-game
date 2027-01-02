@@ -157,7 +157,7 @@ export function MusterBase({ leaf }: { leaf: ReactNode }) {
           {m.came.map((c) => (
             <li key={c.standard} style={{ width: w }}>
               <button type="button" className="standard" aria-label={`${nameOf(v, c.standard)}, ${MUSTER.men(c.men.value)}. ${source(v, c.men)}`} onClick={() => openLeaf({ kind: 'person', id: c.standard })}>
-                <Portrait face={person(c.standard)?.who ?? null} w={w} h={Math.round(w * 1.1)} venue="road" loose />
+                <Portrait face={person(c.standard)?.who ?? null} w={w} h={Math.round(w * 1.1)} venue="road" />
                 <b>{nameOf(v, c.standard)}</b><span>{MUSTER.men(c.men.value)}</span><small>{source(v, c.men)}</small>
               </button>
               <Host men={c.men.value} w={w} />
@@ -165,7 +165,7 @@ export function MusterBase({ leaf }: { leaf: ReactNode }) {
           ))}
           {m.missing.map((p) => (
             <li key={p} className="gap" style={{ width: w }}>
-              <button type="button" className="standard" aria-label={MUSTER.gap(nameOf(v, p))} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={null} w={w} h={Math.round(w * 1.1)} venue="road" loose /><b>{nameOf(v, p)}</b><small>{MUSTER.gap(nameOf(v, p))}</small></button>
+              <button type="button" className="standard" aria-label={MUSTER.gap(nameOf(v, p))} onClick={() => openLeaf({ kind: 'person', id: p })}><Portrait face={null} w={w} h={Math.round(w * 1.1)} venue="road" /><b>{nameOf(v, p)}</b><small>{MUSTER.gap(nameOf(v, p))}</small></button>
             </li>
           ))}
         </ol>

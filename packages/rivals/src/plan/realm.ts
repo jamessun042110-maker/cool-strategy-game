@@ -20,8 +20,6 @@ export function begin(setup: Setup, c: C, cast: Casting[]): Out {
     mine.powers[x.of] = power;
     mine.beliefs[x.of] = [];
     mine.plans[x.of] = [];
-    // Whoever ruled last is remembered here until everybody has heard that they are dead.
-    (mine.moods ??= {})[x.of] = { head: x.id, turns: [], overruled: null, begun: null, scouted: null };
     if (x.id === you) continue;
     const size = Object.values(places).filter((p) => p.answersTo === x.of).length;
     // Better advised neighbours have one more head at the table for each step, and nothing else.
@@ -61,17 +59,10 @@ export function see(who: PersonId, c: C): { powers: KnownPower[] } {
   const you = c.s.slices.court.leader, now = c.s.slices.time.now, all = Object.values(c.mine.powers);
   const text = (key: string): string => c.ask.voice.text({ at: now, who: null, key, slots: {}, fact: null, because: null }, c.s);
   return {
-    powers: all.map((w) => ({ w, id: w.id, head: headAsHeard(w, who, c) })).filter(({ w, head }) => isKnown(w, who, c) && (head !== null || Object.values(c.s.slices.land.places).some((p) => p.answersTo === w.id)))
-      .sort((a, b) => Number(b.w.head === you) - Number(a.w.head === you) || byId(a, b)).map(({ w, head }) => ({
-      id: w.id, name: text(w.name), head, thread: w.sewn?.thread ?? 1, mark: MARKS[w.sewn?.mark ?? 0]!,
+    powers: all.filter((w) => w.head !== null || Object.values(c.s.slices.land.places).some((p) => p.answersTo === w.id)).sort((a, b) => Number(b.head === you) - Number(a.head === you) || byId(a, b)).map((w) => ({
+      id: w.id, name: text(w.name), head: headAsHeard(w, who, c), thread: w.sewn?.thread ?? 1, mark: MARKS[w.sewn?.mark ?? 0]!,
     })),
   };
-}
-/** A claim makes a power of somebody who ruled nowhere. Nobody knows of it before they have heard of the claim. */
-function isKnown(w: Power, who: PersonId, c: C): boolean {
-  if (!w.claims || !w.id.startsWith('w:claim-') || w.head === who) return true;
-  const said = (c.s.about[w.id] ?? []).filter((id) => { const f = c.s.facts[id]; return f?.kind === 'claim.made' && f.data.as === w.id; });
-  return said.length === 0 || said.some((id) => { const f = c.s.facts[id]!; return f.by === who || f.seenBy.includes(who) || c.ask.court.knows(who, id, c.s) !== null; });
 }
 export function headAsHeard(w: Power, who: PersonId, c: C): PersonId | null {
   if (w.head === who) return who;

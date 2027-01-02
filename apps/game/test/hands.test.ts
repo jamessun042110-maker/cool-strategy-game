@@ -17,24 +17,8 @@ describe('an order that comes back', () => {
     expect(read(o).every((x) => x.startsWith('done'))).toBe(true);
     expect(inTwoHands(v, o).map((x) => x.text).join('')).toMatch(/^\w+, .+\.$/);
   });
-  it('leaves your words standing when it was done sooner than asked', () => {
+  it('shows another day beside yours', () => {
     const got = read({ given: act({ by: v.now + 12 * 1440 }), did: act({ by: v.now + 9 * 1440 }), silent: [] });
-    expect(got.some((x) => x.startsWith('crossed'))).toBe(false);
-    expect(got.some((x) => x.startsWith('theirs: already'))).toBe(true);
-  });
-  it('leaves your words standing when they took more along than asked', () => {
-    const means = (hands: number, grain = 0) => ({ stock: { hands, ...(grain ? { grain } : {}) }, bands: [], people: [] });
-    expect(read({ given: act({ means: means(60) }), did: act({ means: means(60, 4) }), silent: [] }).some((x) => x.startsWith('crossed'))).toBe(false);
-    expect(read({ given: act({ means: means(60) }), did: act({ means: means(30) }), silent: [] }).some((x) => x.startsWith('crossed'))).toBe(true);
-  });
-  it('says where they sleep as a sentence of its own', () => {
-    const gate = 'l:eel-weir/gate' as PlaceId, barn = 'l:eel-weir/barn' as PlaceId;
-    const whole = inTwoHands(v, { given: act({ aim: 'open', about: gate }), did: act({ aim: 'open', about: gate, at: barn }), silent: [] });
-    expect(whole.find((x) => x.how === 'theirs')?.text).toMatch(/^They sleep in .+\.$/);
-    expect(whole.map((x) => x.text).join('')).not.toMatch(/ \./);
-  });
-  it('shows a later day beside yours', () => {
-    const got = read({ given: act({ by: v.now + 9 * 1440 }), did: act({ by: v.now + 12 * 1440 }), silent: [] });
     expect(got.some((x) => x.startsWith('crossed'))).toBe(true);
     expect(got.some((x) => x.startsWith('theirs'))).toBe(true);
   });

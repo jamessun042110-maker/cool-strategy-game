@@ -11,21 +11,8 @@ import { BEAT, type Look, type Mood } from './score.ts';
 import { THINGS, THING_NAMES, materialOf, type Thing } from './things.ts';
 import { db } from './tone.ts';
 
-/** What has to outlive the page. */
-export interface Kept {
-  reign: string;
-  /** What everybody brings along who ever sat at the table, and on which stool that was the last time. */
-  brings: Record<PersonId, Thing>;
-  sat: Record<PersonId, number>;
-  /** The day on which somebody was heard to be gone, and HEARD when their notes have come back too. */
-  gone: Record<PersonId, Minute>;
-  /** Gone, but the words about it are not over yet: with the stool on which their part still plays, or -1. */
-  going: Record<PersonId, number>;
-  /** Out of service, but still on their stool. */
-  out: PersonId[];
-  /** The thirty years after: since when, and whose parts there were. */
-  after: { from: Minute; seats: (PersonId | null)[] } | null;
-}
+/** What has to outlive the page: what everybody brings along, and when somebody's stool fell empty. */
+export interface Kept { reign: string; brings: Record<PersonId, Thing>; gone: Record<PersonId, Minute> }
 export interface Heard {
   /** Null on the title. A new key begins a new piece. */
   piece: { key: string; look: Look } | null;
@@ -35,15 +22,13 @@ export interface Heard {
   strokes: Sounding[];
   /** The table has changed. */
   wake: 'coming' | 'going' | null;
-  /** Whose notes return once, a year after their stool fell empty, and which stool it was. */
-  remember: { who: PersonId; seat: number }[];
-  /** The map has been put away. What the needle has not begun yet is not heard any more. */
-  rest: boolean;
+  /** Whose notes return once, a year after their stool fell empty. */
+  remember: PersonId[];
   /** Whoever comes in is heard first and seen afterwards: after so many seconds. */
   waits: Record<PersonId, number>;
 }
 
-const YEAR = 518400, HEARD = -1;
+const YEAR = 518400;
 /** An arrival is over after so many seconds, latch and all, and the next person comes in so much later. When a crowd comes, three are heard. */
 const COMES = 1, NEXT = 0.8, CROWD = 3;
 /** Whoever would have to wait longer than this for a quiet moment comes in unheard. */
@@ -54,73 +39,53 @@ const PULL = { town: 0.9, next: 0.6, wave: 5.5, tail: 1.35 } as const;
 const DOOR = 0.28;
 
 export interface Listener {
-  /**
-   * `running`: time runs, a View for each day. `clock`: seconds, for what may not sound on top of another. `open`: the map lies open, and
-   * nobody's words are unread. Whoever knows it says so, and the same View may then come a second time. Otherwise it is read from the View.
-   */
-  next(view: View | null, running: boolean, clock: number, open?: boolean): Heard;
+  /** `running`: time runs, a View for each day. `clock`: seconds, for what may not sound on top of another. */
+  next(view: View | null, running: boolean, clock: number): Heard;
   kept(): Kept;
 }
 
 export function listener(before?: unknown): Listener {
-  let kept = whole(before), last: View | null = null, cloth: View | null = null, lay = false, door = 0, needle = 0, sewn = 0, pull = 0, hem = 0;
+  let { reign, brings, gone } = whole(before);
+  /** Who has sat at the table, and where they sat last. Whoever is gone, but not heard to be gone yet. */
+  const sat = new Map<PersonId, number>((Object.keys(brings) as PersonId[]).map((id) => [id, -1])), going = new Set<PersonId>();
+  let last: View | null = null, cloth: View | null = null, door = 0, needle = 0, pull = 0, hem = 0, after: { from: Minute; seats: (PersonId | null)[] } | null = null;
 
-  function next(v: View | null, running: boolean, clock: number, open = v?.scene.kind === 'map' && v.woken === null && v.pause === null): Heard {
-    const heard: Heard = { piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], rest: false, waits: {} };
-    if (v === null) { last = cloth = null; lay = false; return heard; }
+  function next(v: View | null, running: boolean, clock: number): Heard {
+    const out: Heard = { piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], waits: {} };
+    if (v === null) { last = cloth = after = null; return out; }
     // An older copy, or another reign: nobody comes in and nothing is torn, it is simply so.
     const was = last !== null && v.now >= last.now && v.me.id === last.me.id && v.me.seed === last.me.seed ? last : null;
+    if (was === null) cloth = after = null;
     // Another reign has other people, even if some have the same names.
     const tag = `${v.me.seed}/${v.look.root}`;
-    if (tag !== kept.reign) kept = { ...whole(null), reign: tag };
-    if (was === null) reopen(v);
-    heard.piece = { key: tag, look: { root: 110 + ((((v.look.root - 110) % 38) + 38) % 38), scale: v.look.scale >= 0 && v.look.scale <= 2 ? v.look.scale : 0 } };
-    deal(v, was);
-    // Whoever puts the map away stops the needle. The same View once more does not, because it brings nothing new.
-    const years = v.scene.kind === 'end' && v.scene.stage === 'years-after';
-    if (!open && !years && (lay || v !== was)) { heard.rest = true; needle = pull = sewn = Math.min(clock, needle); }
-    lay = open;
+    if (tag !== reign) { reign = tag; brings = {}; gone = {}; sat.clear(); }
+    if (was === null) { going.clear(); hem = v.hem.length; }
+    out.piece = { key: tag, look: { root: 110 + ((((v.look.root - 110) % 38) + 38) % 38), scale: v.look.scale >= 0 && v.look.scale <= 2 ? v.look.scale : 0 } };
+    deal(v);
     const quiet = isDark(v) || v.scene.kind === 'field' || v.scene.kind === 'muster';
-    if (isDark(v) && !(was && isDark(was))) heard.things.push({ at: 0.4, make: { does: 'hammering', key: `${v.me.seed}/hammering` }, gain: db(LOUD.hammering), pan: DOOR, where: 'door' });
-    if (was && !quiet) comeIn(v, was, clock, heard);
-    if (was) stools(v, was, open, heard);
-    v.table.forEach((f, i) => { if (f) kept.sat[f.id] = i; });
-    needles(v, was, open, years, running, clock, heard);
-    if (v.scene.kind === 'end') deeds(v, was, heard);
-    if (v.scene.kind === 'muster') muster(v, was, heard);
-    heard.mood = mood(v, running);
+    if (isDark(v) && !(was && isDark(was))) out.things.push({ at: 0.4, make: { does: 'hammering', key: `${v.me.seed}/hammering` }, gain: db(LOUD.hammering), pan: DOOR, where: 'door' });
+    if (was && !quiet) comeIn(v, was, clock, out);
+    if (was) stools(v, was, out); else v.table.forEach((f, i) => { if (f) sat.set(f.id, i); });
+    needles(v, was, running, clock, out);
+    if (v.scene.kind === 'end') deeds(v, was, out);
+    if (v.scene.kind === 'muster') muster(v, was, out);
+    out.mood = mood(v, running);
     last = v;
-    return heard;
+    return out;
   }
 
-  /** A reign is opened, or days are taken back. What was kept may be from later than this View, and that has not happened yet. */
-  function reopen(v: View): void {
-    cloth = null;
-    hem = v.hem.length;
-    const here = new Set(v.table.flatMap((f) => f?.id ?? [])), serves = new Set(v.people.filter((p) => p.at !== null && p.post !== null).map((p) => p.who.id));
-    const isSo = (id: string): boolean => !here.has(id as PersonId) && !serves.has(id as PersonId);
-    kept.gone = Object.fromEntries(Object.entries(kept.gone).filter(([id, at]) => isSo(id) && at <= v.now));
-    kept.going = Object.fromEntries(Object.entries(kept.going).filter(([id]) => isSo(id)));
-    kept.out = kept.out.filter((id) => !serves.has(id));
-    if (v.scene.kind !== 'end' || v.scene.stage !== 'years-after' || (kept.after && kept.after.from > v.now)) kept.after = null;
-  }
-
-  /** Everybody at the table brings something, and no two of them the same material. It is theirs for life, also while they are away. */
-  function deal(v: View, was: View | null): void {
-    const { brings, gone, reign } = kept, before = new Set(was?.table.flatMap((f) => f?.id ?? []));
-    const material = (id: PersonId) => (brings[id] ? materialOf(brings[id]) : null);
-    // If two bring the same after all, whoever has sat here longer keeps it.
-    const here = v.table.flatMap((f) => f?.id ?? []).sort((a, b) => Number(before.has(b)) - Number(before.has(a)));
+  /** Everybody at the table brings something, and no two of them the same material. It is theirs for life. */
+  function deal(v: View): void {
+    const here = v.table.filter((f) => f !== null).map((f) => f.id), mine = (id: PersonId) => (brings[id] ? materialOf(brings[id]) : null);
     here.forEach((id, i) => {
-      if (brings[id] && !here.slice(0, i).some((x) => material(x) === material(id))) return;
-      const others = (Object.keys(brings) as PersonId[]).filter((x) => x !== id);
-      const without = (who: readonly PersonId[]) => THING_NAMES.filter((t) => !who.some((x) => material(x) === materialOf(t)));
-      // Best is what nobody has ever brought, then what only those brought who are gone.
-      brings[id] = pick(hand(`${reign}/brings/${id}`), [others, others.filter((x) => !(x in gone) || here.includes(x)), here.filter((x) => x !== id)].map(without).find((free) => free.length > 0) ?? THING_NAMES);
+      if (brings[id] && !here.slice(0, i).some((x) => mine(x) === mine(id))) return;
+      const others = here.filter((x) => x !== id).map(mine), known = Object.keys(brings).filter((x) => x !== id && !(x in gone)).map((x) => mine(x as PersonId));
+      const free = THING_NAMES.filter((t) => !others.includes(materialOf(t))), fresh = free.filter((t) => !known.includes(materialOf(t)));
+      brings[id] = pick(hand(`${reign}/brings/${id}`), fresh.length > 0 ? fresh : free);
     });
   }
 
-  function comeIn(v: View, was: View, clock: number, heard: Heard): void {
+  function comeIn(v: View, was: View, clock: number, out: Heard): void {
     const before = isDark(was) ? new Map<PersonId, Face>() : inside(was), come = [...inside(v).values()].filter((f) => !before.has(f.id));
     if (come.length === 0) return;
     // No door on a road, nor in the tent of whoever holds you.
@@ -128,49 +93,47 @@ export function listener(before?: unknown): Listener {
     let at = Math.max(0, door - clock);
     if (at > PATIENCE) return;
     for (const f of come.slice(0, CROWD)) {
-      const thing = v.table.some((x) => x?.id === f.id) ? kept.brings[f.id] ?? null : null;
-      heard.things.push({ at, make: { does: 'arrival', thing, who: { seed: f.seed, they: f.they, age: f.age }, latch, key: `${f.id}/${v.now}` }, gain: db(LOUD.arrival), pan: DOOR, where: 'door' });
-      heard.waits[f.id] = at + COMES;
+      const thing = v.table.some((x) => x?.id === f.id) ? brings[f.id] ?? null : null;
+      out.things.push({ at, make: { does: 'arrival', thing, who: { seed: f.seed, they: f.they, age: f.age }, latch, key: `${f.id}/${v.now}` }, gain: db(LOUD.arrival), pan: DOOR, where: 'door' });
+      out.waits[f.id] = at + COMES;
       at += NEXT;
     }
     door = clock + at + COMES - NEXT;
     // The rest of a crowd comes in behind them.
-    for (const f of come.slice(CROWD)) heard.waits[f.id] = at + COMES - NEXT;
+    for (const f of come.slice(CROWD)) out.waits[f.id] = at + COMES - NEXT;
   }
 
   /**
    * An empty stool does not yet mean that somebody is gone: they may be on the road. Gone is whoever is nowhere any more (`at` is null), or
-   * has lost the post they had and no longer sits here. The shears come after the words, or they would tell the news in place of the
-   * person who brings it: while anybody speaks they wait, and so does the part of whoever is gone, if it was still playing.
+   * has lost the post they had. That may be heard long after they last sat here. The shears come after the words, or they would tell the
+   * news in place of the person who brings it: while anybody speaks they wait, and so does the part of whoever is gone.
    */
-  function stools(v: View, was: View, open: boolean, heard: Heard): void {
+  function stools(v: View, was: View, out: Heard): void {
     if (v.scene.kind === 'end') return;
-    const { brings, sat, gone, going } = kept, seats = v.table.flatMap((f) => f?.id ?? []), known = new Map(v.people.map((p) => [p.who.id, p])), then = new Map(was.people.map((p) => [p.who.id, p]));
-    const all = Object.keys(brings) as PersonId[], served = (id: PersonId): boolean => (then.get(id)?.post ?? null) !== null;
-    // Somebody in service of whom nothing is known from one day to the next is dead. Three at once are not. It is another place, where nobody knows them.
-    const lost = all.filter((id) => !known.has(id) && !seats.includes(id) && served(id)), out = new Set(kept.out);
-    for (const id of all) {
-      const p = known.get(id);
-      if (p && p.post !== null) out.delete(id);
-      else if (p ? served(id) : lost.length < 3 && lost.includes(id)) out.add(id);
-      if (!seats.includes(id) && !(id in gone) && !(id in going) && (out.has(id) || (p && p.at === null))) going[id] = was.table.some((f) => f?.id === id) ? sat[id] ?? -1 : -1;
+    const seats = v.table.flatMap((f) => f?.id ?? []), known = new Map(v.people.map((p) => [p.who.id, p])), then = new Map(was.people.map((p) => [p.who.id, p]));
+    const lost = (Object.keys(brings) as PersonId[]).filter((id) => !known.has(id) && !seats.includes(id) && was.table.some((f) => f?.id === id));
+    for (const id of Object.keys(brings) as PersonId[]) {
+      const p = known.get(id), before = then.get(id);
+      if (id in gone || seats.includes(id)) continue;
+      // Three at once of whom nothing is known are no deaths. It is another place, where nobody knows them.
+      if (p ? p.at === null || (p.post === null && before !== undefined && before.post !== null) : lost.length < 3 && lost.includes(id)) going.add(id);
     }
-    if (seats.some((id) => id in gone || !(id in sat))) heard.wake = 'coming';
-    for (const id of seats) { delete gone[id]; delete going[id]; }
-    const cut = Object.keys(going) as PersonId[];
-    if (cut.length > 0 && open) {
-      const from = Math.max(0.6, ...Object.values(heard.waits).map((s) => s + 0.7));
-      cut.slice(0, CROWD).forEach((id, i) => heard.things.push(one({ does: 'cut', key: `${id}/gone` }, from + 1.3 * i, LOUD.cut, 0, 'table')));
-      for (const id of cut) { gone[id] = v.now; delete going[id]; out.delete(id); }
-      heard.wake = 'going';
+    if (seats.some((id) => id in gone || !sat.has(id))) out.wake = 'coming';
+    v.table.forEach((f, i) => { if (f) { delete gone[f.id]; going.delete(f.id); sat.set(f.id, i); } });
+    if (going.size > 0 && v.scene.kind === 'map' && v.woken === null) {
+      const from = Math.max(0.6, ...Object.values(out.waits).map((s) => s + 0.7));
+      [...going].slice(0, CROWD).forEach((id, i) => out.things.push(one({ does: 'cut', key: `${id}/gone` }, from + 1.3 * i, LOUD.cut, 0, 'table')));
+      for (const id of going) gone[id] = v.now;
+      going.clear();
+      out.wake = 'going';
     }
-    kept.out = [...out];
-    for (const id of Object.keys(gone) as PersonId[]) if (gone[id] !== HEARD && v.now - gone[id]! >= YEAR) { heard.remember.push({ who: id, seat: sat[id] ?? -1 }); gone[id] = HEARD; }
+    for (const id of Object.keys(gone) as PersonId[]) if (v.now - gone[id]! >= YEAR && id in brings) { out.remember.push(id); delete brings[id]; }
   }
 
-  /** While somebody speaks, and wherever there is no map, the needle rests. What has changed meanwhile is heard when the map lies open again. After the reign the days fly by, and the needle goes on when all the parts have fallen silent. */
-  function needles(v: View, was: View | null, open: boolean, years: boolean, running: boolean, clock: number, heard: Heard): void {
-    if (!open && !years) { if (v.scene.kind === 'end') { cloth = v; hem = v.hem.length; } return; }
+  /** While somebody speaks, the needle rests. What has changed meanwhile is heard when the map lies open again. After the reign the days fly by, and the needle goes on when all the parts have fallen silent. */
+  function needles(v: View, was: View | null, running: boolean, clock: number, out: Heard): void {
+    const years = v.scene.kind === 'end' && v.scene.stage === 'years-after';
+    if (v.scene.kind !== 'map' && !years) { if (v.scene.kind === 'end') { cloth = v; hem = v.hem.length; } return; }
     const then = cloth ?? v;
     cloth = v;
     const of = new Map(then.places.map((p) => [p.id, p])), wasOf = (p: KnownPlace) => of.get(p.id)?.whose.value ?? null;
@@ -182,53 +145,50 @@ export function listener(before?: unknown): Listener {
       if (at > i * step + PATIENCE) return;
       pull = clock + at + PULL.next / 2;
       needle = clock + at + PULL.town * PULL.tail + 0.3;
-      heard.things.push(one({ does: 'unpick', key }, at, LOUD.unpick + less, pan, 'cloth'));
+      out.things.push(one({ does: 'unpick', key }, at, LOUD.unpick + less, pan, 'cloth'));
       // The new thread follows the old one out.
-      if (p.whose.value !== null && !running && (torn.length < 2 || step > 0.4)) heard.things.push(one({ does: 'stitch', tight: p.proven, key: `${key}/new` }, at + PULL.town * 0.75, LOUD.stitch + less, pan, 'cloth'));
+      if (p.whose.value !== null && !running && (torn.length < 2 || step > 0.4)) out.things.push(one({ does: 'stitch', tight: p.proven, key: `${key}/new` }, at + PULL.town * 0.75, LOUD.stitch + less, pan, 'cloth'));
     });
-    if (was === null) return;
+    if (was === null || v.woken !== null) return;
     const row = (tight: boolean, from: number, apart: number, pan: number, key: string): void => {
-      for (let i = 0; i < 3; i++) heard.things.push(one({ does: 'stitch', tight, key: `${key}/${i}` }, from + apart * (i + 0.06 * (hash(`${key}/${i}`) % 3)), LOUD.stitch, pan, 'cloth'));
-      sewn = clock + from + 3 * apart;
-      needle = Math.max(needle, sewn + (running && !years ? 2.5 : 0.3));
+      for (let i = 0; i < 3; i++) out.things.push(one({ does: 'stitch', tight, key: `${key}/${i}` }, from + apart * (i + 0.06 * (hash(`${key}/${i}`) % 3)), LOUD.stitch, pan, 'cloth'));
+      needle = Math.max(needle, clock + from + 3 * apart + (running ? 2.5 : 0.3));
     };
     // A deed on the hem is sewn slowly, by somebody who sits with it, and never while days fly by in a reign. Places are sewn side by side.
     const picture = v.hem.length > hem ? v.hem[v.hem.length - 1]! : null;
     if (!running || years) hem = v.hem.length;
-    // Thirty years go by in half a minute. There the needle is quicker, and does not wait for the towns that leave, or it would fall behind.
-    const from = Math.max(0.3, (years ? sewn : needle) - clock);
-    if (picture && (!running || years)) return years && from > 2 * PATIENCE ? undefined : row(!picture.loose, from, years ? 0.6 : 0.85, -0.2, `hem/${picture.at}`);
+    if (picture && (!running || years)) return row(!picture.loose, Math.max(0.3, needle - clock), 0.85, -0.2, `hem/${picture.at}`);
     if (torn.length > 0 || clock < needle) return;
     v.places.filter((p) => p.whose.value !== null && (wasOf(p) === null || of.get(p.id)!.proven !== p.proven)).slice(0, 2).forEach((p, i) => row(p.proven, i * 0.17, 0.36, panOf(p), `${p.id}/${v.now}`));
   }
 
   /** At the end each visitor does one thing to the cloth, some time after they have come in. */
-  function deeds(v: View, was: View | null, heard: Heard): void {
+  function deeds(v: View, was: View | null, out: Heard): void {
     if (v.scene.kind !== 'end') return;
     const done = was?.scene.kind === 'end' ? was.scene.did.length : 0;
     if (was === null || v.scene.did.length <= done) return;
-    const d = v.scene.did[v.scene.did.length - 1]!, from = Math.max(0, ...Object.values(heard.waits)) + 1.4, key = `${d.who}/end`, p = v.places.find((x) => x.id === d.at), pan = p ? panOf(p) : 0;
-    if (d.how === 'cut') heard.things.push(one({ does: 'cut', key }, from, LOUD.cut, pan, 'table'));
-    if (d.how === 'unpicked') heard.things.push(one({ does: 'unpick', key }, from, LOUD.unpick, pan, 'cloth'));
-    if (d.how === 'sewed' || d.how === 'mended') for (let i = 0; i < 4; i++) heard.things.push(one({ does: 'stitch', tight: true, key: `${key}/${i}` }, from + i * 0.7 + 0.05 * (hash(`${key}/${i}`) % 3), LOUD.stitch, pan, 'cloth'));
+    const d = v.scene.did[v.scene.did.length - 1]!, from = Math.max(0, ...Object.values(out.waits)) + 1.4, key = `${d.who}/end`, p = v.places.find((x) => x.id === d.at), pan = p ? panOf(p) : 0;
+    if (d.how === 'cut') out.things.push(one({ does: 'cut', key }, from, LOUD.cut, pan, 'table'));
+    if (d.how === 'unpicked') out.things.push(one({ does: 'unpick', key }, from, LOUD.unpick, pan, 'cloth'));
+    if (d.how === 'sewed' || d.how === 'mended') for (let i = 0; i < 4; i++) out.things.push(one({ does: 'stitch', tight: true, key: `${key}/${i}` }, from + i * 0.7 + 0.05 * (hash(`${key}/${i}`) % 3), LOUD.stitch, pan, 'cloth'));
   }
 
   /** One stroke for each standard that came, and a silent beat for each that did not. The last beat is always a stroke. */
-  function muster(v: View, was: View | null, heard: Heard): void {
+  function muster(v: View, was: View | null, out: Heard): void {
     if (v.scene.kind !== 'muster') return;
     const { came, missing } = v.scene, before = was?.scene.kind === 'muster' ? was.scene.came.length : null;
     const beats: boolean[] = before === null ? came.map(() => true) : came.slice(before).map(() => true), h = hand(`${v.me.seed}/muster/${v.now}`);
     if (before === null) for (const _ of missing) beats.splice(Math.floor(h() * beats.length), 0, false);
-    beats.slice(-14).forEach((here, i, all) => { if (here) heard.strokes.push(one({ does: 'drum', at: 0.04, loud: 0.62, key: `${v.now}/standard${i}` }, 0.5 + i * BEAT, -8, all.length < 2 ? 0 : -0.4 + (0.8 * i) / (all.length - 1), 'table')); });
+    beats.slice(-14).forEach((here, i, all) => { if (here) out.strokes.push(one({ does: 'drum', at: 0.04, loud: 0.62, key: `${v.now}/standard${i}` }, 0.5 + i * BEAT, -8, all.length < 2 ? 0 : -0.4 + (0.8 * i) / (all.length - 1), 'table')); });
   }
 
   function mood(v: View, running: boolean): Mood {
-    const seats = Array.from({ length: SEATS }, (_, i) => v.table[i]?.id ?? (Object.keys(kept.going) as PersonId[]).find((id) => kept.going[id] === i) ?? null), winter = v.date.season === 'winter', { scene } = v;
+    const seats = Array.from({ length: SEATS }, (_, i) => v.table[i]?.id ?? [...going].find((id) => sat.get(id) === i) ?? null), winter = v.date.season === 'winter', { scene } = v;
     if (scene.kind === 'end') {
       if (scene.stage === 'they-come') return { how: 'vigil', seats: whoCame(scene, seats) };
       if (scene.stage !== 'years-after') return { how: 'still', seats: [] };
       // Thirty years go by, and one after the other falls silent.
-      const after = (kept.after ??= { from: v.now, seats: whoCame(last?.scene.kind === 'end' ? last.scene : scene, seats) });
+      after ??= { from: v.now, seats: last?.scene.kind === 'end' ? whoCame(last.scene, seats) : seats };
       const left = 1 - (v.now - after.from) / (30 * YEAR), all = after.seats.filter((x) => x !== null).length;
       let stay = Math.ceil(all * left);
       return { how: 'vigil', seats: after.seats.map((x) => (x !== null && stay-- > 0 ? x : null)) };
@@ -239,7 +199,7 @@ export function listener(before?: unknown): Listener {
     if (scene.kind === 'meeting' && scene.venue !== 'letter') return { how: 'talk', seats, here: [...inside(v).keys()], winter };
     return { how: 'table', seats, winter };
   }
-  return { next, kept: () => structuredClone(kept) };
+  return { next, kept: () => ({ reign, brings: { ...brings }, gone: { ...gone } }) };
 }
 
 /** The base `dark`: it is night, and somebody without a name wants to be let in. */
@@ -267,14 +227,11 @@ function whoCame(scene: Extract<View['scene'], { kind: 'end' }>, table: readonly
 }
 /** What was kept may be from an older build, or no longer be there. */
 function whole(x: unknown): Kept {
-  const k = (typeof x === 'object' && x !== null ? x : {}) as { [K in keyof Kept]?: unknown };
-  const rows = <T>(o: unknown, is: (t: unknown) => t is T): Record<PersonId, T> => Object.fromEntries((typeof o === 'object' && o !== null ? Object.entries(o) : []).filter((row): row is [string, T] => is(row[1])));
-  const isNumber = (t: unknown): t is number => typeof t === 'number', isThing = (t: unknown): t is Thing => typeof t === 'string' && Object.hasOwn(THINGS, t);
-  const after = (typeof k.after === 'object' ? k.after : null) as Partial<NonNullable<Kept['after']>> | null, brings = rows(k.brings, isThing);
+  const { reign, brings, gone } = (typeof x === 'object' && x !== null ? x : {}) as { reign?: unknown; brings?: unknown; gone?: unknown };
+  const rows = (o: unknown): [string, unknown][] => (typeof o === 'object' && o !== null ? Object.entries(o) : []);
   return {
-    reign: typeof k.reign === 'string' ? k.reign : '', brings, gone: rows(k.gone, isNumber), going: rows(k.going, isNumber),
-    sat: { ...Object.fromEntries(Object.keys(brings).map((id) => [id, -1])), ...rows(k.sat, isNumber) },
-    out: Array.isArray(k.out) ? k.out.filter((id): id is PersonId => typeof id === 'string') : [],
-    after: after && isNumber(after.from) && Array.isArray(after.seats) ? { from: after.from, seats: Array.from({ length: SEATS }, (_, i) => (typeof after.seats![i] === 'string' ? after.seats![i]! : null)) } : null,
+    reign: typeof reign === 'string' ? reign : '',
+    brings: Object.fromEntries(rows(brings).filter(([, t]) => typeof t === 'string' && Object.hasOwn(THINGS, t))) as Kept['brings'],
+    gone: Object.fromEntries(rows(gone).filter(([, t]) => typeof t === 'number')) as Kept['gone'],
   };
 }

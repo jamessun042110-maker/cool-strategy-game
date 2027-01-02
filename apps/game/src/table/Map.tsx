@@ -10,7 +10,7 @@ import { keepHoles, openLeaf, useDesk, usePage, useView } from '../game/store.ts
 import { CLOTH } from '@holds/cloth';
 import { MARKS, OLD_NEWS } from '../numbers.ts';
 import { nameOf, placeOf, untilWhen, whose } from '../say.ts';
-import { MAP, MATTER, REGION, cap, theDay } from '../words.ts';
+import { MAP, MATTER, REGION, cap, theDay, when } from '../words.ts';
 import { GreyMap } from '../grey/Map.tsx';
 import { beside, covering, knot, layOut, type Box, type Lay } from './layout.ts';
 import { useLarge } from './regions.tsx';
@@ -28,15 +28,12 @@ const within = (at: number, from: number, to: number, wide: number): number => (
 
 /** Where each tag lay the last time. A talk takes the map away and brings it back, so this outlives the map. */
 const LAY = new Map<string, Lay>();
-/** The last View that somebody has seen sewn. A talk or a run of days takes the map away, and when it is back, what has changed since is unpicked and sewn before their eyes. */
-let seen: View | null = null;
-const sameLand = (a: View, b: View): boolean => a.now <= b.now && a.me.id === b.me.id && a.look.ground === b.look.ground && a.places.every((p) => b.places.some((q) => q.id === p.id && q.name === p.name && q.x === p.x && q.y === p.y));
 /** `news`: the birch with what was said meanwhile lies at the right. */
 export function MapRegion({ children, quiet = false, news = false, caller }: { children?: ReactNode; quiet?: boolean; news?: boolean; caller?: { at: Ref | View['at']; look: ReactNode } }) {
   const v = useView(), last = usePage((p) => p.last), leaf = usePage((p) => p.leaf), large = useLarge();
   const { settings, folded, holes: scars } = useDesk(), holes = useRef(scars);
   holes.current = scars;
-  const box = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), map = useRef<ClothMap | null>(null), shown = useRef(false);
+  const box = useRef<HTMLElement>(null), canvas = useRef<HTMLCanvasElement>(null), map = useRef<ClothMap | null>(null);
   const [size, setSize] = useState<Size>(large ? { w: 1256, h: 440 } : { w: 1120, h: 356 });
   const [zoom, setZoom] = useState(0), [shift, setShift] = useState({ x: 0, y: 0 }), [broken, setBroken] = useState(false);
   const [spots, setSpots] = useState<Spot[] | null>(null);
@@ -59,7 +56,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const concerned = called ? called.id : leaf?.kind === 'place' ? leaf.id : leaf?.kind === 'matter' ? v.matters.find((m) => m.about === leaf.id)?.at ?? null : null;
   /** With few places nothing hides them, and the notes stand open beside them. */
   const few = v.places.length <= 4;
-  const { camera, wider } = useMemo<{ camera: Camera; wider: boolean }>(() => {
+  const camera = useMemo<Camera>(() => {
     const home = v.places.find((p) => p.id === seat) ?? v.places[0] ?? { x: 550, y: 450 };
     // The camera stays where it is when a leaf is opened, so the room for one is left free from the start.
     const free = size.w - (large ? 420 : 380) + (few ? 0 : 60), high = size.h - EDGE;
@@ -67,9 +64,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
     const xs = v.places.map((p) => p.x), ys = v.places.map((p) => p.y), x0 = Math.min(...xs) - 60, x1 = Math.max(...xs) + 60, y0 = Math.min(...ys) - 48, y1 = Math.max(...ys) + 62;
     // As near as the country allows, and never so far that the end of the cloth is in sight.
     const least = size.w / (INNER.right - INNER.left), fit = Math.min((free - (few ? 200 : 40)) / (x1 - x0), (high - (few ? 40 : 10)) / (y1 - y0));
-    const base = Math.max(least, Math.min(NEAREST, fit)), wider = fit < least * 0.96;
-    // One step farther the whole country is in sight, and the table round the cloth as well.
-    const scale = zoom < 0 ? fit : zoom === 0 ? base : Math.min(3, base * 1.7), all = v.places.length > 1 && (zoom < 0 || (fit >= base * 0.8 && zoom === 0));
+    const base = Math.max(least, Math.min(NEAREST, fit)), scale = zoom === 0 ? base : Math.min(3, base * 1.7), all = v.places.length > 1 && fit >= base * 0.8 && zoom === 0;
     // Where the middle of it stands on the page: left of where a leaf would lie, and below the names on the edge.
     const mx = few ? size.w * 0.42 : free / 2, my = EDGE + high / 2;
     let x = (all ? (x0 + x1) / 2 : home.x) + shift.x + (size.w / 2 - mx) / scale, y = (all ? (y0 + y1) / 2 : home.y) + shift.y + (size.h / 2 - my) / scale;
@@ -88,7 +83,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
       if (sx > open - 90) x += (sx - open * 0.6) / scale;
       if (sy > size.h - 90 || sy < EDGE + 40) y = within(c.y, INNER.top, INNER.bottom, size.h / scale);
     }
-    return { camera: { x, y, zoom: scale }, wider };
+    return { x, y, zoom: scale };
   }, [v.places, seat, size, zoom, shift, concerned, leafW, large, few]);
   const scale = camera.zoom;
   const toScreen = useCallback((x: number, y: number) => ({ x: (x - camera.x) * camera.zoom + size.w / 2, y: (y - camera.y) * camera.zoom + size.h / 2 }), [camera, size]);
@@ -97,19 +92,15 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   useEffect(() => {
     if (!real || !canvas.current) return undefined;
     try { map.current = sewn.openMap!(canvas.current); } catch (e) { noteError(e, true); setBroken(true); }
-    return () => { sewingEnds('map'); map.current?.close(); map.current = null; shown.current = false; };
+    return () => { sewingEnds('map'); map.current?.close(); map.current = null; };
   }, [real]);
   useEffect(() => {
     const m = map.current;
     if (!m) return;
     try {
       sewingBegins('map', () => m.finish());
-      const done = () => { sewingEnds('map'); if (!quiet) seen = v; keepHoles(m.holes()); };
-      // A new canvas knows nothing. It is shown the last thing that was seen, and sews on from there.
-      if (!quiet && !shown.current && seen && seen !== v && sameLand(seen, v)) m.show(seen, camera, size, { still: true, holes: holes.current });
-      shown.current = true;
-      m.show(v, camera, size, { still: still() || quiet, holes: holes.current, settled: done });
-      if (!m.busy()) { sewingEnds('map'); if (!quiet) seen = v; }
+      m.show(v, camera, size, { still: still() || quiet, holes: holes.current, settled: () => { sewingEnds('map'); keepHoles(m.holes()); } });
+      if (!m.busy()) sewingEnds('map');
       const next = m.spots();
       setSpots((s) => (JSON.stringify(s) === JSON.stringify(next) ? s : next));
     } catch (e) { noteError(e, true); sewingEnds('map'); setBroken(true); }
@@ -120,8 +111,6 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const down = (e: PointerEvent) => { if ((e.target as Element).closest('button')) return; drag.current = { x: e.clientX, y: e.clientY, from: shift }; (e.currentTarget as Element).setPointerCapture(e.pointerId); };
   const move = (e: PointerEvent) => { const d = drag.current; if (d) setShift({ x: d.from.x - (e.clientX - d.x) / scale / grown(), y: d.from.y - (e.clientY - d.y) / scale / grown() }); };
   const up = () => { drag.current = null; };
-  /** Whoever goes from place to place with the keys takes the map along. */
-  const bring = (p: KnownPlace) => { const at = toScreen(p.x, p.y); if (at.x < 20 || at.y < EDGE + 20 || at.x > size.w - right - 20 || at.y > size.h - 30) setShift({ x: shift.x + p.x - camera.x, y: shift.y + p.y - camera.y }); };
 
   // The first to close stand first. What was folded waits without a mark.
   const waiting = [...v.matters].filter((m) => !folded.includes(m.about)).sort((a, b) => (a.due?.value ?? Infinity) - (b.due?.value ?? Infinity));
@@ -149,7 +138,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
   const key = (i: number) => `${marks[i]!.about} ${sizes[i]!.w}`;
   const was = marks.map((_, i): Lay | undefined => { const l = LAY.get(key(i)), h = homes[i]!; return l && { x: h.x + l.x, y: h.y + l.y, covers: l.covers }; });
   // Open notes may lie further off on a long thread. A bare title stands close beside its needle or not at all.
-  const tags: (Box | null)[] = quiet ? [] : first ? layOut(anchors, sizes, bounds, taken, ways, was) : beside(anchors, sizes, bounds, [...names, ...patches, ...icons, ...zoomed, ...ways], [...names, ...cores], was);
+  const tags: (Box | null)[] = quiet ? [] : first ? layOut(anchors, sizes, bounds, taken, ways, was) : beside(anchors, sizes, bounds, [...names, ...patches, ...zoomed, ...ways], [...names, ...cores], was);
   // Before the cloth is there nobody knows where a needle hangs, and what is laid then is not worth keeping.
   useEffect(() => { if (spots || !real) tags.forEach((t, i) => { if (t) LAY.set(key(i), { x: t.x - homes[i]!.x, y: t.y - homes[i]!.y, covers: covering(t, anchors[i]!, taken) }); }); });
 
@@ -158,7 +147,7 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
       {real ? <canvas ref={canvas} aria-hidden="true" /> : !settings.plain && <GreyMap v={v} toScreen={toScreen} zoom={camera.zoom} spotOf={spotOf} />}
       <i className="shade" aria-hidden="true" />
       <ul className="places">
-        {v.places.map((p) => <PlaceButton key={p.id} v={v} p={p} spot={spotOf(p)} toScreen={toScreen} zoom={camera.zoom} here={p.id === seat} hidden={quiet} onFocus={() => bring(p)} left={last?.places.find((q) => q.id === p.id)?.whose.value !== p.whose.value} />)}
+        {v.places.map((p) => <PlaceButton key={p.id} v={v} p={p} spot={spotOf(p)} toScreen={toScreen} zoom={camera.zoom} here={p.id === seat} hidden={quiet} left={last?.places.find((q) => q.id === p.id)?.whose.value !== p.whose.value} />)}
       </ul>
       {!quiet && (
         <ul className="marks">
@@ -168,8 +157,8 @@ export function MapRegion({ children, quiet = false, news = false, caller }: { c
       {!quiet && waiting.length > MARKS && <p className="more">{MAP.more(waiting.length - MARKS)}</p>}
       {!quiet && v.places.length > 4 && (
         <div className="zoom">
-          <button type="button" className="word" disabled={zoom === 1} onClick={() => setZoom(zoom + 1)}>{MAP.nearer}</button>
-          <button type="button" className="word" disabled={zoom === (wider ? -1 : 0)} onClick={() => setZoom(zoom - 1)}>{MAP.farther}</button>
+          <button type="button" className="word" disabled={zoom === 1} onClick={() => setZoom(1)}>{MAP.nearer}</button>
+          <button type="button" className="word" disabled={zoom === 0} onClick={() => setZoom(0)}>{MAP.farther}</button>
         </div>
       )}
       {called && <div className="caller" style={{ left: toScreen(called.x, called.y).x - 60 * camera.zoom, top: toScreen(called.x, called.y).y + 40 * camera.zoom }}>{caller!.look}</div>}
@@ -186,15 +175,15 @@ function pieces(line: readonly { x: number; y: number }[]): Box[] {
   return out;
 }
 /** Word that is old carries its day, on a line of its own beneath the name. */
-const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? MAP.old(Math.floor((v.now - p.whose.asOf) / 1440)) : null);
-function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden, onFocus }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean; onFocus: () => void }) {
+const agedOf = (v: View, p: KnownPlace): string | null => (v.now - p.whose.asOf > OLD_NEWS ? when(v.now, p.whose.asOf) : null);
+function PlaceButton({ v, p, spot, toScreen, zoom, here, hidden }: { v: View; p: KnownPlace; spot: Spot; toScreen: (x: number, y: number) => { x: number; y: number }; zoom: number; here: boolean; hidden: boolean; left: boolean }) {
   const at = toScreen(spot.x, spot.y), name = toScreen(spot.name.x, spot.name.y);
   const r = Math.max(16, spot.r * zoom);
   const old = agedOf(v, p);
-  const line = `${whose(v, p.whose, p.name)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
+  const line = `${whose(v, p.whose)}${old ? ` ${theDay(p.whose.asOf)}` : ''}`;
   return (
     <li>
-      <button type="button" className="place" disabled={hidden} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onFocus(); }} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
+      <button type="button" className="place" disabled={hidden} style={{ left: at.x - r, top: at.y - r, width: r * 2, height: r * 2 }} aria-label={`${p.name}. ${line}${here ? ` ${MAP.you}.` : ''}`} onClick={() => openLeaf({ kind: 'place', id: p.id as PlaceId })}>
         <span className="tag" aria-hidden="true">{line}</span>
       </button>
       {name.y > EDGE + 6 && <span className={`name ${spot.name.align}`} style={{ left: name.x, top: name.y }} aria-hidden="true">{p.name}{old ? <em>{old}</em> : null}</span>}

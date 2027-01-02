@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Act, Demand, FactOf, PersonId, Vow } from '@holds/contracts';
 import { stubs } from '@holds/stubs';
-import { content } from '@holds/contracts/content';
-import { PARTS, whole } from '@holds/whole';
 import { DAY, HOME, Reign, stubbed, YOU } from './play.ts';
 
 const k = stubbed(), WEEK = 7 * DAY, WATCH = 240;
@@ -31,16 +29,6 @@ describe('the evening', () => {
     r.do('see', { to: [two], venue: 'table' });
     expect(met(r).data!.evening).toBe(false);
     expect(r.view.evening).toBe(from + WEEK);
-  });
-  it('is felt once in each week by whoever it belongs to, and no other visit is', () => {
-    // The real Mind on a calendar of stand-ins, because the kernel says which visit it was and Mind says what that means to somebody.
-    const r = new Reign(whole(content, PARTS.filter((x) => x !== 'mind'), { watched: true })), who: PersonId = 'p:steward';
-    while (r.now < 60 * DAY) { if (r.view.can.some((f) => f.verb === 'see' && f.venue === 'table' && f.to.includes(who))) r.do('see', { to: [who], venue: 'table' }); r.wait(r.now + DAY); }
-    const visits = (r.made('met') as FactOf<'met'>[]).filter((f) => f.who[0] === who).sort((a, b) => a.at - b.at), evenings = visits.filter((f) => f.data!.evening);
-    for (const f of visits) expect(f.charges.filter((c) => c.fn === 'R' && c.sign > 0).map((c) => [c.size, c.on])).toEqual(f.data!.evening ? [[1, [who]]] : []);
-    for (const [i, f] of evenings.entries()) if (i > 0) expect(f.at - evenings[i - 1]!.at).toBeGreaterThanOrEqual(WEEK);
-    expect(evenings.length).toBeGreaterThanOrEqual(5);
-    expect(visits.length).toBeGreaterThan(evenings.length);
   });
   it('is not spent on somebody who waits', () => {
     const r = new Reign(k), who = r.view.door[0]!.who.id;

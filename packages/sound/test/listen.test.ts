@@ -44,7 +44,7 @@ describe('every View we have', () => {
   });
   it('the title is silent', () => {
     const h = listener().next(null, false, 0);
-    expect(h).toEqual({ piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], rest: false, waits: {} });
+    expect(h).toEqual({ piece: null, mood: { seats: [], how: 'still' }, things: [], strokes: [], wake: null, remember: [], waits: {} });
   });
 });
 
@@ -141,50 +141,6 @@ describe('somebody goes', () => {
     expect(does(then(v, post(null)))).toEqual(['cut']);
     expect(does(then(v, post('keeps the stores')))).toEqual([]);
   });
-  it('whoever loses their post on their stool is gone when the stool is empty, or somebody else has it', () => {
-    const post = (x: View, p: string | null): View => ({ ...x, people: x.people.map((y) => (y.who.id === who ? { ...y, post: p } : y)) }), served = post(v, 'keeps the stores');
-    for (const seat of [null, { ...supper.table[0]!, id: 'p:new' as PersonId }]) {
-      const l = listener(), empty = { ...served, table: served.table.map((f) => (f?.id === who ? seat : f)) };
-      l.next(served, false, 0);
-      expect(does(l.next(post(served, null), false, 9))).toEqual([]);
-      // Also when the page was opened anew in between.
-      const again = listener(JSON.parse(JSON.stringify(l.kept())));
-      again.next(post(served, null), false, 0);
-      for (const x of [l, again]) { const h = x.next(post(empty, null), false, 19); expect(does(h)).toEqual(['cut']); expect(h.wake).toBe('going'); }
-      // Whoever has the post back before that only rides out.
-      const back = listener();
-      for (const x of [served, post(served, null), served]) back.next(x, false, 0);
-      expect(does(back.next(empty, false, 9))).not.toContain('cut');
-    }
-  });
-  it('a guest at the table of whom nothing more is known has ridden on', () => {
-    const guest: View = { ...v, people: v.people.map((p) => (p.who.id === who ? { ...p, post: null } : p)) };
-    expect(does(then(guest, { ...away(guest, who), people: guest.people.filter((p) => p.who.id !== who) }))).toEqual([]);
-  });
-  it('a part that was silent does not begin again while the words are said', () => {
-    const l = listener(), part = supper.table.findIndex((f) => f?.id === who), line: View = { ...without(v, who), woken: { by: supper.table[0]!.id, came: v.now, news: { who: null, text: '', key: 'tell.person.died', fact: null } } };
-    l.next(v, false, 0);
-    expect(l.next(away(v, who), false, 9).mood.seats[part]).toBeNull();
-    expect(l.next(line, false, 19).mood.seats[part]).toBeNull();
-    expect(does(l.next(without(v, who), false, 29))).toEqual(['cut']);
-  });
-  it('a page that is opened anew while the words are said does not forget the shears', () => {
-    const l = listener(), line: View = { ...without(v, who), woken: { by: supper.table[0]!.id, came: v.now, news: { who: null, text: '', key: 'tell.person.died', fact: null } } };
-    l.next(v, false, 0);
-    l.next(line, false, 9);
-    const again = listener(JSON.parse(JSON.stringify(l.kept())));
-    expect(does(again.next(line, false, 0))).toEqual([]);
-    expect(does(again.next(without(v, who), false, 9))).toEqual(['cut']);
-  });
-  it('if days are taken back, whoever was gone by then is not gone yet', () => {
-    const l = listener(), later: View = { ...without(v, who), now: v.now + 9000 };
-    l.next(v, false, 0);
-    l.next(later, false, 9);
-    const again = listener(JSON.parse(JSON.stringify(l.kept())));
-    again.next(v, false, 0);
-    expect(again.next({ ...v, now: v.now + 10 }, false, 9).wake).toBeNull();
-    expect(does(again.next(later, false, 19))).toEqual(['cut']);
-  });
   it('a whole table that is not there is another place, and no massacre', () => expect(does(then(v, { ...v, people: [], table: v.table.map(() => null) }))).toEqual([]));
   it('whoever only takes another stool is not gone', () => {
     const h = then(v, { ...v, table: [...v.table].reverse() });
@@ -225,7 +181,7 @@ describe('somebody goes', () => {
     expect(l.next({ ...after, now: v.now + YEAR - 1 }, false, 99).remember).toEqual([]);
     const later = listener(JSON.parse(JSON.stringify(l.kept())));
     later.next({ ...after, now: v.now + YEAR - 1 }, false, 0);
-    expect(later.next({ ...after, now: v.now + YEAR }, false, 9).remember).toEqual([{ who, seat: supper.table.findIndex((f) => f?.id === who) }]);
+    expect(later.next({ ...after, now: v.now + YEAR }, false, 9).remember).toEqual([who]);
     expect(later.next({ ...after, now: v.now + YEAR + 9 }, false, 19).remember).toEqual([]);
   });
   it('an older copy brings them back without a sound', () => {
@@ -238,27 +194,6 @@ describe('somebody goes', () => {
     l.next(v, false, 0);
     expect(l.next({ ...v, table: v.table.map((f) => f ?? guest) }, false, 9).wake).toBe('coming');
     expect(l.next(v, false, 19).wake).not.toBe('coming');
-  });
-});
-
-describe('what somebody brings', () => {
-  const v = calm(supper), here = v.table.flatMap((f) => f?.id ?? []), who = here.at(-1)!;
-  it('is theirs for life, also when they were away for years and others have come', () => {
-    for (let n = 0; n < 40; n++) {
-      const l = listener(), guest: Face = { ...supper.table[0]!, id: `p:new${n}` }, gone = without(v, who), filled: View = { ...gone, table: gone.table.map((f, i) => f ?? (i === v.table.findIndex((x) => x?.id === who) ? guest : null)) };
-      let now = v.now;
-      const go = (x: View) => { now += YEAR; l.next({ ...x, now }, false, now); };
-      l.next(v, false, 0);
-      const before = { ...l.kept().brings };
-      for (const x of [gone, filled, filled]) go(x);
-      const his = l.kept().brings[guest.id];
-      expect(THING_NAMES).toContain(his);
-      expect(l.kept().brings[who]).toBe(before[who]);
-      // They come back and take the first stool that is free, or the first of all.
-      go({ ...filled, table: [v.table.find((f) => f?.id === who)!, ...filled.table.slice(1)] });
-      for (const id of here) expect(l.kept().brings[id]).toBe(before[id]);
-      expect(l.kept().brings[guest.id]).toBe(his);
-    }
   });
 });
 
@@ -280,26 +215,6 @@ describe('thread', () => {
     l.next(v, false, 0);
     expect(does(l.next(talk, false, 5))).toEqual([]);
     expect(does(l.next(lost(v, mine.slice(0, 2)), false, 9)).filter((d) => d === 'unpick')).toHaveLength(2);
-  });
-  it('is not heard on a page without a map: over the words of somebody who wakes you, or over the accounts at midwinter', () => {
-    const word: View['woken'] = { by: supper.table[0]!.id, came: v.now, news: { who: null, text: '', key: 'tell.place.left', fact: null } };
-    for (const page of [{ woken: word }, { pause: 'midwinter' as const }]) {
-      const after: View = { ...lost(v, mine.slice(0, 1)), hem: [...v.hem, { ...v.hem[0]!, at: v.now }] }, l = listener(), told = listener();
-      for (const x of [l, told]) { x.next(v, false, 0); expect(does(x.next({ ...after, ...page }, false, 9))).not.toEqual(expect.arrayContaining(['unpick'])); }
-      expect(does(l.next(after, false, 19)).slice(0, 2)).toEqual(['unpick', 'stitch']);
-      // If the page says when the map lies open, it is heard then and there, and once.
-      expect(does(told.next({ ...after, ...page }, false, 12, true)).slice(0, 2)).toEqual(['unpick', 'stitch']);
-      expect(does(told.next({ ...after, ...page }, false, 14, true))).toEqual([]);
-      expect(does(told.next(after, false, 19))).toEqual([]);
-    }
-  });
-  it('stops when the map is put away, but not when nothing has changed', () => {
-    const l = listener(), torn = lost(v, mine), talk: View = { ...torn, scene: { kind: 'meeting', venue: 'hall', who: [], leaving: false, said: [] } };
-    l.next(v, false, 0);
-    expect(l.next(torn, false, 9).rest).toBe(false);
-    expect(l.next(torn, true, 9.2).rest).toBe(false);
-    expect(l.next(talk, false, 10).rest).toBe(true);
-    expect(l.next(talk, true, 10.1).rest).toBe(false);
   });
   it('sews what is new, tight if somebody saw it and loose if it was only said', () => {
     const first = v.places.find((p) => p.whose.value !== null)!;
@@ -338,23 +253,6 @@ describe('thread', () => {
     expect(stitches).toBe(3);
     expect(begins.length).toBeGreaterThan(10);
     begins.forEach((b, i) => { if (i > 0) expect(b - begins[i - 1]!).toBeGreaterThan(0.29); });
-  });
-  it('in the thirty years after every picture is sewn before the next one comes', () => {
-    if (theyCome.scene.kind !== 'end') throw new Error('no end');
-    const l = listener(), scene = { ...theyCome.scene, stage: 'years-after' as const, who: [], did: [] }, rows: { at: number; from: number; to: number }[] = [];
-    l.next(theyCome, false, 0);
-    let clock = 0, hem = theyCome.hem;
-    for (let i = 1; i <= 120; i++) {
-      clock = i * 0.166;
-      if (i % 16 === 0) hem = [...hem, { ...theyCome.hem[0]!, at: theyCome.now + i, loose: false }];
-      const h = l.next({ ...theyCome, scene, now: theyCome.now + i * 129600, hem }, true, clock);
-      expect(h.rest).toBe(false);
-      const at = h.things.filter((s) => s.make.does === 'stitch').map((s) => clock + s.at);
-      if (at.length > 0) rows.push({ at: clock, from: at[0]!, to: at.at(-1)! });
-    }
-    expect(rows).toHaveLength(7);
-    for (const r of rows) { expect(r.from - r.at).toBeLessThan(0.5); expect(r.to - r.at).toBeLessThan(2.6); }
-    expect(l.next({ ...theyCome, scene: { ...scene, stage: 'the-back' }, hem }, false, clock + 0.2).rest).toBe(true);
   });
   it('does not rattle while days fly by', () => {
     const l = listener();

@@ -2,11 +2,12 @@
 import type { Act, Fact, PersonId, Place, Reading, Silence } from '@holds/contracts';
 import { leans, silence as natural } from '../shs/rules.ts';
 import { fit, fnAt } from '../shs/rules.ts';
-import { cardOf, codeOf, DAY, distant, holds, isPlace, isPrivate, leaderOf, near, placeIn, postsOf, reports, serves, type S, whereIs, within } from '../who.ts';
+import { cardOf, codeOf, DAY, distant, holds, isPlace, isPrivate, leaderOf, near, placeAt, placeIn, postsOf, reports, serves, type S, whereIs, within } from '../who.ts';
 import { jobOf } from './contact.ts';
 import { subject } from '../person/charge.ts';
 import { concerns } from '../person/decide.ts';
 import { nearer, outcome } from '../person/goals.ts';
+import { unasked } from '../person/own.ts';
 
 type Rung = Silence['rung'];
 const step = (rung: Rung, by: -1 | 1, honesty: number): Rung => Math.max(1, Math.min(honesty > 3 ? 3 : 4, rung + by)) as Rung;
@@ -21,24 +22,33 @@ const sees = (who: PersonId, f: Fact, s: S): boolean => f.seenBy.includes(who) |
 /** One silence for one fact, kept from whoever they serve. Null if it is no news to that person, or nobody would expect it from them. */
 export function begins(who: PersonId, f: Fact, from: PersonId, s: S): Silence | null {
   const c = codeOf(who, s), card = cardOf(who, s), now = s.slices.time.now;
-  const gap = overlooks(who, f, s);
-  if (!c || who === from || f.by === from || !(unwelcome(f) || gap) || now - f.at > 60 * DAY || sees(from, f, s)) return null;
+  const gap = overlooks(who, f, s), own = !gap && ofTheirOwn(who, f, from, s);
+  if (!c || who === from || f.by === from || !(unwelcome(f) || gap || own) || now - f.at > 60 * DAY || sees(from, f, s)) return null;
   if (!serves(who, from, s) && !reports(who, from, s) && !(f.by === who && f.who.includes(from))) return null;
   // It is left out without much thought, and whoever asks alone is told.
   if (gap) return { fact: f.id, about: from, rung: 2, because: 'self' };
-  const does = outcome(f, s), own = f.by === who, theirs = f.by !== null && (card.caresFor.includes(f.by) || card.protects === f.by), feared = nearer(card.fear, does);
+  // Nobody had asked for it. About half come and say so. The others leave you to find out, and tell if you ask, unless they took something and are not honest.
+  if (own) return { fact: f.id, about: from, rung: !distant(who, s) && leans(c, 'report') >= 0 ? 1 : honestyOf(who, s) < 2 && took(f) ? 3 : 2, because: 'self' };
+  const does = outcome(f, s), mine = f.by === who, theirs = f.by !== null && (card.caresFor.includes(f.by) || card.protects === f.by), feared = nearer(card.fear, does);
   const nature = natural(c, card.rolls.silence), told = f.cause.map((id) => s.facts[id]).find((x) => x?.act?.verb === 'order' && x.by !== from && x.act.say?.aim === 'keep-from-me');
   // What their nature names has to be true as well: it was their own work, it serves them, somebody has to be spared. If it is not, they mean well.
   const under = holds(who, s).concat(postsOf(who, s).flatMap((p) => p.at).map((at) => ({ id: at }) as Place)).some((p) => !!f.where && within(f.where, placeIn(p.id)));
   const mild = nature.reason === 'purpose' || nature.reason === 'protecting' || (nature.reason === 'self' && !under) ? 'kindness' : nature.reason;
-  const because: Silence['because'] = told ? 'ordered' : nearer(card.want, does) ? 'purpose' : theirs ? 'protecting' : own ? 'self' : feared ? 'fear' : mild;
-  let rung: Rung = own || theirs || feared ? 3 : 2;
+  const because: Silence['because'] = told ? 'ordered' : nearer(card.want, does) ? 'purpose' : theirs ? 'protecting' : mine ? 'self' : feared ? 'fear' : mild;
+  let rung: Rung = mine || theirs || feared ? 3 : 2;
   // Whoever has waited sixty days for an evening no longer comes by themselves.
   if (leans(c, 'bad_news') >= 2 && !(from === leaderOf(s) && distant(who, s))) rung = step(rung, -1, honestyOf(who, s));
   if (nature.startsLower > 0) rung = step(rung, 1, honestyOf(who, s));
   if (honestyOf(who, s) < 2 && rung < 3) rung = 3;
   return { fact: f.id, about: from, rung: Math.min(rung, honestyOf(who, s) > 3 ? 3 : 4) as Rung, because };
 }
+
+/** Work they did unasked in a place of yours, or with what is yours. */
+const ofTheirOwn = (who: PersonId, f: Fact, from: PersonId, s: S): boolean => {
+  const place = f.kind === 'order.done' && f.by === who && unasked(f, who, s) ? placeAt(f.where, s) : null, power = place?.answersTo ? s.slices.rivals.powers[place.answersTo] : undefined;
+  return !unwelcome(f) && !!place && (place.holder === from || power?.head === from || took(f));
+};
+const took = (f: Fact): boolean => !!f.act?.say && (f.act.say.means.bands.length > 0 || Object.values(f.act.say.means.stock).some((n) => n > 0));
 
 /** What their work leaves out: whatever touches the function they stop at, or, with H as their fourth letter, who was hurt by it. */
 function overlooks(who: PersonId, f: Fact, s: S): boolean {

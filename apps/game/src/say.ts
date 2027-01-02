@@ -1,8 +1,8 @@
 /** What the View says, as text. Every figure and every fact comes with whoever said it. */
-import type { Aim, BandId, Claim, Form, Matter, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
+import type { Aim, Claim, Form, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { phraser } from '@holds/voice';
-import { dayOf, isNight } from './game/time.ts';
+import { dayOf } from './game/time.ts';
 import { WATCH } from './numbers.ts';
 import { APART, CLAIM, DARK, MAP, OPENS, SHORT, TALK, WHOM, WOKEN, and, some, theDay, when } from './words.ts';
 
@@ -18,19 +18,12 @@ export const names = (v: View, of: readonly Ref[], word = 'and'): string => and(
 export const face = (v: View, id: PersonId) => (id === v.me.id ? v.me : v.people.find((p) => p.who.id === id)?.who ?? v.table.find((f) => f?.id === id) ?? v.door.find((d) => d.who.id === id)?.who ?? null);
 export const postOf = (v: View, id: PersonId): string | null => v.people.find((p) => p.who.id === id)?.post ?? null;
 export const pose = (v: View, id: PersonId): string => { const f = face(v, id); return f ? phrase(v, 'pose', f.bearing) : ''; };
-/** The thing that waits behind a peg of the strip: the same matter, or the one that runs out at that minute. */
-export const matterAt = (v: View, peg: View['strip'][number]): Matter | undefined => v.matters.find((m) => m.about === peg.label.fact) ?? v.matters.find((m) => m.due?.value === peg.at);
 /** Two known people with one name both carry their post. */
 export function fullName(v: View, id: PersonId): string {
   const name = nameOf(v, id), post = postOf(v, id);
   return post && v.people.some((p) => p.who.id !== id && nameOf(v, p.who.id) === name) ? `${name}, who ${post}` : name;
 }
 
-/** People under somebody's lead often have no name but that of whoever leads them, and then the count stands with it. */
-export function bandOf(v: View, id: BandId): string {
-  const name = nameOf(v, id), men = v.bands.find((b) => b.id === id)?.men.value;
-  return men && v.people.some((p) => nameOf(v, p.who.id) === name) ? TALK.with(name, TALK.men(men)) : name;
-}
 /** Who says it, how they know, and when. */
 export function source(v: View, c: Claim<unknown>): string {
   const day = c.asOf === v.now || dayOf(c.asOf) === dayOf(v.now) ? 'today' : when(v.now, c.asOf);
@@ -39,18 +32,11 @@ export function source(v: View, c: Claim<unknown>): string {
   const who = nameOf(v, c.saidBy);
   return c.how === 'counted' ? CLAIM.counted(who, on) : c.how === 'guessed' ? CLAIM.guessed(who, on) : CLAIM.told(who, on);
 }
-export function whose(v: View, c: Claim<Ref | null>, place?: string): string {
+export function whose(v: View, c: Claim<Ref | null>): string {
   if (c.value === null) return MAP.nobody;
   const power = v.powers.find((p) => p.id === c.value);
-  // A power in brackets is called after the place where it sits.
-  return power && power.head === v.me.id ? MAP.yours : power?.name === `(${place})` ? MAP.itself : MAP.whose((power?.name ?? nameOf(v, c.value)).replace(/^\((.+)\)$/, '$1'));
+  return power && power.head === v.me.id ? MAP.yours : MAP.whose(power?.name ?? nameOf(v, c.value));
 }
-/** A place that answers to you. */
-export const isMine = (v: View, r: Ref): boolean => { const p = v.places.find((x) => x.id === r)?.whose.value; return !!p && v.powers.some((x) => x.id === p && x.head === v.me.id); };
-/** Names as they stand inside a sentence: "the gate", "grain". Only people, peoples, powers and places keep their capital. */
-export const named = (v: View): View => ({
-  ...v, names: Object.fromEntries(Object.entries(v.names).map(([id, n = '']) => [id, id.startsWith('s:') || (/^(?:[fvj]:|l:.+\/)/.test(id) && /^(?:The|An?|What|Who|Your|Her|His|Their|My)\b/.test(n)) ? n.charAt(0).toLowerCase() + n.slice(1) : n])) as View['names'],
-});
 /** What a day is called when it stands for itself in a sentence: "today", "on the 14th". */
 export const onDay = (v: View, at: Minute): string => { const d = when(v.now, at); return d.startsWith('the ') ? `on ${d}` : d; };
 
@@ -69,13 +55,12 @@ export const present = (v: View): PersonId[] => (v.scene.kind !== 'meeting' || v
   && v.people.some((p) => p.who.id === id && p.at?.value === v.at && p.at.how === 'saw' && v.now - p.at.asOf < WATCH) && v.can.some((f) => f.to.includes(id) && f.venue !== 'letter' && f.at === v.at)));
 export function labelOf(v: View, f: Form): string {
   const about = f.about.length === 1 ? nameOf(v, f.about[0]) : null;
-  // More than two names are a list, and a list is no title.
-  const who = f.to.length > 2 ? ((f.upTo ?? 1) >= f.to.length ? WHOM.them : WHOM.any) : names(v, f.to, (f.upTo ?? 1) >= f.to.length ? 'and' : 'or');
+  const who = names(v, f.to, (f.upTo ?? 1) >= f.to.length ? 'and' : 'or');
   if (v.woken?.by === null && f.verb === 'see') return DARK.open;
   if (v.woken?.by === null && f.verb === 'ask') return DARK.ask;
   if (f.verb === 'wait') {
     if (v.woken) return WOKEN.sleep;
-    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : v.scene.who.length > 2 ? TALK.leaveTable : TALK.enough(isNight(v.now));
+    if (v.scene.kind === 'meeting') return here(v).includes('/') || v.scene.who.length === 0 ? TALK.leave : v.scene.who.length > 2 ? TALK.leaveTable : TALK.go(names(v, v.scene.who));
     return `${OPENS.wait('', null)}${f.untils?.length === 1 ? ` ${phrase(v, 'until', f.untils[0]!)}` : ''}`;
   }
   if (f.verb === 'see') {

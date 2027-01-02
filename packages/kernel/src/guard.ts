@@ -1,12 +1,8 @@
-import { copy } from './plain.ts';
-
-/** Everything that was handed out for reading, by any guard. */
-const lent = new WeakSet<object>();
-/** For tests: a system may change its own slice through `mine`, while it answers or hears something, and nothing else. Whoever writes elsewhere is named. */
+/** For tests: a system may change its own slice through `mine`, and nothing else. Whoever writes elsewhere is named in the error. */
 export function guard(who: string): <T extends object>(thing: T) => T {
   const kept = new WeakMap<object, object>(), given = new WeakSet<object>();
   const refuse = (_: object, field: string | symbol): never => {
-    throw new Error(`${who} tried to change "${String(field)}" in something that is for reading. A system changes its own slice, through "mine" and never in "see" or "can". Everything else changes by facts.`);
+    throw new Error(`${who} tried to change "${String(field)}" through "s", which is for reading. Its own slice is "mine", and everything else changes by facts.`);
   };
   return function only<T extends object>(thing: T): T {
     if (given.has(thing)) return thing;
@@ -23,15 +19,8 @@ export function guard(who: string): <T extends object>(thing: T) => T {
     });
     kept.set(thing, seen);
     given.add(seen);
-    lent.add(seen);
     return seen;
   };
-}
-/** What a system has kept of the things it was lent becomes its own, as it does in a save. */
-export function own(x: unknown): void {
-  if (typeof x !== 'object' || x === null) return;
-  const all = x as Record<string, unknown>;
-  for (const key in all) { const value = all[key]; if (typeof value === 'object' && value !== null && lent.has(value)) all[key] = copy(value); else own(value); }
 }
 /** For tests: everything a save keeps is a whole number, a word, yes or no, or nothing. Anything else is named with the way to it. */
 export function onlyWhole(x: unknown, way = 's'): void {

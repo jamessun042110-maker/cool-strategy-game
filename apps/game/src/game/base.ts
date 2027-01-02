@@ -12,7 +12,7 @@ export const broughtBy = (v: View): string | null => (v.woken && v.woken.by !== 
  * something is done.
  */
 export function baseOf(v: View, read: number | null = null, met: string | null = null): Base {
-  if (v.woken && (met === null || met !== broughtBy(v))) return v.woken.by === null ? 'dark' : v.scene.kind === 'meeting' && v.scene.venue === 'table' ? 'close' : 'woken';
+  if (v.woken && (met === null || met !== broughtBy(v))) return v.woken.by === null ? 'dark' : 'woken';
   if (v.pause === 'midwinter' && read !== v.now) return 'midwinter';
   const { scene } = v;
   switch (scene.kind) {

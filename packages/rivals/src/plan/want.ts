@@ -14,14 +14,10 @@ export function wishes(k: Known, c: C): Wish[] {
 /** A world as somebody imagines it: who has which place, what else has come about, and whether nobody comes out against them. */
 export interface Dream { whose(at: PlaceId): PowerId | null; made: readonly Goal[]; peace: boolean }
 const HAS = new Set<Goal['that']>(['holds', 'gets', 'stays', 'returns', 'comes']), HAS_NOT = new Set<Goal['that']>(['loses', 'is-away', 'moves']);
-/** As much of it as was wished for, or more. */
-const alike = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && (a.what === b.what || b.what === null) && !a.not === !b.not && (a.n ?? b.n ?? 0) >= (b.n ?? 0);
-/** Whoever has so many times what they wish for is not after more of it. */
-const PLENTY = 20;
+const alike = (a: Goal, b: Goal): boolean => a.that === b.that && a.who === b.who && (a.what === b.what || b.what === null) && !a.not === !b.not;
 
 export function so(g: Goal, d: Dream, k: Known, c: C): boolean {
   if (d.made.some((m) => alike(m, g))) return true;
-  if (HAS.has(g.that) && !g.not && (g.what === 's:silver' || g.what === 's:grain') && [k.head, k.power.id, k.power.seat].includes(g.who as never)) return (k.v.stocks[g.what === 's:silver' ? 'silver' : 'grain']?.value ?? 0) >= PLENTY * (g.n ?? 10);
   let says: boolean | null = null;
   const at = g.what?.startsWith('l:') && !g.what.includes('/') ? (g.what as PlaceId) : null;
   if (at && (HAS.has(g.that) || HAS_NOT.has(g.that))) {

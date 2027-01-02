@@ -6,6 +6,7 @@ import { answered, brokenWord, carriesOn, keptAtCost, pricePaid } from '../past.
 import {
   bandsOf, cardOf, codeOf, DAY, distant, holds, innerOf, isFact, isPerson, isPlace, leaderOf, openInjury, placeAt, placeIn, postsOf, powerOf, type S, serves, some, stanceOf, thinksWell, whereIs, within,
 } from '../who.ts';
+import { atTable } from '../between/rooms.ts';
 import { beside } from '../between/seasons.ts';
 import { AIM, ofGoal, subject, thing } from './charge.ts';
 import { couldGive, effects, flip, likes, nearer, outcome, serves as goalServes } from './goals.ts';
@@ -187,6 +188,8 @@ function bound(k: Kit, who: PersonId, asked: Act, s: S): boolean {
 /** Whether this is their work anyway: that of their post, or of a captain for whoever they ride for. */
 export function isTheirs(k: Pick<Kit, 'content'>, who: PersonId, by: PersonId, aim: Aim | undefined, s: S): boolean {
   if (!aim) return false;
+  // To be called home by whoever they serve is nothing that has a price.
+  if (aim === 'come-back') return serves(who, by, s);
   const jobs = postsOf(who, s).map((p) => p.job);
   return jobs.some((job) => k.content.posts.find((p) => p.id === job)?.aims.includes(aim)) || (bandsOf(who, s).length > 0 && ['hold', 'guard', 'take', 'raid', 'chase', 'escort'].includes(aim) && serves(who, by, s));
 }
@@ -238,15 +241,26 @@ export function decide(k: Kit, who: PersonId, asked: Act, s: S): Decision {
   const doesAt = (n: Int): Decision['does'] => outcomeOf(k, who, asked, n, theirs || near, s);
   let does = doesAt(sum);
   if (sum < 1 && asked.verb === 'order' && carriesOn(who, asked.by, asked, s)) does = 'own-way';
+  // How it was asked alone makes nobody refuse a mere question. They step around it, and it has no price.
+  if (does === 'refuses' && merelyTalk(asked) && on.length + extra.length === 0) does = 'stalls';
   if (load >= 7 && place === 7) does = 'says-yes-does-little';
+  // Nobody is glad to who has something against it.
+  const glad = (sum === 0 || sum === 1) && does !== 'says-yes-does-little' && [...weighed, ...extra].every((r) => r.weight >= 0) ? blind(k, who, asked, s) : null;
+  if (glad) return customs.turned(k, who, asked, says('says-yes-does-little', [reason(who, 'habit', 1, null, s, glad)]), s);
   const tipped = w.manner !== 0 && doesAt(plus([...weighed, ...extra], 0)) !== does;
   const all = [...weighed, ...extra], manner = w.manner === 0 ? [] : [reason(who, 'manner', w.manner, lands.fact, s, lands.fn)];
   const why = because(tipped ? [...manner, ...all] : [...all, ...manner], theirs ? reason(who, 'habit', 0, null, s) : plain);
   if (tipped && !why.some((r) => r.kind === 'manner')) why[why.length - 1] = manner[0]!;
-  const wounded = kinds.includes('injury'), names = does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded));
+  const wounded = kinds.includes('injury'), names = !merelyTalk(asked) && (does === 'asks-for' || (does === 'refuses' && (DEALERS.has(code.type) || wounded)));
   const asks = names ? asksOf(who, asked, s) : [], asksFor = asks.find((g) => couldGive(asked.by, g, s)) ?? null;
   const hides: Silence | null = does === 'says-yes-does-little' && lands.fact ? { fact: lands.fact, about: asked.by, rung: 3, because: kinds.includes('fear') ? 'fear' : 'self' } : null;
-  return customs.turned(k, who, asked, says(does, why, asksFor, hides), s);
+  return atTable(who, asked, customs.turned(k, who, asked, says(does, why, asksFor, hides), s), s);
+}
+/** What nobody has asked them to be good at and they do not see in themselves: asked for a good deal of it, they are glad to, and it turns out badly. */
+export function blind(k: Kit, who: PersonId, asked: Act, s: S): Fn | null {
+  const code = codeOf(who, s), fn = needs(asked, s);
+  if (!code || !asked.to.includes(who) || !['order', 'ask', 'offer'].includes(asked.verb) || merelyTalk(asked) || placeOf(code.type, fn) !== 8) return null;
+  return isTheirs(k, who, asked.by, asked.say?.aim, s) || sizeOfAsk(asked, k, s) < 2 ? null : fn;
 }
 /** The table of answers. The lowest row that fits wins. */
 function outcomeOf(k: Kit, who: PersonId, asked: Act, sum: Int, theirs: boolean, s: S): Decision['does'] {

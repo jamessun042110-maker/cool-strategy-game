@@ -69,6 +69,11 @@ function match(p: Person, l: Life, roll: Roll): PersonId | null {
 
 // ------------------------------------------------------------------ what a life gives to wish for, to fear and to refuse
 
+/** Within a year somebody else has done harm there. */
+const robbed = (home: PlaceId, mine: PersonId, s: S): boolean =>
+  (s.about[home] ?? []).slice(-60).some((id) => { const f = s.facts[id]; return !!f && f.by !== mine && s.slices.time.now - f.at < YEAR && f.charges.some((c) => c.harm && c.fn === 'F'); });
+/** Twenty weights are a wish for a life, and not for a power. */
+const purse = (l: Life): Int => (l.heads === null ? 20 : Math.max(60, l.here?.households ?? 0));
 function wishes(l: Life, roll: Roll): Wish[] {
   const { me, home, here, held, seat, ruler, s } = l, out: Wish[] = [], add = (...x: Parameters<typeof wish>): void => { out.push(wish(...x)); };
   const skill = best(me), able = skill ? me.skill[skill]! : 0, lead = held.length > 0 || l.heads !== null;
@@ -92,7 +97,8 @@ function wishes(l: Life, roll: Roll): Wish[] {
     const near = l.around.map((x) => s.slices.land.places[x]!).filter((p) => p.holder !== me.id && (l.heads === null || p.answersTo !== l.heads));
     const small = near.length > 0 ? near.reduce((a, b) => (b.households < a.households ? b : a)) : null;
     if (small) add(l.heads ? 5 : 4, 'self', 'land', 'gets', me.id, small.id);
-    add(3, 'town', 'peace', 'holds', home, null);
+    // Peace is a wish only for whoever has lately been without it. A ruler in quiet years would have nothing left to wish for.
+    if (l.heads === null || (l.today && robbed(home, me.id, s))) add(3, 'town', 'peace', 'holds', home, null);
     if (ruler) { add(5, 'town', 'silver', 'pays', home, 's:grain', { not: true }); add(3, 'self', 'right', 'is-asked', me.id, here?.answersTo ?? null); }
     if (here && here.wall < 2) add(3, 'town', 'work', 'gets', me.id, `${home}/wall`);
     if (l.heads) {
@@ -115,7 +121,7 @@ function wishes(l: Life, roll: Roll): Wish[] {
   if (l.leads) add(4, 'people', 'silver', 'gets', l.leads, 's:silver', { n: 20 });
   // What everybody could wish for. Whoever rules has something of their own to want, unless their town is really short.
   if (l.heads === null || (l.today && here && 3 * here.stock.grain < here.larder)) add(4, 'town', 'store', 'gets', home, 's:grain', { n: 200 });
-  if (l.heads === null || out.length < 2) add(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: 20 });
+  if (l.heads === null || out.length < 2) add(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: purse(l) });
   return out;
 }
 function fears(l: Life): Wish[] {
@@ -207,7 +213,7 @@ export function makeCard(me: Person, s: S, dice: Dice, again?: string): Card {
   const l = lifeOf(me, s, again !== undefined), all = wishes(l, roll), giver = l.ruler ?? leaderOf(s);
   const want = draw(all, rows.wants, roll, 'want')!;
   const less = all.filter((w) => w !== want && toward(w.goal, want.goal) === 0 && couldGive(giver, w.goal, s, l.today));
-  const settles = draw(less, rows.settles, roll, 'settles') ?? wish(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: 20 });
+  const settles = draw(less, rows.settles, roll, 'settles') ?? wish(3, 'self', 'silver', 'gets', me.id, 's:silver', { n: purse(l) });
   // Nobody fears or refuses what they want.
   const apart = (list: Wish[]): Wish[] => list.filter((w) => toward(want.goal, w.goal) <= 0 && toward(settles.goal, w.goal) <= 0);
   const fear = draw(apart(fears(l)), rows.fears, roll, 'fear')!, line = draw(apart(refusals(l)).filter((w) => toward(fear.goal, w.goal) === 0), rows.lines, roll, 'line');

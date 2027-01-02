@@ -1,11 +1,11 @@
 /* The oak table and the regions on it. Regions never move. Sizes: docs/plan/screens.md, section 2. */
 :root {
   --said: 'Vollkorn'; --plain: 'Alegreya Sans';
-  --side: 68px; --lamp: 116px; --frame: 14px; --rim: 14px; --brow: 2.3rem; --seat: 152px; --sheet: 380px; --news: 300px; --hem: 124px; --strip: 2.25rem; --foot: 1.75rem; --table: 164px; --edge: 0.6rem; --read: 1.125rem;
+  --side: 68px; --lamp: 116px; --frame: 14px; --rim: 14px; --brow: 1.7rem; --seat: 152px; --sheet: 380px; --news: 300px; --hem: 124px; --strip: 2.25rem; --foot: 1.75rem; --table: 164px; --edge: 0.6rem; --read: 1.125rem;
   --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak-near);
 }
 @media (min-width: 1440px) and (min-height: 900px) {
-  :root { --side: 76px; --lamp: 134px; --rim: 18px; --brow: 2.6rem; --seat: 170px; --sheet: 420px; --news: 340px; --hem: 168px; --strip: 2.5rem; --foot: 2rem; --table: 212px; --read: 1.25rem; }
+  :root { --side: 76px; --lamp: 134px; --rim: 18px; --brow: 1.9rem; --seat: 170px; --sheet: 420px; --news: 340px; --hem: 168px; --strip: 2.5rem; --foot: 2rem; --table: 212px; --read: 1.25rem; }
 }
 html { font-size: 100%; background: var(--oak); }
 html[data-text='1'] { font-size: 112.5%; }
@@ -88,8 +88,8 @@ button:disabled { cursor: default; }
 .table .seat .portrait, .sitting .seat .portrait { margin: 0 -28px; } .sitting .seat.speaks .portrait { margin: 0 calc(-28px - var(--lean, 0px)); }
 .seat { position: relative; display: block; width: 100%; height: 100%; text-align: center; color: var(--bone); }
 .seat b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 0.2rem; font-size: 1.0625rem; line-height: 1.25; }
-.table .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 0.95rem); }
-.table .seat .tag { left: 50%; top: calc(100% + 2.35rem); transform: translateX(-50%); }
+.table .seat b { position: absolute; left: 0; right: 0; top: calc(100% + 0.2rem); }
+.table .seat .tag { left: 50%; top: calc(100% + var(--edge)); transform: translateX(-50%); }
 .seat .portrait, .seat .grey-face, .seat .grey-stool { margin: 0 auto; }
 .seat.seen b { color: var(--saffron); }
 button.seat:hover b { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -143,7 +143,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .foot .build { margin-left: auto; padding-right: 0.5rem; font-size: 0.875rem; color: var(--bone-quiet); }
 
 /* The map. The canvas lies behind, and everything that can be read or pressed lies over it as text. */
-.map { grid-area: map; position: relative; overflow: clip; background: var(--ground-ox-red); touch-action: none; }
+.map { grid-area: map; position: relative; overflow: hidden; background: var(--ground-ox-red); touch-action: none; }
 .map.ground-woad { background: var(--ground-woad); } .map.ground-alder { background: var(--ground-alder); } .map.ground-plum { background: var(--ground-plum); }
 .map > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map .place { position: absolute; }
@@ -167,7 +167,7 @@ li:nth-child(3n) > .mark.full::before { clip-path: polygon(0 1px, 19% 4px, 60% 0
 .mark.bare b { display: none; } .mark.bare .tag { left: 50%; bottom: 100%; top: auto; transform: translateX(-50%); }
 .thread { position: absolute; height: 0; border-top: 1px solid var(--birch); transform-origin: 0 0; pointer-events: none; }
 .map .more { position: absolute; left: 0.8rem; top: calc(var(--edge) + 0.3rem); }
-.map .zoom, .map .more { background: inherit; z-index: 1; } .map .zoom { position: absolute; left: 0.4rem; top: calc(var(--edge) + 0.2rem); }
+.map .zoom { position: absolute; left: 0.4rem; top: calc(var(--edge) + 0.2rem); }
 .map .more + .zoom { top: calc(var(--edge) + 1.8rem); }
 .page.whole > .meanwhile { grid-area: map; align-self: end; justify-self: end; width: var(--news); max-height: calc(100% - var(--edge)); overflow: auto; z-index: 3; padding: 0.7rem 1.2rem 0.6rem; }
 .meanwhile .lines .said { margin-bottom: 0.6rem; } .page.whole > .meanwhile .said p { font-size: 1.0625rem; line-height: 1.35; }

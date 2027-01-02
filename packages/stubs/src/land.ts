@@ -1,15 +1,8 @@
-import type { Act, Aim, Casting, Claim, Ctx, Int, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
+import type { Act, Aim, Claim, Ctx, Int, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
 import { base, byId, DAY, due, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
 
-/** A country: its places, its roads by the numbers of the places, who heads a power from where, and who lives there besides the holders. */
-export interface Country {
-  places: [id: string, x: Int, y: Int, kind: Place['kind'], households: Int, to: PowerId | null][];
-  roads: [a: Int, b: Int, kind: Road['kind'], days: Int][];
-  heads: Record<PlaceId, PersonId>;
-  others?: Casting[];
-}
 /** Six places on one river and one road. You hold the first. Two answer to nobody, two to the neighbour. */
-const PLACES: Country['places'] = [
+const PLACES: [id: string, x: Int, y: Int, kind: Place['kind'], households: Int, to: PowerId | null][] = [
   ['two-ovens', 420, 510, 'town', 420, 'w:you'],
   ['thin-acre', 330, 430, 'town', 210, 'w:you'],
   ['cold-kitchen', 520, 420, 'town', 260, null],
@@ -17,12 +10,11 @@ const PLACES: Country['places'] = [
   ['red-ford', 640, 520, 'fort', 120, 'w:grey-stairs'],
   ['grey-stairs', 760, 430, 'town', 520, 'w:grey-stairs'],
 ];
-const ROADS: Country['roads'] = [[0, 1, 'road', 1], [0, 2, 'track', 1], [0, 3, 'river', 1], [2, 4, 'road', 2], [0, 4, 'road', 2], [4, 5, 'road', 1], [3, 4, 'track', 2]];
+const ROADS: [a: Int, b: Int, kind: Road['kind'], days: Int][] = [[0, 1, 'road', 1], [0, 2, 'track', 1], [0, 3, 'river', 1], [2, 4, 'road', 2], [0, 4, 'road', 2], [4, 5, 'road', 1], [3, 4, 'track', 2]];
 const EATS = 4, GROWS = 66;
 
 /** The harvest is constant, and every tie weighs the same. */
-export const land: Make<'land'> = (kit) => landOf({ places: PLACES, roads: ROADS, heads: { 'l:two-ovens': 'p:you', 'l:grey-stairs': 'p:head-grey-stairs' } })(kit);
-export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'land'> => () => {
+export const land: Make<'land'> = () => {
   const api: LandApi = {
     travel,
     ties(who, to, s) {
@@ -38,8 +30,9 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
     system: {
       owns: 'land',
       begin(_setup, c) {
-        const ids = places.map(([id]): PlaceId => `l:${id}`), person = (id: PlaceId): PersonId => `p:holder-${id.slice(2)}`;
-        places.forEach(([id, x, y, kind, households, to], i) => {
+        const ids = PLACES.map(([id]): PlaceId => `l:${id}`), person = (id: PlaceId): PersonId => `p:holder-${id.slice(2)}`;
+        const heads: Record<string, PersonId> = { 'l:two-ovens': 'p:you', 'l:grey-stairs': 'p:head-grey-stairs' };
+        PLACES.forEach(([id, x, y, kind, households, to], i) => {
           const here = ids[i]!, holder = heads[here] ?? person(here);
           c.mine.places[here] = {
             id: here, name: title(id), people: 'n:river', x, y, kind, households, larder: households * 27,
@@ -47,13 +40,13 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
             holder, voice: holder, answersTo: to, works: [],
           };
         });
-        c.mine.roads = roads.map(([a, b, kind, days]) => ({ id: `r:${ids[a]!.slice(2)}--${ids[b]!.slice(2)}`, a: ids[a]!, b: ids[b]!, kind, days: { summer: days, winter: days } }));
+        c.mine.roads = ROADS.map(([a, b, kind, days]) => ({ id: `r:${ids[a]!.slice(2)}--${ids[b]!.slice(2)}`, a: ids[a]!, b: ids[b]!, kind, days: { summer: days, winter: days } }));
         const cast = ids.map((at) => ({
           id: heads[at] ?? person(at), as: heads[at] ? ('head' as const) : ('holder' as const), at, people: 'n:river' as const,
           ...(c.mine.places[at]!.answersTo ? { of: c.mine.places[at]!.answersTo! } : {}),
         }));
         c.mine.sky = [{ until: 100 * YEAR, harvest: 100, rain: 0, frost: false, flood: false }];
-        return { ...nothing(c), cast: [...cast, ...others], dues: [due('land', 'month', MONTH - 60)] };
+        return { ...nothing(c), cast, dues: [due('land', 'month', MONTH - 60)] };
       },
       due(d, c) {
         const { now } = c.s.slices.time;
@@ -96,11 +89,10 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
       },
       act: {
         share(a, c) {
-          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn'>[] = [], left = { grain: 0, silver: 0, ...c.mine.places[from]?.stock };
+          const from = base(a.at), facts: NewFact<'shared' | 'stock.drawn'>[] = [], store = c.mine.places[from];
           for (const g of a.give) {
             const stock = g.what === 's:silver' ? 'silver' : 'grain', to = g.who.startsWith('l:') ? base(g.who as PlaceId) : (c.s.slices.court.people[g.who as PersonId]?.home ?? null);
-            const n = Math.min(g.n ?? 0, left[stock]);
-            left[stock] -= n;
+            const n = Math.min(g.n ?? 0, store?.stock[stock] ?? 0);
             if (n > 0) facts.push({ ...plain(c.s, from, a.by, a.cause ?? []), kind: 'stock.drawn', data: { from, stock, n, to: to === from ? null : to } });
           }
           facts.push({ ...plain(c.s, from, a.by, a.cause ?? []), kind: 'shared', who: a.to, act: a, data: null, charges: c.ask.mind.charge(a, c.s) });
