@@ -32,4 +32,4 @@ const isNaming = (v: View) => namingForm(v) !== undefined;
 /** Over these the leaves of the game stay shut, because nothing can be decided there. */
 export const onlyReport = (b: Base): boolean => b === 'run' || b === 'they-come' || b === 'years-after';
 /** Bases that keep the whole table: seats, map or ground, strip, hem and foot. */
-export const wholeTable = (b: Base): boolean => ['letter', 'run', 'woken', 'muster', 'eve', 'field', 'after'].includes(b);
+export const wholeTable = (b: Base): boolean => ['muster', 'eve', 'field', 'after'].includes(b);

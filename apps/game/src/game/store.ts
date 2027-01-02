@@ -93,6 +93,7 @@ async function openCanned(name: string): Promise<void> {
   player = canned(view);
   save = { build: BUILD, seed: 0, setup: { first: true, lastNight: [], rivals: 0 }, acts: [], hash: '' };
   take(await player.begin(0, save.setup), 'canned');
+  if (view.gear === 'run') set({ base: 'run' });
   if (plain(view).brief && namingForm(view)) set({ leaf: { kind: 'town', first: true } });
 }
 const asksFor = (what: 'rules') => new URLSearchParams(location.search).has(what);

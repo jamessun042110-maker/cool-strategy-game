@@ -298,7 +298,7 @@ const GRASS = [
 export const HOME = {
   title: (v: View): string => `${cap(isNight(v.now) ? hour(v.now - (v.now % 30)) : PART[partOfDay(v.now)])}, ${theDay(v.now)} ${yearOn(v.now)}`, grass: (at: Minute): string => GRASS[monthOf(at) - 1]!,
   need: (n: number) => (n === 1 ? 'One thing needs you' : `${cap(count(n))} things need you`), nothing: 'Nothing needs you now', quiet: 'Let time pass, or press a land to see what you can do there.',
-  more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => `Until ${day}.`, else: 'If you say nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
+  more: (n: number) => (n === 1 ? 'And one more thing' : `And ${count(n)} more things`), until: (day: string) => (day === 'yesterday' ? 'It should have been settled yesterday.' : `Until ${day}.`), else: 'If you say nothing,', nearest: (who: string) => `If you say nothing, ${who} decides.`,
   counts: 'What you can count on', pass: 'Let time pass', called: 'You are called as soon as somebody needs you', day: 'Only until a day that you choose', without: 'What happens without you', anyway: 'Let it happen, and let time pass', stay: 'Back', whole: 'Show the whole country', camp: 'Go through your camp', near: 'Back to your own land',
   back: (n: number) => (n === 0 ? 'Back' : n === 1 ? 'Back to the one thing that needs you' : `Back to the ${count(n)} things that need you`), do: 'What do you want to do?', none: 'Nothing that you could do here now.',
 };
@@ -388,7 +388,7 @@ export const HANDS = {
 };
 /** When it is, behind the place where you are. */
 export const DAYTIME = { morning: 'in the morning', midday: 'around noon', afternoon: 'in the afternoon', evening: 'in the evening', night: 'at night', late: 'late at night' } as const;
-export const LETTER = { heading: (who: string) => `A letter from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Written ${day}.`, came: (day: string) => `Came ${day}.`, answer: 'Answer', down: 'Put it down' };
+export const LETTER = { heading: (who: string) => `Word from ${who}`, from: (who: string) => `From ${who}`, written: (day: string) => `Sent ${day}.`, came: (day: string) => `It came ${day}.`, answer: 'Answer', down: 'Put it down' };
 export const STRIP = {
   run: 'Let time pass', what: 'Until when?', nobody: 'Until somebody needs me', keepOpen: 'Keep the morning free for visitors',
   some: (n: number) => cap(some(n, 'thing')),
@@ -396,8 +396,8 @@ export const STRIP = {
   untilDawn: 'From now until first light', ahead: (n: number) => `${n} days ahead`, away: 'On the way to',
   resume: 'Go on with it',
 };
-export const RUN = { heading: 'Time passes', stop: 'Stop', day: dayNumber };
-export const DARK = { open: 'Open the door', ask: 'Ask who it is', outside: 'Somebody is knocking at your door.' };
+export const RUN = { heading: 'Time passes', stop: 'Stop here', until: 'Otherwise the days go on until somebody needs you.', came: 'What has happened', next: 'What is still to come' };
+export const DARK = { open: 'Open the door', ask: 'Ask who it is', outside: 'Somebody is at your door.' };
 /** The one line the game says about itself. PLAN.md, 2.12. */
 export const FIRST_LINE = 'The world moves when you do.';
 export const NAMING = { label: 'What they call you', plain: 'the Warden', say: 'Tell her', saysTo: (who: string) => `Tell ${who}` };

@@ -9,8 +9,12 @@ import { Portrait } from '../table/Face.tsx';
 import { LeafSheet } from '../table/Leaf.tsx';
 import { MapRegion } from '../table/Map.tsx';
 import { toldTo } from '../read.ts';
-import { Meanwhile, Strip, Lamp, useLarge } from '../table/regions.tsx';
-import { Whole } from '../table/bases.tsx';
+import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge } from '../table/regions.tsx';
+
+/** The field with the seats, the strip and the hem round it, as it was in the town. */
+function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
+  return <><Table /><Lamp /><Tallies />{middle}{children}<Door /><Strip heading={heading} /><Hem /></>;
+}
 
 type Seen = FieldScene['see'][number];
 const PARTS: readonly Part[] = ['left', 'middle', 'right', 'reserve'];

@@ -23,7 +23,8 @@
 .questions { margin-top: 0.7rem; } .questions .rows { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.4rem; margin-bottom: 0.5rem; } .questions .rows li { border: 0; } .questions .row { padding: 0.24rem 0.15rem; border: 0; } .questions .row b { font: 400 1.125rem/1.22 var(--said); }
 .words .ways { margin-top: 0.5rem; } .words .leaf { width: 100%; max-width: 46rem; height: auto; max-height: 100%; margin: auto 0; }
 .words .telling .said p { font: 400 1.75rem/1.36 var(--said); }
-.words .letter.lying { flex: 0 1 auto; margin: 0 0 1rem; max-width: 46rem; }
+.words .letter.lying { flex: none; margin: 0 0 1rem; padding: 0; max-width: 46rem; max-height: none; overflow: visible; } .words .letter.lying ~ .talk { flex: none; } .words .letter.lying ~ .talk .lines { max-height: none !important; overflow: visible; }
+.words .telling h1 { font: 600 2.25rem/1.1 var(--said); color: var(--bone); }
 @media (max-height: 760px) { .words { padding-top: 1.3rem; } }
 /* Whatever is opened to read stands in the same column, in the same letter, on the same dark ground. */
 .words .leaf, .words .letter, .words .meanwhile { --fg: var(--bone); --quiet: var(--bone-quiet); --line: var(--oak-line); --focus: var(--saffron); --press: var(--oak); color: var(--bone); background: none; clip-path: none; position: static; }

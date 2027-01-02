@@ -7,29 +7,19 @@ import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stop
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
 import { plain } from '../plainly.ts';
-import { face, fullName, nameOf, onDay, pose, present, source } from '../say.ts';
-import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
-import { Doables, Figure, Replies, Said, doIt, stockWords } from './bits.tsx';
+import { face, fullName, nameOf, onDay, pose, postOf, present, source } from '../say.ts';
+import { COMPANY, DARK, HOME, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
+import { Doables, Figure, Replies, Rows, Said, doIt, stockWords } from './bits.tsx';
 import { inCompany } from './find.ts';
 import { lastAsked } from './reply.ts';
+import { answersOf } from './preview.ts';
 import { Board, NightDoor } from './Drawn.tsx';
 import { Scene } from '../scene/Scene.tsx';
-import { HomePage } from '../country/Home.tsx';
+import { HomePage, Left } from '../country/Home.tsx';
 import { Portrait } from './Face.tsx';
-import { MapRegion } from './Map.tsx';
-import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
+import { Lamp, Meanwhile, Strip, useLarge, ELBOW, REACH } from './regions.tsx';
 import { Counts, Lines, Stands, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
-/** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
-export function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
-  return (
-    <>
-      <Table /><Lamp /><Tallies />
-      {middle}{children}
-      <Door /><Strip heading={heading} /><Hem />
-    </>
-  );
-}
 export function MapBase({ leaf }: { leaf: ReactNode }) {
   return <HomePage leaf={leaf} />;
 }
@@ -37,7 +27,7 @@ export function MapBase({ leaf }: { leaf: ReactNode }) {
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */
 export function WokenBase({ leaf }: { leaf: ReactNode }) {
   const v = useView();
-  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : broughtBy(v) ? <BroughtBase leaf={leaf} /> : <Whole heading={false} middle={<MapRegion />}>{leaf ?? <Talk v={v} />}</Whole>;
+  return v.scene.kind === 'meeting' ? <HallBase leaf={leaf} /> : broughtBy(v) ? <BroughtBase leaf={leaf} /> : <Left v={v}>{leaf ?? <Talk v={v} />}</Left>;
 }
 /** What has happened to somebody is not a line at the edge of the page. A person comes in and says it, and until then there is nothing else. */
 function BroughtBase({ leaf }: { leaf: ReactNode }) {
@@ -52,17 +42,6 @@ function BroughtBase({ leaf }: { leaf: ReactNode }) {
         </section>
       )}
     </TwoPage>
-  );
-}
-
-/** The days go by. One thing can be done, and it has the focus. */
-export function RunBase() {
-  const v = useView();
-  return (
-    <Whole heading middle={<MapRegion quiet news={v.meanwhile.length > 0} />}>
-      <Meanwhile />
-      <div className="running" role="group" aria-label={RUN.heading}><p aria-live="off">{dayNumber(v.now)}</p><button type="button" className="commit" autoFocus onClick={stopRun}>{RUN.stop}</button></div>
-    </Whole>
   );
 }
 
@@ -164,54 +143,61 @@ function AloneBase({ leaf }: { leaf: ReactNode; road: boolean }) {
   return <TwoPage v={v} who={spoke ? [spoke, ...m.who.filter((p) => p !== spoke)] : m.who}>{leaf ?? <Talk v={v} />}</TwoPage>;
 }
 
-/** Somebody else's words. There is no face to look at. */
+/** Somebody else's words. There is no face to look at, so you look at the country from which they come. */
 export function LetterBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), m = meeting(v), from = m.said[0]?.who ?? m.who[0] ?? null;
+  const v = useView(), m = meeting(v), from = m.said[0]?.who ?? m.who[0] ?? null, is = plain(v).plainly?.who?.text ?? (from && postOf(v, from)), at = m.said[0]?.at;
   return (
-    <Whole heading={false} middle={<MapRegion quiet />}>
-      <section className="letter" aria-labelledby="who">
-        <h1 id="who" tabIndex={-1}>{LETTER.heading(nameOf(v, from))}</h1>
-        {m.said[0]?.at !== undefined && <p className="sub">{LETTER.written(onDay(v, m.said[0].at))}{v.woken ? ` ${LETTER.came(onDay(v, v.woken.came))}` : ''}</p>}
-        <Lines v={v} lines={m.said} alone={from} />
-        <Replies v={v} letter line={lastAsked(m.said, from)} />
-        <TalkVerbs v={v} who={m.who} />
-      </section>
-      {leaf}
-    </Whole>
+    <Left v={v}>
+      {leaf ?? (
+        <section className="talk" aria-labelledby="who">
+          <header>
+            <div><p className="where">{[at !== undefined ? LETTER.written(onDay(v, at)) : '', v.woken ? LETTER.came(onDay(v, v.woken.came)) : ''].filter(Boolean).join(' ')}</p><h1 id="who" tabIndex={-1}>{LETTER.heading(nameOf(v, from))}</h1></div>
+            {is && <p className="sub">{cap(is)}</p>}
+          </header>
+          <Lines v={v} lines={m.said} alone={from} />
+          <Stands v={v} />
+          <Replies v={v} letter line={lastAsked(m.said, from)} />
+          <TalkVerbs v={v} who={m.who} line={lastSaid(v, m.said)} />
+        </section>
+      )}
+    </Left>
   );
 }
 
 // ------------------------------------------------------------------ the first two things anybody sees
 
+/** Somebody stands outside in the night, and you hear them before you see them. */
 export function DarkBase() {
   const v = useView(), m = meeting(v), news = v.woken!.news;
   return (
-    <div className="room dark">
-      <NightDoor />
-      <h1 tabIndex={-1}>{DARK.outside}</h1>
-      <div className="voices"><Said v={v} line={news} alone keep={false} />{m.said.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}</div>
-      <Doables v={v} forms={v.can} />
-    </div>
+    <Left v={v}>
+      <section className="telling" aria-labelledby="who">
+        <p className="where">{HOME.title(v)}</p>
+        <h1 id="who" tabIndex={-1}>{DARK.outside}</h1>
+        {[news, ...m.said].map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
+        <Rows v={v} answers={answersOf(v, undefined)} />
+        {answersOf(v, undefined).length === 0 && <div className="pass"><Doables v={v} forms={v.can} /></div>}
+      </section>
+    </Left>
   );
 }
+/** Somebody asks what they should call you. */
 export function NameBase() {
-  const v = useView(), form = namingForm(v)!, large = useLarge(), doing = usePage((p) => p.doing !== null);
+  const v = useView(), form = namingForm(v)!, doing = usePage((p) => p.doing !== null);
   const [name, setName] = useState('');
-  const said = v.scene.kind === 'meeting' ? v.scene.said : [], who = form.to[0] ?? null, px = large ? 420 : 360;
+  const said = v.scene.kind === 'meeting' ? v.scene.said : [], who = form.to[0] ?? null;
   const tell = () => void commit({ ...toAct(v, form, { parts: {}, about: v.me.id }), words: name.trim() || NAMING.plain });
-  return (
-    <div className="room lamplit">
-      <div className="near"><Portrait face={who ? face(v, who) : null} w={px} h={px} venue="table" over={Math.round(px * 0.2)} /><div className="wood" aria-hidden="true" /></div>
-      <section className="talk" aria-labelledby="who">
-        <header><h1 id="who" tabIndex={-1}>{who ? nameOf(v, who) : NAMING.label}</h1></header>
-        <Lines v={v} lines={said} alone={who} />
-        <form className="naming" onSubmit={(e) => { e.preventDefault(); if (!doing) tell(); }}>
-          <label>{NAMING.label}<input value={name} maxLength={NAME_LONG} placeholder={NAMING.plain} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>
-          <button type="submit" className="commit" disabled={doing}>{who ? NAMING.saysTo(nameOf(v, who)) : NAMING.say}</button>
-        </form>
-      </section>
-    </div>
+  const words = (
+    <section className="talk" aria-labelledby="who">
+      <header><h1 id="who" tabIndex={-1}>{who ? cap(fullName(v, who)) : NAMING.label}</h1></header>
+      <Lines v={v} lines={said} alone={who} />
+      <form className="begin" onSubmit={(e) => { e.preventDefault(); if (!doing) tell(); }}>
+        <label>{NAMING.label}<input value={name} maxLength={NAME_LONG} autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>
+        <button type="submit" className="commit" disabled={doing}>{who ? NAMING.saysTo(nameOf(v, who)) : NAMING.say}</button>
+      </form>
+    </section>
   );
+  return who ? <TwoPage v={v} who={[who]}>{words}</TwoPage> : <Left v={v}>{words}</Left>;
 }
 
 // ------------------------------------------------------------------ before a reign, and between two years
