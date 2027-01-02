@@ -6,9 +6,12 @@ import { begins } from '../src/between/silence.ts';
 import { makeCard } from '../src/person/card.ts';
 import { charge } from '../src/person/charge.ts';
 import { decide } from '../src/person/decide.ts';
+import { AIM } from '../src/person/charge.ts';
 import { fill } from '../src/person/fill.ts';
 import { own } from '../src/person/own.ts';
+import { fnAt } from '../src/shs/rules.ts';
 import { T } from '../src/shs/table.ts';
+import { bearing } from '../src/person/show.ts';
 import { take } from '../src/person/take.ts';
 import { ageOf, eveningOf, read as codeFrom, voiceOf } from '../src/who.ts';
 import { DAY, dice, goal, on, say, World, YOU } from './world.ts';
@@ -164,5 +167,47 @@ describe('whoever could not go on', () => {
     w.fact('broke-down', null, { by: ANN, who: [] });
     expect([1, 80, 95].map((d) => { w.now = (400 + d) * DAY; return spent(ANN, w.s); })).toEqual([true, true, false]);
     expect(beside(ANN, w.s)).toEqual([]);
+  });
+});
+
+describe('a glad yes', () => {
+  const TYPES = Object.keys(T.temper) as (keyof typeof T.temper)[], aims = ['guard', 'feed', 'win-over', 'govern', 'escort', 'collect'] as const;
+  const asks = (type: string, aim: (typeof aims)[number], change: (w: World) => void = () => undefined): { does: string; why: string; pose: string } => {
+    const w = town(`${type}-NHDC` as Code);
+    w.person('p:dan', 'LSI-NHDC', { home: 'l:mill' });
+    w.s.slices.court.people[ANN]!.home = 'l:mill';
+    w.place('l:far', {});
+    change(w);
+    const order = w.act('order', [ANN], { say: say(aim, 'l:far', { by: w.now + 20 * DAY }) }), f = w.does('order', [ANN], { say: order.say }, 'order.given');
+    w.reads(ANN, f);
+    w.s.slices.mind.landed[ANN] = { fact: f.id, step: 0, load: 0 };
+    const d = decide(w.kit, ANN, f.act!, w.s);
+    return { does: d.does, why: `${d.because[0].kind} ${d.because[0].fn}`, pose: bearing(w.kit, ANN, 'hall', w.s).pose };
+  };
+  it('comes of what they do not see in themselves, and shows', () => {
+    let glad = 0;
+    for (const type of TYPES) for (const aim of aims) {
+      const eye = fnAt(type, 8), a = asks(type, aim);
+      if (AIM[aim][0][0] === eye) { glad++; expect([type, aim, a]).toEqual([type, aim, { does: 'says-yes-does-little', why: `habit ${eye}`, pose: 'eyes-shut' }]); }
+      else expect([type, aim, a.does]).not.toEqual([type, aim, 'says-yes-does-little']);
+    }
+    expect(glad).toBe(2 * aims.length);
+  });
+  it('comes of nothing that is their work, or that they have something against', () => {
+    expect(asks('SEI', 'guard').does).toBe('says-yes-does-little');
+    expect(asks('SEI', 'guard', (w) => { w.post('watch_captain', ANN, 'l:far'); }).does).not.toBe('says-yes-does-little');
+    const hurt = (w: World): void => { w.s.slices.mind.stances[ANN] = [{ ...w.s.slices.mind.stances[ANN]?.[0], about: YOU, sentence: { line: 'sentence.none', from: [] }, owes: [], injuries: [{ fact: w.fact('said', { claims: null }, {}).id, repairedBy: null }], seenDoneToOthers: [], picture: { far: none(), near: none() }, pleased: {} }]; w.s.slices.court.people[ANN]!.courage = 4; };
+    expect(asks('SEI', 'guard', hurt).does).toBe('refuses');
+  });
+});
+const none = () => ({ F: 0, S: 0, E: 0, R: 0, I: 0, T: 0, P: 0, L: 0 });
+
+describe('a cause', () => {
+  it('is named only if it has moved them', () => {
+    const w = town('LSE-CDNH', { ownDate: { what: 'l:mill', at: 410 * DAY } });
+    w.fact('body.well', null as never, { by: null, who: [ANN], seenBy: [ANN] });
+    const did = own(w.kit, ANN, w.s);
+    expect(did).not.toBeNull();
+    expect(did!.does.cause ?? []).toEqual([]);
   });
 });

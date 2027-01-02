@@ -7,6 +7,7 @@ import { opens, says, weekly } from '../src/between/silence.ts';
 import { charge } from '../src/person/charge.ts';
 import { asksOf, decide, isTheirs } from '../src/person/decide.ts';
 import { temptation } from '../src/person/fill.ts';
+import { own } from '../src/person/own.ts';
 import { read } from '../src/person/read.ts';
 import { distant, near, read as codeFrom } from '../src/who.ts';
 import { DAY, goal, on, say as saying, World, YOU } from './world.ts';
@@ -92,6 +93,15 @@ describe('deciding', () => {
     };
     for (const code of ['SLE-DCNH', 'EII-HNCD', 'LSI-NHDC'] as Code[]) { expect(sum(5, code)).toBeLessThan(1); expect(sum(0, code)).toBeGreaterThanOrEqual(1); }
   });
+  it('whoever keeps a store helps themselves on any day, if they are not honest', () => {
+    const takes = (honesty: number, code: Code, told: boolean): boolean => {
+      const w = town(code);
+      w.s.slices.court.people[ANN]!.honesty = honesty;
+      if (told) w.fact('order.given', null as never, { by: YOU, who: [ANN], act: w.act('order', [ANN], { say: order('guard', {}) }) });
+      return own(w.kit, ANN, w.s, [w.act('go', [], { by: ANN, about: 'l:ferry/store', say: order('spend', { about: 'l:ferry/store' }), want: [goal('gets', ANN, 's:grain', 12)] })]) !== null;
+    };
+    for (const code of ['SLE-DCNH', 'EII-HNCD', 'LSI-NHDC', 'ESE-CDHN'] as Code[]) for (const told of [true, false]) expect([takes(0, code, told), takes(5, code, told)]).toEqual([true, false]);
+  });
 });
 
 describe('what an act is made of', () => {
@@ -149,6 +159,7 @@ describe('asking', () => {
     w.s.slices.rivals.powers['w:hills'] = { id: 'w:hills', name: 'w:hills', head: CAT, seat: 'l:mill', council: [], heir: null, under: null, custom: '' };
     w.band('b:hills', BEN, 60, { of: 'w:hills', at: 'l:mill' });
     expect([isTheirs(w.kit, BEN, CAT, 'take', w.s), isTheirs(w.kit, BEN, YOU, 'take', w.s)]).toEqual([true, false]);
+    expect([isTheirs(w.kit, BEN, CAT, 'come-back', w.s), isTheirs(w.kit, BEN, YOU, 'come-back', w.s)]).toEqual([true, false]);
   });
 });
 
