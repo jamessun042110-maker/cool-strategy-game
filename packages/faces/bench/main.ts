@@ -124,6 +124,14 @@ if (page === 'riders') {
   for (const w of works) { g.save(); g.translate(0, high - w.h); for (const f of w.felt) felt(g, f.outline, f.colour); draw(g, w.stitches); g.restore(); g.translate(w.w + 12, 0); }
   document.title = works.map((w) => w.stitches.length).join(' ');
 }
+// A second person of each people that has only one on the sheet of eight, as unlike the first as can be. With `try` seven heads for one of them.
+const SECOND: [string, number, Partial<Face>][] = [
+  ['Jin, soldier at the ditch, 26', 11, { people: 'n:jin', they: 'he', age: 26, wears: on('plates', 'bare'), bearing: { ...rest, pose: 'laughing' } }],
+  ['Uyghur, sells melons, 68', 9, { people: 'n:uyghur', they: 'she', age: 68, wears: on('rank 1'), bearing: { ...rest, pose: 'amused' } }],
+  ['Tangut, 12', 5, { people: 'n:tangut', they: 'he', age: 12, wears: on('rank 0'), bearing: { ...rest, pose: 'looking-down' } }],
+  ['Mongol, rides with Targutai, 39', 4, { people: 'n:mongol', they: 'he', age: 39, wears: on('rank 1'), bearing: { ...rest, pose: 'jaw-set' } }],
+];
+if (page === 'second') sheet(ask.has('try') ? Array.from({ length: 14 }, (_, i) => { const [, , who] = SECOND[Number(ask.get('try'))]!; return { face: face(from + i, who), note: `${from + i}`, venue: 'hall' as const }; }) : SECOND.map(([note, seed, who]) => ({ note, face: face(seed, who), venue: 'hall' as const })), ask.has('try') ? 7 : 4);
 if (page === 'eight') sheet(EIGHT().map((c) => ({ ...c, ...(ask.get('hats') === 'off' && { face: { ...c.face, wears: on('hat off', 'rank 0') } }), venue: 'hall' as const, look: c.face.bearing.pose === 'looking-at' ? 0.6 : null })), 4);
 // The peoples of the first map, seven of each.
 const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur'] as const, words = (ask.get('wears') ?? '').split(',').filter(Boolean).map((what) => ({ what, from: null }));
