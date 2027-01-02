@@ -94,8 +94,11 @@ The eve is what is left of the day before, at most four watches. Each of these t
 | Meet their leader between the lines | an ordinary meeting |
 | Name an omen | only if somebody is muttering. Otherwise bands of that people start 1 lower |
 | Dig | one part stands as on a bank (section 7). Needs 100 hands |
+| Light more fires than you need | across the water they count half as many again. Needs 20 hands |
 
 Work through the night, and in breaths 1 and 2 you can only `stand` or `shout`.
+
+**Their fires.** On the eve you see the fires on the other side and can count them, one for about ten people. The page shows the fires and no number of men, and somebody at the council says once what a fire usually stands for. Both sides can light more than they need, and a leader who has been told that fewer stand there than there are fires plans by the fires (`Claim`, `seen`). Whoever had somebody near the water that day, or questioned a prisoner, may hear the truth from that person: "That's two fires for every pot they've got." It is built after everything else in this section (Taste's idea).
 
 **The council at nightfall is free.** You give bands and a captain to each part, say where your standard will stand, and give each captain one sentence: an aim and **one** clause, a *do not* or an *if*. Both clauses, or a reason, need a watch with that captain.
 
