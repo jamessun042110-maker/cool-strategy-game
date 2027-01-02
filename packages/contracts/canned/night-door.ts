@@ -16,11 +16,11 @@ export const view = {
       households: null, wall: null, works: null, holder: null, voice: null,
     },
   ],
-  names: { 'p:you': 'you', 'p:nessit': 'a voice', 'l:eel-weir': 'Eel Weir', 'n:river': 'the river people', 'f:knock': 'the hammering on the door' },
+  names: { 'p:you': 'you', 'p:nessit': 'a voice', 'l:eel-weir': 'Eel Weir', 'n:river': 'the river people', 'f:knock': 'the knocking on your door' },
   can: [
     // Somebody came to you, so nobody pays for this meeting: every breath takes its five minutes and no more.
     form('see', 'l:eel-weir', 'hall', ['p:nessit'], 5),
     form('ask', 'l:eel-weir', 'hall', ['p:nessit'], 5, { about: ['p:nessit'], parts: ['about'] }),
   ],
-  woken: { by: null, news: line('p:nessit', "Are you up? Somebody has to be the warden, and they've said it's you.", 'night.door', { fact: 'f:knock' }), came: TEN },
+  woken: { by: null, news: line('p:nessit', 'Wake up, please! The old warden is dead, and the town has chosen you to take over.', 'night.door', { fact: 'f:knock' }), came: TEN },
 } satisfies View;

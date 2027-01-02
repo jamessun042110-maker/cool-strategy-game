@@ -16,14 +16,14 @@ export function cellar(now: Minute): View {
     people: [
       known(nessit, nessitSays('l:eel-weir/gate'), 'keeps the door'),
       known(dorrem, nessitSays('l:eel-weir/gate'), 'keeps the gate'),
-      known(oddoc, saw(CELLAR), 'speaks for the ferrymen'),
+      known(oddoc, saw(CELLAR), 'leads the ferrymen'),
       known(caught, saw(CELLAR), null),
       known(ulpet, nessitSays('l:eel-weir'), null),
       known(drusk, nessitSays('l:eel-weir/far-bank'), null),
     ],
     strip: [
-      { at: TWO, label: line('p:nessit', 'I am back when it is open.', 'night.nessit.back'), sure: 'told' },
-      { at: DAWN, label: line('p:nessit', 'He brings them over at first light.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
+      { at: TWO, label: line('p:nessit', 'Nessit comes back and tells you how it went.', 'night.nessit.back'), sure: 'told' },
+      { at: DAWN, label: line('p:nessit', 'Drusk and his riders cross the river to our side.', 'night.far-bank.until', { fact: 'f:far-bank' }), sure: 'told' },
     ],
     // The gate is in Nessit's hands, and you are standing in the cellar. One mark is left.
     matters: [dawnMark],
@@ -46,7 +46,7 @@ export function toOddoc(now: Minute, alone: boolean): Form[] {
     say('offer', {
       about: ['f:cellar'], aims: ['settle'], parts: ['by', 'doNot', 'why'], full: TWO - now, nots: [{ aim: 'take', about: 'p:caught' }],
       goals: { give: [heard, pays, sentAway], want: [untouched, { ...sentAway, not: true }], why: ['f:old-word'] },
-      also: [line(null, 'You would owe this before everybody on the 4th.', 'also.owe-by', { at: HEARING })],
+      also: [line(null, 'The hearing would be on the 4th, in front of the whole town.', 'also.owe-by', { at: HEARING })],
     }),
     say('promise', { goals: { give: [heard, pays, hangs] }, aims: ['promise'], parts: ['by'] }),
     say('tell', { goals: { claim: [{ that: 'gets', who: 'p:you', what: 'l:eel-weir' }, { that: 'pays', who: 'p:old-warden', what: 's:silver', not: true }] } }),
