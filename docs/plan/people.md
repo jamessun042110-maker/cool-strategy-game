@@ -1,5 +1,7 @@
 # People
 
+> **Since 2 January 2027** the people are Mongols of 1190 and their neighbours. Everything in this page about codes, reading, deciding, gaps, load, contact, silence, hiring and holding stands without a change. **New:** real rulers have a fixed name, age, family, quarrels and wishes, and only their code is dealt (section 13). The posts are those of [city.md](city.md), section 7. Everybody else is invented, and no two names in one scene begin alike. The names in the examples are from the old country.
+
 *For Mind, Court and Voice. Where this file and [PLAN.md](../../PLAN.md) differ on what the player experiences, PLAN.md wins. All types are in [the contracts](../../packages/contracts/src/index.ts).*
 
 *On theory and its numbers the SHS study's specification wins, which is kept outside the repository. This file fixes what the game needs from it, checked against version 2.1.0 of the study. Names with brackets, such as `land()`, are the study's rules, and Mind translates them (section 20). All other numbers are first guesses for `tuning/mind.json` and `tuning/court.json`.*
@@ -133,9 +135,9 @@ What only follows from an act, such as `set-out`, `answered`, `order.done` or `s
 
 Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes `unattended` three days after a demand has closed, so a late word has already counted.
 
-1. **Code.** Take the charges on the reader and the shown ones they notice. Look up the reader's picture of the actor in that function (`far` or `near`, by distance). If it is 2 or 3 the other way, the charge counts one size larger, 3 at most. If the charge is only *shown* and the picture has the same sign, subtract the picture from the times counted. Drop charges whose step and load are both 0 and keep the two loudest, ties to the lower place. The code part is step times count, added up and held between −3 and 3. Load is the sum of both, held the same way. If the act harms the reader, nothing in it has a good step for them or relieves them. The two are landed one after the other, each on the state the first has left, and `inner` is the whole new state. `Reading.step` is the step of the loudest charge they noticed, taken before any is dropped. So an order that lands on the lead has the step 0, even if the ban beside it lands on the brake.
+1. **Code.** Take the charges on the reader and the shown ones they notice. Look up the reader's picture of the actor in that function (`far` or `near`, by distance). If it is 2 or 3 the other way, the charge counts one size larger, 3 at most. If the charge is only *shown* and the picture has the same sign, subtract the picture from the times counted. Of two charges through one function, the one *on* the reader comes before one they only see, whatever the sizes. Drop charges whose step and load are both 0 and keep the two loudest, ties to the lower place. The code part is step times count, added up and held between −3 and 3. Load is the sum of both, held the same way. If the act harms the reader, nothing in it has a good step for them or relieves them. The two are landed one after the other, each on the state the first has left, and `inner` is the whole new state. `Reading.step` is the step of the loudest charge they noticed, taken before any is dropped. So an order that lands on the lead has the step 0, even if the ban beside it lands on the brake.
 
-   **Once is enough.** Within 90 days one person can lighten or please another only once through each function (`Stance.pleased`). After that the act still does its work, but its good step and its relief count 0. What weighs on them always counts. Nothing by letter and no order without a `why` takes load off. What an order asks within their own post moves no load, because the post has already cost it. After any relief nothing else relieves them until `eased` is back at 0, four weeks at most.
+   **Once is enough.** Within 90 days one person can lighten or please another only once through each function (`Stance.pleased`). After that the act still does its work, but its good step and its relief count 0. What weighs on them always counts, but in one sitting (four hours, one actor) no more than 3, and a second plain question within thirty days weighs nothing. Nothing by letter and no order without a `why` takes load off. What an order asks within their own post moves no load, because the post has already cost it. After any relief nothing else relieves them until `eased` is back at 0, four weeks at most. For the season after somebody broke down an act can take load off them and put none on.
    **Words wear out.** A threat from the same person puts load on somebody once in 30 days, unless something they threatened with has been done since. Its step always counts, so it still angers. If the last threat has run out (its date, or 30 days without one) and nothing came of it, the next lands at size 1, until something they threatened with has been done.
 2. **Life.** Take the strongest line on each side. For: +2 if it brings their `want` nearer (+1 for `settlesFor`) or honours what they `protects`. Against: −3 for harm of size 2 or 3 to them or to somebody they `caresFor` (having waited aside), or for a promise to them broken; −2 if it brings their `fear` nearer, or if they heard late; −2 if what they `want` is refused them or goes to somebody else (−1 for `settlesFor`); −2 if they waited and you neither came, nor sent, nor said why within three days (−1 if you sent somebody, or word without a reason; 0 with a reason, twice a year for one person, and after that −1).
 3. **Total.** 2 or more is *better* than expected, −2 or less *worse*, the rest *about the same*. Harm of size 2 or 3 is always worse.
@@ -168,10 +170,10 @@ Mind reads in the minute the news reaches somebody (`System.news`). Tempo makes 
 
 **The big moments** are where a code has to show. Fresh readers found two people alike just where it hurts: after a death, when somebody else got what they had wanted, when a year's silver was put in their hands. So these moments have rules of their own.
 
-- *What they do.* When somebody they are kin to or `caresFor` has died, when what they `want` is refused or goes to somebody else, and when they get it, `own` (section 8) is called for them once, within three days, and may not return null. After a death, F goes after whoever had a part in it, or stands guard over who is left. S cooks for the whole house. E weeps before everybody and wants them there. R sits with those who are left and speaks to nobody else. I wants to be gone, or to begin something else. T had known it, and says who is next. P works until they drop. L orders the things, the burial, what is owed.
-- *Come in their worst days.* A `see` within ten days of a death near them, or while they are ill or at load 7, counts +2 once for that time with the nine types on whom a word alone works (`repair()`): `kindness`, and they move closer. The other seven would rather be busy. With them the same +2 goes to whoever brings something in the function of their starter (section 9, the way back) or their hunger. Something on the brake leaves a bad sentence with anybody: well meant. If they live under your roof, and you were at home and did nothing for ten days, that is `sign-of-you`, with a bad sentence.
+- *What they do.* When somebody they are kin to or `caresFor` has died, when what they `want` is refused or goes to somebody else, when they get it, and after a great gift that nobody had asked for, `own` (section 8) is called for them once, within three days, and may not return null. After a death, F goes after whoever had a part in it, or stands guard over who is left. S cooks for the whole house. E weeps before everybody and wants them there. R sits with those who are left and speaks to nobody else. I wants to be gone, or to begin something else. T had known it, and says who is next. P works until they drop. L orders the things, the burial, what is owed.
+- *Come in their worst days.* A `see` within ten days of a death near them, or while they are ill (the last `body` fact about them is not `body.well`) or at load 7, counts +2 once for that time with the nine types on whom a word alone works (`repair()`): `kindness`, and they move closer. The other seven would rather be busy. With them the same +2 goes to whoever brings something in the function of their starter (section 9, the way back) or their hunger. Something on the brake leaves a bad sentence with anybody: well meant. If they live under your roof, and you were at home and did nothing for ten days, that is `sign-of-you`, with a bad sentence.
 - *What they ask for instead.* Somebody you told first and alone that they will not get it names on the spot what they would settle for. If the card has nothing, their hunger names it: F men or a post, S rest, E a word before everybody, R your promise, I leave to go, T a day, L a rule that holds for all, P silver. If you give it, the good news and the bad cancel out.
-- *A gift is the mirror of harm.* One of size 2 or 3 at your visible cost, with nothing asked, is always *better*. How it is taken is their nature (`repair()`): `kindness` with the six types on whom gifts work, `price` with the nine on whom they do nothing, `debt` with ESI.
+- *A gift is the mirror of harm.* One of size 2 or 3 at your visible cost, with nothing asked, is always *better*, and within three days they do something about it: F stands guard for you, S has you at their meal, E says it before everybody, R comes to you, I finds something out for you, T tells you what is coming, P builds at their house, L counts it through with you. How it is taken is their nature (`repair()`): `kindness` with the six types on whom gifts work, `price` with the nine on whom they do nothing, `debt` with ESI.
 - *A true rebuke before others* is an `insult` only where it lands badly. If they know that it is true and the code part is 0 or more, it is `sign-of-you`. About half can take a public word.
 - *Asking somebody to war* brings `fear` for those they dread to lose, if you ask for them too. If the march goes against people who would take them in, `door` is one point Against.
 
@@ -209,7 +211,7 @@ Section 11 answers an `ask` for a fact they are silent about. The rest goes in t
 | `sentence-bad` | their sentence about you is bad | F, E, L |
 | `door` | it goes against people who would take them in | nothing |
 
-**`presence`** is one more point, never doubled, when two sides face each other in a hall, a yard or at a gate: For if yours has half as many more hands in sight, Against if theirs has. Only hands on that very spot are in sight, never a band somewhere in the town. Ten or more whom somebody has brought stay within call, so they count when two people go aside as well, yours like theirs. If somebody this person cares for, trusts or watches stands behind you, that also counts as `trusted-agrees`.
+**`presence`** is one more point, never doubled, when two sides face each other in a hall, a yard or at a gate: For if yours has half as many more hands in sight, Against if theirs has. Only hands on that very spot are in sight, never a band somewhere in the town, and only from ten on. Within one power nobody counts them. Ten or more whom somebody has brought stay within call, so they count when two people go aside as well, yours like theirs. If somebody this person cares for, trusts or watches stands behind you, that also counts as `trusted-agrees`.
 
 **`tie`** is one point Against, never doubled either. It holds when somebody is asked to open, hand over or leave what answers to a ruler, and their margin toward that ruler ([land-and-rivals.md](land-and-rivals.md), section 6) is at least 1. The ceilings of `fear` and `hurts-loved` hold for the whole sum, so they are applied once more after `presence` and `tie` have been added.
 
@@ -218,14 +220,14 @@ One event counts once. A request is as large as its largest asked or pressed cha
 | Result | `does` |
 |---|---|
 | 2 or more; 1 | `as-you-would`; `own-way` |
-| 0, and it is a plain question (an `ask` without a sentence and without a `want`), or it is part of their post (`PostKind.aims`), or an errand of less than a day that you give to your household or to a holder of one of your posts and that they can do alone, or a call from a ruler toward whom their own margin is at least 1 | `usual` |
+| 0, and it is a plain question (an `ask` without a sentence and without a `want`), or it is part of their post (`PostKind.aims`), or whoever they serve calls them home (`come-back`), or an errand of less than a day that you give to your household or to a holder of one of your posts and that they can do alone, or a call from a ruler toward whom their own margin is at least 1 | `usual` |
 | 0, otherwise | `asks-for` what they settle for. If the act gives that already, they ask for their `want`, and if it gives that too, the answer is `own-way`. Given, it adds one point. If you could not give it, `stalls` |
 | below 0, with an `elsewhere` or courage 3 and more | `refuses` to your face. ILE, SLE, SEE, IEE and anybody injured name a price in `asksFor` |
 | below 0, nowhere to go, courage 2 or less | `says-yes-does-little` |
 | below 0, and somebody they watch feels the same | `stalls`, and talks to that person first |
 | −3 or less, an open injury and an `elsewhere` | `leaves` |
 
-The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
+The lowest row that fits wins. From load 7, whatever is asked of the brake becomes `says-yes-does-little`. The same comes of 0 and 1 when what is asked at size 2 or more lies on their eye, outside their post, and no reason speaks against it. They say yes gladly and mean it, and it is badly done. What you can see is a face with its eyes shut while you ask (section 17). At load 10 nothing is weighed: whatever is asked `stalls`, or becomes `says-yes-does-little` if it needs their eye, and `because` holds the reason `load`.
 
 **What a yes makes.** An `offer` or `ask` answered with `as-you-would`, `own-way` or `usual` makes a vow for each side that still owes something, due at `say.by`. In the vow of whoever says yes the words are turned round: what was wanted of them stands in `give`. You say yes yourself by a `promise` whose `about` is the fact of the offer, and no by a `refuse` whose `about` it is.
 
@@ -244,9 +246,9 @@ Each part in `left` is filled from the first source that gives an answer.
 | `usual` | how the post did it last time; their own way |
 | `says-yes-does-little` | the least that can be shown |
 
-*Their own way* for `about` and `at` comes from the lead: F the strongest band or the gate, S stores and sleepers, E the crowd, R people they know, I the unwatched side, T the way out, P whatever pays, L what the last order named. For the other parts Mind asks the study's everyday questions with `leans()`, −3 to 3, and the first that is not 0 decides. *Turned round* means with the other sign, because whoever lays things by for next year takes the least now:
+*Their own way* for `about` and `at` comes from the lead: F the strongest band or the gate, S stores and sleepers, E the crowd, R people they know, I the unwatched side, T the way out, P whatever pays, L what the last order named. For the other parts Mind asks the study's everyday questions with `leans()`, −3 to 3, and the first with 2 or more, either way, decides. *Turned round* means with the other sign, because whoever lays things by for next year takes the least now:
 
-| Gap | Questions, in this order | Above 0 | Below 0 |
+| Gap | Questions, in this order | 2 or 3 | −2 or −3 |
 |---|---|---|---|
 | `by` | `early`, `finish` | at once | when all is ready, a third later |
 | `means` | `more`, `open_store`, `prepare` turned round | half as much again | the least, the rest borrowed |
@@ -254,7 +256,7 @@ Each part in `left` is filled from the first source that gives an answer.
 | `ifThen`, surprised | `keep_plan`, `ask_first`, `hold_alone` | does as agreed, sends word | does what looks better there |
 | `tellMe` | `report`; at night `wake_leader`, for bad news `bad_news` | on the day | when it is done |
 
-If all of them are 0, the letter in use where it was said decides (section 3), and the first letter if none is in use:
+If none goes that far, the letter in use where it was said decides (section 3), and the first letter if none is in use. Otherwise the letter would hardly show in what somebody fills in:
 
 | Gap | D | C | N | H |
 |---|---|---|---|---|
@@ -264,19 +266,21 @@ If all of them are 0, the letter in use where it was said decides (section 3), a
 | `tellMe` | when it changes | afterwards | on the day | when it changes, to you alone |
 | `ifThen`, surprised | attacks | tries what looks better | holds, sends for word | gives ground, talks |
 
-**What they did with the gaps comes back.** That is the promise of the game's first page, so it has to be seen. `order.done` and `order.bent` carry in `act` the deed as it was done, with the filled sentence in `say` and nothing in `left`, and their `cause` leads back to the `order.given`. Every team that makes these facts does this, and a test over robot campaigns checks it. Voice compares the two sentences and names one part: what was done otherwise. If nothing was, the gap whose filling cost somebody something (a promise in your name, a thing borrowed, somebody left out). If none did, the one they are proud of. *"You said the ford, and I went by the mill road."* *"You didn't say who should get the grain. I gave it to the widows."* What they do not say they hold as a silence (section 11), and the page shows it as a gap that is still open.
+**What they did with the gaps comes back.** That is the promise of the game's first page, so it has to be seen. `order.done` and `order.bent` carry in `act` the deed as it was done, with the filled sentence in `say` and nothing in `left`, and their `cause` leads back to the `order.given`. Every team that makes these facts does this, and a test over robot campaigns checks it. Voice compares the two sentences and names one part: what was done otherwise. If nothing was, the gap whose filling cost somebody something (a promise in your name, a thing borrowed, somebody left out). If none did, the one they are proud of. *"You said the ford, and I went by the mill road."* *"You didn't say who should get the grain. I gave it to the widows."* 
 
-What is borrowed is an `ask` to its owner and a `promise` in your name, never a taking.
+**A report can come with a part missing.** If a part was filled so that section 11 would start it at rung 2 or worse (it did harm, it went against your ban, it borrowed or promised in your name, it served their own want, it went wrong), the carrier leaves that one part out, the worst if there are several. The report reaches you as `Heard.as` with this part under `untold`, and Mind holds a `Silence` on the same fact with the same `part`. It is asked about, opened and dodged like any other, and once it is out you have heard the whole. The page shows the gap: "What he did then, he has not told you." Between one report in six and one in three comes back like this.
+
+What is borrowed is an `ask` to its owner, never a taking. The carrier asks before they go, and only somebody in the same place. With the yes, and only then, comes a `promise` in your name that it is given back within 30 days. With the report the carrier asks you whether that was right, unless they keep that part back. Yes makes it your word, and no sends them to take it back. A ban of their own is a `tell` before they go, where the order was given, with the ban in `say.doNot`.
 
 When it goes badly the type decides: ESE EIE LIE LSE push again there, ILE SLE SEE IEE strike elsewhere, LII LSI ESI EII stand, SEI IEI ILI SLI slip away whole.
 
-**A temptation** (an open camp, a store, a prisoner who offers) is one sum. Start with `leans()` on the question that fits: `cross_limit` if you forbade it, otherwise `pursue` for a beaten enemy or an open camp, `change_side` for somebody who offers, `open_store` for a store. For the last two hold `leans()` between −1 and 1 and add 2 less their honesty, because the code never decides who is honest. What they take from a store is of size 2 for their own household. Add 1 if it serves their want, and 1 for an open injury from you. Subtract 1 for each of these: you forbade it, you said why, an `ifThen` names the moment, the result was `as-you-would`, they saw somebody punished for it, somebody on the job with them catches mistakes (section 10). At 1 or more they do it.
+**A temptation** (an open camp, a store, a prisoner who offers) is one sum. Start with `leans()` on the question that fits: `cross_limit` if you forbade it, otherwise `pursue` for a beaten enemy or an open camp, `change_side` for somebody who offers, `open_store` for a store. For the last two hold `leans()` between −1 and 1 and add 2 less their honesty, because the code never decides who is honest. What they take from a store is of size 2 for their own household. Add 1 if it serves their want, and 1 for an open injury from you. Subtract 1 for each of these: you forbade it, you said why, an `ifThen` names the moment, the result was `as-you-would`, they saw somebody punished for it, somebody on the job with them catches mistakes (section 10). At 1 or more they do it. **Who asks:** War, for a beaten enemy and an open camp. Court, for everything else, by `own` with the open thing in `could`: once for a job, when somebody arrives where a store, silver or a prisoner is in their hands, and once a season for whoever has a post with `spend`, `collect` or `guard` among its aims. Nobody else asks, so nobody is asked twice.
 
 `fill` returns three acts at most: the deed, what they take for it, the message. In the field the distance is `hall`. When a captain is near breaking, War sends the sentence with every part in `left`, and only their own way counts. When a holding part would go, War asks once more: LSI and ESI answer `stand`, LII and EII return no act, because force is their brake.
 
 ## 8. What they do unasked: `own`
 
-Tempo calls it for the next step of an affair, for whoever is nearest to a demand you leave, monthly for the inner ring and each season for the middle one. `could` lists the possible acts; without it Mind proposes one. On a monthly or seasonal call, return null unless a fact has touched their want, their fear or somebody they protect, `ownDate` is within 30 days, load is 4 or more, a quarrel is open, or their customer has begun something they saw (section 10). Expect an act about every six months.
+Tempo calls it for the next step of an affair, for whoever is nearest to a demand you leave, monthly for the inner ring and each season for the middle one. `could` lists the possible acts; without it Mind proposes one. On a monthly or seasonal call, return null unless a fact has touched their want, their fear or somebody they protect, `ownDate` is within 30 days, load is 4 or more, a quarrel is open, or their customer has begun something they saw (section 10). Expect an act about every six months. Whoever has `leans()` on `begin` of 2 or more rests half as long between two of them, and at −2 somebody begins only out of fear or for somebody they love. At load 7 they ask once to be released from a post that costs 2 or more. If what they guard has been honoured and they have no place of their own, the row I below is an `offer` that says `open` and gives free passage.
 
 Score each act: its main function is their strained function 3, tool 2, lead 1, brake −3, eye −1; it serves the want 2 or answers the fear 2; it takes the smallest step that serves 1. The highest wins, ties to the first. Style follows the first letter: D takes charge, C starts something, N completes, H works through people.
 
@@ -310,7 +314,7 @@ All but the first line come from `season()`, once at the end of each season, for
 | Load | `state` | What shows |
 |---|---|---|
 | 0 to 3 | `steady` | |
-| 4 to 6 | `flaring` | The mask drops and own ground breaks out. For 30 days skill counts one higher. The first letter shows how: D picks a quarrel, C starts something elsewhere, N stops talking, H is not where they should be. Others see it at 4 in D and C, at 5 up close in H, and only at 8 in N |
+| 4 to 6 | `flaring` | The mask drops and own ground breaks out. For 30 days skill counts one higher, in what work takes (Keel, `prices.ts`). Mind hands out the skill as it counts today. The first letter shows how: D picks a quarrel, C starts something elsewhere, N stops talking, H is not where they should be. Others see it at 4 in D and C, at 5 up close in H, and only at 8 in N |
 | 7 to 9 | `bare` | That manner is seen a last time, stronger than ever. Then the letters are gone and the type acts alone |
 | 10 | `broken` | The type stops at its brake (`broke-down`): one sharp push at whoever is nearest, then gone from the room, then no answer to anything. What touched the brake last is what others say it was about. The post stands empty and load falls to 7 |
 
@@ -326,7 +330,7 @@ Each post is one `PostKind` in `content/posts/`, and its `id` is `Post.job`. Pos
 | `watch_captain` | F3 L1 | command | hall | guard hold open chase escort |
 | `works` | P2 S1 L1 | build | road | build |
 | `doorkeeper` | R2 L1 T1 | read | hall | bring send-word wake-me keep-from-me |
-| `envoy` | E2 R1 I1 | speak | hall | win-over settle send-word |
+| `envoy` | E2 R1 I1 | speak | hall | win-over settle send-word marry bring find-out |
 | `priest` | T2 E1 R1 | rite | hall | settle |
 | `healer` | S3 R1 | heal | road | bring feed |
 | `factor` | P3 I1 | trade | table | collect count spend |
@@ -367,7 +371,7 @@ Each post is one `PostKind` in `content/posts/`, and its `id` is `Post.job`. Pos
 
 **The seven sit in a row.** Only direct neighbours affect each other, and an empty stool separates. *Nearer* means closer to the middle stool, `j:seat-4`. For the season, somebody's neighbours are those who sat beside them on most of its days. Companions of the seven are these neighbours and a spouse, nobody else. For everybody without a seat they are those they work with every day, three at most, the strongest. Living under your roof brings two people near, and makes no companions. Beside a neighbour whom they take at −5 or lower somebody speaks last and counts one rung lower. At 5 it is the reverse.
 
-**A quarrel needs four things together:** closeness (neighbours at the table, or work side by side every day), one territory (both are in the same place, store or band, so sending one of them away ends it), the same repeated work, and three months of it. The pair must also stand at −5 or lower one way, or both have D first, as one random pair in six does. Remove one and it ends within a month. Its manner follows the four groups of types in section 7: loud and long; a trick, then terms; silence; one rebuff, then giving way.
+**A quarrel needs four things together:** closeness (neighbours at the table, or work side by side every day), one territory (both are in the same place, store or band, so sending one of them away ends it), the same repeated work, and three months of it. The pair must also stand at −5 or lower one way, or both have D first, as one random pair in six does. Load alone brings no quarrel: whoever is `flaring` with D picks one only where the first three hold. Remove one and it ends within a month. Its manner follows the four groups of types in section 7: loud and long; a trick, then terms; silence; one rebuff, then giving way.
 
 **After years.** Between months 30 and 54 (`pairs.flipsAt`, rolled once for the two) a close relation turns into its reverse for a year. A dual pair whose letters clash stays turned. Of pairs in revision nine in ten part at their turn: those whose roll `parts`, 0 to 9, is below 9.
 
@@ -387,15 +391,17 @@ Each unwelcome fact somebody holds is one `Silence`, and `about` is the person i
 
 **Start** at 2, or at 3 if it touches their fear, their own record or somebody they protect. One better if `leans()` on bad news is 2 or more, one worse if `startsLower` is set. Honesty below 2 never starts better than 3, and honesty above 3 never reaches 4.
 
-**One step up** when harm comes near somebody they care for, or their name is put to something false. **The opener below** lifts them to 1 at once if somebody they are near to or alone with uses it, and otherwise one step, never above 2. An opener that is done for somebody else (`fear`, `protecting`) works in the same way as soon as they hear of it: one step, never above 2, unless they are near to you. **A bearer treated well** (that day you acted on the news or named their deed) lifts the others one step, once for each bearer, never above 2 and never with the reason `purpose`. So kindness to messengers helps, and opens nothing by itself. **One step down** when a bearer was punished, telling would expose somebody they protect, or they read a `warning` or `trap`. Except by that opener, nobody climbs more than one a week.
+**What they did unasked is something to say too.** Work somebody began by themselves, in a place of yours or with your goods or men: by `leans()` on `report` about half come and tell you. The others leave you to find out, at rung 2 with `self`, and at 3 if they took something and their honesty is below 2. In whole campaigns hardly anything bad happened that you had not done or seen yourself, so nobody ever had anything to keep back, and the best thing people do, their own beginning, you never heard of. Now it is two to four such cases a year.
 
-**The reason** is the first that holds of: `ordered`, `purpose` (silence serves their want), `protecting`, `self` (their own mistake), `fear`, `kindness`. If life gives none, `silence()` finds one from their code and the third roll.
+**One step up** when harm comes near somebody they care for, or their name is put to something false. **The opener below** lifts them to 1 at once if somebody they are near to or alone with uses it, and otherwise one step, never above 2. An opener that is done for somebody else (`fear`, `protecting`) works in the same way as soon as they hear of it: one step, never above 2, unless they are near to you. To name only the town they live in is to name nothing. **A bearer treated well** (that day you acted on the news or named their deed) lifts the others one step, once for each bearer, never above 2 and never with the reason `purpose`. So kindness to messengers helps, and opens nothing by itself. **One step down** when a bearer was punished, telling would expose somebody they protect, or they read a `warning` or `trap`. Except by that opener, nobody climbs more than one a week.
+
+**The reason** is the first that holds of: `ordered`, `purpose` (silence serves their want), `protecting`, `self` (their own mistake), `fear`, `kindness`. If life gives none, `silence()` finds one from their code and the third roll. It has to be true: `purpose` needs a want it serves, `protecting` somebody to protect, `self` work of their own. If it is not, the reason is `kindness`.
 
 | Reason | What can be noticed | What opens it |
 |---|---|---|
 | `fear` | short, tidy reports, on time | something done for the one who was punished, where they see it |
 | `kindness` | gentle, changes the subject | `ask` alone, naming what you suspect |
-| `protecting` | a true thing beside the point | an act that makes that person safe |
+| `protecting` | talks about something else when that person is named | an act that makes that person safe |
 | `self` | a long explanation nobody asked for | `tell` them, alone, how it could have been missed without blame |
 | `purpose` | helpful, in favour | nothing you say. Somebody else must tell you |
 | `ordered` | "I did send word." | `ask`, alone, which part they were asked to keep back |
@@ -417,7 +423,7 @@ Every silence leaves two facts to notice. The same signs occur about as often wi
 - **Old ties.** The old household have worked together for one to six years when you arrive. Deal `pairs.since` that far back, and where a dealt fact of that time put a load on two of them, it is their `hardship`. So their relations count at your table from the first evening, and about four in ten of these pairs begin their turn (section 10) within your first two years. With you, everybody begins on day 0.
 - **Skill, honesty and courage** are dealt 0 to 5 with weights 5, 15, 30, 30, 15, 5, each from its own key, blind to the code. Jobs follow skill and kin.
 - **Against the grain.** Of the post holders with skill 4 or 5, at least a third must pay 1 or more a season for the post. If fewer do, raise the next holder's skill, never change a code.
-- **The card.** Collect 6 to 10 goals from kin, post, place, debts and neighbours. Each weighs 3 to 6. A goal that also stands in the study's table for their type (`goals[type]`) weighs 1 more, and the dice choose, keyed to the person and the type and never to the whole code. In the same way the card gets its three `rolls`, and the row in `goals[type]` for `goodLeader` and `cannotRespect`. Use only what the deal fixed, so that a card made late equals one made early.
+- **The card.** Collect 6 to 10 goals from kin, post, place, debts and neighbours. Each weighs 3 to 6. A goal that also stands in the study's table for their type (`goals[type]`) weighs 1 more, and the dice choose, keyed to the person and the type and never to the whole code. In the same way the card gets its three `rolls`, and the row in `goals[type]` for `goodLeader` and `cannotRespect`. Use only what the deal fixed, and for who holds a place what is so on that day. News from before a card was made says what they think of you, and puts no load on them.
 
 | Ring | Who | What runs |
 |---|---|---|
@@ -456,17 +462,17 @@ The leader's `code` is null, so `read`, `decide`, `fill`, `own` and `hold` are n
 
 ## 17. From trace to spoken words
 
-Every rule above pushes a trace row: rule, function, place, number, fact. `because` is the three heaviest, heaviest first. `line` names a family: `because.<kind>.<Fn><place>`, `answer.<does>.<aim>`, `sentence.<Fn><place>.<good or bad>`, `quiet.<reason>.<Fn>`, `done.<aim>` and `bent.<aim>` for a carrier who comes back, and `room.<heat, closure or hearing>.<high or low>`. [look-sound-words.md](look-sound-words.md), section 9, says how Voice picks a member.
+Every rule above pushes a trace row: rule, function, place, number, fact. `because` is the three heaviest, heaviest first. `line` names a family: `because.<kind>.<Fn><place>`, `answer.<does>.<aim>`, `sentence.<Fn><place>.<good or bad>`, `quiet.<reason>.<Fn>`, `done.<aim>` and `bent.<aim>` for a carrier who comes back, and `room.<heat, closure or hearing>.<high or low>`. [look-sound-words.md](look-sound-words.md), section 9, says how Voice picks a member, and [PLAIN.md](../PLAIN.md) what every line has to do first.
 
 **Who says it aloud:** the person, at rung 1 or 2 about that reason; else a witness who talks to you; else only the back of the cloth.
 
 | `manner` | What Voice does with it |
 |---|---|
 | `fn` | what they reach for: the strained function, or else their tool. From load 7 their own ground |
-| `letter` | D 5 to 16 words, says what is next. C 8 to 28, starts sideways. N 3 to 18, exact. H 8 to 22, asks. Null in a letter and from load 7 |
+| `letter` | The order of what is said, and never how clear it is. D the answer and what is done next. C the answer, then how it came about. N the answer, then the exact facts. H the answer, then a real question. Null in a letter and from load 7 |
 | `pull` | the strained function, for the tail of one line in four |
-| `state` | `flaring`: harder, on own ground. `bare`: 8 words at most, no manners. `broken`: silence |
-| `speaks` | `words` the bounds above, 1 to 8 when `bare`, 8 to 28 in a letter. `directness` 0 to 3: 3 for D, 2 for N, 1 for C and H, 3 when `bare`. `asks`, questions in ten lines: H 6, C 3, N 2, D 1. `reachesFor` lead and tool, `never` the brake |
+| `state` | `flaring`: harder, on own ground. `bare`: the core alone, as short as it can be said whole, no manners. `broken`: silence, and the page says that they do not answer |
+| `speaks` | `words` bounds the colour and not the core: D 5 to 16, C 8 to 28, N 3 to 18, H 8 to 22, 1 to 8 when `bare`, 8 to 28 in a letter. `directness` 0 to 3: 3 for D, 2 for N, 1 for C and H, 3 when `bare`. `asks`, questions in ten lines: H 6, C 3, N 2, D 1. `reachesFor` lead and tool, `never` the brake |
 
 `manner()` gives a first letter also in a letter and from load 7. That one is for drawing only, and `Manner.letter` is null there.
 
