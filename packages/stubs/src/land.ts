@@ -186,7 +186,7 @@ function known(p: Place, who: PersonId, s: S): KnownPlace {
     id: p.id, name: p.name, kind: p.kind, people: p.people, x: p.x, y: p.y, whose: claim(whose), proven: own, garrisoned: claim(own && p.wall > 0),
     households: claim(p.households), wall: claim(p.wall), works: p.works.length > 0 ? claim(p.works.map((w) => w.what)) : null,
     holder: p.holder ? claim(p.holder) : null, voice: p.voice ? claim(p.voice) : null,
-    ...(p.held === undefined ? {} : { held: p.held ? claim(p.held) : null, riders: claim(Math.floor((p.households * 6) / 5)), claimed: (p.claimed ?? []).map((x) => x.by) }),
+    ...(p.held === undefined ? {} : { held: p.held ? claim(p.held) : null, riders: claim(p.households), claimed: (p.claimed ?? []).map((x) => x.by) }),
   };
 }
 
