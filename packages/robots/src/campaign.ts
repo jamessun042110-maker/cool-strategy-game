@@ -71,7 +71,8 @@ export function campaign(k: Kernel, plan: Plan): Reign {
   }
   if (plan.after && isOver(s)) {
     const until = s.slices.time.now + plan.after * YEAR;
-    while (s.slices.time.now < until) step(waiting(k.view(s, leaderOf(s)), until), null);
+    // From one midwinter to the next, so that whoever looks on sees every year.
+    while (s.slices.time.now < until) step(waiting(k.view(s, leaderOf(s)), Math.min(until, (Math.floor(s.slices.time.now / YEAR) + 1) * YEAR)), null);
   }
   return { world: plan.world, s, acts, at };
 }

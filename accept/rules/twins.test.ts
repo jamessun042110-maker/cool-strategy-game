@@ -16,7 +16,8 @@ function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number 
 
 describe('twin runs', () => {
   it.each(['sends-the-best', 'attacks-the-weakest', 'every-free-act', 'monkey'])('find no difference where %s does the same, or says the same in other words', async (id) => {
-    const r = await reign(id, 120), found: string[] = [];
+    // Five acts are looked at, and forty-five days after each. Somebody who acts every day has shown five in the first two weeks.
+    const r = await reign(id, id === 'every-free-act' || id === 'monkey' ? 60 : 120), found: string[] = [];
     let looked = 0;
     walk(r, (s, act, rest, nth) => {
       // Going on with an interrupted act in other words is another act.
