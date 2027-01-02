@@ -7,4 +7,4 @@ export const player = plays('waits-until-asked', 'waits until somebody asks, and
   if (!who) return null;
   l.did(`yes ${who} ${l.times('see')}`);
   return l.do('promise', { to: who, give: { what: 's:grain', n: 20 } }) ?? l.do('promise', { to: who });
-}, ['posts', 'bread']);
+}, { without: ['posts', 'bread'] });
