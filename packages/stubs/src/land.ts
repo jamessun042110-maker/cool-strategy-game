@@ -1,12 +1,17 @@
-import type { Act, Aim, Casting, Claim, Ctx, Int, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
-import { base, byId, DAY, due, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
+import type { Act, Aim, Casting, Claim, Ctx, Holding, Int, KnownBorder, KnownPlace, LandApi, Make, NewFact, PersonId, Place, PlaceId, PowerId, Road, Tie, Whereabouts, Work } from '@holds/contracts';
+import { base, byId, DAY, due, line, MONTH, nothing, present, seatOf, title, under, YEAR, type S } from './common.ts';
+import { besides, steppeOf } from './steppe.ts';
 
 /** A country: its places, its roads by the numbers of the places, who heads a power from where, and who lives there besides the holders. */
 export interface Country {
   places: [id: string, x: Int, y: Int, kind: Place['kind'], households: Int, to: PowerId | null][];
-  roads: [a: Int, b: Int, kind: Road['kind'], days: Int][];
+  roads: [a: Int, b: Int, kind: Road['kind'], days: Int, over?: Road['over']][];
   heads: Record<PlaceId, PersonId>;
   others?: Casting[];
+  /** What a place has that differs from a dealt one. */
+  more?: Record<PlaceId, Partial<Place>>;
+  /** Those who really lived. */
+  figures?: PersonId[];
 }
 /** Six places on one river and one road. You hold the first. Two answer to nobody, two to the neighbour. */
 const PLACES: Country['places'] = [
@@ -20,9 +25,9 @@ const PLACES: Country['places'] = [
 const ROADS: Country['roads'] = [[0, 1, 'road', 1], [0, 2, 'track', 1], [0, 3, 'river', 1], [2, 4, 'road', 2], [0, 4, 'road', 2], [4, 5, 'road', 1], [3, 4, 'track', 2]];
 const EATS = 4, GROWS = 66;
 
-/** The harvest is constant, and every tie weighs the same. */
-export const land: Make<'land'> = (kit) => landOf({ places: PLACES, roads: ROADS, heads: { 'l:two-ovens': 'p:you', 'l:grey-stairs': 'p:head-grey-stairs' } })(kit);
-export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'land'> => () => {
+/** The harvest is constant, and every tie weighs the same. With lands in the content it is the real country. */
+export const land: Make<'land'> = (kit) => landOf(kit.content.lands?.length ? steppeOf(kit.content) : { places: PLACES, roads: ROADS, heads: { 'l:two-ovens': 'p:you', 'l:grey-stairs': 'p:head-grey-stairs' } })(kit);
+export const landOf = ({ places, roads, heads, others = [], more = {}, figures = [] }: Country): Make<'land'> => (kit) => {
   const api: LandApi = {
     travel,
     ties(who, to, s) {
@@ -32,6 +37,7 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
     burdens: () => [],
     doors: () => [],
     margins: () => ({ holder: 1, voice: 1 }),
+    beside: besides(kit.content),
   };
   return {
     api,
@@ -44,13 +50,13 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
           c.mine.places[here] = {
             id: here, name: title(id), people: 'n:river', x, y, kind, households, larder: households * 27,
             stock: { grain: households * 3, silver: Math.floor(households / 2), hands: households }, wall: kind === 'fort' ? 1 : 0, gift: null,
-            holder, voice: holder, answersTo: to, works: [],
+            holder, voice: holder, answersTo: to, works: [], ...more[here],
           };
         });
-        c.mine.roads = roads.map(([a, b, kind, days]) => ({ id: `r:${ids[a]!.slice(2)}--${ids[b]!.slice(2)}`, a: ids[a]!, b: ids[b]!, kind, days: { summer: days, winter: days } }));
-        const cast = ids.map((at) => ({
-          id: heads[at] ?? person(at), as: heads[at] ? ('head' as const) : ('holder' as const), at, people: 'n:river' as const,
-          ...(c.mine.places[at]!.answersTo ? { of: c.mine.places[at]!.answersTo! } : {}),
+        c.mine.roads = roads.map(([a, b, kind, days, over]) => ({ id: `r:${ids[a]!.slice(2)}--${ids[b]!.slice(2)}`, a: ids[a]!, b: ids[b]!, kind, days: { summer: days, winter: days }, ...(over ? { over } : {}) }));
+        const cast = ids.map((at) => c.mine.places[at]!).filter((p) => p.holder !== null).map((p): Casting => ({
+          id: p.holder!, as: heads[p.id] ? 'head' : 'holder', at: p.id, people: p.people,
+          ...(p.answersTo ? { of: p.answersTo } : {}), ...(figures.includes(p.holder!) ? { figure: true as const } : {}),
         }));
         c.mine.sky = [{ until: 100 * YEAR, harvest: 100, rain: 0, frost: false, flood: false }];
         return { ...nothing(c), cast: [...cast, ...others], dues: [due('land', 'month', MONTH - 60)] };
@@ -88,10 +94,15 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
         const about = f.kind === 'gate.opened' ? f.where : f.kind === 'order.done' && f.data.aim === 'win-over' ? f.act?.say?.about : null;
         const p = about?.startsWith('l:') ? c.mine.places[base(about as PlaceId)] : undefined, to = f.by ? under(f.by, c.s) : null;
         if (!p || !to || p.answersTo === to || (f.kind === 'order.done' && p.answersTo !== null)) return nothing(c);
-        const from = p.answersTo, facts: NewFact<'place.left' | 'place.joined'>[] = [], common = { ...plain(c.s, p.id, p.holder, [f.id]), data: { from, to } };
+        const from = p.answersTo, facts: NewFact<'place.left' | 'place.joined' | 'place.held'>[] = [], common = { ...plain(c.s, p.id, p.holder, [f.id]), data: { from, to } };
         p.answersTo = to;
         if (from) facts.push({ ...common, kind: 'place.left' });
         facts.push({ ...common, kind: 'place.joined' });
+        if (p.held === undefined) return { ...nothing(c), facts };
+        // Whoever was talked round has accepted, and whoever was ridden down has not.
+        const how: Holding = f.kind === 'order.done' ? 'sworn' : 'force', was = p.held;
+        p.held = how;
+        facts.push({ ...plain(c.s, p.id, p.holder, [f.id]), kind: 'place.held', data: { to, how, was } });
         return { ...nothing(c), facts };
       },
       act: {
@@ -123,6 +134,7 @@ export const landOf = ({ places, roads, heads, others = [] }: Country): Make<'la
         return {
           places: Object.values(c.mine.places).sort(byId).map((p) => known(p, who, c.s)),
           roads: c.mine.roads,
+          ...(c.content.edges?.length ? { borders: bordersOf(who, c, api.beside!) } : {}),
           stocks: { grain: store ? own(store.stock.grain) : null, silver: store ? own(store.stock.silver) : null, hands: store ? own(store.stock.hands) : null },
         };
       },
@@ -150,6 +162,19 @@ function moved(a: Act, c: Ctx<'land'>, stock: 'grain' | 'silver', from: PlaceId,
   return { ...nothing(c), facts };
 }
 
+/** One for every power whose lands touch yours. Nobody has agreed on anything, so custom holds, or there is war. */
+function bordersOf(who: PersonId, c: Ctx<'land'>, beside: NonNullable<LandApi['beside']>): KnownBorder[] {
+  const me = under(who, c.s), { places } = c.mine, found: Record<PowerId, KnownBorder> = {};
+  for (const p of Object.values(places).filter((x) => x.answersTo === me).sort(byId)) for (const { at, over } of beside(p.id, c.s)) {
+    const other = places[at]?.answersTo ?? null;
+    if (!me || !other || other === me) continue;
+    const war = c.ask.war.atWar?.(me, other, c.s) ?? null, is = war ? 'war' as const : 'custom' as const;
+    found[other] ??= { with: other, along: [], is, line: line(c, `border.${is}`, { fact: war }), until: null, open: null, keeper: null };
+    found[other].along.push(...over);
+  }
+  return Object.values(found);
+}
+
 /** What somebody has heard of a place. Until they hear that it has changed its ruler, it has not. */
 function known(p: Place, who: PersonId, s: S): KnownPlace {
   const { now } = s.slices.time, heard = s.slices.court.heard[who] ?? [], own = p.answersTo === under(who, s);
@@ -161,6 +186,7 @@ function known(p: Place, who: PersonId, s: S): KnownPlace {
     id: p.id, name: p.name, kind: p.kind, people: p.people, x: p.x, y: p.y, whose: claim(whose), proven: own, garrisoned: claim(own && p.wall > 0),
     households: claim(p.households), wall: claim(p.wall), works: p.works.length > 0 ? claim(p.works.map((w) => w.what)) : null,
     holder: p.holder ? claim(p.holder) : null, voice: p.voice ? claim(p.voice) : null,
+    ...(p.held === undefined ? {} : { held: p.held ? claim(p.held) : null, riders: claim(Math.floor((p.households * 6) / 5)), claimed: (p.claimed ?? []).map((x) => x.by) }),
   };
 }
 

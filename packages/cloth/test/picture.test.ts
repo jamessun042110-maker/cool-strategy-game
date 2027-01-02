@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Picture, View } from '@holds/contracts';
 import { view as wave } from '@holds/contracts/canned/wave';
 import { figure, letters, motif, motifs, palette, pictureSize, poses, scene, unroll, width } from '@holds/cloth';
+import { behind } from '../src/back.ts';
 import { lines } from '../src/picture.ts';
 import { compositions } from '../src/stand-in.ts';
 
@@ -12,16 +13,27 @@ const CAPTIONS = [
   'THE GATE WAS SHUT ON SIXTY PEOPLE. IT FROZE.', 'TWO WOMEN HELD THE STAIR. ONE IS ME.', "THE KING'S ENVOY WAITED FROM NOON TO DARK.", 'NINE GRAVES CAME OVER AND SENT ITS TERMS.',
 ];
 
+/** What came after "Plain words": first what happened, who did it and to whom, and then the remark. At most 90 letters. */
+const PLAIN = [
+  'THE WARDEN PROMISED KEMMU OF OXWAIT FORTY SACKS OF GRAIN AND SENT ELEVEN.', 'DORREM HELD THE GATE WITH ELEVEN MEN WHILE THE RIDERS CROSSED. NOBODY THANKED HIM.',
+  'ULPET AND HARKET SWORE PEACE OVER THE FIELD. IT LASTED UNTIL THE HARVEST WAS IN THE BARN.', 'THE TOWN OF THIN ACRE LEFT THE WARDEN AFTER THE LOST BATTLE AT GREY STAIRS. SO DID I.',
+];
+
 describe('words under a picture', () => {
-  it('stand in three lines of 18 at most, and no word is cut', () => {
-    for (const text of [...CAPTIONS, ...hem.map((p) => p.caption.text)]) {
+  it('stand in four lines of 18 at most, or of 24 if there are many, and no word is cut', () => {
+    for (const text of [...CAPTIONS, ...PLAIN, ...hem.map((p) => p.caption.text)]) {
       const all = lines(text);
-      expect(all.length, text).toBeLessThanOrEqual(3);
-      for (const l of all) expect(l.length, text).toBeLessThanOrEqual(18);
+      expect(all.length, text).toBeLessThanOrEqual(4);
+      for (const l of all) expect(l.length, text).toBeLessThanOrEqual(text.length > 66 ? 24 : 18);
       expect(all.join(' ').replace(/- (?=[A-Z0-9])/g, '-')).toBe(text.toUpperCase());
     }
     expect(lines('he gave thirty-four sacks for it')).toEqual(['HE GAVE THIRTY-', 'FOUR SACKS FOR IT']);
     expect(lines('A WORDTHATISLONGERTHANANYLINECOULDEVERBE')).toHaveLength(2);
+  });
+  it('are legible under every picture, however many there are', () => {
+    for (const text of [...CAPTIONS, ...PLAIN]) for (const l of lines(text)) expect((22 * 384) / width(l, 22), l).toBeGreaterThan(16);
+    // The last line still lies on the cloth.
+    expect(pictureSize(420).h).toBeGreaterThan(392 + 3 * 33 + 6);
   });
   it('have a letter for every sign of a caption', () => {
     for (const c of "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,'-?&") { expect(letters(c, [0, 0], 22, 'bone').length, c).toBeGreaterThan(0); expect(width(c, 22), c).toBeGreaterThan(3); }
@@ -99,4 +111,19 @@ describe('the whole reign as one cloth', () => {
       if (under) expect(under[1]).toBeGreaterThanOrEqual(y + size.h);
     });
   });
+});
+
+describe('the back of the cloth', () => {
+  const front = scene(hem[0]!), back = behind(front, 420, 0.95, 'x');
+  it('is the other way round, stitch by stitch, and nothing leaves the cloth', () => {
+    const middle = (all: readonly { x1: number; x2: number }[]) => all.reduce((sum, s) => sum + (s.x1 + s.x2) / 2, 0) / all.length;
+    expect(middle(back.stitches)).toBeCloseTo(420 - middle(front), -1);
+    for (const s of back.stitches) { expect(Math.min(s.x1, s.x2)).toBeGreaterThan(0); expect(Math.max(s.x1, s.x2)).toBeLessThan(420); }
+  });
+  it('has threads that run across and ends that were never cut, and is the same every time', () => {
+    expect(back.floats.length).toBeGreaterThan(3);
+    expect(back.ends.length).toBeGreaterThan(1);
+    expect(behind(front, 420, 0.95, 'x')).toEqual(back);
+  });
+  it('of something sewn with care has neither', () => expect([behind(front, 420, 0.95, 'x', 1).floats, behind(front, 420, 0.95, 'x', 1).ends]).toEqual([[], []]));
 });

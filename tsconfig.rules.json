@@ -16,6 +16,7 @@
     "packages/chronicle/usages",
     "packages/court/src",
     "packages/court/usages",
+    "packages/city/src",
     "packages/land/src",
     "packages/land/usages",
     "packages/mind/src",

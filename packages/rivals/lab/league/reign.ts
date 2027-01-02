@@ -21,8 +21,8 @@ import { country as large, posts } from '../../test/country.ts';
 
 const arg = (name: string, other: string): string => process.argv.find((x) => x.startsWith(`--${name}=`))?.split('=')[1] ?? other;
 const [from, to] = arg('seeds', '1-4').split('-').map(Number) as [Int, Int], YEARS = Number(arg('years', '20')), TAKES = Number(arg('takes', '60'));
-/** `--real`: the rulers of `src/plan`, in their country of 48 places. */
-const REAL = process.argv.includes('--real'), LARGE = REAL || process.argv.includes('--large');
+/** `--real`: the rulers of `src/plan`, in their country of 48 places. `--war`: with the real War. */
+const WAR = process.argv.includes('--war'), REAL = process.argv.includes('--real'), LARGE = REAL || process.argv.includes('--large');
 const seen = { asked: 0, yes: 0, turns: 0, threat: 0, sizes: new Map<Int, Int>() };
 
 const all = { leagues: [] as Int[], how: [] as string[], named: 0, contested: 0, holders: new Map<string, Int>(), split: [] as [Int, boolean][] };
@@ -70,7 +70,7 @@ const watched: Half = {
 };
 
 function reign(seed: Int): State {
-  const k = whole(content, PARTS.filter((p) => p !== 'mind'), { instead: { rivals: rulers({ plan: REAL ? watched : simple, league }), land: LARGE ? sending(large) : choosing, court: LARGE ? posts : court } });
+  const k = whole(content, PARTS.filter((p) => p !== 'mind' && !(WAR && p === 'war')), { instead: { rivals: rulers({ plan: REAL ? watched : simple, league }), land: LARGE ? sending(large) : choosing, court: LARGE ? posts : court } });
   let s = k.begin(seed, { first: false, lastNight: [], rivals: 0 });
   let n = seed * 7919;
   const roll = (m: Int): Int => { n = (n * 1103515245 + 12345) % 2147483648; return Math.floor(n / 65536) % m; };
