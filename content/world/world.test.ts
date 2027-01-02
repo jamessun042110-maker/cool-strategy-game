@@ -2,13 +2,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { Land, Nuisance, Omen, PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
+import type { Figure, Land, Nuisance, Omen, PeopleKind, PlaceName, Stone, Usage, VoiceLine } from '@holds/contracts';
 
 const here = import.meta.dirname, lineFolder = path.join(here, '../lines/world');
 const all = <T>(folder: string): T[] => readdirSync(folder).filter((f) => f.endsWith('.json')).sort().flatMap((f) => JSON.parse(readFileSync(path.join(folder, f), 'utf8')) as T | T[]);
 const peoples = all<PeopleKind>(path.join(here, 'peoples')), places = all<PlaceName>(path.join(here, 'places'));
 const customs = all<Usage>(path.join(here, 'customs')), stones = all<Stone>(path.join(here, 'stones')), lines = all<VoiceLine>(lineFolder);
 const omens = all<Omen>(path.join(here, 'omens')), nuisances = all<Nuisance>(path.join(here, 'nuisances'));
+const figures = all<Figure>(path.join(here, 'figures'));
 const keys = new Set(lines.map((l) => l.key));
 
 /** One letter more, less or other. */
@@ -28,10 +29,16 @@ describe('the lines', () => {
       ...omens.flatMap((o) => ['seen', 'go', 'stay', 'name.go', 'name.stay', 'name.plain'].map((x) => `omen.${o.id}.${x}`)),
       ...nuisances.flatMap((n) => [...n.shows, 'knows', 'about', 'sent', 'kept', 'gone'].map((x) => `nuisance.${n.id}.${x}`)),
       ...Array.from({ length: 12 }, (_, i) => [`month.${i + 1}`, `month.why.${i + 1}`]).flat(),
-      ...all<Land>(path.join(here, 'lands')).map((l) => l.tells),
+      ...all<Land>(path.join(here, 'lands')).map((l) => l.tells), ...figures.flatMap((f) => f.tells),
     ];
     expect(named.filter((k) => !keys.has(k))).toEqual([]);
-    expect([...keys].filter((k) => !named.includes(k) && !k.startsWith('byname.'))).toEqual([]);
+    expect([...keys].filter((k) => !named.includes(k) && !k.startsWith('byname.') && !k.startsWith('real.'))).toEqual([]);
+  });
+
+  it('says of everybody who lived what is known, what nobody knows and what the game made up', () => {
+    const told = [...keys].filter((k) => k.startsWith('real.')).map((k) => k.split('.'));
+    expect(told.filter(([, who]) => !figures.some((f) => f.id === `p:${who}`))).toEqual([]);
+    for (const who of new Set(told.filter(([, , part]) => part === 'known').map(([, id]) => id))) expect(told.filter(([, id]) => id === who).map(([, , part]) => part).sort(), who).toEqual(['known', 'made', 'unknown']);
   });
 
   it('names only slots that it has, and speaks for peoples that exist', () => {
