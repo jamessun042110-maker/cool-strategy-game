@@ -1,8 +1,9 @@
 /** The page as one object, and everything that can change it. Components read it with `usePage` and call the functions below. */
 import { useSyncExternalStore } from 'react';
-import type { Act, Line, Minute, PersonId, Save, Setup, View } from '@holds/contracts';
+import type { Act, Line, Minute, PersonId, Ref, Save, Setup, View } from '@holds/contracts';
 import { RUN_DAY_MS, RUN_SLOW_MS, RUN_STEP_STILL, STILL_MOVING_MS, TOO_LONG_MS } from '../numbers.ts';
 import { baseOf, broughtBy, namingForm, onlyReport } from './base.ts';
+import { named } from '../say.ts';
 import { noteError } from './clicks.ts';
 import { still } from './motion.ts';
 import { BUILD, canned, rules, type Player, type Turn } from './player.ts';
@@ -26,6 +27,8 @@ export interface Page {
   /** Whoever came with news and has been heard out. */
   met: string | null;
   leaf: Leaf | null;
+  /** Whom you have been speaking to on the map, and since when. */
+  talk: { with: PersonId; since: Minute } | null;
   doing: 'act' | 'run' | null;
   /** The world has been moving for a while, and then for too long. */
   moving: boolean;
@@ -46,7 +49,7 @@ export interface Page {
 }
 
 let page: Page = {
-  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, doing: null, moving: false, slow: false,
+  phase: 'opening', kind: null, view: null, last: null, ledger: [], hash: '', base: 'title', read: null, met: null, leaf: null, talk: null, doing: null, moving: false, slow: false,
   broken: null, desk: emptyDesk(), head: null, keeps: true, elsewhere: false, sent: [], news: [], opened: [],
 };
 const listeners = new Set<() => void>();
@@ -157,13 +160,14 @@ export async function commit(act: Act, draft?: string, then?: Leaf): Promise<voi
   stopping = false;
   set({ doing: 'act', news: [] });
   const timers = watch();
+  const with0 = then?.kind === 'person' ? then.id : null, talk = with0 ? { with: with0, since: page.talk?.with === with0 ? page.talk.since : page.view.now } : null;
   const letter = act.venue === 'letter' ? `${page.view.now}|${act.at}` : null;
   try {
     tried = act;
     const turn = await player.act(act, eachDay);
     tried = null;
     if (draft) dropDraft(draft);
-    if (letter) set({ sent: [...page.sent, letter] });
+    set({ talk, ...(letter ? { sent: [...page.sent, letter] } : {}) });
     take(turn, page.kind!, then ?? null);
   } catch (e) { fail(e); } finally { timers(); set({ doing: null, moving: false, slow: false }); letGo('act'); }
 }
@@ -178,7 +182,7 @@ async function eachDay(v: View): Promise<boolean> {
   const seen = new Set(page.view!.meanwhile.map((l) => `${l.at}${l.text}`));
   if (v.meanwhile.some((l) => l.who === null && !seen.has(`${l.at}${l.text}`))) slowDays = 2;
   if (still() && daysRun % RUN_STEP_STILL !== 0 && !stopping) return false;
-  set({ view: v, last: page.view });
+  set({ view: named(v), last: page.view });
   await pause(still() ? 0 : slowDays-- > 0 ? RUN_SLOW_MS : RUN_DAY_MS);
   return stopping;
 }
@@ -189,7 +193,8 @@ function watch(): () => void {
 }
 export const keepWaiting = (): void => { set({ slow: false }); setTimeout(() => { if (page.doing === 'act') set({ slow: true }); }, TOO_LONG_MS); };
 
-function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
+function take(given: Turn, kind: Player['kind'], then: Leaf | null = null): void {
+  const t = { ...given, view: named(given.view) };
   const last = page.phase === 'playing' ? page.view : null;
   const read = page.read === t.view.now ? page.read : null;
   const base = baseOf(t.view, read, page.met);
@@ -203,7 +208,7 @@ function take(t: Turn, kind: Player['kind'], then: Leaf | null = null): void {
   set({
     phase: 'playing', kind, view: t.view, last, ledger: t.ledger, hash: t.hash, base, read, doing: page.doing, elsewhere: false,
     broken: empty && kind === 'rules' ? 'empty' : null,
-    leaf: base === page.base && page.phase === 'playing' && !onlyReport(base) ? then : null,
+    leaf: (base === page.base || (base === 'map' && then?.kind === 'person')) && page.phase === 'playing' && !onlyReport(base) ? then : null,
     sent: page.sent.filter((s) => s.startsWith(`${t.view.now}|`)),
     news: last ? fresh(last, t.view) : [],
   });
@@ -241,8 +246,15 @@ function enter(v: View): void {
 // ------------------------------------------------------------------ leaves
 
 let opener: HTMLElement | null = null;
+/** An open sentence takes what is pointed at, and says whether it had a place for it. */
+let pointing: ((r: Ref) => boolean) | null = null;
+export function takesPointing(take: (r: Ref) => boolean): () => void { pointing = take; return () => { if (pointing === take) pointing = null; }; }
 export function openLeaf(leaf: Leaf): void {
   if (onlyReport(page.base) && leaf.kind !== 'report') return;
+  if ((leaf.kind === 'person' || leaf.kind === 'place' || leaf.kind === 'matter') && pointing?.(leaf.id)) return;
+  // Pressed again, it is put away.
+  const open = page.leaf;
+  if (open && open.kind !== 'sentence' && JSON.stringify(open) === JSON.stringify(leaf)) return closeLeaf();
   if (!page.leaf) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   set({ leaf });
 }
