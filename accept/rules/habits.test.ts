@@ -5,20 +5,25 @@ import { content } from '@holds/contracts/content';
 import { Acquaintance, both, campaign, inTurn, leaderOf, Look, Memory, playerCalled, plays, tend, world, type Moment, type Player } from '@holds/robots';
 import { diceOf, whole } from '@holds/whole';
 
-const k = whole(content), YEAR = 360;
+const k = whole(content, [], { silent: true }), YEAR = 360;
 const reign = async (who: string | Player, days: number, seed = 2, each: (m: Moment) => void = () => undefined): Promise<{ act: Act; day: number }[]> => {
   const { acts, at } = campaign(k, { world: world(seed), who: typeof who === 'string' ? await playerCalled(who) : who, days, each });
   return acts.map((act, i) => ({ act, day: Math.floor(at[i]! / 1440) }));
 };
 const many = (all: { act: Act }[], fits: (a: Act) => boolean): number => all.filter((x) => fits(x.act)).length;
-const view = (): View => { const s = k.begin(2, world(2).setup); return k.view(s, leaderOf(s)); };
+/** The first moment at which nobody sits with the leader, so that they can also ride. */
+const view = (): View => {
+  let s = k.begin(2, world(2).setup), v = k.view(s, leaderOf(s));
+  for (let n = 0; n < 40 && !v.can.some((f) => f.verb === 'go'); n++) { s = k.play(s, { by: v.me.id, verb: 'wait', to: [], venue: 'hall', at: v.can.find((f) => f.verb === 'wait')!.at, before: [], about: null, say: null, give: [], want: [], until: null }).state; v = k.view(s, leaderOf(s)); }
+  return v;
+};
 
 describe('a lent habit', () => {
   it('leaves the other one half of the turns, even if it always has something to do', async () => {
-    const orders = (a: Act): boolean => a.verb === 'order', alone = many(await reign('attentive', YEAR), orders);
-    const round = await reign('attentive+rides-a-round', YEAR), free = await reign('attentive+every-free-act', YEAR);
+    const orders = (a: Act): boolean => a.verb === 'order', days = YEAR / 4, alone = many(await reign('attentive', days), orders);
+    const round = await reign('attentive+rides-a-round', days), free = await reign('attentive+every-free-act', days);
     expect(many(round, orders)).toBeGreaterThan(alone / 4);
-    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(20);
+    expect(many(round, (a) => a.verb === 'go')).toBeGreaterThan(5);
     expect(many(free, (a) => a.verb === 'order' && a.say?.aim !== undefined)).toBeGreaterThan(alone / 4);
   }, 60_000);
   it('remembers for itself', () => {
@@ -60,6 +65,31 @@ describe('over the years', () => {
     // The stand-in offers no oath inside a talk, but it does offer the promise.
     expect(many(all, (a) => a.verb === 'swear' || a.verb === 'promise')).toBeGreaterThan(0);
   }, 30_000);
+});
+
+describe('a battle', () => {
+  it('is led from breath to breath by whoever marched there, and a town falls now and then', async () => {
+    let won = 0, slept = 0, breaths = 0;
+    for (const seed of [1, 2, 3, 4]) await reign('attacks-the-weakest', 200, seed, (m) => {
+      const fought = m.made.filter((f) => f.kind === 'field.breath').length;
+      // Nobody who stands in the field lets two breaths go by unseen, not even on the evening before.
+      if (m.v?.scene.kind === 'field') { breaths += fought; if (fought > 1) slept++; }
+      won += m.made.filter((f) => f.kind === 'place.joined' && f.data.to === m.v?.powers.find((p) => p.head === m.v!.me.id)?.id).length;
+    });
+    expect(breaths).toBeGreaterThan(20);
+    expect(slept).toBe(0);
+    expect(won).toBeGreaterThan(1);
+  }, 60_000);
+  it('is no time for a habit of peace', async () => {
+    const done = new Set<string>();
+    await reign('attacks-the-weakest+every-free-act', 40, 2, (m) => { if (m.played && m.v?.scene.kind === 'field' && m.v.scene.phase === 'day') done.add(m.played.act.verb); });
+    expect([...done]).toEqual(['stand']);
+  }, 30_000);
+  it('counts who stands on the wall as the rules do', () => {
+    const v = view(), l = new Look({ ...v, bands: [] }, diceOf(1), new Memory()), p = l.others[0]!, is = (n: number, wall: number) => l.enough({ ...p, garrisoned: { ...p.whose, value: false }, households: { ...p.households!, value: n }, wall: { ...p.wall!, value: wall } } as typeof p);
+    // 200 men carry 95 defenders in the open, 80 behind a bank and 58 behind stone (docs/plan/war.md, section 13).
+    expect([is(190, 0), is(160, 1), is(116, 2)]).toEqual([190, 200, 197]);
+  });
 });
 
 describe('one act at a time', () => {

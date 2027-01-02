@@ -87,6 +87,6 @@ export function lookIn(c: Ctx<'land'>, at: Minute): Act[] {
 export function heard(f: Fact, c: Ctx<'land'>): void {
   if (f.kind !== 'stock.drawn') return;
   const { from, to, stock, n } = f.data, source = c.mine.places[from], goal = to === null ? undefined : c.mine.places[to];
-  if (source) source.stock[stock] = Math.max(0, source.stock[stock] - n);
-  if (goal) goal.stock[stock] += n;
+  if (source) source.stock[stock] = Math.max(0, (source.stock[stock] ?? 0) - n);
+  if (goal) goal.stock[stock] = (goal.stock[stock] ?? 0) + n;
 }

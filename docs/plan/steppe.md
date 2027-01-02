@@ -47,6 +47,8 @@ Distance is said in days, because that is what a khan needs to know, and the kil
 | **Desert** | nobody lives there | a wall that is open to whoever has camels and a guide |
 | **Rivers** | water, fish, reeds | fords in summer, a road of ice from December to March, no crossing in the weeks when the ice breaks |
 
+**Winter opens roads and does not close them.** Rivers carry carts, and the Gobi has snow where it has no wells. Only forest, hills and high passes get worse. Spring is the worst time to travel and to fight, and autumn the best.
+
 **Winter grass is the narrow thing.** A family needs about four times as much ground in a year as it needs in winter, and only sheltered places keep grass free of deep snow. So summer pasture is given away easily, and about winter pasture people fight. Every land has a number of tents that it can carry through an ordinary winter, and everybody who lives there knows it.
 
 **The year,** as it is felt on the map:
@@ -60,7 +62,7 @@ Distance is said in days, because that is what a khan needs to know, and the kil
 | **November, December** | under snow | animals are killed for the winter, the great hunt, rivers freeze |
 | **January, February** | what is left | time for training, judging, planning. Poor tents run short |
 
-**Winters differ,** and people can tell early what is coming. Mild, usual, hard (about one in four), killing (about one in ten to twelve). The worst is ice: a thaw, then frost, and no animal gets to the grass. It strikes valleys and not whole countries, so after a bad winter one people is poor and the next is not, and both know it.
+**Winters differ,** and people can tell early what is coming. Mild, usual, hard (about one in four), killing (about one in eight for each region, one throw a year, and likelier after a dry summer). The worst is ice: a thaw, then frost, and no animal gets to the grass. It strikes valleys and not whole countries, so after a bad winter one people is poor and the next is not, and both know it.
 
 **The reign begins at the end of ten dry years,** and that too is real. So the herds are thin in spring, families are on the move and looking for a khan, and an enemy's poor herder steals horses. Everything that happens in the first night comes from it, and somebody in the camp says so.
 
@@ -100,7 +102,7 @@ If all of them were conquered in the same way, the second would be boring. So ea
 
 ### Behind the desert and the ditch
 
-**The Jin** (an empire of about fifty million people, with armies counted in hundreds of thousands). They don't conquer the steppe. They pay one people to fight the next, they trade or close the market, and they hand out titles. *The problem: they make whoever gets strong into the next enemy of all others,* and you can ride into their border country, but you can't take one town until somebody has taught you how.
+**The Jin** (an empire of 45 million people, counted in 1190, with armies counted in hundreds of thousands). They don't conquer the steppe. They pay one people to fight the next, they trade or close the market, and they hand out titles. *The problem: they make whoever gets strong into the next enemy of all others,* and you can ride into their border country, but you can't take one town until somebody has taught you how.
 
 **Their border is a long ditch with a bank of earth,** and in 1190 it is finished only in pieces. Herds and raiders with booty can't cross it, an army can, and the steppe people who guard it want to be paid. At court they quarrel about building the rest. So on the map it has gaps, and it grows, or doesn't. It can be hurried, delayed or bought.
 
@@ -125,7 +127,7 @@ Every ruler can also simply outlive you, lose a battle against somebody else, or
 
 **What they do without you.** They marry, raid, fall out and make leagues whether you look or not. Each has an intent for the season that can be found out, and a price for keeping still. Nobody attacks you because you are ahead. They attack because of something: a brother who was shot, a winter without grass, a grave, a promise to somebody, an empire that pays.
 
-## 6. Fifteen true things that make a decision harder
+## 6. Sixteen true things that make a decision harder
 
 All of this is known from the sources (`direction/mongolia/` in the shared folder names them), none of it is decoration, and each can be met within the first two years.
 
@@ -144,6 +146,7 @@ All of this is known from the sources (`direction/mongolia/` in the shared folde
 | **A large camp eats up its own place:** dung to burn and grass within reach last some weeks | every family you take in makes you stronger and your winter shorter. Half must go to a second place, and hear that they are second | Land |
 | **Nobody washes in running water from spring to autumn,** because it brings lightning. Traders from the west wash before they pray | on the second morning angry herders drag two of them from the river, and they have brought the iron | Tempo, World |
 | **After a shared hunt the real khan gave the larger part to neighbours who served somebody else,** and people came over to him for it | it wins people without a fight, and your own poor tents stand and watch | Land, Rivals |
+| **A camp by the mountain suits those who have horses, a camp by the river those who have sheep,** and that means the rich and the poor. Jamuka said it on the day when the two sworn brothers parted | where you put up your tent is a decision, and people read it | Land, World |
 | **No one could write.** Messages were learned by heart, in verse, and counted on a notched stick | a secret lives in a person. Whoever brings you a scribe changes everything, and the old men who were the memory know it | Court, Chronicle |
 | **Chiefs bring their own people to war and can ride home.** A rule for the booty held only for the khan's own followers, and the first three who broke it were his relatives | you can propose the rule. Who keeps it depends on whether they have seen you share fairly | War, Court |
 

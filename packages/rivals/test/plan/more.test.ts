@@ -1,5 +1,5 @@
 /** The other nine plans, each in a year in which it is the thing to do. One ruler acts, and the others sit still, so whatever happens is theirs. */
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { Act, Aim, Fact, FactId, FactKind, Goal, Make, PersonId, PlaceId, PowerId } from '@holds/contracts';
 import type { Half } from '../../src/half.ts';
 import { league } from '../../src/league/index.ts';
@@ -8,6 +8,8 @@ import { country, headOf } from '../league/country.ts';
 import { court } from '../league/court.ts';
 import { mindful, type Answers } from '../league/play.ts';
 import { DAY, withRulers, World } from '../play.ts';
+
+vi.mock('../../src/plan/year.ts', () => import('./always-autumn.ts'));
 
 const WELL: PowerId = 'w:white-well', GREY: PowerId = 'w:grey-stairs', me = headOf('white-well'), grey = headOf('grey-stairs'), SEAT: PlaceId = 'l:white-well';
 const NOTHING: Goal = { that: 'dies', who: me, what: null };

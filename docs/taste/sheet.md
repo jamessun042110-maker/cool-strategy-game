@@ -14,10 +14,11 @@
 | 4 | `a-land` | a neighbour I have pressed, and the ways to win them |
 | 5 | `camp-april` | people at work who do not wait for me |
 | 6 | `walk-in` | one workshop, one person, one shortage |
-| 7 | `war-plan` | what we have, what they have, and what is missing |
+| 7 | `war-plan` | what we have, what they have, who saw that, what is missing, and two roads |
 | 8 | `battle` | one hour of a battle, and an answer that is not obvious |
 | 9 | `border-moves` | the moment after a land is won |
-| 10 | `offices` | seven people who each hope for something, and one who will get nothing |
+| 10 | `jobs` | six jobs, three people who want the same one, and what each choice costs |
+| | `skills` | what your people can make, and why they can't make more yet. It comes on the sheet in the place of whichever of the twelve the release has not built |
 | 11 | `camp-two-years-later` | the same camp, and one sees at once what is new |
 | 12 | `book` | one old decision and what came of it |
 
@@ -55,6 +56,8 @@ Nothing in a picture may tell the judges which release it is from. The build num
 
 **0.1.6 is a new beginning.** Its pages have no older sister, so it is not compared picture by picture. Each of the twelve has to pass *Say it back* of [words.md](words.md) with six readers, and six others say which of 0.1.5 and 0.1.6 they would play tonight, and why. From 0.1.7 on the pairs are back, and the count of three begins again.
 
+**Readers show if a line is clear, and only unlike people show if a choice is open.** Readers who are asked to be tired all choose the same, with nearly the same words. So Proving lets nine people from different walks of life choose, each page once. If nine of ten press the same answer, it is no decision, and the page goes back.
+
 **Finished** means that the newer sheet has won three times running, and that a stranger who is shown one picture without a word asks what it is.
 
 ## Verdicts
@@ -63,13 +66,15 @@ Direction and Taste give at most five verdicts between them for each release. On
 
 ### The drawings for 0.1.6, 2 January
 
-Before a page of 0.1.6 was built, Taste drew eight of them, and Proving showed them to twelve readers and twelve onlookers in four rounds. Direction calls them the measure. The pictures with their sources are in `build/taste/steppe/` in the shared folder, and every answer in `readers/` beside them.
+Before a page of 0.1.6 was built, Taste drew eleven of them, and Proving showed them to eighteen readers and eighteen onlookers. Direction calls them the measure. The pictures with their sources are in `build/taste/steppe/` in the shared folder, and every answer in `readers/` beside them.
 
 | | Result |
 |---|---|
 | first page, map, a land pressed | 57 of 60 answers right, and nobody mixed up two names. Eight things not understood, all changed |
 | camp, battle, book | 115 of 144 right, none wrong. The battle gave its answer away (all six chose the same), and nobody walked anywhere without a number. Both changed |
-| eight faces, twice | first round: everything sly belonged to the Tangut and the Uyghur. Second round: no longer, but the clerk is the villain for four of six because of his mouth |
+| all six pages in one sitting, after the changes | 89 of 100 right, nothing taken for something else. The battle now splits the readers three, two and one, and all six say it was not easy. Left over: people whom nobody introduced. All changed |
+| before a war, six jobs, what your people can make | 88, 71 and 73 of 100 right, and twelve of twelve know what each choice costs. All three split nine unlike people, and none goes nine to one. Too much to read on the last: what nobody can use yet is folded away. All changed |
+| eight faces, four times | first round: everything sly belonged to the Tangut and the Uyghur. Second and third: no longer, but the Jin clerk was the villain for four of six both times. Somebody else got his work and another face, and the fourth round passed: three, three, two and one of nine, and nobody was sure |
 
 ### 0.1.4, 27 December: won, for the first time
 
