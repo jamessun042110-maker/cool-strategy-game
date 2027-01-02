@@ -1,7 +1,7 @@
 /** What a person at the table would call stupid. A reader who had not written the rules found each of these. */
 import { expect, it } from 'vitest';
 import type { Act, Goal, Make, PlaceId, PowerId, Queued } from '@holds/contracts';
-import { make as mind } from '@holds/mind';
+import { part } from '@holds/whole';
 import { nothing, type C, type Half } from '../../src/half.ts';
 import { league } from '../../src/league/index.ts';
 import { tryOut, ways } from '../../src/plan/forward.ts';
@@ -25,6 +25,7 @@ const only: Half = { ...plan, due(d, c) {
   if (d.what === 'test.asks') { box.got = box.ask(c); return nothing(c); }
   return d.what.startsWith('turn') && ![d.data, (d.data as { who?: string } | null)?.who].includes(WELL) ? nothing(c) : plan.due!(d, c);
 } };
+const mind = part('mind');
 const world = (want: Goal, instead: { mind?: Make<'mind'>; court?: Make<'court'> } = {}): World =>
   new World(withRulers({ instead: { land: country, court, mind: mindful(() => null), ...instead } }, { plan: only, league })).wants(me, want, NOTHING);
 /** Looks at things as the ruler does, a minute from now. */
