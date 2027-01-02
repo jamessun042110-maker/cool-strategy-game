@@ -1,7 +1,7 @@
 /** A ruler calls others together against somebody: whom they ask, what they offer each, who shall command. It leaves as letters, one for each. */
 import type { Act, Fact, Form, Goal, Int, Minute, PersonId, PlaceId, Power, PowerId, Sentence, View } from '@holds/contracts';
 import { byId, DAY, due, goal, nothing, sentence, YEAR, type C, type Out } from '../half.ts';
-import { against, allies, leagues, offered, shareOf, unpaid } from './pacts.ts';
+import { against, allies, leagues, offered, shareOf, swornTo, unpaid } from './pacts.ts';
 import { isYearOfTwo } from '../../usages/year-of-two.ts';
 import { has, lastNamed } from './house.ts';
 import { bondKnown, menOf, rated } from './threat.ts';
@@ -11,14 +11,14 @@ import { asKnown, days, knows, lately, may, NUMBERS, powerOf, row, YES } from '.
 export function convene(c: C, me: Power, say: Sentence): Out {
   const out = nothing(c), who = me.head, { now } = c.s.slices.time;
   if (!who || !say.about?.startsWith('w:')) return out;
-  const foe = say.about as PowerId, v = c.view(who), friends = allies(c, me);
-  if (friends.includes(foe)) return out;
+  const foe = say.about as PowerId, v = c.view(who), sworn = swornTo(c, me);
+  if (allies(c, me).includes(foe)) return out;
   // Among some peoples an heir calls nobody in their first year, unless they have been attacked.
   const named = has(c, me, 'year-of-two') ? lastNamed(c, me) : null;
   if (named && isYearOfTwo(named.at, now) && struck(c, who, foe, me.id, v, named.at) === 0) return out;
   // A second call against the same enemy fills up the league there is, on the terms the first ones came for.
   const old = leagues(c).find((l) => l.convener === who && l.against === foe), places = NUMBERS.asked - (old?.members.length ?? 0);
-  const asked = whom(c, me, foe, v).filter((w) => !friends.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);
+  const asked = whom(c, me, foe, v).filter((w) => !sworn.includes(w.id) && !old?.members.some((m) => m.with === w.head)).slice(0, Math.max(0, places)), terms = plan(c, me, foe, say, asked, v);
   if (old) {
     Object.assign(terms, { aim: old.aim, place: old.place, by: old.until, leads: old.leads });
     for (const m of old.members) { const at = shareOf(m), of = powerOf(c, m.with)?.id; if (at && of) terms.shares.set(of, at); }
@@ -39,8 +39,8 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
   const { now } = c.s.slices.time, theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), card = c.s.slices.mind.cards[me.head!];
   const wished = [say.at, card?.want.what, card?.settlesFor.what].find((x) => theirs.includes(x as PlaceId)) as PlaceId | undefined;
   const threat = rated(c, me, v).find((t) => t.of === foe), men = (w: Power): Int => menOf(c, w.id, v, () => true);
-  // Whoever brings far more men than the convener will not march under them. To be offered the command is also a reason to come.
-  const strongest = asked.map((w) => ({ id: w.id, w, men: men(w) })).sort((a, b) => b.men - a.men || byId(a, b))[0];
+  // Whoever brings far more men than the convener will not march under them, unless the prize lies too far from their gate. To be offered the command is also a reason to come.
+  const strongest = asked.filter((w) => !wished || days(c, w.seat, wished) <= NUMBERS.reachDays).map((w) => ({ id: w.id, w, men: men(w) })).sort((a, b) => b.men - a.men || byId(a, b))[0];
   return {
     aim: wished ? 'take' : 'guard', place: wished ?? null, by: say.by ?? now + NUMBERS.lastsDays * DAY, shares: new Map(),
     leads: strongest && 2 * strongest.men > 3 * men(me) ? strongest.w.head! : me.head!,
@@ -51,6 +51,7 @@ function plan(c: C, me: Power, foe: PowerId, say: Sentence, asked: Power[], v: V
 /** Whoever has the same enemy: near to them, hurt by them, not bound to them, and nobody I am at war with myself or have given others my word against. The likeliest first. */
 export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   const { powers } = c.s.slices.rivals, who = me.head!, head = powers[foe]?.head ?? null, since = c.s.slices.time.now - 3 * YEAR;
+  if (discouraged(c, me, foe, v)) return [];
   const theirs = v.places.filter((p) => p.whose.value === foe).map((p) => p.id), rows: { w: Power; id: PowerId; sum: Int }[] = [];
   const fear = new Map(rated(c, me, v).map((t) => [t.of, t.size])), worst = fear.get(foe) ?? 0, enemies = against(c, who);
   for (const w of Object.values(powers).sort(byId)) {
@@ -69,6 +70,15 @@ export function whom(c: C, me: Power, foe: PowerId, v: View): Power[] {
   return rows.sort((a, b) => b.sum - a.sum || byId(a, b)).map((x) => x.w);
 }
 
+/** Whoever has called others together against somebody, and nothing came of it, does not call again until they are struck themselves. In three years it is forgotten. */
+function discouraged(c: C, me: Power, foe: PowerId, v: View): boolean {
+  const who = me.head!, { now } = c.s.slices.time;
+  for (const f of lately(c, who, now - 3 * YEAR)) {
+    const over = row(f, 'league.ended'), from = over && c.s.facts[over.league];
+    if (over && from?.by === who && row(from, 'league.made')?.against === foe && knows(c, who, f)) return over.how !== 'aim-met' && over.how !== 'leader-gone' && struck(c, who, foe, me.id, v, f.at) === 0;
+  }
+  return false;
+}
 /** Whoever said no is left alone for a year, and whoever has not made up their mind gets some weeks. Nobody follows somebody again whose last league came to nothing. */
 function tired(c: C, who: PersonId, to: PersonId, foe: PowerId): boolean {
   const { now } = c.s.slices.time;
@@ -119,8 +129,8 @@ function letter(c: C, me: Power, to: Power, foe: PowerId, t: Terms, v: View): Ac
 export function haggle(c: C, me: Power, f: Extract<Fact, { kind: 'answered' }>, left: Int): Out {
   const out = nothing(c), who = me.head!, a = f.act, price = f.data.does === 'asks-for' ? f.data.asksFor : null, { now } = c.s.slices.time;
   if (!price || !a?.say || !f.by || a.by !== who || a.verb !== 'offer' || !a.about?.startsWith('w:') || (a.say.by ?? now) < now + NUMBERS.sharesDays * DAY) return out;
-  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other), friends = allies(c, me);
-  if (!w || w.id === foe || me.id === foe || friends.includes(foe) || friends.includes(w.id) || against(c, who).includes(w.id)) return out;
+  const foe = a.about as PowerId, other = f.by, w = powerOf(c, other);
+  if (!w || w.id === foe || me.id === foe || allies(c, me).includes(foe) || swornTo(c, me).includes(w.id) || against(c, who).includes(w.id)) return out;
   // They have been offered a price once within the year, or something newer has been written to them since.
   const open = offered(c, who), named = (x: Act): boolean => (x.cause ?? []).some((id) => c.s.facts[id]?.kind === 'answered');
   if (open.some((x) => x.to === other && x.act.about === foe) || [...lately(c, who, now - YEAR)].some((x) => x.kind === 'asked' && x.act?.by === who && x.act.verb === 'offer' && x.act.about === foe && x.act.to.includes(other) && named(x.act))) return out;

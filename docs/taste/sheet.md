@@ -91,4 +91,6 @@ On 27 December, six people who knew nothing saw one picture without a word about
 
 That was a drawing and not yet the game. The second half of *finished* is reached when a picture taken from the game does the same.
 
+**What this test does not show.** Six more understood the battle and nine the first picture, and then the owner played 0.1.4 and understood one line in twenty. Strangers who are machines read with endless patience, fill every gap with a good guess, and never say that they guessed. So a picture or a page with words has to pass *Say it back* in [words.md](words.md) first, where a right guess counts as wrong. Only then does it matter whether anybody likes it. In the comparison of two releases, "which one did you understand without guessing?" is the first question.
+
 A refusal is different: it is about something that must not land or must come out. Taste refuses rarely, says which line of [words.md](words.md) or [things.md](things.md) it rests on, and names what would pass.

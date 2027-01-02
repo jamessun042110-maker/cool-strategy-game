@@ -89,7 +89,7 @@ describe('members', () => {
     expect(gives.s.slices.land.places[of]!.answersTo).toBe('w:sarn-ford');
     expect(gives.s.slices.court.vows[theirs]!.state).toBe('kept');
     // Or another member sits on it. Then it is theirs to hand over, and their word that is broken.
-    const taken = new Country(only(sarn, cook)).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), { vow: his, act } = league(taken).members.find((m) => m.with === sarn)!, there = act.give[0]!.what as `l:${string}`;
+    const taken = new Country((who, asked, s) => (who === cook && asked.verb === 'ask' ? 'refuses' : only(sarn, cook)(who, asked, s))).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), { vow: his, act } = league(taken).members.find((m) => m.with === sarn)!, there = act.give[0]!.what as `l:${string}`;
     taken.soon(turns(taken.now + DAY, there, 'w:cold-kitchen')).soon(turns(taken.now + 2 * DAY, 'l:red-ford', WELL)).days(150);
     expect(taken.s.slices.court.vows[his]!.state).toBe('broken');
     expect(taken.made('vow.broken').map((f) => f.by)).toEqual([cook]);
@@ -101,6 +101,23 @@ describe('members', () => {
     expect(kept.rows('league.ended')[0]!.is.how).toBe('aim-met');
     expect(kept.s.slices.court.vows[other]!.state).toBe('broken');
     expect(kept.made('vow.broken').find((f) => f.data.vow === other)!.by).toBe(well);
+  });
+
+  it('who took the prize themselves are asked for it, and it was the convener who was to have it', () => {
+    const start = (says: 'usual' | 'refuses'): Country => {
+      const w = new Country((who, asked, s) => (who === sarn && asked.verb === 'ask' ? says : only(sarn)(who, asked, s))).calls(WELL, GREY, { at: 'l:red-ford' }).days(20), share = shareOf(league(w).members[0]!)!;
+      return w.soon(turns(w.now + DAY, share, 'w:sarn-ford')).soon(turns(w.now + 2 * DAY, 'l:red-ford', 'w:sarn-ford')).days(5);
+    };
+    const gives = start('usual'), keeps = start('refuses'), state = (w: Country) => treaties(w).filter((v) => v.to.includes(sarn)).map((v) => v.state);
+    expect(gives.rows('league.ended')).toEqual([]);
+    gives.days(40);
+    expect(gives.s.slices.land.places['l:red-ford']!.answersTo).toBe(WELL);
+    expect(gives.rows('league.ended').map((x) => x.is.how)).toEqual(['aim-met']);
+    expect(state(gives)).toEqual(['kept']);
+    keeps.days(110);
+    expect(keeps.s.slices.land.places['l:red-ford']!.answersTo).toBe('w:sarn-ford');
+    expect(state(keeps)).toEqual(['broken']);
+    expect(keeps.made('vow.broken').map((f) => f.by)).toEqual([sarn]);
   });
 });
 

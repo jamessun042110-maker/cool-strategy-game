@@ -48,7 +48,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
         switch (ref.slice(0, 1)) {
           case 'p': return court.people[id] && called((court.people[id] as { name: LineKey }).name);
           case 'l': return land.places[id] && called((land.places[id] as { name: LineKey }).name);
-          case 'w': return rivals.powers[id] ? called((rivals.powers[id] as { name: LineKey }).name) : e.name(ref.replace(/^w:own:/, 'l:') as Ref);
+          case 'w': return rivals.powers[id] ? called((rivals.powers[id] as { name: LineKey }).name) : ref.startsWith('w:own:') ? e.name(`l:${ref.slice(6)}`) : undefined;
           case 'n': return lines.of(`people.${ref}`)[0]?.line.text;
           case 'b': { const b = war.bands[id] as { captain: PersonId; mounted: boolean } | undefined; return b && w.say(`thing.${b.mounted ? 'riders' : 'men'}${b.captain === i || b.captain === you ? '.own' : ''}`, { who: w.name(b.captain, e), whose: whose(b.captain, e) }); }
           case 'r': { const r = land.roads.find((x) => x.id === ref); return r && w.say('thing.road', { a: w.name(r.a, e), b: w.name(r.b, e) }); }
