@@ -160,10 +160,12 @@ export const QUESTIONS: readonly Question[] = [
     id: 'choices', asks: 'Do choices matter?', owner: 'tempo', needs: RULES,
     jobs: (s) => [{ what: 'twins', seed: s, player: [BEST, ...FIXED.filter((p) => p !== 'idle')][s % FIXED.length]! }],
     read(n) {
-      const all = n.told.flatMap((t) => (t.ok && t.twins ? [t.twins.pairs] : []));
+      const pairs = n.told.flatMap((t) => (t.ok && t.twins ? [t.twins.pairs] : [])), all = pairs.map((w) => w.filter((x) => x.change !== 'nothing')), none = pairs.map((w) => w.filter((x) => x.change === 'nothing'));
       return [
         shareIn('One act changed, and something the player could see differs within 90 days', all.map((w) => [count(w, (x) => x.seen > 0), w.length]), { least: 700 }),
         shareIn('It reaches somebody or some place that neither act has named', all.map((w) => [count(w, (x) => x.further > 0), w.length]), {}),
+        shareIn('The same as the first, if stores and numbers of men count too', all.map((w) => [count(w, (x) => x.seen > 0 || x.counts), w.length]), {}),
+        shareIn('Something differs although nothing was changed, because rules roll dice by the number of a fact', none.map((w) => [count(w, (x) => x.seen > 0), w.length]), { most: 50 }),
       ];
     },
   },

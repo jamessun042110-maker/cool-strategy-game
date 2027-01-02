@@ -46,7 +46,7 @@ export async function judged({ save, who, day }: Judge): Promise<Judged> {
 serve(judged);
 
 if (isMainThread && process.argv[1]?.endsWith('judge.ts')) {
-  const words = new Words(), file = words.all.find((w) => !w.startsWith('--'));
+  const words = new Words().only('with', 'stub'), file = words.all.find((w) => !w.startsWith('--'));
   if (!file) throw new Error('Which reign? npm run judge -w @holds/league -- r-0007.json');
   const save = saveIn(readFileSync(file, 'utf8')), { day, same, over } = standsAt(save);
   if (!same) console.log('These rules make something else of the same acts. Judge it with the rules of its own build.');
