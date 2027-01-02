@@ -114,6 +114,7 @@ export function covers(f: Form, a: Act, now: Minute): boolean {
   if (a.verb === 'go' && most && most.bands.length > 0 && say.means.bands.length === 0) return false;
   if (!noTwice(say.means.bands) || !noTwice(say.means.people)) return false;
   if (!say.means.bands.every((b) => most?.bands.includes(b)) || !say.means.people.every((p) => most?.people.includes(p))) return false;
+  for (const part of ['stay', 'rights'] as const) { const list: Ref[] = say.means[part] ?? [], from: Ref[] = most?.[part] ?? []; if (!noTwice(list) || !list.every((x) => from.includes(x))) return false; }
   return (Object.keys(say.means.stock) as Stock[]).every((k) => { const n = say.means.stock[k] ?? 0; return Number.isInteger(n) && n >= 0 && n <= (most?.stock[k] ?? 0); });
 }
 
@@ -124,7 +125,7 @@ export function asSaid(f: Form, a: Act): Act {
   const open = (p: Form['parts'][number]): boolean => {
     if (p === 'aim') return false;
     if (p === 'about') return say.about === null && a.about === null;
-    if (p === 'means') return say.means.bands.length + say.means.people.length === 0 && !Object.values(say.means.stock).some((n) => (n ?? 0) > 0);
+    if (p === 'means') return say.means.bands.length + say.means.people.length + (say.means.stay ?? []).length + (say.means.rights ?? []).length === 0 && !Object.values(say.means.stock).some((n) => (n ?? 0) > 0);
     return say[p] === null;
   };
   return { ...a, before: f.seenBy, say: { ...say, about: say.about ?? a.about, left: (a.verb === 'go' ? [] : f.parts.filter(open)) as NonNullable<Act['say']>['left'] } };

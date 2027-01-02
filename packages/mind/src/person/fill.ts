@@ -90,7 +90,7 @@ function lastNamed(who: PersonId, by: PersonId, s: S): Ref | null {
   return null;
 }
 const isSet = (say: Sentence, gap: Gap): boolean =>
-  gap === 'means' ? say.means.bands.length + say.means.people.length > 0 || Object.keys(say.means.stock).length > 0 : some(say[gap]);
+  gap === 'means' ? say.means.bands.length + say.means.people.length + (say.means.rights ?? []).length > 0 || Object.keys(say.means.stock).length > 0 : some(say[gap]);
 
 /** Whom or what their eye falls on first, by their strongest side. */
 function eyesOn(who: PersonId, fn: Fn, told: Sentence, place: PlaceId, s: S): Ref {
@@ -131,7 +131,7 @@ function meansFor(k: Kit, who: PersonId, how: Way['means'], told: Sentence, plac
     // Hands go home by themselves. Whoever is told to promise nothing borrows nothing.
     if (how === 'least' && told.aim !== 'collect' && kind !== 'hands' && told.doNot?.aim !== 'promise' && usual > n) short = { stock: kind, n: usual - n };
   }
-  return { means: { stock, bands, people: told.means.people }, short: k.tune('mind.fill.borrow') > 0 ? short : null };
+  return { means: { ...told.means, stock, bands }, short: k.tune('mind.fill.borrow') > 0 ? short : null };
 }
 
 /** The work of a post that nothing in them drives forward: it takes a third longer. */

@@ -3,6 +3,7 @@ import type {
   VowId, Stock,
 } from '@holds/contracts';
 import { act, base, byId, DAY, due, form, goal, nothing, placeOf, powerOf, present, seatOf, under, YEAR, type S } from './common.ts';
+import { wanting } from './camp.ts';
 
 type C = Ctx<'court'>;
 type Made = NewFact<Emits['court']>;
@@ -408,6 +409,13 @@ function can(who: PersonId, c: C): Form[] {
   const gives = (to: PersonId[]): Goal[] => [...to.flatMap((p) => [goal('gets', p, 's:grain', Math.max(1, stock.grain)), goal('gets', p, 's:silver', Math.max(1, stock.silver))]), ...places.slice(0, 6).map((p) => goal('comes', who, p.id)), goal('holds', own?.id ?? who, here)];
 
   add(form({ verb: 'order', at: spot, venue, to: mine, about: [...about, ...people, 's:grain', 's:silver'], aims: [...ALL_AIMS], parts, means, goals, nots: [{ aim: 'burn', about: null }, { aim: 'promise', about: null }, { aim: 'cross', about: null }], seenBy: others(mine) }));
+  // Somebody can be sent to give a right to a quarter of the camp, or to take one back.
+  const plainly: Form['parts'] = ['about', 'by', 'means', 'why'], lands = { at: spot, venue, to: mine, goals, seenBy: others(mine) };
+  for (const { of, rights } of wanting(here, s.slices.land)) {
+    const has = (of.rights ?? []).map((x) => x.what), what = { stock: {}, bands: [], people: [] };
+    if (rights.length > 0) add(form({ ...lands, verb: 'order', about: [of.id], aims: ['grant'], parts: plainly, means: { ...what, rights } }));
+    if (has.length > 0) add(form({ ...lands, verb: 'order', about: [of.id], aims: ['collect'], parts: plainly, means: { ...what, rights: has } }));
+  }
   add(form({ verb: 'ask', at: spot, venue, to: near, about: [...about, ...people, ...facts], seenBy: others(near) }));
   add(form({ verb: 'tell', at: spot, venue, to: near, about: facts, goals: { claim: [goal('holds', own?.id ?? who, here), goal('comes', who, here)] } }));
   add(form({ verb: 'promise', at: spot, venue, to: near, aims: ['promise'], parts: ['by'], goals: { give: gives(near) } }));

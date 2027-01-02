@@ -108,7 +108,7 @@ function kind(ref: Ref | null): string {
   if (head === 't') return rest;
   if (ref === 'w:nobody') return 'people';
   if (head === 'l' && rest.includes('/')) return rest.endsWith('/gate') ? 'gate' : 'spot';
-  return { p: 'person', l: 'place', r: 'road', w: 'power', n: 'people', b: 'band', f: 'fact', v: 'vow', a: 'affair', j: 'post', x: 'part', s: 'stock', q: 'quarter', c: 'craft', i: 'quarrel', k: 'skill' }[head] ?? 'none';
+  return { p: 'person', l: 'place', r: 'road', w: 'power', n: 'people', b: 'band', f: 'fact', v: 'vow', a: 'affair', j: 'post', x: 'part', s: 'stock', q: 'quarter', c: 'craft', i: 'quarrel', k: 'skill', g: 'right' }[head] ?? 'none';
 }
 
 export function words(lines: Lines): Words {

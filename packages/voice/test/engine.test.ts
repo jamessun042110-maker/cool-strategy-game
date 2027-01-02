@@ -263,7 +263,7 @@ describe('what every kind of fact has', () => {
     'enemy-in-sight': true, 'raid.done': true, 'siege.set': true, yielded: true, 'gate.opened': true, 'place.burned': true, 'person.taken': true, 'field.refused': true,
     'field.none': true, 'field.breath': true, 'field.won': true, 'field.lost': true, 'nerve.lost': true, wake: true, unattended: true, held: true, 'told-late': true, told: true,
     met: true, waited: true, 'border.crossed': true, 'border.sworn': true, 'border.ended': true, 'people.accepted': true, 'place.claimed': true, 'place.held': true,
-    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true, 'spoils.rule': true, 'spoils.shared': true, 'men.divided': true, 'stock.brought': true, 'know-how.changed': true,
+    'title.offered': true, 'title.raised': true, 'title.refused': true, 'ruler.under': true, 'right.given': true, 'right.taken': true, 'spoils.rule': true, 'spoils.shared': true, 'men.divided': true, 'stock.brought': true, 'know-how.changed': true,
     ...(Object.fromEntries(CAMP.map((x) => [`camp.${x}`, true])) as Record<CampFact, true>),
   };
   const bare = (key: string) => content.lines.some((l) => l.key === key && l.slots.length === 0 && Object.keys(l.when).length === 0);

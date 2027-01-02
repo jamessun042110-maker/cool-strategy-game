@@ -1,4 +1,4 @@
-import type { Claim, Counted, CraftId, Ctx, Int, KnownCamp, LandApi, Place, PlaceId, QuarterId, Stock } from '@holds/contracts';
+import type { Claim, Counted, CraftId, Ctx, Int, KnownCamp, LandApi, Place, PlaceId, Quarter, QuarterId, Right, RightId, Stock } from '@holds/contracts';
 import { byId, line, present, title } from './common.ts';
 
 /** What the leader's own camp is made of, and the spot each has in it. Nothing ever happens there, but one can walk into all of it. */
@@ -67,6 +67,10 @@ export function campOf(at: PlaceId, c: C): { camp: KnownCamp; count: Counted[] }
 export const inside = (at: PlaceId, c: Readonly<C['mine']>): CraftId | QuarterId | null => {
   return [...Object.values(c.city?.crafts ?? {}), ...Object.values(c.city?.quarters ?? {})].find((x) => x.spot === at)?.id ?? null;
 };
+const RIGHTS: readonly Right[] = ['grass', 'water', 'market', 'ground', 'judge', 'no-call', 'speaks', 'safe', 'booty', 'name'];
+/** The quarters of a camp besides the ruler's own, and what each of them does not have yet. */
+export const wanting = (at: PlaceId, c: Readonly<C['mine']>): { of: Quarter; rights: RightId[] }[] =>
+  all(c.city?.quarters ?? {}, at).filter((q) => q.kind !== 'house').map((of) => ({ of, rights: RIGHTS.map((x): RightId => `g:${x}`).filter((x) => !of.rights?.some((y) => y.what === x)) }));
 export const signs: NonNullable<LandApi['signs']> = (at, _who, s) => {
   const x = s.slices.land.city?.crafts[at as CraftId], q = s.slices.land.city?.quarters[at as QuarterId];
   if (x) return [{ what: `lacks-${x.narrow.what}`, who: null, key: `craft.lacks.${x.narrow.what}`, slots: {}, fact: null }, { what: 'hands', who: null, key: `craft.does.${x.kind}`, slots: {}, fact: null }];
