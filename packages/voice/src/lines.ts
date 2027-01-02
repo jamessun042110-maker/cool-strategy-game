@@ -46,7 +46,7 @@ export function wider(family: LineKey): LineKey[] {
 const QUESTION = /^(?:answer\.(?!leaves\.)[a-z-]+\.ask$|ask\.|bent\.part\.|done\.gap\.)/;
 const ANY = /^(?:tell|done|bent|say)$/;
 /** What happens every day. Nobody stands outside deciding how to say that somebody has set out. */
-const SMALL = /^tell\.(?:came|set-out|asked|answered|said|told|shown|met|waited|wake|order\.given|order\.done|stock\.drawn|seat\.moved|cannot)$/;
+export const SMALL = /^tell\.(?:came|set-out|asked|answered|said|told|shown|met|waited|wake|order\.given|order\.done|stock\.drawn|seat\.moved|cannot)$/;
 
 /** Whole numbers only, the same in Node and in every browser. */
 export function hash(text: string): Int {

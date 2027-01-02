@@ -27,7 +27,7 @@ describe('from a fact to a line', () => {
   it('joins an answer and its reason, and says what the oath was', () => {
     const lines = [line('answer.refuses.open', 'Not the gate.'), line('because.owed.R3', '{deed}. Where are they?')];
     const { text, said, why } = when([oath, refusal()], lines);
-    expect(text).toEqual(['Not the gate. You gave me your word that Cold Kitchen would get forty sacks. Where are they?']);
+    expect(text).toEqual(['Not the gate. You promised me that Cold Kitchen would get forty sacks. Where are they?']);
     expect(said[0]!.key).toMatch(/^answer\.refuses\.open#\w+\+because\.owed\.R3#\w+$/);
     expect(why).toEqual([undefined]);
   });
@@ -122,7 +122,7 @@ describe('from a fact to a line', () => {
     const broken = (by: `p:${string}`, got?: number) => fact('f:broken', 'vow.broken', by, { where: null, act: act(by, 'swear', { to: ['p:ossimer'], give: [{ that: 'gets', who: 'l:cold-kitchen', what: 's:grain', n: 40 }] }), data: { vow: 'v:oath', ...(got !== undefined && { got }) } });
     const lines = [line('tell.vow.broken', '{doer} told {other} {amount} for {place}. {got} came.'), line('tell.any', 'I hear that {deed}.')];
     expect(when([broken('p:you', 28)], lines, { from: 'p:hesk' }).text).toEqual(['You told Ossimer forty sacks for Cold Kitchen. Twenty-eight came.']);
-    expect(when([broken('p:harl')], lines, { from: 'p:hesk' }).text).toEqual(['I hear that Harl gave Ossimer his word that Cold Kitchen would get forty sacks, and it came otherwise.']);
+    expect(when([broken('p:harl')], lines, { from: 'p:hesk' }).text).toEqual(['I hear that Harl promised Ossimer that Cold Kitchen would get forty sacks, and it didn\'t happen.']);
   });
   it('says nothing when somebody is broken, and little when they are bare', () => {
     const lines = [line('answer.refuses.open', 'No, and I have said why three times to everybody who asked.'), line('answer.refuses.open', 'No.')];
