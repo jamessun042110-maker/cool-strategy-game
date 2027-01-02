@@ -16,5 +16,6 @@
   {"id": "rivals.odds.firm", "value": 15, "min": 0, "max": 40, "unit": "in a hundred", "why": "The same from somebody who does not."},
   {"id": "rivals.odds.gift", "value": 25, "min": 0, "max": 50, "unit": "in a hundred", "why": "What a present adds to it."},
   {"id": "rivals.odds.treaty", "value": 50, "min": 20, "max": 80, "unit": "in a hundred", "why": "How often a ruler expects others to agree to a league, a peace or a marriage."},
-  {"id": "rivals.word", "value": 3, "min": 0, "max": 6, "unit": "points", "why": "What it is worth to a ruler to do what they have given a league their word on."}
+  {"id": "rivals.word", "value": 3, "min": 0, "max": 6, "unit": "points", "why": "What it is worth to a ruler to do what they have given a league their word on."},
+  {"id": "rivals.chest", "value": 400, "min": 0, "max": 1000, "unit": "silver", "why": "What a ruler expects to find in the chest of a seat that nobody guards."}
 ]
