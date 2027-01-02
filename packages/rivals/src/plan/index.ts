@@ -1,5 +1,5 @@
 /** What rulers believe, want and do. */
-import type { Aim, Fact, FactId, Goal, Int, PersonId, PlaceId, Power, PowerId } from '@holds/contracts';
+import type { Act, Aim, Fact, FactId, Goal, Int, PersonId, PlaceId, Power, PowerId } from '@holds/contracts';
 import { base, DAY, due, join, nothing, type C, type Half, type Out } from '../half.ts';
 import { begin } from './realm.ts';
 import { begins, firstTurns, onDue, onNews, sign } from './turn.ts';
@@ -8,7 +8,7 @@ export { see } from './realm.ts';
 
 export const plan: Half = {
   begin(setup, c, cast) { return join(c, [begin(setup, c, cast), { ...nothing(c), dues: firstTurns(c) }]); },
-  due: (d, c) => (d.what === 'scout.tells' ? tells(d.data as unknown as Counted, c) : onDue(d, c)),
+  due: (d, c) => (d.what === 'scout.tells' ? tells(d.data as unknown as Counted, c) : d.what === 'scout.goes' ? { ...nothing(c), acts: [d.data as unknown as Act] } : onDue(d, c)),
   hear(f, c) {
     if (f.kind === 'claim.made') return begins(f.data.as, c);
     if (f.kind === 'ruler.named') return begins(f.data.of, c);
@@ -32,7 +32,7 @@ function noticed(f: Fact, c: C): Out {
   const { by } = f, at = f.where && base(f.where), all = Object.values(c.mine.powers), { places } = c.s.slices.land, { leader } = c.s.slices.court, rules = (w: Power): boolean => Object.values(places).some((p) => p.answersTo === w.id);
   if (!by || !at) return nothing(c);
   const sent = f.act?.say ? all.find((w) => w.council.includes(by) && w.head !== leader) : undefined, place = places[at];
-  if (sent && place && place.answersTo !== sent.id) {
+  if (sent && place && place.answersTo !== null && place.answersTo !== sent.id && (f.act!.say!.aim === 'find-out' ? f.act!.say!.about === at : all.some((w) => w.seat === at))) {
     const men = Object.values(c.s.slices.war.bands).reduce((n, b) => n + (b.of === place.answersTo && b.at === at ? b.men : 0), 0), back = c.ask.land.travel(at, sent.seat, 'rider', c.s.slices.time.now, c.s)?.minutes ?? 0;
     return { ...nothing(c), facts: f.act!.say!.aim === 'find-out' ? [sign(c, at, 'sign.rival.wait.stranger', [f.id])] : [], dues: [due('scout.tells', c.s.slices.time.now + back + DAY, { who: by, of: sent.id, at, men, seen: f.id, left: 6 })] };
   }

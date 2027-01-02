@@ -1,5 +1,5 @@
 /** A ruler sits down to think, agrees on something with their council, lets it be prepared and has it done. */
-import type { Act, Aim, Because, Due, Fact, FactData, FactKind, Heard, Int, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId, Ref, Sentence } from '@holds/contracts';
+import type { Act, Aim, Because, Due, Fact, FactData, FactKind, Heard, Int, Json, LineKey, Minute, Mood, NewFact, PersonId, PlaceId, Power, PowerId, Ref, Sentence } from '@holds/contracts';
 import { base, DAY, due, headed, join, nothing, SEASON, sentence, YEAR, type C, type Out } from '../half.ts';
 import { ride } from '../league/claims.ts';
 import { convene } from '../league/convene.ts';
@@ -8,7 +8,7 @@ import { knows, lately } from '../league/words.ts';
 import { asked, callOf, consent, GOES, legal, letterOf, liking, orderOf, showOf } from './council.ts';
 import { tryOut, ways } from './forward.ts';
 import { daysTo, look, table, tryOf, type Known } from './know.ts';
-import { ABROAD, atHome, carrierOf, KINDS, LETTER, plans, same, type Kind, type Plan } from './make.ts';
+import { ABROAD, atHome, carrierOf, isNext, KINDS, LETTER, plans, same, type Kind, type Plan } from './make.ts';
 import { best, search } from './search.ts';
 
 const APART = 20 * DAY, MOST = 8, KEEP = 6, CARRIED = 120 * DAY, PATIENCE = 40 * DAY, SHY = 180 * DAY, LATE = 25;
@@ -134,7 +134,7 @@ function think(w: Power, m: Mood, k: Known, c: C): Out {
       const force = hurt && hurt.points - p.points >= 8 * c.tune('rivals.better') && (m.overruled === null || m.overruled < now - YEAR) ? hurt : null;
       if (force) m.overruled = now;
       for (const x of no) if (x !== force) drop(w, x.say, c);
-      out.push(quiet && !force ? wait(p, w, m, k, c) : commit(force ?? p, w, m, k, c));
+      out.push(quiet && !force ? wait(p, w, m, k, c) : join(c, [commit(force ?? p, w, m, k, c), counts(force ?? p, m, k, c)]));
       break;
     }
     const against = says.carries ? says.no[0]! : says.carrier;
@@ -169,8 +169,17 @@ function commit(p: Rated, w: Power, m: Mood, k: Known, c: C): Out {
 /** Nothing is worth doing now. They send somebody to look where it matters, if anybody will go, and not more often than every sixty days. */
 function wait(p: Plan, w: Power, m: Mood, k: Known, c: C): Out {
   decide(w, p.say, c);
+  return scout(p, [], m, k, c);
+}
+/** Who stands at a neighbour's gate is worth knowing whatever else they do. Somebody rides who is not needed for the plan, once the table has risen. */
+function counts(busy: Plan, m: Mood, k: Known, c: C): Out {
+  const at = [...k.seats.values()].flatMap((x) => k.of(x) ?? []).filter((i) => !i.counted && isNext(k, i, c) && (k.tried.get(tryOf('find-out', i.id)) ?? -YEAR) <= k.now - YEAR).sort((a, b) => a.days! - b.days! || (a.id < b.id ? -1 : 1))[0], p = at && plans('wait', at, k, c)[0];
+  const { acts } = p ? scout(p, [busy.carrier, ...busy.say.means.people], m, k, c) : nothing(c);
+  return { ...nothing(c), dues: acts.map((act) => due('scout.goes', k.now + 60, act as unknown as Json)) };
+}
+function scout(p: Plan, not: readonly PersonId[], m: Mood, k: Known, c: C): Out {
   if (m.scouted !== null && m.scouted > k.now - 60 * DAY) return nothing(c);
-  const carrier = [p.carrier, ...others(p, k)].find((x) => GOES.has(c.ask.mind.decide(x, orderOf({ ...p, carrier: x }, k), c.s).does)), order = carrier && legal(k.v, orderOf({ ...p, carrier }, k));
+  const carrier = [p.carrier, ...others(p, k)].find((x) => !not.includes(x) && GOES.has(c.ask.mind.decide(x, orderOf({ ...p, carrier: x }, k), c.s).does)), order = carrier && legal(k.v, orderOf({ ...p, carrier }, k));
   if (!order) return nothing(c);
   m.scouted = k.now;
   return { ...nothing(c), acts: [order] };

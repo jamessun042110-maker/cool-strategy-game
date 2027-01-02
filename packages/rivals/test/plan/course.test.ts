@@ -75,7 +75,7 @@ it('the guard that was sent to watch a free place is not forgotten there', () =>
   const w = stone(world(gets(TOLL), not('take', 'win-over', 'raid', 'feed', 'hold', 'collect')));
   heard(w, 'raid.done', TOLL, grey, { of: GREY, took: { grain: 50 } });
   w.until(2 * YEAR);
-  expect.soft(words(w)[0]).toBe(`48 order guard ${TOLL}`);
+  expect.soft(words(w).filter((x) => !x.includes('find-out'))[0]).toBe(`48 order guard ${TOLL}`);
   expect.soft(w.s.slices.land.places[TOLL]!.answersTo).toBeNull();
   expect(w.s.slices.war.bands[GUARD]!.at).toBe(SEAT);
 });

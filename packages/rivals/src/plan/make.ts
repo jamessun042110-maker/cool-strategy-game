@@ -1,7 +1,7 @@
 /** The thirteen things a ruler can plan, and what each takes. Whether a plan is worth it is asked elsewhere: here it only has to be possible, as this ruler sees things. */
 import type { Aim, BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
 import { base, byId, DAY, goal, MONTH, sentence, YEAR, type C } from '../half.ts';
-import { grip, might, tryOf, type Idea, type Known } from './know.ts';
+import { grip, might, RIDE, tryOf, type Idea, type Known } from './know.ts';
 
 export const KINDS = ['take', 'raid', 'shut', 'win', 'open', 'marry', 'shelter', 'need', 'league', 'peace', 'mend', 'holder', 'wait'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -36,11 +36,13 @@ export interface Plan {
 export const onWall = (c: C, i: Pick<Idea, 'households'>, men: Int): Int => men + Math.floor((i.households * c.tune('rivals.onWall')) / 100);
 export const toStorm = (c: C, i: Pick<Idea, 'households' | 'wall'>, men: Int): Int =>
   Math.floor((onWall(c, i, men) * c.tune(i.wall === 2 ? 'rivals.storm.stone' : i.wall === 1 ? 'rivals.storm.bank' : 'rivals.storm.open')) / 100) + 1;
-/** A raid only has to reach the store. It is over before anybody has come from the fields, so it meets the garrison and nobody else. */
-export const toRaid = (men: Int): Int => Math.floor((5 * men) / 4) + 1;
-/** A ruler's seat with a chest in it and nobody at the gate, four days' ride away or less. Somebody will come for it. */
-export const isBare = (k: Known, i: Idea, c: C): boolean =>
-  i.whose !== null && i.whose !== k.power.id && k.at(i.id) === i.whose && i.counted && i.men === 0 && i.days !== null && i.days <= 12 && (c.ask.land.travel(k.power.seat, i.id, 'rider', k.now, c.s)?.minutes ?? Infinity) <= 4 * DAY;
+/** A raid only has to reach the store. It is over before anybody has come from the fields, so it meets the garrison and nobody else. With three against two they mean to come home again. */
+export const toRaid = (men: Int): Int => Math.floor((3 * men) / 2) + 1;
+/** Another ruler's seat, four days' ride away or less. */
+export const isNext = (k: Known, i: Idea, c: C): boolean =>
+  i.whose !== null && i.whose !== k.power.id && k.at(i.id) === i.whose && i.days !== null && i.days <= RIDE && (c.ask.land.travel(k.power.seat, i.id, 'rider', k.now, c.s)?.minutes ?? Infinity) <= 4 * DAY;
+/** Such a seat with nobody at the gate. There is a chest in it, so somebody will come. */
+export const isBare = (k: Known, i: Idea, c: C): boolean => i.counted && i.men === 0 && isNext(k, i, c);
 /** Bands of their own that stand at the seat, and the men in them. With an enemy at the gate who is not much weaker, nobody can be spared. */
 export function atHome(k: Known): { bands: BandId[]; men: Int } {
   const others = k.v.bands.filter((b) => b.whose !== k.power.id && !k.friends.has(b.whose) && base(b.at.value) === k.power.seat && b.at.asOf > k.now - DAY).reduce((n, b) => n + b.men.value, 0);
