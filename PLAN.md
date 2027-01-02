@@ -36,7 +36,7 @@ It is April 1190. The clans of the Mongols on the Kherlen and the Onon have just
 
 | Asked for | What the plan does |
 |---|---|
-| **More of a conquest game,** drawing on Genghis Khan, Alexander, Caesar | Conquest is the main line, with sixteen rules taken from what the conquerors did ([conquest.md](docs/plan/conquest.md)). The first neighbour can be won within the first two hours |
+| **More of a conquest game,** drawing on Genghis Khan, Alexander, Caesar | Conquest is the main line, with eighteen rules taken from what the conquerors did ([conquest.md](docs/plan/conquest.md)). The first neighbour can be won within the first two hours |
 | **A real place** with a geography one can learn | Mongolia, 1190, drawn from real rivers, lakes and ranges, the same in every reign ([steppe.md](docs/plan/steppe.md)) |
 | **Clear borders** | every land has one owner, every ruler one drawn border, and three kinds of land inside it: yours, sworn to you, held by force |
 | **A king, later an emperor** | khan, and Great Khan once the peoples of the steppe raise you |
@@ -834,7 +834,7 @@ Then the owner gets it.
 
 | File | Holds | For |
 |---|---|---|
-| [`conquest.md`](docs/plan/conquest.md) | **The main line:** who you are, titles, borders, a year of conquest, the beaten, sixteen rules, three maps | everybody, first |
+| [`conquest.md`](docs/plan/conquest.md) | **The main line:** who you are, titles, borders, a year of conquest, the beaten, eighteen rules, three maps | everybody, first |
 | [`steppe.md`](docs/plan/steppe.md) | The map, days and seasons, and why every neighbour is a different problem | World, Land, Rivals, Cloth |
 | [`opening.md`](docs/plan/opening.md) | *Your people*, the first night, the first weeks, the first people | World, Voice, Tempo, Court, Screens |
 | [`city.md`](docs/plan/city.md) | The camp: the month, trades, quarters, walking in, what reaches the khan, skills, from camp to capital | Land, Tempo, Court, World, Screens, Cloth |

@@ -7,7 +7,7 @@
 | Asked for | What the game does | Where |
 |---|---|---|
 | more of a conquest game | conquering is what every year turns on. The first neighbour can be taken within the first two hours of play, and a year has a shape: aim, call, march, fight, share out, decide about the beaten, hold | sections 4 and 5 |
-| draw on Genghis Khan, Alexander, Caesar and the others | sixteen rules taken from what they did, each with its reverse side | section 6 |
+| draw on Genghis Khan, Alexander, Caesar and the others | eighteen rules taken from what they did, and from what the losers did, each with its reverse side | section 6 |
 | a real place, so that the land can be learned | Mongolia in 1190, drawn from real rivers, lakes, ranges and distances, the same in every reign | [steppe.md](steppe.md) |
 | clear borders | every stretch of ground belongs to exactly one land, and every ruler's lands have one drawn line around them | section 3 |
 | a king, later an emperor | you are khan, the Mongol word for king. Once the peoples of the steppe raise you, you are Great Khan, which is emperor | section 2 |
@@ -118,9 +118,9 @@ Your captains will want captives for their own households, as was the custom of 
 
 **The last five.** Everybody knows what happened to the last places and peoples you dealt with, as far as the news has come: who came before you asked, who came when you asked, who came when they saw your army, who held out and then yielded, and who was taken by storm. Whoever has to decide compares. If those who come early do clearly better, gates open before you arrive. If you treat all alike, nobody has a reason to.
 
-## 6. Sixteen rules the conquerors teach
+## 6. Eighteen rules the conquerors teach
 
-Each rule is something the program does, not advice that the game gives. Nobody is rewarded for copying a famous man. Each rule works on some people, costs something with others, and has a reverse side that the player can find out by using it too often. The last column says which team builds it.
+Each rule is something the program does, not advice that the game gives. Nobody is rewarded for copying a famous man. Much of what they are famous for (speed, daring, a hard childhood) was just as common among gifted leaders who lost. What the winners shared is duller: enemies who did not act together, and a use for the people they had beaten. And what they made lasted where somebody stopped in time, left offices that worked, and had settled who came next. Each rule works on some people, costs something with others, and has a reverse side that the player can find out by using it too often. The last column says which team builds it.
 
 | Rule | In the game | The reverse side | Seen in | Built by |
 |---|---|---|---|---|
@@ -140,6 +140,8 @@ Each rule is something the program does, not advice that the game gives. Nobody 
 | **14. Your old trick is studied.** | whoever has seen you win three times the same way has an answer, and can sell it | change too often and your own men master nothing | Darius, Napoleon | War, Rivals |
 | **15. Stop while they can live with it.** | a beaten ruler counts what you take: the graves of his people, his heir, his title, his face. One: a neighbour. Three: an enemy in every league | mildness too early reads as weakness | Bismarck, Napoleon | Rivals |
 | **16. Name somebody before you need to.** | ties to your person end with you. Ties of office, need and force go to whoever holds them. An heir whom everybody has seen in command keeps the most | the heir grows a following of their own, and brothers compare | Alexander, Temüjin, Augustus | Court, Chronicle |
+| **17. A pardon is not the same for everybody.** To a rider it is a gift. To somebody who stood level with you it says that they owe you their life | the same act is read by what the two were to each other before, and it weighs more the higher you have risen. Give such a person something to do, or a border of their own, and the pardon can be carried | send them away, and they are free and know everything about you | Caesar | Mind, Rivals |
+| **18. Whoever comes over to you must be protected.** | when somebody who joined you is attacked, everybody who thinks of joining watches whether you come. Lose one of them and do nothing, and it counts against you with all others, as in the last five | each new friend is one more place where you can be made to ride | Hannibal, who could not guard the towns that had come to him | Rivals, Land |
 
 ## 7. Getting big
 
