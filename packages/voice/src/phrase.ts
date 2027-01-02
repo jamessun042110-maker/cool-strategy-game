@@ -60,7 +60,7 @@ export function eyes(v: Seen, to: readonly PersonId[] = []): Eyes {
   };
 }
 export function means(w: Words, m: Sentence['means'], e: Eyes): string {
-  const stock = (['hands', 'grain', 'silver'] as Stock[]).flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
+  const stock = [...new Set<Stock>(['hands', 'grain', 'silver', ...(Object.keys(m.stock) as Stock[]).sort()])].flatMap((s) => (m.stock[s] ? [w.amount(s, m.stock[s])] : []));
   const all = [...m.people.map((p) => w.name(p, e)), ...m.bands.map((b) => w.name(b, e)), ...stock];
   if (all.length === 0) return w.say('phrase.means.none');
   const last = all.pop() as string;

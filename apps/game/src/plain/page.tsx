@@ -125,6 +125,8 @@ function Now({ s, name, claim }: { s: View['scene'] } & Naming) {
   if (s.kind === 'meeting') return (
     <>
       <List title={`Before you: ${s.who.map(name).join(', ')} (${s.venue})${s.leaving ? '. Looking at the door' : ''}`} of={s.said} show={(l) => <Said l={l} name={name} />} />
+      {s.visit && <List title={`You are with ${s.visit.what}`} of={s.visit.signs} show={(x) => <Said l={x.line} name={name} />} />}
+      {s.visit && s.visit.matters.length > 0 && <List title="Waiting for a word of yours" of={s.visit.matters} show={(m) => <><Said l={m.line} name={name} /> <Said l={m.otherwise} name={name} /></>} />}
       {s.behind && <List title="Who stands behind whom" of={s.behind} show={(b) => `Behind ${name(b.of)}: ${b.who ? name(b.who) : 'others'}. ${b.men ? claim(b.men, String) : ''}`} />}
     </>
   );
