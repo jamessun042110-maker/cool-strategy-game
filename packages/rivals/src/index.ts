@@ -1,12 +1,13 @@
 import type { Make } from '@holds/contracts';
 import { join, nothing, type Half } from './half.ts';
-import { league } from './league/index.ts';
+import { league, service } from './league/index.ts';
 import { plan, see } from './plan/index.ts';
 
 const LEAGUES = /^(?:league|heir|claim)\./;
 
 /** Both halves as one system. In the deal the plan goes first, because it makes the powers. Afterwards the league does, so that whoever plans has a head. */
-export const rulers = (halves: { plan: Half; league: Half } = { plan, league }): Make<'rivals'> => () => ({
+export const rulers = (halves: { plan: Half; league: Half } = { plan, league }): Make<'rivals'> => (kit) => ({
+  api: service(kit),
   system: {
     owns: 'rivals',
     begin(setup, c, cast) {
