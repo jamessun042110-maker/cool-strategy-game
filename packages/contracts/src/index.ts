@@ -180,6 +180,8 @@ export interface Silence {
   /** 1 comes unasked, 2 tells if asked alone and face to face, 3 dodges, 4 denies. */
   rung: 1 | 2 | 3 | 4;
   because: 'fear' | 'kindness' | 'protecting' | 'self' | 'purpose' | 'ordered';
+  /** They have told it, all but this part of what they did. */
+  part?: Gap;
 }
 
 /** `manner`: how it was asked. A decision that was tipped by nothing else says so. */
@@ -260,6 +262,8 @@ export interface Sentence {
   why: FactId | Goal | null;
   /** Which of the parts that were offered the speaker left open. A gap is information too. */
   left: Gap[];
+  /** Only in the sentence of a deed: why each part that was left open was filled as it was. Mind writes it, Voice says it, and Screens lets you press a gap and ask. */
+  because?: Partial<Record<Gap, Reason>>;
 }
 
 export interface Act {
@@ -325,6 +329,14 @@ export interface Form {
   evening?: true;
   /** The interrupted act itself. Commit it as it is, and it goes on for the minutes in `costs`. */
   again?: Act;
+  /** At most five whole sentences that make sense today, each with the reason in somebody's words. Whoever makes the form fills it: Court for `order`. */
+  fits?: { say: Sentence; because: Line }[];
+  /** How somebody in `to` does it when a part is left to them, as far as you have heard: the last time they were left the same. Nothing for strangers. */
+  leaves?: Partial<Record<PersonId, Partial<Record<Gap, Line>>>>;
+  /** The one part that somebody in `to` asks back for if it is left open. Mind names it, and Court fills it in. */
+  asks?: Partial<Record<PersonId, Gap>>;
+  /** What *where* could mean for each aim, spots of a town included, each with what you know of it. An aim that is not in it has no *where*. Missing: every place you know. */
+  ats?: Partial<Record<Aim, { at: PlaceId; because?: Line }[]>>;
 }
 
 // ------------------------------------------------------------------ 4. Facts, news, vows
@@ -357,7 +369,9 @@ export interface Emits {
   affairs:
     /** `told`: ordinary news that the doorkeeper passes on without stopping the clock. After `wake`, `met`, `told` and `told-late` Court tells the leader every fact in `cause`. */
     | 'wake' | 'unattended' | 'held' | 'told-late' | 'told' | 'met' | 'waited' | 'sign' | 'gate.opened'
-    | 'order.done' | 'order.bent' | `stone.${string}`;
+    | 'order.done' | 'order.bent' | `stone.${string}`
+    /** A rider of the house leaves with an alarm. `by` is null, because nobody by name is missing at the table. */
+    | 'set-out';
   chronicle: never;
   voice: never;
 }
@@ -384,14 +398,17 @@ export interface FactData {
   /**
    * `act` is the deed as it was done: `say` with everything the order left open filled in, and `left` empty. `cause` holds the `order.given` it answers.
    * So the player can lay what was said beside what was done. The same for `order.bent`.
+   * `untold`: the parts they say nothing about. Never set in the fact itself, only in `Heard.as` of whoever was told, and the View says no more than that.
    */
-  'order.done': { aim: Aim };
+  'order.done': { aim: Aim; untold?: Gap[] };
   /** Done otherwise than it was said. The reason stands in `because`. */
-  'order.bent': { aim: Aim };
+  'order.bent': { aim: Aim; untold?: Gap[] };
   'post.given': { post: PostId; faceToFace: boolean };
   /** `judged` is the judgement it rests on. Null: taken without one. */
   'post.taken': { post: PostId; judged: FactId | null };
   'post.empty': { post: PostId };
+  /** The stool they had until then. */
+  'seat.moved': { from: PostId | null };
   'vow.made': { vow: VowId };
   /** `got`: how much of a promised number has come. */
   'vow.kept': { vow: VowId; got?: Int | null };
@@ -767,9 +784,9 @@ export type EndStage = 'last-words' | 'they-come' | 'years-after' | 'the-back';
 /**
  * A deed people talk about, until it is sewn or a year has passed. `among`: in each people, how many heard of it, and how many of those were told by
  * somebody. `known`: as whoever sews the hem has it. Missing: she has not heard. `open`: the leader has heard of it too. Before that it is not sewn,
- * or the hem would tell the leader what somebody is keeping back.
+ * or the hem would tell the leader what somebody is keeping back. `told`: how the leader was told of it last, and the hem shows no more than that in a reign.
  */
-export interface Talk { fact: FactId; heard: Int; among: Partial<Record<PeopleId, [heard: Int, retold: Int]>>; known?: Heard; open?: true }
+export interface Talk { fact: FactId; heard: Int; among: Partial<Record<PeopleId, [heard: Int, retold: Int]>>; known?: Heard; told?: Heard; open?: true }
 
 /** A system changes its own slice in place and returns the same object. It never writes into another. */
 export interface Slices {
@@ -956,6 +973,10 @@ export interface MindApi {
   contact(from: PersonId, to: PersonId, s: Readonly<State>): Int;
   /** How long two people need for one job together, in per cent of the usual time: 60 to 140. */
   pace(who: PersonId, beside: PersonId, s: Readonly<State>): Int;
+  /** A skill as it counts today: one more while somebody flares up. Missing: the bare number of `Person.skill`, or 2. The clock and War ask here. */
+  skill?(who: PersonId, skill: Skill, s: Readonly<State>): Int;
+  /** The part, of those left open, that this person asks back for. Null if they ask for none. Court puts it into `Form.asks`. */
+  asksBack?(who: PersonId, left: readonly Gap[], venue: Venue, s: Readonly<State>): Gap | null;
   /** The leader does not count. */
   room(who: PersonId[], s: Readonly<State>): { heat: Int; closure: Int; hearing: Int };
   /** What a post costs somebody. What they leave undone there (`neglects`) and in which manner (`gap`, the fourth letter, null if their own strong side fills it), what they fret about, and by how many steps of skill they overstate themselves (`says`, -2 to 2). */
@@ -1313,6 +1334,8 @@ export interface KnownPlace {
   works: Claim<string[]> | null;
   holder: Claim<PersonId> | null;
   voice: Claim<PersonId> | null;
+  /** Why it answers to whom it does, as far as you know: the firmest tie you have heard of, and the fact it rests on. Null where you know of none. */
+  stays?: Line | null;
 }
 export interface KnownPerson { who: Face; at: Claim<PlaceId> | null; post: string | null; heard: Line[] }
 export interface KnownPower { id: PowerId; name: string; head: PersonId | null; thread: Int; mark: string }
