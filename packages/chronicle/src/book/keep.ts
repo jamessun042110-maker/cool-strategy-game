@@ -2,11 +2,10 @@
  * The book of the reign: every decision of the leader, written in the minute in which it is made, and below it what comes of it, also years later. It follows
  * the causes of a fact and the reasons people have. Almost everything that comes late comes as somebody's reason.
  */
-import type { Act, BookAsk, BookPage, Content, Fact, FactId, FactKind, Heard, Int, Minute, Note, PersonId, PlaceId, ReasonKind, Ref } from '@holds/contracts';
+import type { Act, BookAsk, BookPage, Came, Content, Entry, Fact, FactId, FactKind, Heard, Int, Minute, Note, PersonId, PlaceId, ReasonKind, Ref } from '@holds/contracts';
 import { alive, base, causes, DAY, homeOf, leaderOf, powerOf, uniq, YEAR, type C, type S } from '../look.ts';
-import { actSlots, askOf, deedOf, noteOf, roleOf, wordsOf } from './notes.ts';
+import { actSlots, askOf, bare, deedOf, noteOf, roleOf, twins, wordsOf } from './notes.ts';
 import { telling } from './tell.ts';
-import { bare, twins, type Came, type Entry, type Kept } from './types.ts';
 
 /** So many links away something still came of a decision. So many entries one fact belongs to, and so many lines one entry has. */
 const DEEP = 5, TWO = 2, LINES = 24, PAGE = 30, KNEW = 3, LATELY = 60 * DAY, WAITS = 3 * DAY;
@@ -24,7 +23,8 @@ const SAME = 'book.came.again', SPOKE = 'book.came.said.you.tell.about';
 const GOOD: readonly ReasonKind[] = ['sentence-good', 'owed', 'kept-word'], DREAD: readonly ReasonKind[] = ['fear', 'others-punished'];
 const AGREES: readonly string[] = ['as-you-would', 'own-way', 'usual', 'says-yes-does-little'];
 
-const kept = (c: C): Required<Kept> => { const k = c.mine as unknown as Kept; k.book ??= []; k.traces ??= {}; k.asks ??= {}; return k as Required<Kept>; };
+type Kept = Required<Pick<C['mine'], 'book' | 'traces' | 'asks'>>;
+const kept = ({ mine }: Pick<C, 'mine'>): Kept => { mine.book ??= []; mine.traces ??= {}; mine.asks ??= {}; return mine as Kept; };
 const factOf = (num: string, s: S): Fact | undefined => s.facts[`f:${num}` as FactId];
 /** What is kept is always a copy, because acts and facts belong to others. */
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
@@ -63,7 +63,7 @@ export function bookOf(content: Content) {
     for (const p of uniq(who) as PersonId[]) {
       if (!p?.startsWith('p:') || e.roles?.[p]) continue;
       // Whoever has died has lost their work too, before anybody hears of it. What they were stands in an older entry.
-      const is = (alive(p, s) ? null : kept({ mine: s.slices.chronicle } as C).book.findLast((x) => x.roles?.[p])?.roles?.[p]) ?? roleOf(p, s);
+      const is = (alive(p, s) ? null : kept({ mine: s.slices.chronicle }).book.findLast((x) => x.roles?.[p])?.roles?.[p]) ?? roleOf(p, s);
       if (is) (e.roles ??= {})[p] = is;
     }
   };
@@ -123,7 +123,7 @@ export function bookOf(content: Content) {
   const called = (f: Fact, s: S): FactId[] => (f.kind !== 'order.given' || !f.by || !f.act || !RIDES.includes(f.act.say?.aim) ? [] : (s.about[f.by] ?? []).filter((id) => { const x = s.facts[id], at = x?.act?.about, to = f.act!.about ?? f.act!.say?.about; return x?.kind === 'war.called' && x.by === f.by && x.at > f.at - SEASON && !!at && !!to && at.split('/')[0] === to.split('/')[0]; }).slice(-1));
   interface Link { n: Int; links: Int; why?: 'aloud' | 'silent'; reason?: ReasonKind }
   /** Which entries a fact came of, the nearest first. By its causes, and by the first reason of whoever did it. */
-  function cameOf(f: Fact, k: Required<Kept>, s: S): Link[] {
+  function cameOf(f: Fact, k: Kept, s: S): Link[] {
     const by = new Map<Int, Link>(), reason = f.because?.find((r) => r.fact && r.kind !== 'manner');
     for (const id of [...f.cause, ...called(f, s)]) for (const [n, l] of k.traces[bare(id)]?.to ?? []) if (l < DEEP && l + 1 < (by.get(n)?.links ?? DEEP + 1)) by.set(n, { n, links: l + 1 });
     // A promise is kept or broken by its words. Two of them can be given to the same person in one minute.
@@ -140,7 +140,7 @@ export function bookOf(content: Content) {
     return n === undefined || l! >= DEEP || caused.some((x) => x.n === n) ? caused : [...caused, { n, links: l! + 1, why: quiet ? 'silent' : 'aloud', reason: reason.kind }];
   }
   /** Is it heavy for the leader, whoever did it? */
-  function weighs(f: Fact, k: Required<Kept>, s: S): boolean {
+  function weighs(f: Fact, k: Kept, s: S): boolean {
     const you = leaderOf(s), mine = powerOf(you, s), d = (f.data ?? {}) as Record<string, unknown>, at = f.where ? base(f.where) : null, ours = !!at && s.slices.land.places[at]?.answersTo === mine;
     if (f.by === you || f.act?.by === you) return false;
     const lately = k.book.slice(-2 * PAGE).filter((e) => e.at > f.at - YEAR), touched = (x: PlaceId): boolean => lately.some((e) => [e.where, e.act.about, e.act.say?.about].some((y) => y?.split('/')[0] === x));

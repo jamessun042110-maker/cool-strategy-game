@@ -3,8 +3,13 @@
  * new kind of fact needs one line of words and nothing here. In a slot stand ids, and for everything else a sign: "s:grain 20", "#12", "@4711" for a day,
  * "k:" for the key of another line, and "g:" for a goal.
  */
-import type { Act, Fact, Goal, Int, LineKey, Note, PersonId, PlaceId, Ref, Sentence, Stock, VoiceLine } from '@holds/contracts';
+import type { Act, Came, Fact, FactId, Goal, Int, LineKey, Note, PersonId, PlaceId, Ref, Sentence, Stock, VoiceLine } from '@holds/contracts';
 import { base, caused, causes, homeOf, leaderOf, powerOf, type S } from '../look.ts';
+
+/** The number of a fact, without the `f:`, or the kernel would keep that fact for ever. */
+export const bare = (id: FactId): string => id.slice(2);
+/** The same line once more, on another day. */
+export const twins = (x: Came, y: Came): boolean => x.key === y.key && x.who === y.who && x.why === y.why && JSON.stringify([x.slots, x.told ?? null]) === JSON.stringify([y.slots, y.told ?? null]);
 
 export type Words = ReadonlyMap<LineKey, VoiceLine>;
 export const wordsOf = (lines: readonly VoiceLine[]): Words => new Map(lines.flatMap((l) => (/^(?:book|month|people)\./.test(l.key) ? [[l.key, l] as const] : [])));

@@ -1,9 +1,8 @@
 /** The book in words. Keys and slots become sentences here whenever somebody reads, so that better words reach old books too. */
-import type { Gap, Int, Minute, Note, PersonId, Ref, Sheet, Sort, Told, Vow, Written } from '@holds/contracts';
+import type { Came, Entry, Gap, Int, Minute, Note, PersonId, Ref, Sheet, Sort, Told, Vow, Written } from '@holds/contracts';
 import { spelled } from '../caption.ts';
 import { DAY, leaderOf, MONTH, uniq, YEAR, type S } from '../look.ts';
-import type { Words } from './notes.ts';
-import { twins, type Came, type Entry } from './types.ts';
+import { twins, type Words } from './notes.ts';
 
 const mod = (a: Int, b: Int): Int => ((a % b) + b) % b;
 const upper = (text: string): string => text.replace(/(^|[.?!:]\s+["“]?)(\p{Ll})/gu, (_, before: string, letter: string) => before + letter.toUpperCase());
@@ -123,7 +122,7 @@ export function telling(words: Words, s: S, e: Entry, over: boolean, begins?: Sh
   const fate = e.came.find((x) => (x.heard !== null || over) && /^book\.came\.vow\.(?:kept|broken|released)/.test(x.key));
   const seen = [...[e.by, ...e.came].filter((x): x is Came => !!x && (x.heard !== null || over)), ...(e.asked ? [e.asked] : [])].flatMap((x) => [x.who, ...Object.values(x.slots)]).concat(Object.values(e.is.slots)).flatMap((x) => x?.split(/[ +]/).map((r) => r.split('/')[0]!) ?? []);
   return {
-    n: e.n, at: e.at, where: e.where, how: e.how as Written['how'], sorts: sortsOf(e), text: head ?? '', words: a.words ?? null, open: opened && tidy(opened), asked, knew, by: by[0] ?? null, came: [...by.slice(1), ...rows],
+    n: e.n, at: e.at, where: e.where, how: e.how, sorts: sortsOf(e), text: head ?? '', words: a.words ?? null, open: opened && tidy(opened), asked, knew, by: by[0] ?? null, came: [...by.slice(1), ...rows],
     about: uniq([...(a.to ?? []), a.about, a.say?.about, e.where, ...[...(a.give ?? []), ...(a.want ?? [])].flatMap((g) => [g.who, g.what]), ...seen].filter((x): x is Ref => !!x && /^[plwbnj]:/.test(x) && x !== you)),
     vow: word && (fate || a.give?.length) ? { state: (fate?.key.split('.')[3] ?? 'open') as Vow['state'], due: a.say?.by ?? null } : null,
   };

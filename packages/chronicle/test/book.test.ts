@@ -4,7 +4,6 @@ import { steppe } from '@holds/contracts/content';
 import { PARTS, whole } from '@holds/whole';
 import { make } from '../src/index.ts';
 import { bookOf } from '../src/book/keep.ts';
-import type { Kept } from '../src/book/types.ts';
 import { act, AWAY, bench, content, DAY, grain, HOME, YOU, type Bench } from './bench.ts';
 import { Reign, withStubs } from './reign.ts';
 
@@ -70,7 +69,7 @@ describe('an entry of the book', () => {
   it('is one entry, if two people want the same on one day and neither gets an answer', () => {
     const b = bench();
     for (const who of [PRIEST, MARSH]) book.news(YOU, b.hears(YOU, happens(b, 'asked', null, { by: who, who: [YOU], act: act('offer', who, [YOU], { want: [{ that: 'gets', who, what: 'j:envoy' } as never] }) })), b.c);
-    const asked = Object.keys((b.mine as unknown as Kept).asks!);
+    const asked = Object.keys(b.mine.asks!);
     b.later(3);
     for (const num of asked) book.unanswered(num, b.c);
     expect(read(b)).toHaveLength(1);
@@ -247,7 +246,7 @@ describe('the list', () => {
 });
 
 describe('the book of a played reign', () => {
-  const r = new Reign(withStubs({ instead: { chronicle: make } }), 3).random(260), mine = r.s.slices.chronicle as unknown as Kept;
+  const r = new Reign(withStubs({ instead: { chronicle: make } }), 3).random(260), mine = r.s.slices.chronicle;
   const b = { s: r.s, mine, c: { s: r.s, mine } } as unknown as Bench;
   const all = (): Written[] => { const got: Written[] = []; for (let before: number | undefined; ;) { const p = book.page(before === undefined ? {} : { before }, b.c); got.push(...p.entries); if (!p.more) return got; before = p.entries.at(-1)!.n; } };
 
