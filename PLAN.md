@@ -232,7 +232,7 @@ Most men stop fighting because they think the men beside them are about to run. 
 - **You can be called too.** If you stand under a greater power, it calls on your men, and refusing has consequences you can foresee.
 - **The eve** is four watches: walk the ground, sit with a captain, question a prisoner, be seen sleeping.
 - **The plan** is three places and a reserve, a named captain in each, one sentence each. At the evening council every captain gets an aim and one clause for nothing. A second clause or a reason takes a watch with that captain. A first small battle has one place and a reserve, and the council opens with last year's plan already filled in.
-- **The day** is usually five to ten breaths. You see a third of the field, you hear one rider, whose news is a breath old, and you do *one* thing: stand, ride, send, loose the reserve, call out, break off. Then everybody moves at once. When a captain's place is close to breaking, they stop following your sentence and become themselves.
+- **The day** is usually five to ten breaths. You see a third of the field, you hear one rider, whose news is a breath old, and you do *one* thing: stand, ride, send, send in the reserve, call out, break off. Then everybody moves at once. When a captain's place is close to breaking, they stop following your sentence and become themselves.
 - **Your standard is read.** Leave the middle without having told them why, and the middle thinks you are running.
 - **The hour after** is three breaths and six places to be: the pursuit, the baggage, the enemy who will yield only to you, your wounded, the open gate, the captain claiming the credit. What you allow at the gate, down to burning the town, is what the next four towns will have heard.
 

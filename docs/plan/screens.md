@@ -239,9 +239,9 @@ An element appears in its final place when its View field first holds something,
 
 ## 7. The field
 
-The map gives way to the ground as seen from where you stand. Left, middle, right and reserve are four large buttons, or front and reserve on a small field, where *Loose* asks whether they go into the front or round the left or the right side. What you see is sewn. What you only heard of is an outline in basting. Over the cloth sits only whoever stands beside you, never a captain who has a place in the line, and the strip counts breaths, ten at most, and no days. A part in sight is described by its stance: standing straight, leaning, bunching, leaking from the back, running. A part out of sight says so and gives the last word you had: "The right cannot be seen from here. A breath ago: standing."
+The map gives way to the ground as seen from where you stand. Left, middle, right and reserve are four large buttons, or front and reserve on a small field. The act `loose` reads *Send in the reserve*, with the name of whoever leads it, and then asks where: into the front, or round the left or the right side. Of six strangers nobody had known who *the reserve* was. What you see is sewn. What you only heard of is an outline in basting. Over the cloth sits only whoever stands beside you, never a captain who has a place in the line, and the strip counts breaths, ten at most, and no days. A part in sight is described by its stance: standing straight, leaning, bunching, leaking from the back, running. A part out of sight says so and gives the last word you had: "The right cannot be seen from here. A breath ago: standing."
 
-Below are **one** rider with his news, the riders left as a word, and the acts in `can`. One act, then everybody moves. Opening a part shows the sentence its captain was given. Weight, nerve and odds never appear. After the last breath *Ask what happened* gives one line from somebody who was there.
+Below are **one** rider with his news, the riders left as a word, and the acts in `can`. One act, then everybody moves. Opening a part shows the sentence its captain was given. Weight, nerve and odds never appear. After the last breath *Ask what happened* gives one line from somebody who was there. Taste's two pictures (`build/taste/field/v2` in the shared folder) are the measure.
 
 ## 8. Refusals, setbacks and "Why?"
 
