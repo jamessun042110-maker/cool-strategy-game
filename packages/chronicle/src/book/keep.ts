@@ -2,7 +2,7 @@
  * The book of the reign: every decision of the leader, written in the minute in which it is made, and below it what comes of it, also years later. It follows
  * the causes of a fact and the reasons people have. Almost everything that comes late comes as somebody's reason.
  */
-import type { Act, BookAsk, BookPage, Content, Fact, FactId, FactKind, Heard, Int, Minute, Note, PersonId, PlaceId, ReasonKind } from '@holds/contracts';
+import type { Act, BookAsk, BookPage, Content, Fact, FactId, FactKind, Heard, Int, Minute, Note, PersonId, PlaceId, ReasonKind, Ref } from '@holds/contracts';
 import { alive, base, causes, DAY, homeOf, leaderOf, powerOf, uniq, YEAR, type C, type S } from '../look.ts';
 import { actSlots, askOf, deedOf, noteOf, roleOf, wordsOf } from './notes.ts';
 import { telling } from './tell.ts';
@@ -188,6 +188,20 @@ export function bookOf(content: Content) {
       if (y >= 0) { more(e.came[y]!, x); e.came[at] = { at: x.at, who: null, key: '', slots: {}, heard: h.at }; mark[1] = y; }
     }
   }
+  /** Everything that came of it so far, the oldest first. Whoever has to do with it leads to the next ones. */
+  function followed(f: Fact, s: S): Fact[] {
+    const near = (x: Fact): Ref[] => [x.by, ...x.who, x.where, x.act?.about, x.act?.say?.about, ...Object.values(x.data ?? {})].filter((r): r is Ref => typeof r === 'string' && /^[plw]:/.test(r)), refs = new Set(near(f)), found = new Map<FactId, Fact>([[f.id, f]]);
+    for (let before = 0; before < found.size;) {
+      before = found.size;
+      for (const ref of refs) for (const id of s.about[ref] ?? []) {
+        const x = s.facts[id];
+        if (!x || x.at < f.at || found.has(id) || ![...x.cause, ...called(x, s), ...(x.because ?? []).flatMap((r) => r.fact ?? [])].some((y) => found.has(y))) continue;
+        found.set(id, x);
+        for (const r of near(x)) refs.add(r);
+      }
+    }
+    return [...found.values()].slice(1).sort((a, b) => a.at - b.at || a.id.length - b.id.length || (a.id < b.id ? -1 : 1));
+  }
   /** Something heavy has no decision behind it that stands in the book. It gets a page of its own, and what comes of it stands below. */
   function befell(f: Fact, h: Heard, c: C): void {
     const k = kept(c), { s } = c, x = noteOf(words, f, h.as, s, true), num = bare(f.id);
@@ -200,7 +214,7 @@ export function bookOf(content: Content) {
     k.book.push(e);
     (k.traces[num] ??= { to: [] }).to.push([e.n, 0]);
     // It happened some days ago, and some of what came of it has happened too.
-    const since = Object.values(s.facts).filter((y) => y.at >= f.at && y.id !== f.id), heard = new Map((s.slices.court.heard[leaderOf(s)] ?? []).map((y) => [y.fact, y]));
+    const since = followed(f, s), heard = new Map((s.slices.court.heard[leaderOf(s)] ?? []).map((y) => [y.fact, y]));
     for (const y of since) {
       if (k.traces[bare(y.id)]?.to.some(([, l]) => l === 0)) continue;
       const had = k.traces[bare(y.id)]?.row?.length ?? 0, x = heard.get(y.id);
