@@ -7,16 +7,17 @@ import type { Between, Fought, Ground, Host, Troop } from './kept.ts';
 
 const SMALL_MEN = 300, SMALL_CAPTAINS = 3;
 
-const troop = (b: Band, at: PlaceId, c: C): Troop => ({ bands: [b.id], hands: 0, men: b.men, captain: isFree(b.captain, c.s) && placeOf(b.captain, c.s) === at ? b.captain : null });
 const headAt = (power: PowerId, at: PlaceId, c: C): PersonId | null => {
   const head = c.s.slices.rivals.powers[power]?.head ?? null;
   return isFree(head, c.s) && placeOf(head, c.s) === at ? head : null;
 };
+/** Whoever rules somewhere and has come with their own men to stand in somebody else's line leads those men themselves. */
+const troop = (b: Band, at: PlaceId, power: PowerId, c: C): Troop => ({ bands: [b.id], hands: 0, men: b.men, captain: (b.of === power ? null : headAt(b.of, at, c)) ?? (isFree(b.captain, c.s) && placeOf(b.captain, c.s) === at ? b.captain : null) });
 /** Everybody under arms for a power at one place. In an assault half the hands at home stand with them. A raid is over before those have come from the fields. */
 export function hostAt(side: Side, power: PowerId, g: Ground, c: C, foe?: PowerId): Host {
-  const place = placeAt(g.at, c.s), friends = friendsOf(power, c).filter((w) => w !== foe), troops = bandsOf(c, (b) => friends.includes(b.of) && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, c));
+  const place = placeAt(g.at, c.s), friends = friendsOf(power, c).filter((w) => w !== foe), troops = bandsOf(c, (b) => friends.includes(b.of) && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, power, c));
   if (place && (place.answersTo ?? NOBODY) === power && g.how === 'assault') {
-    const hands = Math.floor(handsAt(place, c.mine.bands) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
+    const hands = Math.floor(handsAt(place, c.mine) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
     if (hands > 0) troops.push({ bands: [], hands, men: hands, captain: lead });
   }
   return { side, power, troops: troops.sort((a, b) => b.men - a.men), leader: headAt(power, g.at, c), comes: side === 0 };
@@ -40,7 +41,7 @@ function places(troops: readonly Troop[], small: boolean): Partial<Record<Part, 
 /** Those who stand together have one captain, and the heart of the faintest among them. */
 export function partOfTroops(list: readonly Troop[], host: Host, part: Part, c: C, g: Ground): FieldPart {
   if (list.length === 0) return nobody();
-  const by = [...list].sort((a, b) => b.men - a.men), captain = by.find((t) => t.captain)?.captain ?? null, stands = part === 'middle' && host.leader !== null;
+  const by = [...list].sort((a, b) => b.men - a.men), captain = (by.find((t) => t.captain && powerOf(t.captain, c.s)) ?? by.find((t) => t.captain))?.captain ?? null, stands = part === 'middle' && host.leader !== null;
   const nerve = Math.min(...list.map((t) => heart(t, host, stands, c)));
   return {
     bands: list.flatMap((t) => t.bands), captain, told: sentence(host.comes && part !== 'reserve' ? 'take' : 'hold'), nerve: Math.max(2, Math.min(5, nerve)), ground: 125, men: menIn(list), state: 'line',
@@ -101,13 +102,15 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
       return [part, p];
     })) as Record<Part, FieldPart>;
   }) as [Record<Part, FieldPart>, Record<Part, FieldPart>];
-  const leads = hosts.map((h) => h.leader ?? h.troops.find((t) => t.captain)?.captain ?? null) as Between['leads'];
+  // Where the head of the power is not there, a captain of its own men stands in for them, and a guest only if there is none.
+  const own = (h: Host): PersonId | null => h.troops.find((t) => t.captain && (t.bands.length === 0 || t.bands.some((id) => c.mine.bands[id]?.of === h.power)))?.captain ?? null;
+  const leads = hosts.map((h) => h.leader ?? own(h) ?? h.troops.find((t) => t.captain)?.captain ?? null) as Between['leads'];
   return {
     at: g.at, breath: 0, quiet: 0, sides: [hosts[0].power, hosts[1].power], parts, fronts, riders: [4, 4],
-    standards: g.how === 'raid' ? [] : hosts.flatMap((h) => (h.leader ? [{ who: h.leader, part: 'middle' as Part }] : [])),
+    standards: g.how === 'raid' ? [] : hosts.flatMap((h) => [...(h.leader ? [{ who: h.leader, part: 'middle' as Part }] : []), ...PARTS.flatMap((part) => { const who = parts[h.side][part].captain; return who && who !== h.leader && powerOf(who, c.s) ? [{ who, part }] : []; })]),
     between: {
-      ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
-      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false,
+      ...g, phase: 'eve', leads, chiefs: [...leads], ran: [], acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
+      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false, sat: null, walked: false, dug: null, asked: [], shut: null,
     },
   };
 }

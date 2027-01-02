@@ -38,6 +38,9 @@ const at = (c: C, ref: Ref | null | undefined): Place | undefined => (isPlace(re
 const wareOf = (ref: Ref | null | undefined): Ware | null => (ref?.startsWith('s:') && ref !== 's:hands' ? (ref.slice(2) as Ware) : null);
 const isAnimal = (stock: Stock): stock is Animal => (ANIMALS as readonly Stock[]).includes(stock);
 const has = (p: Place, stock: Ware): Int => p.stock[stock] ?? 0;
+/** What can be fetched from a land: everybody's animals, and what the people there have made for themselves beside what their chief has. */
+const inAll = (c: C, p: Place, stock: Ware): Int => (isAnimal(stock) ? quarters(c, p).reduce((n, q) => n + q.herd[stock], 0)
+  : has(p, stock) + (stock === 'grain' || stock === 'silver' ? 0 : Object.values(c.mine.city?.camps ?? {}).reduce((n, x) => n + (townOf(x.at) === p.id ? x.store?.[stock] ?? 0 : 0), 0)));
 
 function tables(c: C): CityContent {
   const got = cityContent(c.content, c.tune);
@@ -205,7 +208,7 @@ function collect(a: Act, c: C): Out {
   const loss = lossOf(c, stock, from, seat);
   if (loss === null) return bent(a, c, 'collect', 'because.no-way');
   // No custom gives a ruler arms or goods. Whoever wants them has to say how many, and is asked about it later.
-  const due = herd ? custom(c, from) : 0, before = herd ? paid(c, from, power) : 0, wanted = told[stock] ?? Math.floor(Math.max(0, due - before) / inSheep(c, stock, 1)), load = Math.min(wanted, has(from, stock));
+  const due = herd ? custom(c, from) : 0, before = herd ? paid(c, from, power) : 0, wanted = told[stock] ?? Math.floor(Math.max(0, due - before) / inSheep(c, stock, 1)), load = Math.min(wanted, inAll(c, from, stock));
   if (load <= 0) return bent(a, c, 'collect', wanted > 0 ? 'because.store-empty' : herd ? 'because.paid-already' : 'because.owes-nothing');
   const act = moved(a, { [stock]: load }), sacks = inSheep(c, stock, load), moves: Move[] = [];
   put(moves, stock, load, arrives(load, loss), seat);
@@ -249,7 +252,11 @@ function build(a: Act, c: C): Out {
   return settled.build({ ...a, say: a.say && { ...a.say, about: `${p.id}/${spots.includes('bank') ? 'bank' : 'stone-wall'}` } }, c);
 }
 
-export const deeds: { [K in AnswersAim['land']]: (a: Act, c: C) => Out } = { feed, spend, collect, build };
+export const deeds: { [K in AnswersAim['land']]: (a: Act, c: C) => Out } = {
+  feed, spend, collect, build,
+  // Not written yet, and nobody is offered them.
+  make: (a, c) => bent(a, c, 'make', 'because.cannot'), teach: (a, c) => bent(a, c, 'teach', 'because.cannot'), grant: (a, c) => bent(a, c, 'grant', 'because.cannot'),
+};
 
 // ------------------------------------------------------------------ forms
 

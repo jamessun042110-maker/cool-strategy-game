@@ -2,8 +2,8 @@
  * The last day of a month on the steppe. Every land with people in it has its herds and its grass, and the khan's camp has its workshops. The rules for one
  * camp stand in packages/city. Here is what lies between the camps: the sky over all of them, whose grass is free, who takes in whom, and what is told.
  */
-import { cityContent, move, month, ripe, tentsOf, totalOf, type Camp, type City, type CityContent, type Herd, type Month as CampMonth, type News, type Quarter, type Why } from '@holds/city';
-import type { Animal, Ctx, Due, Fact, FactId, Good, Int, Minute, NewFact, Outcome, PersonId, Place, PlaceId, State, Stock } from '@holds/contracts';
+import { cityContent, move, month, ripe, totalOf, type City as Laden, type CityContent, type Month as CampMonth, type News } from '@holds/city';
+import type { Animal, Camp, City, Ctx, Due, FactId, Good, Herd, Int, Minute, NewFact, Outcome, PersonId, Place, PlaceId, Quarter, Stock, Why } from '@holds/contracts';
 import { DAY, MONTH, monthOf, yearOf } from '../calendar.ts';
 import { numbers } from '../numbers.ts';
 import { recent } from '../ties/asking.ts';
@@ -21,7 +21,7 @@ const EVERYWHERE: ReadonlySet<News['what']> = new Set(['winter', 'left', 'moved'
 const TENT = 300;
 
 const campsIn = (s: City, at: PlaceId): Camp[] => Object.values(s.camps).filter((x) => townOf(x.at) === at).sort((a, b) => (a.at < b.at ? -1 : 1));
-const quartersIn = (s: City, at: PlaceId): Quarter[] => Object.values(s.quarters).filter((q) => townOf(q.at) === at).sort((a, b) => (a.id < b.id ? -1 : 1));
+const quartersIn = (s: City, at: PlaceId): Quarter[] => Object.values(s.quarters).filter((q) => townOf(q.at) === townOf(at)).sort((a, b) => (a.id < b.id ? -1 : 1));
 export const ENOUGH_GRASS = (s: City, k: CityContent, at: PlaceId): Int => {
   const mine = campsIn(s, at), guests = Object.values(s.camps).flatMap((x) => x.guests ?? []).filter((g) => townOf(g.at) === at).reduce((n, g) => n + g.worth, 0);
   return mine.reduce((n, x) => n + x.grass, 0) - totalOf(quartersIn(s, at), k) - guests;
@@ -37,9 +37,6 @@ export function mirror(c: C, p: Place): void {
   p.households = tents;
   p.stock.hands = Math.max(0, Math.min(tents, p.stock.hands + by));
   for (const a of ANIMALS) p.stock[a] = house.reduce((n, q) => n + q.herd[a], 0);
-  const goods: Partial<Record<Good, Int>> = {};
-  for (const x of campsIn(s, p.id)) for (const g of Object.keys(x.store) as Good[]) goods[g] = (goods[g] ?? 0) + (x.store[g] ?? 0);
-  Object.assign(p.stock, goods);
 }
 
 /** Takes animals or goods out of a land, or brings them in: of whoever runs it, of those who have least, or of everybody by how many they have. */
@@ -55,10 +52,10 @@ export function drawn(c: C, at: PlaceId, stock: Stock, n: Int, of: 'house' | 'po
       for (const q of mine) q.herd[stock] -= Math.min(q.herd[stock], Math.floor((q.herd[stock] * left) / have));
     } else for (const q of mine) { const took = Math.min(left, q.herd[stock]); q.herd[stock] -= took; left -= took; }
   } else {
-    // The workshops' store first.
-    const mine = campsIn(s, p.id).sort((a, b) => b.at.length - a.at.length);
-    if (n > 0) { const to = mine[0]; if (to) to.store[stock] = (to.store[stock] ?? 0) + left; }
-    else for (const x of mine) { const took = Math.min(left, x.store[stock] ?? 0); x.store[stock] = (x.store[stock] ?? 0) - took; left -= took; }
+    // What the ruler has is in the stock of the place, and what the people have made for themselves lies in their camp.
+    const stores: Partial<Record<Stock, Int>>[] = [p.stock, ...campsIn(s, p.id).flatMap((x) => (x.store ? [x.store] : []))];
+    if (n > 0) { const to = (of === 'poorest' ? stores.at(-1) : stores[0])!; to[stock] = (to[stock] ?? 0) + left; }
+    else for (const x of stores) { const took = Math.min(left, x[stock] ?? 0); if (took > 0) x[stock] = (x[stock] ?? 0) - took; left -= took; }
   }
   mirror(c, p);
 }
@@ -114,7 +111,11 @@ export function campsMonth(c: C, at: Minute): Out {
   const goes = (from: Place, to: Place, tents: Int, cause: readonly FactId[]): FactId =>
     put({ ...plain({ c, at }, from), kind: 'moved-house', data: { to: to.id, households: tents }, cause: [...new Set(cause)], seenBy: [...new Set([...present(c.s, from), ...present(c.s, to)])] });
 
-  for (const camp of Object.values(s.camps).sort((a, b) => (a.at < b.at ? -1 : 1))) {
+  // The workshops of the ruler's camp work out of the stock of the place and into it, and the rules for a camp find it there.
+  const own = Object.values(s.camps).filter((x) => x.at !== townOf(x.at));
+  for (const x of own) x.store = places[townOf(x.at)]!.stock as Partial<Record<Good, Int>>;
+  const laden = s as unknown as Laden;
+  for (const camp of Object.values(laden.camps).sort((a, b) => (a.at < b.at ? -1 : 1))) {
     const p = places[townOf(camp.at)]!, yours = camp.at !== p.id, power = p.answersTo ? rivals.powers[p.answersTo] : undefined, { rain, cold } = sky(c, year, p.id), key = [camp.at, String(year), String(now)];
     const last = (kind: `sky.${string}`): Why => recent(c.s, court.leader, at - 200 * DAY, kind).slice(0, 1).map((f) => f.id), away = Math.max(0, p.households - p.stock.hands), called = away > 0 ? wars(p) : [];
     const tell = ({ what, who, about, n: many, word, because }: News): FactId | null => {
@@ -127,7 +128,7 @@ export function campsMonth(c: C, at: Minute): Out {
       at, month: now, content: k, ruler: power?.head ?? p.holder ?? court.leader, tell,
       dice: { chance: (perMille, ...more) => c.dice.chance(perMille, 'camp', ...key, ...more), int: (low, high, ...more) => c.dice.int(low, high, 'camp', ...key, ...more) },
       away: (q) => ({ riders: Math.floor((away * q.tents) / Math.max(1, p.households)), craftsmen: true, why: called }),
-      riders: () => Math.floor((away * tentsOf(camp.at, s)) / Math.max(1, p.households)),
+      riders: () => Math.floor((away * quartersIn(s, camp.at).reduce((sum, q) => sum + (q.at === camp.at ? q.tents : 0), 0)) / Math.max(1, p.households)),
       realm: () => living(c).reduce((sum, x) => sum + (x.answersTo === p.answersTo ? x.households : 0), 0),
       weather: () => ({ rain, cold, why: [...(rain < DRY && now === 8 ? last('sky.drought') : []), ...(cold >= HARD && now === 9 ? last('sky.hard-winter') : [])] }),
       // Traders come every autumn, unless they are afraid of a war on the way, or the wells were dry.
@@ -170,9 +171,10 @@ export function campsMonth(c: C, at: Minute): Out {
       // Kin first. Otherwise whoever has been there longest, because nobody checks.
       leans: (who, sides) => sides.find((x) => court.people[who]?.kin.some((r) => r.who === x)) ?? [...sides].sort((a, b) => (court.people[a]?.born ?? 0) - (court.people[b]?.born ?? 0) || (a < b ? -1 : 1))[0]!,
     };
-    ripe(camp.at, s, m);
-    month(camp.at, s, m);
+    ripe(camp.at, laden, m);
+    month(camp.at, laden, m);
   }
+  for (const x of own) delete x.store;
   for (const p of Object.values(places)) mirror(c, p);
   return { mine: c.mine, facts: facts as Out['facts'], dues: [], acts: [] };
 }

@@ -1,20 +1,20 @@
 {
   "id": "hem.flood",
   "strokes": [
-    {"path": "M-70 770C30 750 100 790 200 770C300 750 400 790 500 770C600 750 700 790 800 770C880 755 960 780 1070 760L1060 1005L-60 1005Z", "stitch": "satin", "thread": "deep-woad", "angle": 0},
+    {"path": "M-45 742C50 722 110 762 205 742C305 722 400 762 500 742C600 722 700 762 795 742C880 727 950 752 1040 734L1032 984L-38 984Z", "stitch": "satin", "thread": "deep-woad", "angle": 0},
     {"path": "M250 640L690 640L690 775L250 775Z", "stitch": "satin", "thread": "bone", "angle": 90},
     {"path": "M290 430L650 430L770 645L170 645Z", "stitch": "satin", "thread": "clay", "angle": 90},
     {"path": "M420 700L520 700L520 772L420 772Z", "stitch": "satin", "thread": "ink", "angle": 0},
     {"path": "M290 430L650 430L770 645L170 645ZM250 645L250 770M690 645L690 765M360 435L300 640M430 435L400 640M510 435L520 640M580 435L640 640", "stitch": "stem", "thread": "ink", "angle": -1},
-    {"path": "M800 770C850 700 960 690 1075 700L1070 830C980 830 860 830 800 770Z", "stitch": "satin", "thread": "leaf", "angle": 0}
+    {"path": "M800 755C850 690 950 680 1034 690L1030 815C970 818 860 815 800 755Z", "stitch": "satin", "thread": "leaf", "angle": 0}
   ],
   "anchors": {
     "person": [500, 0],
     "crowd-1.sits": [390, 560],
     "put-1.hen": [590, 430],
-    "cast-1.stands.left": [930, 735],
-    "put-2.flood": [160, 965],
-    "put-3.flood": [500, 975],
-    "put-4.flood": [840, 965]
+    "cast-1.stands.left": [915, 722],
+    "put-2.flood": [175, 943],
+    "put-3.flood": [500, 953],
+    "put-4.flood": [825, 943]
   }
 }

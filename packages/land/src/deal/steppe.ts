@@ -2,8 +2,8 @@
  * The real country. Lands, ways and rulers stand in the content and are the same in every reign. What is dealt is who lives there beside those whom
  * history knows, what happened between them before the game, and how many there are where nobody has counted.
  */
-import type { Casting, Content, Ctx, Due, Int, NewFact, PersonId, Place, PlaceId, PowerId, Realm as Real, State } from '@holds/contracts';
-import { cityContent, found, type City, type CityContent } from '@holds/city';
+import type { Casting, City, Content, Ctx, Due, Int, NewFact, PersonId, Place, PlaceId, PowerId, Realm as Real, State } from '@holds/contracts';
+import { cityContent, found, type City as Laden, type CityContent } from '@holds/city';
 import { LEADER } from '../region/make.ts';
 import type { Country, Realm } from '../region/realms.ts';
 import { tieNumbers } from '../ties/asking.ts';
@@ -74,20 +74,24 @@ function people(c: Ctx<'land'>, places: Record<PlaceId, Place>, third: Table['th
 /** The herds and tents of every land, and the khan's camp with its quarters and its workshops. */
 function camps(c: Ctx<'land'>, k: CityContent, places: Record<PlaceId, Place>, cast: Casting[]): City {
   const all: City = { camps: {}, quarters: {}, crafts: {}, disputes: {}, rulings: [] }, per = c.tune('city.grass'), herd = c.tune('city.herd');
-  const add = (one: City): void => { Object.assign(all.camps, one.camps); Object.assign(all.quarters, one.quarters); Object.assign(all.crafts, one.crafts); };
+  const add = (one: Laden): void => { Object.assign(all.camps, one.camps); Object.assign(all.quarters, one.quarters); Object.assign(all.crafts, one.crafts); };
   for (const l of c.content.lands ?? []) {
     const p = places[l.id]!;
     if (p.households === 0 || TOWNS.has(p.answersTo ?? '')) continue;
     const grass = (l.winter ?? Math.floor((l.tents * 11) / 10)) * per, most = (l.herds ?? []).filter((a) => a !== 'camels'), yours = p.holder === LEADER, tents = yours ? Math.min(CAMP_TENTS, Math.floor(p.households / 2)) : 0;
     const around = p.households - tents, part = (n: Int): Int => Math.floor((n * around) / p.households);
-    add(found(p.id, around, k, (kind) => (kind === 'house' ? p.holder! : p.voice ?? p.holder!), { circles: { house: HOUSE, circle: 100 - HOUSE }, workshops: false, grass: part(grass), worth: around * herd, most }));
+    add(found(p.id, around, k, (kind) => (kind === 'house' ? p.holder! : p.voice ?? p.holder!), { ...(yours ? { spot: (kind) => `${p.id}/${kind === 'house' ? 'your-herds' : 'herders'}` } : {}), circles: { house: HOUSE, circle: 100 - HOUSE }, workshops: false, grass: part(grass), worth: around * herd, most }));
     if (!yours) continue;
     const at = campOf(p.id), name = (kind: string, n: Int): PersonId => {
       const id: PersonId = `p:camp-${kind}${n > 0 ? `-${n + 1}` : ''}`;
       if (!cast.some((x) => x.id === id)) cast.push({ id, as: 'household', at, people: p.people, of: p.answersTo! });
       return id;
     };
-    add(found(at, tents, k, name, { grass: grass - part(grass), worth: tents * herd, most }));
+    const camp = found(at, tents, k, name, { spot: (kind, trade) => `${p.id}/${kind}${!trade && k.crafts[kind] ? '-tents' : ''}`, grass: grass - part(grass), worth: tents * herd, most });
+    // What the workshops have made is the ruler's to give, so it lies in the stock of the place and not in the camp.
+    Object.assign(p.stock, camp.camps[at]!.store);
+    add(camp);
+    delete all.camps[at]!.store;
   }
   return all;
 }

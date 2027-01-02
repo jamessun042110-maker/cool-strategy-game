@@ -23,7 +23,7 @@ function mirror(s: State): void {
   for (const p of Object.values(s.slices.land.places)) {
     for (const a of ANIMALS) p.stock[a] = quartersOf(s, p.id).reduce((n, q) => n + (q.kind === 'house' ? q.herd[a] : 0), 0);
     const goods: Partial<Record<Good, number>> = {};
-    for (const camp of Object.values(s.slices.land.city!.camps)) if (townOf(camp.at) === p.id) for (const g of Object.keys(camp.store) as Good[]) goods[g] = (goods[g] ?? 0) + camp.store[g]!;
+    for (const camp of Object.values(s.slices.land.city!.camps)) if (townOf(camp.at) === p.id) for (const g of Object.keys(camp.store!) as Good[]) goods[g] = (goods[g] ?? 0) + camp.store![g]!;
     Object.assign(p.stock, goods);
   }
 }
@@ -31,7 +31,7 @@ const isAnimal = (x: Stock): x is Animal => (ANIMALS as readonly Stock[]).includ
 /** Land as it will hear it: out of the house of `from`, into the herds of everybody else at `to`. */
 function heard(f: Fact, s: State): void {
   if (f.kind !== 'stock.drawn') return;
-  const { from, to, stock, n } = f.data, { camps } = s.slices.land.city!, storeOf = (id: PlaceId) => (camps[`${id}/camp`] ?? camps[id]!).store;
+  const { from, to, stock, n } = f.data, { camps } = s.slices.land.city!, storeOf = (id: PlaceId) => (camps[`${id}/camp`] ?? camps[id]!).store!;
   for (const [id, by] of [[fromTraders(from) ? null : from, -n], [to, n]] as const) {
     if (id === null) continue;
     if (stock === 'silver' || stock === 'grain') placeOf(s, id).stock[stock] += by;
@@ -247,7 +247,7 @@ describe('buying from traders', () => {
     // A hide buys two of iron, and nobody can pay with what they have not got.
     expect(moves(run(s, goes('p:anwe', 'l:fort', 'spend', {}, { hides: 10 })))[1]).toEqual(['l:fort/traders', 'iron', 20, 'l:lake']);
     expect(why(run(s, goes('p:anwe', 'l:fort', 'spend', {}, { silver: 10 })))).toBe('because.chest-empty');
-    expect(camps['l:lake/camp']!.store.iron).toBeGreaterThan(2400);
+    expect(camps['l:lake/camp']!.store!.iron).toBeGreaterThan(2400);
   });
   it('buys grain if it is named, for the hungry of the ruler’s land', () => {
     const s = world();
@@ -308,7 +308,7 @@ describe('forms', () => {
     here(s, 'p:you', 'l:lake');
     const third = (): Ref | null | undefined => give(forms(s)[0])[2]?.what;
     expect(third()).toBe('s:bows');
-    goods.iron = 99_999;
+    goods!.iron = 99_999;
     mirror(s);
     expect([third(), give(forms(s)[0])[2]!.n]).toEqual(['s:iron', 480]);
   });

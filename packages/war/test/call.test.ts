@@ -38,7 +38,7 @@ describe('Whoever is called', () => {
   it('may promise everything and bring a sixth. You read the promise first and see the men afterwards', () => {
     const r = until(called({ [ACRE]: 'says-yes-does-little' }), (x) => met(x) !== null);
     expect([answer(r), levy(r), letters(r)]).toEqual(['short', 35, ['promise']]);
-    expect(met(r)!.came.map((x) => [x.standard, x.men.value, x.men.how])).toEqual([[GUARD, 200, 'guessed'], [ACRE, 40, 'guessed']]);
+    expect(met(r)!.came.map((x) => [x.standard, x.men.value, x.men.how])).toEqual([[GUARD, 200, 'guessed'], [ACRE, 35, 'counted']]);
     expect(met(r)!.missing).toEqual([]);
   });
   it('writes if they refuse, says nothing if they put it off, and is missing on the day', () => {
@@ -94,7 +94,8 @@ describe('A league', () => {
     r.until(2 * DAY);
     allied(r, YOU);
     const f = r.form('call', (x) => x.to.includes(HEAD));
-    expect([f.to, f.about, f.aims]).toEqual([[HEAD], [KITCHEN], ['take']]);
+    // Only the last call of each caller stands, so one call has to reach both.
+    expect([f.to, f.about, f.aims]).toEqual([[ACRE, HEAD], [KITCHEN], ['take']]);
     r.do('call', { about: KITCHEN, to: [HEAD], say: say({ aim: 'take', about: KITCHEN }) }, (x) => x.to.includes(HEAD));
     until(r, (x) => met(x) !== null);
     expect(met(r)!.came.map((x) => x.standard)).toContain(HEAD);
@@ -102,6 +103,10 @@ describe('A league', () => {
     // On the field they stand on your side.
     r.do('go', { at: KITCHEN, say: say({ aim: 'take', about: KITCHEN, means: { stock: {}, bands: ['b:guard-you', 'b:levy-two-ovens'], people: [] } }) }, (x) => x.aims.includes('take'));
     expect(r.view.scene.kind).toBe('field');
+    // Nobody had to name them, and they walk under their own captain.
+    expect(r.made('set-out').filter((x) => x.by === HEAD).at(-1)?.act?.say).toMatchObject({ aim: 'escort', about: KITCHEN });
+    until(r, (x) => x.bands.find((b) => b.captain === HEAD)?.at === KITCHEN);
+    expect(r.bands.find((b) => b.captain === HEAD)?.at).toBe(KITCHEN);
   });
   it('that somebody else leads is not called by you', () => {
     const r = new Reign();

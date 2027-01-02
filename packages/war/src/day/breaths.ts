@@ -28,7 +28,8 @@ export function step(c: C, field: Fought, b: Between, ask: Asks): Step {
   if (side !== null) hears(c, field, b, side);
   return { out, facts: [...telling(c, field, b, standing, out), ...owning(c, field, b, side, out)] };
 }
-const DOES = { charge: 'take', turn: 'take', press: 'take', hold: 'hold', give: 'come-back', chase: 'chase', run: 'leave', stay: 'hold' } as const;
+const DOES = { charge: 'take', turn: 'take', press: 'take', hold: 'hold', give: 'come-back', chase: 'chase', run: 'leave', stay: 'hold',
+  shoot: 'shoot', draw: 'draw', wait: 'wait', strike: 'take', round: 'take', follow: 'chase', change: 'wait', plunder: 'collect' } as const;
 /** "You said hold, and I went for their standard." Once for each thing a captain does otherwise. Where his leader does not see it he says so when the day is over. */
 function owning(c: C, field: Field, b: Between, mine: Side | null, out: Breath): Made[] {
   const facts: Made[] = [], me = leaderOf(c.s);
@@ -93,5 +94,6 @@ function hears(c: C, field: Field, b: Between, side: Side): void {
 /** What a won or a lost field means to those who were in it. */
 export const triumph = (on: PersonId[]) => [charge('E', 2, 1, 'gave', on), charge('F', 2, 1, 'gave', on)];
 export const defeat = (on: PersonId[]) => [charge('E', 2, -1, 'pressed', on), charge('F', 2, -1, 'pressed', on)];
-export const captainsOf = (field: Field, side: Side): PersonId[] => PARTS.flatMap((p) => field.parts[side][p].captain ?? []);
+/** Everybody who leads a part of this side, and everybody whose part has run before others took its place. */
+export const captainsOf = (field: Fought, side: Side): PersonId[] => [...PARTS.flatMap((p) => field.parts[side][p].captain ?? []), ...(field.between?.ran ?? []).flatMap((x) => (x.side === side ? x.captain ?? [] : []))];
 export const wentHow = (field: Field, side: Side): Part[] => PARTS.filter((p) => hasGone(field.parts[side][p]));

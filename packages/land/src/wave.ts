@@ -120,8 +120,8 @@ export function wave(kit: Kit, api: Pick<LandApi, 'ties' | 'burdens' | 'doors'>)
     if (head === null || s.slices.court.people[head]?.dead) return nothing(c);
     // Whoever has just turned waits to see what the new ruler does for them.
     if (recent(s, p.id, s.slices.time.now - n.joinedDays * DAY, 'place.left', 'place.joined').length > 0) return nothing(c);
-    // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves.
-    // They wait for a morning on which they would win, and whoever waits already goes on waiting.
+    // At the seat the ruler is the holder, and then this is a move against the ruler and not a place that leaves. The voice waits for a morning on which it would
+    // win, and if it waits already it goes on waiting.
     if (second === head) {
       const { now, queue } = s.slices.time, waits = (d: Due): boolean => { const x = d.data as { who: PersonId; at: PlaceId; of: PowerId }; return x.who === who && x.at === p.id && x.of === from; };
       if (queue.some((q) => 'due' in q.what && q.what.due.to === 'land' && q.what.due.what === 'morning' && waits(q.what.due))) return nothing(c);

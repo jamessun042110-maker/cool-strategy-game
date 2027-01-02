@@ -1,10 +1,10 @@
 [
-  {"key":"caption.snow.plain","text":"THERE WAS A HARD FROST IN {month}.","when":{},"slots":["month"]},
+  {"key":"caption.snow.plain","text":"THERE WAS A HARD FROST IN THE MONTH OF {month}.","when":{},"slots":["month"]},
   {"key":"caption.snow.flat","text":"THE JARS BURST ON THE SHELF.","when":{},"slots":[]},
   {"key":"caption.snow.flat","text":"AT {place} THEY SLEPT AMONG THE COWS.","when":{},"slots":["place"]},
   {"key":"caption.snow.flat","text":"THE SALT CARRIER TURNED BACK BELOW THE PASS.","when":{},"slots":[]},
   {"key":"caption.snow.flat.spring","text":"THE BEANS CAME UP BLACK.","when":{},"slots":[]},
-  {"key":"caption.snow.flat.summer","text":"IN {month} PEOPLE WORE BOTH CLOAKS.","when":{},"slots":["month"]},
+  {"key":"caption.snow.flat.summer","text":"IN THE MONTH OF {month} WE WORE BOTH CLOAKS.","when":{},"slots":["month"]},
   {"key":"caption.snow.flat.harvest","text":"THE APPLES FROZE ON THE TREES.","when":{},"slots":[]},
   {"key":"caption.snow.flat.winter","text":"THE WELL ROPE STOOD UP BY ITSELF.","when":{},"slots":[]},
   {"key":"caption.snow.fond","text":"THE HOUSE WITH THE WOOD LET THE WHOLE LANE IN.","when":{},"slots":[]},

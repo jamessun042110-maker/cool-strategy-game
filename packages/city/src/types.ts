@@ -1,8 +1,11 @@
-import type { Animal, Beast, Camp, CampNews, CraftId, CraftKind, DisputeId, FactId, Good, Herd, Int, Minute, PersonId, PlaceId, Quarter, QuarterId, QuarterKind, Why } from '@holds/contracts';
+import type { Animal, Beast, Camp as Stored, CampNews, City as AllOf, CraftId, CraftKind, DisputeId, FactId, Good, Herd, Int, Minute, PersonId, PlaceId, Quarter, QuarterId, QuarterKind, Why } from '@holds/contracts';
 
 /* What a month needs and what it tells. What is stored stands in packages/contracts: Camp, Quarter, Craft, Dispute and City. */
-export type { Animal, Beast, Camp, City, Craft, CraftId, CraftKind, Dispute, DisputeId, Good, Herd, Narrow, Quarter, QuarterId, QuarterKind, Why } from '@holds/contracts';
+export type { Animal, Beast, Craft, CraftId, CraftKind, Dispute, DisputeId, Good, Herd, Narrow, Quarter, QuarterId, QuarterKind, Why } from '@holds/contracts';
 export type { CraftStep as Step } from '@holds/contracts';
+/** In the ruler's own camp the goods lie in the stock of the place. Whoever asks the rules here anything lays that stock down in the camp first. */
+export type Camp = Stored & { store: Partial<Record<Good, Int>> };
+export type City = Omit<AllOf, 'camps'> & { camps: Record<PlaceId, Camp> };
 export type Rung = Quarter['rung'];
 export type Winter = Camp['winter'];
 
@@ -24,6 +27,8 @@ export interface CityContent { herds: Record<Animal, Beast>; crafts: Record<stri
 export interface Founding {
   /** Which circles there are, and how many of 100 tents live in each. */
   circles?: Record<string, Int>;
+  /** Where one walks in to a quarter or a trade. Without this it is the camp and the kind. */
+  spot?(kind: string, trade: boolean): PlaceId;
   /** False: no workshops. Every family makes what it needs. */
   workshops?: boolean;
   /** How many animals its winter grass carries, counted in sheep, and how many it has. */

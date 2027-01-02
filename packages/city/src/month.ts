@@ -36,6 +36,8 @@ const LEAN: readonly Int[] = [50, 30, 20];
 /** A camp of the first day: the circles and trades of the tables, as big as asked. */
 export function found(at: PlaceId, tents: Int, c: CityContent, name: (kind: string, n: Int) => PersonId, how: Founding = {}): City {
   const scale = (n: Int): Int => Math.floor((n * tents + 200) / 400), key = at.slice(2), quarters: Record<QuarterId, Quarter> = {}, all: Record<CraftId, Craft> = {}, { circles, workshops = true } = how;
+  // The smiths' tents are one place, and the row they work in is another.
+  const spot = how.spot ?? ((kind: string, trade: boolean): PlaceId => `${at}/${kind}${!trade && c.crafts[kind] ? '-tents' : ''}`);
   const kinds = Object.keys(c.quarters).filter((k) => !circles || circles[k]).sort();
   // Whoever is left over by the rounding lives with the largest circle.
   let left = tents; const many = Object.fromEntries(kinds.map((k) => { const n = circles ? Math.max(1, div(tents * circles[k]!, 100)) : scale(c.quarters[k]!.tents); left -= n; return [k, n]; }));
@@ -43,7 +45,7 @@ export function found(at: PlaceId, tents: Int, c: CityContent, name: (kind: stri
   for (const kind of kinds) {
     const k = c.quarters[kind]!, n = many[kind]!, id: QuarterId = `q:${kind}@${key}`;
     quarters[id] = {
-      id, at, kind, tents: n, bare: 0, herd: { sheep: n * k.herd.sheep, cattle: n * k.herd.cattle, horses: n * k.herd.horses }, killed: { sheep: 0, cattle: 0, horses: 0 },
+      id, at, spot: spot(kind, false), kind, tents: n, bare: 0, herd: { sheep: n * k.herd.sheep, cattle: n * k.herd.cattle, horses: n * k.herd.horses }, killed: { sheep: 0, cattle: 0, horses: 0 },
       food: n * 48, rung: 0, since: 0, why: [], speaker: name(kind, 0), second: name(kind, 1), good: k.first <= 1, stage: kind === 'newcomers' ? 0 : 1, raisedBy: [],
     };
   }
@@ -62,7 +64,7 @@ export function found(at: PlaceId, tents: Int, c: CityContent, name: (kind: stri
   for (const kind of workshops ? Object.keys(c.crafts).sort() : []) {
     const [stock, hands, masters] = START[kind] ?? [[], [], 1], steps = c.crafts[kind]!.steps, id: CraftId = `c:${kind}@${key}`, rest = steps.find((p) => p.rest)?.rest;
     all[id] = {
-      id, at, kind, head: name(kind, 0), stock: steps.map((_, i) => scale(stock[i] ?? 0)), hands: steps.map((_, i) => Math.max(steps[i]!.rest || steps[i]!.all ? 0 : 1, scale(hands[i] ?? 1))),
+      id, at, spot: spot(kind, true), kind, head: name(kind, 0), stock: steps.map((_, i) => scale(stock[i] ?? 0)), hands: steps.map((_, i) => Math.max(steps[i]!.rest || steps[i]!.all ? 0 : 1, scale(hands[i] ?? 1))),
       lying: rest ? Array.from({ length: rest }, () => scale(8)) : [], masters, learners: [2 * 518400 + 2 * 43200], narrow: { step: steps.length - 1, what: 'enough', since: 0 }, usual: [], why: [], made: [],
     };
   }

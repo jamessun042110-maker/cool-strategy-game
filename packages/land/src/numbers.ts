@@ -11,7 +11,7 @@ export const ground = ({ tune, content }: Pick<Kit, 'tune' | 'content'>): Kit['t
 
 /** How much of a good counts as much as one horse, as a present, as a tribute and with traders. A rider takes two bows, sixty arrows and one suit of armour to war. */
 export const AS_A_HORSE: Record<Exclude<Stock, Animal | 'hands'>, Int> = {
-  iron: 40, silver: 10, grain: 40, hides: 20, bows: 2, arrows: 60, armour: 1, lances: 4, felt: 1, carts: 1, gear: 10, wool: 200, sinew: 40, horn: 20, wood: 40, charcoal: 400,
+  iron: 40, silver: 10, grain: 40, hides: 20, bows: 2, arrows: 60, armour: 1, lances: 4, felt: 1, carts: 1, gear: 10, wool: 200, sinew: 40, horn: 20, wood: 40, charcoal: 400, salt: 40, furs: 4, cloth: 4, tents: 1,
 };
 /** The same as the herds say it in content/city: a cow is six sheep, and a horse seven. */
 const SHEEP: Record<Animal, Int> = { sheep: 1, cattle: 6, horses: 7 };

@@ -71,7 +71,8 @@ function look(d: Due, c: C, kit: Kit, thinks: Thinks): { p: Place; power: Power;
   return { p, power, hold, wins: there.voice > there.ruler };
 }
 const nothing = (c: C): Out => ({ mine: c.mine, facts: [], dues: [], acts: [] });
-const causeOf = (d: Due, c: C): FactId[] => { const { news } = d.data as unknown as Turned; return news && c.s.facts[news] ? [news] : []; };
+/** What moved them: the news that turned them, or else what weighs most with them now. */
+const causeOf = (d: Due, c: C, hold: Hold): FactId[] => { const { news } = d.data as unknown as Turned, id = news && c.s.facts[news] ? news : hold.because[0].fact; return id ? [id] : []; };
 
 /** One more morning. They stand up if they would win with those who are there now. Otherwise they wait for the next one, and nobody hears of it. */
 export function morning(d: Due, c: C, kit: Kit, thinks: Thinks): Out {
@@ -79,7 +80,7 @@ export function morning(d: Due, c: C, kit: Kit, thinks: Thinks): Out {
   // Where somebody has stood in the yard, nobody does it again for a season.
   if (!x || recent(c.s, x.p.id, d.at - SEASON, 'office').length > 0) return out;
   if (!x.wins) return next > since + kit.tune('land.yardPatience') * DAY ? out : { ...out, dues: [{ ...d, at: next }] };
-  const office = { kind: 'office', at: d.at, where: x.p.id, by: who, who: [x.p.holder!], act: null, data: null, charges: [], cause: causeOf(d, c), because: x.hold.because, seenBy: [x.p.holder!, who] } satisfies NewFact<'office'>;
+  const office = { kind: 'office', at: d.at, where: x.p.id, by: who, who: [x.p.holder!], act: null, data: null, charges: [], cause: causeOf(d, c, x.hold), because: x.hold.because, seenBy: [x.p.holder!, who] } satisfies NewFact<'office'>;
   return { ...out, facts: [office], dues: [{ ...d, at: d.at + WATCH, what: 'yard' }] };
 }
 
@@ -93,7 +94,7 @@ export function yard(d: Due, c: C, kit: Kit, api: Pick<LandApi, 'ties' | 'doors'
   const { p, power, hold, wins } = x, friends = sworn(c.s, who, of), ruler = p.holder!;
   // Whoever gave them their word takes the town in, if they are a door at all.
   const door = friends.length > 0 ? bestDoor(kit, api, who, api.doors(who, c.s).filter((w) => friends.some((f) => f.id === w)), c.s) : null;
-  const fact = { at: d.at, where: p.id, by: who, who: [ruler, who], act: null, charges: [], cause: causeOf(d, c), seenBy: c.ask.court.under(p.id, c.s), because: hold.because };
+  const fact = { at: d.at, where: p.id, by: who, who: [ruler, who], act: null, charges: [], cause: causeOf(d, c, hold), seenBy: c.ask.court.under(p.id, c.s), because: hold.because };
   if (!wins) {
     const to = door ? powers[door] : friends[0];
     p.voice = speaks(p, who, without(c, who));
