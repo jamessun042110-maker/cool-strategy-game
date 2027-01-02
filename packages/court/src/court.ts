@@ -133,10 +133,11 @@ export function court(kit: Kit): { system: System<'court'>; api: CourtApi } {
 /** The answer to a post offered by letter is back, and now they have it. */
 interface Back { who: PersonId; because: Extract<Fact, { kind: 'answered' }>['because'] }
 function isBack(a: Act, b: Back, c: C): Out {
-  const by = a.by, at = placeOf(by, c.s) ?? base(a.at), id = a.about as Post['id'];
+  // The rider is back where the letter was written. There the news begins, wherever whoever wrote it has gone since.
+  const by = a.by, at = base(a.at), ear = at !== seatOf(by, c.s) && placeOf(by, c.s) === at ? by : earOf(c, by), id = a.about as Post['id'];
   // It was empty when the letter was written. Whoever has it by now keeps it.
   if (!alive(by, c.s) || !b.because || c.mine.posts[id]?.who) return nothing(c);
-  return gives(id, a, b.who, b.because, false, c, { at: now(c.s), where: base(at), by, who: [b.who], act: a, charges: [], cause: a.cause ?? [], seenBy: once([b.who, earOf(c, by)]).filter((x) => alive(x, c.s)) });
+  return gives(id, a, b.who, b.because, false, c, { at: now(c.s), where: at, by, who: [b.who], act: a, charges: [], cause: a.cause ?? [], seenBy: once([b.who, ear]).filter((x) => alive(x, c.s)) });
 }
 /**
  * The leader is told every cause, each by somebody who knows it: whoever is named, or the one at the door. A new keeper of the door has taken over
