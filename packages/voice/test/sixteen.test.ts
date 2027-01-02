@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import answers from '../../../content/lines/plain/answers.json';
-import reasons from '../../../content/lines/plain/reasons.json';
+import { content } from '@holds/contracts/content';
 
 /** Sixteen kinds of people answer in sixteen ways, and every one of them says what is meant. */
 const OWN = ['answer.as-you-would', 'answer.refuses', 'answer.own-way', 'answer.asks-for', 'answer.stalls', 'answer.usual', 'answer.as-you-would.ask', 'answer.refuses.ask', 'answer.own-way.ask',
   'answer.asks-for.ask', 'answer.stalls.ask', 'answer.usual.ask', 'again', 'unknown.ask', 'because.want', 'because.out-of-reach', 'because.fear', 'because.line', 'because.owed', 'because.injury',
   'because.kept-word', 'because.broken-word', 'because.load', 'because.theirs', 'because.sentence-good', 'because.sentence-bad'];
-const all = [...answers, ...reasons] as { key: string; text: string; when: { type?: string }; slots: string[] }[];
+const all = content.lines.filter((l) => OWN.includes(l.key));
 
 describe('sixteen kinds of answers', () => {
   it.each(OWN)('%s: one line for each kind, and no two alike', (key) => {
