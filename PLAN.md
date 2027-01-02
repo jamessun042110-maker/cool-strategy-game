@@ -835,7 +835,7 @@ Then the owner gets it.
 | File | Holds | For |
 |---|---|---|
 | [`conquest.md`](docs/plan/conquest.md) | **The main line:** who you are, titles, borders, a year of conquest, the beaten, eighteen rules, three maps | everybody, first |
-| [`steppe.md`](docs/plan/steppe.md) | The map, days and seasons, and why every neighbour is a different problem | World, Land, Rivals, Cloth |
+| [`steppe.md`](docs/plan/steppe.md) | The map, days and seasons, why every neighbour is a different problem, and sixteen true things that make a decision harder | World, Land, Rivals, Cloth |
 | [`opening.md`](docs/plan/opening.md) | *Your people*, the first night, the first weeks, the first people | World, Voice, Tempo, Court, Screens |
 | [`city.md`](docs/plan/city.md) | The camp: the month, trades, quarters, walking in, what reaches the khan, skills, from camp to capital | Land, Tempo, Court, World, Screens, Cloth |
 | [`record.md`](docs/plan/record.md) | The book of every decision, *How you led*, past reigns | Chronicle, Screens |
