@@ -35,16 +35,17 @@ const deg = 180 / Math.PI;
 export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
   const cols = 72, low = Math.max(st.nape, st.fall), rows = 46 + Math.round(Math.max(0, low - 60) / 5), phase = roll() * 6, phase2 = roll() * 6;
   const crown = h.d.levels[0]![0], widest = h.level(-20);
-  const line = (a: number): number => {
+  /** `even`: without its unevenness, which is never more than 9. */
+  const line = (a: number, even = false): number => {
     const d = Math.abs(a) * deg, [mid, corner, temple] = st.line;
     // Nobody's hair begins in one clean line.
-    const rough = 0.8 * Math.sin(a * 37 + phase) + 0.7 * Math.sin(a * 71 + phase2) + 0.6 * Math.sin(a * 13 - phase);
+    const rough = even || d >= 62 ? 0 : 0.8 * Math.sin(a * 37 + phase) + 0.7 * Math.sin(a * 71 + phase2) + 0.6 * Math.sin(a * 13 - phase);
     if (d < 32) return mix(mid, corner, step(0, 32, d)) + st.peak * bell(d / 9) + rough;
     if (d < 62) return mix(corner, temple, step(32, 62, d)) + rough;
     if (d < 84) return mix(temple, st.fall > 20 ? st.fall : 14, step(66, 80, d));
-    if (st.fall > 20 && d >= st.open) return st.fall + 5 * Math.sin(a * 9 + phase) + 4 * Math.sin(a * 23 + phase2);
+    if (st.fall > 20 && d >= st.open) return even ? st.fall : st.fall + 5 * Math.sin(a * 9 + phase) + 4 * Math.sin(a * 23 + phase2);
     // Round the ear, then down to the nape.
-    return d < 112 ? -8 : mix(-8, st.nape, step(112, 136, d)) + 2 * Math.sin(a * 11 + phase);
+    return d < 112 ? -8 : mix(-8, st.nape, step(112, 136, d)) + (even ? 0 : 2 * Math.sin(a * 11 + phase));
   };
   const thick = (a: number, y: number): number => {
     const d = Math.abs(a) * deg, up = step(-30, -85, y), edge = Math.min(1, Math.max(0, (line(a) - y) / 13));
@@ -65,7 +66,7 @@ export function hair(h: Head, st: HairStyle, roll: () => number): Form[] {
     const x = wide * s, z = c > 0 ? Math.max(front * Math.max(0, 1 - Math.abs(s) ** l[4]) ** (1 / l[4]), y > -70 && y < 100 ? h.z(x * 0.999, y) : -99) : back * c;
     const up = y < -10 ? (y + 10) / 8300 : 0, nx = x / 4900, nz = z / 7800, n = Math.hypot(nx, up, nz) || 1;
     return { p: [x + (k * nx) / n, y + (k * up) / n, z + (k * nz) / n], along: [0, 1], u: a, v: y };
-  }, (a, y) => y < line(a) && (st.bare === undefined || y > st.bare + 26 * bell(a / 0.9) + 2 * Math.sin(a * 13 + phase)));
+  }, (a, y) => (y < line(a, true) - 9.01 || y < line(a)) && (st.bare === undefined || y > st.bare + 26 * bell(a / 0.9) + 2 * Math.sin(a * 13 + phase)));
   const way = (p: P3, k: number): P3 => {
     const a = shell.uv[k * 2]!, y = shell.uv[k * 2 + 1]!, d = a * deg;
     const w = st.curl * 0.5 * Math.sin(y * 0.16 + a * 9 + phase);
