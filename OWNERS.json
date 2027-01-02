@@ -68,6 +68,7 @@
     "content/posts/**": "mind",
     "content/world/**": "world",
     "tuning/<team>.json": "<team>",
+    "tuning/city.json": "land",
 
     "PLAN.md": "direction",
     "docs/**": "direction",
@@ -85,7 +86,7 @@
     "packages/whole": ["contracts", "kernel", "stubs", "mind", "land", "city", "affairs", "court", "rivals", "war", "chronicle", "voice"],
 
     "packages/mind": ["contracts"],
-    "packages/land": ["contracts"],
+    "packages/land": ["contracts", "city"],
     "packages/city": ["contracts"],
     "packages/affairs": ["contracts"],
     "packages/court": ["contracts"],
