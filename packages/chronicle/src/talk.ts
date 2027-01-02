@@ -8,10 +8,8 @@ import { alive, DAY, homeOf, isOfTheHouse, leaderOf, sure, type C } from './look
 import { deedOf, isLoss, isTheirSide, sameEvent, type Deed } from './deeds.ts';
 
 export type Tune = (id: string) => Int;
-/** Asked for, and not yet in the contract: how the leader was told of it last. */
-type Open = Talk & { told?: Heard };
 /** The hem hangs before the leader's eyes and finds nobody out: it shows a deed as the leader was told it, even if the kitchen knows better. When the reign is over it need not. */
-const asSewn = (t: Open, c: C): Heard => (t.told && !c.mine.end && JSON.stringify(t.told.as) !== JSON.stringify(t.known!.as) ? t.told : t.known!);
+const asSewn = (t: Talk, c: C): Heard => (t.told && !c.mine.end && JSON.stringify(t.told.as) !== JSON.stringify(t.known!.as) ? t.told : t.known!);
 const talks = (c: C): Talk[] => (c.mine.talk ??= []);
 export const talkOf = (id: FactId, c: C): Talk | undefined => talks(c).find((t) => t.fact === id);
 
@@ -25,7 +23,7 @@ export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
   const t = talkOf(h.fact, c);
   if (!t) return;
   const { known } = t, sews = who === c.mine.sewer;
-  if (who === leaderOf(c.s)) { t.open = true; (t as Open).told = h; return; }
+  if (who === leaderOf(c.s)) { t.open = true; t.told = h; return; }
   // Talk goes to people of weight, and she is none. But what somebody under the same roof has heard is told in the kitchen that evening, as they have it.
   if ((sews || (alive(who, c.s) && homeOf(who, c.s) === homeOf(c.mine.sewer, c.s))) && (!known || (!sure(known) && (sews || sure(h))))) t.known = sews ? h : { ...h, from: who };
   if (sews) return;
