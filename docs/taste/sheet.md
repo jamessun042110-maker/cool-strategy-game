@@ -74,7 +74,7 @@ Before a page of 0.1.6 was built, Taste drew eleven of them, and Proving showed 
 | camp, battle, book | 115 of 144 right, none wrong. The battle gave its answer away (all six chose the same), and nobody walked anywhere without a number. Both changed |
 | all six pages in one sitting, after the changes | 89 of 100 right, nothing taken for something else. The battle now splits the readers three, two and one, and all six say it was not easy. Left over: people whom nobody introduced. All changed |
 | before a war, six jobs, what your people can make | 88, 71 and 73 of 100 right, and twelve of twelve know what each choice costs. All three split nine unlike people, and none goes nine to one. Too much to read on the last: what nobody can use yet is folded away. All changed |
-| eight faces, three times | first round: everything sly belonged to the Tangut and the Uyghur. Second and third: no longer, and seven of the eight are people now. The Jin clerk is the villain for four of six both times, and is taken out. Somebody else gets his work and another face |
+| eight faces, four times | first round: everything sly belonged to the Tangut and the Uyghur. Second and third: no longer, but the Jin clerk was the villain for four of six both times. Somebody else got his work and another face, and the fourth round passed: three, three, two and one of nine, and nobody was sure |
 
 ### 0.1.4, 27 December: won, for the first time
 
