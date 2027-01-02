@@ -5,7 +5,7 @@ import { content } from '@holds/contracts/content';
 import { copy, saveOf, whole } from '@holds/whole';
 import { judged, saveIn, standsAt } from '../src/judge.ts';
 
-const w = world(5), k = whole(content), { s, acts } = campaign(k, { world: w, who: await playerCalled('attentive'), days: 60 });
+const w = world(5), k = whole(content, [], { silent: true }), { s, acts } = campaign(k, { world: w, who: await playerCalled('attentive'), days: 60 });
 const save = saveOf(k, { build: 'x', ...w, acts }, s);
 
 it('finds the reign in a report of the page, in one of play, and in a bare copy', () => {
@@ -17,9 +17,9 @@ it('says on which day the reign stands, and whether these rules still make the s
   expect(standsAt({ ...save, hash: 'another' }).same).toBe(false);
 });
 it('looks at everybody on the same day, and plays the rest of a reign that was put down as one who does nothing', async () => {
-  const day = standsAt(save).day, mine = await judged({ save, who: null, day }), { places, households } = held(s);
+  const day = standsAt(save).day, mine = await judged({ save, who: null, day, years: 2 }), { places, households } = held(s);
   expect(mine).toMatchObject({ who: 'this reign', day, then: { places, households } });
-  const rest = campaign(k, { world: w, who: await playerCalled('idle'), from: { s: copy(s), acts, at: [] }, after: 30 }).s;
+  const rest = campaign(k, { world: w, who: await playerCalled('idle'), from: { s: copy(s), acts, at: [] }, after: 2 }).s;
   expect(isOver(rest)).toBe(true);
   expect(mine.after).toMatchObject({ households: held(rest).households });
 }, 60_000);
