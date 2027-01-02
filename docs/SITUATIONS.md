@@ -1,180 +1,162 @@
-# Eight situations, from the player's chair
+# Nine moments, from the khan's seat
 
-> **Since 2 January 2027** the game is set in Mongolia in 1190, and this page still tells of the old river country. Its rules about time, sentences, people, gaps, silence and battle hold. Its places, titles, goods and first night do not: [conquest.md](plan/conquest.md), [city.md](plan/city.md), [steppe.md](plan/steppe.md) and [opening.md](plan/opening.md) come first. It is written again when the first year of the new game can be played.
+*For everybody, and above all for the two or three workers who finish each of them ([PLAN.md](../PLAN.md), section 7). Each is told as the player lives it. The people, places and numbers are one deal, and the next reign has others. **What is said under "Always" must be true in every deal.** Nothing here is a script: if a moment can only happen the way it is told, it has failed.*
 
-*For everybody, and in the third stage for the two or three workers who finish each of them ([PLAN.md](../PLAN.md), section 7). Each is one evening of one campaign, told as the player lives it. The people, places and numbers are one deal of the dice. **What is said under "Always" must be true in every deal.** Nothing here is a script: if a situation can only happen the way it is told, it has failed. Names are placeholders until World has checked them.*
-
-*How to use it: take the prepared save, sit down as the player and play until the last paragraph. Where the game gives you less than the page does, that is your work.*
+*How to use it: start from the prepared save, sit down as the player and play until the last paragraph. Where the game gives you less than this page does, that is your work. Moments 1 to 5 belong to version 0.1.6, the others to the two versions after it.*
 
 ---
 
 ## 1. The first night
 
-**You know nothing.** It is black, and somebody is hammering. One line stands on the screen and will never stand there again: *Time passes only when you do something.* So you wait to see whether it is true. The hammering does not get louder. Nothing happens until you open the door.
+**You have read one page** and know who you are: the new khan of the Mongols, for three days now. You have a map with your land in yellow, and five neighbours who each have a line to them. You have given your name.
 
-A woman holds a lamp. The old warden went into the river nine days ago, she says, and the families have chosen you, and she needs a name to shout. You give her one. Then she tells you what is wrong, and as she talks a piece of the map is sewn: the gate, with sixty people outside in the frost. The cellar, with a man in it whom the ferrymen want to hang. The far bank, with forty horses that do not drink. She says when each will be over. Two of them end at the same time.
+A woman with a lamp wakes you at ten. Yesterday evening, she says, your herder Olar shot a man who was stealing his horses, and the dead man was the brother of Jamuka. Then she tells you what is going on, and each thing gets a number, and the number stands on the map where it happens. Olar is tied up in the camp of your proudest chief, who wants to hand him over. Forty families are standing in the snow on the hill and ask to be yours. Across the ford burn the fires of forty riders, and their captain wants Olar at dawn. She says until when each of them can wait. Two end at the same time.
 
-**You see that you cannot be at both.** You look for the button that solves this, and there is none. You send her to the gate, which costs nothing, and she takes the lamp with her. You go to the cellar, and that will take half of the night, however short the talk.
+**You see that you cannot be at both.** You look for the button that solves it, and there is none. You send her to the families, which takes none of your own time. You go to the proud chief yourself, and that takes half of the night.
 
-Oddoc stands before six men and will not hear of waiting. You take him aside, on the stair, and offer the same thing again. He moves closer. He asks whether the man could sleep under your roof. You think: that is not the same person. It is.
+He stands before his men and says no. You ask to speak with him alone. Behind the carts he talks more quietly. His own men bought horses from the dead man, and he knew whose they were. You think: that is not the same person. It is.
 
-At two she is back. The gate is open and the sixty are in Ulpet's barn, with Ulpet's beans, and she has promised in your name to make it good. *You had not said what I could use.* You had left that line open. You remember seeing it open.
+At two she is back. The families are in, and they sleep in the tents of your widows, and she has promised them food in your name. *You didn't say where they should sleep or what I could promise.* You had seen that line, and you had left it open.
 
-At dawn the horses come over, and behind you stand the people the night gave you, by name, and no others.
+At dawn Bolad comes across the ford and says what he wants. Behind you stand the people whom the night has brought you, by name, and nobody else. You can give him Olar, say no, offer nine horses, offer a trial, or ask why Jamuka didn't come himself. Whatever you say, you know what it costs before you say it. Then they all look at you, and your mother asks what you want to be khan for.
 
-**Always:** three demands, two that end together, one at dawn. Somebody sent, who does it their own way because of a gap you left. One person met twice in one night who is plainly different the second time. The count behind you at dawn is what you did. In the afternoon somebody you left waiting walks in and asks for nothing.
+**Always:** three things, two that end together, one at dawn. Somebody you sent, who did it their own way because of something you left open. One person met twice in one night who is plainly different the second time. Who stands behind you at dawn is what you did. The first entry in the book is this morning, in your own words.
 
-**Never:** a hint, a warning, a marked best choice, a timer.
-
----
-
-## 2. Three strangers for one post, and who sits beside whom
-
-**The tolls have nobody.** Three people stand in the hall on the morning you were told of. Harket's nephew speaks well and has his uncle behind him. Ulpet's cousin has kept tallies for nine years and says so in one sentence. The third came about a cart that was held at the crossing, and does not ask for anything. While the others speak she has turned the beam scale round to see how it hangs.
-
-You have one morning. You can see all three together, as they want to be seen. You can have one of them to supper this week, and then the others will know. You can write down the river to somebody who has worked with her, and hear in nine days. Nobody tells you who is best, and the figures you get have a name behind each of them: *Four of five with a tally, says Harket.*
-
-You ask the carter where he knew her. *On the road. She sold my spare wheel twice, and both times I was glad of it.* You ask the priest. *In the hall at Varrow. She had the whole yard laughing and the count was still wrong at dusk.* Both are true.
-
-You take the stranger. For a month the tolls are better than they have ever been.
-
-**Then you give a supper.** Seven stools, five of them warm. Beside Gorvin she is easy, and he, who does not talk at table, talks. You put her next to Oddoc because the boats and the tolls belong together. At the third supper he says one thing the whole evening, and says it last. Nobody has quarrelled. You move one stool.
-
-In the autumn it is Gorvin who stops talking, and she who still thinks that they are friends.
-
-**Always:** three candidates, one of whom does not want it, and patience in the room for one question each. Five ways to meet them, each of which shows another part. Two references that contradict each other and are both right. The first three months between two people mislead. What a new officer leaves undone turns up within the year, and it could have been guessed from something you saw.
-
-**Never:** a list of qualities, a comparison side by side, a sign of who suits whom before they sit.
+**Never:** a hint, a marked best choice, a clock that runs while you think, a sentence one has to read twice.
 
 ---
 
-## 3. The hungry winter, and the news nobody brings you
+## 2. The morning on which you hand out the offices
 
-**Everything is in order.** It is the third year. Last summer it rained into the cut. The steward's count hangs at the edge of the cloth: 2,500 sacks, counted by Ulpet on the ninth. Letters come on their days. They have become shorter, and they are very tidy. You let a week run, and another.
+**Everybody has put on their good coat.** Six offices, and nine people who want one. Your brother expects the riders and doesn't say so. Your first friend says that he wants nothing, and everybody in the camp knows that it isn't true. The proud chief has brought his nephew. A man nobody knows stands by the door because he came over last winter and is said to be the best judge of horses north of the desert.
 
-Two small lines are sewn under *Meanwhile*, on different days. *The miller's sons are cutting reeds, and it is not the season.* *Somebody has put a new bar on the lower store.* They mean nothing to you. You could open them again later, and you will.
+You have the morning. Each of them speaks to you for as long as you let them, and beside each stands who would speak for them and who against. Your mother says what she thinks if you ask her alone. *Where do you know him from?* you ask about the man at the door. "He stole four of my horses," says your captain of the guard, "and I only noticed on the third day."
 
-A man from Larkacre stands in the yard and wants to pay in timber what he owes in grain. You ask Ulpet at council whether the store will last. Four people look at her. *It was counted,* she says. You can hear that it is not an answer. The doorkeeper is looking at her own hands.
+You make him master of the horses. Your brother leaves before the meal.
 
-What did you do to the last one who told you something bad? You sent him back to the wall in the snow, before everybody, in the autumn. You remember that you were right.
+In the evening the camp is the same camp, and it isn't. The stores have somebody who counts and somebody who feels passed over. Two weeks later you see the first thing that each of them does without having asked you.
 
-**So you spend the week's evening on her,** alone, although two others were promised it. You say it aloud: that she said thirty sacks a house in the first spring and it was twenty-seven, that you have known for a year, and that anybody could have miscounted in that week. There is a pause of one breath. *It was twenty-seven,* she says. *And there are nine hundred fewer now than on the stick, and I can tell you which night they went.*
+**Always:** at least one good person who doesn't want it and one bad one who does. Two people who tell you opposite things about the same person, and both are right. Whoever gets nothing says something about it, that day or much later. Each officer does the work in their own manner, and after a month you can see it in the camp.
 
-It is the end of the second month. The cut is five months away. Now you can do something: buy, share out, send people to Varrow while its gates are open, ask a debt back, or call in a promise. In four weeks you could not.
-
-**Always:** the figure that is wrong has a name on it, and somebody at your table knows. Two signs that stood on the screen before the telling, and that you can find again afterwards. A reason for the silence that comes from what you did or from who they are, and an opener that fits that reason and no other. Hunger that could have been reckoned months before.
-
-**Never:** a warning that stores are low, a figure in red, a line that says something is being kept from you.
+**Never:** marks for a person, a table that compares them, a sign who would be best.
 
 ---
 
-## 4. The battle where they thought you were running
+## 3. A walk through your camp
 
-**The night before** you have four quarters of a day and seven things worth doing. You walk the ground and find a bank before your middle. You sit with Daro, who was set over his men a week ago and calls none of them by name. Then it is dark, and at the council you give each of the four a sentence. Kolmet gets one clause, because a second costs time that you spent on Daro: *do not chase.*
+**Nobody has called you.** You press the smiths' row on the picture of your camp and go there, and it takes part of the morning. Three fires, and one of them is out. The heap of charcoal is as high as a knee. At the anvil stands somebody you don't know.
 
-In the morning you stand with Kolmet. You see your own middle and what stands opposite. Of the left you know what a rider told you, and the rider is half an hour old. For three breaths you do nothing at all, and it is hard.
+Dorbei is the head of the smiths. He says that there is iron for nine days, and that the traders come in September. And the man at the anvil should go, because he is not of their family, and nobody becomes a smith here who isn't. He came over to you from the Keraits. You look into the box of finished arrowheads while Dorbei speaks. The stranger's are better. Uruk, who sharpens the blades, sees you look.
 
-*Daro is bunching up, on the left.* You are the only one who can do something about that, and you are needed here. You ride. While you ride you see nothing. Then you stand beside Daro, and he steadies, and you are glad for as long as it takes to look round.
+You can send somebody to the gate in the wall for iron, give some out of your own store, say that the man stays, or let Dorbei show you how an arrowhead is made. That takes all morning. You do it. He gives you the hammer and laughs at you, and towards noon he says that his own grandfather came from the forest and was a stranger here once.
 
-The next rider says that the middle has gone.
+In the autumn a captain tells you that the arrows hold this year. Next to your name in the book stands the morning on which you let somebody teach you.
 
-*Why?* you ask that evening. It is not a report with columns. It is one of Kolmet's men, who has lost his shield: *We saw your standard go left. Nobody had said.*
+Next door, at the widows' tents, they make most of the felt in the camp. The old woman there asks you when the shares of the dead will be paid. You hadn't known that they were owed.
 
-And then you remember that there was a line for it. *If my standard moves left, stay where you are.* You had looked at that empty line the night before and had chosen the other one.
+**Always:** what you see is so: if a fire is out, something is missing, and somebody can tell you what and since when. Two things you can do only here. One thing that somebody doesn't say until you ask the right question. A reason that leads through at most five steps to a person, the weather or you. When you come back after half a year, something is different, and somebody did it.
 
-**Always:** you see a third of the field. Your own movement is read by people who do not know what it is for. Every part that ran can be asked about, and somebody gives a true cause. The same field, played again with one clause changed, goes otherwise. A captain close to breaking does something that fits what you had seen of him in company.
-
-**Never:** odds, bars, numbers of dead while it lasts, an arrow, a button that fights the battle for you, a defeat by dice.
+**Never:** a bar, a level, a button that improves the smiths, a person who waits there only for you.
 
 ---
 
-## 5. The morning after, when everybody wants land
+## 4. The first people you win
 
-**You have won.** It is the loudest hour of the game and you have three breaths of it. The gate of Sarnwall stands open and nobody of yours is in it yet. Ormec sits on an upturned cart and will give his sword to you, and not to Sunnet. Daro's riders are after the ones who ran. Somebody is shouting your name from the meadow, where your own men lie. You can be in three of six places. You choose, and the faces of those who stand at the other three are told to you later, one by one.
+**A letter learned by heart.** A boy stands at your door in May and says, with his eyes shut so that he gets every word right, that his grandmother among the Suldus once hid you from your cousins under a heap of wool, and that the Suldus would rather be yours. Their chief knows nothing of it, or he does.
 
-At noon they come with what they are owed. Kolmet held the middle and wants the toll house. Yessa arrived last, turned the day, and says so. The holder of Larkacre brought forty men and lost eleven, and asks for nothing, and stands where you can see him. The people of Sarnwall want to know who their judge is. You have one toll house, two captains, one gate and four winters of rain in the walls.
+They are 240 tents, five days north, and they serve your cousin Targutai. On the map they lie in green. You can answer. You can ask for somebody's hand. You can go there with four hundred riders, by night, before the grass is high. You can do nothing, and then the boy rides home and somebody learns that he was with you.
 
-**You could give everybody a little.** You try it in your head, with the draft open, and show it to the table. Two nod quickly. One does not nod. You notice that you cannot tell which of the three is the good sign.
+Your captain says what he would do and what it would cost. The smith says how many arrows there are. Your mother says that a people which comes by itself is worth twice. Your brother says that nobody comes by himself.
 
-Whatever you share out, everybody sees what everybody got. Whoever gets less than half of what the others had will know it by evening. A post given to the man from outside is a post taken from the town. The one who asks for nothing goes home on the third day, and what he tells there is what the next four towns will have heard.
+**You send word, and then you wait,** because they have to talk with each other. Eleven days later you wake to dust in the north: tents, carts, herds, children, and behind them, a day away, riders in green. Now you have to decide fast whether you stand between them.
 
-In the hem a new picture is sewn that week. It is not the one you expected. LARKACRE ASKED FOR NOTHING AND WENT HOME.
+In the evening the old seam on the map is unpicked, and the holes stay. The new one runs around them, and the sentence under it says: *The Suldus came to you, because somebody there had once hidden you, and you had not forgotten it.* Then everybody looks at you, since now they want to know where these people may graze, who leads them, and whether the old grandmother sits beside your mother or behind her.
 
-**Always:** three breaths, six places, and the three you missed are settled by whoever stood there, in their way. More just claims than things to give. What you do on this one day is still a reason in people's mouths ten years later.
+**Always:** at least four ways to win them, each of them tried in somebody's head before you choose: word, marriage, night ride, battle. A captain and a craftsman who say what it takes. Whoever loses them has a reason now. The border moves in front of your eyes, with one sentence. The decision what becomes of them comes the same evening, and it is harder than winning them.
 
-**Never:** a screen that adds up the spoils, a reward for harshness, a prisoner sold or killed from a list, a claim that is simply false.
-
----
-
-## 6. The second town, held by somebody who is not you
-
-**Larkacre has come over.** You rode there twice, you swore something to its holder and something else to its priest, and you brought a sister home. Now the patch on the cloth is sewn tight in your colour. It is a day away. You will be there perhaps six times a year.
-
-You leave Gorvin. He is the best you have, and he is glad of the order: a wall, a watch, a list of who owes what. You give him a proper briefing, and it takes the afternoon.
-
-His letters are good. The wall is a hand higher. The dues came to the sack. In the fourth letter there is a sentence you read twice. *There is less noise in the lane now.* You ask the carter, because he goes there. *The market moved to Two Ovens,* he says. *Did he not write that?*
-
-He had not kept it from you. He did not know that it was worth writing.
-
-**You go and look,** and it costs you half a day there, a watch and half a day back. The priest, whom people would follow if it came to that, has not been to supper with anybody since the spring. The town pays, answers, and comes when you call. It is held by a man at the gate and by an oath, and the oath was to you, and you have not been here.
-
-You can bring Gorvin home, and he will know what that means. You can send somebody to sit beside him who hears what he does not. You can stay a week. You can leave it, and it will hold, for as long as nothing happens.
-
-By the winter new people swear, and they swear to him.
-
-**Always:** a deputy's town grows in what they are strong in and loses in the one thing they cannot bear, and their letters never mention it. Somebody else could tell you. What holds the place moves slowly from you to whoever is there. Every way to mend it costs a person or an evening that you need elsewhere.
-
-**Never:** a list of towns with their income, a report on the deputy, a button that sets a policy.
+**Never:** a people that joins you because a number was high enough. A conquest after which nothing has to be decided.
 
 ---
 
-## 7. The wave, theirs and yours
+## 5. What you said in spring
 
-**Theirs comes first.** You have beaten Ormec in the field, and for eleven days riders arrive at your door whom you did not send for. Bellmarket wants to know what you would ask. Then Galder. Then a place you had to look for on the cloth. Nobody was fought for. You think that this is what it is like to be good at the game.
+**You are losing an argument.** It is September, and a chief says to your face that you promised him the winter ground by the two springs. You don't remember it. You open the book, and while he stands before you, you look him up. *12 May 1190. By the horse lines.* There it is, in your own words: "We'll find you something by the springs." You had left open what *something* was. He had not.
 
-**Four years later** you stand on the losing side of a field at Jorva with half a band left, and it is raining, and somebody has already ridden.
+Below it stands what has come of it: in June he sent his son into your guard. In August he lent you two hundred horses. He had taken it for a promise, and everybody else had heard of it.
 
-You open the map. It is all still sewn tight, which means only that nobody has told you anything. You know three things. Bellmarket came to you because you won. Fenmoor watches Bellmarket. News walks, and a horse is faster.
+You turn back further. The ford, the first morning, the nine horses. Under it stand four lines by now, and the last one is from last week. Jamuka is gathering his riders, and his reason is that morning.
 
-There is a road home with your wounded on it. There is a road to Bellmarket, three days, where the army of whoever beat you will also be. There is the road to Fenmoor. What do you know about Fenmoor? You open the page: a holder who likes spoils, a priest to whom you once promised winter grain. You sent it, every year. You had forgotten.
+**Always:** everything you decided is there, in your own words, with what you left open and what came of it as far as you know. From a person, a land or a promise it is one step into the book at the right place. People quote from it correctly or wrongly, and you can look.
 
-You ride for Fenmoor, and you stand in the market there when the news comes in on foot, and you say it yourself before anybody else can.
-
-**Then you see it.** On the cloth the thread at Bellmarket comes loose on the side the news came from, and is pulled out row by row, back along the road, and the holes stay. The needle stops at the next town. You are standing in it. It holds.
-
-You never learn how close it was, until a midwinter evening when you lift the corner.
-
-**Always:** a front that moves along roads in the order in which places hear. One ride that would save more than any other, and enough on the screen to guess it. The same rules when it is your enemy who falls. Every town that left can say why, and names somebody.
-
-**Never:** a collapse without a road, a town that turns for no reason, a number for how safe a place is, a message that says that a wave has begun.
+**Never:** a judgement by the book on what you did. An entry that says more than you could have known, as long as you reign.
 
 ---
 
-## 8. The end, and thirty years without you
+## 6. The battle in which they thought you were running
 
-**You did not know that it was the last year.** You had a bridge half finished and a letter open.
+**Four hundred against six hundred.** The evening before, you told each captain one thing. Boroldai in the middle rides off as if he were beaten. Mungke on the slope holds and follows nobody. Chuluun stands behind the hill with the lances, and you told him what to wait for. You have said as well that nobody touches their tents until all is won.
 
-The whole cloth is unrolled for the first time. It is longer than the table. You go along it with your finger: the gate, sixty people. A standard going left. A supper with an empty stool. You are asked for the last caption, and it has to fit into three short lines, and this takes you longer than most battles did.
+In the first hour all goes as it should. In the second the captain opposite can't watch somebody run, and he comes. You see a third of the field. A rider brings you news that is an hour old. You can do one thing each hour, and you want to do three.
 
-**Then they come,** one at a time, and each of them hears the door as you used to. Ulpet, very old. She looks for the beans, finds them, and sews one stitch. A captain you dismissed and never thought of again, who cuts out a town with small scissors, folds it and takes it along. Somebody you do not recognise. She was among the sixty at the gate. She stands for a while. Oddoc does not come, and his stool stands there.
+Then your own right sees the middle ride away, and nobody had told them why. A man turns his horse. You can ride over to them or you can send word to Chuluun.
 
-**Then you are gone,** and the map goes on. It runs fast and you can stop it. The places that were yours by your word go in the first winter. The band that was yours goes to whoever was with it. The judges you set at Galder, whom you had almost not paid, are still judging. A child you taught rides to a market and stands there, and you did not tell her to, and you know where she has seen it.
+Afterwards you stand in trampled grass, and your captain says what decided it, and it isn't what you thought: the men had thirty arrows each, because of Dorbei, and the others had ten.
 
-After thirty years a third of it holds. It has another name.
+**Always:** each part has a name and one sentence from you. What you forgot to say decides something. Whoever won can say why, and so can whoever lost, in one sentence with a person in it. Something from the camp mattered, and something from the last evening.
 
-**Last, the cloth is turned over.** You read who knew about the store, and that somebody had tried twice to tell you. You read why Bellmarket went. Beside every name stand seven letters, and you find that you had been right about Gorvin and wrong for eighteen years about your own doorkeeper. And there is one code for you, the one you came closest to, made from what they saw.
-
-Two questions stand there, side by side. What became of what you said, on the first morning, that you had come for. Who would come with you again. Nobody adds them up.
-
-**Always:** six to nine visitors, some of whom you had forgotten, each doing one thing to the cloth that follows from what they hold for or against you. Thirty years in the same rules, with a cause for every change. Everything that was hidden is there on the back.
-
-**Never:** a score, a rank, a verdict on the player, a visitor who praises you because the game is over.
+**Never:** odds, dice, a captain without a face, a plan that always works.
 
 ---
 
-## What all eight have in common
+## 7. The evening after
 
-A stranger who has played one of them can answer these five questions, and the answers are different for another stranger. That is the test.
+**You have time for three things, and there are six.** Their khan is getting away with the best horses. Their tents stand open, and two of your bands have already gone there, although you forbade it, and one of them is led by your uncle. There are four hundred prisoners. Your own wounded are calling. The captain who held the slope has not come to you, and your brother is telling everybody what he himself did. A captain of theirs sits on the ground with his hat in his hands. He was the last to yield.
+
+You ride to your uncle. He laughs, and then he doesn't. What you do now everybody will tell, and in ten years one of his sons will tell it to you.
+
+At night they bring you the question which you have put off. The people out there, three thousand of them: do they stay one people, under somebody of yours? Are they divided among your bands? Do they get their own chief back, because he swears? Your captains want servants for their tents and say so. An old man says what was done to his sister by the same people, twenty years ago.
+
+**Always:** six things, time for three. Your own rule for the spoils is broken by somebody it hurts to punish. Somebody on the other side is worth more to you than half of your captains. You decide about the beaten that night or the next morning, in words that somebody has to carry out, and every neighbour hears of it.
+
+**Never:** a prize, a sum, a pleasant word for what is being done. Somebody beaten who has no name.
+
+---
+
+## 8. White Month
+
+**In February the whole camp is there,** in white, and comes to greet you, the oldest first. You know who isn't there. Then, as every year, your promises are read aloud: to whom, when, before whom. Nine are kept. At the tenth somebody coughs.
+
+From each quarter one person may ask a question. The widows ask about the shares. The smiths ask nothing, and that worries you more. A boy from the people who came over in summer asks when he will be a Mongol.
+
+You can answer, admit, make it good, or send them away. Whatever it is, they take it home with them.
+
+In the same weeks there is nothing to eat but what is left, in the tents that had little. Your steward told you in November that it would be enough. Your mother takes you along to a tent where it isn't, and the people there ask you whether you have eaten.
+
+**Always:** every promise of yours is known, with a date and a witness. One question comes that you had not expected, from somebody who has never asked you anything. A promise that cost you something and was kept is remembered as well. Where people go hungry, it has a reason that began months ago, and somebody had known it.
+
+**Never:** applause as a reward, a mood that rises, a feast that makes everybody content.
+
+---
+
+## 9. The assembly, the end, and after
+
+**You have called them all,** and now you count the dust on the horizon. Onggirat, Keraits, what is left of the Merkits. Your brother's people. Three days later nobody can say any more that they are only late. Whoever isn't here has said it with that.
+
+They lift you on the white felt and call you a name that you have not chosen. From now on you are Great Khan, which is emperor. An old friend stands in the second row because strangers stand in the first, and you have seen it, and he has seen that you have.
+
+Years later you fall from your horse at the winter hunt, or you simply don't get up any more. Nobody has told you when. Those who come to your tent are not those whom you would have thought of. One of them you had forgotten. Then it goes on without you for thirty years while you watch: who rides to whom, which seam opens first, who still says your name when a case is judged.
+
+Last, the book is filled in. What had been kept from you stands there in another colour, with who knew it and why they never told you. Then a page, *How you led,* from nothing but what you did. And two questions: what became of what you wanted to be khan for, and who would come with you again?
+
+**Always:** who comes to the assembly is the true count of your realm. At your end stand people whose reasons go back to single days that you can look up. What holds for thirty years is what hung on offices, needs and customs, and what hung on you alone goes first.
+
+**Never:** points, a victory picture, a list of what you should have done.
+
+---
+
+## What all nine have in common
+
+A stranger who has played one of them can answer these five questions, and another stranger answers them differently. That is the test.
 
 1. What did you want, and what did you give up for it?
 2. Whom did you send or trust, and what did that person do that you would not have done?

@@ -22,17 +22,17 @@ The owner said it about the last version: nobody tells you what you are running,
 >
 > **What you can do.** Keep your people fed, and keep them with you. Win the clans and peoples around you, by war, by a marriage, by a bargain or by fear. If all of them follow you, they make you Great Khan, which is emperor, and the rich cities in the south and the west lie open to you. You do it by telling people what you want. They do it in their own way, and that is not always what you meant. Time passes only when you do something.
 
-**On the map beside it,** every ruler's lands have a border and a colour, and yours is the strongest. Four neighbours have their line written out. The others show theirs when you point at them.
+**On the map beside it,** every ruler's lands have a border and a colour, and yours is the strongest. Five neighbours have their line written out. The others show theirs when you point at them.
 
 | Who, and where | The line |
 |---|---|
-| **Togrul, khan of the Keraits,** in the west | Your father's friend. He helps you as long as you call him father |
-| **Jamuka,** in the north-east | He leads the other Mongols. You grew up as sworn brothers, and now he thinks that he should be khan |
+| **Togrul, khan of the Keraits,** in the west | He helps you as long as you call him father. So you come when he calls you to war |
+| **Jamuka,** in the north-east | Half of the Mongols follow him. You were sworn brothers. Now he wants to be khan in your place |
 | **The Tatars,** in the east | They poisoned your father. The Jin emperor pays them, when it suits him |
 | **The Merkits,** in the north | They attacked your camp once, and you paid them back with Togrul's help and Jamuka's |
-| *When pointed at:* your cousins on the lower Onon | They left your family behind when your father died |
+| **Targutai,** in the north | Your father's cousin, and a khan of Mongols too. He left your family to starve |
 | Your mother's people, the Onggirat, in the far east | They would rather marry their daughters than fight |
-| the Naimans, far in the west | The strongest khan on the grassland. He has hardly heard of you |
+| *when pointed at:* the Naimans, far in the west | The strongest khan on the grassland. He has hardly heard of you |
 | the Jin empire, behind its wall in the south | Walled cities, silver and a great army. It pays one people of the grassland to fight the next, so that none grows strong |
 
 **Your name.** One line before or after: "In history the clans chose Temüjin, whom the world later called Genghis Khan. In this game they chose you. What should they call you?" A field, and any name will do.
@@ -83,7 +83,7 @@ Nothing in this table is fixed except the rhythm of the year. Jamuka comes becau
 
 ## 4. Who is there on the first day
 
-World and Court settle the people, and every name follows the rule that no two in one scene begin alike or sound alike. The roles:
+World has written the people down with their wishes, fears and mistakes (`build/world/1190/camp/people.md` in the shared folder, later `content/world`), and that list is the one list of names. Court deals the characters. No two in one scene begin alike or sound alike. The roles:
 
 - **The woman with the lamp,** who runs your household and keeps the door on the first night.
 - **Your mother.** She kept the family alive, and she says what nobody else says to you.
@@ -99,7 +99,7 @@ All of them are invented and get a code dealt as everybody does. Jamuka and Togr
 
 ## 5. What is tested
 
-1. Ten strangers read *Your people* once and then answer five questions from memory: what are you, how many people are yours, who decides what, who is stronger than you and where, and what happened. At least 45 of 50 answers right.
+1. Ten strangers read *Your people* once and say back what each line means: what you are, how many people are yours, who decides what, who is stronger than you and where, and what happened. Nineteen lines of twenty right. (Our readers remember more than people do, so what they remember proves nothing.)
 2. After the first night nine of ten can say who was shot, by whom, and why it matters to Jamuka.
 3. Nine of ten lines are understood at one reading ([PLAIN.md](../PLAIN.md)).
 4. After the first year eight of ten name a land they won or lost, and why.

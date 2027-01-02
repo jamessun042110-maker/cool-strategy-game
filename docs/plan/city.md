@@ -30,7 +30,7 @@ Once a month the program goes round the camp, and round every other place in a m
 5. **The officers settle** what lies within their power, each in their own manner, and say so in one line.
 6. **What is left over** goes through the gate of section 6, and perhaps reaches you.
 
-**What you see of it:** under *Meanwhile* two to four lines a month, each with a name ("Boroldai's smiths have iron for nine more days. Two carts from the Ongut are late."), and the camp itself, drawn as it now is. When you come home after five months, somebody tells you the three things that have changed and who changed them.
+**What you see of it:** under *Meanwhile* two to four lines a month, each with a name ("Dorbei's smiths have iron for nine more days. Two carts from the Ongut are late."), and the camp itself, drawn as it now is. When you come home after five months, somebody tells you the three things that have changed and who changed them.
 
 **The year has a full half and an empty half.** From May to September there is more work than hands: lambs, milk, wool, felt, hay. In January and February there is time. So a hundred riders who are away in July are missed in every tent and paid for in the next winter, and the same hundred in December are hardly missed. That is why wars and hunts belong to the cold half of the year, and the game never has to say it as a rule. When the men are away, the women carry the camp, and they decide in it.
 
