@@ -177,7 +177,7 @@
   {"key":"real.alakush.made","text":"In this game Alakush is chief already.","when":{},"slots":[]},
   {"key":"old.renxiao.1","text":"He is the king of the Tanguts. He has ruled for fifty years, longer than most people live. He has books printed and gives them away.","when":{},"slots":[]},
   {"key":"old.renxiao.2","text":"His heir is a boy of thirteen. Everybody at his court is waiting for something.","when":{},"slots":[]},
-  {"key":"real.renxiao.known","text":"Renxiao ruled the Tangut kingdom for 54 years. He founded schools and had thousands of holy books printed. He once had his own first minister put to death, because the man had taken a large part of the kingdom for himself.","when":{},"slots":[]},
+  {"key":"real.renxiao.known","text":"Renxiao ruled the Tangut kingdom for 54 years. He founded schools and had thousands of holy books printed. His own first minister took a large part of the kingdom for himself. Renxiao had him put to death.","when":{},"slots":[]},
   {"key":"real.renxiao.unknown","text":"Nobody wrote down what he thought of the peoples of the steppe.","when":{},"slots":[]},
   {"key":"real.renxiao.made","text":"Here his court moves to the northern fort when he deals with you. The real one stayed at the Yellow River.","when":{},"slots":[]},
   {"key":"old.luo.1","text":"She is the queen of the Tanguts. She decides who is let in to the old king.","when":{},"slots":[]},
