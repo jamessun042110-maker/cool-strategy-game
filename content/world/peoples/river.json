@@ -1,0 +1,24 @@
+{
+  "id": "n:river",
+  "moves": null,
+  "wears": ["knotted-cloth", "pinned-sleeves", "apron-bib", "belted-coat"],
+  "funny": ["funny.river"],
+  "rude": ["rude.river"],
+  "names": [
+    "Almurn", "Anvet", "Arblet", "Arnoc", "Barmlet", "Bellop", "Belvoc", "Bolket", "Bostret", "Bremmet", "Brilsurn", "Brindoc",
+    "Brossoc", "Bundroc", "Dembroc", "Dilvurn", "Dilvet", "Dorrem", "Drebboc", "Drennet", "Drommet", "Drulsurn", "Duffret", "Dunsket",
+    "Eftoc", "Emsket", "Erskit", "Eskoc", "Felpoc", "Fildet", "Flosket", "Fobret", "Folvet", "Fridlet", "Frolsem", "Furmurn",
+    "Galmup", "Gambroc", "Gandret", "Gossem", "Gripsurn", "Grusket", "Gurroc", "Gustret", "Hilpet", "Hobsop", "Hodret", "Huddem",
+    "Hulpoc", "Husklet", "Ildroc", "Ilket", "Inslet", "Irvoc", "Kenvet", "Kesplet", "Kibsurn", "Kilpoc", "Kirnet", "Kivret",
+    "Klobbet", "Klundoc", "Kolmet", "Lalvet", "Lappoc", "Lemploc", "Lentlet", "Lespet", "Lirnoc", "Listret", "Lormurn", "Lorroc",
+    "Luvret", "Mebbet", "Milsoc", "Mirsurn", "Mirrup", "Mulvet", "Mundlet", "Nallem", "Nalsurn", "Nessit", "Nettroc", "Nistoc",
+    "Nolset", "Nundret", "Nupsem", "Nurvoc", "Oddoc", "Odsurn", "Oltret", "Ombroc", "Ondret", "Ormsurn", "Orsket", "Otloc",
+    "Pemmoc", "Plummoc", "Primmet", "Pudroc", "Pumsket", "Ravlet", "Relsurn", "Ridgoc", "Rindret", "Rispet", "Rissoc", "Roldet",
+    "Rostlet", "Rubret", "Ruddop", "Rumsop", "Salpet", "Sarvoc", "Seldet", "Sestoc", "Skirvet", "Slombet", "Sollup", "Sporret",
+    "Stimsem", "Stolvet", "Stubbret", "Surnet", "Tibbroc", "Tindlet", "Tolmoc", "Trallet", "Trebbet", "Tredgoc", "Triddet", "Trodget",
+    "Tronnoc", "Tubrop", "Tuddet", "Tunnem", "Twennet", "Ulpet", "Ulsurn", "Ulvoc", "Umbret", "Umploc", "Urdlet", "Uttroc",
+    "Vantlet", "Varmoc", "Velmurn", "Veltoc", "Vennup", "Vimbret", "Vistroc", "Vobbet", "Vornoc", "Vulket", "Vussoc", "Waddret",
+    "Wadrop", "Waskoc", "Welset", "Wenlit", "Wimsoc", "Winsket", "Wodroc", "Wolpoc", "Wosset", "Wunnoc", "Wurlet", "Yaddet",
+    "Yamsurn", "Yasket", "Yelmoc", "Yemblet", "Yerroc", "Yilset", "Yolpet"
+  ]
+}

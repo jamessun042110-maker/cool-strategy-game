@@ -10,8 +10,7 @@ For the teams that own a hook. Each campaign deals ten of these. A custom belong
 - Nobody explains it before it matters. Whoever plays learns it from a line, from a neighbour, or by breaking it.
 - The first time in a campaign that somebody unknowing is about to break one, a person in the room who knows it may say the `told` line, if they are at rung 1 or 2 with the leader. No box and no warning sign.
 - A broken custom is a fact with the kind of its harm, and its reason carries a `.broken` line. The usual injury has size 1. Where a row says *serious*, 2. A burden lasts a year where nothing else stands.
-- Both sides judge by their own people's customs. A captain of the Sail Roofs who swore without a cord believes they are free, and the Immery judge who heard it believes they are bound. That is worth more than either custom alone.
-- Nobody is their own judge. Where the leader speaks for the place, the eldest person present says whether a custom was broken. For everybody but the leader that word is enough to mend it. The leader has to pay or do something.
+- Both sides judge by their own people's customs. A Salt captain who swore without a cord believes they are free, and the River keeper who heard it believes they are bound. That is worth more than either custom alone.
 - People act on what they have heard. *Every place of this people* always means every place that has heard of it.
 
 **Three keys each,** in [`content/lines/world/customs.json`](../lines/world/customs.json). `Usage.told` and `Usage.broken` name the first and the last. The middle one follows the same pattern, because it must never come from the people themselves:

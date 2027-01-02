@@ -59,8 +59,8 @@ describe('the lines', () => {
 });
 
 describe('the peoples', () => {
-  it('has two that stay and three that move, with names enough for a long reign', () => {
-    expect(peoples.filter((p) => p.moves === null)).toHaveLength(2);
+  it('has three that stay and three that move, with names enough for a long reign', () => {
+    expect(peoples.filter((p) => p.moves === null)).toHaveLength(3);
     expect(peoples.filter((p) => p.moves !== null)).toHaveLength(3);
     for (const p of peoples) { expect(p.names.length, p.id).toBeGreaterThanOrEqual(90); expect(p.wears.length, p.id).toBeGreaterThan(1); }
     for (const p of peoples) if (p.full?.includes('{second}')) expect(p.seconds?.length, p.id).toBeGreaterThanOrEqual(30);
@@ -79,11 +79,11 @@ describe('the peoples', () => {
 });
 
 describe('the places', () => {
-  it('has enough of every kind for each of the three deals, with one smile at most', () => {
+  it('has enough of every kind for each of the nine deals, with one smile at most', () => {
     const need = [['town', 'river', 8], ['town', null, 27], ['harbour', null, 5], ['fort', null, 5], ['fort', 'pass', 3], ['shrine', null, 4], ['camp', null, 7]] as const;
     const stay = peoples.filter((p) => p.moves === null), move = peoples.filter((p) => p.moves !== null);
-    for (const left of move) {
-      const dealt = [...stay, ...move.filter((p) => p !== left)].map((p) => p.id);
+    for (const a of stay) for (const b of move) {
+      const dealt = [...stay.filter((p) => p !== a), ...move.filter((p) => p !== b)].map((p) => p.id);
       const open = places.filter((p) => !p.funny && (p.people === null || dealt.includes(p.people)));
       // Twice as many as a map holds, or two campaigns would look alike.
       for (const [kind, on, n] of need) expect(open.filter((p) => p.kinds.includes(kind) && (!on || p.on?.includes(on))).length, `${dealt.join()} ${kind} ${on}`).toBeGreaterThanOrEqual(2 * n);
