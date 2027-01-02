@@ -26,14 +26,14 @@ The owner said it about the last version: nobody tells you what you are running,
 
 | Who, and where | The line |
 |---|---|
-| **Togrul, khan of the Keraits,** in the west | He helps you as long as you call him father. So you come when he calls you to war |
+| **Togrul, khan of the Keraits,** in the west | He helps you as long as you call him father. So when he rides to war, you ride with him |
 | **Jamuka,** in the north-east | Half of the Mongols follow him. You were sworn brothers. Now he wants to be khan in your place |
 | **The Tatars,** in the east | They poisoned your father. The Jin emperor pays them, when it suits him |
 | **The Merkits,** in the north | They attacked your camp once, and you paid them back with Togrul's help and Jamuka's |
-| **Targutai,** in the north | Your father's cousin, and a khan of Mongols too. He left your family to starve |
+| **Targutai,** in the north | Your father's cousin. He left your family to starve, and he wants a khan from his own family |
 | Your mother's people, the Onggirat, in the far east | They would rather marry their daughters than fight |
 | *when pointed at:* the Naimans, far in the west | The strongest khan on the grassland. He has hardly heard of you |
-| the Jin empire, behind its wall in the south | Walled cities, silver and a great army. It pays one people of the grassland to fight the next, so that none grows strong |
+| the Jin empire, behind its border ditch in the south | Walled cities, silver and a great army. It pays one people of the grassland to fight the next, so that none grows strong |
 
 **Your name.** One line before or after: "In history the clans chose Temüjin, whom the world later called Genghis Khan. In this game they chose you. What should they call you?" A field, and any name will do.
 
@@ -67,11 +67,11 @@ They hang together, as troubles do. If the herder is handed over, the riders go 
 
 | When | What happens | What is new to the player |
 |---|---|---|
-| **The next morning** | You hand out the offices, as a new khan does: who keeps the stores, the horses, the guard, the strangers, the smiths. Six posts, nine people who would like one, and each has somebody who speaks for and against them | choosing people |
+| **The next morning** | You hand out the offices, as a new khan does: who keeps the stores, the horses, the guard, the strangers, the smiths. (At the real election it was quivers, swords, food and drink, sheep, carts and messengers. Ours say at once what somebody does.) Six posts, nine people who would like one, and each has somebody who speaks for and against them | choosing people |
 | **The first week** | You walk through the camp: the smiths' row, the widows' tents. One thing there only you can settle | the camp, walking in |
 | **The second week** | You let time run for the first time, and are woken late for a word that came days ago | the door |
 | **The first month** | Togrul wants to hear from you whether you are his son or his neighbour | rulers who are stronger, a promise with a price |
-| **May** | The lambs are there, the horses get strong. The Suldus, a few hundred tents north of you, serve your cousins and would rather not. A family there once hid you when you were hunted as a boy, and now somebody from it writes to you | the first land you can win, by word or by riders |
+| **May** | The lambs are there, the horses get strong. The Suldus, a few hundred tents north of you, serve your cousins and would rather not. A family there once hid you when you were hunted as a boy, and now a rider from them brings you a word that nobody else may hear | the first land you can win, by word or by riders |
 | **June** | The first milk, the summer pastures are shared out. Two clans want the same valley | judging, which becomes a custom |
 | **July** | The gathering. Who comes, who swears, who stays away | the count of what you are worth |
 | **Autumn** | Jamuka comes, or you ride first | the first war |
@@ -79,7 +79,7 @@ They hang together, as troubles do. If the herder is handed over, the riders go 
 
 Nothing in this table is fixed except the rhythm of the year. Jamuka comes because he has a reason and thinks that he can win. Take the reason away, or make him doubt, and he doesn't.
 
-**The first conquest** should be within reach after about one to two hours: the Suldus, a clan of 200 to 300 tents whose chief is not liked by his own people. It can be won by a letter, by a marriage, by a night ride or by a battle, and the player sees the border move for the first time.
+**The first conquest** should be within reach after about one to two hours: the Suldus, a clan of 200 to 300 tents whose chief is not liked by his own people. It can be won by a word in secret, by a marriage, by a night ride or by a battle, and the player sees the border move for the first time.
 
 ## 4. Who is there on the first day
 

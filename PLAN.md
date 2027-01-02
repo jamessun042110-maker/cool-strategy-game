@@ -126,7 +126,7 @@ The first year should take about an hour and a half to play, and an ordinary one
 
 ## 2.3 The land, its borders, and what holds it
 
-**The first map** reaches from the Altai to the Khingan and from the forests south of Lake Baikal to the Gobi and the wall of the Jin. It has about sixty *lands*, each with a name, a main place, real edges and an owner. South and west follow as two further maps. What a border is, how it looks and what moves it stands in [conquest.md](docs/plan/conquest.md), section 3, and every land, route and ruler in [steppe.md](docs/plan/steppe.md).
+**The first map** reaches from the Altai to the Khingan and from the forests south of Lake Baikal to the Gobi and the border ditch of the Jin. It has about sixty *lands*, each with a name, a main place, real edges and an owner. South and west follow as two further maps. What a border is, how it looks and what moves it stands in [conquest.md](docs/plan/conquest.md), section 3, and every land, route and ruler in [steppe.md](docs/plan/steppe.md).
 
 **Every land has two people who matter.** The *holder* runs it. The *voice* is the one others would follow if it turned, and may be a grandmother, a shaman or the best wrestler. The holder is easy to meet. The voice has to be found out.
 

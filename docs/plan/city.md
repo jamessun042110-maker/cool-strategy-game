@@ -15,7 +15,7 @@ So there are four promises, and every rule below serves one of them:
 
 It starts on the first day. The camp stands at **Blue Lake**, in the hills above the river Kherlen, where you were made khan. The herds and most families move with the grass through the year and come back for winter. **The workshops, the stores and the smiths stay,** so there is always a town to walk into. When you ride to war, it goes on without you, under whoever you left in charge.
 
-**What is true and what is ours.** Genghis Khan was raised at Blue Lake, as far as we know. His winter camp with its workshops has been dug up at Avarga, about a hundred kilometres away on the Kherlen. The finds there begin some ten or fifteen years after 1190, and in 1190 that ground belonged to his proudest cousins. So it is in the game too: Blue Lake is cold in winter, Avarga is better in everything, and the clan that holds it has sworn to you. Workshops that stay in one place as early as 1190 are ours, and the page about the real history says so openly. **The camp can move,** once, with everything that this costs, and where your capital stands in the end is your decision.
+**What is true and what is ours.** Genghis Khan was raised at Blue Lake, as far as we know. His winter camp with its workshops has been dug up at Avarga, about a hundred kilometres away on the Kherlen. The finds there begin some ten or fifteen years after 1190, and in 1190 that ground belonged to his proudest cousins. So it is in the game too: Blue Lake is cold in winter and near the forest. Avarga has the better grass and the springs, its wood has to be hauled for days, and the clan that holds it has sworn to you. Workshops that stay in one place as early as 1190 are ours, and the page about the real history says so openly. **The camp can move,** once, with everything that this costs, and where your capital stands in the end is your decision.
 
 **How it is laid out** follows the custom of the time, because a player can learn it and use it. Every door looks south. Your tent stands in the north with open ground before it. Back is honour, and the door is service. Right is west, left is east, and who stands next to you on which side is read by everybody. The smiths are at the edge, downwind and near the water, because felt burns. Traders camp outside. The poorest are farthest out.
 
@@ -32,7 +32,7 @@ Once a month the program goes round the camp, and round every other place in a m
 
 **What you see of it:** under *Meanwhile* two to four lines a month, each with a name ("Dorbei's smiths have iron for nine more days. Two carts from the Ongut are late."), and the camp itself, drawn as it now is. When you come home after five months, somebody tells you the three things that have changed and who changed them.
 
-**The year has a full half and an empty half.** From May to September there is more work than hands: lambs, milk, wool, felt, hay. In January and February there is time. So a hundred riders who are away in July are missed in every tent and paid for in the next winter, and the same hundred in December are hardly missed. That is why wars and hunts belong to the cold half of the year, and the game never has to say it as a rule. When the men are away, the women carry the camp, and they decide in it.
+**The year has a full half and an empty half.** From May to September there is more work than hands: lambs, milk, wool, felt. November and December are full as well, with slaughter, skins and fuel. In January and February there is time. So a hundred riders who are away in July are missed in every tent and paid for in the next winter, and the same hundred in January are missed much less. That is why wars and hunts belong to autumn and the cold half of the year, and the game never has to say it as a rule. When the men are away, the women carry the camp, and they decide in it.
 
 **No order is ever needed twice.** Seed, wages, repairs and watches go on by custom. If one piece of advice would be right in every reign, the people do it without you.
 
@@ -46,9 +46,11 @@ All trades are built alike. A trade has three to five **steps**. Each step has o
 
 **Skill is the slowest thing in the camp.** A master teaches about three learners at a time, and it takes four years. Masters die, quarrel, go home, or are tempted away.
 
-**They share.** Charcoal, iron, sinew, wood, carts and strong hands are wanted by several trades at once. **Iron is the first narrow place of the game:** it comes once a year, in September, with the traders, and arrowheads, bits, knives and axle pins all want the same iron.
+**They share.** Charcoal, iron, sinew, wood, carts and strong hands are wanted by several trades at once. **Iron is the first narrow place of the game:** most of it comes once a year, in September, with the traders. In between the smiths melt down broken pots, and a won fight brings more than a year of trade. Arrowheads, bits, knives and axle pins all want it.
 
 **Craftsmen ride to war with everybody else,** unless you leave them at home, and that is asked when the riders are called. Both answers have a price. On the road they mend bows and gather arrows, and a master can fall. At home the forge stays warm, and the band is smaller and has nobody who can mend a bow.
+
+**The camp eats up its own place.** Dung to burn and grass within reach last some weeks, and the more people, the sooner they are gone. So the herds and most tents move, and only the workshops and those who cannot ride stay. Every family you take in makes the camp stronger and its winter shorter.
 
 **Hunger is a ladder with five steps, and everyone can see on which one a quarter stands:** the dried food, the animals one can spare, thin soup and hunting, the ewes that should have borne lambs, and then the family goes. Nobody falls down it in a month, so there is always time in which somebody comes to you. After a killing winter the worst comes in the summer that follows, because what died was eaten and now there is no milk.
 
@@ -58,13 +60,13 @@ All trades are built alike. A trade has three to five **steps**. Each step has o
 | **Horses** | mares and foals, breaking, training, handing out | riding horses and spare ones, mares' milk | riders, messengers, traders | start |
 | **Felt and tents** | wool, beating and rolling, cutting, frames and ropes | tents, blankets, boots, saddle cloths. The camp itself wears out almost all of it, so there is felt to sell only when the herds grow | the families who come, and the army | start |
 | **Bows and arrows** | horn, sinew and birch, glue, binding, a year of drying, shafts and feathers | bows, sheaves of arrows | War eats arrows, and a bow needs a year | start |
-| **Smiths** | iron, charcoal, forging, grinding | arrowheads, knives, horse gear, tools, sabres | the army, the cart makers, the kitchens | start |
+| **Smiths** | iron, charcoal, forging, grinding | arrowheads, knives, axes, spear blades, horse gear, tools. Sabres only when somebody comes who can make them, and the steel for them | the army, the cart makers, the kitchens | start |
 | **Carts and wood** | felling, hauling, seasoning, wheels and frames | carts, tent poles, saddletrees, later stone throwers | everybody who builds | start |
 | **Hides and armour** | tanning, cutting, lacing | boots, harness, quivers, leather armour, later iron scales on leather | the tannery fouls the water of whoever lives below it | first year |
 | **Caravans and market** | safe road, guests, goods, scales | iron, grain, silk, silver, news | your own cousins, who would rather rob them | first year |
 | **Fields on the river** | digging, water, sowing millet, cutting | grain that you need not buy | herders, whose pasture it was | when somebody who can farm lives with you |
 | **Forest trade** | traps, furs, timber, falcons | goods that the Jin and the west pay for | the forest people themselves | when you have peace or power in the north |
-| **Salt** | lake, drying, loading | salt for meat, hides and trade | whoever holds the lake | when your border reaches one |
+| **Salt** | lake, drying, loading | salt for the pot, for hides, for the herds to lick, and for trade | whoever holds the lake | when your border reaches one |
 | **Silver and gold** | metal, melting, hammering | gifts, harness, tablets of office | your captains, who count who got what | when a master comes |
 | **Writing office** | a scribe, skins or paper, a seal, learners | counts that can be checked, letters, law that is written down | the old men whose memory was the law | when a scribe comes |
 | **Messengers** | horses at each stop, a keeper, a rider | news in days and not in weeks | the families along the road, who feed them | when you hold three lands in a row |
@@ -86,13 +88,14 @@ Each community has one card: where it comes from, how many tents, a **speaker** 
 |---|---|---|
 | **The felt circle** | herding families of your own clans, and the old families among them | that good winter grass goes to them first, as always |
 | **The smiths' row** | a family of smiths and their people, proud and needed | iron, and that nobody calls himself a smith without them |
-| **The widows' tents** | women and children of the dead, held together by one strict old woman. They make most of the felt | the share that was promised to dead men |
+| **The widows' tents** | women and children of the dead, held together by one strict old woman. Every tent rolls its own felt. They roll for all who have too few hands, and are paid in food and wool | the share that was promised to dead men |
 | **The herders of the khan's horses** | poor men who know every animal by its step | a horse of their own, and to be asked |
-| **The guard's tents** | young riders from many families, loud and bored | to be seen by you |
+| **Those who belong to others** | captives, debtors, children sold in hungry springs. They carry water and dung for other families from the first day | to find a sister, to go home, to be asked at all |
+| **The guard's tents** | about a hundred young riders who left their own clans and serve only you, loud and bored | to be seen by you |
 | **Those who came over** | families from a neighbour's people, not trusted by anybody yet | to be called by your people's name |
 | **Forest people** | hunters from the north with furs, skis and their own songs | to be let alone, and steel |
 | **Traders' tents** | Uyghurs and men from farther west, with camels, scales and letters | that a bargain made here holds here |
-| **Keraite Christians** | families with a priest and a bell | a place to pray, and a Sunday |
+| **Keraite Christians** | families with a priest, who strike a wooden board when it is time to pray | a place to pray, and a Sunday |
 | **Khitan families** | people who remember an empire, read and farm | to be useful again, and no Jin officer |
 | **The healers and the shaman's kin** | bonesetters, singers, people others are a little afraid of | that you ask before you act |
 | **The masters from the south** | builders, weavers, makers of stone throwers, some of whom came because they had to | to work in peace, to teach whom they choose, and some of them to go home |
@@ -123,11 +126,11 @@ Press a trade or a quarter on the picture of the camp and go there. It takes a p
 
 ## 6. What reaches you
 
-Somebody decides at every level: the head of a tent, of ten tents, of a hundred, the head of a trade, the speaker of a quarter, and your officers. **A matter reaches you only if one of these is true:**
+Somebody decides at every level: the head of a tent, the elder of a ring of tents, the chief of a clan, the head of a trade, the speaker of a quarter, and your officers. **A matter reaches you only if one of these is true:**
 
 1. Two people who may both decide it want opposite things.
 2. Every answer wrongs somebody who has a fair claim.
-3. Only the khan's word can do it: war, peace, a high office, a death, an heir, a new law.
+3. It can't be settled without the khan: war, peace, a high office, a death, an heir, a new law. About a war and an heir the chiefs are asked too, and whoever stays away has said no.
 4. The answer will become a custom for all.
 5. It touches your family, your friends, or something you did yourself.
 6. Nobody else dares to.
@@ -168,7 +171,7 @@ Your officers are posts as before ([people.md](people.md)), and filling them is 
 | **Steward** | stores, shares, who gets what in a shortage. Sits in your place when you are away, unless you name somebody else |
 | **Master of the horses** | herds, pastures, horses for war |
 | **Keeper of the workshops** | the trades, their materials and their quarrels |
-| **Judge** | theft, injury, marriage, inheritance |
+| **Judge** | theft, injury, marriage, inheritance. Nobody at first: you and the elders judge, until you give the work to somebody, which no khan here has done before |
 | **Captain of the guard** | the watch and the door of your tent. Decides whom you are woken for |
 | **Host of strangers** | traders, envoys, safe conducts, the market |
 | **Captain of each border** | what happens there without you ([conquest.md](conquest.md), section 3) |
@@ -212,13 +215,13 @@ You work on whichever is missing, and that is always a person, a place or a prom
 |---|---|
 | **Bow and horse** | bows of one pattern, heads for armour, signal arrows, spare horses by rule, drill in tens, orders by flag and lantern |
 | **Iron and armour** | smelting your own iron, scale armour for a tenth of the riders, hooked lances, sabres of better steel, horse armour |
-| **Taking walls** | ladders and covered approaches, great crossbows, stone throwers pulled by men, turning a river, digging under a wall, fire pots, later the stone thrower with a weight |
-| **Powder** | fire lances, iron bombs. From the Jin, and dangerous to whoever makes them |
+| **Taking walls** | ladders and covered approaches, great crossbows, stone throwers pulled by men, turning a river, digging under a wall, fire pots. The stone thrower with a weight is a traveller's tale from Syria, and hardly any reign lasts long enough to build one |
+| **Powder** | fire arrows and loud bombs in paper cases, from the Jin, and dangerous to whoever makes them. Fire lances come from farther south and much later. Iron bombs not before about 1220, if somebody finds out how |
 | **Crossing** | skin floats, boats of hide, bridges of boats, roads over ice |
-| **The camp** | wells in dry ground, hay for winter, millet on the river, granaries, charcoal from pits, brick and tile, heated floors, a wall |
+| **The camp** | wells in dry ground, hay for winter (nobody here makes any in 1190), millet on the river, granaries, charcoal from pits, brick and tile, heated floors, a wall |
 | **Writing and measure** | a script for your own tongue, lists of tents and riders, seals and tablets, fixed weights, paper, money on paper |
 | **Roads** | relay stations, guarded caravans, maps |
-| **Healing** | bonesetting, keeping the sick apart, doctors from the south and the west |
+| **Healing** | keeping the sick apart by rule, saving more of the wounded, doctors from the south and the west. Bonesetters are there from the start |
 
 The full list with dates, materials and real origins is in [war.md](war.md) and in `content/city/skills/`. Rivals learn by the same four facts, and you hear of it from a scout who has seen it.
 
@@ -228,12 +231,12 @@ The full list with dates, materials and real origins is in [war.md](war.md) and 
 
 You can have up to three works going that nobody asked you for: a granary, a workshop hall, a well, a wall, a road with stations, a school for scribes, a market ground, a hall to receive envoys. They are undertakings as before. Each needs somebody who wants it, somebody who gives for it, somebody who is harmed by it and must be faced, and somebody who will look after it later.
 
-| The camp | About | What makes the step |
+| The camp | About so many people | What makes the step |
 |---|---|---|
-| **The khan's camp with workshops** | 400 tents | the start |
-| **Great camp** | 1,500 | three trades with two masters each, a market day, a second people living there |
-| **Town** | 4,000 | a granary, a wall or a name that makes one needless, scribes, quarters with their own judges |
-| **Capital** | 10,000 | builders, a hall, roads from four sides, foreigners who chose to stay |
+| **The khan's camp with workshops** | 2,000, which is 400 tents | the start |
+| **Great camp** | 4,000 | three trades with two masters each, a market day, a second people living there |
+| **Town** | 7,000 | a granary, a wall or a name that makes one needless, scribes, quarters with their own judges |
+| **Capital** | 10,000, and more only while the court is there. Above about 5,000 a town can't live from its own animals, and food has to come on carts | builders, a hall, roads from four sides, foreigners who chose to stay |
 
 It may also stay a camp. Some of your people will say that a khan who lives behind a wall is no khan any more, and they have reasons.
 

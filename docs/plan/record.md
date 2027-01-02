@@ -6,7 +6,7 @@
 
 A saved log of decisions that stands above the single moments and holds the whole history of the leadership. So the game keeps **one book.** It is readable at any time, it covers the whole reign, and it stays when the reign is over.
 
-It has a model. The oldest book in the Mongolian tongue, the *Secret History*, tells the life of Genghis Khan from inside his own family, with his mistakes in it. In the game somebody in your household begins to keep such a book from the first day, first by heart and with knots, later in writing. On the screen it is simply called **The book.**
+It has a model. The oldest book in the Mongolian tongue, the *Secret History*, tells the life of Genghis Khan from inside his own family, with his mistakes in it. In the game somebody in your household begins to keep such a book from the first day, first by heart, in verse, and with notches on a stick, later in writing. On the screen it is simply called **The book.**
 
 **There is one history, and not three.** The pictures on the cloth, *What was said* and the list of decisions are three ways into the same book:
 

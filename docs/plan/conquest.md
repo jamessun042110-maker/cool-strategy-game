@@ -11,7 +11,7 @@
 | a real place, so that the land can be learned | Mongolia in 1190, drawn from real rivers, lakes, ranges and distances, the same in every reign | [steppe.md](steppe.md) |
 | clear borders | every stretch of ground belongs to exactly one land, and every ruler's lands have one drawn line around them | section 3 |
 | a king, later an emperor | you are khan, the Mongol word for king. Once the peoples of the steppe raise you, you are Great Khan, which is emperor | section 2 |
-| a detailed army, true to its time, and technology that develops | bands with real bows, arrows, horses and armour that your own workshops made. About forty skills that come with people, grow in workshops and can be lost | [war.md](war.md), [city.md](city.md) |
+| a detailed army, true to its time, and technology that develops | bands of men who bring their own bows, arrows and horses. Your workshops mend, and add what is missing. Iron armour is won, bought or given, and very few have it. About forty skills that come with people, grow in workshops and can be lost | [war.md](war.md), [city.md](city.md) |
 | a place that runs by itself, with industries and communities to walk into and develop | your great camp works from the first day, month after month, without an order from you. You are asked only what nobody below you can settle | [city.md](city.md) |
 | a saved history of every decision | one book, kept while you play and after the reign | [record.md](record.md) |
 
@@ -62,10 +62,10 @@ How firmly a place holds is never a number. It is shown by these three kinds and
 **What a border does.**
 
 - Your own herds and riders move freely inside it. Across it, families with herds need leave, and traders need safe conduct.
-- **Riders under arms across a border are an act of war,** and the game says so before you order it: "Togrul's border is the river Tuul. If your men cross it armed, he will take it as an attack." A handful may hunt a thief across it, and then somebody has to explain it.
+- **Riders under arms across a border are an act of war,** and the game says so before you order it: "Togrul's border is the ridge this side of the river Tuul. If your men cross it armed, he will take it as an attack." A handful may hunt a thief across it, and then somebody has to explain it.
 - A border can be agreed. Two rulers name a river, a hill and a spring before witnesses, for a term, and something is always left out that each remembers in their own favour.
 - Each stretch has somebody who answers for it. Name a captain and say how far they may act without asking. Stolen herds, a runaway, a well, a marriage and a toll are settled there, or start the next war there.
-- The Jin have a real wall and ditch with forts along it. The Kherlen has nothing but a ford and a custom.
+- The Jin have a long ditch with a bank of earth and some forts, finished only in pieces. The Kherlen has nothing but a ford and a custom.
 
 **Every land tells its state in one line** when you point at it: whose it is, who runs it, how many tents and riders, who told you and when. "Kerait land. Togrul's brother runs it. About 900 tents, 1,100 riders, says a trader who was there in March."
 
@@ -81,7 +81,7 @@ One war is a chain of ten decisions. Each is a sentence to somebody, as everythi
 4. **The call.** Who comes, with how many, is the honest count of what you are worth this year.
 5. **The road.** Grass, water, spare horses, the season. Fast and blind, or slow with scouts out.
 6. **The rule for the spoils,** spoken before the fight (section 6, rule 4).
-7. **The battle, or the way round it:** terms, a letter to one of his captains, a winter of waiting, a march to where his men's families live ([war.md](war.md)).
+7. **The battle, or the way round it:** terms, a secret word to one of his captains, a winter of waiting, a march to where his men's families live ([war.md](war.md)).
 8. **The evening after.** Chase or halt, the prisoners, the wounded, whom you praise and in front of whom.
 9. **The beaten** (section 5).
 10. **The shares,** and the morning on which everybody who helped you stands at your tent at once.
@@ -127,7 +127,7 @@ Each rule is something the program does, not advice that the game gives. Nobody 
 | **1. People can leave.** They ask five things: am I safe, am I paid fairly, am I heard, is this khan winning, is there somewhere better? | a *following* (a captain, riders, families) asks after a battle, a sharing, a judgement and a long silence. Two noes: slow and quiet. Three, and somebody who would take them: gone by morning. **It can be seen coming:** their tents stand a little further off, their men are missing at the hunt, carts are being packed, the same stranger is a guest twice, a present comes back | forbid leaving, and the same anger comes as silence and one big revolt | Temüjin and Jamuka | Land, Mind |
 | **2. One enemy at a time.** | every neighbour has an intent for the season and a price for keeping still. A khan whose two neighbours are both unpaid and both think him weak is attacked by both | each payment teaches the price. Lose the one battle you bought time for, and every bought peace ends | Philip, Temüjin | Rivals |
 | **3. War needs a reason, and the reason runs out.** | the aim is stored with everybody who joined for it. Once it is reached they ask about home, and a new aim has to win them again, one after the other | the stronger the case, the harder it is to stop early | Alexander, Caesar | War, Rivals |
-| **4. Nobody takes until all is won.** | you set the rule for the spoils before the fight: each keeps what he grabs, or all into one heap and then shares. With the first, bands break off at the enemy's tents. With the second the line holds. Each fair sharing moves the riders' trust from their lord to you | the great lords lose what they paid their men with, and they know it. Break your own rule once and it is remembered longer than the victory | Temüjin against the Tatars, 1202 | War, Court |
+| **4. Nobody takes until all is won.** | you propose the rule for the spoils before the fight: each keeps what he grabs, or all into one heap and then shares. Your own riders keep it. Other chiefs keep it only if they have seen you share fairly. With the first, bands break off at the enemy's tents. With the second the line holds. Each fair sharing moves the riders' trust from their lord to you | the great lords lose what they paid their men with, and they know it. Break your own rule once and it is remembered longer than the victory | Temüjin against the Tatars, 1202 | War, Court |
 | **5. Rank by deed, also for an honest enemy.** | after each fight a few people on both sides stand out by name. Beaten ones can be taken in | the well-born see others above them and stop bringing their men | Temüjin | Court, Mind |
 | **6. Break up the proud group, mix the men.** | the choice of section 5, and the ordering of the whole army in tens, hundreds and thousands ([war.md](war.md)) | do it before a battle and the line is weak. Do it to people who came freely and nobody comes freely again | Temüjin, Alexander | War |
 | **7. The guard of sons.** | call a captain's child to your tent. It is an honour, a school and a pledge. After two to four years a captain who knows you goes out into the field | the father who rebels anyway puts that child's life in your hands | Temüjin, Philip, Tokugawa | Court |
@@ -149,7 +149,7 @@ Each rule is something the program does, not advice that the game gives. Nobody 
 
 What really happens when a realm grows, in the order in which it usually comes:
 
-1. Two or three rulers begin to write to each other, each for a reason of their own, and you can hear of it, calm one, or split them.
+1. Two or three rulers begin to send riders to each other, each for a reason of their own, and you can hear of it, calm one, or split them.
 2. Your riders live from shares. In a year without a war they ask when the next one is.
 3. You know about a dozen people well. Each new people puts more of your rule into the hands of somebody who tells you about it.
 4. Old companions see strangers in high places. New subjects see old companions everywhere. Neither is wrong.
@@ -164,9 +164,9 @@ What really happens when a realm grows, in the order in which it usually comes:
 
 | Map | What it holds | It opens |
 |---|---|---|
-| **The steppe** | from the Altai to the Khingan, from the forests south of Lake Baikal to the Gobi and the wall of the Jin. About 60 lands, ten powers | from the start |
+| **The steppe** | from the Altai to the Khingan, from the forests south of Lake Baikal to the Gobi and the ditch of the Jin. About 60 lands, ten powers | from the start |
 | **The south** | the kingdom of Xi Xia on the Yellow River and the north of the Jin empire with its capital Zhongdu, today's Beijing. About 30 lands, walled towns with their own trades and quarters | when your border reaches the Gobi, or when one of their armies or envoys comes to you |
-| **The west** | the Uyghur towns, Qara Khitai, Khwarazm with Samarkand and Bukhara. About 30 lands | when you hold the Altai, or when its traders come to you and something happens to yours |
+| **The west** | the Uyghur towns, Qara Khitai with Samarkand and Bukhara under it, and Khwarazm, which wants both cities. About 30 lands | when you hold the Altai, or when its traders come to you and something happens to yours |
 
 A new map is sewn on to the old one, and you see it happen. Before that, those countries act as single powers with a ruler, a few people and an army, so that the program has no more than about 160 people to think for at a time.
 
