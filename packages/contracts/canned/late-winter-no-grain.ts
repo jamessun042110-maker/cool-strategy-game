@@ -30,10 +30,10 @@ export const view = {
     known(dorrem, saw(`${HOME}/gate`), 'keeps the gate'),
     known(ulpet, saw(HOME), 'head of one family'),
     known(hesk, saw(HOME), 'drives the ox carts'),
-    known(oslet, told('p:hesk', 'l:cold-kitchen', NOW - 3 * 1440), 'holds Cold Kitchen'),
+    known(oslet, told('p:hesk', 'l:cold-kitchen', NOW - 3 * 1440), 'holds Brenska'),
     known(luzeme, told('p:oddoc', 'l:ash-landing', NOW - 6 * 1440), 'trades'),
-    known(vennick, told('p:oddoc', 'l:thin-acre', NOW - 9 * 1440), 'holds Thin Acre'),
-    known(marroc, told('p:nessit', 'l:long-table', NOW - 12 * 1440), 'rules Long Table'),
+    known(vennick, told('p:oddoc', 'l:thin-acre', NOW - 9 * 1440), 'holds Larkacre'),
+    known(marroc, told('p:nessit', 'l:long-table', NOW - 12 * 1440), 'rules Oxwait'),
   ],
   strip: [
     { at: onDate(1, 12, 21, 18), label: line('p:tibbroc', 'Two months without silver. On the 21st they stand in the yard and ask.', 'strip.unpaid'), sure: 'told' },
@@ -45,12 +45,12 @@ export const view = {
   matters: [
     {
       about: 'f:unpaid', at: `${HOME}/gate`,
-      line: line('p:tibbroc', 'Eleven of mine have a cousin in the guard at Long Table. They get paid there.', 'matter.unpaid', { fact: 'f:unpaid' }),
+      line: line('p:tibbroc', 'Eleven of mine have a cousin in the guard at Oxwait. They get paid there.', 'matter.unpaid', { fact: 'f:unpaid' }),
       due: told('p:tibbroc', onDate(1, 12, 21, 18)), nearest: 'p:dorrem',
     },
     {
       about: 'f:corner', at: 'l:ash-landing',
-      line: line('p:oddoc', 'Luzeme has ninety sacks at Ash Landing. After the 23rd they go to whoever has silver.', 'matter.corner', { fact: 'f:corner', couldSay: ['p:luzeme'] }),
+      line: line('p:oddoc', 'Luzeme has ninety sacks at Ashmouth. After the 23rd they go to whoever has silver.', 'matter.corner', { fact: 'f:corner', couldSay: ['p:luzeme'] }),
       due: told('p:oddoc', onDate(1, 12, 23, 6)), nearest: 'p:oddoc',
     },
     {
@@ -62,7 +62,7 @@ export const view = {
     },
     {
       about: 'f:lane', at: `${HOME}/lower-lane`,
-      line: line('p:nessit', 'Four houses in the lower lane have packed. They say Thin Acre still bakes.', 'matter.leaving', { fact: 'f:lane' }),
+      line: line('p:nessit', 'Four houses in the street by the river have packed. They say Larkacre still bakes.', 'matter.leaving', { fact: 'f:lane' }),
       due: told('p:nessit', onDate(1, 12, 21, 6)), nearest: 'p:bannet',
     },
     {
@@ -77,7 +77,7 @@ export const view = {
   ],
   begun: [
     {
-      about: 'a:bridge', wish: { that: 'holds', who: `${HOME}/bridge`, what: null }, said: line('p:you', 'I want a bridge at the weir.', 'begun.said', { at: onDate(1, 9, 2, 19) }),
+      about: 'a:bridge', wish: { that: 'holds', who: `${HOME}/bridge`, what: null }, said: line('p:you', 'I want a new bridge.', 'begun.said', { at: onDate(1, 9, 2, 19) }),
       before: ['p:oddoc', 'p:teske'], inCharge: 'p:oddoc', needs: [{ that: 'gets', who: 'p:oddoc', what: 's:hands', n: 60 }, { that: 'gets', who: 'p:oddoc', what: 's:silver', n: 40 }],
       last: line('p:oddoc', 'The posts are cut. Nobody drives posts through ice.', 'begun.last', { at: onDate(1, 12, 2, 10) }),
     },
@@ -108,15 +108,15 @@ export const view = {
         },
       },
       state: told('p:hesk', 'broken', NOW - 3 * 1440),
-      text: 'Cold Kitchen has forty sacks from you before the ice.',
+      text: 'Brenska has forty sacks from you before the ice.',
     },
   ],
   names: {
-    ...names, 'f:sacks': 'the short measure', 'f:unpaid': 'the unpaid guard', 'f:corner': "Luzeme's ninety sacks", 'f:pot': 'the empty pot at Cold Kitchen',
-    'f:lane': 'the houses that have packed', 'f:tenth': "Marroc's tenth", 'f:sureties': "Vennick's sister", 'a:bridge': 'the bridge at the weir', 'v:forty': 'the oath of the forty sacks',
+    ...names, 'f:sacks': 'the short measure', 'f:unpaid': 'the unpaid guard', 'f:corner': "Luzeme's ninety sacks", 'f:pot': 'the empty pot at Brenska',
+    'f:lane': 'the houses that have packed', 'f:tenth': "Marroc's tenth", 'f:sureties': "Vennick's sister", 'a:bridge': 'the new bridge', 'v:forty': 'the oath of the forty sacks',
     'b:guard': 'the guard',
   },
-  standing: [line('p:you', 'Wake me for anything from Cold Kitchen.', 'standing.wake', { at: onDate(1, 11, 23, 8) })],
+  standing: [line('p:you', 'Wake me for anything from Brenska.', 'standing.wake', { at: onDate(1, 11, 23, 8) })],
   meanwhile: [
     line('p:teske', 'Twenty-two sacks, and one of them is sweepings. I have not told the lane.', 'done.count', { fact: 'f:store', at: COUNTED }),
     line(null, 'There was a light in the granary long after the lamps were out.', 'sign.granary-light', { at: NOW - 2 * 1440 }),

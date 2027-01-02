@@ -40,11 +40,11 @@ export function hem(now: Minute): Picture[] {
     }),
     picture({
       at: kilns, shows: 'gate-opened', scrap: 'kiln apron', cast: ['p:pell', 'p:you'], places: ['l:nine-kilns'], sewnBy: SEWER,
-      caption: caption(kilns, 'NINE KILNS OPENED AND KEPT ITS WALL.'), back: back(kilns, ['p:pell', 'You had won two fields in one year. I counted them.']),
+      caption: caption(kilns, 'BELLMARKET OPENED AND KEPT ITS WALL.'), back: back(kilns, ['p:pell', 'You had won two fields in one year. I counted them.']),
     }),
     picture({
       at: stairs, shows: 'rout', scrap: 'saddle cloth', cast: ['p:you', 'p:tovrel'], sizes: [8, 10], places: ['l:grey-stairs'], sewnBy: SEWER, margin: 'empty bowl',
-      caption: caption(stairs, 'THE STAIR AT GREY STAIRS IS STEEP. WE WENT DOWN IT.'),
+      caption: caption(stairs, 'THE STAIR AT JORVA IS STEEP. WE WENT DOWN IT.'),
     }),
   ];
   const midwinter = (at: Minute) => onDate(1, 11, 16, 0) + Math.ceil((at - onDate(1, 11, 16, 0)) / 518400) * 518400;
