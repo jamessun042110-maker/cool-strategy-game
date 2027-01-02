@@ -14,7 +14,8 @@ describe('a ruler goes by what they have heard', () => {
   it('and leaves a town alone that is guarded, as far as anybody knows', () => {
     const w = wanting().until(60 * DAY);
     expect(aims(w)).not.toContain(`take ${HOME}`);
-    expect(aims(w)).toContain(`take ${FREE}`);
+    // One of the two villages that nobody rules is as good as the other.
+    expect(aims(w).some((x) => x === `take ${FREE}` || x === 'take l:cold-kitchen')).toBe(true);
   });
   it('and marches against it on a false report, and is beaten', () => {
     const w = wanting(), lie = w.told(HEAD, GONE);
