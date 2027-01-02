@@ -1,5 +1,5 @@
 /** What the View says, as text. Every figure and every fact comes with whoever said it. */
-import type { Aim, Claim, Form, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
+import type { Aim, BandId, Claim, Form, Matter, Minute, PersonId, Phrased, PhrasePart, Ref, View } from '@holds/contracts';
 import { content } from '@holds/contracts/content';
 import { phraser } from '@holds/voice';
 import { dayOf, isNight } from './game/time.ts';
@@ -18,12 +18,19 @@ export const names = (v: View, of: readonly Ref[], word = 'and'): string => and(
 export const face = (v: View, id: PersonId) => (id === v.me.id ? v.me : v.people.find((p) => p.who.id === id)?.who ?? v.table.find((f) => f?.id === id) ?? v.door.find((d) => d.who.id === id)?.who ?? null);
 export const postOf = (v: View, id: PersonId): string | null => v.people.find((p) => p.who.id === id)?.post ?? null;
 export const pose = (v: View, id: PersonId): string => { const f = face(v, id); return f ? phrase(v, 'pose', f.bearing) : ''; };
+/** The thing that waits behind a peg of the strip: the same matter, or the one that runs out at that minute. */
+export const matterAt = (v: View, peg: View['strip'][number]): Matter | undefined => v.matters.find((m) => m.about === peg.label.fact) ?? v.matters.find((m) => m.due?.value === peg.at);
 /** Two known people with one name both carry their post. */
 export function fullName(v: View, id: PersonId): string {
   const name = nameOf(v, id), post = postOf(v, id);
   return post && v.people.some((p) => p.who.id !== id && nameOf(v, p.who.id) === name) ? `${name}, who ${post}` : name;
 }
 
+/** People under somebody's lead often have no name but that of whoever leads them, and then the count stands with it. */
+export function bandOf(v: View, id: BandId): string {
+  const name = nameOf(v, id), men = v.bands.find((b) => b.id === id)?.men.value;
+  return men && v.people.some((p) => nameOf(v, p.who.id) === name) ? TALK.with(name, TALK.men(men)) : name;
+}
 /** Who says it, how they know, and when. */
 export function source(v: View, c: Claim<unknown>): string {
   const day = c.asOf === v.now || dayOf(c.asOf) === dayOf(v.now) ? 'today' : when(v.now, c.asOf);
@@ -32,10 +39,11 @@ export function source(v: View, c: Claim<unknown>): string {
   const who = nameOf(v, c.saidBy);
   return c.how === 'counted' ? CLAIM.counted(who, on) : c.how === 'guessed' ? CLAIM.guessed(who, on) : CLAIM.told(who, on);
 }
-export function whose(v: View, c: Claim<Ref | null>): string {
+export function whose(v: View, c: Claim<Ref | null>, place?: string): string {
   if (c.value === null) return MAP.nobody;
   const power = v.powers.find((p) => p.id === c.value);
-  return power && power.head === v.me.id ? MAP.yours : MAP.whose(power?.name ?? nameOf(v, c.value));
+  // A power in brackets is called after the place where it sits.
+  return power && power.head === v.me.id ? MAP.yours : power?.name === `(${place})` ? MAP.itself : MAP.whose((power?.name ?? nameOf(v, c.value)).replace(/^\((.+)\)$/, '$1'));
 }
 /** A place that answers to you. */
 export const isMine = (v: View, r: Ref): boolean => { const p = v.places.find((x) => x.id === r)?.whose.value; return !!p && v.powers.some((x) => x.id === p && x.head === v.me.id); };

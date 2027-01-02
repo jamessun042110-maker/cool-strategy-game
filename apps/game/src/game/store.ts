@@ -262,6 +262,9 @@ export function takesPointing(take: (r: Ref) => boolean): () => void { pointing 
 export function openLeaf(leaf: Leaf): void {
   if (onlyReport(page.base) && leaf.kind !== 'report') return;
   if ((leaf.kind === 'person' || leaf.kind === 'place' || leaf.kind === 'matter') && pointing?.(leaf.id)) return;
+  // Pressed again, it is put away.
+  const open = page.leaf;
+  if (open && open.kind !== 'sentence' && JSON.stringify(open) === JSON.stringify(leaf)) return closeLeaf();
   if (!page.leaf) opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   set({ leaf });
 }

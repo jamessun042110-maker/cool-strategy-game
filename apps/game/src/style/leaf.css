@@ -59,7 +59,7 @@ textarea { resize: vertical; display: block; }
 /* What has to be said is a gap in the sentence, and what is left to them stands below it, both in the thread of whoever is told. */
 .piece.open .words { display: inline-block; width: 9rem; height: 1.1em; vertical-align: -0.1em; } .piece[data-piece='aim'].open .words { width: 15rem; }
 .piece.open .words, .gap-word { font-style: italic; font-weight: 500; color: var(--dye-ink); border-bottom: 0; }
-.left, .could { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.3rem; margin-top: 0.7rem; } .left h3, .could h3 { flex: 0 0 100%; margin: 0; font-weight: 500; color: var(--ink-quiet); }
+.leftto, .could { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1.3rem; margin-top: 0.7rem; } .leftto h3, .could h3 { flex: 0 0 100%; margin: 0; font-weight: 500; color: var(--ink-quiet); }
 .gap-word { padding: 0.15rem 0.2rem 0.55rem; margin: 0 -0.2rem; font: italic 500 1.1875rem/1.25 var(--said); } .gap-word:hover, .gap-word.now { background-color: var(--birch-worn); }
 .could .word { color: var(--ink); } .saying { margin-bottom: 0.8rem; }
 .values { padding: 0.1rem 0.6rem 0.5rem; background: var(--birch-worn); }

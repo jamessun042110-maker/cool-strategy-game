@@ -7,10 +7,10 @@ import {
 import { closeLeaf, commit, dropDraft, nextAct, putDraft, sealGuess, takesPointing, useDesk, usePage, useView } from '../game/store.ts';
 import type { Draft, Leaf } from '../game/types.ts';
 import { GUESS_LONG, WATCH } from '../numbers.ts';
-import { aimOf, face, isMine, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
+import { aimOf, bandOf, face, isMine, labelOf, nameOf, names, phrase as phraseTo, placeOf, source, typeset } from '../say.ts';
 import { COMMITS, GUESS, PRICE, REPLY, SAY, SEND_IT, WHOM, cap, leftWords, makesDearer, pieceOf, price, when } from '../words.ts';
 import { isFixed, reads, wholeOf } from '../read.ts';
-import { Said, after, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
+import { Said, after, unlike, doIt, priceOf as costOf, sayer, stockWords } from './bits.tsx';
 import { dyeOf, dyedOf } from './Hands.tsx';
 import { LeafSheet } from './Leaf.tsx';
 
@@ -72,8 +72,11 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     return () => removeEventListener('keydown', on);
   });
 
+  // What they said when they saw it.
+  const news = usePage((p) => p.news).filter((l) => l.who !== null && l.who !== v.me.id);
   const must = needs(form, d), cost = priceOf(form, d), full = explained(d), told = isTold(form);
-  const show = v.can.find((f) => f.verb === 'show' && !f.blocked);
+  // They can look at a plan only where it is one of the things that can be shown to them.
+  const show = v.can.find((f) => f.verb === 'show' && !f.blocked && (f.aims.length === 0 || (!!d.aim && f.aims.includes(d.aim))) && (!d.about || f.about.length === 0 || f.about.includes(d.about)));
   const shows = show && form.verb !== 'show' && !d.shown && must === null, act = () => toAct(v, form, d);
   // A letter is answered with their letter in sight, and a word with the last word.
   const said = v.scene.kind === 'meeting' ? v.scene.said.filter((l) => form.venue !== 'letter' || (l.who !== null && form.to.includes(l.who))) : [], last = said[said.length - 1];
@@ -126,7 +129,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
     )}>
       <div className="saying">
         {went.map((p) => <p key={p} className="note">{PRICE.went(pieceOf(form.verb, p).open)}</p>)}
-        {d.shown && <p className="note">{PRICE.seen}</p>}
+        {d.shown && (news.length > 0 ? news.map((l) => <Said key={`${l.who}${l.text}`} v={v} line={l} />) : <p className="note">{PRICE.seen}</p>)}
         <div className="sentence" ref={text}>
           {parts.map((x, i) => {
             const p = x.piece, next = parts[i + 1];
@@ -146,7 +149,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
       </div>
       <div className="below">
         {told && !must && (could.left.length > 0 || d.aim === 'decide-yourself') && who && (
-          <div className="left" role="group" aria-label={SAY.left(who)}>
+          <div className="leftto" role="group" aria-label={SAY.left(who)}>
             <h3>{d.aim === 'decide-yourself' ? SAY.all(who) : SAY.left(who)}</h3>
             {could.left.map(([p, say]) => <button key={p} type="button" data-piece={p} className={`gap-word${open === p ? ' now' : ''}`} aria-label={SAY.leftTo(leftWords(say, they), who)} aria-expanded={open === p} onClick={press(p)}>{leftWords(say, they)}</button>)}
           </div>
@@ -157,7 +160,7 @@ function Builder({ v, form, leaf }: { v: View; form: Form; leaf: Extract<Leaf, {
             {!told && could.more.length > 0 && <h3>{SAY.add}</h3>}
             {could.forbid && <button type="button" data-piece="doNot" className="word" aria-expanded={open === 'doNot'} onClick={press('doNot')}>{SAY.forbid(whom)}</button>}
             {told && could.more.length > 0 && !more && <button type="button" className="word" onClick={() => setMore(true)}>{SAY.more}</button>}
-            {shows && <button type="button" className="word" disabled={doing} onClick={() => { putDraft(leaf.draft, { ...d, shown: true }); void commit({ ...toAct(v, show, { parts: {}, to: show.to }), to: show.to, about: d.to?.[0] ?? null, say: act().say, give: act().give, want: act().want }, undefined, leaf); }}>{SAY.show}</button>}
+            {shows && <button type="button" className="word" disabled={doing} onClick={() => { setD({ ...d, shown: true }); putDraft(leaf.draft, { ...d, shown: true }); void commit({ ...toAct(v, show, { parts: {}, to: show.to }), to: show.to, about: d.to?.[0] ?? null, say: act().say, give: act().give, want: act().want }, undefined, leaf); }}>{SAY.show}</button>}
             {(!told || more) && could.more.map((p) => <button key={p} type="button" data-piece={p} className="word" aria-expanded={open === p} onClick={press(p)}>{cap(pieceOf(form.verb, p).open)}</button>)}
           </div>
         )}
@@ -227,7 +230,7 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
     case 'at': return <>{((d.aim && f.ats?.[d.aim]) ?? [...v.places].sort((a, b) => a.name.localeCompare(b.name, 'en')).map((x): { at: PlaceId; because?: Line } => ({ at: x.id as PlaceId }))).map(({ at, because }) => (
       <Option key={at} on={d.parts.at === at} say={d.aim === 'open' && isGate(d.about) ? SAY.sleep(phrase(v, 'at', at)) : phrase(v, 'at', at)} beside={because?.text} onPick={() => again(d.parts.at === at, part({ at }))} />
     ))}</>;
-    case 'by': return <>{byWhens(v).map((m) => <Option key={m} on={d.parts.by === m} say={phrase(v, 'by', m)} beside={v.strip.find((s) => s.at === m)?.label.text} onPick={() => again(d.parts.by === m, part({ by: m }))} />)}</>;
+    case 'by': return <>{unlike(byWhens(v), (m) => phrase(v, 'by', m)).map((m) => <Option key={m} on={d.parts.by === m} say={phrase(v, 'by', m)} beside={v.strip.find((s) => s.at === m)?.label.text} onPick={() => again(d.parts.by === m, part({ by: m }))} />)}</>;
     case 'means': return <><Means v={v} f={f} d={d} set={(means) => pick(p, part({ means }), true)} /></>;
     case 'doNot': return <>{notsFor(f, d).map((n) => <Option key={JSON.stringify(n)} on={same(d.parts.doNot, n)} say={phrase(v, 'doNot', n).trim().replace(/^[\s,.]*and /i, '')} onPick={() => again(same(d.parts.doNot, n), part({ doNot: n }))} />)}</>;
     case 'ifThen': {
@@ -242,7 +245,7 @@ function Values({ v, form: f, d, p, pick }: { v: View; form: Form; d: Draft; p: 
     }
     case 'tellMe': return <>{TELL_ME.map((t) => <Option key={t} on={d.parts.tellMe === t} say={phrase(v, 'tellMe', t)} onPick={() => again(d.parts.tellMe === t, part({ tellMe: t }))} />)}</>;
     case 'why': return <>{f.goals!.why!.map((w) => <Option key={JSON.stringify(w)} on={same(d.parts.why, w)} say={phrase(v, 'why', w)} onPick={() => again(same(d.parts.why, w), part({ why: w }))} />)}</>;
-    case 'until': return <>{f.untils!.map((u) => <Option key={JSON.stringify(u)} on={same(d.until, u)} say={phrase(v, 'until', u)} onPick={() => again(same(d.until, u), { ...d, until: u })} />)}</>;
+    case 'until': return <>{unlike(f.untils!, (u) => phrase(v, 'until', u)).map((u) => <Option key={JSON.stringify(u)} on={same(d.until, u)} say={phrase(v, 'until', u)} onPick={() => again(same(d.until, u), { ...d, until: u })} />)}</>;
   }
 }
 function Option({ on, say, beside, onPick, children }: { on: boolean; say: string; beside?: string | undefined; onPick: () => void; children?: ReactNode }) {
@@ -273,7 +276,7 @@ function Means({ v, f, d, set }: { v: View; f: Form; d: Draft; set: (m: NonNulla
           </div>
         );
       })}
-      {most.bands.map((b) => <Option key={b} on={m.bands.includes(b)} say={nameOf(v, b)} onPick={() => set({ ...m, bands: m.bands.includes(b) ? m.bands.filter((x) => x !== b) : [...m.bands, b] })} />)}
+      {most.bands.map((b) => <Option key={b} on={m.bands.includes(b)} say={bandOf(v, b)} onPick={() => set({ ...m, bands: m.bands.includes(b) ? m.bands.filter((x) => x !== b) : [...m.bands, b] })} />)}
       {most.people.filter((b) => !d.to?.includes(b)).map((b) => <Option key={b} on={m.people.includes(b)} say={nameOf(v, b)} onPick={() => set({ ...m, people: m.people.includes(b) ? m.people.filter((x) => x !== b) : [...m.people, b] })} />)}
     </>
   );

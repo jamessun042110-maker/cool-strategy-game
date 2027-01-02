@@ -285,11 +285,12 @@ export const DOOR = {
 };
 export const MAP = {
   place: (name: string) => name,
-  whose: (who: string) => `Answers to ${who}.`, nobody: 'Answers to nobody.', yours: 'Yours.',
+  whose: (who: string) => `Answers to ${who}.`, nobody: 'Answers to nobody.', itself: 'Answers only to itself.', yours: 'Yours.',
   nearer: 'Nearer', farther: 'Farther',
   more: (n: number) => (n === 1 ? 'One more thing waits.' : `${cap(count(n))} more things wait.`),
   you: 'You are here',
   days: (n: number) => `${some(n, 'day')} on foot`,
+  old: (days: number) => (days < 60 ? `${days} days ago` : days < 360 ? `${count(Math.floor(days / 30))} months ago` : days < 720 ? 'a year ago' : `${count(Math.floor(days / 360))} years ago`),
   shut: 'shut in winter', closed: 'shut until the thaw',
   soldiers: 'Soldiers stand there.', noSoldiers: 'No soldiers stand there.',
   wall: ['No wall.', 'An earth bank and a palisade.', 'A stone wall.'],

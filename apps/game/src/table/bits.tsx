@@ -139,6 +139,8 @@ function Verb({ v, form, name, full, known, quiet }: { quiet: boolean; v: View; 
     </li>
   );
 }
+/** Two that read alike are one to whoever reads them. The first stays. */
+export const unlike = <T,>(of: readonly T[], says: (x: T) => string): T[] => { const seen = new Set<string>(); return of.filter((x) => { const s = says(x); return !seen.has(s) && !!seen.add(s); }); };
 export const sayer = (v: View, who: PersonId): string => `So says ${nameOf(v, who)}.`;
 
 /** The act itself, as a deed on a thing that can be pressed. */
