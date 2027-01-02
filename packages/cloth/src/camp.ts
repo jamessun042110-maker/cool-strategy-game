@@ -200,7 +200,7 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
     if (busy > 0) who('scribe', [594, 444], 36);
   },
   newcomers({ put, who, n, busy, stock, month }) {
-    for (const [x, y] of ([[664, 512], [706, 500], [750, 506], [794, 516], [730, 528], [814, 534], [776, 496]] as Point[]).slice(0, n)) put('tent-worn', [x, y], 40, { flip: x > 700, ...(snowy(month) && { roles: dyed({ birch: P.shell, grey: P.birch }) }) });
+    for (const [x, y] of ([[664, 512], [706, 500], [750, 506], [794, 516], [730, 528], [814, 534], [776, 496]] as Point[]).slice(0, n)) put('tent-worn', [x, y], 40, { flip: x > 700, ...(snowy(month) && { roles: dyed({ birch: P.cream, grey: P.birch, clay: fade(P.birch, P.oak, 30) }) }) });
     put('tent-cart', [648, 534], 42, { flip: true });
     if (stock > 0) put('cart', [812, 554], 36);
     if (stock > 1) put('tent-folded', [782, 540], 30);
