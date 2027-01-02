@@ -2,7 +2,7 @@
 import type { Ctx, Due, Fact, FactId, Fn, Heard, Inner, Int, Kit, NewFact, Outcome, PersonId, Silence, Slices, Stance, System } from '@holds/contracts';
 import { fnAt, fresh } from './shs/rules.ts';
 import {
-  bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, some, stanceOf, stranger, whereIs, write, YEAR,
+  bandsOf, between, clamp, codeOf, DAY, holds, homeOf, innerOf, leaderOf, marks, MONTH, pairKey, placeIn, postsOf, QUARTER, type S, serves, SITTING, some, stanceOf, stranger, whereIs, write, YEAR,
 } from './who.ts';
 import { behind, beside, company, fades, lately, present, quarrels, seasonOf, spent, starts, WEEK, weekOf, yearOf } from './between/seasons.ts';
 import { begins, closes, down, known, opens, says, told, weekly } from './between/silence.ts';
@@ -20,7 +20,7 @@ type Made = NewFact<'quarrel' | 'broke-down' | 'person.changed' | 'sign'>;
 /** A sign to be noticed later. Without a `fact` there is nothing behind it. */
 type Trace = { who: PersonId; fact: FactId | null; because: Silence['because'] };
 /** Weeks begin in the morning, when people are at home. */
-const SITTING = 4 * 60, MORNING = 7 * 60, FIRST = 12, KEPT = 40, MIDWINTER = 315;
+const MORNING = 7 * 60, FIRST = 12, KEPT = 40, MIDWINTER = 315;
 const nothing = (c: C): Out => ({ mine: c.mine, facts: [], dues: [], acts: [] });
 const lives = (who: PersonId, s: S): boolean => who !== leaderOf(s) && s.slices.court.people[who]?.dead === null && codeOf(who, s) !== null;
 
@@ -167,8 +167,6 @@ function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, 
   }
   store(c, who, list);
 }
-/** What a fact is, for the dice. Its number shifts with everything else that happens, and then a choice seems to matter that did not. */
-const marks = (f: Fact | undefined): string[] => (f ? [f.kind, f.by ?? '', f.where ?? '', String(f.at)] : []);
 /** Whoever is the first to keep something back gives it away twice in small things. Somebody with nothing to hide does the same about as often. */
 function traces(who: PersonId, x: Silence, c: C, out: Out): void {
   const now = c.s.slices.time.now, day = Math.floor(now / DAY) * DAY + MORNING, you = leaderOf(c.s);
@@ -238,7 +236,7 @@ export function system(k: Kit): System<'mind'> {
       const near = first.includes(who), every = near ? 4 : 13;
       if (!lives(who, c.s) || n % every !== c.dice.int(0, every - 1, 'own', who)) continue;
       if (near) for (const x of company(k, who, c.s)) if (who < x || !first.includes(x)) if (quarrels(k, who, x, c.s) && !lately(who, x, c.s)) out.facts.push(falling(who, x, c));
-      const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s);
+      const did = own(k, who, c.s, undefined, near ? undefined : every * WEEK), foe = did || !near ? null : picks(k, who, c.s, (x) => !!lately(who, x, c.s) || out.facts.some((f) => f.kind === 'quarrel' && [f.by, ...f.who].includes(who) && [f.by, ...f.who].includes(x)));
       if (did) out.acts.push(did.does);
       if (foe) out.facts.push(falling(who, foe, c, who));
     }

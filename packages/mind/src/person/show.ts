@@ -3,7 +3,7 @@ import type { Bearing, Int, Kit, Letter, Manner, PersonId, Venue } from '@holds/
 import { activeLetter, fnAt, isNear, temper } from '../shs/rules.ts';
 import { T } from '../shs/table.ts';
 import { cardOf, codeOf, distance, innerOf, leaderOf, mourns, near, openInjury, type S, stanceOf, voiceOf } from '../who.ts';
-import { blind } from './decide.ts';
+import { gladly } from './decide.ts';
 import { nearer, outcome } from './goals.ts';
 import { impact } from './read.ts';
 
@@ -47,12 +47,11 @@ function poseOf(k: Kit, who: PersonId, room: boolean, letter: Letter | null, s: 
   }
   const quiet = !room && temper(c).visible === 'hardly', calm = room ? is('hands-busy') : is('still');
   if (fresh && nearer(card.fear, outcome(f, s))) return quiet ? calm : is('nodding-fast');
-  if (fresh && f.act && blind(k, who, f.act, s)) return is('eyes-shut');
   const took = fresh ? impact(k, who, c, f, undefined, s).noticed[0] : undefined;
   const present = fresh ? f.who.find((y) => y !== who && y !== to && (card.caresFor.includes(y) || card.watches.includes(y))) : undefined;
   if (present) return quiet ? calm : is('looking-at', present);
   if (openInjury(x) || step < 0 || (took?.on && took.charge.mode === 'pressed' && (took.place === 1 || took.place === 5))) return quiet ? calm : is('jaw-set', to);
-  if (took && (took.place === 7 || took.place === 8)) return is('eyes-shut');
+  if ((took && (took.place === 7 || took.place === 8)) || (fresh && f.act && gladly(k, who, f.act, s))) return is('eyes-shut');
   if (took && (took.place === 2 || took.place === 6)) return is('leaning-in', to);
   if (letter === 'C' && step > 0) return is('amused');
   if ((s.slices.mind.silences[who] ?? []).some((q) => q.about === to && q.rung >= 3)) return is('looking-down');

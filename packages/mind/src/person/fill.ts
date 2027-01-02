@@ -256,23 +256,40 @@ export function temptation(who: PersonId, act: Act, job: { say: Sentence; by: Pe
   if (say && watched(who, say.means.people, s)) all.push(reason(who, 'others-will', -1, null, s));
   return { sum: all.reduce((n, r) => n + r.weight, 0), because: because(all, plain) };
 }
-/** A job is over once it is done. Whoever is to hold or guard something has it in hand until they are told otherwise, or are home again. */
-export function over(f: Fact, who: PersonId, s: S): boolean {
-  if ((f.kind !== 'order.done' && f.kind !== 'order.bent') || f.by !== who) return false;
-  if (f.kind === 'order.bent' || (f.data.aim !== 'hold' && f.data.aim !== 'guard')) return true;
-  const home = homeOf(who, s), here = whereIs(who, s), post = f.act?.say?.at ?? f.where;
-  return !!home && !!here && placeIn(here) === placeIn(home) && (!post || placeIn(post) !== placeIn(home));
+type Ended = Fact & { kind: 'order.done' | 'order.bent' };
+/** The order they got last, how they took it, and how it ended. What they did meanwhile for somebody else, or for themselves, ends nothing. */
+function lastTold(who: PersonId, s: S): { order: Fact; does: Decision['does']; end: Ended | null; home: Int } | null {
+  const list = s.about[who] ?? [], lives = homeOf(who, s), ends: Ended[] = [];
+  let does: Decision['does'] = 'usual', home: Int = -1;
+  for (let i = list.length - 1; i >= 0; i--) {
+    const f = s.facts[list[i]!];
+    if (!f || s.slices.time.now - f.at > 180 * DAY) return null;
+    if (f.by === who) {
+      if (f.kind === 'answered') does = f.data.does;
+      if (f.kind === 'order.done' || f.kind === 'order.bent') ends.push(f);
+      if (f.kind === 'came' && f.where && lives && placeIn(f.where) === placeIn(lives)) home = Math.max(home, f.at);
+    }
+    // War names the field that was lost, and not the order behind it.
+    if (f.kind === 'order.given' && f.who.includes(who)) return { order: f, does, end: ends.find((e) => e.cause.includes(f.id) || !!e.act?.cause?.includes(f.id) || e.data.aim === f.act?.say?.aim) ?? null, home };
+  }
+  return null;
+}
+/** A job is over once it is done. Whoever was to hold or guard something has it in hand until they are told otherwise, leave the post, or have been home. */
+function isOver({ end, home }: { end: Ended | null; home: Int }, who: PersonId, s: S): boolean {
+  if (!end) return false;
+  if (end.kind === 'order.bent' || (end.data.aim !== 'hold' && end.data.aim !== 'guard')) return true;
+  const lives = homeOf(who, s), here = whereIs(who, s), post = end.act?.say?.at ?? end.where;
+  if (!post || (here !== null && placeIn(here) !== placeIn(post))) return true;
+  return !!lives && placeIn(lives) !== placeIn(post) && home > end.at;
+}
+/** What they were told last and have not finished. */
+export function inHand(who: PersonId, s: S): boolean {
+  const last = lastTold(who, s);
+  return !!last && !isOver(last, who, s);
 }
 /** What they were last told and still have in hand, and how they took it. */
 export function jobOf(who: PersonId, s: S): { say: Sentence; by: PersonId; does: Decision['does'] } | null {
-  const body = s.slices.time.bodies[who], say = body?.doing?.act.say ?? null, list = s.about[who] ?? [];
-  let does: Decision['does'] = 'usual';
-  for (let i = list.length - 1; i >= 0; i--) {
-    const f = s.facts[list[i]!];
-    if (!f || s.slices.time.now - f.at > 180 * DAY) break;
-    if (f.kind === 'answered' && f.by === who) does = f.data.does;
-    if (f.kind === 'order.done' && !say && over(f, who, s)) return null;
-    if (f.kind === 'order.given' && f.who.includes(who) && f.act?.say && f.by) return { say: say ? { ...f.act.say, means: say.means } : f.act.say, by: f.by, does };
-  }
-  return null;
+  const now = s.slices.time.bodies[who]?.doing?.act.say ?? null, last = lastTold(who, s), say = last?.order.act?.say, by = last?.order.by;
+  if (!last || !say || !by || (!now && last.end?.kind === 'order.done' && isOver(last, who, s))) return null;
+  return { say: now ? { ...say, means: now.means } : say, by, does: last.does };
 }

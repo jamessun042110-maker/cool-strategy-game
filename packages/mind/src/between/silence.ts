@@ -43,9 +43,14 @@ export function begins(who: PersonId, f: Fact, from: PersonId, s: S): Silence | 
   return { fact: f.id, about: from, rung: Math.min(rung, honestyOf(who, s) > 3 ? 3 : 4) as Rung, because };
 }
 
-/** Work they did unasked in a place of yours, or with what is yours. */
+/** They began it, whether they did it themselves or had somebody do it for them. */
+const begun = (who: PersonId, f: Fact, s: S): boolean => (f.by === who ? unasked(f, who, s) : [...f.cause, ...(f.act?.cause ?? [])].some((id) => {
+  const x = s.facts[id];
+  return !!x && (x.kind === 'asked' || x.kind === 'order.given') && x.by === who && !!x.act?.say && unasked(x, who, s);
+}));
+/** Work that began with them, in a place of yours or with what is yours. */
 const ofTheirOwn = (who: PersonId, f: Fact, from: PersonId, s: S): boolean => {
-  const place = f.kind === 'order.done' && f.by === who && unasked(f, who, s) ? placeAt(f.where, s) : null, power = place?.answersTo ? s.slices.rivals.powers[place.answersTo] : undefined;
+  const place = f.kind === 'order.done' && begun(who, f, s) ? placeAt(f.where, s) : null, power = place?.answersTo ? s.slices.rivals.powers[place.answersTo] : undefined;
   return !unwelcome(f) && !!place && (place.holder === from || power?.head === from || took(f));
 };
 const took = (f: Fact): boolean => !!f.act?.say && (f.act.say.means.bands.length > 0 || Object.values(f.act.say.means.stock).some((n) => n > 0));
