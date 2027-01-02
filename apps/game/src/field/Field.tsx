@@ -8,6 +8,8 @@ import { Doables, Said } from '../table/bits.tsx';
 import { Portrait } from '../table/Face.tsx';
 import { LeafSheet } from '../table/Leaf.tsx';
 import { MapRegion } from '../table/Map.tsx';
+import { plain } from '../plainly.ts';
+import { BattlePage } from './Battle.tsx';
 import { toldTo } from '../read.ts';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge } from '../table/regions.tsx';
 
@@ -97,7 +99,8 @@ function Panel({ sub, children }: { sub: string; children: ReactNode }) {
 }
 /** One rider with news, how many are left, and one act. Then everybody moves. */
 export function FieldBase({ leaf }: { leaf: ReactNode }) {
-  const v = useView(), f = field(v);
+  const v = useView(), f = field(v), { fight } = plain(v);
+  if (fight) return <BattlePage fight={fight} leaf={leaf} />;
   return (
     <Whole heading={false} middle={<Ground />}>
       {leaf ?? (

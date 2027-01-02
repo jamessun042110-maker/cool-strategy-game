@@ -16,6 +16,10 @@ export interface Brush {
   line(pts: Shape, w: number, hex: string, key: string): void;
   fill(d: Shape, angle: number, hex: string, key: string, size?: number): void;
   under(d: Shape): void;
+  /** A rise in the ground: everything below its line, in one dye. */
+  ground(line: readonly Point[], hex: string): void;
+  /** What stands on the ground darkens it. */
+  shadow(at: Point, wide: number): void;
   put(id: string, foot: Point, size: number, roles: Roles, key: string, more?: Partial<Placement>): void;
   man(pose: string, foot: Point, size: number, looks: Looks, key: string, mirrored?: boolean): void;
   /** A ridge against the sky, and what lies below it covers what was there before. */
@@ -26,6 +30,7 @@ export interface Brush {
   fire(x: number, y: number, s: number, key: string): void;
   smoke(x: number, y: number, key: string, up?: number): void;
   water(y: number, n: number, key: string): void;
+  rider(foot: Point, size: number, is: { coat: string; hat?: string; horse: number; j: number; quiet?: number; mirrored?: boolean }, key: string): void;
   riders(rows: readonly { n: number; y: number; size: number; x: number; step: number; quiet: number }[]): void;
   /** People who stand there, in a loose row. `pose` for each, in turn. */
   crowd(n: number, y: number, size: number, x: number, step: number, poses: readonly string[], quiet: number, key: string): void;
@@ -33,10 +38,10 @@ export interface Brush {
   snow(from: number, to: number, n: number): void;
 }
 
-export function brush(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: Ground): Brush {
+export function brush(canvas: HTMLCanvasElement, size: { w: number; h: number }, ground: Ground, wide = WIDE): Brush {
   const k = size.h / HIGH;
   drawCloth(canvas, size, ground);
-  const g = canvas.getContext('2d')!, q = (canvas.width / size.w) * k, base = palette[ground], out = (size.w / k - WIDE) / 2;
+  const g = canvas.getContext('2d')!, q = (canvas.width / size.w) * k, base = palette[ground], out = (size.w / k - wide) / 2;
   g.setTransform(q, 0, 0, q, out * q, 0);
   const sewn = (s: readonly Stitch[]): void => draw(g, s);
   const line: Brush['line'] = (pts, w, hex, key) => sewn(stem(pts, w, hex, key));
@@ -49,8 +54,17 @@ export function brush(canvas: HTMLCanvasElement, size: { w: number; h: number },
   const put: Brush['put'] = (id, foot, s, roles, key, more = {}) => sewn(sew(motif(id), at(id, foot, s, { yarn: s / 190, ...more }), roles, key));
   const man: Brush['man'] = (pose, foot, s, looks, key, mirrored = false) => sewn(figure(pose, foot, s, looks, key, { yarn: s / 190, mirrored }));
   const looks = (i: number, quiet: number): Looks => ({ head: HEADS[i % 6]!, dress: (['long', 'riders', 'cloak', 'short'] as const)[i % 4]!, skin: fade(palette.skin[2 + (i % 3)]!, base, quiet), hair: HAIR, 'cloth-a': fade(COATS[(i * 3 + 1) % 7]!, base, quiet), 'cloth-b': fade(COATS[(i * 5 + 3) % 7]!, base, quiet), owner: fade(palette.clay, base, quiet) });
+  const rider: Brush['rider'] = (foot, s, { coat, hat = coat, horse, j, quiet = 0, mirrored = false }, key) => {
+    const ride = motif('body.rides'), where = at('body.rides', foot, s, { yarn: s / 190, mirrored }), [hx, hy] = place(where)(ride.anchors['head']!), small = (ride.anchors['scale']?.[0] ?? 1000) / 1000;
+    // The first half of the strokes is the horse, so it gets a coat of its own.
+    const steed = { ...ride, strokes: ride.strokes.map((t, m) => (m < 15 && t.thread === 'clay' ? { ...t, thread: 'owner' as const } : t)) };
+    const cloth: Roles = { 'cloth-a': fade(coat, base, quiet), 'cloth-b': fade(palette.clay, base, quiet), owner: fade(HORSES[horse % 5]!, base, quiet), skin: fade(palette.skin[2 + (j % 3)]!, base, quiet), hair: HAIR };
+    sewn([...sew(steed, where, cloth, `rider ${key}`), ...sew(motif(`head.${HEADS[j % 6]}`), { ...where, x: hx, y: hy, size: s * 0.5 * small }, { ...cloth, 'cloth-a': fade(hat, base, quiet) }, `head ${key}`)]);
+  };
   return {
     g, base, line, fill, under, put, man,
+    ground: (pts, hex) => felt(g, [...pts], hex),
+    shadow([x, y], w) { g.save(); g.globalAlpha = 0.32; felt(g, Array.from({ length: 14 }, (_, i): Point => [x + w * Math.cos(i * 0.45), y + 3.2 * Math.sin(i * 0.45)]), palette.soot); g.restore(); },
     hills(y, hex, key, tall = 1) {
       const pts = Array.from({ length: 52 }, (_, i): Point => { const x = i * 15.4 - 12; return [x, y - tall * (26 * Math.sin(x / 92 + key.length) + 14 * Math.sin(x / 37 + 2) + 5 * Math.sin(x / 13))]; });
       felt(g, [...pts, [WIDE + 20, y + 130], [-20, y + 130]], base);
@@ -75,15 +89,12 @@ export function brush(canvas: HTMLCanvasElement, size: { w: number; h: number },
     },
     smoke(x, y, key, up = 90) { for (let i = 0; i < 4; i++) line(Array.from({ length: 14 - i * 2 }, (_, n): Point => [x + i * 3.2 + Math.sin(n / 2.3) * (2 + n * 0.7) + n * 2.6, y - (n * up) / 11]), 2, fade(palette.birch, base, 58 + i * 8), key + i); },
     water(y, n, key) { for (let i = 0; i < n; i++) line(Array.from({ length: 50 }, (_, m): Point => [m * 16 - 14, y + i * 7 + 5 * Math.sin(m / 4 + i * 0.3)]), 6, shade(i % 2 ? palette.sky : palette['deep-woad'], i % 2 ? -62 : 20), key + i); },
+    rider,
     riders(all) {
       all.forEach(({ n, y, size: s, x, step, quiet }, r) => {
         for (let i = 0; i < n; i++) {
-          const j = i * 5 + (r + 1) * 3 + ((i * i) % 4), foot: Point = [x + i * step + ((j * 37) % 23) - 11, y + ((j * 53) % 15) - 7], mirrored = r === 1 && i === 5, horse = fade(HORSES[(i * 3 + r + 1) % 5]!, base, quiet);
-          const ride = motif('body.rides'), where = at('body.rides', foot, s, { yarn: s / 190, mirrored }), [hx, hy] = place(where)(ride.anchors['head']!), small = (ride.anchors['scale']?.[0] ?? 1000) / 1000;
-          // The first half of the strokes is the horse, so it gets a coat of its own.
-          const steed = { ...ride, strokes: ride.strokes.map((t, m) => (m < 15 && t.thread === 'clay' ? { ...t, thread: 'owner' as const } : t)) };
-          const cloth: Roles = { 'cloth-a': fade(COATS[j % 7]!, base, quiet), 'cloth-b': fade(palette.clay, base, quiet), owner: horse, skin: fade(palette.skin[2 + (j % 3)]!, base, quiet), hair: HAIR };
-          sewn([...sew(steed, where, cloth, `rider ${r} ${i}`), ...sew(motif(`head.${HEADS[j % 6]}`), { ...where, x: hx, y: hy, size: s * 0.5 * small }, { ...cloth, 'cloth-a': fade(COATS[(j + 2) % 7]!, base, quiet) }, `head ${r} ${i}`)]);
+          const j = i * 5 + (r + 1) * 3 + ((i * i) % 4);
+          rider([x + i * step + ((j * 37) % 23) - 11, y + ((j * 53) % 15) - 7], s, { coat: COATS[j % 7]!, hat: COATS[(j + 2) % 7]!, horse: (i * 3 + r + 1) % 5, j, quiet, mirrored: r === 1 && i === 5 }, `${r} ${i}`);
         }
       });
     },

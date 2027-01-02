@@ -1,6 +1,6 @@
 /** What the page itself says. Keel's next version of the contracts holds these in `View`, in the same shape, and then this file goes. */
 import type { CampKind } from '@holds/cloth';
-import type { Act, Claim, Line, PersonId, PlaceId, PowerId, View } from '@holds/contracts';
+import type { Act, Claim, Line, Part, PersonId, PlaceId, PowerId, View } from '@holds/contracts';
 
 /** How a land is held. `own`: its chief is yours to name. `sworn`: it has its own chief, who accepted the ruler. `force`: nobody there has accepted anybody yet. */
 export type Held = 'own' | 'sworn' | 'force';
@@ -11,6 +11,11 @@ export interface Sign { mark: string; says: Line }
 
 /** A quarter or a row of workshops in your camp. `id` is where you go if you press it, `now` what goes on there at this moment. */
 export interface CampSight { id: PlaceId; kind: CampKind; tents: number; busy?: 0 | 1 | 2 | 3; stock?: 0 | 1 | 2 | 3; name: string; now: string | null }
+
+/** A band in a battle. Yours stand at the left and look to the right. `part` is where it stood in the line, `does` what it does in this hour, and `says` the same in words with who leads it. */
+export interface FightBand { part: Part; mine: boolean; name: string; men: number | null; does: 'holds' | 'shoots' | 'draws' | 'waits' | 'strikes' | 'chases' | 'runs' | 'gone'; says: string; /** Your own banner, or that of the other leader. */ banner?: true }
+/** One hour of a battle, as you know it. `else`: what happens if you say nothing. */
+export interface Fight { title: string; sub: string; says: string; knows: string | null; ask: string | null; else: string | null; them: PowerId; slope?: Part; hill?: true; bands: FightBand[]; men: { name: string; has: string; how: string; low?: true }[] }
 
 export interface Plain {
   /** Where you are and when, who this is to you, how things stand and what happens if you do nothing, and what came of the last thing you did. */
@@ -28,6 +33,7 @@ export interface Plain {
   counts?: { n: string; of: string; low?: true }[];
   /** Your camp as it is today: who lives and works where, what you have, and who counted it. `says`: what the number means. */
   camp?: { title: string; sub: string; places: CampSight[]; have: { n: string; of: string; says: string | null; low?: true }[]; counted: string | null };
+  fight?: Fight;
   /** What a place shows when you walk into it. */
   signs?: Sign[];
 }

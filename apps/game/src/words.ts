@@ -405,6 +405,7 @@ export const WOKEN = { goOn: 'Go on', sleep: 'Let me sleep', up: 'Get up', came:
 export const MIDWINTER = {
   heading: 'Midwinter', counted: 'What you own', promises: 'Promises you still have to keep', noPromises: 'You have kept every promise.', people: 'The people at your table', goOn: 'Go on', lamp: 'Go to sleep',
 };
+export const FIGHT = { field: 'The field', band: (name: string, men: number) => `${name}, ${men.toLocaleString('en-GB')}`, else: 'Something else', men: 'Your men' };
 export const MUSTER = { heading: 'Your men before the battle', came: 'Who came', missing: 'Who did not come', nobodyMissing: 'Everybody you called is here.', men: (n: number) => `${n} men`, gap: (who: string) => `The men of ${who} have not come.`, noMen: 'Nobody has counted them.' };
 export const PARTS_OF_FIELD = { left: 'the left', middle: 'the middle', right: 'the right', reserve: 'the reserve' } as const;
 export const FIELD = {

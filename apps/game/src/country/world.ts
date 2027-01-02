@@ -1,5 +1,5 @@
 /** Mongolia in 1190, as World has measured it: every land, every river, and whose they were. And what the map needs to know from the View. */
-import type { CountryView, Held, Ruler, World } from '@holds/cloth';
+import { palette, type CountryView, type Held, type Ruler, type World } from '@holds/cloth';
 import type { PowerId, View } from '@holds/contracts';
 import { plain } from '../plainly.ts';
 import { RULER } from '../words.ts';
@@ -30,6 +30,9 @@ export const rulersIn = (v: View): Ruler[] => Object.entries(RULER).map(([id, r]
 }));
 export const seatOf = (id: string): string | null => SEATS[id] ?? null;
 export const YOU = 'mongol';
+/** The colour of a people, as on the map. */
+const DYES: Record<string, string> = { mongol: palette.saffron, jadaran: palette.mallow, tayichiud: palette.verdigris, kerait: palette.sky, tatar: palette.rose, merkit: palette.clay, suldus: palette.shell };
+export const dyeOf = (id: string): string => DYES[bare(id)] ?? palette.bone;
 export const asView = (v: View, more: Pick<CountryView, 'size' | 'frame' | 'mute'>): CountryView => ({ ...more, ground: 'alder', you: YOU, rulers: rulersIn(v), lands: heldIn(v) });
 
 /** A frame that shows at least so many km from left to right and from top to bottom. */

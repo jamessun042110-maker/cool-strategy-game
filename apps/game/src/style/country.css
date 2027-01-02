@@ -40,3 +40,8 @@
 .without { list-style: none; margin: 0; padding: 0; } .without li { padding: 0.35rem 0; border-bottom: 1px solid var(--oak-line); line-height: 1.25; } .without b { display: block; font-weight: 500; } .without small { color: var(--saffron); font-size: 1.125rem; }
 /* At night: the camp in the dark, and only the numbers and the fires can be seen from your tent. */
 .two.night { grid-template-columns: 54% minmax(0, 1fr); } .night .words { padding: 1.35rem 2.6rem 0.8rem 2rem; } .by-night .spot .around { opacity: 0.55; } .by-night .spot .around span { display: none; }
+/* A battle: words over every band, in the colour of whoever leads it, and the answers as boxes with their price at the right. */
+.bands { list-style: none; margin: 0; padding: 0; } .bands .around { position: absolute; } .bands .around b { font: 700 1.25rem/1.25 var(--plain); color: var(--saffron); } .bands .around.his b { color: var(--his); }
+.fight .says { font: 400 1.5rem/1.36 var(--said); margin: 0.2rem 0 0.6rem; } .fight .knows { font-size: 1.1875rem; line-height: 1.32; margin: 0 0 0.8rem; } .else { font-size: 1.0625rem; line-height: 1.3; color: var(--bone-quiet); margin: 0.5rem 0 0.8rem; }
+.words .boxed li { border: 0; } .words .boxed .rows { display: grid; gap: 0.35rem; margin: 0 0 0.35rem; } .words .boxed .row { flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 0.9rem; padding: 0.55rem 0.85rem; border: 0; background: var(--oak); } .words .boxed .row:hover:not(:disabled) { background: var(--oak-near); } .words .boxed .row small { text-align: right; max-width: 55%; }
+.men-have td:nth-child(2) { text-align: right; } .men-have th { text-align: left; } .men-have .low th, .men-have .low td { color: var(--rose); }
