@@ -190,7 +190,7 @@ export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolea
   worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 14 * k }, { p: wrist, r: 13 * k }], { cols: 22, rows: 10, stuff: STUFF.hand, layer: o.layer, flat: 0.9 }), cloth: o.skin });
   const cuff = mixed(elbow, wrist, 0.9), [a, b, way] = across(elbow, wrist);
   worn.parts.push({ form: tube([...upper, { p: elbow, r: 24 * k }, { p: mixed(elbow, wrist, 0.45), r: 20.5 * k }, { p: cuff, r: 17 * k }], { cols: 26, rows: 32, stuff: STUFF.cloth, layer: o.layer + 1, fold, ends: [true, false] }), cloth: o.cloth });
-  if (o.turned) worn.parts.push({ form: tube([{ p: mixed(elbow, wrist, 0.6), r: 20.5 * k }, { p: mixed(elbow, wrist, 0.76), r: 20.5 * k }, { p: cuff, r: 18.5 * k }], { cols: 26, rows: 10, stuff: STUFF.cloth, layer: o.layer + 4, along: [1, 0.1] }), cloth: woven([o.turned]) });
+  if (o.turned) worn.parts.push({ form: tube([{ p: mixed(elbow, cuff, 0.67), r: 20.5 * k }, { p: mixed(elbow, cuff, 0.84), r: 20.5 * k }, { p: cuff, r: 18.5 * k }], { cols: 26, rows: 10, stuff: STUFF.cloth, layer: o.layer + 4, along: [1, 0.1] }), cloth: woven([o.turned]) });
   // The hem of the sleeve, seen where it is not hidden.
   // Whoever looks into the sleeve sees the dark.
   const ring = (d: number, r: number, w: number): P3 => [0, 1, 2].map((n) => cuff[n]! - way[n]! * d * k + r * k * (a[n]! * Math.cos(w) + b[n]! * Math.sin(w))) as P3;

@@ -2,6 +2,8 @@
 
 # Time, trouble and the door
 
+> **Since 2 January 2027** the place is Mongolia in 1190. Of this page everything about time holds: the clock, what acts cost, patience and nights, the strip of days, affairs, undertakings, knots, the door, the rhythm. **New:** the first night has the same frame and another story ([opening.md](opening.md)), and the affairs of section 14 give way to matters that come out of the camp by themselves and pass six gates ([city.md](city.md), section 6) and to demands that the neighbours of 1190 really make ([steppe.md](steppe.md), section 4). Month 1 is March, and the strip shows real dates.
+
 All numbers are first guesses and live in `tuning/tempo.json` or `tuning/keel.json`. Types are those of [the contracts](../../packages/contracts/src/index.ts).
 
 ## 1. Data
@@ -299,7 +301,7 @@ A standing word "wake me for this" is always obeyed. "Hold this" takes off 3. Th
 
 At 22:00 two night watches are left. The lamp-bearer keeps the door and can also be sent. Then whoever is longest in the house keeps it. **The deal** draws one demand marked *dawn*, whose people come at 06:00 whatever happened, and two others that both close at 02:00, so you can be at one of them. Place, person and word are each touched once. At least one of the three comes from outside the town, and none is in `Setup.lastNight`, the list of the last reign. Thirty-two deals are legal and equally likely, and after any of them at least six are left for the next reign. Whoever is met at one of those two stands among people, and the first two letters of their code differ.
 
-**The frame** is dealt afterwards. The old warden drowned, was stabbed at his own table, died of fever, was called upriver and has not come back, or left in the night with the silver. You were chosen by the two families or by the guard, and whoever chose you stands in the yard at dawn. If the town answers to a power upriver, that power has yet to confirm you. `bier` needs a body, so the last two ways of going cannot stand beside it. The death in `cellar` is the old warden's if he drowned, otherwise a ferryman's.
+**The frame** is dealt afterwards. The old warden drowned, was stabbed at his own table, died of fever, was called upriver and has not come back, or left in the night with the silver. You were chosen by the two families or by the guard, and whoever chose you stands in the yard at dawn. Before that you kept the old warden's accounts, served in the guard, or came home after years away. This decides only words. The player reads all of it on the page *Your town* before the first knock ([screens.md](screens.md), section 5). If the town answers to a power upriver, that power has yet to confirm you. `bier` needs a body, so the last two ways of going cannot stand beside it. The death in `cellar` is the old warden's if he drowned, otherwise a ferryman's.
 
 The first four rows are *dawn*, all others close at 02:00. A star means from outside the town.
 
@@ -310,7 +312,7 @@ The first four rows are *dawn*, all others close at 02:00. A star means from out
 | `lender` | A man with a tally and twelve guards | a silver lender, dealt from any people: surety for the old warden's debt | word | ask; go+collect | clerk |
 | `unpaid` | Our own levy, camped outside | their eldest: the pay they were promised | word | ask; go+take | somebody's brother |
 | `carts` | Oxen harnessed at the granary | the old warden's nephew: what he calls his share | place | go+collect; offer | store watch |
-| `ridge-fire` * | Thin Acre is burning. You can see it from the wall | the holder's brother, on a blown horse: forty men, now | place | ask; go+bring | gate watch |
+| `ridge-fire` * | Larkacre is burning. You can see it from the wall | the holder's brother, on a blown horse: forty men, now | place | ask; go+bring | gate watch |
 | `two-keys` | One of the two toll clerks is packing | that clerk: to be gone before the count | place | go; offer | other clerk |
 | `boat-rope` | The river is up and the great boat pulls | the boat master: twenty hands | place | ask; order | miller |
 | `shut-gate` | Sixty farm people outside in the frost | the gate captain: an order from whoever may give it | person | refuse; ask | his second |
@@ -325,17 +327,17 @@ The first four rows are *dawn*, all others close at 02:00. A star means from out
 - **Who stands in the yard at dawn.** Behind the other side: forty in `far-bank`, thirty in `chair`, twelve in `lender`, forty-five in `unpaid`. Behind you: the lamp-bearer, and whoever you won that night. The head of a family who agrees brings thirty people, fifty if the answer was `as-you-would`, ten if it was `says-yes-does-little`. The sixty paid guards keep the wall and the crossing until the morning is over. No form offers them before that, and they count on neither side. The lender is owed 90 silver, half of what is in the chest, and the levy 60.
 - **The morning.** The dawn meeting is over about seven, and one act of a watch fits before ten. If you worked the second watch, you then sleep until 14:00. At 14:00 whoever you left waiting walks in, and a reason still counts.
 - **Whoever is held can be met.** The man in `cellar` and the rider in `rider-taken` have a name, a face, something they want and something they know. They are in the room or one door away, can be taken aside in the same watch, and can be set free. Strangers went to the cellar for that man, and he was not there.
-- **`ridge-fire`.** The fire is a raid of that noon (`raid.done`), and the forty are hands of the town ([war.md](war.md), section 4). Sent before 02:00 they leave at once, are there after one marching day and home by day 5. That you came is a firm Need for Thin Acre ([land-and-rivals.md](land-and-rivals.md), section 5).
+- **`ridge-fire`.** The fire is a raid of that noon (`raid.done`), and the forty are hands of the town ([war.md](war.md), section 4). Sent before 02:00 they leave at once, are there after one marching day and home by day 5. That you came is a firm Need for Larkacre ([land-and-rivals.md](land-and-rivals.md), section 5).
 - **`fever`.** The `body.turn` is at 06:00. By then the healer must have been there for a watch, and the boat takes 60 minutes each way.
 - **The first letter** from outside is an ordinary affair, `chief-counts` or `test-you`, and arrives between days 4 and 20. If `Setup.first` is true, `Kernel.begin` deals the lamp-bearer and the letter again, up to 40 times, until the doorkeeper's own rules hold it for 6 to 12 days and it can still be answered for at least three days after you are told. Every later reign takes what the deal gives.
 - **The order of the deal** is land, rivals, war, court, mind, affairs, chronicle, voice, time. Whoever comes before Court names the people it needs in `cast`, and Court makes them. Facts of the deal are stored and handed only to Court's `hear`, which tells those who saw them.
 
 ## 10. One affair, followed all the way
 
-Vennick holds Thin Acre, one marching day from your seat. His grown sister Timsel is your steward, sent as surety to the old warden. Ossa keeps your door.
+Vennick holds Larkacre, one marching day from your seat. His grown sister Timsel is your steward, sent as surety to the old warden. Ossa keeps your door.
 
-- **Day 100.** His `want` is that Timsel `returns`, so `surety-home` scores 4. `since` is the old warden's death. `own` returns the first way, `go`+`bring` while you are away. `notBefore` is day 145. You are at home then, so he waits, until day 205 at most. The sign, on day 140: a rider from Thin Acre asks your groom how long you will be gone in summer.
-- **Day 160, 06:00.** You march two days to Ladder Ford, where you swore to attend an oath on day 162 before 18:00. A man of his leaves your yard at 18:00 and tells him at 02:00. Vennick leaves at 06:00 on day 161 and stands in your yard at 14:00.
+- **Day 100.** His `want` is that Timsel `returns`, so `surety-home` scores 4. `since` is the old warden's death. `own` returns the first way, `go`+`bring` while you are away. `notBefore` is day 145. You are at home then, so he waits, until day 205 at most. The sign, on day 140: a rider from Larkacre asks your groom how long you will be gone in summer.
+- **Day 160, 06:00.** You march two days to Pikewater, where you swore to attend an oath on day 162 before 18:00. A man of his leaves your yard at 18:00 and tells him at 02:00. Vennick leaves at 06:00 on day 161 and stands in your yard at 14:00.
 - **The door.** Ossa cares for Timsel: 4. She shows H, the bearer is calm, it is past noon: 0. You once thanked her and once scolded her: −1. Three points, so a rider leaves at once, needs 960 minutes and arrives on day 162 at 06:00, minute 233,640, with you. Both are in lane 1, and you began earlier, so you go first. It is one stop. Had you scolded her both times, the sum would be 2, and she would hold the matter for 10 days. The signs: a strange horse, and a second bowl in the steward's room.
 - **The knot.** You know of four demands: the oath (word, closes 18:00), strangers at the mill (place, 22:00), Vennick (person, day 163, 06:00, because he has begun to act), and a count of men for the power you answer to (place, day 165). You inspect the mill until 10:00 and hold the oath-taking until 14:00. A line to Ossa, *Keep Timsel until I come*, gives no reason and costs one of your four riders until day 163, 14:00.
 - **Unattended.** The demand closes on day 163 at 06:00, after 2,400 minutes of waiting. No word from you reaches Vennick in three more days, so on day 166 at 06:00 the fact is made, with `sent`, `word` and `toldWhy` null. If Timsel is still with you, `own` is asked again.
