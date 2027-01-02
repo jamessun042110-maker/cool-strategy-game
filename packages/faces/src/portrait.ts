@@ -48,7 +48,9 @@ export function small(face: Face, o: { w: number; h: number; venue?: Venue }): W
   // Narrow shoulders come as far as the edges too: in so small a box that is the only thing that looks cut out.
   who.build = { ...who.build, wide: Math.max(who.build.wide, o.w / scale / 236) };
   if (who.squints) p.mood.squint = Math.max(p.mood.squint, who.squints);
-  return figure(who, p.mood, { w: o.w, h: o.h, place: { scale, x: o.w / 2, y: o.h * (0.45 + 0.06 * hat) }, yaw: p.yaw * 0.7, pitch: p.pitch * 0.6, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, small: true, thread: Math.max(0.75, Math.min(1.1, o.h / 80)) });
+  // A smile must survive in a mouth of a dozen pixels.
+  const smile = (c: number): number => (c + who.design.mouth.corner > 0.3 ? 2.6 * c + 2 : c);
+  return figure(who, { ...p.mood, corners: [smile(p.mood.corners[0]), smile(p.mood.corners[1])] }, { w: o.w, h: o.h, place: { scale, x: o.w / 2, y: o.h * (0.45 + 0.06 * hat) }, yaw: p.yaw * 0.7, pitch: p.pitch * 0.6, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, small: true, thread: Math.max(0.75, Math.min(1.1, o.h / 80)) });
 }
 
 /** Somebody on a horse, with a bow. `h` is the height of the picture, and the width follows from it. At 60 pixels one sees that it is a rider, at 160 who it is. */
