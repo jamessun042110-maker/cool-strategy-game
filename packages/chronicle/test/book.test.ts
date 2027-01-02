@@ -41,6 +41,11 @@ describe('an entry of the book', () => {
     happens(b, 'order.given', null, { by: MARSH, who: [PRIEST], act: act('order', MARSH, [PRIEST], { say: say() }) });
     expect(read(b)).toHaveLength(1);
   });
+  it('is one entry, if somebody is asked to take a post and gets it', () => {
+    const b = bench(), a = act('appoint', YOU, [PRIEST], { about: 'j:envoy' }), f = does(b, 'asked', a);
+    told(b, happens(b, 'post.given', { post: 'j:envoy' }, { by: YOU, who: [PRIEST], act: a, cause: [f.id] }));
+    expect(read(b)).toMatchObject([{ text: `You asked ${name(b, PRIEST)}, your priest, to be your envoy.`, came: [{ text: `${name(b, PRIEST)} became your envoy.` }] }]);
+  });
   it('holds what was asked, if the decision answers somebody', () => {
     const b = bench(), q = happens(b, 'asked', null, { by: PRIEST, who: [YOU], act: act('offer', PRIEST, [YOU], { want: [grain(30, PRIEST)] }) });
     told(b, q);

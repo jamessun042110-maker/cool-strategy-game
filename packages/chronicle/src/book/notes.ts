@@ -44,7 +44,7 @@ export function deedOf(words: Words, a: Act, s: S): Pick<Note, 'key' | 'slots'> 
 export function actKeys(a: Partial<Act>): string[] {
   const about = sorted(a.about ?? a.say?.about), give = !!a.give?.length, want = !!a.want?.length;
   const more = [...[...(a.give ?? []), ...(a.want ?? [])].filter((g) => g.that === 'marries').map(() => 'marries'), ...(give && want ? ['trade'] : []), ...(give ? ['give'] : []), ...(want ? ['want'] : [])];
-  return [...more.flatMap((m) => [`${a.verb}.${m}.${about}`, `${a.verb}.${m}`]), `${a.verb}.${about}`, `${a.verb}`];
+  return [...(a.verb === 'call' ? [`call.${a.say?.aim}.${about}`] : []), ...more.flatMap((m) => [`${a.verb}.${m}.${about}`, `${a.verb}.${m}`]), `${a.verb}.${about}`, `${a.verb}`];
 }
 
 const YES: readonly string[] = ['as-you-would', 'own-way', 'usual'];

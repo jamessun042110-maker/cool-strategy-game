@@ -104,7 +104,7 @@ export function bookOf(content: Content) {
     }
     const e: Entry = { n: k.book.length + 1, at: now, where: f.where ? base(f.where) : null, how: a ? 'did' : 'left', act, is, of, asked: ask, knew: [], by: null, came: [] };
     if (a) e.knew = knew(f, e, c);
-    roles([...(act.to ?? []), act.about, act.say?.about, ...(act.give ?? []).map((g) => g.who), ...all(e.asked), ...e.knew.flatMap(all)], e, s);
+    roles([...(act.verb === 'seat' ? [] : act.to ?? []), act.about, act.say?.about, ...(act.give ?? []).map((g) => g.who), ...all(e.asked), ...e.knew.flatMap(all)], e, s);
     k.book.push(e);
     (k.traces[of] ??= { to: [] }).to = [[e.n, 0]];
     if (asked) { delete k.asks[bare(asked.id)]; (k.traces[bare(asked.id)] ??= { to: [] }).to.push([e.n, 0]); }
@@ -162,7 +162,9 @@ export function bookOf(content: Content) {
     hear(f: Fact, c: C): void {
       const k = kept(c), { s } = c, num = bare(f.id), you = leaderOf(s);
       if (f.at < 0) return;
-      if (decided(f, s)) {
+      // Somebody was asked to take a post, said yes, and got it. That is one decision, and the post is what came of it.
+      const again = (): boolean => f.cause.some((id) => k.traces[bare(id)]?.to.some(([n, l]) => l === 0 && sense(k.book[n - 1]!.act) === sense(lean(f.act!))));
+      if (decided(f, s) && !again()) {
         const about = [f.act.about, ...f.cause].flatMap((id) => (id?.startsWith('f:') ? s.facts[id as FactId] ?? [] : [])).find((x) => x.by !== you && x.who.includes(you) && (x.kind === 'asked' || x.kind === 'said'));
         // Whoever answers by doing it has answered too.
         const done = about ?? Object.keys(k.asks).flatMap((id) => factOf(id, s) ?? []).find((x) => x.by && f.act.to.includes(x.by) && x.act?.about && x.act.about === f.act.about);

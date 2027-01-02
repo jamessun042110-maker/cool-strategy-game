@@ -128,7 +128,7 @@
   {"key":"book.came.again.many","text":"You said the same {times} more times, the last time on {last}.","when":{},"slots":["times","last"]},
   {"key":"book.came.answered.apart.yes.many","text":"{by} said yes to you {times} times, the last time on {last}.","when":{},"slots":["by","times","last"]},
   {"key":"book.came.siege.set.others.of","text":"The army of {of} surrounded {place}.","when":{},"slots":["of","place"]},
-  {"key":"book.came.raid.done.others.of","text":"Riders from {of} raided {place}.","when":{},"slots":["of","place"]},
+  {"key":"book.came.raid.done.others.of","text":"Riders of {of} raided {place}.","when":{},"slots":["of","place"]},
   {"key":"book.came.answered.offer.asks-for","text":"{by} did not agree yet. First {byHe} wanted {asksFor}.","when":{},"slots":["by","byHe","asksFor"]},
   {"key":"book.came.answered.promise.asks-for","text":"{by} did not agree yet. First {byHe} wanted {asksFor}.","when":{},"slots":["by","byHe","asksFor"]},
   {"key":"book.came.answered.swear.asks-for","text":"{by} did not agree yet. First {byHe} wanted {asksFor}.","when":{},"slots":["by","byHe","asksFor"]},

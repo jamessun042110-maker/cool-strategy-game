@@ -92,5 +92,10 @@
   {"key":"book.task.spend","text":"spend from the stores","when":{},"slots":[]},
   {"key":"book.task.decide-yourself","text":"decide it without you","when":{},"slots":[]},
   {"key":"book.task.wake-me","text":"wake you for such news","when":{},"slots":[]},
-  {"key":"book.task.keep-from-me","text":"keep such news from you","when":{},"slots":[]}
+  {"key":"book.task.keep-from-me","text":"keep such news from you","when":{},"slots":[]},
+  {"key":"book.you.call.take.place","text":"You called {to} to war to take {about}.","when":{},"slots":["to","about"]},
+  {"key":"book.you.call.raid.place","text":"You called {to} to war to raid {about}.","when":{},"slots":["to","about"]},
+  {"key":"book.you.call.burn.place","text":"You called {to} to war to burn {about}.","when":{},"slots":["to","about"]},
+  {"key":"book.you.call.guard.place","text":"You called {to} to war to guard {about}.","when":{},"slots":["to","about"]},
+  {"key":"book.you.call.hold.place","text":"You called {to} to war to hold {about}.","when":{},"slots":["to","about"]}
 ]
