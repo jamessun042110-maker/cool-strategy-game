@@ -52,7 +52,7 @@ export const MATTERS: readonly Matter[] = [
   {
     id: 'iron', gate: 1, months: [6], days: 21, falls: 'other', looks: ['smiths', 'practice', 'traders'],
     parts: { one: plays('dorbei', 'm', { post: 'works' }), other: plays('arslan', 'm', { post: 'watch_captain' }), who: plays('uruk') },
-    answers: [say('arrows', 'order', 'other gets hands', 'one loses hands'), say('tools', 'need', 'one gets hands', 'other loses hands'), say('buy', 'mine', 'one gets silver', 'other gets silver'), say('collect', 'share', 'one gets hands', 'other gets hands')],
+    answers: [say('arrows', 'order', 'other gets arrows', 'one loses iron'), say('tools', 'need', 'one gets iron', 'other loses arrows'), say('buy', 'mine', 'one gets iron', 'other gets iron'), say('collect', 'share', 'one gets iron', 'other gets arrows')],
   },
   {
     id: 'winter-poor', gate: 4, months: [2], days: 30, falls: 'other', looks: ['herds', 'own-herd', 'poor-tents'],

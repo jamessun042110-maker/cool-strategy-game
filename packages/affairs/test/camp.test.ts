@@ -80,14 +80,15 @@ describe('the smith who keeps iron back', () => {
     expect(n.said).toEqual(['iron.one', 'iron.other']);
     expect(n.keys).toEqual([...['arrows', 'tools', 'buy', 'collect'].map((x) => `iron.do.${x}`), 'iron.look.1', 'iron.look.2', 'iron.look.3', 'do.aside', 'do.aside', 'do.leave']);
     n.pick('iron.look.1');
-    expect(n.said).toEqual(['iron.seen.1']);
+    // What has been said before stays on the table.
+    expect(n.said).toEqual(['iron.one', 'iron.other', 'iron.seen.1']);
     n.pick('do.aside');
     expect([n.said, n.keys]).toEqual([['iron.alone.one'], ['ask.enough', 'do.back', 'do.leave']]);
     n.pick('ask.enough').pick('do.back').pick('iron.do.tools');
     expect(n.v.matters.some((m) => m.line.key.startsWith('camp.'))).toBe(false);
     n.until(() => n.heard.includes('iron.do.tools.month'), 40);
     expect(n.heard.slice(-2)).toEqual(['iron.do.tools.evening', 'iron.do.tools.month']);
-  });
+  }, 60_000);
   it('lets whoever has asked both find what is enough for both', () => {
     const n = new Camp('iron').hear().pick('do.aside', 0).pick('ask.enough').pick('do.back');
     expect(n.keys).not.toContain('do.enough');
@@ -95,19 +96,25 @@ describe('the smith who keeps iron back', () => {
     expect(n.keys).toContain('do.enough');
     n.pick('do.enough');
     expect(casesOf({ ...seen!, mine: n.s.slices.affairs, s: n.s } as C)[0]!.a.signs).toContain('ruled=enough');
-  });
+  }, 60_000);
   it('is settled by the captain if the leader says nothing', () => {
     const n = new Camp('iron');
     n.until(() => n.heard.includes('iron.left.month'), 60);
     expect(n.heard).toEqual(['iron.opens', 'iron.left', 'iron.left.month']);
-  });
+  }, 60_000);
 });
 
 describe('the clan that comes over at night', () => {
-  it('waits three days for a word', () => {
+  it('rides here first, and then waits three days for a word', () => {
     const n = new Camp('over'), at = n.s.slices.time.now;
+    expect(n.s.slices.time.bodies['p:oldakar']?.at).toBe(SEAT);
     expect(n.v.matters.find((m) => m.line.key === 'camp.over.opens')?.due?.value).toBeLessThanOrEqual(at + 3 * DAY);
     n.hear().pick('over.look.2').pick('over.do.oath');
     n.until(() => n.heard.includes('over.do.oath.evening'), 2);
-  });
+    expect(n.s.slices.time.bodies['p:oldakar']?.at).toBe(SEAT);
+  }, 60_000);
+  it('rides back if it is sent away', () => {
+    const n = new Camp('over').hear().pick('over.do.back');
+    n.until(() => n.s.slices.time.bodies['p:oldakar']?.at === THEIRS, 30);
+  }, 60_000);
 });

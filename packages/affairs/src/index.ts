@@ -147,7 +147,7 @@ function comes(d: Due, c: C, o: Out): void {
     case 'arrive.door': found(id, c, o); break;
     case 'stone.sign': stone(x['id'] as string, x['line'] as string, c, o); break;
     case 'stone.goes': stone(d.data as string, null, c, o); break;
-    case 'camp.look': case 'camp.ends': case 'camp.evening': case 'camp.month': case 'camp.year': campHour(d.what, d.data as string | null, c, o); break;
+    case 'camp.look': case 'camp.ends': case 'camp.lost': case 'camp.evening': case 'camp.month': case 'camp.year': campHour(d.what, d.data as string | null, c, o); break;
     default: if (!d.what.startsWith('night.')) throw new Error(`Tempo has no due "${d.what}".`); nightComes(d.what, d.data, c, o);
   }
 }

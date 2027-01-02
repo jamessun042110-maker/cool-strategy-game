@@ -5,10 +5,10 @@
 import type { Act, Fact, FactId, PersonId } from '@holds/contracts';
 import { boss } from '../demand.ts';
 import { atHome, keeper, wake } from '../door.ts';
-import { alive, type C, DAY, monthOf } from '../look.ts';
+import { act, alive, base, type C, DAY, monthOf, onRoad, whereIs } from '../look.ts';
 import { add, get, goal, is, nightOf, put } from '../night/keep.ts';
 import { same } from '../night/shot.ts';
-import { due, fact, type Out } from '../out.ts';
+import { due, fact, type Out, seatOfLeader } from '../out.ts';
 import { present } from '../step.ts';
 import { type Case, casesOf, castOf, customOf, isCamp, line, ruled, waiting } from './book.ts';
 import { hearing, roomOf, type Row, rowsOf, SIDES } from './rooms.ts';
@@ -26,6 +26,14 @@ function look(c: C, o: Out): void {
   const { now } = c.s.slices.time, all = casesOf(c), last = all.at(-1);
   due(o, now + LOOK, 'camp.look', null);
   if (!atHome(c) || c.mine.meeting || nightOf(c) || c.s.slices.war.field || waiting(c).length > 0 || (last && now - last.a.moved < c.tune('camp.apart') * DAY)) return;
+  // Land finds out who wants the same thing. What has passed one of the six gates and is a matter somebody has written comes before anything dealt here.
+  const found = Object.values(c.s.slices.land.city?.disputes ?? {}).filter((i) => i.gate > 0 && i.at === seatOfLeader(c) && i.until > now && i.sides.length === 2 && !all.some((x) => get(x, 'dispute') === i.id));
+  for (const i of found) {
+    const m = MATTERS.find((x) => x.id === i.kind), R = m && castOf(m, c), [one, other] = i.sides.map((x) => x.who);
+    if (!m || !R || !one || !other || [one, other].includes(R.who)) continue;
+    arises(m, { ...R, one, other }, c, o, i.id);
+    return;
+  }
   const month = monthOf(now), had = new Set(all.filter((x) => now - x.a.moved < 720 * DAY).map((x) => x.m.id));
   const could = MATTERS.filter((m) => (m.months.length === 0 || m.months.includes(month)) && !had.has(m.id)).map((m) => ({ m, R: castOf(m, c) })).filter((x): x is { m: Matter; R: Record<Part, PersonId> } => x.R !== null);
   // What belongs to this time of the year comes before what could come up at any time.
@@ -34,9 +42,9 @@ function look(c: C, o: Out): void {
   const { m, R } = c.dice.pick(from, 'camp', 'which', String(now));
   arises(m, R, c, o);
 }
-export function arises(m: Matter, R: Record<Part, PersonId>, c: C, o: Out): void {
+export function arises(m: Matter, R: Record<Part, PersonId>, c: C, o: Out, dispute: string | null = null): void {
   const { now } = c.s.slices.time, id = `a:${now}.camp` as const, me = boss(c), habit = customOf(c), known = habit && m.answers.find((x) => x.habit === habit);
-  c.mine.open[id] = { id, kind: `camp.${m.id}`, of: R.one, inCharge: null, wish: goal('is-asked', R.one, null), next: null, notBefore: now + m.days * DAY, needs: [], since: null, moved: now, tried: [], signs: [], roles: { ...R } };
+  c.mine.open[id] = { id, kind: `camp.${m.id}`, of: R.one, inCharge: null, wish: goal('is-asked', R.one, null), next: null, notBefore: now + m.days * DAY, needs: [], since: null, moved: now, tried: [], signs: dispute ? [`dispute=${dispute}`] : [], roles: { ...R } };
   const x = casesOf(c).find((y) => y.a.id === id)!, by = keeper(c);
   // Three like rulings are a custom, and then it is settled in the khan's name and told in one line. Who is asked about a war or an heir is another matter.
   if (known && m.gate !== 3 && c.dice.chance(500, 'camp', 'custom', id)) {
@@ -44,15 +52,32 @@ export function arises(m: Matter, R: Record<Part, PersonId>, c: C, o: Out): void
     fact(o, c, 'sign', { where: x.seat, by, who: [R.one, R.other], data: { line: `camp.custom.${habit}` }, cause: [], seenBy: [me, ...(by ? [by] : []), R.one, R.other] });
     return;
   }
+  // Whoever comes over from another ruler has to get here first, and until then nobody knows of it.
+  if (whereIs(R.one, c.s) !== x.seat) { o.acts.push(act({ by: R.one, verb: 'go', at: x.seat, venue: 'road', about: x.seat })); due(o, now + 20 * DAY, 'camp.lost', id); return; }
+  opens(x, o);
+}
+/** Somebody says it to the leader, and from now on the days count. */
+function opens(x: Case, o: Out): void {
+  const { c, m, R, me } = x, { now } = c.s.slices.time, by = keeper(c);
+  x.a.notBefore = now + m.days * DAY; x.a.moved = now;
+  put(x, 'here', '1');
   const n = fact(o, c, 'sign', { where: x.seat, by: R.who, who: [R.one, R.other], data: { line: line(x, 'opens') }, cause: [], seenBy: [me, R.who] });
-  due(o, x.until, 'camp.ends', id);
+  due(o, x.a.notBefore, 'camp.ends', x.a.id);
   wake([], by, undefined, c, o, [n]);
 }
+/** They are here, often in the middle of the night. */
+function arrived(f: Fact, c: C, o: Out): void { for (const x of casesOf(c)) if (x.R.one === f.by && get(x, 'here') === null && ruled(x) === null && !onRoad(x.R.one, c.s) && whereIs(x.R.one, c.s) === x.seat) opens(x, o); }
 const TAIL = '.opens';
 /** True: it was one of our lines, and nobody else has to think about it. */
 function hears(f: Extract<Fact, { kind: 'sign' }>, c: C): boolean {
   if (!isCamp(f.data.line)) return false;
-  if (!f.data.line.endsWith(TAIL)) { c.mine.meeting?.said.push(f.id); return true; }
+  if (!f.data.line.endsWith(TAIL)) {
+    const on = casesOf(c).find((y) => get(y, 'sits') === '1');
+    c.mine.meeting?.said.push(f.id);
+    // What they have said and what was seen stays on the table until it is decided.
+    if (on && c.mine.meeting) add(on, 'known', f.id);
+    return true;
+  }
   const x = casesOf(c).find((y) => y.f === null && ruled(y) === null && line(y, 'opens') === f.data.line);
   if (!x) return true;
   put(x, 'news', f.id);
@@ -94,6 +119,7 @@ export function campSees(a: Act, c: C, o: Out): boolean {
 /** What the leader says while they sit there. True: nobody else answers it. */
 export function campTakes(f: Fact, c: C, o: Out): boolean {
   if (f.kind === 'sign') return hears(f, c);
+  if (f.kind === 'came') { arrived(f, c, o); return false; }
   const on = roomOf(c);
   if (!on || !f.act || f.act.by !== on.x.me) return false;
   const { x, room } = on, row = rowsOf(x, room).find((r) => r.act.verb !== 'see' && r.act.verb !== 'wait' && same(r.act, f.act!));
@@ -112,6 +138,9 @@ function settle(x: Case, answer: string, by: 'me' | 'custom' | 'falls', cause: F
   if (cause) put(x, 'fact', cause);
   if (d) { d.closes = Math.min(d.closes, now); if (d.state === 'open') d.state = 'past'; }
   c.mine.pegs = c.mine.pegs.filter((p) => p.what !== x.f);
+  // Whoever was sent away rides home. Whoever swore before everybody has sworn.
+  const wants = x.m.answers.find((y) => y.id === answer)?.want ?? [], guest = c.s.slices.court.people[x.R.one]?.home;
+  if (wants.includes('one is-away seat') && guest && base(guest) !== x.seat) o.acts.push(act({ by: x.R.one, verb: 'go', at: base(guest), venue: 'road', about: base(guest), cause: cause ? [cause] : [] }));
   // In the same night, in a month, and after a year or two, when somebody says it back to you.
   due(o, evening > now ? evening : now + 60, 'camp.evening', x.a.id);
   due(o, now + 30 * DAY, 'camp.month', x.a.id);
@@ -148,6 +177,7 @@ export function campHour(what: string, id: string | null, c: C, o: Out): void {
   if (!x) return;
   switch (what) {
     case 'camp.ends': ends(x, o); break;
+    case 'camp.lost': if (get(x, 'here') === null) delete c.mine.open[x.a.id]; break;
     case 'camp.evening': after(x, 'evening', o); break;
     case 'camp.month': after(x, 'month', o); break;
     case 'camp.year': after(x, 'year', o); break;
