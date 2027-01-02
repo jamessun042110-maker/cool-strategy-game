@@ -19,12 +19,14 @@ export function nightOf(c: C): Night | null {
 }
 export const over = (n: Night): boolean => n.c.s.slices.time.now >= n.opens + DAY;
 
-export const get = (n: Night, word: string): string | null => n.a.signs.find((x) => x.startsWith(`${word}=`))?.slice(word.length + 1) ?? null;
-export function put(n: Night, word: string, value: string | null): void { n.a.signs = [...n.a.signs.filter((x) => !x.startsWith(`${word}=`)), ...(value === null ? [] : [`${word}=${value}`])]; }
-export const is = (n: Night, word: string, ...values: string[]): boolean => values.includes(get(n, word) ?? '');
+/** Any affair that keeps its own words, as this night does and as the matters of the camp do. */
+export type Keeps = Pick<Night, 'a'>;
+export const get = (n: Keeps, word: string): string | null => n.a.signs.find((x) => x.startsWith(`${word}=`))?.slice(word.length + 1) ?? null;
+export function put(n: Keeps, word: string, value: string | null): void { n.a.signs = [...n.a.signs.filter((x) => !x.startsWith(`${word}=`)), ...(value === null ? [] : [`${word}=${value}`])]; }
+export const is = (n: Keeps, word: string, ...values: string[]): boolean => values.includes(get(n, word) ?? '');
 /** A list of short words in one value. */
-export const listed = (n: Night, word: string): string[] => (get(n, word) ?? '').split(',').filter((x) => x !== '');
-export const add = (n: Night, word: string, value: string): void => { if (!listed(n, word).includes(value)) put(n, word, [...listed(n, word), value].join(',')); };
+export const listed = (n: Keeps, word: string): string[] => (get(n, word) ?? '').split(',').filter((x) => x !== '');
+export const add = (n: Keeps, word: string, value: string): void => { if (!listed(n, word).includes(value)) put(n, word, [...listed(n, word), value].join(',')); };
 
 export const SPOT: Record<Thing, string> = { herder: 'chief-camp', families: 'camp-edge', riders: 'ford' };
 export const spot = (n: Night, thing: Thing): PlaceId => `${n.seat}/${SPOT[thing]}` as PlaceId;

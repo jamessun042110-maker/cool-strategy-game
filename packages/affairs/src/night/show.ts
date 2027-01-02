@@ -9,12 +9,13 @@ import { ROLES } from './who.ts';
 const ASKS = 'night.asks.';
 /** There is one sentence for each key, and most are longer than what somebody says in passing. So the whole one is taken, and not one that fits a breath. */
 const books = new WeakMap<object, Map<LineKey, string>>();
-function text(n: Night, key: LineKey, slots: Record<string, string>): string {
-  const { lines } = n.c.content, book = books.get(lines) ?? new Map<LineKey, string>();
-  if (book.size === 0) { books.set(lines, book); for (const x of lines) if (x.key.startsWith('night.')) book.set(x.key, x.text); }
+export function whole(c: C, key: LineKey, slots: Record<string, string>): string {
+  const { lines } = c.content, book = books.get(lines) ?? new Map<LineKey, string>();
+  if (book.size === 0) { books.set(lines, book); for (const x of lines) if (x.key.startsWith('night.') || x.key.startsWith('camp.')) book.set(x.key, x.text); }
   const filled = (book.get(key) ?? `(${key})`).replace(/\{(\w+)\}/g, (all, slot: string) => slots[slot] ?? all);
   return filled.slice(0, 1).toUpperCase() + filled.slice(1);
 }
+const text = (n: Night, key: LineKey, slots: Record<string, string>): string => whole(n.c, key, slots);
 /** In the middle of a sentence. A name keeps its first letter. */
 const small = (x: string, names: readonly string[]): string => (names.some((w) => x.startsWith(w)) ? x : x.slice(0, 1).toLowerCase() + x.slice(1));
 function slotsOf(n: Night, asks: string | null, who: PersonId | null, spoken: boolean): Record<string, string> {

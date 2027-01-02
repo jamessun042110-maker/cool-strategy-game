@@ -4,6 +4,7 @@ import { boss, isOpen, went } from './demand.ts';
 import { again, atHome, comeForward, stillThere, tell } from './door.ts';
 import { alive, base, type C, DAY, isPlace, onRoad, sort, whereIs } from './look.ts';
 import { isNight, knocking, opensDoor, speaksUp } from './night.ts';
+import { campCloses, campSees } from './camp/talk.ts';
 import { nightOf, over } from './night/keep.ts';
 import { next as comesNext, sees } from './night/shot.ts';
 import { due, fact, type Out } from './out.ts';
@@ -68,7 +69,7 @@ export function see(a: Act, c: C, o: Out): void {
     return;
   }
   const night = nightOf(c);
-  if (night && !over(night) && sees(a, night, o)) return;
+  if ((night && !over(night) && sees(a, night, o)) || campSees(a, c, o)) return;
   if (knocking(c) && c.mine.meeting?.who.some((x) => a.to.includes(x))) { opensDoor(a, c, o); return; }
   if (a.to.length > 0) { enter(a.to, true, c, o, a); return; }
   fact(o, c, 'waited', { where: a.at, by: leader, act: a, data: null, cause: [], seenBy: [leader, ...present(a.at, c)] });
@@ -89,6 +90,7 @@ export function close(c: C, o: Out, since?: number): void {
   const m = c.mine.meeting;
   if (!m || (since !== undefined && (c.s.facts[m.said[0] as FactId]?.at ?? since) !== since)) return;
   c.mine.meeting = null;
+  campCloses(c);
   if (comesNext(m, c, o)) return;
   next(c, o);
   if (!c.mine.meeting) again(c, o);

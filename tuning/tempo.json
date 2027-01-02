@@ -38,5 +38,7 @@
   {"id": "shape.far", "value": 10, "min": 0, "max": 30, "unit": "days", "why": "How far a step may be moved."},
   {"id": "undertaking.most", "value": 3, "min": 1, "max": 9, "unit": "open at once", "why": "PLAN.md 2.5."},
   {"id": "undertaking.tries", "value": 2, "min": 1, "max": 6, "unit": "times", "why": "How often whoever is in charge tries the same way."},
-  {"id": "undertaking.step", "value": 75, "min": 20, "max": 180, "unit": "days", "why": "Between two steps, about a season."}
+  {"id": "undertaking.step", "value": 75, "min": 20, "max": 180, "unit": "days", "why": "Between two steps, about a season."},
+  {"id": "camp.apart", "value": 16, "min": 5, "max": 60, "unit": "days", "why": "City.md, section 6: about four real matters come from the camp in a quiet season. This is the least time from one to the next."},
+  {"id": "camp.chance", "value": 45, "min": 0, "max": 100, "unit": "per cent", "why": "The camp is looked at every five days. So often something has come up that the khan has to decide, once the last one is long enough ago."}
 ]
