@@ -34,8 +34,8 @@ const LIES: Record<CampKind, { at: Point; rx: number; ry: number; label: Point; 
   khan: { at: [430, 322], rx: 128, ry: 66, label: [430, 264], wide: 130 },
   felt: { at: [184, 226], rx: 112, ry: 58, label: [184, 138], wide: 240 },
   families: { at: [170, 404], rx: 118, ry: 62, label: [170, 318], wide: 240 },
-  smiths: { at: [690, 226], rx: 126, ry: 56, label: [672, 132], wide: 270 },
-  bows: { at: [704, 394], rx: 92, ry: 38, label: [690, 322], wide: 250 },
+  smiths: { at: [690, 226], rx: 126, ry: 56, label: [666, 132], wide: 306 },
+  bows: { at: [704, 394], rx: 92, ry: 38, label: [684, 322], wide: 290 },
   stores: { at: [564, 404], rx: 50, ry: 34, label: [590, 364], wide: 100 },
   newcomers: { at: [738, 522], rx: 92, ry: 46, label: [734, 452], wide: 180 },
   horses: { at: [170, 568], rx: 156, ry: 50, label: [150, 482], wide: 230 },
@@ -218,8 +218,8 @@ const PEOPLE: Record<CampKind, (t: Tools) => void> = {
       stand.forEach(each);
     };
     graze(5 + stock * 4, [202, 560], 92, 44, 37, (at, i) => {
-      const id = (['horse', 'horse-grazing', 'mare', 'horse-grazing'] as const)[cold ? (i % 2) * 1 : i % 4]!, [body, mane] = HORSES[Math.floor(h() * HORSES.length)]!;
-      put(id, at, 36 + h() * 6, { flip: h() < 0.5, roles: dyed(id === 'horse-grazing' ? { birch: body, grey: mane } : { clay: body, oak: mane }) });
+      const id = (cold ? (['horse', 'horse-winter'] as const)[i % 2] : (['horse', 'horse-grazing', 'mare', 'horse-grazing'] as const)[i % 4])!, [body, mane] = HORSES[Math.floor(h() * HORSES.length)]!;
+      put(id, at, 36 + h() * 6, { flip: h() < 0.5, roles: dyed(id === 'horse-grazing' || id === 'horse-winter' ? { birch: body, grey: mane } : { clay: body, oak: mane }) });
     });
     graze(7 + stock * 5, [376, 528], 36 + stock * 8, 20 + stock * 7, 21, (at, i) => put(i % 6 === 3 ? 'goat' : i % 7 === 5 && !cold ? 'ewe-lamb' : 'sheep', at, 19 + h() * 4, { flip: h() < 0.4, yarn: 0.36 }));
     if (busy > 0) who('herder', [262, 622], 46);
