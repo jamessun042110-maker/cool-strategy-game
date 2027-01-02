@@ -120,7 +120,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   add(neck(h), flesh, (p) => { const t = Math.min(1, Math.max(0, (p[1] - 62) / 60)), a = turn(p), b = trunk(p); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; });
   add(chest(at), flesh, trunk);
   // Shorn hair is a shadow on the skin.
-  const shadow: Cloth = { ...hairy, dyes: [skin.map((c, i) => fade(seenHair[Math.min(i, 4)]!, c, 64))], rim: flesh.rim, dark: skin[1]!, long: 7 };
+  const shadow: Cloth = { ...hairy, dyes: [skin.map((c, i) => fade(seenHair[Math.min(i, 4)]!, c, 47))], rim: fade(seenHair[4]!, skin[4]!, 50), dark: skin[0]!, long: 4.5 };
   if (who.style) hair(h, who.style, roll).forEach((f, i) => { add(f, f.stuff === STUFF.cloth ? woven([who.tie ?? palette.rose], { long: 6 }) : i === 0 && who.style!.shorn ? shadow : hairy, turn); });
   if (who.cover) {
     const on = cover(h, who.cover, roll);
@@ -156,8 +156,9 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
         const h = hand(side, { at: spot(r, side, [r.x, r.up, r.z]), to: [side * r.to[0], r.to[1], r.to[2]], back: [side * r.back[0], r.back[1], r.back[2]], curl: r.curl, spread: r.spread }, k, layer);
         const elbow: P3 = r.elbow ? [side * r.elbow[0], table - r.elbow[1], r.elbow[2]] : [side * (r.up > 34 ? 112 : 108) * who.build.wide, table - (r.up > 34 ? 16 : 22), r.up > 34 ? 40 : 14];
         line = [top, elbow, h.wrist];
-        for (const f of h.forms) add(f, handy, big, EDGE * grown);
-        for (const points of h.nails) seams.push({ points, w: 2.1, thread: doing.inked && r === doing.lead ? palette.ink : shade(fade(palette.rose, skin[5]!, 82), 20), turn: big });
+        const glove = doing.glove && r === doing.lead;
+        for (const f of h.forms) add(f, glove ? woven([shade(palette.clay, -48)], { long: 7, w: 1.15, gap: 1.06 }) : handy, big, EDGE * grown);
+        if (!glove) for (const points of h.nails) seams.push({ points, w: 2.1, thread: shade(fade(palette.rose, skin[5]!, 82), 20), turn: big });
       }
       const w = arm(line, { size: who.build.wide, bare: doing.bare ?? false, skin: flesh, cloth: sleeve, ...(who.cuff && { trim: who.cuff }), ...(who.deel ? (who.cuffs ?? who.furred) && { turned: (who.furred ?? who.cuffs)! } : who.cut?.turned && who.garment === 'coat' && { turned: who.dyes[1]! }), layer: layer + 6, roll: chance(shot.key, 'arm', side), ...(who.cloak && { over: { dye: who.cloak[0], hem: who.cloak[1] } }) });
       // An arm that hangs goes on under the table, and so does one whose elbow is behind its edge.
