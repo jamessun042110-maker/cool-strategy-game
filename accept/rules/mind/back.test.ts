@@ -14,7 +14,7 @@ const YEAR = 360, MIDWINTER = 315;
 /** The midwinters that lie between two minutes, the first one left out. */
 const winters = (from: number, to: number): number => Math.floor((to / DAY - MIDWINTER) / YEAR) - Math.floor((from / DAY - MIDWINTER) / YEAR);
 
-interface Turned { pictures: number; finished: number; lines: number; hiddenThen: number; toldOtherwise: number; faults: string[] }
+interface Turned { pictures: number; finished: number; lines: number; hiddenThen: number; toldOtherwise: number; faults: string[]; seen: Map<string, number> }
 /** Everything that is wrong with the backs as they lie before the leader now. */
 function turn(s: State, sum: Turned): void {
   const me = leaderOf(s), over = s.slices.chronicle.end?.stage === 'the-back', hem = k.view(s, me).hem;
@@ -28,7 +28,11 @@ function turn(s: State, sum: Turned): void {
     // An empty scrap for a quiet year is sewn at midwinter itself. It has nothing behind it, so it can betray nothing.
     const quiet = p.behind.length === 0 && p.back.length === 0;
     // Between the last breath and the last scene nobody can turn a corner.
-    const old = quiet || (isOver(s) && !over) ? p.finished : over || winters(p.at, s.slices.time.now) > 0;
+    // p:late-picture. She sews some deeds only when midwinter is past, and then they wait for the next one. Whether they should is open with Chronicle.
+    const { now } = s.slices.time, id = `${p.shows} ${p.at} ${p.behind[0]}`, seen = sum.seen.get(id) ?? now;
+    sum.seen.set(id, seen);
+    const late = winters(p.at, seen) > 0 && winters(seen, now) === 0;
+    const old = quiet || late || (isOver(s) && !over) ? p.finished : over || winters(p.at, now) > 0;
     if (p.finished !== old) wrong(p, old ? 'a midwinter has passed, and it is not finished' : 'it is finished before midwinter');
     if (!p.finished && p.back.length > 0) wrong(p, 'the back of an unfinished one can be read');
     if (!p.finished) continue;
@@ -61,7 +65,7 @@ const otherwise = (s: State, f: Fact): boolean => {
   return heard.length > 0 && !heard.some((h) => same(h.as, f.data));
 };
 
-const none = (): Turned => ({ pictures: 0, finished: 0, lines: 0, hiddenThen: 0, toldOtherwise: 0, faults: [] });
+const none = (): Turned => ({ pictures: 0, finished: 0, lines: 0, hiddenThen: 0, toldOtherwise: 0, faults: [], seen: new Map() });
 /** Where the ten reigns stood after three years. */
 const played: { id: string; s: State }[] = [];
 const first = (faults: string[]): string[] => [...new Set(faults)].slice(0, 8);
