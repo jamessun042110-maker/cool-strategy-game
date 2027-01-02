@@ -1,6 +1,6 @@
 [
   {"key":"caption.marriage.plain","text":"{a} AND {b} WERE MARRIED.","when":{},"slots":["a","b"]},
-  {"key":"caption.marriage.plain","text":"{a} MARRIED {b} IN THE MONTH OF {month}.","when":{},"slots":["a","b","month"]},
+  {"key":"caption.marriage.plain","text":"A WEDDING IN THE MONTH OF {month}.","when":{},"slots":["month"]},
   {"key":"caption.marriage.plain","text":"{b} IS FAMILY NOW, SAYS {a}.","when":{},"slots":["a","b"]},
   {"key":"caption.marriage.plain.again","text":"THIS TIME {a} MARRIED {b}.","when":{},"slots":["a","b"]},
   {"key":"caption.marriage.flat","text":"THE TWO HOUSES ATE AT TWO ENDS OF THE TABLE.","when":{},"slots":[]},

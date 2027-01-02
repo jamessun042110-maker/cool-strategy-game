@@ -2,7 +2,7 @@
   {"key":"caption.burning-town.plain","text":"{a} BURNED {place}.","when":{"did":"place.burned"},"slots":["a","place"]},
   {"key":"caption.burning-town.plain","text":"{place} BURNED. {a} GAVE THE ORDER.","when":{"did":"place.burned"},"slots":["place","a"]},
   {"key":"caption.burning-town.plain","text":"{n} HOUSES BURNED AT {place}.","when":{"did":"place.burned"},"slots":["n","place"]},
-  {"key":"caption.burning-town.plain","text":"FIRE AT {place} IN THE MONTH OF {month}.","when":{"did":"fire"},"slots":["place","month"]},
+  {"key":"caption.burning-town.plain","text":"THERE WAS A FIRE AT {place}.","when":{"did":"fire"},"slots":["place"]},
   {"key":"caption.burning-town.flat","text":"SOMEBODY HAD CARRIED OUT THE LOOM WEIGHTS.","when":{},"slots":[]},
   {"key":"caption.burning-town.flat","text":"YOU COULD SMELL {place} FROM THE ROAD.","when":{},"slots":["place"]},
   {"key":"caption.burning-town.flat","text":"{n} HOUSES. THE WELL IS STILL GOOD.","when":{"did":"place.burned"},"slots":["n"]},

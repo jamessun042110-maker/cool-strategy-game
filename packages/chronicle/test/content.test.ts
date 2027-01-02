@@ -6,7 +6,8 @@ import { OBJECTS } from '../src/margin.ts';
 import { content } from './bench.ts';
 
 const ids = new Set(motifs.map((m) => m.id)), captions = content.lines.filter((l) => /^caption\.[^.]+\./.test(l.key));
-const LONG: Record<string, string> = { a: 'X'.repeat(10), b: 'X'.repeat(10), c: 'X'.repeat(10), place: 'XXXXXXXX XXXXXXX', n: 'TWENTY-EIGHT', m: 'TWENTY-EIGHT', month: content.lines.filter((l) => /^month\.\d+$/.test(l.key)).map((l) => l.text.toUpperCase()).sort((a, b) => b.length - a.length)[0]! };
+/** As long as the gate fills them (tools/checks/banned.mjs). */
+const LONG: Record<string, string> = { a: 'X'.repeat(10), b: 'X'.repeat(10), c: 'X'.repeat(10), place: 'XXXXXXXX XXXXXXX', n: 'TWENTY-EIGHT', m: 'TWENTY-EIGHT', month: 'X'.repeat(10) };
 
 describe('what the pictures and their words are made of', () => {
   it('has a picture for every deed that can be sewn, and no picture that never comes up', () => {

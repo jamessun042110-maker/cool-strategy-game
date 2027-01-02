@@ -8,7 +8,7 @@
   {"key":"caption.nothing.flat","text":"PLUMS WERE GIVEN AWAY BY THE BASKET.","when":{},"slots":[]},
   {"key":"caption.nothing.flat","text":"SOMEBODY SALTED THE SOUP TWICE.","when":{},"slots":[]},
   {"key":"caption.nothing.flat","text":"THE BIG POT CRACKED AND WAS TIED WITH CORD.","when":{},"slots":[]},
-  {"key":"caption.nothing.flat","text":"IN THE MONTH OF {month} A STRANGER ASKED THE WAY.","when":{},"slots":["month"]},
+  {"key":"caption.nothing.flat","text":"A STRANGER ASKED THE WAY TWICE.","when":{},"slots":[]},
   {"key":"caption.nothing.flat","text":"THE DOG HAD TO BE CALLED IN EVERY NIGHT.","when":{},"slots":[]},
   {"key":"caption.nothing.flat","text":"THE SIEVE WAS LENT AND CAME BACK MENDED.","when":{},"slots":[]},
   {"key":"caption.nothing.flat","text":"THE ONIONS LASTED UNTIL THE MONTH OF {month}.","when":{},"slots":["month"]},

@@ -3,7 +3,7 @@
   {"key":"caption.return.flat","text":"THE TALLY STICK WENT ON THE FIRE.","when":{},"slots":[]},
   {"key":"caption.return.flat","text":"TWO WOMEN HAD BET AGAINST {a}.","when":{},"slots":["a"]},
   {"key":"caption.return.flat","text":"{n} SACKS OWED, {n} BROUGHT.","when":{},"slots":["n"]},
-  {"key":"caption.return.flat","text":"{a} PAID ALL OF IT IN THE MONTH OF {month}.","when":{},"slots":["a","month"]},
+  {"key":"caption.return.flat","text":"{a} PAID BACK ALL OF IT.","when":{},"slots":["a"]},
   {"key":"caption.return.flat.harvest","text":"IT CAME ON TOP OF A LOAD OF BARLEY.","when":{},"slots":[]},
   {"key":"caption.return.flat.again","text":"{a} FOUND THE SCALES SET OUT ALREADY.","when":{},"slots":["a"]},
   {"key":"caption.return.flat.yours","text":"{n} SACKS, AND OUR HENS HAD TO MOVE.","when":{},"slots":["n"]},
