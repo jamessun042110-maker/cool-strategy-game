@@ -55,7 +55,7 @@ export function hand(side: -1 | 1, h: HandPose, size: number, layer: number): { 
   const to = unit(h.to), back = unit(add(h.back, to, -dot(h.back, to))), c = cross(to, back), thumb: P3 = side < 0 ? c : [-c[0], -c[1], -c[2]];
   const at = (f: number, t: number, b: number): P3 => add(add(add(h.at, to, f * size), thumb, t * size), back, b * size);
   const wrist = at(-31, -1, 0), forms: Form[] = [], nails: P3[][] = [];
-  forms.push(tube([{ p: at(-40, -1, 0), r: 14 * size }, { p: at(-27, -1, 0.5), r: 15.5 * size }, { p: at(-8, 1, 1.5), r: 22 * size }, { p: at(14, 0.5, 2), r: 24.5 * size }, { p: at(27, 0, 0.5), r: 22 * size }], { cols: 22, rows: 14, stuff: STUFF.hand, layer, broad: cross(back, to), flat: 0.46, ends: [false, true] }));
+  forms.push(tube([{ p: at(-40, -1, 0), r: 13 * size }, { p: at(-27, -1, 0.5), r: 14 * size }, { p: at(-8, 1, 1.5), r: 20 * size }, { p: at(14, 0.5, 2), r: 22 * size }, { p: at(27, 0, 0.5), r: 19.5 * size }], { cols: 22, rows: 14, stuff: STUFF.hand, layer, broad: cross(back, to), flat: 0.46, ends: [false, true] }));
   // A finger bends about the line across the palm, each joint more than the last one.
   const bent = (from: P3, dir: P3, axis: P3, joints: readonly [number, number, number], bones: readonly [number, number, number], r: number, l: number): void => {
     let p = from, d = dir;
@@ -69,13 +69,13 @@ export function hand(side: -1 | 1, h: HandPose, size: number, layer: number): { 
   const axis = unit(cross(back, to)), D = Math.PI / 180;
   const LONG = [[24, 15, 12], [27, 17, 12], [25, 16, 12], [19, 12, 10]] as const;
   for (let k = 0; k < 4; k++) {
-    const bend = h.curl[k + 1]!, off = [17, 6, -5.5, -16.5][k]!, fan = [1, 0.25, -0.5, -1.25][k]! * h.spread * 24 * D;
+    const bend = h.curl[k + 1]!, off = [15.6, 5.4, -5, -14.8][k]!, fan = [1, 0.25, -0.5, -1.25][k]! * h.spread * 24 * D;
     const dir = unit(add(add([0, 0, 0], to, Math.cos(fan)), thumb, Math.sin(fan))), ax = unit(cross(back, dir));
-    bent(at([25, 28, 26, 20][k]!, off, 0.5), dir, ax, [bend * 78 * D, bend * 98 * D, bend * 58 * D], LONG[k]!, [6.7, 7, 6.6, 5.7][k]!, k + 2);
+    bent(at([25, 28, 26, 20][k]!, off, 0.5), dir, ax, [bend * 78 * D, bend * 98 * D, bend * 58 * D], LONG[k]!, [5.9, 6.1, 5.8, 5][k]!, k + 2);
   }
   // The thumb stands across from them: it starts at the side of the palm and closes over its front.
   const open = 1 - h.curl[0], out = unit(add(add(mixed([0, 0, 0], to, 0.72), thumb, 0.2 + 0.85 * open), back, -0.3 - 0.35 * h.curl[0]));
-  bent(at(-13, 14, -2.5), out, unit(cross(out, add(mixed([0, 0, 0], thumb, -1), back, -0.55))), [h.curl[0] * 26 * D, h.curl[0] * 40 * D, h.curl[0] * 42 * D], [21, 18, 13], 8.2, 1);
+  bent(at(-13, 14, -2.5), out, unit(cross(out, add(mixed([0, 0, 0], thumb, -1), back, -0.55))), [h.curl[0] * 26 * D, h.curl[0] * 40 * D, h.curl[0] * 42 * D], [21, 18, 13], 7, 1);
   return { forms, wrist, nails };
 }
 

@@ -64,9 +64,9 @@ export function deel(at: (y: number) => Level, dye: string, o: Deel, roll: () =>
     const hem = (u: number, y: number): boolean => Math.abs(u) > 46 || y > ring(u);
     worn.parts.push({ form: shell(at, { from: collar, to: FOOT, off: 8, stuff: STUFF.cloth, layer: 10, folds: soft, keep: (u, y) => Math.abs(u) > 300 || hem(u, y) }), cloth: sewn((x, y) => Math.abs(x) < 46 + o.wide && y < ring(x * 46 / (46 + o.wide)) + o.wide && Math.abs(x) < 60) });
     for (const [d, w, dyed] of [[1, 1.3, o.line], [o.wide + 1, 1.1, shade(dye, -75)]] as const) line(34, (t) => { const x = mix(-46, 46, t) * (1 + d / 60); return on(x, ring(x * 46 / (46 + d)) + d * 0.9, 9.5); }, w, dyed);
-    // It is closed with loops on the shoulder, and from there down the side.
+    // It is closed with one knot on the shoulder, and from there down the side. A row of toggles came centuries later.
     line(20, (t) => on(mix(44, 73, t ** 0.8), mix(116, 196, t ** 1.1), 10), 1.5, shade(dye, -85));
-    for (const t of [0.05, 0.4, 0.8]) line(3, (k) => on(mix(44, 73, t ** 0.8) - 6 + 12 * k, mix(116, 196, t ** 1.1) + 2 * k, 11.5), 2.3, o.line);
+    for (const d of [0, 3]) line(3, (k) => on(39 + 13 * k, 116 + d + 2 * k, 11.5), 2.1, shade(o.line, d ? -30 : 0));
   } else {
     const band = (d: number, y: number): boolean => d > 0 && d < broad(y);
     worn.parts.push({ form: shell(at, { from: collar, to: FOOT, off: 5, stuff: STUFF.cloth, layer: 9, folds: soft, keep: (u, y) => { const x = m * u; return Math.abs(u) > 300 || (x > under(y) && x > -60) || x > 42; } }), cloth: sewn((x, y) => band(x - under(y), y)) });

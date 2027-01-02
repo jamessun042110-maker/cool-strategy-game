@@ -43,10 +43,11 @@ const GALLOPS: Pose = {
 const BARREL: readonly Spot[] = [[372, 640, 0, 74], [318, 640, 0, 158], [214, 632, 0, 192], [60, 618, 0, 196], [-90, 622, 0, 194], [-226, 642, 0, 190], [-318, 660, 0, 158], [-378, 680, 0, 82]];
 const FLAT = 0.84;
 
-export function riding(who: Looks, r: Ride, on: { hand: Cloth; flesh: Cloth; sleeve: Cloth; trunk: (p: P3) => P3; turn: (p: P3) => P3; grown: number }, roll: () => number): { parts: Part[]; seams: Seam[] } {
-  const g = r.gait === 'gallop', parts: Part[] = [], seams: Seam[] = [], pose = r.gait === 'gallop' ? GALLOPS : STANDS, { way } = r, near = (r.gait === 'gallop' ? 12 : 24) * (Math.PI / 180), [c, sn] = [Math.cos(near), Math.sin(near)];
-  const [coat, dark] = COATS[((r.coat % HORSES) + HORSES) % HORSES]!, ph = roll() * 6;
-  const at = (l: number, h: number, s: number): P3 => [way * (l * c - s * sn), GROUND - h - pose.lift, l * sn + s * c - 14];
+/** A horse with nothing on it, standing at `spot`, and the ways to find a place on it again. */
+export function horse(r: Ride, spot: P3, roll: () => number) {
+  const g = r.gait === 'gallop', parts: Part[] = [], seams: Seam[] = [], pose = g ? GALLOPS : STANDS, { way } = r, near = (g ? 12 : 24) * (Math.PI / 180), [c, sn] = [Math.cos(near), Math.sin(near)];
+  const [coat, dark] = COATS[((r.coat % HORSES) + HORSES) % HORSES]!, ph = roll() * 6, [x0, y0, z0] = spot;
+  const at = (l: number, h: number, s: number): P3 => [x0 + way * (l * c - s * sn), y0 - h - pose.lift, z0 + l * sn + s * c];
   const fwd: P3 = [way * c, 0, sn], out: P3 = [-way * sn, 0, c], up: P3 = [0, -1, 0];
   const knots = (k: readonly Spot[]): Knot[] => k.map(([l, h, s, q]) => ({ p: at(l, h, s), r: q }));
   const put = (f: Part['form'], cloth: Cloth): void => { parts.push({ form: f, cloth }); };
@@ -87,8 +88,14 @@ export function riding(who: Looks, r: Ride, on: { hand: Cloth; flesh: Cloth; sle
   sheet((t) => crest(mix(0.1, 1, t)), (t) => mix(130, 190, Math.sin(t * 2.6)), pose.wind, 22, [(t) => mix(160, 84, t), 0.62]);
   sheet((t) => plus(at(H[0]![0] + mix(-10, 46, t), H[0]![1] + mix(82, 62, t), 8), out, 4), () => 104, pose.wind * 0.5, 24, [() => 80, 0.62], 18);
 
-  // Felt under the saddle, with a border of its own, and a saddle of wood that rises in front and behind.
+  /** A point of the barrel: so far along it, and so far round it. */
   const body = (l: number, w: number, off: number): P3 => { const k = BARREL.findIndex((q) => q[0] < l), [p, q] = [BARREL[k - 1]!, BARREL[k]!], f = (p[0] - l) / (p[0] - q[0]), R = mix(p[3], q[3], f) + off; return at(l, mix(p[1], q[1], f) + R * Math.sin(w), R * FLAT * Math.cos(w)); };
+  return { parts, seams, pose, at, fwd, out, up, knots, put, line, face, body, dark, ph };
+}
+
+export function riding(who: Looks, r: Ride, on: { hand: Cloth; flesh: Cloth; sleeve: Cloth; trunk: (p: P3) => P3; turn: (p: P3) => P3; grown: number }, roll: () => number): { parts: Part[]; seams: Seam[] } {
+  const g = r.gait === 'gallop', { way } = r, { parts, seams, pose, at, fwd, out, up, knots, put, line, face, body, dark, ph } = horse(r, [0, GROUND, -14], roll), down = unit(plus(at(pose.head[3]![0], pose.head[3]![1], 0), at(pose.head[1]![0], pose.head[1]![1], 0), -1));
+  // Felt under the saddle, with a border of its own, and a saddle of wood that rises in front and behind.
   const red = woven([shade(palette['ox-red'], 75)], { long: 9 }), felt = who.deel?.under ?? palette.bone, trim = who.dyes[1] ?? palette.rose;
   put(form(34, 24, false, STUFF.cloth, 23, (i, j) => { const u = i / 33, v = j / 23; return { p: body(mix(-176, 178, u), mix(1.75, -0.42 - 0.1 * Math.sin(u * Math.PI), v), 9), along: [1, 0.05], u, v }; }), woven([shade(felt, -30), trim], { long: 10, w: 1.3, gap: 1.18, pick: (u, v) => (u < 0.075 || u > 0.925 || v > 0.9 ? 1 : 0) }));
   for (const d of [0.1, 0.9]) line(20, (t) => body(mix(-176, 178, d), mix(0.9, -0.36, t), 12), 1.4, shade(trim, -45));
