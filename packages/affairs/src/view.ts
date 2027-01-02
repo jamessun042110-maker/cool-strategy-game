@@ -7,6 +7,7 @@ import { isNight } from './night.ts';
 import { isCamp } from './camp/book.ts';
 import { campLabel, campMatters, campView } from './camp/page.ts';
 import { jobsMatter, jobsView } from './night/jobs.ts';
+import { visitOf } from './camp/visit.ts';
 import { KIND } from './night/keep.ts';
 import { shotLabel, shotMatters, shotView } from './night/show.ts';
 import { mineOpen, stillWanted } from './undertaking.ts';
@@ -29,7 +30,7 @@ function meeting(c: C): Partial<View> {
   const m = c.mine.meeting;
   if (!m) return {};
   const said = m.said.filter((id) => c.s.facts[id]?.kind !== 'met').slice(-6).map((id) => words(id, c)).filter((x): x is Line => x !== null);
-  return { scene: { kind: 'meeting', venue: m.venue, who: m.who, leaving: m.who.some((x) => (m.patience[x] ?? 2) <= 1), said } };
+  return { scene: { kind: 'meeting', venue: m.venue, who: m.who, leaving: m.who.some((x) => (m.patience[x] ?? 2) <= 1), said, ...visitOf(c, (key, t) => line(c, key, { who: t.who, fact: t.fact ? (c.s.facts[t.fact] ?? null) : null, slots: t.slots })) } };
 }
 const slots = (who: PersonId | null, at: Ref): Record<string, string> => ({ ...(who ? { who } : {}), at });
 function matters(c: C): Matter[] {

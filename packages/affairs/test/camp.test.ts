@@ -37,7 +37,7 @@ const k: Kernel = whole(real, [], { instead: { affairs: (kit) => {
 
 class Camp {
   s: State;
-  constructor(id: string, seed = 1) { bring = { id, at: 0 }; this.s = k.begin(seed, { first: false, lastNight: [], rivals: 0, you: { name: 'Temur', they: 'he' } }); this.until((v) => v.matters.some((m) => m.line.key === `camp.${id}.opens`)); }
+  constructor(id: string | null, seed = 1) { bring = id === null ? null : { id, at: 0 }; this.s = k.begin(seed, { first: false, lastNight: [], rivals: 0, you: { name: 'Temur', they: 'he' } }); if (id !== null) this.until((v) => v.matters.some((m) => m.line.key === `camp.${id}.opens`)); }
   get v(): View { return k.view(this.s, 'p:you'); }
   get keys(): string[] { return (this.v.answers ?? []).map((a) => a.says.key.replace('camp.', '')); }
   get said(): string[] { const { scene } = this.v; return scene.kind === 'meeting' ? scene.said.map((l) => l.key.replace('camp.', '')) : []; }
@@ -116,5 +116,18 @@ describe('the clan that comes over at night', () => {
   it('rides back if it is sent away', () => {
     const n = new Camp('over').hear().pick('over.do.back');
     n.until(() => n.s.slices.time.bodies['p:oldakar']?.at === THEIRS, 30);
+  }, 60_000);
+});
+
+describe('walking in', () => {
+  it('shows what can be seen there, and what waits for a word of somebody who belongs there', () => {
+    const n = new Camp('iron'), { city } = n.s.slices.land, c = Object.values(city?.crafts ?? {}).find((x) => x.at === SEAT && x.kind === 'smiths')!;
+    const f = n.v.can.find((x) => x.verb === 'see' && x.at === c.spot)!;
+    expect(f.to.length).toBeGreaterThan(0);
+    n.play({ by: 'p:you', verb: 'see', to: [f.to[0]!], venue: f.venue, at: f.at, before: [], about: null, say: null, give: [], want: [], until: null });
+    const { scene } = n.v, visit = scene.kind === 'meeting' ? scene.visit : undefined, sides = casesOf({ ...seen!, mine: n.s.slices.affairs, s: n.s } as C)[0]!.R;
+    expect(visit?.what).toBe(c.id);
+    expect(visit?.signs.length).toBeGreaterThan(1);
+    expect(visit?.matters.map((m) => m.otherwise.key)).toEqual(Object.values(sides).includes(f.to[0]!) ? ['camp.iron.nothing'] : []);
   }, 60_000);
 });
