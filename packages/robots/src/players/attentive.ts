@@ -11,7 +11,7 @@ function promising(l: Look, a: Acquaintance, p: KnownPlace, tie: Tie): Int {
   const { v } = l, heads = [p.holder?.value, p.voice?.value].flatMap((x) => (x ? [a.of(x)] : [])), fond = heads.reduce((n, k) => n + k.yes - 2 * k.no, 0), near = l.seat ? l.days(l.seat, p.id) : 9;
   const sworn = v.vows.some(({ vow, state }) => vow.by === l.me && state.value === 'open' && vow.to.some((x) => x === p.holder?.value || x === p.voice?.value)), free = p.whose.value === null;
   const signs: Record<Tie, Int> = {
-    force: sworn || !canAttack(l) ? -20 : (l.men() >= Math.floor(1.6 * l.strength(p)) ? 6 : -6) - 2 * Math.max(0, near - 3) - (p.wall?.value ?? 1),
+    force: sworn || !canAttack(l) ? -20 : (l.men() >= l.enough(p) ? 6 : -6) - 2 * Math.max(0, near - 3) - (p.wall?.value ?? 1),
     safety: (p.garrisoned.value ? -3 : 2) + (near <= 2 ? 1 : -2),
     bread: l.stock('grain') > 4 * l.month ? (v.date.season === 'winter' || v.date.season === 'spring' ? 4 : 2) : -9,
     trade: near <= 2 ? 1 : 0,

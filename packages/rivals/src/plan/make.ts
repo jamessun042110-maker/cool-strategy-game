@@ -1,7 +1,8 @@
 /** The thirteen things a ruler can plan, and what each takes. Whether a plan is worth it is asked elsewhere: here it only has to be possible, as this ruler sees things. */
-import type { Aim, BandId, Goal, Int, Minute, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
+import type { Aim, BandId, Goal, Int, Person, PersonId, PlaceId, PowerId, Ref, Sentence, Stock } from '@holds/contracts';
 import { base, byId, DAY, goal, MONTH, sentence, YEAR, type C } from '../half.ts';
 import { grip, might, RIDE, tryOf, type Idea, type Known } from './know.ts';
+import { busy, thin, toAutumn, toGreen } from './year.ts';
 
 export const KINDS = ['take', 'raid', 'shut', 'win', 'open', 'marry', 'shelter', 'need', 'league', 'peace', 'mend', 'holder', 'wait'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -13,12 +14,14 @@ export interface Plan {
   /** The least number of days from now until the blow, and on the way after it. */
   ready: Int;
   days: Int;
+  /** How many of the days before it only pass until the season has come. Everybody else waits for it too, so they cost nothing. */
+  idle: Int;
   /** Men it is done with. With `call` they first have to be called. */
   men: Int;
   call: boolean;
   /** Men whom others have promised to bring. */
   others: Int;
-  /** What it costs beside: silver, and hands that will be missing at the cut. */
+  /** What it costs beside: silver, and hands that will be missing at home, for each month in which every hand is needed there. */
   silver: Int;
   hands: Int;
   /** How often in a hundred it comes off, once nobody stands in the way with more men. */
@@ -60,13 +63,11 @@ export function carrierOf(say: Sentence, k: Known, c: C): PersonId | null {
   const does = (aim: Aim): PersonId | null => can.find((p) => c.content.posts.find((x) => x.id === p.job)?.aims.includes(aim))?.who ?? null;
   return does(say.aim) ?? (['marry', 'bring', 'win-over'].includes(say.aim) ? (does('win-over') ?? table[0]) : null) ?? table.at(-1) ?? null;
 }
-/** Hands under arms are missed if the cut falls into the time they are away. */
-function atTheCut(now: Minute, days: Int): boolean {
-  const day = Math.floor((((now % YEAR) + YEAR) % YEAR) / DAY);
-  return day < 210 && day + days > 180;
-}
 /** Whether they have tried just this lately. Nobody asks the same again as long as the answer is still in the air. */
 const tried = (k: Known, aim: Sentence['aim'], about: Ref, days: Int): boolean => (k.tried.get(tryOf(aim, about)) ?? -9 * YEAR) > k.now - days * DAY;
+
+/** As many days' march are possible with weak horses too. */
+const NEAR = 2;
 
 type Draft = Pick<Plan, 'say'> & Partial<Plan>;
 interface At {
@@ -79,20 +80,26 @@ const about = (aim: Sentence['aim'], i: Idea, what: Ref = i.id, means: Partial<S
   sentence({ aim, about: what, at: i.id, means: { stock: {}, bands: [], people: [], ...means }, tellMe: 'when-done' });
 
 const MAKE: Record<Kind, (x: At) => (Draft | null)[]> = {
-  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too, and whoever commands it calls them first. */
+  /** By storm if there are men enough. If they are only as many as stand inside, it takes a season and hunger. For that a member of a league counts on the others too, and whoever commands it calls them first.
+   * They go now, when the grass is green, or in autumn, whichever costs least. On thin horses one rider in three does not arrive far from home, and whoever is called up in summer is missing at home. */
   take({ i, k, c, mine, guard }) {
     if (mine || k.friends.has(i.whose) || guard.men === 0) return [];
     const need = toStorm(c, i, i.men), least = onWall(c, i, i.men) + 1, others = k.word.find((x) => x.at === i.id)?.men ?? 0, say = about('take', i, i.id, { bands: guard.bands }), notice = c.tune('rivals.notice');
-    const led = k.leads(i.id).length > 0, there = guard.men + (led ? guard.beside : 0);
-    if (there >= need) return [{ say, men: there }];
-    const more = k.called ? 0 : k.levy, calls = !k.called && (more > 0 || led), men = there + more, called = { men, others: k.called && led ? 0 : others, call: calls, ready: notice + (calls ? 10 : 0) };
-    if (men >= need || (led && calls && men + others >= need)) return [{ ...called, say, hands: atTheCut(k.now, i.days! + 40) ? men - guard.men : 0 }];
-    return men + others >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (notice + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: atTheCut(k.now, i.days! + 100) ? men - guard.men : 0 }] : [];
+    const led = k.leads(i.id).length > 0, there = guard.men + (led ? guard.beside : 0), more = k.called ? 0 : k.levy, calls = !k.called && (more > 0 || led);
+    const could = [notice, toGreen(k.now), toAutumn(k.now)].filter((d, n) => n === 0 || d > notice).flatMap((wait): (Draft & Pick<Plan, 'ready' | 'idle'>)[] => {
+      const from = k.now + wait * DAY, come = (men: Int): Int => (i.days! > NEAR && thin(from) ? Math.floor((2 * men) / 3) : men), ready = wait + (calls ? 10 : 0);
+      if (come(there) >= need) return [{ say, men: come(there), ready: wait, idle: wait - notice }];
+      const men = come(there + more), called = { men, others: k.called && led ? 0 : others, call: calls, ready, idle: wait - notice }, missed = (days: Int): Int => Math.floor((more * busy(from, days)) / 30);
+      if (men >= need || (led && calls && men + others >= need)) return [{ ...called, say, hands: missed(i.days! + 40) }];
+      return men + others >= least && i.whose !== null ? [{ ...called, say: { ...say, by: k.now + (wait + 100 + i.days!) * DAY }, days: i.days! + 80, odds: 70, hands: missed(i.days! + 100) }] : [];
+    });
+    const costs = (p: Draft & Pick<Plan, 'ready' | 'idle'>): Int => 10 * (p.ready - p.idle + (p.days ?? i.days!)) + 3 * (p.hands ?? 0);
+    return could.sort((a, b) => costs(a) - costs(b) || a.ready - b.ready).slice(0, 1);
   },
-  /** For the store. Whoever has hurt them first may see a small place burn, as a warning. */
+  /** For the store. Whoever has hurt them first may see a small place burn, as a warning. In spring only what is near can be reached. */
   raid({ i, k, c, mine, guard }) {
     const bare = isBare(k, i, c);
-    if (mine || i.whose === null || k.friends.has(i.whose) || (i.days! > 4 && !bare) || guard.men < toRaid(c, i, i.men, bare) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
+    if (mine || i.whose === null || k.friends.has(i.whose) || (i.days! > (thin(k.now) ? NEAR : 4) && !bare) || guard.men < toRaid(c, i, i.men, bare) || tried(k, 'raid', i.id, 180) || tried(k, 'burn', i.id, 180)) return [];
     const wrong = k.wrongs.get(i.whose), say = about('raid', i, i.id, { bands: guard.bands }), head = k.heads.get(i.whose), pays = head ? [goal('pays', head, k.head)] : [], chest = bare ? c.tune('rivals.chest') : 0, x = { men: guard.men, silver: -chest, brings: [...pays, ...loot(k, Math.max(guard.men, chest))] };
     return [{ ...x, say }, wrong && i.households <= 200 ? { ...x, say: { ...say, aim: 'burn' }, brings: [...pays, goal('loses', i.id, 's:grain')], rests: [...wrong.rests, ...i.rests].slice(0, 4) } : null];
   },
@@ -190,7 +197,7 @@ export function plans(kind: Kind, i: Idea, k: Known, c: C): Plan[] {
   const wiser = (p: Plan): Plan => ({ ...p, odds: Math.floor(p.odds / (1 + (k.often.get(tryOf(p.say.aim, p.say.about)) ?? 0))) });
   return MAKE[kind](x).flatMap((d) => {
     const carrier = d && (d.carrier ?? carrierOf(d.say, k, c));
-    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [wiser({ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier })] : [];
+    return carrier && (LETTER[kind] || k.says('order', d.say.aim)) ? [wiser({ kind, at: i.id, ready: c.tune('rivals.notice'), days: i.days!, idle: 0, men: 0, others: 0, call: false, silver: 0, hands: 0, odds: 100, brings: [], hits: [], rests: i.rests, points: 0, ...d, carrier })] : [];
   });
 }
 /** Those plans are about a whole power, so they are looked for at its seat. */

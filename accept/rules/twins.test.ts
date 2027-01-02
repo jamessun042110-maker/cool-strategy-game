@@ -5,7 +5,7 @@ import { content } from '@holds/contracts/content';
 import { apart, campaign, family, later, leaderOf, RULES, takenByForce, held, houseOf, playerCalled, twins, world, wouldComeAgain, type Reign } from '@holds/robots';
 import { copy, diceOf, same, whole } from '@holds/whole';
 
-const k = whole(content);
+const k = whole(content, [], { silent: true });
 const reign = async (id: string, days: number, seed = 5): Promise<Reign> => campaign(k, { world: world(seed), who: await playerCalled(id), days });
 /** Each act with the world as it stood before it. */
 function walk(r: Reign, each: (s: State, act: Act, rest: { act: Act; at: number }[], nth: number) => void): void {
@@ -62,9 +62,10 @@ describe('twin runs', () => {
     expect(found).toEqual([]);
   }, 60_000);
   it('let the rest of a talk be said when one line of it is left out', async () => {
-    const r = await reign('attentive', 360), lost: string[] = [];
+    const lost: string[] = [];
     let talks = 0;
-    walk(r, (s, act, rest, nth) => {
+    // Who comes on which day is up to the court, so more than one world is looked at.
+    for (let seed = 5; seed < 10 && talks < 5; seed++) walk(await reign('attentive', 240, seed), (s, act, rest, nth) => {
       const next = rest[0];
       if (!s.slices.affairs.meeting || act.verb === 'wait' || !next || next.act.verb === 'wait' || next.at > s.slices.time.now + 10 || talks === 5) return;
       const after = k.play(copy(s), copy(act)).state;
@@ -76,7 +77,7 @@ describe('twin runs', () => {
       const { seen } = apart(k, s, act, null, rest, 5);
       // Somebody may answer otherwise without the line that is missing, a promise for instance. Lost is only what nobody answers at all.
       const answers = (sign: '+' | '-', p: string): boolean => seen.some((x) => x.startsWith(`${sign} heard answered`) && x.includes(p));
-      if (next.act.verb === 'ask' && next.act.to.some((p) => answers('-', p) && !answers('+', p))) lost.push(`act ${nth}`);
+      if (next.act.verb === 'ask' && next.act.to.some((p) => answers('-', p) && !answers('+', p))) lost.push(`world ${seed}, act ${nth}`);
     });
     expect(talks).toBeGreaterThan(1);
     expect(lost).toEqual([]);

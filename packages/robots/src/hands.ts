@@ -44,7 +44,9 @@ export function fit(f: Form, x: Idea, me: PersonId, now: Minute): Act | null {
   const give = goals(f.goals?.give, list(x.give).map((g) => (g.what?.startsWith('s:') && !g.who && to[0] ? { that: 'gets', who: to[0], ...g } : g)));
   const want = goals(f.goals?.want, list(x.want)), claims = x.claims ? goals(f.goals?.claim, [x.claims]) : [];
   if (!give || !want || !claims) return null;
-  const act: Act = { by: me, verb: f.verb, to: [...to], venue: f.venue, at: f.at, before: [], about: x.about ?? null, say: null, give, want, until: null };
+  // A visit that is offered for one matter is meant for that one. Without it the act would be the other form, which may be closed in the evening.
+  const matter = x.about ?? (f.verb === 'see' && f.about.length === 1 ? f.about[0]! : null);
+  const act: Act = { by: me, verb: f.verb, to: [...to], venue: f.venue, at: f.at, before: [], about: matter, say: null, give, want, until: null };
   if (claims[0]) act.claims = claims[0];
   // To tell somebody nothing is no act.
   if (f.verb === 'tell' && !act.claims && act.about === null) { const claim = f.goals?.claim?.[0], news = f.about.at(-1); if (claim) act.claims = claim; else if (news) act.about = news; else return null; }
