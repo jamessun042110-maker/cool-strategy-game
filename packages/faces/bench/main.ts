@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { glance, openFace, portrait, rider, working, type Craft, someone } from '../src/index.ts';
+import { glance, openFace, portrait, rider, small, working, type Craft, someone } from '../src/index.ts';
 import { gestures, hands } from '../src/gestures.ts';
 import { chance } from '../src/sew.ts';
 
@@ -114,6 +114,15 @@ if (page === 'work') {
   c.width = wide * ratio; c.height = highs.reduce((a, b) => a + b, 0) * ratio; c.style.width = `${wide}px`; g.scale(ratio, ratio); g.fillStyle = palette.alder; g.fillRect(0, 0, wide, c.height);
   let y = 0; rows.forEach((r, i) => { let x = 0; for (const w of r) { g.save(); g.translate(x, y + highs[i]! - 90 * (size / 480) - w.foot[1]); for (const f of w.felt) felt(g, f.outline, f.colour); draw(g, w.stitches); g.restore(); x += w.w; } y += highs[i]!; });
   document.title = works.map((w) => w.stitches.length).join(' ');
+}
+// Small boxes beside a line of text, as Screens shows them. Above each row the same people as a portrait in the same box.
+if (page === 'small') {
+  const hs = (ask.get('hs') ?? '60,76,90').split(',').map(Number), n = Number(ask.get('n') ?? 13), gap = 14, c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!;
+  const who = CAMP.slice(from, from + n).map(([, they, age, seed, words, , people]) => face(seed, { they, age, people: `n:${people ?? 'mongol'}` as Face['people'], wears: on(...words.split(',')) }));
+  const wide = n * (Math.max(...hs) * 0.84 + gap), high = hs.reduce((a, h) => a + 2 * (h + gap), 0);
+  c.width = wide * ratio; c.height = high * ratio; c.style.width = `${wide}px`; g.scale(ratio, ratio); g.fillStyle = palette.oak; g.fillRect(0, 0, wide, high);
+  let y = 4; for (const h of hs) for (const old of [true, false]) { const w = Math.round(h * 0.84); who.forEach((f, i) => { const q = old ? portrait(f, { w, h, venue: 'hall', look: null, loose: true }) : small(f, { w, h }); g.save(); g.translate(i * (w + gap) + 4, y); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.fillStyle = palette.alder; if (!old) g.fillRect(0, 0, w, h); for (const k of q.felt) felt(g, k.outline, k.colour); draw(g, q.stitches); g.restore(); }); y += h + gap; }
+  document.title = `${who.length}`;
 }
 // Riders: two near, or a row of them from far away.
 if (page === 'riders') {

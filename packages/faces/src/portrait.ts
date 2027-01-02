@@ -42,6 +42,15 @@ export function portrait(face: Face, o: Portrait): Work {
   });
 }
 
+/** Somebody in a small box, 60 to 90 pixels high, beside a line of text. Head and shoulders fill the box to its edges, and whoever shows it cuts it straight there. */
+export function small(face: Face, o: { w: number; h: number; venue?: Venue }): Work {
+  const who = someone(face, false, o.venue === 'road'), p = posture({ ...face.bearing, hands: null }, { venue: o.venue ?? 'hall', look: null }, face.seed), hat = who.cover && who.cover.kind !== 'knotted' ? 1 : 0, scale = Math.min(o.h / (300 + 46 * hat), o.w / 236) * (0.6 + 0.4 * who.small);
+  // Narrow shoulders come as far as the edges too: in so small a box that is the only thing that looks cut out.
+  who.build = { ...who.build, wide: Math.max(who.build.wide, o.w / scale / 236) };
+  if (who.squints) p.mood.squint = Math.max(p.mood.squint, who.squints);
+  return figure(who, p.mood, { w: o.w, h: o.h, place: { scale, x: o.w / 2, y: o.h * (0.45 + 0.06 * hat) }, yaw: p.yaw * 0.7, pitch: p.pitch * 0.6, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, small: true, thread: Math.max(0.75, Math.min(1.1, o.h / 80)) });
+}
+
 /** Somebody on a horse, with a bow. `h` is the height of the picture, and the width follows from it. At 60 pixels one sees that it is a rider, at 160 who it is. */
 export interface Mounted { h: number; gait: Gait; way?: -1 | 1; /** Which horse. Without it chance deals one, and it stays theirs. */ coat?: number }
 export function rider(face: Face, o: Mounted): Work & { w: number; h: number } {

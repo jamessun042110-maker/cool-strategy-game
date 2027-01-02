@@ -59,7 +59,7 @@ export interface Looks {
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** On a horse, and nothing is at their hands but what the ride needs. */ ride?: Ride; /** At work, with everything that belongs to it, and how far they bend over it, in degrees. */ scene?: (who: Looks, on: Dressed, roll: () => number) => Worn; tip?: number; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** For 60 to 90 pixels: an eye is a line and a dot, and nobody has a wrinkle. */ small?: boolean; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** On a horse, and nothing is at their hands but what the ride needs. */ ride?: Ride; /** At work, with everything that belongs to it, and how far they bend over it, in degrees. */ scene?: (who: Looks, on: Dressed, roll: () => number) => Worn; tip?: number; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
 /** What a scene without a table needs of the person in it. */
 export interface Dressed { hand: Cloth; flesh: Cloth; sleeve: Cloth; trunk: (p: P3) => P3; turn: (p: P3) => P3; grown: number }
 /** Where somebody bends who bends over their work, below their own eyes. */
@@ -235,6 +235,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
       const e = x < 0 ? left : right, side = x < 0 ? -1 : 1, u = (side * (x - e.x)) / e.wide;
       if (u <= -1 || u >= 1) continue;
       const top = e.top(u);
+      if (shot.small) continue;
       if (y <= top) { if (y > e.crease(u)) patch[m] = PATCH.lid; } else if (y < e.bottom(u)) {
         const r = Math.hypot(x - e.iris.x, y - e.iris.y) / e.iris.r;
         patch[m] = r < 0.46 ? PATCH.pupil : r < 1 ? PATCH.iris : PATCH.white;
@@ -352,6 +353,14 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const drawn = who.skin > 4 ? shade(skin[6]!, 15) : brown, thin = who.skin > 4 ? skin[5]! : who.skin < 2 ? brown : soft;
   for (const side of [-1, 1] as const) {
     const e = h.eye(side), { nose } = d, nx = h.noseX(nose.base);
+    if (shot.small) {
+      const open = mood.lids[side < 0 ? 0 : 1]! < 0.6 && mood.squint < 0.8, dot = on(e.iris.x, e.iris.y + 1.5, 4), b = place(dot, turn);
+      line(along(-0.95, 1.05, (u) => on(e.at(Math.min(1, u)), open ? e.top(Math.min(1, u)) - 1.5 : e.bottom(Math.min(1, u)) - 2, 3)), (t) => W * (0.7 + 0.75 * Math.sin(Math.PI * t)), dark);
+      if (open && b.open) work.stitches.push({ x1: b.at[0], y1: b.at[1] - 0.1, x2: b.at[0], y2: b.at[1] + 0.9, w: Math.max(W * 1.5, e.iris.r * 1.25 * px), thread: dark });
+      line(along(0.04, 0.96, (u) => { const [x, y] = h.brow(side, u); return on(x, y, 2.5); }, 12), (t) => W * d.brow.thick * 0.17 * (1.15 - 0.6 * t), grey > 0.5 ? greys[3]! : shade(palette.hair[who.hair]!, who.hair === 3 ? -70 : 0));
+      line(along(0.1, 0.9, (t) => on(nx + side * nose.wings * (1 - t), nose.base + 1.5 * Math.sin(Math.PI * t), 3), 8), W * 0.9, drawn);
+      continue;
+    }
     // Lashes are a dark line over an open eye. Over a shut one they are thinner, or the eye would look like a hole.
     const lid = mood.lids[side < 0 ? 0 : 1]!, lash = Math.max(lid, mood.squint * 0.9) > 0.35 ? 0.55 : 1;
     line(along(-0.99, who.deel ? 1.02 : 1.08, (u) => on(e.at(u), e.top(Math.min(1, u)) - (u > 1 && !who.deel ? 1.2 : 0.3), 3)), (t) => W * (1.1 + 0.9 * lash * Math.sin(Math.PI * Math.min(1, t * 1.05))), lid > 0.8 ? brown : dark);
@@ -382,7 +391,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   // A shut mouth is one line. An open one is dark inside, and a line along each lip covers the ends of the stitches.
   const lipLine = (k: 0 | 1, w: number, dye: string): void => line(along(-1, 1, (u) => { const l = h.lips(u); return on(l.x, k === 0 && parted <= 5 ? (l.mid[0] + l.mid[1]) / 2 : l.mid[k], 8); }, 30), (t) => W * w * (0.8 + 0.7 * Math.sin(Math.PI * t)), dye);
   if (parted > 5) { lipLine(1, 0.8, lip[0]!); lipLine(0, 0.7, brown); } else lipLine(0, 1, d.mouth.apart > 1 ? brown : palette.ink);
-  if (who.freckles) {
+  if (who.freckles && !shot.small) {
     const r = chance(shot.key, 'freckles'), mark = fade(palette.hair[2]!, skin[3]!, 62);
     for (let k = 0; k < 46 * who.freckles; k++) { const f = (r() + r() - 1) * 1.15, x = f * (d.cheek.x + 8), y = d.cheek.y - 8 + (r() + r() - 1) * 15 - 5 * (1 - Math.min(1, Math.abs(f) * 2)), p = place(on(x, y, 2.5), turn); if (p.open && Math.hypot(Math.abs(x) - d.eye.x, (y - d.eye.y) * 1.5) > d.eye.wide + 2) work.stitches.push({ x1: p.at[0] - 0.5, y1: p.at[1] + 0.2, x2: p.at[0] + 0.6, y2: p.at[1] - 0.2, w: W * (0.8 + 0.5 * r()), thread: mark }); }
   }
@@ -391,7 +400,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   for (const l of who.scars ?? []) { line(l.map(([x, y]) => on(x + 1, y + 1.2, 1.8)), W, skin[1]!); line(l.map(([x, y]) => on(x, y, 2.4)), W * 1.15, healed); }
   // A line of the forehead goes under the lock, and not over it.
   const lock = who.style?.tuft && !who.cover;
-  for (const l of d.lines) for (const side of lock && l.at.every(([, y]) => y < d.brow.y - 6) ? [-1, 1] : [0]) line(l.at.filter(([x]) => side === 0 || side * x > 19).map(([x, y]) => on(x, y)), W * l.w, brown);
+  if (!shot.small) for (const l of d.lines) for (const side of lock && l.at.every(([, y]) => y < d.brow.y - 6) ? [-1, 1] : [0]) line(l.at.filter(([x]) => side === 0 || side * x > 19).map(([x, y]) => on(x, y)), W * l.w, brown);
   return work;
 }
 

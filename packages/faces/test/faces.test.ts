@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, glance, portrait, rider, someone, threads, working } from '../src/index.ts';
+import { alike, designs, gestures, glance, portrait, rider, small, someone, threads, working } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -236,6 +236,16 @@ describe('faces', () => {
     // One measure for all: whoever stands is as high as was asked, and a grown person of another task has the same head.
     const tall = (size: number): number => working(who, { doing: 'idle', size }).foot[1];
     expect(tall(400) / tall(200)).toBeCloseTo(2, 1);
+  });
+
+  it('fills a small box to its edges, and draws an eye there as a line and a dot', () => {
+    for (const h of [60, 76, 90]) for (const seed of [4, 72, 152]) {
+      const w = Math.round(h * 0.84), f = face(seed, { people: 'n:mongol', age: 66 }), q = small(f, { w, h }), all = q.stitches.flatMap((t) => [[t.x1, t.y1], [t.x2, t.y2]] as [number, number][]);
+      expect(all.flat().every(Number.isFinite)).toBe(true);
+      expect([Math.min(...all.map(([x]) => x)) < h * 0.12, Math.max(...all.map(([x]) => x)) > w - h * 0.12, Math.max(...all.map(([, y]) => y)) > h - 3], `${h} ${seed}`).toEqual([true, true, true]);
+      expect(q.felt.some((p) => p.name === 'pupil')).toBe(false);
+      expect(small(f, { w, h })).toEqual(q);
+    }
   });
 
   it('knows every word that it says it knows', () => {
