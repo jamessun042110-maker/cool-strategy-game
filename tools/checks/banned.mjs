@@ -47,6 +47,8 @@ export function linesOf(text, width = 18) {
 }
 const COUNTS = {
   words: (s) => wordsIn(s.text),
+  /** The longest sentence of a line. Two short sentences are easier to follow than one long one. */
+  'sentence-words': (s) => Math.max(0, ...s.text.split(/(?<=[.!?]["”']?)\s+/).map(wordsIn)),
   characters: (s) => filled(s.text).length,
   'lines of 18 characters, words uncut, a hyphen may end a line': (s) => linesOf(s.text),
 };

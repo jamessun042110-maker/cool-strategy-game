@@ -104,7 +104,7 @@ test('time can be stopped on the morning of any day', async ({ page }) => {
 
 test('a canned view opens beside the reign, and nothing can be done in it', async ({ page }) => {
   await page.goto('/?plain&canned=night-map');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eel Weir, day 1, 22:05');
-  await expect(page.getByRole('listitem').filter({ hasText: 'Forty horses across the river.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Eelford, day 1, 22:05');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Forty riders are camped across the river.' })).toBeVisible();
   await expect(page.getByRole('button')).toHaveCount(0);
 });

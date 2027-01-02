@@ -6,6 +6,7 @@ import { findForm, toAct } from '../game/draft.ts';
 import { commit, heardOut, newReign, goOn, openLeaf, readAccounts, running, stopRun, toTitle, usePage, useView } from '../game/store.ts';
 import { NAME_LONG } from '../numbers.ts';
 import { partOfDay } from '../game/time.ts';
+import { plain } from '../plainly.ts';
 import { face, fullName, nameOf, onDay, pose, present, source } from '../say.ts';
 import { COMPANY, DARK, LEDGER, LETTER, MIDWINTER, NAMING, OF_THIS, REGION, RUN, STOCK, TALK, TITLE, WOKEN, YEAR, cap, dayNumber, theDay, when } from '../words.ts';
 import { Doables, Figure, Replies, Said, doIt, stockWords } from './bits.tsx';
@@ -15,7 +16,7 @@ import { Board, NightDoor } from './Drawn.tsx';
 import { Portrait } from './Face.tsx';
 import { MapRegion } from './Map.tsx';
 import { Door, Hem, Lamp, Meanwhile, Strip, Table, Tallies, useLarge, ELBOW, REACH } from './regions.tsx';
-import { Behind, Counts, Lines, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
+import { Behind, Counts, Lines, Stands, Talk, TalkVerbs, lastSaid, letterIn, meeting } from './Talk.tsx';
 
 /** The table with all its regions. What stands in the middle changes. `heading`: the place and the day are what the page is about. */
 export function Whole({ heading, middle, children }: { heading: boolean; middle: ReactNode; children?: ReactNode }) {
@@ -29,8 +30,8 @@ export function Whole({ heading, middle, children }: { heading: boolean; middle:
 }
 /** News lies on birch at the right, where a leaf would lie, and never on the cloth. */
 export function MapBase({ leaf }: { leaf: ReactNode }) {
-  const news = useView().meanwhile.length > 0 && !leaf;
-  return <Whole heading middle={<MapRegion news={news} />}>{leaf ?? <Meanwhile />}</Whole>;
+  const v = useView(), news = v.meanwhile.length > 0 && !leaf, { plainly } = plain(v);
+  return <Whole heading middle={<MapRegion news={news} />}>{!leaf && plainly && (plainly.means || plainly.came) && <div className="today"><Stands v={v} /></div>}{leaf ?? <Meanwhile />}</Whole>;
 }
 
 /** Somebody has stopped the days. In a meeting they stand before you, and otherwise their words lie over the map, which stays open. */
@@ -88,7 +89,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
             <h2>{LETTER.from(nameOf(v, letter[0]!.who))}</h2>
             {letter.map((l, i) => <Said key={i} v={v} line={l} alone keep={false} />)}
             {letter[0]!.at !== undefined && <p className="sub">{LETTER.written(onDay(v, letter[0]!.at))}</p>}
-            <Replies v={v} line={lastAsked(letter, letter[0]!.who)} />
+            <Replies v={v} letter line={lastAsked(letter, letter[0]!.who)} />
           </section>
         )}
         <div className="hearing">
@@ -103,7 +104,7 @@ export function HallBase({ leaf }: { leaf: ReactNode }) {
 }
 /** Who else is in the room: whoever was brought before you, whoever listens, and the people behind you. */
 function Yours({ v, there }: { v: View; there: readonly PersonId[] }) {
-  const m = meeting(v), large = useLarge(), h = large ? 128 : 104, stands = new Set([...m.who, ...there, ...(m.behind ?? []).map((b) => b.who)]);
+  const m = meeting(v), large = useLarge(), h = large ? 128 : 84, stands = new Set([...m.who, ...there, ...(m.behind ?? []).map((b) => b.who)]);
   const listen = v.table.flatMap((f) => (f && !stands.has(f.id) && v.can.some((c) => c.seenBy.includes(f.id)) ? [f.id] : []));
   const mine = (m.behind ?? []).filter((b) => b.of === v.me.id), named = mine.flatMap((b) => (b.who ? [b.who] : [])), many = mine.some((b) => (b.men?.value ?? 0) > 0);
   const all = [...there, ...named, ...listen].slice(0, 5);
@@ -211,7 +212,7 @@ export function LetterBase({ leaf }: { leaf: ReactNode }) {
         <h1 id="who" tabIndex={-1}>{LETTER.heading(nameOf(v, from))}</h1>
         {m.said[0]?.at !== undefined && <p className="sub">{LETTER.written(onDay(v, m.said[0].at))}{v.woken ? ` ${LETTER.came(onDay(v, v.woken.came))}` : ''}</p>}
         <Lines v={v} lines={m.said} alone={from} />
-        <Replies v={v} line={lastAsked(m.said, from)} />
+        <Replies v={v} letter line={lastAsked(m.said, from)} />
         <TalkVerbs v={v} who={m.who} />
       </section>
       {leaf}

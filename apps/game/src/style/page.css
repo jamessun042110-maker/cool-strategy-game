@@ -152,7 +152,7 @@ button.seat:focus-visible { outline-offset: -3px; }
 .map .place .tag { left: 50%; top: 100%; }
 .map .name { position: absolute; font: 500 1rem/1.0625rem var(--plain); color: var(--bone); white-space: nowrap; pointer-events: none; transform: translateY(-50%); }
 .map .name.center { transform: translate(-50%, -50%); } .map .name.right { transform: translate(-100%, -50%); }
-.map .name em { display: block; font-size: 0.9375rem; } .map .name:has(em) { transform: translateY(-0.55rem); } .map .name.center:has(em) { transform: translate(-50%, -0.55rem); text-align: center; } .map .name.right:has(em) { transform: translate(-100%, -0.55rem); text-align: right; }
+.map .name em { display: block; font-size: 0.9375rem; font-style: normal; } .map .name:has(em) { transform: translateY(-0.55rem); } .map .name.center:has(em) { transform: translate(-50%, -0.55rem); text-align: center; } .map .name.right:has(em) { transform: translate(-100%, -0.55rem); text-align: right; }
 .mark { position: absolute; display: block; padding: 0.3rem 0.6rem 0.35rem; background: var(--birch); color: var(--ink); font-size: 1.0625rem; line-height: 1.28; --focus: var(--saffron); }
 .mark b { display: block; font-weight: 700; }
 /* A piece of bark, and no two are cut alike. */
