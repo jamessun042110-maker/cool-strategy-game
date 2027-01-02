@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { alike, designs, gestures, glance, portrait, someone, threads } from '../src/index.ts';
+import { alike, designs, gestures, glance, portrait, rider, someone, threads } from '../src/index.ts';
 import { posture } from '../src/pose.ts';
 import { stool } from '../src/things.ts';
 
@@ -165,6 +165,44 @@ describe('faces', () => {
     expect(gold([], 0, 248)).toBe(0);
     expect(gold([{ what: 'cuff 0', from: null }], 0, 180)).toBeGreaterThan(20);
     expect(gold([{ what: 'cuff 0', from: null }], 180, 248)).toBeGreaterThan(20);
+  });
+  const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur', 'n:forest', 'n:ongut', 'n:khitan', 'n:kyrgyz'] as const;
+  it('dresses every people of the first map, and closes the coats of the steppe on the right', () => {
+    for (const people of STEPPE) for (let i = 0; i < 12; i++) expect(someone(face(i * 5 + 1, { people, age: 12 + i * 6, they: i % 2 ? 'she' : 'he' })).deel?.closes).toBe(/naiman|uyghur|kyrgyz|khitan|jin/.test(people) ? 'left' : 'right');
+    const f = face(20, { people: 'n:jin', age: 50, wears: [{ what: 'office', from: null }] });
+    expect([someone(f).cover?.kind, someone(f).deel?.round]).toEqual(['black', true]);
+  });
+  it('deals one range of faces to all five of the steppe, and hands nobody a narrow eye', () => {
+    const sort = (people: Face['people']): unknown[] => Array.from({ length: 40 }, (_, i) => { const w = someone(face(i, { people })); return [w.design.id, w.skin, w.iris, w.design.eye.up, w.design.cheek.out]; });
+    for (const people of ['n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat'] as const) expect(sort(people)).toEqual(sort('n:mongol'));
+    const open = (people: Face['people']): number => { let sum = 0; for (let i = 0; i < 140; i++) { const e = someone(face(i, { people })).design.eye; sum += e.up + e.down; } return sum / 140; };
+    expect(open('n:mongol')).toBeGreaterThan(0.97 * open('n:river'));
+    const fold = Array.from({ length: 200 }, (_, i) => someone(face(i, { people: 'n:mongol' })).design.eye.lid).filter(Boolean).length;
+    expect(fold).toBeGreaterThan(60);
+    expect(fold).toBeLessThan(140);
+  });
+  it('keeps cut, coat and beard of somebody on the steppe for life', () => {
+    for (let seed = 0; seed < 40; seed++) for (const they of ['he', 'she'] as const) {
+      const [young, old] = [30, 72].map((age) => someone(face(seed, { age, they, people: 'n:merkit' })));
+      expect([old!.style?.id, old!.beard?.id, old!.dyes, old!.cover?.kind, old!.skin]).toEqual([young!.style?.id, young!.beard?.id, young!.dyes, young!.cover?.kind, young!.skin]);
+    }
+  });
+  it('shows on people of the first map every word that is theirs', () => {
+    const drawn = (people: Face['people'], what?: string, they: Face['they'] = 'he'): string => JSON.stringify(portrait(face(1, { people, they, wears: what ? [{ what, from: null }] : [] }), { ...seat, venue: 'road' }).stitches);
+    for (const what of ['rank 0', 'rank 1', 'rank 2', 'rank 3', 'smith', 'plates', 'helmet', 'shaman', 'cross', 'winter', 'hat off']) expect(drawn('n:tatar', what) === drawn('n:tatar') && !/rank 1|hat off/.test(what), what).toBe(false);
+    expect(drawn('n:jin', 'office')).not.toBe(drawn('n:jin'));
+  });
+  it('sews a rider of any size, each on a horse of their own', () => {
+    for (const gait of ['standing', 'gallop'] as const) for (const h of [36, 120, 420]) {
+      const r = rider(face(9, { people: 'n:tatar' }), { h, gait });
+      expect(r.stitches.length).toBeGreaterThan(h * 5);
+      for (const t of r.stitches) expect(Number.isFinite(t.x1 + t.y1 + t.x2 + t.y2)).toBe(true);
+      // Nothing is cut off by the edge of the picture.
+      const far = r.stitches.map((t) => Math.min(t.x1, t.y1, r.w - t.x2, r.h - t.y2));
+      expect(far.filter((d) => d < -2)).toEqual([]);
+    }
+    const coats = new Set(Array.from({ length: 12 }, (_, i) => JSON.stringify(rider(face(i, { people: 'n:tatar' }), { h: 36, gait: 'standing' }).felt.map((f) => f.colour))));
+    expect(coats.size).toBeGreaterThan(8);
   });
   it('knows every word that it says it knows', () => {
     const drawn = (wears: Face['wears']): string => JSON.stringify(portrait(face(1, { people: 'n:none', wears }), { ...seat, venue: 'road' }).stitches), bare = drawn([]);
