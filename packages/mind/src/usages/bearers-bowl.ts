@@ -1,7 +1,7 @@
 /** Whoever brings bad news is fed first. Then they say all of it, and the next one dares to come. Nobody says the worst standing up. */
 import type { Act, Dice, Fact, FactId, PersonId, PlaceId, Silence } from '@holds/contracts';
 import { says as carries, told, unwelcome } from '../between/silence.ts';
-import { between, DAY, leaderOf, placeIn, type S, serves, whereIs } from '../who.ts';
+import { between, DAY, leaderOf, marks, placeIn, type S, serves, whereIs } from '../who.ts';
 import { alive, breach, type Custom, type Day, type Does, dueAt, HOUR, inPlace, keeps, knows, nothing, SEASON, tells, together } from './common.ts';
 
 const ID = 'bearers-bowl', STANDS = 6 * HOUR, WATCH = 4 * HOUR, BREATH = 5, WAITS = 6 * DAY;
@@ -97,6 +97,6 @@ export const bearersBowl: Custom = {
 };
 /** The worst part stays with them for a few days. */
 function keepsBack(who: PersonId, now: readonly Silence[], back: Silence, s: S, dice: Dice): Does {
-  const out = says(who, now, s), days = dice.int(3, 6, 'bowl', who, back.fact);
+  const out = says(who, now, s), days = dice.int(3, 6, 'bowl', who, ...marks(s.facts[back.fact]));
   return { ...out, silences: out.silences.map(([x, all]) => [x, all.map((y) => (y.fact === back.fact ? { ...y, rung: 2 } : y))]), dues: [dueAt(s.slices.time.now + days * DAY, { id: ID, what: 'later', who, fact: back.fact })] };
 }
