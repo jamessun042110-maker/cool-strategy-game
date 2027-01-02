@@ -11,7 +11,7 @@
 | `feather` | three feathers on a shaft, a bucket of shafts that wait | men | likely (Rubruck) |
 | `string` | a bow of horn, wood and sinew, warmed over a small fire before it is bent | men | likely for who. That such a bow is warmed is ours, from how they are made today |
 | `forge` | a low anvil in a block of wood, a hammer, tongs, short sleeves, a leather apron | men in Rubruck. Ours may be anybody the story gives the hammer | that there were smiths: sure. Anvil in a block: ours |
-| `charcoal` | wood under turf, which smoulders for days. Somebody opens and shuts holes with a pole | whoever lives at the edge of the forest | ours. Iron needs charcoal, but nobody describes how they made it here |
+| `charcoal` | wood under turf laid in rows, one thick smoke from the top, which smoulders for days. Somebody opens and shuts holes with a pole | whoever lives at the edge of the forest | ours. Iron needs charcoal, but nobody describes how they made it here |
 | `wheels` | a wheel with many spokes, a wooden hammer | men | likely: he gives carts and tents to the men. Twelve spokes: ours |
 | `milk` | a mare, one knee on the ground, a leather bucket on the other | **men milk mares, women milk cows**, both milk sheep and goats | likely (Rubruck), and a good thing to show |
 | `idle` | somebody who stands there and looks at you | everybody | |
@@ -21,7 +21,7 @@
 **How we draw it.**
 - Nobody works at a table. People kneel, sit on the ground with their legs crossed, or stand.
 - A raised hammer stays in front of the chest, so that it never hides the face. Who it is matters more than how hard they hit.
-- Their eyes are on the work. Only `idle` looks at the player.
+- Their eyes are on the work. One of them may look up because you came (`looks`), and that is the one who wants to talk to you.
 - Good cloth, mended and clean. Short sleeves at the fire and at the wet felt. Nobody is dirty to show that they are poor.
 - Flames, sparks and smoke are sewn and stand still.
 

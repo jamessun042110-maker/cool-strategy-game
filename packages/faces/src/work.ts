@@ -23,7 +23,7 @@ export const STANCES: Record<Craft, Stance> = {
   string: { legs: 'sit', hip: 78, yaw: 48, tip: 8, pitch: 12, left: 270, right: 560, over: 190, low: 150 },
   wheels: { legs: 'kneel', hip: 270, yaw: 50, tip: 8, pitch: 12, left: 290, right: 660, over: 330, low: 160 },
   milk: { legs: 'knee', hip: 262, yaw: 78, tip: 8, pitch: 6, left: 1010, right: 620, over: 540, low: 110 },
-  idle: { legs: 'stand', hip: 500, yaw: 26, tip: 0, pitch: 0, left: 210, right: 210, over: 190, low: 90 },
+  idle: { legs: 'stand', hip: 500, yaw: 26, tip: 0, pitch: 0, left: 250, right: 250, over: 190, low: 90 },
 };
 /** We look at the ground from a little above: what lies nearer lies lower. */
 const SLOPE = 0.24;
@@ -52,7 +52,7 @@ export function working(who: Looks, doing: Craft, way: -1 | 1, on: Dressed, roll
     knee: [{ p: waist, r: 88 * wide }, { p: hip, r: 112 * wide }, { p: at(0, 130), r: 124 * wide }, { p: at(-16, 20), r: 132 * wide }],
     sit: [{ p: waist, r: 98 * wide }, { p: hip, r: 120 * wide }, { p: at(10, 50), r: 136 * wide }, { p: at(20, 14), r: 140 * wide }],
   };
-  const skirt = SKIRTS[st.legs], fold = (a: number, t: number): number => (5 * Math.sin(a * 7 + ph) + 3 * Math.sin(a * 13 - ph)) * step(0.25, 1, t) * (doing === 'idle' ? 1.9 : 1);
+  const skirt = SKIRTS[st.legs], fold = (a: number, t: number): number => (5 * Math.sin(a * 7 + ph) + 3 * Math.sin(a * 13 - ph)) * step(0.25, 1, t) * (doing === 'idle' ? 1.25 : 1);
   put(tube(skirt, { cols: 52, rows: 40, stuff: STUFF.cloth, layer: 10, flat: st.legs === 'sit' ? 0.9 : 0.74, broad: out, fold, ends: [false, false] }), coat);
   const hemAt = (a: number, t: number, off: number): P3 => { const x = Math.min(0.9999, t) * (skirt.length - 1), i = Math.floor(x), f = x - i, m = mixed(skirt[i]!.p, skirt[i + 1]!.p, f), q = mix(skirt[i]!.r, skirt[i + 1]!.r, f) + off; return plus(plus(m, out, q * Math.cos(a)), fwd, q * (st.legs === 'sit' ? 0.9 : 0.74) * Math.sin(a)); };
   if (who.furred && st.legs !== 'sit') seams.push(...shag(Array.from({ length: 120 }, () => { const a = roll() * 2 * Math.PI; return { p: hemAt(a, 0.985, 6), out: plus(plus([0, 0.9, 0], out, Math.cos(a)), fwd, Math.sin(a)) }; }), who.furred, 12, roll));
@@ -115,7 +115,8 @@ export function working(who: Looks, doing: Craft, way: -1 | 1, on: Dressed, roll
     put(form(60, 30, true, STUFF.cloak, 30, (i, j) => { const a = (i / 60) * 2 * Math.PI, t = j / 29, q = R * Math.cos(t * 1.5707) ** 0.8 * (1 + 0.03 * Math.sin(a * 9 + t * 11 + ph)); return { p: [p0[0] + q * Math.cos(a), p0[1] - 330 * Math.sin(t * 1.5707) ** 1.1 + SLOPE * 0.9 * q * Math.sin(a), p0[2] + q * Math.sin(a)], along: [1, 0.15], u: i / 60, v: t }; }), woven([earth, shade(palette.leaf, -38), shade(palette.soot, 6), shade(earth, 14)], { long: 8, w: 1.2, gap: 1.1, pick: (u, v) => { const y = (v + 0.012 * Math.sin(u * 50 + ph)) * 6.2, row = Math.floor(y), x = u * Math.max(5, Math.round(17 * Math.cos(Math.min(0.97, row / 6.2) * 1.5707))) + row * 0.5 + 0.08 * Math.sin(y * 5), fy = y - row, fx = x - Math.floor(x); return fy < 0.13 || fx < 0.07 ? 2 : fy > 0.74 ? 1 : (row + Math.floor(x)) % 3 === 0 ? 3 : 0; } }));
     const hole = (a: number, t: number): P3 => { const q = R * Math.cos(t * 1.5707) ** 0.8 + 6; return [p0[0] + q * Math.cos(a), p0[1] - 330 * Math.sin(t * 1.5707) ** 1.1 + SLOPE * 0.9 * q * Math.sin(a), p0[2] + q * Math.sin(a) + 8]; };
     for (const [a, t] of [[0.9, 0.05], [1.5, 0.05], [2.1, 0.05]] as const) { for (const d of [-8, -3, 2, 7]) line(6, (q) => plus(hole(a, t), [(q - 0.5) * 42, d, 4]), 2.6, Math.abs(d) < 5 ? (d < 0 ? palette.rose : glow) : palette.soot); }
-    smoke(hole(1.6, 0.97), 330, way * 0.2, 1.7, 11);
+    // One thick smoke from the top, in puffs that grow and lean with the wind.
+    const top = hole(1.6, 0.99); for (let i = 0; i < 9; i++) { const t = i / 8, c0 = plus(top, [way * (150 * t * t + 16 * Math.sin(i * 2.1)), -34 - 300 * t, -4 * i]), q = 30 + 40 * Math.sin(Math.min(1, t * 1.25) * 1.9); put(tube([{ p: plus(c0, [-q * 0.5, 6, 0]), r: q * 0.72 }, { p: c0, r: q }, { p: plus(c0, [q * 0.55, 8, 0]), r: q * 0.66 }], { cols: 26, rows: 22, stuff: STUFF.hair, layer: 24 - i, ends: [true, true] }), woven([shade(palette.grey, 18 + (i % 2) * 14)], { long: 9, w: 1.3, gap: 1.2 })); }
     for (let i = 0; i < 6; i++) rod(at(330 + 22 * (i % 3), 20 + 34 * Math.floor(i / 3), 250 - 10 * i), at(470 + 22 * (i % 3), 18 + 34 * Math.floor(i / 3), 360 - 10 * i), 17, i % 2 ? wood : shade(palette.birch, -40), 40 + (i % 3));
     const a = at(-70, 720, 90), b = plus(hole(way > 0 ? 2.3 : 0.84, 0.5), [0, 0, 26]), q = unit(plus(b, a, -1));
     rod(a, b, 9, shade(palette.birch, -35), 42); put(tube([{ p: plus(b, q, -40), r: 10 }, { p: b, r: 24 }, { p: plus(b, q, 30), r: 14 }], { cols: 12, rows: 12, stuff: STUFF.metal, layer: 43, flat: 0.3, broad: up, ends: [true, true] }), woven([iron]));
@@ -184,7 +185,10 @@ export function working(who: Looks, doing: Craft, way: -1 | 1, on: Dressed, roll
     const teat = plus(b, [0, -196, -20]); for (const o of [-10, 12]) line(6, (t) => plus(teat, [o, 20 + 54 * t, 10]), 1.5, palette.cream);
     holds(near, plus(teat, [-way * 26, -14, 40]), unit([way * 0.92, 0.3, -0.24]), unit([way * 0.1, -0.5, 0.86]), [0.5, 0.7, 0.72, 0.76, 0.8], 36); holds(far, plus(teat, [-way * 4, -20, -20]), unit([way * 0.92, 0.3, -0.24]), unit([0, -0.9, 0.3]), [0.5, 0.7, 0.72, 0.76, 0.8], 26);
   }
-  // Thumbs in the belt.
-  if (doing === 'idle') for (const side of [-1, 1] as const) { const p = on.trunk([side * 62 * wide, 282, 78]); holds(side, p, unit([side * -0.34, 0.9, 0.2]), unit([side * 0.4, -0.1, 0.9]), [0.1, 0.5, 0.56, 0.62, 0.66], 30, [side, 0.25, -0.5]); }
+  // One thumb in the belt, and the other arm hangs.
+  if (doing === 'idle') {
+    holds(near, on.trunk([near * 92 * wide, 272, 50]), unit([near * -0.42, 0.9, 0.1]), unit([near * 0.6, 0.1, 0.8]), [0.05, 0.62, 0.68, 0.74, 0.8], 30, [near * 0.75, 0.3, -1]);
+    holds(far, at(46, 452, -142), unit([far * 0.05, 1, 0.16]), unit([far * 0.7, 0, 0.7]), [0.32, 0.3, 0.36, 0.42, 0.48], 30, [far * 0.5, 0, -1]);
+  }
   return { parts, seams };
 }
