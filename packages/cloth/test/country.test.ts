@@ -3,14 +3,13 @@ import { palette, rows, type Canvas2D, type Stitch } from '@holds/cloth';
 import { cellOf, differ, moved, scene, seam, SEAM, signs, type CountryView, type Held, type Ruler, type World } from '../src/realm.ts';
 import { contours, depth, gridOver, label } from '../src/reach.ts';
 import { onCloth } from '../src/where.ts';
-import lands from '../bench/lands.json' with { type: 'json' };
-import rivers from '../bench/rivers.json' with { type: 'json' };
+import { steppe } from '@holds/contracts/content';
 
-const world = { ...lands, rivers: rivers.rivers } as unknown as World;
-const rulers: Ruler[] = [...new Set(lands.lands.map((l) => l.power))].filter((id) => id !== 'free' && id !== 'empty').map((id) => ({ id, big: id === 'mongol' ? 'YOU' : id.toUpperCase(), near: true }));
-const start: Held[] = lands.lands.map((l) => ({ id: l.id, whose: l.power === 'free' || l.power === 'empty' ? null : l.power }));
+const world = steppe as World, owner = new Map(world.realms.flatMap((r) => r.lands.map((l) => [l.at as string, r.id as string])));
+const rulers: Ruler[] = world.realms.map(({ id, name }) => ({ id, big: id === 'w:you' ? 'YOU' : name.toUpperCase(), near: true }));
+const start: Held[] = world.lands.map(({ id }) => ({ id, whose: owner.get(id) ?? null }));
 const won = (id: string, whose: string | null): Held[] => start.map((l) => (l.id === id ? { id, whose } : l));
-const view = (held: Held[], more: Partial<CountryView> = {}): CountryView => ({ size: { w: 850, h: 640 }, ground: 'alder', frame: 'first', you: 'mongol', rulers, lands: held, ...more });
+const view = (held: Held[], more: Partial<CountryView> = {}): CountryView => ({ size: { w: 850, h: 640 }, ground: 'alder', frame: 'first', you: 'w:you', rulers, lands: held, ...more });
 const pen = { font: '', measureText: (t: string) => ({ width: t.length * 7 }) } as unknown as Canvas2D;
 
 describe('a border on the grid', () => {
@@ -50,27 +49,27 @@ describe('the country', () => {
 });
 
 describe('a border that moves', () => {
-  const before = scene(view(start), world, 1), id = 'khorkhonag', after = scene(view(won(id, 'mongol')), world, 1, before);
+  const before = scene(view(start), world, 1), id = 'l:khorkhonag', after = scene(view(won(id, 'w:you')), world, 1, before);
   it('touches only the two who have changed', () => {
-    for (const r of rulers) expect(before.of.get(r.id) === after.of.get(r.id), r.id).toBe(r.id !== 'mongol' && r.id !== 'jadaran');
+    for (const r of rulers) expect(before.of.get(r.id) === after.of.get(r.id), r.id).toBe(r.id !== 'w:you' && r.id !== 'w:jadaran');
     expect(after.grid).toBe(before.grid);
     expect(after.to([0, 0])).toEqual(before.to([0, 0]));
   });
   it('is the same picture as if it had been drawn at once', () => {
-    const fresh = scene(view(won(id, 'mongol')), world, 1, scene(view(start), world, 1));
-    expect(seam(after, 'mongol')).toEqual(seam(fresh, 'mongol'));
+    const fresh = scene(view(won(id, 'w:you')), world, 1, scene(view(start), world, 1));
+    expect(seam(after, 'w:you')).toEqual(seam(fresh, 'w:you'));
   });
   it('moves where the land was won, and nowhere else', () => {
-    const part = differ(before, after)!, gone = seam(before, 'mongol').flat().filter((t) => moved(before, after, 'mongol', t));
+    const part = differ(before, after)!, gone = seam(before, 'w:you').flat().filter((t) => moved(before, after, 'w:you', t));
     expect(gone.length).toBeGreaterThan(8);
     for (const t of gone) expect(t.x1 > part.left && t.x1 < part.right && t.y1 > part.top && t.y1 < part.bottom).toBe(true);
-    expect(gone.length).toBeLessThan(seam(before, 'mongol').flat().length * 0.7);
+    expect(gone.length).toBeLessThan(seam(before, 'w:you').flat().length * 0.7);
     expect(differ(before, scene(view(start), world, 1, before))).toBeNull();
   });
   it('comes through the loss of everything', () => {
-    const none = scene(view(start.map((l) => (l.whose === 'jadaran' ? { ...l, whose: 'mongol' } : l))), world, 1, before);
-    expect(none.of.has('jadaran')).toBe(false);
-    expect(seam(none, 'jadaran')).toEqual([]);
+    const none = scene(view(start.map((l) => (l.whose === 'w:jadaran' ? { ...l, whose: 'w:you' } : l))), world, 1, before);
+    expect(none.of.has('w:jadaran')).toBe(false);
+    expect(seam(none, 'w:jadaran')).toEqual([]);
   });
 });
 

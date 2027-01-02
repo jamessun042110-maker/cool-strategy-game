@@ -2,39 +2,39 @@
 import { openCountry, type CountryView, type Held, type Ruler, type World } from '../../src/country.ts';
 import type { Ground } from '@holds/cloth';
 import type { Page } from '../main.ts';
-import lands from '../lands.json' with { type: 'json' };
-import rivers from '../rivers.json' with { type: 'json' };
+import { steppe } from '@holds/contracts/content';
 
 const asked = new URLSearchParams(location.search), num = (k: string, d: number) => Number(asked.get(k) ?? d);
-export const world = { ...lands, rivers: rivers.rivers } as unknown as World;
+export const world = steppe as World;
 export const RULERS: Ruler[] = [
-  { id: 'mongol', big: 'YOU', small: 'khan of the Mongols', seat: 'blue-lake' },
-  { id: 'kerait', big: 'KERAITS', small: 'Togrul', near: true, seat: 'black-forest' },
-  { id: 'jadaran', big: 'JAMUKA', small: 'your rival', near: true, seat: 'khorkhonag' },
-  { id: 'tayichiud', big: 'TARGUTAI', small: 'khan of your cousins', near: true, seat: 'lower-onon' },
-  { id: 'suldus', big: 'SULDUS', small: 'Mongols too', near: true, seat: 'deluun', under: 'tayichiud' },
-  { id: 'tatar', big: 'TATARS', small: 'Megujin', near: true, seat: 'buir' },
-  { id: 'merkit', big: 'MERKITS', small: 'Toktoa', near: true, seat: 'buur' },
-  { id: 'naiman', big: 'NAIMANS', small: 'Inanch', seat: 'altai-south' },
-  { id: 'onggirat', big: 'ONGGIRAT', small: 'Dei', seat: 'khalkha' },
-  { id: 'oirat', big: 'OIRATS', small: 'Khutukha', seat: 'darkhad' },
-  { id: 'kyrgyz', big: 'KYRGYZ', seat: 'kem' },
-  { id: 'jin', big: 'JIN EMPIRE', small: 'the emperor', wall: 0.72, seat: 'zhongdu', looks: 'town' },
-  { id: 'ongut', big: 'ONGUT', seat: 'ongut' },
-  { id: 'xixia', big: 'TANGUT KINGDOM', seat: 'wulahai', looks: 'town' },
-  { id: 'uyghur', big: 'UYGHURS', seat: 'beshbalik', looks: 'town' },
+  { id: 'w:you', big: 'YOU', small: 'khan of the Mongols', seat: 'l:blue-lake' },
+  { id: 'w:kerait', big: 'KERAITS', small: 'Togrul', near: true, seat: 'l:black-forest' },
+  { id: 'w:jadaran', big: 'JAMUKA', small: 'your rival', near: true, seat: 'l:khorkhonag' },
+  { id: 'w:tayichiud', big: 'TARGUTAI', small: 'khan of your cousins', near: true, seat: 'l:lower-onon' },
+  { id: 'w:suldus', big: 'SULDUS', small: 'Mongols too', near: true, seat: 'l:deluun', under: 'w:tayichiud' },
+  { id: 'w:tatar', big: 'TATARS', small: 'Megujin', near: true, seat: 'l:buir' },
+  { id: 'w:merkit', big: 'MERKITS', small: 'Toktoa', near: true, seat: 'l:buur' },
+  { id: 'w:naiman', big: 'NAIMANS', small: 'Inanch', seat: 'l:altai-south' },
+  { id: 'w:onggirat', big: 'ONGGIRAT', small: 'Dei', seat: 'l:khalkha' },
+  { id: 'w:oirat', big: 'OIRATS', small: 'Khutukha', seat: 'l:darkhad' },
+  { id: 'w:kyrgyz', big: 'KYRGYZ', seat: 'l:kem' },
+  { id: 'w:jin', big: 'JIN EMPIRE', small: 'the emperor', wall: 0.72, seat: 'l:zhongdu', looks: 'town' },
+  { id: 'w:ongut', big: 'ONGUT', seat: 'l:ongut' },
+  { id: 'w:xixia', big: 'TANGUT KINGDOM', seat: 'l:wulahai', looks: 'town' },
+  { id: 'w:uyghur', big: 'UYGHURS', seat: 'l:beshbalik', looks: 'town' },
 ];
 if (asked.get('me') === 'name') RULERS[0] = { ...RULERS[0]!, big: 'MONGOLS', small: 'you' };
 export const SIGNS: NonNullable<CountryView['signs']> = [
   { text: 'The Gobi, where nobody rules', at: [107, 43.2] }, { text: 'Altai Mountains', at: [91, 47.6] }, { text: 'Hingan Mountains', at: [121.6, 51.4] }, { text: 'Zhongdu, today’s Beijing', at: [116.4, 39.6] },
 ];
-export const held = (after: boolean): Held[] => world.lands.map((l): Held => {
-  const whose = l.power === 'free' || l.power === 'empty' ? null : l.id === 'deluun' ? 'suldus' : l.power;
-  if (after && l.id === 'khorkhonag') return { id: l.id, whose: 'mongol', kind: 'own' };
-  if (after && (l.id === 'bars' || l.id === 'ulz-heads')) return { id: l.id, whose: 'mongol', kind: 'force' };
-  if (after && l.id === 'deluun') return { id: l.id, whose: 'mongol', kind: 'sworn' };
-  if (after && l.id === 'choir') return { id: l.id, whose: 'kerait', claimedBy: 'mongol' };
-  return { id: l.id, whose, kind: l.id === 'avarga' || l.id === 'long-meadow' ? 'sworn' : 'own' };
+const first = new Map(world.realms.flatMap((r) => r.lands.map((l) => [l.at, { whose: r.id as string, kind: l.held === 'sworn' ? 'sworn' : 'own' } as const])));
+export const held = (after: boolean): Held[] => world.lands.map(({ id }): Held => {
+  const at = first.get(id), take = (whose: string, kind: Held['kind'] = 'own'): Held => ({ id, whose, kind });
+  if (after && id === 'l:khorkhonag') return take('w:you');
+  if (after && (id === 'l:bars' || id === 'l:ulz-heads')) return take('w:you', 'force');
+  if (after && id === 'l:deluun') return take('w:you', 'sworn');
+  if (after && id === 'l:choir') return { ...take('w:kerait'), claimedBy: 'w:you' };
+  return !at ? { id, whose: null } : take(at.whose, at.whose === 'w:you' && (id === 'l:avarga' || id === 'l:long-meadow') ? 'sworn' : 'own');
 });
 export async function fonts(): Promise<void> {
   for (const [file, style] of [['vollkorn.woff2', 'normal'], ['vollkorn-italic.woff2', 'italic']] as const) {
@@ -51,7 +51,7 @@ export const page: Page = {
     canvas.style.display = 'block';
     main.append(canvas);
     const from = performance.now();
-    country.show({ size: { w: W, h: H }, ground: (asked.get('ground') ?? 'alder') as Ground, frame: asked.has('km') ? { at: [num('lon', 110.6), num('lat', 48.15)], km: num('km', 1437) } : asked.get('frame') ?? 'all', you: 'mongol', rulers: RULERS, lands: held(asked.has('after')), signs: SIGNS, ...(asked.has('mute') ? { mute: true } : {}) });
+    country.show({ size: { w: W, h: H }, ground: (asked.get('ground') ?? 'alder') as Ground, frame: asked.has('km') ? { at: [num('lon', 110.6), num('lat', 48.15)], km: num('km', 1437) } : asked.get('frame') ?? 'all', you: 'w:you', rulers: RULERS, lands: held(asked.has('after')), signs: SIGNS, ...(asked.has('mute') ? { mute: true } : {}) });
     console.log(`show ${Math.round(performance.now() - from)} ms`);
     if (asked.has('mark')) country.mark(asked.get('mark'));
     if (asked.has('rooms')) for (const l of world.lands) {

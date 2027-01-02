@@ -4,6 +4,7 @@
  * `ground` paints everything up to the seams, `over` paints seams, camps and names on top of it, so that a border can be unpicked down to the land.
  */
 import steppe from '../steppe.json' with { type: 'json' };
+import type { Content } from '@holds/contracts';
 import { about, hand, hash } from './chance.ts';
 import { dent, draw, felt, punch, type Canvas2D } from './draw.ts';
 import { far, type Point } from './path.ts';
@@ -12,17 +13,12 @@ import { letters, width } from './picture.ts';
 import { contours, depth, gridOver, label, outline, smooth, type Grid } from './reach.ts';
 import { rows, satin, stem, type Stitch } from './sew.ts';
 import { lie, weave } from './weave.ts';
-import { frameOf, onCloth } from './where.ts';
+import { onCloth } from './where.ts';
 
 // ------------------------------------------------------------------ what it is given
 
-/** World's two files, content/world/steppe/lands.json and rivers.json. Coordinates are longitude and latitude. */
-export interface World {
-  frame: { x: readonly number[]; y: readonly number[] };
-  lands: readonly { id: string; name: string; people: string; power: string; ground: string; place: { name: string; at: readonly number[] }; edge: readonly (readonly (readonly (readonly number[])[])[])[] }[];
-  seams: readonly { between: readonly (string | null)[]; line: readonly (readonly number[])[] }[];
-  rivers: readonly { name: string; size: number; line: readonly (readonly number[])[] }[];
-}
+/** The real country as it lies in the content: its sheet, its lands, the stretches of border between them, its rivers, and who ruled where in the first spring. */
+export type World = Required<Pick<Content, 'sheets' | 'lands' | 'edges' | 'marks' | 'realms'>>;
 /** How a land belongs to its ruler: in full, sworn with a chief of its own, or taken and only held by soldiers. */
 export type Hold = 'own' | 'sworn' | 'force';
 export interface Held { id: string; whose: string | null; kind?: Hold; claimedBy?: string }
@@ -50,7 +46,7 @@ export interface CountryView {
 /** One dye for each ruler: the seam, and the field inside it, which may be duller. Neighbours stay apart in grey too, and for somebody who cannot tell red from green. */
 const P = palette;
 const DYES: Record<string, readonly [string, string?]> = {
-  mongol: [P.saffron],
+  you: [P.saffron],
   kerait: [fade(P.sky, P['deep-woad'], 42)],
   jadaran: [shade(P.mallow, 15)],
   tayichiud: [shade(P.verdigris, -18)],
@@ -58,17 +54,19 @@ const DYES: Record<string, readonly [string, string?]> = {
   suldus: [P.shell, fade(P.shell, P.clay, 38)],
   merkit: [fade(P.clay, P.grey, 22), fade(P.clay, P.grey, 58)],
   naiman: [fade(P.willow, P.bone, 8), fade(P.willow, P.alder, 18)],
-  onggirat: [shade(P.clay, 30)],
-  oirat: [shade(fade(P.grey, P.bone, 35), -30)],
+  onggirat: [fade(P.bone, P.clay, 42), fade(P.clay, P.bone, 34)],
+  oirat: [fade(P.birch, P.grey, 46), fade(P.grey, P.birch, 20)],
   kyrgyz: [fade(P['deep-woad'], P.verdigris, 15)],
   jin: [fade(P.birch, P.grey, 18), fade(P.grey, P.birch, 22)],
-  ongut: [fade(P.leaf, P.bone, 20)],
+  ongut: [fade(P.verdigris, P.bone, 42), fade(P.verdigris, P.bone, 24)],
   xixia: [fade(P.clay, P['ox-red'], 45)],
   uyghur: [fade(P.plum, P.mallow, 50)],
 };
 const SPARE = [P.leaf, P.sky, P.willow, P.clay, P.mallow, P.rose];
-const seamOf = (id: string): string => DYES[id]?.[0] ?? SPARE[hash(id) % SPARE.length]!;
-const fieldOf = (id: string): string => DYES[id]?.[1] ?? seamOf(id);
+/** `w:kerait` and `n:kerait` have the same dye, and the leader's own power is `w:you`. */
+const dyeFor = (id: string): (typeof DYES)[string] | undefined => DYES[id.slice(id.indexOf(':') + 1)];
+const seamOf = (id: string): string => dyeFor(id)?.[0] ?? SPARE[hash(id) % SPARE.length]!;
+const fieldOf = (id: string): string => dyeFor(id)?.[1] ?? seamOf(id);
 const dyeOf = (ground: Ground): string => palette[ground];
 
 // ------------------------------------------------------------------ where everything lies on the page
@@ -92,19 +90,39 @@ export interface Scene {
 export const cellOf = (grid: Grid, x: number, y: number): number =>
   Math.min(grid.h - 1, Math.max(0, Math.round((y - grid.top) / grid.cell - 0.5))) * grid.w + Math.min(grid.w - 1, Math.max(0, Math.round((x - grid.left) / grid.cell - 0.5)));
 
-const pair = (p: readonly number[]): Point => [p[0]!, p[1]!];
 /** World's lands on the cloth. They never change, so they are laid out once. */
-const laid = new WeakMap<World, { lands: Omit<Land, 'held'>[]; seams: { between: readonly (string | null)[]; line: Point[] }[]; rivers: { name: string; size: number; line: Point[] }[]; frame: ReturnType<typeof frameOf> }>();
+const laid = new WeakMap<World, { lands: Omit<Land, 'held'>[]; seams: { between: readonly (string | null)[]; line: Point[] }[]; rivers: { name: string; size: number; line: Point[] }[]; frame: { left: number; top: number; right: number; bottom: number } }>();
 export function layOut(world: World): NonNullable<ReturnType<typeof laid.get>> {
-  let all = laid.get(world);
-  if (!all) laid.set(world, (all = {
-    lands: world.lands.map((l) => ({ id: l.id, name: l.name, ground: l.ground, home: l.power, at: onCloth(pair(l.place.at)), edge: l.edge.flatMap((part) => part.map((ring) => ring.map((p) => onCloth(pair(p))))) })),
-    seams: world.seams.map((s) => ({ between: s.between, line: s.line.map((p) => onCloth(pair(p))) })),
-    rivers: world.rivers.map((r) => ({ name: r.name, size: r.size, line: r.line.map((p) => onCloth(pair(p))) })),
-    frame: frameOf(world.frame),
-  }));
+  const known = laid.get(world);
+  if (known) return known;
+  const sheet = world.sheets[0]!, per = 50 / sheet.scale, put = (p: readonly number[]): Point => [p[0]! * per, p[1]! * per + TOP], at = new Map(world.lands.map((l) => [l.id, put([l.x, l.y])]));
+  const first = new Map(world.realms.flatMap((r) => r.lands.map((l) => [l.at, r.id] as const))), lines = world.edges.map((e) => ({ between: e.sides, line: e.path.map(put) }));
+  /** The stretches round a land, end to end, until each ring is closed. */
+  const rings = (id: string): Point[][] => {
+    const left = lines.filter((e) => e.between[0] === id || e.between[1] === id).map((e) => e.line), done: Point[][] = [];
+    while (left.length > 0) {
+      const ring = [...left.pop()!];
+      for (;;) {
+        const [x, y] = ring.at(-1)!, next = left.findIndex((l) => [l[0]!, l.at(-1)!].some((p) => p[0] === x && p[1] === y));
+        if (next < 0) break;
+        const [l] = left.splice(next, 1) as [Point[]];
+        ring.push(...(l[0]![0] === x && l[0]![1] === y ? l : [...l].reverse()).slice(1));
+      }
+      done.push(ring);
+    }
+    return done;
+  };
+  const all = {
+    lands: world.lands.map((l) => ({ id: l.id, name: l.name, ground: l.ground, home: first.get(l.id) ?? '', at: at.get(l.id)!, edge: rings(l.id) })),
+    seams: lines,
+    rivers: world.marks.filter((m) => m.kind === 'river').map((m) => ({ name: m.name ?? '', size: Math.min(3, m.size), line: m.path.map(put) })),
+    frame: { left: 0, top: TOP, right: sheet.width * per, bottom: sheet.height * per + TOP },
+  };
+  laid.set(world, all);
   return all;
 }
+/** The sheet begins two hundred kilometres further north than the relief, and a unit of the relief is two kilometres. */
+const TOP = -100;
 
 /** Which piece of the cloth is seen: its middle and how many px a unit has. */
 function eye({ size, frame, you, lands, rulers }: CountryView, world: World): { x: number; y: number; k: number } {
@@ -224,7 +242,7 @@ export function ground(g: Canvas2D, s: Scene, part: Part = { left: 0, top: 0, ri
       // Taken and only held: the same thread in open stitches, with the cloth between them.
       if (l.held.kind === 'force' && (Math.floor(across / 3.6) % 2 !== 0 || hash(`${Math.round(t.x1)}`) % 4 === 0)) continue;
       // Sworn with a chief of its own: every second strip stays in the dye of the people who live there. Your own clans have yours, only paler.
-      const strip = (l.held.kind === 'sworn' || ruler.under !== undefined) && Math.floor(across / 13) % 2 === 0, base = !strip ? field : ruler.under !== undefined && l.held.kind !== 'sworn' ? fieldOf(ruler.under) : l.home === ruler.id || !DYES[l.home] ? fade(field, palette.bone, 42) : fieldOf(l.home);
+      const strip = (l.held.kind === 'sworn' || ruler.under !== undefined) && Math.floor(across / 13) % 2 === 0, base = !strip ? field : ruler.under !== undefined && l.held.kind !== 'sworn' ? fieldOf(ruler.under) : l.home === ruler.id || !dyeFor(l.home) ? fade(field, palette.bone, 42) : fieldOf(l.home);
       const calm = Math.min(1, Math.max(0, (o.deep[cellOf(grid, x, y)]! - SEAM.band) / quietAt)), hill = rises('hill', s.back([x, y])) - 8;
       const quiet = me ? 4 + calm * 16 : ruler.near ? 20 + calm * 30 : 40 + calm * 26;
       // In steps, so that the picture keeps few colours.
@@ -279,7 +297,7 @@ function rough(g: Canvas2D, s: Scene, part: Part): void {
     const px = x + about(pick, 6), py = y + about(pick, 6), luck = pick(), grow = pick(), u = s.back([px, py]), cell = cellOf(grid, px, py), l = s.lands[s.label[cell]!];
     if (!l) continue;
     const harsh = rises('rough', u), alt = rises('alt', u), ruler = rulers.find((r) => r.id === l.held.whose), d = ruler ? s.of.get(ruler.id)!.deep[cell]! : 99;
-    const peak = harsh >= 6.6 || (harsh >= 5.6 && alt >= 4.6), tree = !peak && /forest/.test(l.ground) && harsh >= 1.6 && luck < 0.5;
+    const peak = harsh >= 6.6 || (harsh >= 5.6 && alt >= 4.6), tree = !peak && /forest|woodland/.test(l.ground) && harsh >= 1.6 && luck < 0.5;
     if (d < 17 || !(peak || tree) || !dry(px, py, peak ? 12 : 7)) continue;
     const room = peak ? 27 - alt * 0.9 : 11;
     if (stands.some(([q, r]) => far(q, [px, py]) < (r + room) / 2 + 2)) continue;
@@ -471,7 +489,7 @@ function names(g: Canvas2D, s: Scene, all: Sign[]): void {
 
 /** Names of lakes and of the great rivers, beside the thread where it runs nearly level. */
 function waters(g: Canvas2D, s: Scene, free: (x: number, y: number, w: number, h: number) => boolean, clear: (x: number, y: number, w: number, lake?: boolean) => boolean, print: (text: string, x: number, y: number, px: number, dye: string, ink?: string) => void): void {
-  const pale = shade(palette.sky, 55), deep = palette['deep-woad'], put = (text: string, x: number, y: number, px: number): void => { print(text, x, y + 5, px, deep, pale); s.taken.push({ x, y, w: wordWidth(g, text, px), h: 15 }); };
+  const pale = fade(palette.sky, palette.cream, 42), deep = palette['deep-woad'], put = (text: string, x: number, y: number, px: number): void => { print(text, x, y + 5, px, deep, pale); s.taken.push({ x, y, w: wordWidth(g, text, px), h: 15 }); };
   for (const { name, points: pts } of s.lakes) {
     if (!name) continue;
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), left = Math.min(...xs), right = Math.max(...xs), top = Math.min(...ys), bottom = Math.max(...ys), w = wordWidth(g, name, 14);
