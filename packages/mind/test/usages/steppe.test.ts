@@ -1,6 +1,7 @@
 /** The first customs of 1190: that somebody says each of them before it costs anything, what it is good for, and what breaks it. */
 import { describe, expect, it } from 'vitest';
 import type { PersonId } from '@holds/contracts';
+import { heard } from '../../src/usages/yes-is-oath.ts';
 import { goal, say, YOU } from '../world.ts';
 import { ANN, BO, words } from './village.ts';
 import { CAMP, FAR, Steppe } from './steppe.ts';
@@ -20,6 +21,11 @@ describe('a yes binds like an oath', () => {
     const d = w.asks(ANN, { ...boat, before: [BO] });
     expect(words(d)).toBe('refuses custom.yes-is-oath.told');
     expect(d.hides).toBeNull();
+  });
+  it('to nod at a plan that is shown to everybody is no yes', () => {
+    const w = new Steppe('yes-is-oath');
+    const shown = w.act('show', [ANN], { before: [BO], say: say('take', FAR) }), asked = w.act('order', [ANN], { before: [BO], say: say('take', FAR) });
+    expect([shown, asked, { ...asked, before: [] }, { ...asked, venue: 'letter' as const }].map((a) => heard(a, ANN))).toEqual([false, true, false, false]);
   });
   it('whoever asks you for something says so once, before you answer', () => {
     const w = new Steppe('yes-is-oath');

@@ -139,14 +139,15 @@ function hearsay(who: PersonId, about: PersonId, from: PersonId, c: C): void {
   const { far, near } = stanceOf(from, about, c.s).picture;
   keep(c, who, { ...stranger(about), picture: { far: half(far), near: half(near) } });
 }
-/** Whoever worked on the same thing in the days when everything came at once has been through it together. */
-function gotThrough(c: C): void {
-  const knot = through(c.s), tired = new Set<PersonId>();
-  for (const a of knot?.who ?? []) for (const b of knot!.who) if (a < b) {
-    meet(a, b, c.s.slices.time.now, c).hardship ??= knot!.fact;
-    if (costs(a, b, c.s)) tired.add(a).add(b);
+/** Whoever worked through the days when everything came at once has been through it together. It costs everybody something, and those more who were fast together on one job. */
+function gotThrough(c: C, out: Out): void {
+  for (const knot of through(c.s)) for (const who of knot.who) {
+    for (const other of knot.who) if (who < other) meet(who, other, c.s.slices.time.now, c).hardship ??= knot.fact;
+    if (spent(who, c.s)) continue;
+    const x = innerOf(who, c.s), load = clamp(x.load + (knot.jobs.some((job) => job.includes(who) && job.some((y) => y !== who && costs(who, y, c.s))) ? 2 : 1), 0, 10);
+    settle(c, who, { ...x, load });
+    if (x.load < 10 && load >= 10) out.facts.push(breaks(who, c, knot.fact));
   }
-  for (const who of tired) { const x = innerOf(who, c.s); settle(c, who, { ...x, load: clamp(x.load + 1, 0, 10) }); }
 }
 /** Something has turned in their life: they answer it on the spot or within three days, and at your own hearth they notice whether you do anything. */
 function turning(who: PersonId, f: Fact, c: C, out: Out): void {
@@ -166,7 +167,7 @@ function shared(who: PersonId, f: Fact, c: C): void {
 }
 /** What a new fact does to the things somebody keeps back, and whether it is one of them itself. */
 function quiet(who: PersonId, f: Fact, r: ReturnType<typeof read> | null, c: C, out: Out): void {
-  const list = (c.mine.silences[who] ?? []).filter((x) => !known(x, c.s)).map((x) => {
+  const list = (c.mine.silences[who] ?? []).filter((x) => !known(who, x, c.s)).map((x) => {
     const rung = opens(who, x, f, c.s);
     if (rung !== 1) return rung !== null ? { ...x, rung } : r && closes(who, x, f, r, c.s) ? down(who, x, c.s) : x;
     const open = told(x), act = f.act?.verb === 'ask' ? null : says(who, open, c.s);
@@ -235,7 +236,7 @@ export function system(k: Kit): System<'mind'> {
     const out = nothing(c), n = Math.floor(c.s.slices.time.now / WEEK), first = household(c.s);
     for (const who of Object.keys(c.mine.inner) as PersonId[]) if (lives(who, c.s)) settle(c, who, weekOf(who, c.s));
     for (const who of Object.keys(c.mine.silences) as PersonId[]) {
-      store(c, who, c.mine.silences[who]!.filter((x) => !known(x, c.s)).map((x) => {
+      store(c, who, c.mine.silences[who]!.filter((x) => !known(who, x, c.s)).map((x) => {
         const next = weekly(who, x, c.s), act = says(who, next, c.s);
         if (act) customs.brings(act, c, out);
         return next;
@@ -256,7 +257,7 @@ export function system(k: Kit): System<'mind'> {
       if (did && !holdsBack(who, did.does, Math.floor(n / every), c.s)) out.acts.push(did.does);
       if (foe && !out.facts.some((f) => f.kind === 'quarrel' && [f.by, ...f.who].includes(who) && [f.by, ...f.who].includes(foe))) out.facts.push(falls(who, foe, c.s, 'load'));
     }
-    gotThrough(c);
+    gotThrough(c, out);
     customs.week(c, out, c.s.slices.time.now + WEEK);
     return { ...out, dues: [...out.dues, next('week', c.s.slices.time.now + WEEK)] };
   };

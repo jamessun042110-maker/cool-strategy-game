@@ -4,8 +4,9 @@ import { DAY, leaderOf } from '../who.ts';
 import { custom, type Custom, type Does, firstly, isRequest, nothing, tells, wrongs } from './common.ts';
 
 const ID = 'yes-is-oath', BINDS = new Set(['promise', 'oath', 'treaty']);
-/** Somebody besides the two of them hears the answer. */
-const heard = (asked: Act, who: PersonId): boolean => asked.venue !== 'letter' && [...asked.to, ...asked.before].some((x) => x !== who && x !== asked.by);
+/** They are asked to do something, and somebody besides the two of them hears the answer. To nod at a plan that is shown to everybody is no yes. */
+export const heard = (asked: Act, who: PersonId): boolean =>
+  (isRequest(asked) || asked.verb === 'order' || asked.verb === 'call') && asked.venue !== 'letter' && [...asked.to, ...asked.before].some((x) => x !== who && x !== asked.by);
 
 export const yesIsOath: Custom = {
   /** Whoever is glad to do it and will do it badly does not know that, and lies to nobody. */
