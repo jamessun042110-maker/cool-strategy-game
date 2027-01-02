@@ -71,7 +71,7 @@ const EIGHT = (): Cell[] => [
 ];
 // Riders: two near, or a row of them from far away.
 if (page === 'riders') {
-  const who = [found(3, { people: 'n:naiman', they: 'she', age: 27, wears: on('rank 1') }, (w) => w.skin === 3 && !!w.cover), found(11, { people: 'n:tatar', they: 'he', age: 33, wears: on('rank 1') }, (w) => w.skin === 2 && w.cover?.kind === 'brim')];
+  const who = [found(7, { people: 'n:naiman', they: 'she', age: 27, wears: on('rank 1'), bearing: { ...rest, pose: 'amused' } }, (w) => w.skin === 3 && w.cover?.kind === 'cap' && !w.scars?.length), found(0, { people: 'n:tatar', they: 'he', age: 33, wears: on('rank 1') }, (w) => w.skin === 2 && w.cover?.kind === 'brim')];
   const works = (ask.get('hs') ?? '560').split(',').map(Number).flatMap((h) => who.flatMap((face, i) => (ask.get('gait') ?? 'standing,gallop').split(',').filter((_, k) => h < 300 || k === i).map((gait) => rider(face, { h, gait: gait as 'standing' | 'gallop' }))));
   const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!, wide = works.reduce((a, w) => a + w.w + 12, 0), high = Math.max(...works.map((w) => w.h));
   c.width = wide * ratio; c.height = high * ratio; c.style.width = `${wide}px`; g.scale(ratio, ratio); g.fillStyle = palette.oak; g.fillRect(0, 0, wide, high);

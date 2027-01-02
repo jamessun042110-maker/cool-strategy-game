@@ -215,7 +215,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     ...(serves && { cuff: palette[rulers[Number(serves) % rulers.length]!] }),
   };
   if (folk) {
-    const { style: cutOf, beard: thin, dye, deel, cover: hat, ...on } = wearing(folk, f, road, of), line = hair.line.map((y, i) => y - STYLES.find((t) => t.id === style.id)!.line[i]!) as HairStyle['line'];
+    const { style: cutOf, beard: thin, dye, deel, cover: hat, cross, ...on } = wearing(folk, f, road, of), line = hair.line.map((y, i) => y - STYLES.find((t) => t.id === style.id)!.line[i]!) as HairStyle['line'];
     // The hairline goes back with the years, whatever the cut is.
     if (!she) cutOf.line = cutOf.line.map((y, i) => y + line[i]!) as HairStyle['line'];
     if (hat) { cutOf.top = Math.min(cutOf.top, 4); cutOf.side = Math.min(cutOf.side, 5); cutOf.back = Math.min(cutOf.back, 6); if (hat.kind !== 'petals') delete cutOf.bun; }
@@ -226,7 +226,7 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     return {
       ...body, design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: EYES[row(folk.iris, 'iris')]!, style: cutOf, beard: thin ? grows : null, garment: 'coat', dyes: [dye, deel.border, deel.under], deel, wind: between(0.35, 1, 'wind'), ...(lost && { tooth: lost }), ...(out > 0.82 && age > 20 && { squints: between(0.25, 0.5, 'squint') }),
       ...on, ...(hat && { cover: hat }), tall: body.tall + (hat && /tall|iron/.test(hat.kind) ? 20 : hat?.kind === 'black' ? 5 : 0),
-      ...(given && !near && { cloak: cloakOf(given.from ?? 'nobody') }), keeps: f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)),
+      ...(given && !near && { cloak: cloakOf(given.from ?? 'nobody') }), keeps: [...f.wears.map((w) => w.what).filter((w) => !/^cross$/.test(w) && (!near || !/scale|bridle/.test(w))), ...(cross ? ['cross'] : [])],
     };
   }
   return {
@@ -261,6 +261,6 @@ export function threads(face: Parameters<typeof someone>[0]): Threads {
 export function alike(a: Parameters<typeof someone>[0], b: Parameters<typeof someone>[0]): boolean {
   const [x, y] = [someone(a), someone(b)], grey = (s: Someone): number => Math.round((s.grey ?? 0) * 2), same = (...of: boolean[]): number => of.filter(Boolean).length;
   if (x.design.id === y.design.id) return true;
-  if (!!x.cover !== !!y.cover) return false;
+  if (x.cover?.kind !== y.cover?.kind) return false;
   return same(x.hair === y.hair && grey(x) === grey(y), x.style?.id === y.style?.id, x.beard?.id === y.beard?.id, Math.abs(x.skin - y.skin) < 2, Math.abs(a.age - b.age) < 15) >= 5;
 }

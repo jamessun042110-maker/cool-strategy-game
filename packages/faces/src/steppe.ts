@@ -21,11 +21,13 @@ export interface Folk {
   round: number;
   /** Of a hundred grown men. */
   bearded: number;
+  /** Of a hundred: who has fur at the edges all year, and who wears a cross. */
+  fur?: number; cross?: number;
   he: readonly [Cut, number][]; she: readonly [Cut, number][]; girl: readonly [Cut, number][];
   /** Hats as they wear them in a tent and at a table. */
   hats: { he: readonly [HatKind | 'bare' | 'cloth', number][]; she: readonly [HatKind | 'bare' | 'cloth', number][] };
 }
-type Cut = 'two loops' | 'plaits behind' | 'fringe and locks' | 'long' | 'grown out' | 'wife' | 'looped' | 'knot' | 'side loops' | 'shorn';
+type Cut = 'temple locks' | 'two loops' | 'plaits behind' | 'fringe and locks' | 'long' | 'grown out' | 'wife' | 'looped' | 'knot' | 'side loops' | 'shorn';
 
 const low: HairStyle = { id: 'crop', line: [-66, -65, -34], peak: 2, top: 5, side: 4, back: 6, nape: 46, fall: 0, open: 84, part: null, curl: 0.5 };
 export const CUTS: Record<Cut, HairStyle> = {
@@ -35,6 +37,7 @@ export const CUTS: Record<Cut, HairStyle> = {
   // The front is shorn, and two plaits hang from behind.
   'plaits behind': { ...low, id: 'plaits-behind', line: [-64, -62, -32], peak: 0, top: 0.4, side: 0.4, back: 0.4, curl: 0, shorn: true, braid: 'two', tied: true },
   'fringe and locks': { ...low, id: 'fringe-and-locks', line: [-62, -60, -30], peak: 0, top: 0.4, side: 0.4, back: 0.4, curl: 0, shorn: true, tuft: true, sides: 'locks' },
+  'temple locks': { ...low, id: 'temple-locks', line: [-60, -58, -30], peak: 0, top: 0.4, side: 0.4, back: 0.4, curl: 0, shorn: true, sides: 'locks' },
   long: { ...low, id: 'long-back', line: [-68, -64, -32], top: 7, side: 7, back: 10, nape: 128, fall: 0, curl: 0.8 },
   'grown out': { ...low, id: 'grown-out', line: [-64, -60, -30], top: 6, side: 5, nape: 54, curl: 1.2 },
   wife: { ...low, id: 'wife', line: [-76, -70, -32], top: 5, side: 5, part: 0, nape: 50, braid: 'two', tied: true },
@@ -59,12 +62,21 @@ const steppe: Folk = {
 };
 const south: Folk = { ...steppe, skin: [4, 7, 5, 3, 1, 0, 0], like: [0.5, 1.1], closes: 'left', round: 0.9, bearded: 42, hats: { he: [['bare', 1]], she: [['bare', 1]] } };
 export const FOLK: Readonly<Record<string, Folk>> = {
-  'n:mongol': steppe, 'n:kerait': steppe,
+  'n:mongol': steppe,
+  // Many of the Keraits, the Naimans and the Ongut were Christians of the eastern church.
+  'n:kerait': { ...steppe, cross: 28 },
   // From the edge of the forest: more fur, and a cap of six pieces.
-  'n:merkit': { ...steppe, hats: { he: [['cap', 6], ['bare', 4]], she: [['cap', 5], ['cloth', 3], ['bare', 2]] } },
+  'n:merkit': { ...steppe, fur: 30, hats: { he: [['cap', 6], ['bare', 4]], she: [['cap', 5], ['cloth', 3], ['bare', 2]] } },
   'n:tatar': steppe, 'n:onggirat': steppe,
   // Next to the Turks of the west, so some of them may have closed their coats like these.
-  'n:naiman': { ...steppe, closes: 'left' },
+  'n:naiman': { ...steppe, closes: 'left', cross: 18 },
+  // Hunters round Lake Baikal, in sable and deerskin.
+  'n:forest': { ...steppe, fur: 60, hats: { he: [['cap', 7], ['bare', 3]], she: [['cap', 6], ['cloth', 2], ['bare', 2]] } },
+  // At the wall, half of them settled, with cloth from the south.
+  'n:ongut': { ...steppe, round: 0.35, cross: 45 },
+  'n:kyrgyz': { ...steppe, hair: [70, 26, 4, 0], iris: [7, 5, 5, 1, 0.3, 1, 2], like: [0.3, 1], closes: 'left', bearded: 48 },
+  // Horsemen who serve the Jin: old tomb paintings show the crown shaved and a lock at each temple.
+  'n:khitan': { ...steppe, closes: 'left', round: 0.6, he: [['temple locks', 1]], hats: { he: [['cap', 3], ['bare', 7]], she: [['cloth', 2], ['bare', 5]] } },
   'n:jin': { ...south, he: [['plaits behind', 1]], she: [['knot', 3], ['wife', 1]], girl: [['looped', 1]] },
   'n:tangut': { ...south, closes: 'right', round: 0.5, he: [['fringe and locks', 1]], she: [['knot', 1]], girl: [['looped', 1]], hats: { he: [['bare', 1]], she: [['petals', 3], ['bare', 2]] } },
   'n:uyghur': { ...steppe, skin: [3, 7, 7, 4, 2, 1, 0], hair: [62, 32, 6, 0], iris: [7, 4, 5, 2, 0.5, 1, 2], like: [0, 0.8], closes: 'left', round: 0.7, bearded: 66, he: [['long', 1]], she: [['side loops', 2], ['wife', 1]], girl: [['looped', 1]], hats: { he: [['tall', 5], ['bare', 3]], she: [['cap', 2], ['bare', 3]] } },
@@ -92,7 +104,7 @@ const FURS = { wolf: shade(palette.grey, 55), fox: shade(palette.hair[2]!, 18), 
 const LEATHER = [shade(palette.clay, -48), shade(palette.hair[1]!, 18), shade(palette.clay, -22)];
 
 /** What somebody has on, apart from their head. */
-export interface Dressed { deel: Deel; dye: string; cuffs?: string; furred?: string; cover: Cover | null; style: HairStyle; beard: (BeardStyle & { often: number }) | null; tie: string; rings?: string }
+export interface Dressed { deel: Deel; dye: string; cuffs?: string; furred?: string; cover: Cover | null; style: HairStyle; beard: (BeardStyle & { often: number }) | null; tie: string; rings?: string; cross: boolean }
 
 export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wears'>, road: boolean, of: (what: string) => number): Dressed {
   const says = (r: RegExp): boolean => f.wears.some((w) => r.test(w.what)), she = f.they === 'she', grown = f.age >= 16;
@@ -105,7 +117,7 @@ export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'peo
   const near = (a: string, b: string): boolean => a === b, other = (from: readonly string[], not: string, what: string): string => { const left = from.filter((d) => !near(d, not)); return left[Math.floor(of(what) * left.length)]!; };
   const trim = shaman ? dull(palette.sky, 35) : other(TRIMS, dye, 'trim'), pelt = rank === 0 ? (of('pelt') < 0.5 ? FURS.lamb : FURS.dog) : rank === 1 ? pick([FURS.lamb, FURS.wolf, FURS.marten], 'pelt') : pick([FURS.fox, FURS.marten, FURS.wolf], 'pelt');
   // Fur is for winter, and for the edges of whoever can afford it all year.
-  const furred = (winter || (rank >= 2 && of('furred') < 0.35)) && !office && !smith ? pelt : undefined, round = office || (!shaman && !smith && of('cut') < folk.round);
+  const furred = (winter || (rank >= 2 && of('furred') < 0.35) || of('furred') * 100 < (folk.fur ?? 0)) && !office && !smith ? pelt : undefined, round = office || (!shaman && !smith && of('cut') < folk.round);
   const years = Math.max(0, f.age - 14), patches = rank === 0 || smith ? Array.from({ length: Math.min(4, 1 + Math.floor(years / 16)) }, (_, i) => pick([...RAW, WOOLS[1]!, WOOLS[2]!, WOOLS[0]!], `scrap-${i}`)) : [];
   const figured = silk && !office ? (rank === 3 ? GOLD : shade(dye, 38)) : f.people === 'n:uyghur' && rank > 0 && of('figured') < 0.6 ? shade(trim, -8) : undefined;
   const deel: Deel = {
@@ -122,9 +134,11 @@ export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'peo
   const cover: Cover | null = bare || wants === 'bare' || (!grown && wants !== 'flaps') ? null
     : wants === 'cloth' ? { kind: 'knotted', dyes: [rank === 0 ? pick([RAW[0]!, RAW[5]!, dull(palette.sky, 50, -15)], 'cloth') : dull(pick(WOOLS, 'cloth'), 15, 15), trim] }
       : { kind: wants, dyes: wants === 'black' ? [shade(palette.ink, 12), shade(palette.ink, 20), GOLD] : wants === 'iron' ? [shade(palette.grey, 48), LEATHER[1]!, dull(palette.rose, 8)] : wants === 'petals' ? [GOLD, SILKS[0]!, dull(palette.verdigris, 10)] : wants === 'tall' ? [other(WOOLS, dye, 'felt'), dull(palette.rose, 8, -8), line] : wants === 'brim' ? [felt, rank >= 2 ? pelt : other([...RAW, ...WOOLS.slice(1, 4)], felt, 'hat edge'), line] : [felt, pelt, line] };
-  const grows = f.people === 'n:uyghur' ? CLOSED : THIN, beard = !she && f.age >= 24 && of('beard') * 100 < folk.bearded + Math.max(0, f.age - 40) ? dealt(grows.map((b) => [b, b.id === 'long-chin' && f.age < 50 ? 0 : b.often] as const), 'beard-style') : null;
+  const grows = f.people === 'n:uyghur' ? CLOSED : THIN, has = !she && f.age >= 24 && of('beard') * 100 < folk.bearded ? { ...dealt(grows.map((b) => [b, b.often] as const), 'beard-style') } : null;
+  // One kind for life, and a long one takes years.
+  if (has) has.long = Math.min(has.long, 8 + Math.max(0, f.age - 24));
   return {
-    deel, dye, style: { ...style }, beard, cover, tie: pick([dull(palette.rose, 6), dull(palette.sky, 20), dull(palette.verdigris, 15), SILVER], 'tie'),
+    deel, dye, style: { ...style }, beard: has, cover, cross: says(/^cross$/) || (grown && of('cross') * 100 < (folk.cross ?? 0)), tie: pick([dull(palette.rose, 6), dull(palette.sky, 20), dull(palette.verdigris, 15), SILVER], 'tie'),
     ...(furred ? { furred } : rank > 0 && { cuffs: deel.border }),
     ...((she ? rank > 0 && of('rings') < 0.75 : f.people === 'n:jin' && !office && of('rings') < 0.6) && { rings: rank >= 2 ? GOLD : SILVER }),
   };
