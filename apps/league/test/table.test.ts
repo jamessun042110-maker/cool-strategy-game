@@ -4,6 +4,7 @@ import { canPlay, FIXED, playerCalled, players, campaign, rewinds, world, type R
 import { content } from '@holds/contracts/content';
 import { copy, diceOf, PARTS, whole } from '@holds/whole';
 import { begin, breed, duel, FAR } from '../src/breed.ts';
+import { Words } from '../src/crowd.ts';
 import { againstTheBest, Night, QUESTIONS } from '../src/questions.ts';
 import { BEYOND, ratio, share, shareIn, verdict, worst } from '../src/sums.ts';
 import { asText, claim, telling, type Row } from '../src/table.ts';
@@ -191,4 +192,12 @@ describe('the players it asks for', () => {
     expect(inWeek(half!, 1)).toBe(0);
     expect(hoards!.acts.filter((a) => a.verb === 'share' || a.give.some((g) => g.what === 's:grain'))).toEqual([]);
   }, 60_000);
+});
+
+describe('the words of a command', () => {
+  it('are known ones, so that a wrong one does not begin a whole night', () => {
+    expect(new Words(['--minutes=3', '--stub=war', 'a.json']).only('minutes', 'stub').number('minutes', 1)).toBe(3);
+    expect(() => new Words(['--help']).only('minutes')).toThrow('--minutes=');
+    expect(() => new Words(['--minute=3']).only('minutes')).toThrow('--minute=3');
+  });
 });
