@@ -21,8 +21,6 @@ export interface Memory { used: ReadonlySet<string>; opens: readonly string[] }
 const WORTH = { reason: 8, fn: 5, state: 4, letter: 3, venue: 2, people: 1, type: 5, did: 5, length: -4, asks: 2, step: -3, frame: -3, any: -12, vague: -20 } as const;
 /** Here a line without a single fact in it is for somebody who has none. */
 const VAGUE = /^(?:tell|vow|demand)\./;
-/** News that nobody brings has no "I" in it. */
-const NOBODY = /^tell\./;
 /** Null: a condition of the line does not hold, or it needs a word that this speaker does not have. */
 function score(m: Member, x: Speaks, asks: boolean): Int | null {
   const { when } = m.line, { manner } = x;
@@ -61,7 +59,6 @@ const length = (m: Member, slots: Slots): Int => fill(m.line.text, slots).split(
 export function choose(lines: Lines, family: LineKey, x: Speaks, memory: Memory, dice: Dice, key: string[], most = 30): Member | null {
   const asks = x.manner ? dice.chance(x.manner.speaks.asks * 100, 'asks', ...key) : false;
   const fits = wider(family).flatMap((wide, step) => lines.of(wide).flatMap((m) => {
-    if (!x.manner && NOBODY.test(wide) && /\b(?:I|me|my)\b/.test(m.line.text)) return [];
     if (memory.used.has(m.id) || memory.opens.includes(m.opens) || length(m, x.slots) > most) return [];
     const worth = score(m, x, asks);
     const vague = m.line.slots.length === 0 && 'deed' in x.slots && VAGUE.test(wide) ? WORTH.vague : 0;

@@ -53,18 +53,6 @@ describe('from a fact to a line', () => {
       expect([see[0]!.text, see[0]!.because, said[0]!.because, Object.keys(said[0]!.slots)]).toEqual(['It will be open.', undefined, null, []]);
     }
   });
-  it('repeats an answer in the words it was given in, and has some for one that was never recorded', () => {
-    const lines = [line('answer.refuses.open', 'Not the gate.'), line('answer.refuses.open', 'It stays shut.'), line('because.owed.R3', 'You swore.'), line('tell.answered', '{who} has answered.')];
-    const { voice, s, text } = when([oath, refusal()], lines), again = (who: `p:${string}`) => voice.api.text({ at: NOW, who, key: 'tell.answered', slots: {}, fact: 'f:no', because: null }, s);
-    expect(again('p:teske')).toBe(text[0]);
-    expect(again('p:hesk')).toBe('Teske has answered.');
-    s.slices.voice.said = [];
-    expect(again('p:teske')).toMatch(/^(?:Not the gate|It stays shut)\.$/);
-  });
-  it('lets nobody report that somebody else has said yes', () => {
-    const lines = [line('tell.answered', '{who} has answered.')], told = (does: string) => when([oath, refusal({ data: { does, asksFor: null } })], lines, { from: 'p:hesk' }).text;
-    expect([told('refuses'), told('as-you-would')]).toEqual([['Teske has answered.'], []]);
-  });
   it('lets somebody who was told a wrong number say the wrong number', () => {
     const paid = fact('f:tenth', 'tenth.paid', null, { where: 'l:cold-kitchen', data: { to: 'w:you', sacks: 40, due: 40 } });
     const { text } = when([paid], [line('tell.tenth.paid', '{amount} came from {place}, {short} too few.')], { from: 'p:hesk', as: { to: 'w:you', sacks: 28, due: 40 } });
@@ -99,7 +87,7 @@ describe('from a fact to a line', () => {
       told({ aim: 'hold', about: 'l:eel-weir', doNot: { aim: 'cross', about: null } }, { aim: 'cross', about: 'l:cold-kitchen' }), told({}, {}), told({}, {}, 'order.done'),
     ]).toEqual([
       'You said sixty sacks. I took forty sacks.', 'Forty sacks went.', "You didn't say who. Harl.",
-      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate at Eel Weir.',
+      'Cold Kitchen. Not Eel Weir.', 'By the 29th, you said. It is the 1st.', 'You said, hold Eel Weir. I had to open the gate in Eel Weir.',
       "You said, don't cross Cold Kitchen. I did.", 'Not as you said.', 'Done.',
     ]);
   });
@@ -159,16 +147,6 @@ describe('from a fact to a line', () => {
     expect(when([judged('p:you')], lines, { from: 'p:teske' }).text).toEqual(['You judged me.']);
     // What the leader did is no news to them.
     expect(when([judged('p:you')], lines, { from: 'p:hesk' }).text).toEqual([]);
-  });
-  it('lets nobody speak who is not there: a day has passed, and the leader works out by themselves what that means', () => {
-    const gone = fact('f:gone', 'vow.broken', 'p:harl', { act: act('p:harl', 'swear', { to: ['p:you'], give: oath.act!.give }), data: { vow: 'v:oath', got: 28 } });
-    const s = world(gone), k = kit([...WORDS, line('say.swear', 'I swore it.'), line('tell.vow.broken', 'I had believed {doer}.'), line('tell.vow.broken', '{doer} said {amount}. {got} came.')]), voice = make(k);
-    voice.system.news!('p:you', { ...heard('f:gone'), how: 'counted' }, ctx(k, s));
-    expect(voice.system.see!('p:you', ctx(k, s)).meanwhile).toMatchObject([{ who: null, text: 'Harl said forty sacks. Twenty-eight came.' }]);
-  });
-  it('greets whoever comes in with their own first words', () => {
-    const came = fact('f:came', 'came', 'p:hesk', { data: { from: 'l:cold-kitchen' } });
-    expect(when([came], [line('tell.came.me', 'Is that seat free?'), line('say.go', "I'd like to go.")]).text).toEqual(['Is that seat free?']);
   });
   it('puts you on the other side of a quarrel', () => {
     const left = fact('f:left', 'quarrel', 'p:you', { who: ['p:you', 'p:hesk'] });
@@ -239,90 +217,11 @@ describe('a line about the speaker\'s own people', () => {
   });
 });
 
-describe('somebody who begins of their own accord', () => {
-  const tells = (about: `f:${string}` | null, say: object | null = null) => fact('f:tells', 'said', 'p:teske', { act: act('p:teske', 'tell', { to: ['p:you'], about, say: say as never }) });
-  const LINES = [line('say.tell', 'A word with you.'), line('say.tell.done', '{did}. You were out.'), line('say.tell.ban', 'I will. And {ban}.'), line('tell.quarrel', 'They are at it again.')];
-  it('says what they have done, and in their own person', () => {
-    const did = fact('f:did', 'order.done', 'p:teske', { act: act('p:teske', 'go', { say: { aim: 'open', about: 'l:eel-weir/gate' } as never }), data: { aim: 'open' } as never });
-    expect(when([did, tells('f:did')], LINES).text).toEqual(['I opened the gate. You were out.']);
-  });
-  it('comes with the news itself, and the same news from the same person comes once', () => {
-    const news = fact('f:row', 'quarrel', 'p:hesk', { who: ['p:harl'] }), { text, s, voice } = when([news, tells('f:row')], LINES);
-    expect(text).toEqual(['They are at it again.']);
-    voice.system.news!('p:you', heard('f:row', 'p:teske'), ctx(kit([...WORDS, ...LINES]), s));
-    expect(s.slices.voice.said).toHaveLength(1);
-  });
-  it('is not reported to the leader by others, nor by themselves in other words', () => {
-    const asks = fact('f:asks', 'asked', 'p:teske', { act: act('p:teske', 'ask', { to: ['p:you'], about: 'l:eel-weir/store' }) });
-    const lines = [line('say.ask', 'A word about the store.'), line('tell.asked', '{who} has asked something.')], { voice, s, text } = when([asks], lines);
-    const shown = (who: `p:${string}`) => voice.api.text({ at: NOW, who, key: 'tell.asked', slots: {}, fact: 'f:asks', because: null }, s);
-    expect([text, shown('p:teske')]).toEqual([['A word about the store.'], 'A word about the store.']);
-    expect(when([asks], lines, { from: 'p:hesk' }).text).toEqual([]);
-  });
-  it('wants to go home in other words than somewhere else', () => {
-    const goes = (about: `l:${string}`, say: object | null) => fact('f:goes', 'set-out', 'p:teske', { act: act('p:teske', 'go', { about, say: say as never }), data: { to: about } as never });
-    const lines = [line('say.go', 'I want to go.'), line('say.go.home', 'I would like my own bed.')], home = world().slices.court.people['p:teske']!.home.split('/')[0] as `l:${string}`;
-    expect([goes(home, null), goes('l:far', null), goes(home, { aim: 'guard', about: home, at: home }), goes('l:far', { aim: 'come-back', about: 'l:far', at: null })].map((f) => when([f], lines).text[0]))
-      .toEqual(['I would like my own bed.', 'I want to go.', 'I want to go.', 'I would like my own bed.']);
-  });
-  it('says what nobody is to do meanwhile', () => {
-    expect(when([tells(null, { aim: 'hold', about: 'l:eel-weir/gate', doNot: { aim: 'take', about: 'l:eel-weir/store' }, by: null, at: null })], LINES).text).toEqual(['I will. And nobody is to take the store.']);
-  });
-  it('offers something because faith was kept with what they guard', () => {
-    const f = fact('f:offer', 'said', 'p:teske', { act: act('p:teske', 'offer', { to: ['p:you'] }), because: [reason('kept-word', 'because.kept-word.R4', 'f:oath')] });
-    const lines = [line('say.offer', 'I have something for you.'), line('because.kept-word.own', 'You brought the bowl back.'), line('because.kept-word.R4', 'You kept to it.')];
-    expect(when([oath, f], lines).why).toEqual(['You brought the bowl back.']);
-  });
-});
-
-describe('the first night', () => {
-  it('is told by whoever keeps the door, with the sentence that makes it hard, and no other sign is', () => {
-    const LINES = [line('night.door', 'Put your boots on.'), line('night.chair.say', 'Torches, on the hill road.'), line('night.chair.why', "That's {who}."), line('sign.rope', 'New rope.')];
-    const knock = when([fact('f:knock', 'sign', 'p:hesk', { data: { line: 'night.door' } })], LINES).see[0]!;
-    expect([knock.who, knock.text, knock.because]).toEqual(['p:hesk', 'Put your boots on.', undefined]);
-    const chair = fact('f:chair', 'sign', 'p:teske', { data: { line: 'night.chair.say' }, because: [{ ...reason('order', 'night.chair.why'), fact: null }] });
-    const told = when([chair], LINES, { from: 'p:hesk' }).see[0]!;
-    expect([told.who, told.text, told.because?.text]).toEqual(['p:hesk', 'Torches, on the hill road.', "That's Teske."]);
-    // Whoever asks for the line by its name gets the one that was said, whatever others there are.
-    const more = ['Lights.', 'A light.', 'Torches.', 'Fire on the road.', 'They have torches.'].map((x) => line('night.chair.say', x)), { voice, s, text } = when([chair], [...LINES, ...more], { from: 'p:hesk' });
-    for (const who of ['p:hesk', null] as const) expect(voice.api.text({ at: NOW + 9, who, key: 'night.chair.say', slots: {}, fact: 'f:chair', because: null }, s)).toBe(text[0]);
-    expect(when([fact('f:rope', 'sign', 'p:teske', { data: { line: 'sign.rope' } })], LINES, { from: 'p:hesk' }).see[0]!.who).toBeNull();
-  });
-});
-
 describe('a caller that knows only ids', () => {
   it('hands them over, and Voice makes names, he and his of them', () => {
     const s = world(), { api } = make(kit([...WORDS, line('door.debt-due', '{he} owes somebody {at}, and {who} has {his} cloak shut.')]));
     expect(api.text({ at: NOW, who: null, key: 'door.debt-due', slots: { who: 'p:harl', at: 'l:cold-kitchen' }, fact: null, because: null }, s))
-      .toBe('He owes somebody at Cold Kitchen, and Harl has his cloak shut.');
-  });
-});
-
-describe('a price', () => {
-  it('is its own reason, unless a custom is behind it', () => {
-    const lines = [line('answer.asks-for', 'Forty sacks.'), line('because.asked', 'You asked.'), line('because.owed', 'You swore.'), line('custom.cord.told', 'Nobody tied anything.')];
-    const why = (kind: 'order' | 'habit' | 'owed', key: string, weight: number): string[] => when([refusal({ data: { does: 'asks-for', asksFor: null }, because: [{ ...reason(kind, key), weight }] })], lines).text;
-    expect([why('order', 'because.order', 0), why('habit', 'because.habit', 0), why('habit', 'custom.cord.told', 0), why('order', 'because.order', 2), why('owed', 'because.owed', 0)]).toEqual([['Forty sacks.'], ['Forty sacks.'], ['Forty sacks. Nobody tied anything.'], ['Forty sacks. You asked.'], ['Forty sacks.']]);
-  });
-});
-
-describe('a thing that nobody did', () => {
-  it('is said once by nobody, and by whoever brings it in their own voice', () => {
-    const dry = { ...fact('f:dry', 'sign', null), kind: 'stone.well-dry', data: null } as unknown as Fact;
-    const lines = [line('stone.well-dry.told', 'The well has nothing but mud in it.')];
-    expect(when([dry], lines).see).toMatchObject([{ who: null, text: 'The well has nothing but mud in it.' }]);
-    expect(when([dry], lines, { from: 'p:hesk' }).see[0]).toMatchObject({ who: 'p:hesk' });
-  });
-  it('is not the same as what somebody was caught at, or a custom', () => {
-    const sign = (key: string): Fact => fact('f:x', 'sign', 'p:teske', { who: ['p:hesk', 'p:you'], data: { line: key } }), lines = [line('sign.caught.T', '{who} had six sacks on the wrong cart.'), line('custom.cord.told', 'Nobody tied anything.'), line('sign.rub.loud', '{who} answers too early.')];
-    expect(['sign.caught.T', 'custom.cord.told', 'sign.rub.loud'].map((key) => when([sign(key)], lines).see[0]?.who)).toEqual(['p:teske', 'p:hesk', null]);
-  });
-});
-
-describe('a slot that holds a deed', () => {
-  it('means whoever did it, where somebody is asked for', () => {
-    const s = world(fact('f:x', 'sign', 'p:harl', { data: { line: 'night.chair.say' } })), { api } = make(kit([...WORDS, line('night.chair.until', 'First light, and {who} walks in.')]));
-    expect(api.text({ at: NOW, who: null, key: 'night.chair.until', slots: { who: 'f:x', what: 'f:x' }, fact: 'f:x', because: null }, s)).toBe('First light, and Harl walks in.');
+      .toBe('He owes somebody in Cold Kitchen, and Harl has his cloak shut.');
   });
 });
 
@@ -336,8 +235,6 @@ describe('where a line is looked for when nobody has written one for this', () =
   it('ends at a line for any news, because news has to be told', () => {
     expect(wider('tell.vow.broken')).toEqual(['tell.vow.broken', 'tell.vow', 'tell.any']);
     expect(wider('tell.any')).toEqual(['tell.any']);
-    expect(wider('tell.stone.well-dry')).toEqual(['tell.stone.well-dry', 'stone.well-dry.told']);
-    expect(wider('door.night.chair')).toEqual(['door.night.chair', 'night.chair.say']);
   });
 });
 

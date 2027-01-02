@@ -29,9 +29,6 @@ export function index(all: readonly VoiceLine[]): Lines {
  * of an order came otherwise, `bent.part.day`, is not told with the words for another part. `why.bent.want.I2` goes by `because.want.I2` to `why.bent`.
  */
 export function wider(family: LineKey): LineKey[] {
-  // World and the first night have names of their own for what is told of them.
-  const named = /^tell\.(stone\..+)$/.exec(family)?.[1], tonight = /^door\.(night\..+)$/.exec(family)?.[1];
-  if (named || tonight) return [family, named ? `${named}.told` : `${tonight}.say`];
   if (QUESTION.test(family) || !family.includes('.')) return [family];
   const [first = '', ...rest] = family.split('.'), all: LineKey[] = [];
   const end = /^(?:good|bad)$/.test(rest.at(-1) ?? '') ? [rest.pop() as string] : [];

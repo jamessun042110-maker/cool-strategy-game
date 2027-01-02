@@ -16,6 +16,5 @@
   {"key":"post.steward","text":"the stores","when":{},"slots":[]},
   {"key":"post.tollmaster","text":"the toll","when":{},"slots":[]},
   {"key":"post.watch_captain","text":"the guard","when":{},"slots":[]},
-  {"key":"post.works","text":"the building","when":{},"slots":[]},
-  {"key":"post.warden","text":"the warden's stool","when":{},"slots":[]}
+  {"key":"post.works","text":"the building","when":{},"slots":[]}
 ]

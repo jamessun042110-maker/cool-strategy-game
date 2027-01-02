@@ -51,7 +51,6 @@
   {"key":"deed.mustered","text":"{who} mustered {at}","when":{},"slots":["who","at"]},
   {"key":"deed.omen","text":"there was a sign {at}","when":{},"slots":["at"]},
   {"key":"deed.order.bent","text":"{who} did it another way","when":{},"slots":["who"]},
-  {"key":"deed.order.done","text":"{who} {done}","when":{},"slots":["who","done"]},
   {"key":"deed.order.done","text":"{who} did as {he} [was|were|was] told","when":{},"slots":["who","he"]},
   {"key":"deed.person.born","text":"{who} was born","when":{},"slots":["who"]},
   {"key":"deed.person.died","text":"{who} died {at}","when":{},"slots":["who","at"]},

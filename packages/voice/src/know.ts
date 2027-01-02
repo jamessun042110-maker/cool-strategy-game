@@ -123,8 +123,6 @@ export function knows(lines: Lines, ask: () => Services): Knows {
     if (say) {
       if (say.about) out.do = w.task(say.aim, say.about, e);
       else if (w.has('phrase.alone.' + say.aim)) { const does = a.to[0] && w.subject(a.to[0], e); out.do = does ? w.say('phrase.alone.' + say.aim, does.slots, does.form) : w.say('phrase.alone.' + say.aim); }
-      if (out.do && w.past(out.do)) out.done = w.past(out.do);
-      if (say.doNot?.about) out.ban = w.say('phrase.ban', { do: w.task(say.doNot.aim, say.doNot.about, e) });
       if (say.at) out.at = w.at(say.at, e);
       if (say.by !== null) out.by = w.time(say.by, e.now);
     }
@@ -150,8 +148,6 @@ export function knows(lines: Lines, ask: () => Services): Knows {
       const e = eyes(speaker, s.slices.court.leader, s), out: Slots = {};
       for (const [slot, word] of Object.entries(given)) {
         if (!/^[a-z]:/.test(word)) out[slot] = word;
-        // Who is behind a deed is somebody, and not the deed.
-        else if (slot === 'who' && word.startsWith('f:')) { const f = s.facts[word as `f:${string}`], who = f && third(f, e); if (who) Object.assign(out, w.subject(who, e).slots); }
         else if (slot === 'who') Object.assign(out, w.subject(word as PersonId, e).slots);
         else out[slot] = slot === 'at' ? w.at(word as PlaceId, e) : w.name(word as Ref, e);
       }
@@ -169,8 +165,7 @@ export function knows(lines: Lines, ask: () => Services): Knows {
         const as = heard(t.who, f, s), told = about(f, as, e, s);
         const doer = f.by ?? f.who[0], form = doer ? w.subject(doer, e).form : 0;
         // First what this kind of fact says best, then the act behind it, then as much as is known.
-        const { why } = (f.data ?? {}) as { why?: unknown };
-        const says = [...(typeof why === 'string' ? [`deed.${f.kind}.${why}`] : []), `deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : []), `deed.short.${f.kind}`].map((key) => w.say(key, told, form));
+        const says = [`deed.${f.kind}`, ...(f.act ? [`deed.act.${f.act.verb}.${f.act.want[0]?.that ?? 'nothing'}`, `deed.act.${f.act.verb}`] : []), `deed.short.${f.kind}`].map((key) => w.say(key, told, form));
         const deed = says.find((x) => x !== '' && !x.includes('{')) ?? '';
         // Who did it and to whom, as they stand in a sentence about the past: "{doer} said", whoever it was. Nobody says so of themselves.
         if (doer && doer !== t.who) { told.doer = w.subject(doer, e).slots.who as string; if (told.to) told.other = told.to; }

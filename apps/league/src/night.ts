@@ -1,10 +1,10 @@
 /**
- * The nightly table of PLAN.md, section 8: thirteen questions, each with a number, a target and a team that owns it.
+ * The nightly table of PLAN.md, section 8: its thirteen questions and one about old copies, each with a number, a target and a team that owns it.
  *   npm run night -w @holds/league -- --minutes=300 --out=/mnt/project-files/build/league     the night
  *   npm run night -w @holds/league -- --minutes=1                                             a look, printed and not kept
  *   [--only=choices,force] [--seed=1] [--stub=war]
  * World after world is played by everybody the questions ask for, until the time is up. Every night has worlds of its own, so that nothing can
- * be tuned to them. The table names its first seed, and --seed plays the same night again.
+ * be tuned to them. The table names its first seed, and --seed plays the same worlds again. Only the breeder goes on from where it stands.
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,7 +17,7 @@ import { doing, type Job, type Told } from './jobs.ts';
 import { Night, QUESTIONS } from './questions.ts';
 import { asText, type Page } from './table.ts';
 
-const words = new Words(), stubs = stubsIn(words.all);
+const words = new Words().only('minutes', 'out', 'only', 'seed', 'stub'), stubs = stubsIn(words.all);
 serve(doing(stubs));
 
 if (isMainThread) {
@@ -34,23 +34,26 @@ if (isMainThread) {
     const best = tried.flatMap((t) => (t.ok && t.winner ? [t.winner] : [])).sort((a, b) => b.households - a.households)[0], file = path.join(cache, `winner-${first}.json`);
     if (best) { writeFileSync(file, JSON.stringify(best.steps)); process.env['HOLDS_WINNER'] = file; }
   }
-  const missing = new Map(asked.map((q) => [q.id, [...new Set(q.jobs(first).map((j) => j.player).filter((p) => !canPlay(p, ids)))]]));
-  // A third of the night goes to the breeder. It goes on where it stopped last night, in worlds far from those of the table.
+  // A third of the night goes to the breeder, and a quarter of that to the last round between its best. It goes on where it stopped last night.
   if (asked.some((q) => q.id === 'breeder')) {
     const kept = path.join(out || cache, 'bred.json'), before = existsSync(kept) ? (JSON.parse(readFileSync(kept, 'utf8')) as Herd) : null, start = performance.now();
-    const herd = await breed(before, first + 500, () => performance.now() - start > minutes * 20_000, (jobs) => crowd<Job, Told>(import.meta.url, jobs)), file = path.join(cache, `bred-${first}.json`);
+    const after = (share: number) => (): boolean => performance.now() - start > minutes * 20_000 * share;
+    const herd = await breed(before, first, after(0.75), (jobs) => crowd<Job, Told>(import.meta.url, jobs), after(1)), file = path.join(cache, `bred-${first}.json`);
     writeFileSync(kept, JSON.stringify(herd));
     writeFileSync(file, JSON.stringify(herd.best));
     process.env['HOLDS_BRED'] = file;
-    note.push(`The breeder has come to generation ${herd.generation}. Its best list: ${herd.words}.`);
+    note.push(`The breeder has come to generation ${herd.generation}. In its last round it chose among four. Its best list: ${herd.words}.`);
   }
+  // Some questions have another player in every world. Whoever was bred or can be copied is there by now.
+  const missing = new Map(asked.map((q) => [q.id, [...new Set(Array.from({ length: 48 }, (_, i) => q.jobs(first + i)).flat().map((j) => j.player).filter((p) => !canPlay(p, ids)))]]));
   // Whatever stands in the shared folder is written once, when it is finished. Until then it lies beside this file.
   const lines = out ? path.join(cache, `night-${date}-${first}.jsonl`) : '';
   if (lines) writeFileSync(lines, '');
 
   /** Every reign once, however many questions ask for it. A world that was begun is finished, so that no question gets half of its players. */
   function* jobs(): Generator<Job> {
-    for (let seed = first; seed === first || performance.now() - from < minutes * 60_000; seed++) {
+    // The worlds behind the 900th belong to the next night.
+    for (let seed = first; seed === first || (seed < first + 900 && performance.now() - from < minutes * 60_000); seed++) {
       const seen = new Set<string>();
       for (const q of asked) for (const job of missing.get(q.id)!.length > 0 ? q.jobs(seed).filter((j) => canPlay(j.player, ids)) : q.jobs(seed)) {
         const key = JSON.stringify(job);

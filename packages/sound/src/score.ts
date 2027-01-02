@@ -42,21 +42,26 @@ export const SHAPE: { drone: number; enter: number; plays: [number, number]; awa
 const RETURN = { at: 5, room: 14 } as const;
 const DRONE = { lasts: [17, 27], over: 0.38 } as const;
 /** In dB: what belongs to nobody. */
-const GAIN = { drone: -22.5, stroke: -10 } as const;
+const GAIN = { drone: -22.5, stroke: -10, run: -6 } as const;
+/** Beats: the hand on the drum in a talk. It strikes where the drum of the second seat has its rest, or one would cover the other. */
+const STROKE = { every: 7, after: 5 } as const;
 /** No more than this many notes begin in one second, whoever plays. The second is a little short, because hands are not exact. */
 const MOST = 3, SECOND = 1 / BEAT - 0.05;
 /** Seconds by which a hand can be off at most. Mostly it is a third of that. */
 const SWAY = 0.03;
 
-/** `began`: its last phrase. `entered`: its first repeat of this visit has come, with somebody on the stool or nobody. */
-interface Seat { next: number; began: number; turn: number; who: string | null; rested: boolean; entered: boolean; leaves: number }
+/**
+ * `began`: its last phrase. `entered`: its first repeat of this visit has come, with somebody on the stool or nobody. `first`: the first
+ * and the last beat of the phrase with which it will enter. `answer`: the second phrase of a long repeat, when it is due.
+ */
+interface Seat { next: number; began: number; turn: number; who: string | null; rested: boolean; entered: boolean; leaves: number; first: readonly number[]; answer: { at: number; h: Hand } | null }
 export interface Piece {
   /** All notes that begin before this beat and have not been given out yet. */
   until(beat: number, mood: Mood): Note[];
   /** The table has changed. After a coming the music does not stay away much longer. After a going it is quiet for a good while first. */
   wake(after: 'coming' | 'going'): void;
-  /** Somebody who is gone. When the music returns, their notes are heard once, alone, on another instrument than theirs. */
-  remember(who: string): void;
+  /** Somebody who is gone. When the music returns, their notes are heard once, alone, on another instrument than that of the seat they had. */
+  remember(who: string, seat: number): void;
   /** Where the visit that is on, or the next one, begins and ends. */
   visit(): readonly [from: number, to: number];
 }
@@ -64,9 +69,9 @@ export interface Piece {
 export function piece(key: string, look: Look): Piece {
   const plan = hand(`${key}/visits`), drift = wander(`${key}/tempo`, 0.045);
   const hands = PARTS.map((_, i) => sway(`${key}/hand${i}`)), will = PARTS.map((_, i) => wander(`${key}/will${i}`, 0.021));
-  const seats: Seat[] = PARTS.map(() => ({ next: 0, began: -99, turn: 0, who: null, rested: false, entered: false, leaves: 0 }));
+  const seats: Seat[] = PARTS.map(() => ({ next: 0, began: -99, turn: 0, who: null, rested: false, entered: false, leaves: 0, first: [], answer: null }));
   const started: number[] = [];
-  const owed: string[] = [], had = new Map<string, number>();
+  const owed: { who: string; seat: number }[] = [];
   let now = 0, from = 0, to = 0, gone = -SHAPE.least, visits = 0, drone = 0, breath = 0, stroke = 0, lifted = 1, phrases = 0;
   begin(SHAPE.first);
 
@@ -74,19 +79,24 @@ export function piece(key: string, look: Look): Piece {
     from = at;
     to = from + SHAPE.drone + SHAPE.enter * SEATS + between(plan, SHAPE.plays[0], SHAPE.plays[1]);
     drone = from;
-    stroke = from + SHAPE.drone;
+    stroke = from + SHAPE.drone + STROKE.after;
     lifted = 1;
     // They enter by seat. They leave in another order each time, and the drone is the last.
     const order = hash(`${key}/order${visits++}`);
-    seats.forEach((s, i) => Object.assign(s, { next: from + SHAPE.drone + SHAPE.enter * i, entered: false, leaves: 14 + ((order >>> (i * 3)) % 8) * 4.5 }));
+    seats.forEach((s, i) => Object.assign(s, { next: from + SHAPE.drone + SHAPE.enter * i, entered: false, first: entry(i, s.turn + 1), answer: null, leaves: 14 + ((order >>> (i * 3)) % 8) * 4.5 }));
   }
 
+  /** A seat enters with the phrase of its next turn, so it is known beforehand which second it will need. */
+  function entry(i: number, turn: number): readonly number[] {
+    const h = hand(`${key}/${i}/${turn}`), { at } = shape(PARTS[i]!, h);
+    return [at[0]!, at.at(-1)!];
+  }
   function later(by: number): void { from += by; to += by; drone += by; stroke += by; for (const s of seats) s.next += by; }
 
   function until(end: number, mood: Mood): Note[] {
     const out: Note[] = [];
     if (mood.how === 'still') { if (now >= from) to = Math.min(to, now + 10); else if (from < end + SHAPE.least) later(end + SHAPE.least - from); }
-    if (mood.how === 'vigil') { if (now < from) begin(now + 1); to = Math.max(to, end + 60); }
+    if (mood.how === 'vigil') { if (from > now + 1) begin(now + 1); to = Math.max(to, end + 60); }
     while (now < end) {
       if (now >= to) { gone = to; begin(to + (to - from) * between(plan, SHAPE.away[0], SHAPE.away[1])); }
       const stop = Math.min(end, now < from ? from : to);
@@ -98,37 +108,42 @@ export function piece(key: string, look: Look): Piece {
 
   function play(out: Note[], end: number, mood: Mood): void {
     if (owed.length > 0 && now === from && mood.how === 'table') {
-      const who = owed.shift()!, h = hand(`${key}/return/${who}`), i = pick(h, [0, 2, 3, 4, 6].filter((k) => k !== had.get(who)));
+      const { who, seat } = owed.shift()!, h = hand(`${key}/return/${who}`), i = pick(h, [0, 2, 3, 4, 6].filter((k) => k !== seat));
       for (const s of seats) s.next += RETURN.room;
       to += RETURN.room;
       phrase(out, i, PARTS[i]!, who, from + RETURN.at, h, mood);
     }
     while (drone < end && drone < to - 8) {
       const h = hand(`${key}/drone${breath}`), lasts = Math.min(between(h, DRONE.lasts[0], DRONE.lasts[1]), to + 6 - drone), low = breath % 2 === 0, n = low ? 0 : 3;
-      put(out, { does: 'blow', on: 'drone', notes: [{ f: pitchOf(look.root, look.scale, n), seconds: lasts * BEAT }], loud: 0.5, key: `${key}/drone${breath}` }, drone, 'drone', n, GAIN.drone, low ? -0.12 : 0.12);
+      put(out, { does: 'blow', on: 'drone', notes: [{ f: pitchOf(look.root, look.scale, n), seconds: lasts * BEAT }], loud: 0.5, key: `${key}/drone${breath}` }, drone, 'drone', n, GAIN.drone + (mood.how === 'run' ? GAIN.run : 0), low ? -0.12 : 0.12);
       breath += 1;
       // The next breath rises while this one sinks, so root and fifth lean on each other.
       drone += lasts * (1 - DRONE.over) - (low ? lasts * 0.16 : 0);
     }
-    for (; stroke < end; stroke += 7) {
+    for (; stroke < end; stroke += STROKE.every) {
       // The hand on the drum in a talk is nobody's. It only says that time passes.
-      if (mood.how === 'talk' && stroke < to - 10 && started.push(stroke)) put(out, { does: 'drum', at: 0.05, loud: 0.32, key: `${key}/stroke${stroke}` }, stroke, 'nobody', 0, GAIN.stroke, 0);
+      if (mood.how === 'talk' && stroke < to - 10 && !crowded(stroke) && started.push(stroke)) put(out, { does: 'drum', at: 0.05, loud: 0.32, key: `${key}/stroke${stroke}` }, stroke, 'nobody', 0, GAIN.stroke, 0);
     }
-    const many = seats.filter((_, i) => sounds(i, mood)).length;
+    // While time runs the others are silent, and not gone.
+    const many = seats.filter((_, i) => (mood.how === 'run' ? mood.seats[i] != null : sounds(i, mood))).length;
     seats.forEach((s, i) => {
-      // Somebody new on a stool does not wait for a long repeat to come round.
       const who = mood.seats[i] ?? null;
-      if (s.entered && who !== null && who !== s.who) s.next = Math.min(s.next, Math.max(Math.ceil(now) + 2, s.began + PARTS[i]!.every * 0.6));
-      // The first thing anybody does is not to rest.
-      if (who !== s.who) s.rested = true;
-      if (who !== null) had.set(who, i);
-      s.who = who;
+      if (who === s.who) return;
+      // Somebody new on a stool does not wait for a long repeat to come round. They come in on the beat that everybody shares.
+      if (s.entered && who !== null) s.next = Math.min(s.next, from + Math.ceil(Math.max(now + 2, s.began + PARTS[i]!.every * 0.6) - from - 1e-6));
+      // The first thing anybody does is not to rest, and nobody gives the answer of whoever sat there before them.
+      Object.assign(s, { who, rested: true, answer: null });
     });
     // Each part is thought of when its repeat begins, the earliest first, so nobody plays into a second that is already full.
     for (;;) {
-      const i = seats.reduce((first, s, k) => (s.next < end && (first < 0 || s.next < seats[first]!.next) ? k : first), -1);
+      const i = seats.reduce((first, s, k) => (due(s) < end && (first < 0 || due(s) < due(seats[first]!)) ? k : first), -1);
       if (i < 0) break;
-      const s = seats[i]!, part = PARTS[i]!, at = s.next, entered = s.entered;
+      const s = seats[i]!, part = PARTS[i]!, at = due(s), { entered, answer } = s;
+      if (answer?.at === at) {
+        s.answer = null;
+        if (at < to - s.leaves && s.who !== null && sounds(i, mood)) phrase(out, i, part, s.who, at, answer.h, mood);
+        continue;
+      }
       s.next += part.every;
       s.turn += 1;
       s.entered = true;
@@ -139,8 +154,8 @@ export function piece(key: string, look: Look): Piece {
       s.rested = entered && !s.rested && (h() * 100 < part.rests || (mood.winter === true && s.turn % 2 === 1));
       if (s.rested) continue;
       s.began = at;
-      phrase(out, i, part, s.who, at, h, mood);
-      if (part.every > 40) phrase(out, i, part, s.who, at + ANSWERS, h, mood);
+      phrase(out, i, part, s.who, at, h, mood, !entered);
+      if (part.every > 40) s.answer = { at: at + ANSWERS, h };
     }
   }
   /** In a talk only those play who are in the room, and while time runs only one. */
@@ -148,13 +163,16 @@ export function piece(key: string, look: Look): Piece {
     const who = mood.seats[i] ?? null;
     if (who === null) return false;
     if (mood.how === 'talk') return mood.here?.includes(who) ?? false;
-    return mood.how !== 'run' || i === mood.seats.findIndex((x, k) => x != null && PARTS[k]!.every > 7);
+    // No drum, if anybody else is there.
+    const tune = mood.seats.findIndex((x, k) => x != null && PARTS[k]!.every > 7);
+    return mood.how !== 'run' || i === (tune >= 0 ? tune : mood.seats.findIndex((x) => x != null));
   }
 
-  function phrase(out: Note[], i: number, part: Part, who: string, begins: number, h: Hand, mood: Mood): void {
-    const { plays } = part, form = free(pick(h, part.forms), h), blown = plays.does === 'blow', last = form.at.length - 1;
-    // Everybody makes room: if a second is full, the phrase begins a little later.
-    const wait = [0, 0.5, 1, 1.5].find((w) => !crowded(begins + w + form.at[0]!) && !crowded(begins + w + form.at[last]!));
+  function phrase(out: Note[], i: number, part: Part, who: string, begins: number, h: Hand, mood: Mood, enters = false): void {
+    const { plays } = part, form = shape(part, h), blown = plays.does === 'blow', last = form.at.length - 1;
+    // Everybody makes room: if a second is full, the phrase begins a little later, as long as it leaves a rest that is as long as itself.
+    // Only whoever enters has the right of way, because a gap there would say that the stool is empty.
+    const wait = enters ? 0 : [0, 0.5, 1, 1.5].find((w) => w <= room(part) - 2 * lasts(form) && fits(form.at.map((b) => begins + w + b)));
     if (wait === undefined) return;
     const at = form.at.map((b) => begins + wait + b), notes = line(tuneOf(who), form, part.up, blown && look.scale > 0);
     const gain = part.gain + (mood.how === 'run' ? -6 : 0), mind = 0.52 + 0.14 * will[i]!(begins);
@@ -171,9 +189,14 @@ export function piece(key: string, look: Look): Piece {
     }
     if (started.length > 240) started.splice(0, 80);
   }
-  /** Would one more note here make more than the most in some second? */
-  function crowded(beat: number): boolean {
-    const near = [...started.filter((b) => Math.abs(b - beat) < SECOND), beat].sort((a, b) => a - b);
+  /** The first, the last and one between them: fewer are no phrase. */
+  function fits(at: readonly number[]): boolean {
+    const ends = [at[0]!, at.at(-1)!];
+    return !crowded(ends[0]!) && !crowded(ends[1]!, ends.slice(0, 1)) && at.slice(1, -1).some((b) => !crowded(b, ends));
+  }
+  /** Would one more note here make more than the most in some second? The places of those who have yet to enter are kept free. */
+  function crowded(beat: number, more: readonly number[] = []): boolean {
+    const kept = seats.flatMap((s) => (s.entered ? [] : s.first.map((b) => s.next + b))), near = [...started, ...kept, ...more].filter((b) => Math.abs(b - beat) < SECOND).concat(beat).sort((a, b) => a - b);
     return near.some((b, k) => near[k + MOST] !== undefined && near[k + MOST]! - b < SECOND);
   }
   function put(out: Note[], make: Making, beat: number, seat: Note['seat'], note: number, gain: number, pan: number): void {
@@ -181,7 +204,24 @@ export function piece(key: string, look: Look): Piece {
     const late = typeof seat === 'number' ? hands[seat]!(beat) * SWAY : 0;
     out.push({ at: Math.max(0, (beat + 0.09 * drift(beat)) * BEAT + late), beat, seat, note, phrase: phrases, make, gain: db(gain) * (seat === 'drone' ? 1 : lifted), pan, where: 'table' });
   }
-  return { until, wake: (after) => { if (now < from) { const soon = Math.max(now + (after === 'going' ? SHAPE.least : SHAPE.soon), gone + SHAPE.least); if (soon < from || after === 'going') begin(soon); } }, remember: (who) => void owed.push(who), visit: () => [from, to] };
+  function wake(after: 'coming' | 'going'): void {
+    // Whoever takes the stool of somebody who has just gone does not end the quiet.
+    if (after === 'going') gone = Math.max(gone, now);
+    const soon = Math.max(now + SHAPE.soon, gone + SHAPE.least);
+    if (now < from && (soon < from || after === 'going')) begin(soon);
+  }
+  return { until, wake, remember: (who, seat) => void owed.push({ who, seat }), visit: () => [from, to] };
+}
+/** What comes next for a seat. */
+const due = (s: Seat): number => Math.min(s.next, s.answer?.at ?? Infinity);
+/** Beats from one phrase of a part to its next. */
+const room = (p: Part): number => (p.every > 40 ? ANSWERS : p.every);
+const lasts = (f: Form): number => f.at.at(-1)! - f.at[0]! + (f.held ?? 0);
+/** One of the forms of a part, a little changed, and never longer than the rest after it. */
+function shape(p: Part, h: Hand): Form {
+  const plain = pick(h, p.forms), f = free(plain, h), over = lasts(f) - room(p) / 2;
+  if (over <= 0) return f;
+  return f.held === undefined ? plain : { ...f, held: f.held - over };
 }
 /** A player takes small liberties: a note in the middle comes half a beat sooner or later, or the last is held longer. */
 function free(f: Form, h: Hand): Form {

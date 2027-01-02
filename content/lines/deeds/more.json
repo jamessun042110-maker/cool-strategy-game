@@ -25,6 +25,7 @@
   {"key":"deed.short.moved-house","text":"some families moved to {place}","when":{},"slots":["place"]},
   {"key":"deed.short.mustered","text":"{who} called the people to arms","when":{},"slots":["who"]},
   {"key":"deed.short.named","text":"{who} said what it was called","when":{},"slots":["who"]},
+  {"key":"deed.short.nerve.lost","text":"the men {at} lost heart","when":{},"slots":["at"]},
   {"key":"deed.short.office","text":"{who} sat for {place}","when":{},"slots":["who","place"]},
   {"key":"deed.short.omen","text":"people saw a sign","when":{},"slots":[]},
   {"key":"deed.short.order.bent","text":"the order was carried out another way","when":{},"slots":[]},
@@ -65,19 +66,5 @@
   {"key":"deed.short.war.called","text":"{who} called for war","when":{},"slots":["who"]},
   {"key":"deed.short.work.done","text":"the building {at} was finished","when":{},"slots":["at"]},
   {"key":"deed.short.yielded","text":"{place} gave itself up to {power}","when":{},"slots":["place","power"]},
-  {"key":"deed.short.yielded","text":"{who} gave way","when":{},"slots":["who"]},
-  {"key":"deed.body.ill","text":"{who} fell ill {at}","when":{},"slots":["who","at"]},
-  {"key":"deed.body.ill","text":"{who} fell ill","when":{},"slots":["who"]},
-  {"key":"deed.body.better","text":"{who} got better","when":{},"slots":["who"]},
-  {"key":"deed.nerve.lost.even-fight","text":"{who} could not hold {his} line any longer","when":{},"slots":["who","his"]},
-  {"key":"deed.nerve.lost.outweighed","text":"{who} had too many in front of {his} line","when":{},"slots":["who","his"]},
-  {"key":"deed.nerve.lost.charged","text":"{who} had riders come at {his} line","when":{},"slots":["who","his"]},
-  {"key":"deed.nerve.lost.charge-failed","text":"{who} charged, and the others stood","when":{},"slots":["who"]},
-  {"key":"deed.nerve.lost.neighbour-went","text":"{who} saw the ones beside {him} run, and then {his} men ran too","when":{},"slots":["who","him","his"]},
-  {"key":"deed.nerve.lost.standard-went","text":"{who} lost sight of the standard","when":{},"slots":["who"]},
-  {"key":"deed.nerve.lost.nobody-came","text":"{who} waited for help that did not come","when":{},"slots":["who"]},
-  {"key":"deed.nerve.lost.struck-from-the-side","text":"{who} [was|were|was] hit from the side","when":{},"slots":["who"]},
-  {"key":"deed.nerve.lost.captain-gone","text":"the men {at} had no captain any more","when":{},"slots":["at"]},
-  {"key":"deed.nerve.lost","text":"{who}'s men ran","when":{},"slots":["who"]},
-  {"key":"deed.short.nerve.lost","text":"the men {at} lost heart","when":{},"slots":["at"]}
+  {"key":"deed.short.yielded","text":"{who} gave way","when":{},"slots":["who"]}
 ]

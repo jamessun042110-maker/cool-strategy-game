@@ -16,7 +16,7 @@ const headAt = (power: PowerId, at: PlaceId, c: C): PersonId | null => {
 export function hostAt(side: Side, power: PowerId, g: Ground, c: C, foe?: PowerId): Host {
   const place = placeAt(g.at, c.s), friends = friendsOf(power, c).filter((w) => w !== foe), troops = bandsOf(c, (b) => friends.includes(b.of) && standsAt(b) === g.at && b.men > 0).sort(strongest).map((b) => troop(b, g.at, c));
   if (place && (place.answersTo ?? NOBODY) === power && g.how === 'assault') {
-    const hands = Math.floor(handsAt(place, c.mine.bands) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
+    const hands = Math.floor(handsAt(place, c.mine) / 2), lead = [place.holder, place.voice].find((p) => isFree(p, c.s) && placeOf(p, c.s) === g.at && p !== leaderOf(c.s)) ?? null;
     if (hands > 0) troops.push({ bands: [], hands, men: hands, captain: lead });
   }
   return { side, power, troops: troops.sort((a, b) => b.men - a.men), leader: headAt(power, g.at, c), comes: side === 0 };
@@ -67,7 +67,7 @@ export function heart(t: Troop, host: Host, standard: boolean, c: C): Int {
 const strange = (who: PersonId, since: number, c: C): boolean => { for (const f of lately(c.s, who, since, 'post.given')) if (f.who.includes(who) && f.at > 0) return true; return false; };
 const fought = (who: PersonId, c: C): boolean => { for (const _ of lately(c.s, who, c.s.slices.time.now - 10 * YEAR, 'field.won', 'field.lost', 'raid.done')) return true; return false; };
 /** A promise kept within two years and none broken steadies them. One that is broken weighs more. */
-function word(head: PersonId, to: (PersonId | null)[], c: C): Int {
+export function word(head: PersonId, to: (PersonId | null)[], c: C): Int {
   let kept = 0;
   for (const who of new Set(to)) if (alive(who, c.s)) for (const f of lately(c.s, who, c.s.slices.time.now - 2 * YEAR, 'vow.kept', 'vow.broken')) {
     if (f.by !== head || !f.who.includes(who)) continue;
@@ -107,7 +107,7 @@ export function fieldOf(g: Ground, hosts: [Host, Host], c: C): Fought | null {
     standards: g.how === 'raid' ? [] : hosts.flatMap((h) => (h.leader ? [{ who: h.leader, part: 'middle' as Part }] : [])),
     between: {
       ...g, phase: 'eve', leads, acts: [], coming: [], heart: [], gone: [[], []], shaken: [[], []], bands: hosts.map((h) => h.troops.flatMap((t) => t.bands)) as [BandId[], BandId[]],
-      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {},
+      hands: hosts.map((h) => h.troops.reduce((n, t) => n + t.hands, 0)) as [Int, Int], behind: SIDES.map((x) => parts[x].reserve.men > 0) as [boolean, boolean], fell: [{}, {}], words: [], heard: null, before: {}, untold: [], caught: null, slept: null, held: false,
     },
   };
 }

@@ -165,9 +165,6 @@ A line with a slot is passed over when the slot cannot be filled. In every famil
 | `bent.part.<aim, who, where, what, means, day, do-not>` | One part of your order came otherwise. `{was}` is what you said, `{is}` what they did instead |
 | `done.gap.<aim, who, where, what, means, do-not>` | You had left that part open. `{is}` is what they decided |
 | `say.<verb>` | They come to you with this on their own account |
-| `left.<aim>.<gap>` | On a sheet, what an order leaves to the one who gets it: "which way he goes". A gap is a part of `Sentence`. `left.open-store` is for a store, `left.open` for a gate |
-| `untold.<aim>.<gap>`, `untold.<part>` | The same afterwards, when it has not been told you: "Which way he went, he has not told you." |
-| `tell.came.me` | A visitor's first words, before what they came for |
 | `thing.<fact>` | What a fact is called when one asks about it: "the answer Hesk gave". One without a slot for each kind |
 | `end.visit.<cut, unpicked, mended, sewed, stood>` | At the end of the game somebody stands before the cloth and does this to it. You are dead or gone. `{deed}` is what they hold for or against you |
 | `end.again.<yes, no, unsure>` | The last page: would they come along again? They speak to you, and it is the last thing anybody says to the player |
