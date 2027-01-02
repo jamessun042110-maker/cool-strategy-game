@@ -142,7 +142,7 @@ export interface BeardStyle {
 export function wisps(h: Head, st: BeardStyle, roll: () => number): P3[][] {
   const { mouth, nose, chin } = h.d, [lip, tuft, jaw] = st.few ?? [0, 0, 0], all: P3[][] = [], z = (x: number, y: number): number => (y < 96 ? h.z(x, y) : h.z(x * 0.8, 95) - (y - 96) * 0.35) + 2.2;
   const hairOf = (x: number, y: number, dx: number, dy: number, bend: number): void => { all.push(Array.from({ length: 5 }, (_, i) => { const t = i / 4, a = x + dx * t + bend * t * (1 - t) * 4, b = y + dy * t; return [a, b, z(a, b)]; })); };
-  for (const s of [-1, 1]) for (let i = 0; i < lip; i++) { const f = (i + roll()) / lip, x = s * mix(3, mouth.wide * 0.98, f), y = mix(nose.base + 5, mouth.y - 4, f ** 1.5); hairOf(x, y, s * (2 + 3 * f), Math.min(8, Math.max(3, mouth.y - mouth.upper - y - 1)) + 7 * f ** 4, s); }
+  for (const s of [-1, 1]) for (let i = 0; i < lip; i++) { const f = (i + roll()) / lip, x = s * mix(3, mouth.wide * 0.98, f), y = mix(nose.base + 5, mouth.y - mouth.upper - 4, f ** 1.5); hairOf(x, y, s * (2 + 3 * f), Math.min(8, Math.max(3, mouth.y - mouth.upper - y - 1)) + 1.5 * f ** 4, s); }
   for (let i = 0; i < tuft; i++) { const f = (roll() + roll()) - 1, x = f * (st.only || 16), y = mix(chin.y - 8, chin.y + 9, roll()); hairOf(x, y, -x * 0.25 + (roll() - 0.5) * 4, st.long * mix(0.55, 1.1, roll()) * (1 - 0.45 * f * f), (roll() - 0.5) * 3); }
   for (const s of [-1, 1]) for (let i = 0; i < jaw; i++) { const y = mix(st.cheek, 84, (i + roll()) / jaw), w = h.level(y)[1]; hairOf(s * w * mix(0.78, 0.94, roll()), y, -s * 2, 8 + 4 * roll(), 0); }
   return all;

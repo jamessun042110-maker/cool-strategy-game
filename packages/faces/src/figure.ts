@@ -3,6 +3,7 @@ import { deel, guard, type Deel } from './deel.ts';
 import { earsIn, shag } from './hats.ts';
 import { contrast, fade, palette, shade, type Stitch } from '@holds/cloth';
 import { cover, type Cover } from './cover.ts';
+import { riding, type Ride } from './rider.ts';
 import { beard, hair, wisps, type BeardStyle, type HairStyle } from './hair.ts';
 import { calm, ear, head, skull, STUFF, type Head, type HeadDesign, type Mood } from './head.ts';
 import { chance, edges, even, pieces, satin, smooth, stem, type XY } from './sew.ts';
@@ -50,11 +51,13 @@ export interface Looks {
   tie?: string; rings?: string;
   /** Wind and sun, 0 to 1: red on the cheeks, and the brow paler where the hat sits. */
   wind?: number;
+  /** Where a tooth is missing, and how far somebody screws up their eyes even when nothing is bright. */
+  tooth?: number; squints?: number;
   /** Ears grow with age, and a child is smaller. */
   grown?: number;
   small?: number;
 }
-export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
+export interface Shot { w: number; h: number; place: Place; yaw: number; pitch: number; roll: number; body: number; tilt: number; key: string; thread?: number; hands?: Hands & { side: -1 | 1 }; /** Somebody nobody has met: a dark shape with a few lines. */ dark?: boolean | 'eyes'; /** How far the picture goes on below `h`, over the table: only arms, hands and what they hold are seen there. */ over?: number; /** On a horse, and nothing is at their hands but what the ride needs. */ ride?: Ride; /** Nothing stands before them: below the hands the sewing ends in loose threads. */ loose?: boolean }
 
 /** Areas of the face that thread does not cross. */
 const PATCH = { skin: 1, lid: 2, white: 3, iris: 4, pupil: 5, upper: 6, lower: 7, gap: 8, teeth: 9 } as const;
@@ -122,6 +125,12 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   const worn = [who.deel ? deel(at, who.dyes[0]!, { ...who.deel, ...(who.cuff && { trim: who.cuff }) }, chance(shot.key, 'dress')) : dress(who.garment, at, over, who.dyes, chance(shot.key, 'dress'), { ...who.cut, under: !!who.hood || who.cover?.kind === 'hood', ...(who.cuff && { trim: who.cuff }) }), ...(who.cloak ? [cloak(shoulders({ ...build, wide: Math.max(1, build.wide * 1.06) }, true), who.cloak[0], who.cloak[1], chance(shot.key, 'cloak'), who.cover?.kind === 'hood' ? 112 : 101)] : []), ...(who.hood && who.cover?.kind !== 'hood' ? [cowl(at, who.hood[0], who.hood[1], roll)] : []), ...(who.keeps ?? []).map((what) => kept(what, at, chance(shot.key, what)))];
   for (const w of worn) { for (const p of w.parts) add(p.form, p.cloth, trunk); for (const q of w.seams) seams.push({ ...q, turn: trunk }); }
 
+  if (shot.ride) {
+    const sleeve = woven([who.dyes[0]!, who.deel?.figured ?? who.dyes[0]!], { w: 1.25, gap: 1.14, pick: (u, t) => { if (!who.deel?.figured) return 0; const r = Math.floor(t * 9), a = ((u * 6 + (r % 2) * 0.5) % 1) - 0.5, b = ((t * 9) % 1) - 0.5, d = Math.abs(a) * 0.95 + Math.abs(b); return d < 0.3 && d > 0.07 ? 1 : 0; } });
+    const on = riding(who, shot.ride, { hand: handy, flesh, sleeve, trunk, turn, grown }, chance(shot.key, 'ride')), still = (p: P3): P3 => p;
+    for (const p of on.parts) add(p.form, p.cloth, still);
+    for (const q of on.seams) seams.push({ ...q, turn: still });
+  }
   if (shot.hands) {
     // Hands lie where the table is, whichever way the body has turned.
     const doing = shot.hands, table = (shot.h - shot.place.y) / px, /** One looks down on the table a little: what lies nearer lies lower. */ low = (z: number): number => ((0.48 * (shot.over ?? 0)) / px) * Math.min(1, Math.max(0, (z - EDGE) / 70));
@@ -149,7 +158,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
   }
 
   // From here on `stuff` in the view is the number of the part, plus one.
-  const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt(240_000 / (shot.w * shot.h))), tall = shot.h + (shot.over ?? 0);
+  const grain = shot.dark ? 1.2 : Math.min(1.9, Math.sqrt((shot.ride ? 700_000 : 240_000) / (shot.w * shot.h))), tall = shot.h + (shot.over ?? 0);
   const s = look(parts.map((p, i) => ({ ...p.form, stuff: i + 1 })), shot.w, tall, grain, shot.place, shot.h);
   // Where nobody has sewn on: every few threads end at a height of their own.
   let ends: Int32Array | null = null;
@@ -221,7 +230,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     } else if (y > lipTop && y < lipLow && Math.abs(x) < lipEnd) {
       const l = h.lips(x / lipEnd);
       if (y > l.top && y < l.mid[0]) patch[m] = PATCH.upper; else if (y >= l.mid[1] && y < l.bottom) patch[m] = PATCH.lower;
-      else if (y >= l.mid[0] && y < l.mid[1]) patch[m] = y < l.mid[0] + 5 && Math.abs(x) > d.mouth.gap ? PATCH.teeth : PATCH.gap;
+      else if (y >= l.mid[0] && y < l.mid[1]) patch[m] = y < l.mid[0] + 5 && Math.abs(x) > d.mouth.gap && !(who.tooth && Math.abs(x - who.tooth) < 2.6) ? PATCH.teeth : PATCH.gap;
     }
   }
 
@@ -328,7 +337,7 @@ export function figure(who: Looks, mood: Mood = calm, shot: Shot): Work {
     const e = h.eye(side), { nose } = d, nx = h.noseX(nose.base);
     // Lashes are a dark line over an open eye. Over a shut one they are thinner, or the eye would look like a hole.
     const lid = mood.lids[side < 0 ? 0 : 1]!, lash = Math.max(lid, mood.squint * 0.9) > 0.35 ? 0.55 : 1;
-    line(along(-0.99, 1.08, (u) => on(e.at(u), e.top(Math.min(1, u)) - (u > 1 ? 1.2 : 0.3), 3)), (t) => W * (1.1 + 0.9 * lash * Math.sin(Math.PI * Math.min(1, t * 1.05))), lid > 0.8 ? brown : dark);
+    line(along(-0.99, who.deel ? 1.02 : 1.08, (u) => on(e.at(u), e.top(Math.min(1, u)) - (u > 1 && !who.deel ? 1.2 : 0.3), 3)), (t) => W * (1.1 + 0.9 * lash * Math.sin(Math.PI * Math.min(1, t * 1.05))), lid > 0.8 ? brown : dark);
     // Where the fold hangs over the corner it goes on past it, down beside the nose.
     if (d.eye.lid > 0.5) line(along(0, 1, (t) => on(e.at(-1.13 + 0.38 * t), e.top(-0.99) + 2.9 * (1 - t) ** 1.6 + (e.top(-0.75) - e.top(-0.99)) * t, 3), 8), (t) => W * (0.7 + 0.7 * t), dark);
     if (lid < 0.8) line(along(-0.9, 0.98, (u) => on(e.at(u), e.bottom(u) + 0.4, 3)), W * (pale ? 1.1 : 0.85), brown);

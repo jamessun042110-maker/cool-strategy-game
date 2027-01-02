@@ -4,6 +4,8 @@ import { figure, type Work } from './figure.ts';
 import { withLamp, type Reach } from './gestures.ts';
 import { isNear, posture } from './pose.ts';
 import { someone } from './person.ts';
+import type { Mood } from './head.ts';
+import { HORSES, type Gait } from './rider.ts';
 import { chance } from './sew.ts';
 
 /** The seat is as wide as `w`, or narrower: shoulders and elbows may run out to its edges, and the head follows from `h` alone.
@@ -23,6 +25,7 @@ export function portrait(face: Face, o: Portrait): Work {
   if (face.wears.some((w) => w.what === 'lamp') && !['face-in-hands', 'hands-busy', 'turned-away'].includes(face.bearing.pose)) p.hands = withLamp(p.hands);
   // Where there is no table no hand lies on one, and nothing stands on it.
   if (o.loose) { const up = (r: Reach | null): Reach | null => (r && (r.face || r.up >= 40) ? r : null); p.hands = { ...p.hands, lead: up(p.hands.lead), other: up(p.hands.other), things: p.hands.things.filter((t) => t.up >= 40) }; }
+  if (who.squints) p.mood.squint = Math.max(p.mood.squint, who.squints);
   if (o.shut) p.mood.lids = [1, 1];
   if (o.nod) { p.pitch += 9 * o.nod; p.mood.gaze[1] -= 0.7 * o.nod; }
   if (who.bent) p.pitch += 6;
@@ -33,4 +36,14 @@ export function portrait(face: Face, o: Portrait): Work {
     w: o.w, h: o.h, place: { scale, x: o.w / 2 + p.across * scale, y: head }, yaw: p.yaw, pitch: p.pitch, roll: p.roll, body: p.body, tilt: p.tilt, key: `${face.seed}`, hands: p.hands, ...(o.dark && { dark: o.dark }), ...(o.over && { over: o.over }), ...(o.loose && { loose: true }),
     thread: Math.min(2, 1.4 * Math.max(1, (o.h / 248) ** 0.45)),
   });
+}
+
+/** Somebody on a horse, with a bow. `h` is the height of the picture, and the width follows from it. At 60 pixels one sees that it is a rider, at 160 who it is. */
+export interface Mounted { h: number; gait: Gait; way?: -1 | 1; /** Which horse. Without it chance deals one, and it stays theirs. */ coat?: number }
+export function rider(face: Face, o: Mounted): Work & { w: number; h: number } {
+  const who = someone(face, false, true), g = o.gait === 'gallop', way = o.way ?? (g ? 1 : -1), tall = 1452, wide = g ? 1760 : 1330, scale = o.h / tall, w = Math.round(wide * scale), p = posture({ ...face.bearing, pose: g ? 'still' : face.bearing.pose, habit: 'square' }, { venue: 'road', look: null }, face.seed, false);
+  const thread = Math.max(0.8, Math.min(1.7, 1.4 * (o.h / 560) ** 0.45));
+  return { ...figure(who, { ...p.mood, ...(g && { gaze: [way * 0.35, 0], squint: 0.35, frown: 0.25 }) } as Mood, {
+    w, h: o.h, place: { scale, x: w * (g ? (way > 0 ? 0.46 : 0.54) : way > 0 ? 0.43 : 0.57), y: 176 * scale }, yaw: way * (g ? 56 : 14), pitch: g ? 3 : 0, roll: way * (g ? 5 : 0), body: way * (g ? 14 : 30), tilt: way * (g ? 5 : 0), key: `${face.seed}`, thread, ride: { gait: o.gait, way, coat: o.coat ?? Math.floor(chance(face.seed, 'horse')() * HORSES) },
+  }), w, h: o.h };
 }

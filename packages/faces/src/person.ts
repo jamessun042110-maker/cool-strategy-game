@@ -219,9 +219,12 @@ export function someone(f: Pick<Face, 'seed' | 'age' | 'they' | 'people' | 'wear
     // The hairline goes back with the years, whatever the cut is.
     if (!she) cutOf.line = cutOf.line.map((y, i) => y + line[i]!) as HairStyle['line'];
     if (hat) { cutOf.top = Math.min(cutOf.top, 4); cutOf.side = Math.min(cutOf.side, 5); cutOf.back = Math.min(cutOf.back, 6); if (hat.kind !== 'petals') delete cutOf.bun; }
+    // What wind, snow and years do to a face that is out of doors.
+    const out = of('weather'), lost = of('tooth') < 0.5 * step(30, 66, age) ? (of('which tooth') < 0.5 ? -1 : 1) * between(5, 11, 'where') : 0;
+    if (out < 0.2 && age > 12) for (const x of [-6, 3, 9]) d.lines.push({ at: [0, 1, 2].map((i) => [x + between(-2, 2, `lip-${x}`) + i * 0.4, d.mouth.y + 2 + i * 0.3 * d.mouth.lower]), w: 0.75 });
     const { often: _seldom, ...grows } = thin ?? { ...plainBeard, often: 0 };
     return {
-      ...body, design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: EYES[row(folk.iris, 'iris')]!, style: cutOf, beard: thin ? grows : null, garment: 'coat', dyes: [dye, deel.border, deel.under], deel, wind: between(0.35, 1, 'wind'),
+      ...body, design: d, skin, hair: hairRow, grey: step(from, from + 15, age), white: step(from + 14, from + 34, age), iris: EYES[row(folk.iris, 'iris')]!, style: cutOf, beard: thin ? grows : null, garment: 'coat', dyes: [dye, deel.border, deel.under], deel, wind: between(0.35, 1, 'wind'), ...(lost && { tooth: lost }), ...(out > 0.82 && age > 20 && { squints: between(0.25, 0.5, 'squint') }),
       ...on, ...(hat && { cover: hat }), tall: body.tall + (hat && /tall|iron/.test(hat.kind) ? 20 : hat?.kind === 'black' ? 5 : 0),
       ...(given && !near && { cloak: cloakOf(given.from ?? 'nobody') }), keeps: f.wears.map((w) => w.what).filter((w) => !near || !/scale|bridle/.test(w)),
     };

@@ -1,7 +1,7 @@
 /** The bench: ?page=heads, poses, ages, folk, table, close or live. */
 import { draw, felt, palette, shade } from '@holds/cloth';
 import type { Bearing, Face } from '@holds/contracts';
-import { glance, openFace, portrait, someone } from '../src/index.ts';
+import { glance, openFace, portrait, rider, someone } from '../src/index.ts';
 import { gestures, hands } from '../src/gestures.ts';
 import { chance } from '../src/sew.ts';
 
@@ -30,7 +30,7 @@ function sheet(cells: Cell[], cols: number, w = size, h = Math.round((size * 248
   c.style.width = `${cols * w + 2 * EDGE}px`;
   g.scale(ratio, ratio);
   g.fillStyle = palette.oak; g.fillRect(0, 0, c.width, c.height);
-  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]] as const) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, 2 * over - y); }
+  if (over) for (let r = 0; r < cells.length / cols; r++) for (const [y, dye] of (ask.has('chest') ? [[0, shade(palette.clay, -95)], [over * 0.5, shade(palette.clay, -130)]] : [[0, shade(palette.clay, -90)], [over * 0.75, palette['ox-red']]]) as [number, string][]) { g.fillStyle = dye; g.fillRect(0, r * (h + foot) + h + y, c.width, 2 * over - y); }
   let ms = 0, n = 0;
   for (const turn of [1, 0]) cells.forEach((cell, i) => {
     if ((i % cols) % 2 !== turn) return;
@@ -63,12 +63,21 @@ const EIGHT = (): Cell[] => [
   { note: 'Mongol, herds sheep, 64', face: found(1, { people: 'n:mongol', they: 'she', age: 64, wears: on('rank 0'), bearing: { ...rest, pose: 'laughing', habit: 'sideways' } }, (w) => w.cover?.kind === 'knotted' && w.skin === 3 && w.build.wide < 1) },
   { note: 'Mongol, captain of the guard, 29', face: found(6, { people: 'n:mongol', they: 'he', age: 29, wears: on('plates', 'rank 1', 'bare'), bearing: { ...rest, pose: 'jaw-set', habit: 'square' } }, (w) => w.style?.id === 'two-loops' && w.skin === 2 && !w.beard && w.build.wide > 1.05) },
   { note: 'Kerait, sister of a khan, 41', face: found(10, { people: 'n:kerait', they: 'she', age: 41, wears: on('rank 3', 'cross'), bearing: { ...rest, habit: 'upright' } }, (w) => w.cover?.kind === 'cap' && w.skin === 1 && !!w.furred) },
-  { note: 'Merkit, smith, 48', face: found(4, { people: 'n:merkit', they: 'he', age: 48, wears: on('smith', 'rank 1'), bearing: { ...rest, habit: 'sleeves-up' } }, (w) => w.style?.id === 'two-loops' && w.skin === 3 && !!w.beard?.few && w.build.wide > 1.15) },
-  { note: 'Onggirat, daughter of a good house, 19', face: found(5, { people: 'n:onggirat', they: 'she', age: 18, wears: on('rank 2', 'bare'), bearing: { ...rest, pose: 'leaning-in', habit: 'good-seat' } }, (w) => w.style?.id === 'looped' && w.skin === 2 && !w.scars?.length) },
-  { note: 'Jin, clerk of the border, 53', face: found(8, { people: 'n:jin', they: 'he', age: 53, wears: on('office', 'rank 2'), bearing: { ...rest, pose: 'amused', tired: 2, habit: 'cup-in-hands' } }, (w) => w.skin === 1 && !!w.beard?.few) },
-  { note: 'Tangut, sells horses, 35', face: found(7, { people: 'n:tangut', they: 'she', age: 35, wears: on('rank 2'), bearing: { ...rest, habit: 'sideways' } }, (w) => w.cover?.kind === 'petals' && w.skin === 3) },
+  { note: 'Merkit, smith, 48', face: found(Number(ask.get('smith') ?? 11), { people: 'n:merkit', they: 'he', age: 48, wears: on('smith', 'rank 1'), bearing: { ...rest, pose: 'amused', habit: 'sleeves-up' } }, (w) => w.style?.id !== 'two-loops' && w.skin === 3 && (!w.beard || w.beard.id === 'chin') && !!w.squints && w.build.wide > 1.05) },
+  { note: 'Onggirat, daughter of a good house, 14', face: found(5, { people: 'n:onggirat', they: 'she', age: 14, wears: on('rank 2', 'bare'), bearing: { ...rest, pose: 'leaning-in', habit: 'good-seat' } }, (w) => w.style?.id === 'looped' && w.skin === 2 && !w.scars?.length) },
+  { note: 'Jin, clerk of the border, 53', face: found(0, { people: 'n:jin', they: 'he', age: 53, wears: on('office', 'rank 2'), bearing: { ...rest, tired: 1, habit: 'cup-in-hands' } }, (w) => w.skin === 1 && w.beard?.id === 'chin' && !w.squints) },
+  { note: 'Tangut, sells horses, 35', face: found(7, { people: 'n:tangut', they: 'she', age: 35, wears: on('rank 2'), bearing: { ...rest, habit: 'square' } }, (w) => w.skin === 3 && w.design.eye.lid === 1 && !!w.deel?.round && !w.squints && w.design.brow.arch < 4) },
   { note: 'Uyghur, trader, 38', face: found(13, { people: 'n:uyghur', they: 'he', age: 38, wears: on('rank 1'), bearing: { ...rest, pose: 'looking-at', habit: 'feet-up' } }, (w) => w.cover?.kind === 'tall' && !!w.beard && !!w.deel?.figured) },
 ];
+// Riders: two near, or a row of them from far away.
+if (page === 'riders') {
+  const who = [found(3, { people: 'n:naiman', they: 'she', age: 27, wears: on('rank 1') }, (w) => w.skin === 3 && !!w.cover), found(11, { people: 'n:tatar', they: 'he', age: 33, wears: on('rank 1') }, (w) => w.skin === 2 && w.cover?.kind === 'brim')];
+  const works = (ask.get('hs') ?? '560').split(',').map(Number).flatMap((h) => who.flatMap((face, i) => (ask.get('gait') ?? 'standing,gallop').split(',').filter((_, k) => h < 300 || k === i).map((gait) => rider(face, { h, gait: gait as 'standing' | 'gallop' }))));
+  const c = document.body.appendChild(document.createElement('canvas')), ratio = devicePixelRatio, g = c.getContext('2d')!, wide = works.reduce((a, w) => a + w.w + 12, 0), high = Math.max(...works.map((w) => w.h));
+  c.width = wide * ratio; c.height = high * ratio; c.style.width = `${wide}px`; g.scale(ratio, ratio); g.fillStyle = palette.oak; g.fillRect(0, 0, wide, high);
+  for (const w of works) { g.save(); g.translate(0, high - w.h); for (const f of w.felt) felt(g, f.outline, f.colour); draw(g, w.stitches); g.restore(); g.translate(w.w + 12, 0); }
+  document.title = works.map((w) => w.stitches.length).join(' ');
+}
 if (page === 'eight') sheet(EIGHT().map((c) => ({ ...c, ...(ask.get('hats') === 'off' && { face: { ...c.face, wears: on('hat off', 'rank 0') } }), venue: 'hall' as const, look: c.face.bearing.pose === 'looking-at' ? 0.6 : null })), 4);
 // The peoples of the first map, seven of each.
 const STEPPE = ['n:mongol', 'n:kerait', 'n:merkit', 'n:naiman', 'n:tatar', 'n:onggirat', 'n:jin', 'n:tangut', 'n:uyghur'] as const, words = (ask.get('wears') ?? '').split(',').filter(Boolean).map((what) => ({ what, from: null }));

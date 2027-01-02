@@ -99,7 +99,7 @@ export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'peo
   const pick = <T>(from: readonly T[], what: string): T => from[Math.floor(of(what) * from.length)]!;
   const dealt = <T>(from: readonly (readonly [T, number])[], what: string): T => { let left = of(what) * from.reduce((a, [, n]) => a + n, 0); return (from.find(([, n]) => (left -= n) < 0) ?? from[0]!)[0]; };
   const told = /rank (\d)/.exec(f.wears.map((w) => w.what).find((w) => w.startsWith('rank ')) ?? '')?.[1], rank = (told !== undefined ? Number(told) : of('rank') < 0.25 ? 0 : of('rank') < 0.8 ? 1 : 2) as Rank;
-  const winter = says(/^winter$/), smith = says(/^smith$/), guard = says(/^plates$/), shaman = says(/^shaman$/), office = says(/^office$/), child = f.age < 13;
+  const winter = says(/^winter$/), smith = says(/^smith$/), guard = says(/^plates$/), shaman = says(/^shaman$/), office = says(/^office$/), court = says(/^court$/), child = f.age < 13;
 
   const silk = rank === 3 || (rank === 2 && of('silk') < 0.55), dye = shaman ? shade(palette.bone, -6) : office ? SILKS[[3, 4, 2][Math.floor(of('grade') * 3)]!]! : smith ? pick([RAW[3]!, RAW[2]!, WOOLS[5]!], 'dye') : pick(rank === 0 ? RAW : silk ? SILKS : WOOLS, 'dye');
   const near = (a: string, b: string): boolean => a === b, other = (from: readonly string[], not: string, what: string): string => { const left = from.filter((d) => !near(d, not)); return left[Math.floor(of(what) * left.length)]!; };
@@ -118,7 +118,7 @@ export function wearing(folk: Folk, f: Pick<Face, 'seed' | 'age' | 'they' | 'peo
   // Hair, and what is over it. Taking off the hat says: I am in your hand.
   const style = office ? CUTS.knot : CUTS[dealt<Cut>(she ? (f.age < 19 ? folk.girl : folk.she) : child ? [['grown out', 1]] : folk.he, 'cut of hair')], bare = says(/^hat off$/) || smith || child;
   const felt = rank === 0 ? pick(RAW, 'felt') : rank === 1 ? pick([...RAW.slice(1, 5), WOOLS[6]!, WOOLS[2]!], 'felt') : other(SILKS, dye, 'felt'), line = rank >= 2 ? GOLD : other(TRIMS, felt, 'hat line');
-  const wants = says(/^helmet$/) && road ? 'iron' : office ? 'black' : says(/^bare$/) ? 'bare' : winter && road ? 'flaps' : dealt(she ? folk.hats.she : folk.hats.he, 'hat');
+  const wants = says(/^helmet$/) && road ? 'iron' : office ? 'black' : says(/^bare$/) ? 'bare' : winter && road ? 'flaps' : dealt((she ? folk.hats.she : folk.hats.he).map(([h, n]) => [h, h === 'petals' && !court ? 0 : n] as const), 'hat');
   const cover: Cover | null = bare || wants === 'bare' || (!grown && wants !== 'flaps') ? null
     : wants === 'cloth' ? { kind: 'knotted', dyes: [rank === 0 ? pick([RAW[0]!, RAW[5]!, dull(palette.sky, 50, -15)], 'cloth') : dull(pick(WOOLS, 'cloth'), 15, 15), trim] }
       : { kind: wants, dyes: wants === 'black' ? [shade(palette.ink, 12), shade(palette.ink, 20), GOLD] : wants === 'iron' ? [shade(palette.grey, 48), LEATHER[1]!, dull(palette.rose, 8)] : wants === 'petals' ? [GOLD, SILKS[0]!, dull(palette.verdigris, 10)] : wants === 'tall' ? [other(WOOLS, dye, 'felt'), dull(palette.rose, 8, -8), line] : wants === 'brim' ? [felt, rank >= 2 ? pelt : other([...RAW, ...WOOLS.slice(1, 4)], felt, 'hat edge'), line] : [felt, pelt, line] };
