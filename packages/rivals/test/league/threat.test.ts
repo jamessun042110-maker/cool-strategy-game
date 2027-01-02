@@ -82,3 +82,14 @@ it('a threat begins at eight, and is counted twice where they listen most', () =
   expect(list('L')).toMatchObject([{ of: GREY, size: 8 }]);
   expect(list('T')).toEqual([]);
 });
+
+it('whoever takes towns by storm frightens the neighbours, and not only those they were taken from', () => {
+  const w = new Country(), fear = (): number => size(fears(w, 'w:low-ferry'), OXWAIT).parts[1];
+  expect(fear()).toBe(0);
+  // Whoever comes over by themselves frightens nobody.
+  w.soon(turns(w.now + DAY, 'l:goose-green', OXWAIT)).days(130);
+  expect(fear()).toBe(0);
+  const gate = happened(w, 'gate.opened', { where: 'l:cold-kitchen' }, headOf('low-ferry'));
+  w.soon(turns(w.now + DAY, 'l:goose-green', null)).days(2).soon(turns(w.now + DAY, 'l:goose-green', OXWAIT, [gate])).days(130);
+  expect(fear()).toBe(1);
+});

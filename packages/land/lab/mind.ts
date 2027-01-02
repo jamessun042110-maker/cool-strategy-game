@@ -22,6 +22,9 @@ export function holdWith(weights: (who: PersonId) => Weights): MindApi['hold'] {
     for (const b of burdens) why.push({ kind: open.has(b) ? 'injury' : 'burden', weight: open.has(b) ? -2 : -1, fact: b, fn: null, line: line('burden') });
     const ending = ties.find((t) => t.ending !== null);
     if (w.first >= 2 && doors.length > 0 && ending) why.push({ kind: 'season', weight: -1, fact: ending.ending, fn: null, line: line('season') });
+    // Whoever is held by nothing is held by nothing, even with no complaint.
+    const none = !why.some((r) => r.kind === 'tie') ? Math.min(0, -1 - why.reduce((n, r) => n + r.weight, 0) - leans.reduce((n, r) => n + (r.kind === 'presence' ? 0 : r.weight), 0)) : 0;
+    if (none < 0) why.push({ kind: 'habit', weight: none, fact: null, fn: null, line: line('habit') });
     why.push(...leans);
     if (why.length === 0) why.push({ kind: 'habit', weight: 0, fact: null, fn: null, line: line('habit') });
     why.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight));

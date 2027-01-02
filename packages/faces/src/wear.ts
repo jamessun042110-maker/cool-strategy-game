@@ -73,7 +73,7 @@ export function shell(at: (y: number) => Level, o: ShellOptions): Form {
 
 export type Garment = 'tunic' | 'coat' | 'mantle' | 'cape' | 'layers' | 'apron';
 /** What years have done to a garment. `patches`: whatever colour was at hand. `stripes`: along the edge of a mantle, one for each wall. `turned`: the coat has another colour inside, and its edge is turned out. */
-export interface Cut { patches?: string[]; stripes?: number; turned?: boolean }
+export interface Cut { patches?: string[]; stripes?: number; turned?: boolean; /** A ruler's thread at the neck, for whoever holds a post from them. */ trim?: string; /** A hood lies over the collar. */ under?: boolean }
 
 /** The skin of neck and chest. */
 export function chest(at: (y: number) => Level): Form {
@@ -82,14 +82,16 @@ export function chest(at: (y: number) => Level): Form {
 
 export function dress(kind: Garment, at: (y: number) => Level, over: (y: number) => Level, dyes: string[], roll: () => number, cut: Cut = {}): Worn {
   const worn: Worn = { parts: [], seams: [] }, ph = roll() * 6, [one, two, three] = [dyes[0]!, dyes[1] ?? dyes[0]!, dyes[2] ?? palette.bone];
+  /** The hem at the neck: two fine rows, or two broad ones that are seen across a hall. */
+  const hemmed = (o: number, plain: string): Pick<Seam, 'w' | 'thread'> => (cut.trim ? { w: 1.9, thread: shade(cut.trim, o ? -12 : 12) } : { w: 1, thread: plain });
   // Round a broad neck cloth begins higher up.
-  const collar = at(100)[1] > 54 ? 90 : 100;
+  const collar = at(100)[1] > 54 && !cut.under ? 90 : 100;
   // Cloth hangs from the shoulders in a few long folds, not in many small ones.
   const soft = (a: number, y: number): number => (0.9 * Math.sin(a * 11 + ph + y * 0.02) + 3.4 * Math.sin(a * 5.5 - ph + y * 0.012) ** 3) * step(122, 165, y);
   const tunic = (neck: number, dye: string, layer = 8): void => {
     const hem = (x: number): number => 113 + neck * Math.sqrt(Math.max(0, 1 - (x / 47) ** 2));
     worn.parts.push({ form: shell(at, { from: collar, to: FOOT, off: 2, stuff: STUFF.cloth, layer, folds: soft, keep: (u, v) => Math.abs(u) > 300 || Math.abs(u) > 47 || v > hem(u) }), cloth: woven([dye]) });
-    for (const o of [0, 3.2]) worn.seams.push({ points: Array.from({ length: 31 }, (_, i) => { const x = -46 + (92 * i) / 30, y = hem(x) + 1.5 + o; return onShell(at, x, y, 3); }), w: 1, thread: o ? shade(two, -20) : shade(two, 40) });
+    for (const o of [0, 3.2]) worn.seams.push({ points: Array.from({ length: 31 }, (_, i) => { const x = -46 + (92 * i) / 30, y = hem(x) + 1.5 + o; return onShell(at, x, y, 3); }), ...hemmed(o, o ? shade(two, -20) : shade(two, 40)) });
     if (layer !== 8 || kind === 'coat' || kind === 'layers') return;
     // Two lengths of cloth, joined on the shoulder and pulled into folds under the arms, and a slit at the neck that a cord closes.
     const dark = shade(dye, -80), slit = hem(0) + (ph > 3 && kind === 'tunic' ? 30 : 0);
@@ -195,6 +197,14 @@ export function arm(line: readonly [P3, P3, P3], o: { size: number; bare: boolea
   return worn;
 }
 
+/** A mourning thread: undyed, tied round the arm by somebody else, and never cut. It goes wherever the arm goes. */
+export function mourning([top, elbow]: readonly [P3, P3, P3], k: number, out: number): Seam[] {
+  const [a, b] = across(top, elbow), near = b[2] < 0 ? -1 : 1;
+  const on = (t: number, w: number, r = out): P3 => { const p = mixed(top, elbow, t); return [0, 1, 2].map((n) => p[n]! + r * k * (a[n]! * Math.sin(w) + near * b[n]! * Math.cos(w))) as P3; };
+  const seam = (n: number, f: (t: number) => P3, w: number): Seam => ({ points: Array.from({ length: n + 1 }, (_, i) => f(i / n)), w, thread: palette.cream });
+  return [...[0.42, 0.48].map((t) => seam(18, (u) => on(t, (u * 2 - 1) * 1.5), 1.6)), ...([[-0.12, 0.42], [0.1, 0.34]] as const).map(([w, long]) => seam(10, (u) => on(0.48 + long * u, w * (1 + 1.6 * u), out + 2), 1.4))];
+}
+
 /** A cloak over both shoulders, held by a pin. Whoever wears one was given it, or it is winter. */
 export function cloak(at: (y: number) => Level, dye: string, hem: string, roll: () => number): Worn {
   const ph = roll() * 6, open = (y: number): [number, number] => [mix(-4, -62, step(128, 250, y)), mix(6, 46, step(128, 250, y))];
@@ -221,7 +231,7 @@ export function cowl(at: (y: number) => Level, dye: string, hem: string, roll: (
 }
 
 /** Small things that say where somebody has been: the keys of a post, a mourning thread, a cord with a knot for each promise. */
-export function kept(what: string, at: (y: number) => Level, over: (y: number) => Level, roll: () => number): Worn {
+export function kept(what: string, at: (y: number) => Level, roll: () => number): Worn {
   const worn: Worn = { parts: [], seams: [] }, on = (x: number, y: number, off = 17): P3 => onShell(at, x, y, off);
   const line = (n: number, f: (t: number) => P3, w: Seam['w'], thread: string): void => { worn.seams.push({ points: Array.from({ length: n + 1 }, (_, i) => f(i / n)), w, thread }); };
   // A cord round the neck comes down to a point on the chest.
@@ -236,19 +246,14 @@ export function kept(what: string, at: (y: number) => Level, over: (y: number) =
       for (const d of [21, 27]) line(3, (t) => on(lean * 1.4 + 8 * t * size, y0 + d * size, 20), 1.9, iron);
     }
   }
-  if (/mourning/.test(what)) {
-    // Undyed, tied round the arm by somebody else, and never cut.
-    for (const o of [0, 4]) line(18, (t) => { const x = mix(64, 108, t); return onShell(over, x, 176 + o + 4 * Math.sin(t * Math.PI), 9); }, 1.6, palette.cream);
-    for (const [dx, long] of [[-3, 34], [3, 26]] as const) line(10, (t) => onShell(over, 86 + dx * (0.4 + 1.8 * t) + 1.5 * Math.sin(t * 6), 180 + long * t, 13), 1.4, palette.cream);
-  }
-  if (/cord|knot/.test(what)) {
+  if (/cord|knot/.test(what) && !/knotted/.test(what)) {
     cord(178, palette.birch);
     const knots = 4 + Math.floor(roll() * 4);
     for (let k = 0; k < knots; k++) { const y = 184 + k * 6.5; line(4, (t) => on(-3.4 + 6.8 * t, y + Math.sin(t * Math.PI) * 1.6, 19), 2.8, k % 3 === 1 ? palette.rose : palette.birch); }
     line(6, (t) => on(0, mix(178, 188 + knots * 6.5, t), 17), 1.2, palette.birch);
   }
   // A rope from shoulder to hip, with a knot for every voyage. Whoever has never sailed wears it plain.
-  if (/voyages/.test(what)) {
+  if (/voyages|knotted-cord/.test(what)) {
     const way = (t: number): P3 => on(mix(-62, 74, t), mix(112, 240, t) + 7 * Math.sin(t * Math.PI), 14), n = Number(/\d+/.exec(what)?.[0] ?? 0);
     line(40, way, 2.6, shade(palette.clay, -75));
     // The knots begin low on the chest, where no beard hides them, and are turned round the rope twice.
