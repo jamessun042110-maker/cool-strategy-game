@@ -5,7 +5,7 @@ import { flee } from './day/end.ts';
 import { inBattle, meets } from './day/field.ts';
 import { home } from './road.ts';
 import {
-  act, also, bandsOf, base, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, say, standsAt, strongest, under, why,
+  act, also, bandsOf, base, type C, DAY, due, form, handsAt, here, isFree, lately, leaderOf, type Made, menIn, nothing, order, type Out, placeAt, placeOf, powerOf, present, type S, say, standsAt, strongest, under, why,
 } from './world.ts';
 
 const FIVE = 5 * DAY, PROMISED = 180 * DAY, FILTH = 30 * DAY;
@@ -16,6 +16,13 @@ export const siegeAt = (at: PlaceId | null, c: C): Siege | null => (at ? c.mine.
 const inside = (p: Place, c: C): Int => menIn(garrison(p, c)) + Math.floor(handsAt(p, c.mine.bands) / 2);
 const garrison = (p: Place, c: C): Band[] => bandsOf(c, (b) => standsAt(b) === p.id && p.answersTo !== null && friendsOf(p.answersTo, c).includes(b.of));
 const ring = (x: Siege, c: C): Band[] => { const sides = friendsOf(x.by, c); return bandsOf(c, (b) => standsAt(b) === x.at && sides.includes(b.of)).sort(strongest); };
+/** Whoever is inside a ring stays there, except those whose ring it is and whom they hold. On the day of a battle people get through. */
+export function shut(who: PersonId, s: S): boolean {
+  const c = { s, mine: s.slices.war } as C, x = siegeAt(placeOf(who, s), c);
+  if (!x || inBattle(x.at, c)) return false;
+  const sides: (PowerId | null | undefined)[] = friendsOf(x.by, c), [fought] = lately(s, x.at, s.slices.time.now - DAY / 2, 'field.won', 'field.lost');
+  return !fought && !sides.includes(under(who, s)) && !sides.includes(s.slices.war.taken[who]?.by);
+}
 const eldest = (x: Siege, c: C): PersonId | null => ring(x, c).find((b) => isFree(b.captain, c.s) && placeOf(b.captain, c.s) === x.at)?.captain ?? null;
 /** Days of bread left inside: four sacks a month for a household, one for a man of the garrison, and half of it if the holder says so. */
 export function daysInside(p: Place, half: boolean, c: C): Int {

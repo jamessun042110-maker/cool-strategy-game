@@ -50,14 +50,30 @@ describe('A siege', () => {
     expect(r.made('order.done').some((f) => f.by === GUARD && f.data.aim === 'take')).toBe(true);
     expect((gate!.at - r.made('siege.set')[0]!.at) % (5 * DAY)).toBe(0);
   });
+  it('lets nobody out but the men who lie there', () => {
+    const r = lies({});
+    r.until(8 * DAY);
+    const { shut } = r.s.slices.war.sieges.length ? make({} as never).api : { shut: undefined };
+    for (const who of [KEEPER, GUARD, YOU]) r.s.slices.time.bodies[who]!.at = FORD;
+    expect([KEEPER, GUARD, YOU].map((who) => shut!(who, r.s))).toEqual([true, false, false]);
+    r.s.slices.war.sieges[0]!.by = THEM;
+    expect([KEEPER, GUARD, YOU].map((who) => shut!(who, r.s))).toEqual([false, true, true]);
+    expect(r.view.can.some((f) => f.verb === 'go' && !f.blocked && f.at !== FORD)).toBe(false);
+    // Whoever they hold goes where they go.
+    r.s.slices.war.taken[GUARD] = { by: THEM, since: r.now };
+    expect(shut!(GUARD, r.s)).toBe(false);
+  });
   it('is over on the morning on which there are fewer outside than inside', () => {
     const r = lies({});
     r.until(8 * DAY);
     r.s.slices.war.bands['b:guard-you']!.men = 40;
+    r.s.slices.war.taken[KEEPER] = { by: 'w:you', since: r.now };
     r.until(12 * DAY);
     expect(r.s.slices.war.sieges).toEqual([]);
     expect(r.made('order.bent').find((f) => f.by === GUARD)!.because![0].line).toBe('because.too-few');
     expect(r.bands.find((b) => b.id === 'b:guard-you')!.at).toBe(HOME);
+    // Whoever they held goes home with them, to their home.
+    expect(r.s.slices.time.bodies[KEEPER]!.at).toBe(HOME);
   });
   it('is not even begun by too few', () => {
     const r = lies({}, [], 100, 50);

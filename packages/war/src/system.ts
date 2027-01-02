@@ -13,7 +13,7 @@ import { ends } from './over.ts';
 import { can as canPay, payday, pays, sized } from './pay.ts';
 import { finds, opens } from './open.ts';
 import { came, heirs, leads, setOut, sight, sighted } from './road.ts';
-import { begins, can as canSiege, dated, fifth, measured, offered, rations, sallies, siegeAt } from './siege.ts';
+import { begins, can as canSiege, dated, fifth, measured, offered, rations, sallies, shut, siegeAt } from './siege.ts';
 import { also, bandsIn, bandsOf, base, byId, type C, DAY, handsAt, lately, leaderOf, menIn, NOBODY, nothing, order, type Out, placeAt, placeOf, present, type S, seatOf, standsAt, under } from './world.ts';
 
 const GUARD = 7;
@@ -52,7 +52,7 @@ const coming = (a: Act, c: C): FactId[] => { const [last] = lately(c.s, a.by, c.
 const done = (a: Act, c: C): Out => ({ ...nothing(c), facts: [order(a, c, a.say?.aim ?? 'hold', coming(a, c))] });
 
 export const make: Make<'war'> = () => ({
-  api: { strength, wouldCome: (power: PowerId, _say, s) => wouldCome(power, s) },
+  api: { strength, shut, wouldCome: (power: PowerId, _say, s) => wouldCome(power, s) },
   system: {
     owns: 'war',
     begin: (_setup, c) => begin(c),

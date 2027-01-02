@@ -81,14 +81,15 @@ export function homeOf(b: Band, c: C, not: PlaceId | null = null): PlaceId | nul
   const places = Object.values(c.s.slices.land.places).filter((p) => p.answersTo === b.of && p.id !== not).map((p) => ({ id: p.id, far: c.ask.land.travel(b.at, p.id, 'foot', c.s.slices.time.now, c.s)?.minutes ?? null }));
   return places.filter((p) => p.far !== null).sort((x, y) => x.far! - y.far! || (x.id < y.id ? -1 : 1))[0]?.id ?? null;
 }
-/** The way home, for all bands whose captains are free to lead them. Whoever leads two goes to one home first and then to the other. */
+/** The way home, for all bands whose captains are free to lead them. Whoever leads two goes to one home first and then to the other. Whoever goes to the seat takes along whom they hold there. */
 export function home(bands: readonly Band[], c: C, cause: FactId[] = [], not: PlaceId | null = null): Act[] {
-  const acts: Act[] = [], me = leaderOf(c.s), free = bands.filter((b) => b.captain !== me && isFree(b.captain, c.s) && placeOf(b.captain, c.s) === standsAt(b));
+  const acts: Act[] = [], me = leaderOf(c.s), held = Object.keys(c.mine.taken) as PersonId[], free = bands.filter((b) => b.captain !== me && isFree(b.captain, c.s) && placeOf(b.captain, c.s) === standsAt(b));
   for (const who of new Set(free.map((b) => b.captain))) {
-    let left = free.filter((b) => b.captain === who).flatMap((b) => { const to = homeOf(b, c, not); return to ? [{ id: b.id, to }] : []; });
+    let left = free.filter((b) => b.captain === who).flatMap((b) => { const to = homeOf(b, c, not); return to ? [{ id: b.id, to, of: b.of }] : []; });
     while (left[0]) {
-      const { to } = left[0];
-      acts.push(act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause, say: say({ aim: 'come-back', about: to, at: to, means: { stock: {}, bands: left.map((x) => x.id), people: [] } }) }));
+      const { to, of } = left[0], people = to === seatOf(of, c.s) ? held.filter((p) => c.mine.taken[p]!.by === of && placeOf(p, c.s) === placeOf(who, c.s)) : [];
+      for (const p of people) held.splice(held.indexOf(p), 1);
+      acts.push(act({ by: who, verb: 'go', venue: 'road', at: to, about: to, cause, say: say({ aim: 'come-back', about: to, at: to, means: { stock: {}, bands: left.map((x) => x.id), people } }) }));
       left = left.filter((x) => x.to !== to);
     }
   }
