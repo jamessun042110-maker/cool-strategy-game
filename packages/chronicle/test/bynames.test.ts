@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Fact, PersonId } from '@holds/contracts';
+import type { Fact, Kit, PersonId } from '@holds/contracts';
 import { byNames } from '../src/bynames.ts';
+import { make } from '../src/index.ts';
 import { captions } from '../src/caption.ts';
 import { heard, listen } from '../src/talk.ts';
 import { AWAY, bench, content, tune, YOU, type Bench } from './bench.ts';
@@ -31,6 +32,18 @@ describe('what a people calls somebody', () => {
     expect(l!.text).not.toMatch(/[{}]/);
     expect(l!.text.length).toBeLessThanOrEqual(22);
     expect(names.of(KIT, b.s)).toEqual([]);
+  });
+  it('may come from a deed that hangs on the wall already', () => {
+    const b = bench(5), f = burned(b), { system } = make({ content, tune } as unknown as Kit), all = b.strangers(12);
+    const news = (who: PersonId[]): void => { for (const p of who) system.news!(p, b.hears(p, f, { how: 'told' }), b.c); };
+    news([YOU, 'p:steward', ...all.slice(0, 6), ...b.strangers(6, 'n:salt')]);
+    system.due!({ at: b.s.slices.time.now, to: 'chronicle', what: 'needle', data: null }, b.c);
+    expect(b.mine.pictures.map((p) => p.behind[0])).toEqual([f.id]);
+    expect(b.mine.byNames.filter((x) => x.people === 'n:hill')).toEqual([]);
+    b.later(5);
+    news(all.slice(6));
+    names.call(b.c, tune);
+    expect(b.mine.byNames.map((x) => x.from)).toContain(f.id);
   });
   it('gives way only to a deed that is told half as much again', () => {
     const b = bench(5), one = burned(b);

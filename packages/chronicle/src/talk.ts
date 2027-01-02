@@ -5,9 +5,11 @@
  */
 import type { Fact, FactId, Heard, Int, PersonId, Talk } from '@holds/contracts';
 import { alive, DAY, homeOf, isOfTheHouse, leaderOf, sure, type C } from './look.ts';
-import { deedOf, isLoss, isTheirSide, type Deed } from './deeds.ts';
+import { deedOf, isLoss, isTheirSide, sameEvent, type Deed } from './deeds.ts';
 
 export type Tune = (id: string) => Int;
+/** The hem hangs before the leader's eyes and finds nobody out: it shows a deed as the leader was told it, even if the kitchen knows better. When the reign is over it need not. */
+const asSewn = (t: Talk, c: C): Heard => (t.told && !c.mine.end && JSON.stringify(t.told.as) !== JSON.stringify(t.known!.as) ? t.told : t.known!);
 const talks = (c: C): Talk[] => (c.mine.talk ??= []);
 export const talkOf = (id: FactId, c: C): Talk | undefined => talks(c).find((t) => t.fact === id);
 
@@ -20,10 +22,11 @@ export function listen(f: Fact, c: C): void {
 export function heard(who: PersonId, h: Heard, c: C, tune: Tune): void {
   const t = talkOf(h.fact, c);
   if (!t) return;
-  if (who === leaderOf(c.s)) t.open = true;
-  if (who === c.mine.sewer) { if (t.known?.how !== 'saw') t.known = h; return; }
+  const { known } = t, sews = who === c.mine.sewer;
+  if (who === leaderOf(c.s)) { t.open = true; t.told = h; return; }
   // Talk goes to people of weight, and she is none. But what somebody under the same roof has heard is told in the kitchen that evening, as they have it.
-  if (who !== leaderOf(c.s) && alive(who, c.s) && homeOf(who, c.s) === homeOf(c.mine.sewer, c.s) && (!t.known || (!sure(t.known) && sure(h)))) t.known = { ...h, from: who };
+  if ((sews || (alive(who, c.s) && homeOf(who, c.s) === homeOf(c.mine.sewer, c.s))) && (!known || (!sure(known) && (sews || sure(h))))) t.known = sews ? h : { ...h, from: who };
+  if (sews) return;
   const person = c.s.slices.court.people[who], f = c.s.facts[h.fact];
   if (!person || !f || isOfTheHouse(who, c.s) || !alive(who, c.s)) return;
   // First it was a guess, then somebody confirmed it: that is one person who has heard of it.
@@ -38,21 +41,23 @@ export function points(t: Talk, f: Fact, d: Deed, c: C, tune: Tune): Int {
   const leader = leaderOf(c.s), seats = c.s.slices.court.seats;
   return Math.min(t.heard, 12) + (f.kind === 'vow.kept' || f.kind === 'vow.broken' ? tune('chronicle.sew.word') : 0)
     + (c.mine.pictures.some((p) => p.shows === d.shows) ? 0 : tune('chronicle.sew.first'))
-    + (d.cast.some((p) => p === leader || seats.includes(p)) ? tune('chronicle.sew.table') : 0);
+    + ([...d.cast, ...(d.named ?? [])].some((p) => p === leader || seats.includes(p)) ? tune('chronicle.sew.table') : 0);
 }
 
-/** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice within three years, least of all within one, and a loss is told more often. */
-export interface Waiting { t: Talk; f: Fact; d: Deed; points: Int; rather: Int }
+/** One of those that wait, and which of them she would rather sew. She does not like to sew the same thing twice within five years, least of all of the same person or within one year, and a loss is told more often. */
+export interface Waiting { t: Talk; f: Fact; d: Deed; known: Heard; points: Int; rather: Int }
 export function waiting(c: C, tune: Tune): Waiting[] {
   const { now } = c.s.slices.time, year = 360 * DAY, all: Waiting[] = [];
+  // One event, one picture, whatever else came of it in the same minute. People go on talking of it, and may call somebody after it.
+  const sewn = c.mine.pictures.filter((p) => (p.said?.at ?? p.at) >= now - 2 * year).flatMap((p) => c.s.facts[p.behind[0] ?? 'f:none'] ?? []);
   for (const t of talks(c)) {
     const f = c.s.facts[t.fact];
     // She sews what she has heard herself. As long as the leader has not heard it, the hem would betray whoever keeps it back.
-    if (!f || !t.known || !(t.open || c.mine.end)) continue;
-    const d = deedOf(f, c.s, t.known.as);
+    if (!f || !t.known || !(t.open || c.mine.end) || sewn.some((x) => x.id === f.id || sameEvent(x, f))) continue;
+    const known = asSewn(t, c), d = deedOf(f, c.s, known.as);
     if (!d) continue;
-    const got = points(t, f, d, c, tune), same = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < 3 * year), late = same.filter((p) => now - p.at < year);
-    all.push({ t, f, d, points: got, rather: got + (isLoss(d.shows) ? 2 : 0) + (d.cast.length > 0 ? 1 : 0) - 2 * same.length - 2 * late.length });
+    const got = points(t, f, d, c, tune), had = c.mine.pictures.filter((p) => p.shows === d.shows && now - p.at < 5 * year), tired = had.reduce((sum, p) => sum + (p.cast[0] === d.cast[0] ? 3 : 2) + (now - p.at < year ? 2 : 0), 0);
+    all.push({ t, f, d, known, points: got, rather: got + (isLoss(d.shows) ? 2 : 0) + (d.cast.length > 0 ? 1 : 0) - tired });
   }
   return all.sort((a, b) => b.rather - a.rather || a.f.at - b.f.at || (a.f.id < b.f.id ? -1 : 1));
 }

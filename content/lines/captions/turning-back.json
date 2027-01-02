@@ -3,7 +3,7 @@
   {"key":"caption.turning-back.plain","text":"{a} WOULD NOT FIGHT AT {place}.","when":{"did":"field.refused"},"slots":["a","place"]},
   {"key":"caption.turning-back.flat","text":"THE SPEARS WENT BACK UP INTO THE RAFTERS.","when":{},"slots":[]},
   {"key":"caption.turning-back.flat","text":"{a} COUNTED THE BREAD THAT WAS LEFT.","when":{},"slots":["a"]},
-  {"key":"caption.turning-back.flat","text":"BOTH SIDES COULD HEAR THE OTHER PACKING.","when":{"did":"field.none"},"slots":[]},
+  {"key":"caption.turning-back.flat","text":"BOTH SIDES COULD HEAR THE OTHER PACKING.","when":{"did":"field.refused"},"slots":[]},
   {"key":"caption.turning-back.flat","text":"{a} HAD THE TENT PEGS COUNTED.","when":{"did":"field.refused"},"slots":["a"]},
   {"key":"caption.turning-back.flat.gone-home","text":"THE MEN TOOK THE FIELD PATHS AND NOT THE ROAD.","when":{},"slots":[]},
   {"key":"caption.turning-back.flat.nobody-marched","text":"THE WAR STOPPED. NOBODY CAN NAME THE DAY.","when":{},"slots":[]},
