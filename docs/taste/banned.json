@@ -1,6 +1,6 @@
 {
-  "about": "Taste owns this file. Harbour's script reads words, patterns, paths and counts. People read looks, and the first twelve come first on purpose. 'result' is 'fail' (the gate refuses) or 'look' (the editor decides). Words match whole words in any case, with an s or without, also in ids and file names. Patterns are JavaScript regular expressions. 'share': the result applies only when more than that share of the lines matches. Before you argue with an entry, try your line: npm run taste -- \"your line\". An entry that refuses a good line is a mistake of Taste's: say so. The test behind all of it: would a stranger who hears the line stop at the word?",
-  "version": 2,
+  "about": "Taste owns this file. Harbour's script reads words, patterns, paths and counts. People read looks, and the first twelve come first on purpose. 'result' is 'fail' (the gate refuses) or 'look' (the editor decides). Words match whole words in any case, with an s or without, also in ids and file names. Patterns are JavaScript regular expressions. 'share': the result applies only when more than that share of the lines matches. Before you argue with an entry, try your line: npm run taste -- \"your line\". An entry that refuses a good line is a mistake of Taste's: say so. Since 0.1.6 the world is the Mongolian steppe in 1190. The test behind all of it: does a stranger understand the word at once, and was the thing there?",
+  "version": 3,
   "words": [
     { "id": "stock-phrase", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Costume drama and machine prose. Nobody in particular says this.",
       "list": [
@@ -9,86 +9,83 @@
         "only the beginning", "beginning of the end", "dark times", "dark days ahead", "history will remember", "history will judge", "force of nature",
         "force to be reckoned with", "calm before the storm", "line in the sand", "double-edged", "like wildfire", "something else entirely",
         "never be the same", "over my dead body", "choose your next words", "game of thrones", "hand of the king", "born leader", "natural leader",
-        "heart of gold", "heart of stone", "will of iron", "larger than life", "old soul", "battle-hardened", "world-weary", "above a whisper",
-        "blood ran cold", "breath hitched", "knuckles went white", "knuckles white", "brow furrowed", "eyes never left", "hung in the air", "hangs in the air",
-        "palpable", "ethereal", "enigmatic", "otherworldly", "kaleidoscope", "labyrinth", "cacophony", "bittersweet", "unwavering", "unyielding"
+        "heart of gold", "heart of stone", "will of iron", "larger than life", "old soul", "battle-hardened", "world-weary", "above a whisper", "blood ran cold",
+        "breath hitched", "knuckles went white", "knuckles white", "brow furrowed", "eyes never left", "hung in the air", "hangs in the air", "palpable",
+        "ethereal", "enigmatic", "otherworldly", "kaleidoscope", "labyrinth", "cacophony", "bittersweet", "unwavering", "unyielding"
       ] },
-    { "id": "later-tools", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later than this world. Say shears, a hand mill, a hand-barrow, a lamp, iron and flint, by the ninth.",
+    { "id": "later-tools", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later than 1190. Say shears, a hand mill, a lamp, flint and iron, by the ninth. For what takes walls, say stone thrower.",
       "list": [
         "clock", "clockwork", "clockmaker", "o'clock", "o’clock", "pendulum", "hourglass", "hourglasses", "telescope", "spyglass", "spyglasses", "scissors",
         "safety pin", "zip", "zipper", "elastic", "rubber", "spinning wheel", "spinning-wheel", "sewing machine", "windmill", "wheelbarrow", "machine",
-        "machinery", "engine", "cogwheel", "magnet", "electric", "electricity", "matchstick", "matchbox", "tinderbox", "cast iron", "candlestick",
-        "candlelight", "candlelit", "chandelier"
+        "machinery", "engine", "cogwheel", "magnet", "electric", "electricity", "matchstick", "matchbox", "tinderbox", "cast iron", "candlestick", "candlelight",
+        "candlelit", "chandelier"
       ] },
-    { "id": "later-house", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A house of the last few hundred years. Say hearth, the smoke, shutters, the bench by the wall, a blanket, a bowl.",
+    { "id": "later-house", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A house of another country or a later century. Say tent, hearth, the smoke, felt, a chest, a bowl. Walled towns have gates, walls and towers, and no castle.",
       "list": [
         "castle", "chimney", "smokestack", "fireplace", "mantelpiece", "hearthrug", "window glass", "window-glass", "window pane", "window-pane", "windowpane",
         "glass window", "glazier", "armchair", "rocking chair", "sofa", "four-poster", "bedroom", "nightgown", "nightshirt", "nightcap", "duvet", "cutlery",
-        "knife and fork", "knives and forks", "dinner plate", "saucer", "teacup", "napkin", "tablecloth", "bell tower", "belfry", "doorbell", "drawbridge",
-        "portcullis", "battlement", "turret", "moat", "dungeon", "lamp post", "picket fence", "weathercock", "weathervane", "lighthouse"
+        "knife and fork", "knives and forks", "dinner plate", "saucer", "teacup", "napkin", "bell tower", "belfry", "doorbell", "drawbridge", "portcullis",
+        "battlement", "turret", "moat", "dungeon", "lamp post", "picket fence", "weathercock", "weathervane", "lighthouse"
       ] },
-    { "id": "later-clothes", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later than this world. Say tunic, cloak, belted coat, felt hood, pin undone, sleeves pushed up, tucked into the belt.",
+    { "id": "later-clothes", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Not worn here in 1190. Say coat, belt, sash, boots, hat, fur, cord and toggle, sleeves pushed up, tucked into the belt.",
       "list": [
         "button", "buttoned", "unbutton", "unbuttoned", "unbuttoning", "buttonhole", "shirt", "shirtsleeve", "jacket", "waistcoat", "flat cap", "flat-cap",
-        "pocket", "pocketful", "handkerchief", "spectacles", "eyeglasses", "knitted", "knitting", "crochet", "cotton", "uniform", "denim", "tartan", "plaid",
-        "kilt"
+        "pocket", "pocketful", "handkerchief", "spectacles", "eyeglasses", "knitted", "knitting", "crochet", "uniform", "denim", "tartan", "plaid", "kilt"
       ] },
-    { "id": "later-food", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "From another part of the earth, or later. Say barley, broad beans, cabbage, honey, hare, sour beer, wine from far away.",
+    { "id": "later-food", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "From another part of the earth, or later. Say meat, broth, curds, butter, mares’ milk, millet, onions, berries, marmot, wine and rice from the south.",
       "list": [
-        "potato", "potatoes", "maize", "popcorn", "corn on the cob", "tomato", "tomatoes", "pumpkin", "sunflower", "turkey", "sugar", "tea", "teapot",
-        "coffee", "chocolate", "cocoa", "vanilla", "chilli", "chili", "chillies", "lemon", "rice", "tobacco", "cigar", "cigarette", "whisky", "whiskey",
-        "brandy", "brandies", "rum", "gin", "vodka", "champagne", "hopped beer", "hopped ale", "rabbit", "bunny", "bunnies"
+        "potato", "potatoes", "maize", "popcorn", "corn on the cob", "tomato", "tomatoes", "pumpkin", "sunflower", "turkey", "sugar", "coffee", "chocolate",
+        "cocoa", "vanilla", "chilli", "chili", "chillies", "lemon", "tobacco", "cigar", "cigarette", "whisky", "whiskey", "brandy", "brandies", "rum", "gin",
+        "vodka", "champagne", "hopped beer", "hopped ale", "rabbit", "bunny", "bunnies"
       ] },
-    { "id": "later-road", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later than this world. Say the steering oar, bare hooves, oxen, a day on foot, the house that feeds strangers, the fire on the point.",
+    { "id": "later-road", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Later, or from another country. Say a day’s ride, the next stop, a guest sleeps in our tent, oxen and carts, a boat of hides.",
       "list": [
-        "stirrup", "horseshoe", "rudder", "farrier", "horse collar", "plough horse", "heavy horse", "coach", "coaches", "coachman", "coachmen", "stagecoach",
-        "porthole", "galleon", "canoe", "kayak", "compass", "compasses", "milestone", "inn", "innkeeper", "tavern", "pub", "barkeep", "barmaid", "alehouse",
-        "hostel", "landlord", "landlady", "landladies"
+        "horseshoe", "rudder", "farrier", "horse collar", "plough horse", "heavy horse", "coach", "coaches", "coachman", "coachmen", "stagecoach", "porthole",
+        "galleon", "canoe", "kayak", "compass", "compasses", "milestone", "inn", "innkeeper", "tavern", "pub", "barkeep", "barmaid", "alehouse", "hostel",
+        "landlord", "landlady", "landladies"
       ] },
-    { "id": "later-writing", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "There is no paper and no bound book. Say tablet, birch sheet, tally, a list, the reed pen, whoever keeps the tablets, she learned it from her aunt.",
+    { "id": "later-writing", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "An office or a school of a later century. Few on the steppe can write in 1190. The Jin, the Tanguts and the Uyghurs have paper, books and clerks.",
       "list": [
-        "paper", "paperwork", "newspaper", "book", "bookshelf", "bookshelves", "bookkeeper", "logbook", "diary", "diaries", "envelope", "quill", "feather pen",
-        "pencil", "blackboard", "printed", "printer", "headline", "blueprint", "schoolmaster", "schoolroom", "classroom", "homework", "university",
-        "universities", "library", "libraries", "librarian", "diploma"
+        "paperwork", "newspaper", "bookshelf", "bookshelves", "bookkeeper", "logbook", "diary", "diaries", "envelope", "quill", "feather pen", "pencil",
+        "blackboard", "printer", "headline", "blueprint", "schoolmaster", "schoolroom", "classroom", "homework", "university", "universities", "librarian",
+        "diploma"
       ] },
-    { "id": "later-money", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Coins are of the time, and we leave them out. Silver is weighed: rings, bars, cut pieces. Say worth the silver, two sacks, a goat, a notch.",
+    { "id": "later-money", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A purse or a bank of a later century. On the steppe people pay in animals, furs and silver by weight. The Jin have coins.",
       "list": [
-        "coin", "coinage", "penny", "pennies", "shilling", "dollar", "cash", "payday", "price tag", "bank account", "banker", "banknote", "treasure chest"
+        "penny", "pennies", "shilling", "dollar", "cash", "payday", "price tag", "bank account", "banker", "banknote", "treasure chest"
       ] },
-    { "id": "later-war", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A knight, a castle or a gun, also in a figure of speech. Say spear, long shield, scale coat, ram, ladder, they all shouted at once.",
+    { "id": "later-war", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A knight or a gun of a later century. Say bow, lance, sabre, axe, leather armour, iron scales, stone thrower. The Jin have crossbows, and powder that burns.",
       "list": [
-        "knight", "knighthood", "knighted", "plate armour", "plate armor", "plate mail", "chain mail", "chainmail", "mail shirt", "mail coat", "coat of mail",
-        "coats of mail", "crossbow", "longbow", "catapult", "trebuchet", "ballista", "mangonel", "siege engine", "siege tower", "gunpowder", "gun", "gunshot",
-        "gunfire", "gunpoint", "cannon", "musket", "bomb", "bombard", "bombshell", "ammunition", "grenade", "explosion", "exploded", "point-blank",
-        "half-cocked", "hair-trigger", "powder keg", "flash in the pan", "squire", "joust", "jousting", "coat of arms", "coats of arms", "heraldry", "halberd",
-        "gauntlet", "flagpole", "white flag"
+        "knight", "knighthood", "knighted", "plate armour", "plate armor", "plate mail", "chain mail", "chainmail", "longbow", "trebuchet", "ballista",
+        "mangonel", "gun", "gunshot", "gunfire", "gunpoint", "cannon", "musket", "bombard", "bombshell", "ammunition", "grenade", "explosion", "exploded",
+        "point-blank", "half-cocked", "hair-trigger", "powder keg", "flash in the pan", "squire", "joust", "jousting", "coat of arms", "coats of arms",
+        "heraldry", "halberd", "gauntlet", "flagpole", "white flag"
       ] },
     { "id": "later-time", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Say the ninth, first light, noon, dusk, from market to market, seven days, before the ice, with the sun.",
       "list": [
-        "weekend", "weekday", "midweek", "fortnight", "clockwise", "anticlockwise", "counterclockwise", "half past", "quarter past", "split second",
-        "christmas", "easter", "michaelmas", "halloween", "yule", "yuletide", "sabbath"
+        "weekend", "weekday", "midweek", "fortnight", "clockwise", "anticlockwise", "counterclockwise", "half past", "quarter past", "split second", "christmas",
+        "easter", "michaelmas", "halloween", "yule", "yuletide", "sabbath"
       ] },
-    { "id": "later-measure", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Say a day on foot, half a day with carts, a bowshot, paces, spear lengths, a sack, a jar, an armful, a hand, a finger wide.",
+    { "id": "later-measure", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Say a day’s ride, a bowshot, as far as one can see, paces, a cartload, a skin of milk. On the map the page itself may say how far something is.",
       "list": [
-        "mile", "kilometre", "kilometer", "furlong", "metre", "pint", "gallon", "bushel", "ounce", "inches"
+        "kilometre", "kilometer", "furlong", "metre", "pint", "gallon", "bushel", "ounce", "inches"
       ] },
     { "id": "later-play", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "No cards, no chess, no ball games. Say the last throw, neither can move, say what you hold.",
       "list": [
         "chess", "chessboard", "chessmen", "checkmate", "stalemate", "gambit", "playing card", "trump card", "house of cards", "jackpot", "wild card",
         "level playing field", "own goal", "goalpost", "knockout", "front runner"
       ] },
-    { "id": "later-healing", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Say healer, bone-setter, midwife, the wound went bad, the heat came back, moss, honey, linen strips.",
+    { "id": "later-healing", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Medicine of our own time. Say healer, bonesetter, midwife, doctor from the south, the wound went bad, the heat came back.",
       "list": [
-        "doctor", "surgeon", "hospital", "pharmacy", "pharmacies", "apothecary", "apothecaries", "germ", "virus", "viruses", "infection", "infected",
-        "diagnosis", "vaccine", "anaesthetic", "quarantine", "adrenaline", "bandaid"
+        "surgeon", "hospital", "pharmacy", "pharmacies", "apothecary", "apothecaries", "germ", "virus", "viruses", "infection", "infected", "diagnosis",
+        "vaccine", "anaesthetic", "quarantine", "adrenaline", "bandaid"
       ] },
-    { "id": "later-town", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Offices, shops and churchyards of a later town. Say who holds the place, who judges, the potter’s door, the oven, they have him in the cellar, the grave.",
+    { "id": "later-town", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Offices, shops and churchyards of a later town. Say who holds the place, who judges, who keeps the stores, a grave, under guard.",
       "list": [
         "shopkeeper", "shop window", "shop sign", "high street", "bakery", "bakeries", "grocer", "greengrocer", "supermarket", "police", "policeman",
-        "policemen", "mayor", "sheriff", "constable", "bailiff", "chancellor", "government", "parliament", "president", "republic", "democracy", "prison",
-        "jail", "gaol", "jailer", "gaoler", "handcuff", "hearse", "undertaker", "headstone", "gravestone", "tombstone", "churchyard", "cemetery", "cemeteries",
-        "taxman", "taxmen", "taxpayer", "butler", "footman", "footmen", "wedding ring", "engagement ring", "wedding dress", "bridesmaid", "honeymoon",
-        "wedding cake"
+        "policemen", "mayor", "sheriff", "constable", "bailiff", "parliament", "president", "republic", "democracy", "prison", "jail", "gaol", "jailer",
+        "gaoler", "handcuff", "hearse", "undertaker", "headstone", "gravestone", "tombstone", "churchyard", "cemetery", "cemeteries", "taxman", "taxmen",
+        "taxpayer", "butler", "footman", "footmen", "wedding ring", "engagement ring", "wedding dress", "bridesmaid", "honeymoon", "wedding cake"
       ] },
     { "id": "later-idiom", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Trains, theatres, printers and laboratories speak here. Say the thing plainly.",
       "list": [
@@ -104,24 +101,24 @@
         "off the cuff", "hot under the collar", "tailor-made", "social fabric", "tangled web", "common thread", "close-knit", "tight-knit", "intertwined",
         "interwoven", "seamless", "seamlessly", "apart at the seams", "cut from the same cloth"
       ] },
-    { "id": "rank", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "There are no army ranks. Say whom somebody leads. 'Captain' is kept on purpose.",
+    { "id": "rank", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "There are no ranks of a later army. Say how many somebody leads: ten, a hundred, a thousand. ‘Captain’ is kept on purpose.",
       "list": [
         "ensign", "corporal", "sergeant", "lieutenant", "colonel", "brigadier", "admiral", "commandant", "field marshal", "wing commander", "wing-commander",
         "spymaster"
       ] },
     { "id": "army-word", "in": [ "content/lines/**", "content/world/**" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "An army of the last century. Say men, riders, who goes left, who was killed, what he is to do.",
       "list": [
-        "troops", "trooper", "troopers", "infantry", "cavalry", "artillery", "squad", "squadron", "platoon", "battalion", "regiment", "brigade",
-        "headquarters", "deploy", "deployed", "deployment", "reconnaissance", "civilian", "casualty", "casualties", "collateral", "morale", "evacuate",
-        "evacuated", "evacuation", "chain of command", "boots on the ground", "neutralise", "neutralize", "combat", "combatant"
+        "troops", "trooper", "troopers", "infantry", "cavalry", "artillery", "squad", "squadron", "platoon", "battalion", "regiment", "brigade", "headquarters",
+        "deploy", "deployed", "deployment", "reconnaissance", "civilian", "casualty", "casualties", "collateral", "morale", "evacuate", "evacuated",
+        "evacuation", "chain of command", "boots on the ground", "neutralise", "neutralize", "combat", "combatant"
       ] },
     { "id": "office-word", "in": [ "content/lines/**", "content/world/**" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "An office. Say what somebody will do, by which day, and with whom.",
       "list": [
         "agenda", "priority", "priorities", "prioritise", "prioritize", "strategy", "strategies", "strategic", "tactic", "tactical", "logistics", "resource",
         "asset", "leverage", "incentive", "investment", "budget", "economy", "economies", "economic", "efficient", "efficiency", "productive", "productivity",
-        "personnel", "workforce", "teamwork", "stakeholder", "negotiation", "politics", "political", "politician", "bureaucracy", "bureaucrat",
-        "administration", "infrastructure", "population", "feedback", "update", "scenario", "implement", "procedure", "proactive", "sustainable", "touch base",
-        "red tape", "colleague", "statistics", "long-term", "short-term", "worst case", "worst-case", "track record", "learning curve"
+        "personnel", "workforce", "teamwork", "stakeholder", "negotiation", "politics", "political", "politician", "bureaucracy", "bureaucrat", "administration",
+        "infrastructure", "population", "feedback", "update", "scenario", "implement", "procedure", "proactive", "sustainable", "touch base", "red tape",
+        "colleague", "statistics", "long-term", "short-term", "worst case", "worst-case", "track record", "learning curve"
       ] },
     { "id": "therapy-word", "in": [ "content/lines/**", "content/world/**" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Somebody talks like a counsellor of our own day. Say what was done, and what it did to them.",
       "list": [
@@ -141,58 +138,56 @@
         "hither", "betwixt", "methinks", "prithee", "naught", "yonder", "perchance", "mayhap", "henceforth", "begone", "wench", "knave", "lass", "laddie",
         "lassie", "guv", "gaffer", "bloke", "blimey", "bugger", "okay", "ok", "yeah", "nope", "guys", "hello", "wow", "oops"
       ] },
-    { "id": "feudal", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "The wrong thousand years. Say king, holder, warden, who somebody is sworn to, a house, a town.",
+    { "id": "feudal", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Europe in the Middle Ages. Say khan, chief, captain, sworn to you, the old families. The Jin have an emperor.",
       "list": [
-        "vassal", "vassalage", "liege", "fief", "fiefdom", "feudal", "fealty", "kingdom", "empire", "emperor", "empress", "duke", "duchess", "duchesses",
-        "duchy", "duchies", "dukedom", "earl", "earldom", "viscount", "countess", "countesses", "marquess", "baron", "baroness", "barony", "baronies",
-        "prince", "princess", "princesses", "nobleman", "noblemen", "noblewoman", "noblewomen", "nobility", "aristocrat", "aristocracy", "courtier", "jester",
-        "peasant", "peasantry", "manor", "chivalry", "throne room", "sellsword", "smallfolk"
+        "vassal", "vassalage", "liege", "fief", "fiefdom", "feudal", "fealty", "duke", "duchess", "duchesses", "duchy", "duchies", "dukedom", "earl", "earldom",
+        "viscount", "countess", "countesses", "marquess", "baron", "baroness", "barony", "baronies", "nobleman", "noblemen", "noblewoman", "noblewomen",
+        "nobility", "aristocrat", "aristocracy", "courtier", "jester", "peasant", "peasantry", "manor", "chivalry", "throne room", "sellsword", "smallfolk"
       ] },
-    { "id": "type-of-people", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Types a people instead of naming it. Every people has a name.",
+    { "id": "type-of-people", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Types a people instead of naming it. Say the name, or people, families, camp, riders. Tatars are one people in the east, and never Tartars.",
       "list": [
         "tribe", "tribal", "tribesman", "tribesmen", "savage", "savagery", "barbarian", "barbaric", "primitive", "uncivilised", "uncivilized", "civilised",
-        "civilized", "civilisation", "civilization", "heathen", "pagan", "infidel", "exotic", "half-breed", "half-blood", "pureblood", "horde", "clan",
-        "clansman", "clansmen", "chieftain", "shaman", "totem", "taboo", "witch doctor", "medicine man", "nomad", "nomadic", "gypsy", "gypsies", "caste",
-        "jungle", "lesser races", "the other races"
+        "civilized", "civilisation", "civilization", "heathen", "pagan", "infidel", "exotic", "half-breed", "half-blood", "pureblood", "horde", "clansman",
+        "clansmen", "chieftain", "totem", "taboo", "witch doctor", "medicine man", "nomad", "nomadic", "gypsy", "gypsies", "caste", "jungle", "lesser races",
+        "the other races", "tartar", "tartary", "mongoloid", "hordes", "steppe warrior", "steppe warriors"
       ] },
-    { "id": "owned", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "Nobody in this world is owned, and no line hints at it.",
+    { "id": "owned", "in": [ "content/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "look", "why": "In 1190 people were taken and owned, and we say so. But only when somebody tells what was done to a person with a name. Never as a kind of goods, a unit, a reward or a button. Taste reads every line.",
       "list": [
         "slave", "slavery", "enslave", "enslaved", "enslaving", "slaver", "serf", "serfdom", "thrall", "thralldom", "villein", "bondsman", "bondsmen",
         "bondswoman", "bondswomen", "bondmaid", "bondage", "chattel", "indentured", "concubine", "chain gang"
       ] },
-    { "id": "real-world", "in": [ "content/lines/**", "content/world/**", "content/affairs/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A real people, a real god, a real book or a real war. This country is invented.",
+    { "id": "real-world", "in": [ "content/lines/**", "content/world/**", "content/affairs/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "fail", "why": "A saying, a god or a hero from another part of the world. Nobody here has heard of it. Some Keraits and Naimans are Christians and have priests.",
       "list": [
-        "achilles", "trojan", "pyrrhic", "rubicon", "spartan", "hercules", "herculean", "titan", "titanic", "odyssey", "nemesis", "midas", "pandora",
-        "gordian", "damocles", "sisyphus", "draconian", "stoic", "laconic", "decimate", "decimated", "hubris", "marathon", "olympus", "olympian", "hades",
-        "styx", "caesar", "legion", "legionary", "legionaries", "centurion", "cohort", "phalanx", "gladiator", "senate", "senator", "rome", "roman", "greek",
-        "latin", "viking", "celt", "celtic", "scapegoat", "goliath", "judas", "doomsday", "armageddon", "apocalypse", "apocalyptic", "eye for an eye",
-        "promised land", "christ", "christian", "church", "churches", "gospel", "sermon", "angel", "devil", "demon", "hell", "satan", "amen", "saint",
-        "bishop", "monk", "nun", "abbey", "abbot", "crusade", "godsend", "damn", "damned", "damascus", "persian", "turkish", "oriental", "arabian", "gothic",
-        "vandal", "guru", "karma", "nirvana", "assassin", "juggernaut", "indian summer", "going dutch", "french leave"
+        "achilles", "trojan", "pyrrhic", "rubicon", "spartan", "hercules", "herculean", "titan", "titanic", "odyssey", "nemesis", "midas", "pandora", "gordian",
+        "damocles", "sisyphus", "draconian", "stoic", "laconic", "decimate", "decimated", "hubris", "marathon", "olympus", "olympian", "hades", "styx", "caesar",
+        "legion", "legionary", "legionaries", "centurion", "cohort", "phalanx", "gladiator", "senate", "senator", "rome", "roman", "greek", "latin", "viking",
+        "celt", "celtic", "scapegoat", "goliath", "judas", "doomsday", "armageddon", "apocalypse", "apocalyptic", "eye for an eye", "promised land", "christ",
+        "gospel", "sermon", "angel", "devil", "demon", "hell", "satan", "amen", "saint", "bishop", "nun", "abbey", "abbot", "crusade", "godsend", "damn",
+        "damned", "damascus", "turkish", "oriental", "arabian", "gothic", "vandal", "guru", "karma", "nirvana", "assassin", "juggernaut", "indian summer",
+        "going dutch", "french leave"
       ] },
-    { "id": "not-ours", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/world/*.md" ], "result": "look", "why": "True of the age or innocent in one meaning, and usually the start of a wrong picture. The editor reads it: things.md says what fits.",
+    { "id": "not-ours", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/world/*.md" ], "result": "look", "why": "True in one meaning and usually the start of a wrong picture. The editor reads it: this may belong to an English village, or to an inn.",
       "list": [
-        "glass", "mirror", "soap", "silk", "steel", "cat", "kitten", "rat", "carpet", "ale", "mead", "goblet", "tankard", "flagon", "chalice", "mug",
-        "drinking horn", "bottle", "cork", "desk", "drawer", "cupboard", "hat", "cap", "corn", "cornfield", "scarecrow", "cart horse", "draught horse",
-        "chariot", "carriage", "helm", "inkwell", "ledger", "receipt", "signature", "document", "brick", "signpost", "cobblestones", "bell", "harp", "lute",
-        "fiddle", "trumpet", "bard", "ballad", "coffin", "graveyard", "bullet", "trigger", "fuse", "miller", "patchwork", "quilt", "quilted", "lace", "velvet",
-        "satin", "shackle", "manacle", "blacksmith", "hermit", "prophecy", "prophecies", "pilgrim", "heaven", "lad", "loot", "looted"
+        "mirror", "cat", "kitten", "rat", "ale", "mead", "goblet", "tankard", "flagon", "chalice", "mug", "drinking horn", "bottle", "cork", "drawer",
+        "cupboard", "corn", "cornfield", "scarecrow", "cart horse", "draught horse", "chariot", "carriage", "helm", "inkwell", "ledger", "receipt", "signpost",
+        "cobblestones", "harp", "lute", "fiddle", "trumpet", "bard", "ballad", "coffin", "graveyard", "bullet", "trigger", "fuse", "miller", "patchwork",
+        "quilt", "quilted", "lace", "velvet", "satin", "shackle", "manacle", "blacksmith", "hermit", "prophecy", "prophecies", "pilgrim", "heaven", "lad",
+        "loot", "looted"
       ] },
-    { "id": "seat-of-power", "in": [ "content/lines/**", "content/world/**", "content/affairs/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "look", "why": "A king is whoever a people calls so. He has the good seat, his thread and his keys, and no crown. 'Lord' is only whoever somebody is sworn to.",
+    { "id": "seat-of-power", "in": [ "content/lines/**", "content/world/**", "content/affairs/**", "apps/game/src/words.ts" ], "except": [ "content/world/*.md" ], "result": "look", "why": "A khan has the seat opposite the door, and no crown or throne. ‘Sire’ is from a film. Nobody here is a citizen of a nation.",
       "list": [
-        "throne", "crown", "crowned", "sceptre", "sire", "banner", "flag", "native", "commander", "citizen", "nation", "minister", "servant"
+        "throne", "crown", "crowned", "sceptre", "sire", "native", "citizen", "nation"
       ] },
-    { "id": "later-word", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/world/*.md" ], "result": "look", "why": "Has an innocent meaning, but usually brings in an office, a shop or a later century.",
+    { "id": "later-word", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "except": [ "content/world/*.md" ], "result": "look", "why": "Has an innocent meaning, but usually brings in an office, a shop or a later century. An army of the Jin has generals.",
       "list": [
-        "firm", "form", "column", "minute", "general", "major", "inch", "pound", "ton", "census", "quartermaster", "engineer",
-        "factor", "percent", "per cent", "option", "schedule", "focus", "impact", "policy", "policies", "manage", "manager", "mission", "objective",
-        "chart", "magic", "spell", "notebook"
+        "firm", "column", "minute", "major", "inch", "pound", "ton", "census", "quartermaster", "factor", "percent", "per cent", "option", "schedule", "focus",
+        "impact", "policy", "policies", "manage", "manager", "mission", "objective", "chart", "magic", "notebook"
       ] },
     { "id": "later-shown", "in": [ "apps/game/src/words.ts" ], "result": "look", "why": "Plain words that one person would say to another, and not the words of a program.",
       "list": [
-        "firm", "form", "column", "minute", "quartermaster", "engineer", "factor", "percent", "per cent", "option", "schedule", "strategy",
-        "strategic", "agenda", "priority", "resource", "morale", "unit", "stats", "level", "mission", "objective", "submit", "confirm",
-        "invalid", "error", "success", "loading", "notebook", "inbox", "notification"
+        "firm", "form", "column", "minute", "quartermaster", "engineer", "factor", "percent", "per cent", "option", "schedule", "strategy", "strategic",
+        "agenda", "priority", "resource", "morale", "unit", "stats", "level", "mission", "objective", "submit", "confirm", "invalid", "error", "success",
+        "loading", "notebook", "inbox", "notification"
       ] },
     { "id": "motif", "in": [ "content/motifs/**" ], "result": "fail", "why": "The furniture of every old-time game, or a sign that belongs to somebody. See the drawing rules in look.md.",
       "list": [
@@ -215,6 +210,17 @@
         "foal", "colt", "mule", "donkey", "goat", "kid", "sheep", "lamb", "ewe", "pig", "sow", "piglet", "ox", "oxen", "bull", "cow", "calf", "calves", "fish",
         "fishes", "eel", "trout", "herring", "crab", "frog", "toad", "snake", "lizard", "worm", "snail", "bee", "wasp", "fly", "flies", "moth", "butterfly",
         "butterflies", "beetle", "spider", "ant", "lion", "dragon"
+      ] },
+    { "id": "foreign-word", "in": [ "content/lines/**", "content/affairs/**", "apps/game/src/words.ts" ], "result": "fail", "why": "One foreign word is enough: khan, which is king. Say tent, the great assembly, sworn brother, mares’ milk, coat, lady, captain, a thousand riders, the guard, the law. Names are foreign already.",
+      "list": [
+        "ger", "yurt", "airag", "kumis", "koumiss", "deel", "kurultai", "quriltai", "khuriltai", "anda", "nokor", "noyan", "noyon", "khatun", "khagan", "khaan",
+        "qaghan", "ulus", "ordu", "orda", "tumen", "arban", "mingghan", "bagatur", "bahadur", "keshig", "kheshig", "yassa", "yasa", "jasagh", "tengri",
+        "tengger", "darughachi", "paiza", "gerege", "boqta", "khadag", "ovoo", "jarlig", "kuriyen", "sulde"
+      ] },
+    { "id": "later-name", "in": [ "content/lines/**", "content/affairs/**" ], "result": "fail", "why": "Nobody in 1190 knows this name. Temüjin became Genghis only in 1206, and in this game you have his place. People say the Jin, the south, the walled towns. Only the page itself may say ‘today’s Beijing’.",
+      "list": [
+        "genghis", "chinggis", "genghis khan", "mongolia", "mongolian", "beijing", "peking", "china", "chinese", "russia", "russian", "siberia", "siberian",
+        "europe", "asia", "asian", "korea"
       ] }
   ],
   "patterns": [
@@ -239,12 +245,11 @@
     { "id": "name-ending", "pattern": "\\b[A-Z](?:[a-z]+(?:oria|heim|dor)|(?!ORRIDOR|MBASSADOR|ONDOR)[A-Z]+(?:ORIA|HEIM|DOR))s?\\b(?<!Corridors?|Ambassadors?|Condors?)", "flags": "", "in": [ "content/world/**", "content/lines/**" ], "result": "fail", "why": "Endings of borrowed fantasy countries.", "except": [ "content/world/*.md" ] },
     { "id": "guild-street", "pattern": "\\b(?!(?:Lower|Upper|Outer|Inner|Under|Over|Other|Water|River|Winter|Summer|North|South|Otter|Alder|Elder|Timber|Corner|Silver|Earth|Heath|Hearth|Path|Moor|Door|Father|Mother|Brother|Sister)s?\\b)[A-Z][a-z]+(?:er|or|th|on)s?['’]?s? (?:Row|Street|Lane|Alley)\\b", "flags": "", "in": [ "content/**" ], "result": "fail", "why": "Streets named after guilds make an English market town. Say 'the lower lane'.", "except": [ "content/world/*.md" ] },
     { "id": "street-name", "pattern": "\\b[A-Z][a-z]+ (?:Street|Avenue|Terrace|Crescent|Square)\\b", "flags": "", "in": [ "content/**" ], "result": "look", "why": "A street with a name sounds like an English town. It needs a reason somebody would tell, as Boat Street has.", "except": [ "content/world/*.md" ] },
-    { "id": "calendar", "pattern": "\\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\\b|\\b(?:January|February|April|June|July|August|September|October|November|December)s?\\b|\\b(?:Christmas|Easter|Michaelmas|Halloween|Yule|Yuletide|Sabbath)\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "People say 'the ninth' or 'after the hay'. May and March are left out because they are also other words.", "except": [ "content/world/*.md" ] },
-    { "id": "calendar-may", "pattern": "\\b(?:[Ii]n|[Ll]ast|[Nn]ext|[Ss]ince|[Uu]ntil|[Tt]ill|[Ee]arly|[Ll]ate|[Ee]very|[Bb]y|[Oo]f) (?:May|March)\\b|\\b(?:May|March) (?:the )?(?:\\d|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)", "flags": "", "in": [ "content/**" ], "result": "fail", "why": "The two months the rule 'calendar' leaves out. 'You may' and 'the march' pass.", "except": [ "content/world/*.md" ] },
+    { "id": "calendar", "pattern": "\\b(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days?\\b|\\b(?:Christmas|Easter|Michaelmas|Halloween|Yule|Yuletide|Sabbath)\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "Nobody here has a week with names. Say the fourth of May, in three days, before the first snow. Months have our names, so that everybody can follow.", "except": [ "content/world/*.md" ] },
     { "id": "clock-time", "pattern": "\\b(?:(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|a few|few|several|any|last|a|just a) minutes?|(?:a few|two|three|ten|in|for|within) seconds|(?:wait|just|give (?:me|us|him|her)|half) a second(?=\\s*(?:[.,;:?!\"]|$))|seconds (?:later|ago|before|left))\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Nobody counts minutes. An hour, two in the morning and half the night are fine.", "except": [ "content/world/*.md" ] },
-    { "id": "distance", "pattern": "\\b(?:\\d+|a few|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred) (?:leagues (?:to|from|away|off|up|down|past|north|south|east|west)|yards (?:away|long|wide|off|deep|of (?:cloth|linen|wool|rope)))\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "English measures. Say a day on foot, half a day with carts, as far as a horn carries, forty paces.", "except": [ "content/world/*.md" ] },
+    { "id": "distance", "pattern": "\\b(?:\\d+|a few|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|hundred) (?:leagues (?:to|from|away|off|up|down|past|north|south|east|west)|yards (?:away|long|wide|off|deep|of (?:cloth|linen|wool|rope)))\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Yards and leagues. Say a day’s ride, half a day with carts, a bowshot, forty paces.", "except": [ "content/world/*.md" ] },
     { "id": "stove", "pattern": "\\b(?:an?|the|his|her|my|your|our|their|this|that|every|hot|cold|iron|clay|tiled|kitchen|wood) stove\\b|\\bstoves\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "There are no stoves. 'The boat was stove in' is innocent.", "except": [ "content/world/*.md" ] },
-    { "id": "shod", "pattern": "\\b(?:shoe|shod|shoeing|shoed) (?:a |the |his |her |my |your |their |every )?(?:horse|mule|mare|pony|ponies|ox|oxen)s?\\b|\\bcast a shoe\\b|\\b(?:horse|mule|mare|gelding|stallion|pony|ox)s?(?: has| had)? (?:lost|loses|threw|throws|thrown|dropped) (?:a|his|her|its) shoe\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Hooves are bare here. The horse went lame on the stones.", "except": [ "content/world/*.md" ] },
+    { "id": "shod", "pattern": "\\b(?:shoe|shod|shoeing|shoed) (?:a |the |his |her |my |your |their |every )?(?:horse|mule|mare|pony|ponies|ox|oxen)s?\\b|\\bcast a shoe\\b|\\b(?:horse|mule|mare|gelding|stallion|pony|ox)s?(?: has| had)? (?:lost|loses|threw|throws|thrown|dropped) (?:a|his|her|its) shoe\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Horses on the steppe go without shoes. The horse went lame on the stones.", "except": [ "content/world/*.md" ] },
     { "id": "glass-of", "pattern": "\\bglass(?:es)? of (?:the |his |her |your |my |good |sour |red |white )?(?:wine|beer|water|milk)\\b|\\b(?:raise[sd]?|drain(?:s|ed)?|empt(?:y|ies|ied)) (?:a|his|her|the|your|my|their) glass(?:es)?\\b(?! (?:cup|bowl|beaker|jar|bead|ring))|\\b(?:looking|magnifying)[- ]glass\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "One drinks from a cup or a bowl, and looks into bronze or water.", "except": [ "content/world/*.md" ] },
     { "id": "gunfire", "pattern": "\\b(?:cease[- ]?fire|hold (?:your|their) fire(?=[.,;!?\"]|$)|open(?:ed|s)? fire (?:on|at)|(?:come|came|coming|were|was|are|is) under fire|return(?:s|ed|ing)? fire|fire at will)\\b|\\bfir(?:e|es|ed|ing) (?:an? |the |his |her |their |our |more )(?:arrow|bow|sling|volley)s?\\b|\\bfir(?:es|ed|ing) (?:(?:arrow|bow|sling|volley)s?|(?:at|on|upon) (?:us|them|him|her|me|you))\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "One shoots, throws or looses. A hearth fire is free: 'over an open fire', 'fire arrows'.", "except": [ "content/world/*.md" ] },
     { "id": "smoked", "pattern": "\\b(?:smok(?:e|es|ed|ing)|lit|light|lights|fill(?:s|ed)?|puff(?:s|ed|ing)?(?: on)?) (?:a|his|her|the|my) pipe\\b|\\b(?:strik(?:e|es|ing)|struck|lit|light|lights) (?:a|another|the) match\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "There is no tobacco. Idle hands whittle, spin, mend a strap, crack nuts.", "except": [ "content/world/*.md" ] },
@@ -255,13 +260,14 @@
     { "id": "god-oath", "pattern": "(?<!\\b(?:the|a|river|hill|sea|our|their|your|his|her) )\\bgod(?:damn\\w*| forbid| knows| willing| bless)\\b|\\b(?:thank|oh) god\\b|\\bmy god(?=[!.,?\"]|$)|\\bfor god['’]s sake\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "The oath of a Christian world. World gives each people its own oaths. 'The river god willing' and 'my god doesn't live here' pass.", "except": [ "content/world/*.md" ] },
     { "id": "whispers", "pattern": "\\bwhispers? (?:of|on the wind)\\b|\\bwhispering (?:woods?|winds?)\\b", "flags": "i", "in": [ "content/**" ], "result": "fail", "why": "'Whispers' as a thing in the air is costume drama. 'The cook whispers when you come in' is innocent.", "except": [ "content/world/*.md" ] },
     { "id": "trait", "pattern": "(?<![\\p{L}\\p{N}-])(?:determined(?!\\s+(?:by|from|in|per|at)\\b)|determination|chaotic|ambitious(?:ly)?|stubborn(?:ly|ness)?|ruthless(?:ly|ness)?|wise(?:ly|r|st)?|wisdom|cunning(?:ly)?|charisma(?:tic)?|treacherous|noble|pragmatic|shrewd|principled|charming)(?![\\p{L}\\p{N}])", "flags": "iu", "in": [ "content/lines/captions/**", "content/posts/**", "content/affairs/**", "content/world/**", "apps/game/src/words.ts" ], "result": "fail", "why": "The page says what somebody did and what they want, and not what to think of them. In a line anybody may call anybody loyal, brave or cunning.", "except": [ "content/world/*.md" ] },
-    { "id": "people-as-goods", "pattern": "\\b(?:buy|buys|buying|bought|sell|sells|selling|sold|trade|trades|traded)\\s+(?:(?:him|her)|(?:the|a|his|her|their|my|your|our|those|these|two|three|ten)\\s+(?:girl|boy|man|men|woman|women|child|children|son|daughter|wife|widow|prisoner|captive|servant)s?)(?=\\s*(?:[.,;:?!\"'’”]|$)|\\s+(?:for|to|off|into|away|down|back|in|at|as|and|or|like|with|when|if|before|after|between|cheap|dear)\\b)|\\b(?:prisoners?|captives?)\\b[^.?!]{0,30}\\b(?:dig|digs|digging|dug|haul|hauls|hauling|quarry|quarrying|row|build|building|labour|labouring|work|works|working)\\b|\\b(?:put|set|work)\\s+(?:the|his|our|your|their|those)\\s+(?:prisoners|captives)\\s+(?:to|on|in|at)\\b|\\bworks?(?:ed|ing)? (?:it|the debt|his debt|her debt|what (?:he|she) owes) off\\b|\\bwork(?:s|ed|ing)? off (?:the|his|her|a|their) (?:debt|share)\\b|\\bin (?:chains|irons)\\b|\\bforced labour\\b|\\bauction\\w*", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "look", "why": "Nobody is bought, sold or made to work as a prisoner, and nobody works off a debt. 'Sold him a mule' passes.", "except": [ "content/world/*.md" ] },
+    { "id": "people-as-goods", "pattern": "\\b(?:buy|buys|buying|bought|sell|sells|selling|sold|trade|trades|traded)\\s+(?:(?:him|her)|(?:the|a|his|her|their|my|your|our|those|these|two|three|ten)\\s+(?:girl|boy|man|men|woman|women|child|children|son|daughter|wife|widow|prisoner|captive|servant)s?)(?=\\s*(?:[.,;:?!\"'’”]|$)|\\s+(?:for|to|off|into|away|down|back|in|at|as|and|or|like|with|when|if|before|after|between|cheap|dear)\\b)|\\b(?:prisoners?|captives?)\\b[^.?!]{0,30}\\b(?:dig|digs|digging|dug|haul|hauls|hauling|quarry|quarrying|row|build|building|labour|labouring|work|works|working)\\b|\\b(?:put|set|work)\\s+(?:the|his|our|your|their|those)\\s+(?:prisoners|captives)\\s+(?:to|on|in|at)\\b|\\bworks?(?:ed|ing)? (?:it|the debt|his debt|her debt|what (?:he|she) owes) off\\b|\\bwork(?:s|ed|ing)? off (?:the|his|her|a|their) (?:debt|share)\\b|\\bin (?:chains|irons)\\b|\\bforced labour\\b|\\bauction\\w*", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "look", "why": "People were bought and carried off in 1190. A line may say so when somebody tells what was done to them or what they did. It is never an offer, a price or a task of the player’s. Taste reads it.", "except": [ "content/world/*.md" ] },
     { "id": "sewn-talk", "pattern": "\\b(?:hang(?:s|ing|ed)?|hung) by (?:a|one|a single) thread\\b|\\b(?:weav(?:e|es|ing)|wove|woven|sp[iu]n(?:s|ning)?|spun) (?:(?:me|us|you|him|her|them|together|a|an|the|this|that|his|your|my|our|their|some|such|another|into|through) ){0,3}(?:\\w+ )?(?:lies|fates?|dreams?|spells?|plots?|peace)\\b|\\bfabric of (?:the |our |this |their )?(?:town|realm|world|society|life|peace|family|league|people|time)\\b|\\bthreads? of (?:hope|fate|truth|life|doubt|memory|destiny|trust|peace)\\b|\\b(?:we|you|I)(?:['’]re|['’]m| are| am) (?:all )?(?:only |just |nothing but |made of )(?:(?:sewn|stitched|embroidered)\\b|(?:thread|cloth)(?=[.,;!?]| and\\b|$))|\\b(?:we|you)(?:['’]re| are) (?:all )?(?:sewn|embroidered)\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Sewing as a figure of speech. If a hand could touch it, keep it. If it stands for a plan, a town or a feeling, cut it.", "except": [ "content/world/*.md" ] },
     { "id": "sewn-talk-look", "pattern": "\\bunravel\\w*|\\b(?:lost|lose|losing) the thread\\b|\\bat the seams\\b|\\bloose threads?\\b|\\bloose ends?\\b|\\bfray(?:s|ed|ing)?\\b|\\bunfold(?:s|ed|ing)?\\b|\\bpatterns?\\b|\\bpull(?:s|ed|ing)? (?:the|his|her) strings\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "look", "why": "Fine if somebody has the thing in their hands.", "except": [ "content/world/*.md" ] },
     { "id": "cloak-of", "pattern": "\\b(?:blankets?|carpets?|cloaks?|veils?|shrouds?|curtains?|mantles?|ribbons?) of (?:the )?(?:snow|fog|mist|darkness|night|silence|secrecy|leaves|stars?|rain|smoke|ash|dust|shadows?|lies|power|leadership|water|road|light(?= *[.,;!?]| *$)|dark(?= *[.,;!?]| *$)|flowers|frost)\\b|\\bloom(?:ed|ing)\\b|\\blooms (?:large|ahead)\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "Snow is not a blanket. 'A cloak of dark wool' passes.", "except": [ "content/world/*.md" ] },
     { "id": "weight-of", "pattern": "\\b(?:weight|burden) of (?:the |his |her |your |my |our |their |all |every )?(?:world|years?|past|history|command|rul(?:e|ing)|power|leadership|office|silence|words?|truth|guilt|grief|loss|decisions?|choices?|responsibilit\\w+|expectations?|memor(?:y|ies)|secrets?|moment|it all)\\b|\\b(?:growing|strange|newfound|renewed|profound|deep) sense of\\b|\\bsense of (?:unease|dread|foreboding|purpose|belonging|loss|relief|urgency|wonder)\\b|\\b(?:the|a) price of (?:peace|power|war|loyalty|freedom|victory|command)\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "fail", "why": "An abstract noun on a pair of scales. Say what happened.", "except": [ "content/world/*.md" ] },
     { "id": "film-line", "pattern": "\\bwinter is coming\\b(?! (?:in|down|early|late|on)\\b)|\\b(?:it|this) ends (?:here|now|tonight)\\b|\\bstorm(?:['’]s| is) (?:coming|brewing|gathering)\\b|\\b(?:trust|respect|loyalty) (?:is|must be|has to be) (?:earned|won)\\b|\\bexpecting you\\b|\\bon my watch\\b|\\bthe old ways\\b|\\b(?:hard|difficult|impossible|tough) choices?\\b|\\btime is running out\\b|\\brunning out of time\\b|\\bwe(?:['’]ll| will| shall) see about that\\b|\\b(?:won['’]t|will not|can['’]t|cannot) stand (?:idly )?by(?! (?:you|him|her|me|us|them|my|our|your|his|while)\\b)|\\btake a (?:deep|long|slow) breath\\b|\\bjaw (?:tightened|clenched)\\b|\\bsomething (?:shifted|flickered|softened|hardened)\\b|\\bsomething (?:in|behind) (?:his|her|your|their) (?:eyes|voice|face)\\b|\\b(?:air|silence) (?:was |is |grew |went )?(?:thick|heavy|charged)\\b", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "look", "why": "Sentences from films. A few of them also happen: a storm does come, and somebody does hold the door.", "except": [ "content/world/*.md" ] },
     { "id": "river-does-not-care", "pattern": "\\b(?:rivers?|roads?|grain|silver|iron|stones?|walls?|winter|snow|ice|numbers?|earth|land|sea|wind|fire|bread|hunger|silence|truth|fear|grief|trust|power|time|memory|mountains?|hills?|water|gates?|cold|frost|salt|spears?|cloth|thread|maps?|tall(?:y|ies)|tablets?|scales?) (?:(?:doesn['’]t|does not|don['’]t|do not|never|always|will not|won['’]t) (?:care|lie|forget|forgive|remember|judge|negotiate|bargain|listen|mourn|speak|ask|wait for)s?|(?:cares?|forgets?|forgives?|remembers?|judges?|negotiates?|mourns?) (?:nobody|nothing|no one|everything|every|all|who|what|how|you|us|him|her|them|if|for)|(?:keeps|takes) what|has (?:no|a long) (?:mercy|memory|friends?|favou?rites?))\\b", "flags": "", "in": [ "content/lines/**", "content/world/**", "content/affairs/**" ], "result": "look", "why": "A thing with an opinion. It sounds deep once and is a habit of machine prose the second time. Places that remember are ours, so names pass.", "except": [ "content/world/*.md" ] },
+    { "id": "steppe-talk", "flags": "i", "in": [ "content/lines/**", "content/world/**", "content/affairs/**", "apps/game/src/words.ts" ], "result": "fail", "except": [ "content/world/*.md" ], "why": "The film about the steppe. People here talk about a horse, a debt and a cousin. They don’t talk in sayings about wolves, wind and sky.", "pattern": "\\beternal (?:blue )?(?:sky|heaven)\\b|\\bsea of grass\\b|\\bborn (?:in|to) the saddle\\b|\\b(?:sons?|daughters?|child|children) of the (?:wolf|wolves|steppe|sky|wind|storm|grass|eagle)\\b|\\bthunder(?:ing)?(?: of)? (?:hooves|hoofs|hoofbeats)\\b|\\b(?:ride|rides|riding|rode|fast|swift|free) (?:as|like) the wind\\b|\\b(?:my|our) people (?:say|have a saying)\\b|\\b(?:there is|there['’]s|we have) (?:an old |a |an )?(?:saying|proverb)\\b|\\b(?:the|a|an) (?:lone |old |wounded )?(?:wolf|eagle|hawk|falcon|steppe|wind|sky|grass) (?:teaches|knows|provides|decides|chooses|watches|remembers|does not|doesn['’]t|never|always)\\b|\\bwolf (?:in|among) (?:the )?(?:sheep|flock|fold)\\b|\\bendless (?:steppe|grass|sky)\\b|\\bblood and (?:grass|dust|steel|iron|sky)\\b" },
     { "id": "caption-here", "pattern": "(?:^\\s*|[.?!]\\s+)[\"'\\u201c\\u2018]?(?:AND )?(?:HERE\\b|WHERE\\b(?![^.!]*\\?))", "flags": "", "in": [ "content/lines/captions/**" ], "result": "fail", "why": "The best-known habit of the Bayeux embroidery: its captions begin with HERE, AND HERE or WHERE. A question with WHERE passes." },
     { "id": "caption-letters", "pattern": "\"text\"\\s*:\\s*\"(?:[A-Z0-9 .,'?&-]|\\{[a-zA-Z]+\\})*(?!\\{[a-zA-Z]+\\})[^A-Z0-9 .,'?&\"-]", "flags": "", "in": [ "content/lines/captions/**" ], "result": "fail", "why": "The stitched alphabet has A to Z, 0 to 9 and . , ' - ? & and nothing else, so no small letter, no !, no curly apostrophe and no line break can be sewn." },
     { "id": "caption-two-sentences", "pattern": "[.?!]\\s+\\S", "flags": "", "in": [ "content/lines/captions/**" ], "share": 0.34, "result": "look", "why": "A second short sentence in every caption becomes a tic." },
@@ -293,21 +299,27 @@
     { "look": "Two angular S side by side, a Z with a bar through it, a gate with a slanting brace, a stem with three arms, a diamond on two legs, an arrow standing upright alone", "why": "Signs of the last century. A gate has level battens. S is a round curve of seven stitches or more." },
     { "look": "A straight arm raised with a flat hand, most of all when several do it", "why": "A salute. An oath is sworn with the hand on a thing or on a forearm." },
     { "look": "A hooked nose over scales or silver; thick pale lips on a dark face; in one year of the hem only dark people kneeling, carrying or dying", "why": "Caricature. Skins and faces are dealt by dice, and the pictures must show it." },
-    { "look": "People tied in a row, collars, chains on people, a noose, a body in a tree", "why": "Nobody here is owned. A captive sits in a tent with a guard, hands free." },
-    { "look": "A crown, a sceptre, a throne, a coat of arms, a banner on a crossbar, an eagle on a pole", "why": "The kings of every other game, or Rome. A king has the good seat, his thread and his keys." },
+    { "look": "People tied in a row, collars, chains on people, a noose, a body in a tree", "why": "People were taken and held in 1190. Somebody tells it in words. It is never a picture." },
+    { "look": "A crown, a sceptre, a throne, a coat of arms, a banner on a crossbar, an eagle on a pole", "why": "The kings of every other game, or Rome. A khan has the seat opposite the door, a good coat and a good horse." },
     { "look": "Coloured figures on pale linen, or figures left unfilled so that the ground is their skin", "why": "Bayeux embroidery and the school sampler. Every ground is darker than what stands on it." },
     { "look": "A ring, a full moon, a lamp or a round shield behind a head; one person in the middle with as many left as right at a long table", "why": "A saint, and the Last Supper." },
-    { "look": "A cone-shaped tent, feathers, fringes, face paint, zigzags in rows; a round white tent of the steppe; a hooped cloth top on a wagon", "why": "Real peoples as costume. The Walkers pitch low ridges of brown wool cloth beside open carts." },
+    { "look": "A cone-shaped tent, feathers, fringes, face paint, zigzags in rows; a hooped cloth top on a wagon", "why": "Another continent. A tent here is round, of felt, with a low roof, a ring for the smoke and its door to the south. In a picture that is towards us." },
     { "look": "Knotted strings hanging in a row", "why": "The Andes and nothing else. A vow is one cord, tied to a wrist, a gatepost or a bush." },
-    { "look": "A tall pointed hood in pale thread, a hood with only the eyes showing, a red pointed hood with a white beard", "why": "The Klan, and a garden gnome. Hoods are round or folded over at the crown, dyed, grey or brown, with the face free." },
+    { "look": "A tall pointed hood in pale thread, a hood with only the eyes showing, a red pointed hood with a white beard", "why": "The Klan, and a garden gnome. Felt hats are low, with a turned-up brim or flaps over the ears, in dyed or brown wool." },
+    { "look": "A coat that closes to the wrong side; a figure turned round like a mirror", "why": "The wearer’s left side lies on top and is tied under the right arm. Seen from the front it closes towards our left. People of this time told peoples apart by it." },
+    { "look": "A coat with round metal studs all over, a helmet with a tall spike and plume, one long plait from a shaven head", "why": "China under the Manchus, four hundred years later. Players who know the history see it at once. Armour here is rows of small plates, laced, over a coat." },
+    { "look": "Pagodas, curved roofs, dragons, cone-shaped straw hats, brush letters as ornament", "why": "China as decoration. The steppe is another country. A dragon stands for the emperor of the Jin and for nothing else." },
+    { "look": "The tall hat of noble wives on somebody who works; fur on everybody in summer", "why": "The hat belongs to a feast, and it is only known for certain from the time after 1206. Fur is for winter, for edges and for hats." },
+    { "look": "Somebody standing on the sill of a tent, boots towards the fire, bows hanging on the right as one comes in, a door that isn’t to the south", "why": "Everybody who knows the steppe notices. As one looks in: the khan at the back facing us, men and weapons on the left, women, milk and pots on the right, the fire in the middle." },
+    { "look": "The sign on the flag of today’s Mongolia, blue scarves, prayer flags, later Buddhist signs", "why": "Four hundred years and more too late." },
     { "look": "Filled areas tied down with cross threads", "why": "Bayeux embroidery, and the ties put stripes across a face." },
     { "look": "Pictures joined in one running strip, small animals in a border, a border above the pictures, knotted trees, horses with odd-coloured legs, a star with a tail", "why": "Bayeux embroidery. Each deed has a scrap of its own with bare cloth beside it." },
     { "look": "Counted crosses, a picture that is the same left and right, a frame on four sides, the alphabet in a row, a year in a caption", "why": "A sampler from a school." },
     { "look": "An area of small Vs, rows leaning against each other like a herringbone, fuzzy thread, button eyes, heads as big as bodies", "why": "Knitting and toys. The likeliest wrong praise is \"cute\"." },
     { "look": "An English village of any century: hedges, church towers, timbered inns, a humped stone bridge, a well with a little tiled roof and a crank, a hay wain, beans climbing up poles, smoke from a chimney", "why": "This is where every unguarded guess lands. See things.md." },
-    { "look": "Knights, castles, dragons, robed wizards, horned helmets, shields shaped like the sole of an iron, a rider with long legs on a tall horse", "why": "The wrong thousand years, and somebody else’s country. Horses here are ponies, and the feet hang below the belly." },
+    { "look": "Knights, castles, dragons, robed wizards, horned helmets, shields shaped like the sole of an iron, a rider with long legs on a tall horse", "why": "The wrong country. Horses here are small and strong, with big heads and thick manes, and the rider’s knees are bent in short stirrups." },
     { "look": "Yellowed parchment, a compass rose, burnt edges, a red wax seal, a key with a round bow and teeth", "why": "The furniture of every old-time game. A key here is an iron bar with a hook or a T at its end." },
-    { "look": "A people dressed, named or built like one real nation; tartan; a Greek border; knotwork; a doorway between two posts with a rope", "why": "No people here is a stand-in. Take the technique and the order of colours from the finds, and never a figure." },
+    { "look": "All of one people in the same coat, with the same face or in the same mood; the cruel, the stupid and the dirty one all from one people", "why": "It is how films show the steppe. Every people has somebody who wants something and somebody who laughs." },
     { "look": "A dark sign in a pale disc on red, a pale upright cross on red, four roads meeting at right angles", "why": "Flags. Roads are bone and the first ground is ox-red, so it happens by itself." },
     { "look": "A lone figure with a scythe, two tools or two weapons laid across each other", "why": "Death, and a party badge." },
     { "look": "A heart, a tick, a question mark, a speech bubble, lightning over a head, lines behind something that moves", "why": "Signs from comics and telephones. The picture has to say it." },
@@ -316,8 +328,8 @@
     { "look": "Icon rows, badges, counters, a mark for unread things", "why": "They turn people into tasks." },
     { "look": "Red for danger, green for good, or any meaning carried by colour alone", "why": "A colour is a ruler’s thread. Every meaning also has a shape or a word." },
     { "look": "Handsome averaged faces, or a face that shows its owner’s character", "why": "Faces are dealt at random and mean nothing. Posture and gaze mean something." },
-    { "look": "The leader seen at the table or from the front", "why": "You are the one who looks. In the hem you are seen from behind." },
-    { "look": "Heroic poses, standards in the wind, blood as decoration", "why": "The dead are sewn small and plainly, and some have names." },
+    { "look": "The leader seen at the table or from the front", "why": "You are the one who looks. In the book you are seen from behind." },
+    { "look": "Heroic poses, a horse on its hind legs, a rider before the setting sun, an eagle on an arm, a wolf’s head, a skull, a dark mass of riders up to the horizon, blood as decoration", "why": "The poster of every film about the steppe. The dead are sewn small and plainly, and some have names." },
     { "look": "Two houses, trees or people that could be laid exactly over each other; a hand near a thing without holding it; feet or walls that float; a picture that would still be true under another caption", "why": "A machine drew it and nobody looked." }
   ]
 }
